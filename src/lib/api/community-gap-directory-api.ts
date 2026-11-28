@@ -87,6 +87,11 @@ export const communityDirectoryGapKeys = {
 
   directory: (query: CommunityDirectoryQuery) =>
     ['community-directory-gap', 'directory', normalizeQuery(query)] as const,
+  // The directory screen's pages: one entry holds every page of a query. Under
+  // `directoryAll()`, so the refresh a membership change asks for reaches every
+  // page the member has scrolled through, not only the first.
+  directoryPages: (query: Omit<CommunityDirectoryQuery, 'cursor'>) =>
+    ['community-directory-gap', 'directory', 'pages', normalizeQuery(query)] as const,
   suggestions: (presenceCountryCode?: string) =>
     ['community-directory-gap', 'suggestions', presenceCountryCode ?? 'any'] as const,
 
