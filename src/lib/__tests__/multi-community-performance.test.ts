@@ -16,9 +16,10 @@
 // not a slow machine.
 //
 // The render half of §77 is not measurable here and is not claimed to be. The
-// switcher and the directory use `FlatList` with `initialNumToRender`, `windowSize`
-// and `removeClippedSubviews`, so only the visible rows mount; that is recorded in
-// the performance report rather than asserted as a number.
+// switcher uses `FlatList` with `initialNumToRender`, `windowSize` and
+// `removeClippedSubviews`, and the directory a FlashList that recycles its rows
+// and reads one page at a time, so only the visible rows mount; that is recorded
+// in the performance report rather than asserted as a number.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import {
