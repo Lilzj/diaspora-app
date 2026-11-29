@@ -91,6 +91,11 @@ export const communityDirectoryGapKeys = {
     ['community-directory-gap', 'suggestions', presenceCountryCode ?? 'any'] as const,
 
   community: (idOrSlug: string) => ['community-directory-gap', 'community', idOrSlug] as const,
+  // The lookup's own read of one community by id. Apart from the profile's
+  // because it saves nothing to the device, and under `community(id)` so that
+  // whatever refreshes a community refreshes this too.
+  named: (communityId: CommunityId) =>
+    ['community-directory-gap', 'community', communityId, 'named'] as const,
 
   memberships: () => ['community-directory-gap', 'memberships', 'me'] as const,
   capabilities: (communityId: CommunityId) =>

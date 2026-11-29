@@ -146,7 +146,13 @@ export function useCommunityContext(): CommunityContextValue {
     }
   }, [mode, activeCommunityId, selectedCommunityIds]);
 
-  const { refs, lookup, isLoading: communitiesLoading, isOffline } = useAvailableCommunities();
+  const {
+    refs,
+    lookup,
+    selectableIds,
+    isLoading: communitiesLoading,
+    isOffline,
+  } = useAvailableCommunities();
   const membership = useMembershipSet();
 
   const membershipSet = membership.data ?? EMPTY_MEMBERSHIP_SET;
@@ -170,13 +176,16 @@ export function useCommunityContext(): CommunityContextValue {
 
   const projection = useMemo(() => projectScope(scope, lookup), [lookup, scope]);
 
+  // What a choice may rest on: every community the lookup names or is still
+  // reading by id, and every membership. A chosen community is let go of only
+  // when its own read says it is gone, not because one directory page left it out.
   const availableIds = useMemo(
     () =>
       canonicalCommunityIds([
-        ...refs.map((ref) => ref.id),
+        ...selectableIds,
         ...membershipSet.memberships.map((m) => m.communityId),
       ]),
-    [membershipSet.memberships, refs]
+    [membershipSet.memberships, selectableIds]
   );
 
   // §75's fallback chain. Runs when the available set or the primary changes, not
