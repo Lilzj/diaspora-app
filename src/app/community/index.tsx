@@ -2,16 +2,17 @@
 // Diaspora Platform — Community discovery (Frontend Phase 13, §31)
 //
 // §31's directory: search, browse, suggestions, membership state per row, and the
-// full set of §74 states. Backed by FRONTEND-PHASE13-GAP-001 through the
-// development adapter, and marked as such on the screen.
+// full set of §74 states. It reads `GET /communities`. FRONTEND-PHASE13-GAP-001
+// is connected, so the gap notices on this screen draw nothing.
 //
 // Two decisions worth stating:
 //
 //   **No "Popular" tab.** §31 forbids implying popularity the backend does not
-//   provide authoritative metrics for. The adapter reports every member count as
-//   simulated, so a popularity ranking would be a ranking of invented numbers. The
-//   sort control offers Name and Recently added, and the directory route *rejects*
-//   `sort=members` rather than silently falling back — a 422 a reviewer can see
+//   provide authoritative metrics for. The route keeps a member count as members
+//   come and go rather than measuring it, so a popularity ranking would present
+//   that number as a ranking. The sort control offers only the orders the route
+//   serves (see `SORTS`). The route *rejects* `sort=members` and `sort=name` with
+//   a 400 each rather than silently falling back: a refusal a reviewer can see
 //   beats a quiet downgrade nobody notices.
 //
 //   **Type filters, not country filters, are primary.** A country filter exists —
@@ -62,10 +63,17 @@ const TYPE_FILTERS: (CommunityType | 'All')[] = [
   'InterestCommunity',
 ];
 
-/** §31's sorts, minus the one the backend cannot support honestly. */
+/**
+ * The orders the directory offers: only those `GET /communities` serves.
+ *
+ * The route's `ReadSort` serves `relevance` and `recent`, both as newest first,
+ * and refuses `members` and `name` with a 400 each. `name` was offered here as
+ * A–Z until 30 Nov 2026, and a member who chose it got "That did not load", which
+ * Try again could not fix. `community-directory-sorts.test.tsx` reads `ReadSort`
+ * and fails if this offers an order the route refuses.
+ */
 const SORTS: { value: CommunityDiscoverySort; label: string }[] = [
   { value: 'relevance', label: 'Suggested' },
-  { value: 'name', label: 'A–Z' },
   { value: 'recent', label: 'Newest' },
 ];
 

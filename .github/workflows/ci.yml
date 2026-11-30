@@ -214,7 +214,7 @@ jobs:
     timeout-minutes: 20
 
     env:
-      DRIFT_SUITES: '(advertising-enum-drift|backend-gap-register-drift|backend-openapi-contract-drift|backend-request-binding-drift|backend-response-field-drift|backend-row-property-drift|creator-earning-drift|password-policy-drift|reputation-rules-drift|screen-response-field-drift|step-up-claims-drift|withdrawal-status|served-routes-drift|access-state|validation-limits-drift|countries-drift|community-social-mock-contract)'
+      DRIFT_SUITES: '(advertising-enum-drift|backend-gap-register-drift|backend-openapi-contract-drift|backend-request-binding-drift|backend-response-field-drift|backend-row-property-drift|creator-earning-drift|password-policy-drift|reputation-rules-drift|screen-response-field-drift|step-up-claims-drift|withdrawal-status|served-routes-drift|access-state|validation-limits-drift|countries-drift|community-social-mock-contract|community-directory-sorts)'
 
     steps:
       - name: Check out the client
@@ -310,20 +310,26 @@ jobs:
       # handler had served the client's own shapes back to it, so every test
       # agreed with a server that sends none of them.
       #
+      # Eighteen since 30 November 2026. `community-directory-sorts` reads
+      # `ReadSort` in GetCommunityDirectory.cs and holds the community directory
+      # to the orders that route serves: it renders the screen, presses every
+      # order the screen offers, and answers each the way the route does. The
+      # screen had offered A–Z, which the route refuses.
+      #
       # The step below counts, and counting cannot see the failure that mattered
       # here: a suite written against a backend checkout and never added to
       # `DRIFT_SUITES` leaves the count where it was and runs only in
       # `static-and-unit`, where it skips. `drift-suite-coverage.test.ts` is
       # that direction — it reads this file and fails when a suite importing
       # `support/backend-checkout` is not named above.
-      - name: All seventeen suites are still here
+      - name: All eighteen suites are still here
         run: |
           found=$(npx jest --listTests "$DRIFT_SUITES" | grep -c 'test\.ts' || true)
           echo "matched $found suites"
-          if [ "$found" -ne 17 ]; then
-            echo "::error::Expected 17 contract-drift suites, matched $found. A suite was"
+          if [ "$found" -ne 18 ]; then
+            echo "::error::Expected 18 contract-drift suites, matched $found. A suite was"
             echo "::error::renamed, deleted, or DRIFT_SUITES no longer names it. Running"
-            echo "::error::fewer than seventeen is the finding this job exists to close."
+            echo "::error::fewer than eighteen is the finding this job exists to close."
             exit 1
           fi
 
@@ -376,7 +382,7 @@ jobs:
 
           case "$RESULT" in
             success)
-              echo "The seventeen cross-repository suites ran against a backend checkout."
+              echo "The eighteen cross-repository suites ran against a backend checkout."
               ;;
             skipped)
               echo "::error::Cross-repository verification did not run, so the platform's"
@@ -392,7 +398,7 @@ jobs:
               ;;
             *)
               echo "::error::The contract-drift job reported '$RESULT' rather than success."
-              echo "::error::The seventeen cross-repository suites did not pass."
+              echo "::error::The eighteen cross-repository suites did not pass."
               exit 1
               ;;
           esac
