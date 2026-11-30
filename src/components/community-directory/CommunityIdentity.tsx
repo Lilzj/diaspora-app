@@ -91,6 +91,9 @@ export function CommunityAvatar({
         {community.identity.logoUrl ? (
           <Image
             source={{ uri: community.identity.logoUrl }}
+            // A recycled row is handed another community: blank until this one's
+            // logo loads, rather than showing the last one's (FARCH-004).
+            recyclingKey={community.identity.logoUrl}
             style={{ width: size, height: size }}
             contentFit="cover"
             // Empty: the label lives on the surrounding accessible element, so a

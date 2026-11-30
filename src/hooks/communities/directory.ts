@@ -1,7 +1,7 @@
 // Communities hooks: directory. ./index.ts is the overview of the whole module.
 
 import { useCallback, useMemo } from 'react';
-import { queryOptions, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { queryOptions, useInfiniteQuery, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type {
   Community,
   CommunityCapabilities,
@@ -79,6 +79,81 @@ export function useCommunityDirectory(
   });
 
   return { ...result, ...realMeta(result) };
+}
+
+/**
+ * The directory, page after page, for the directory screen.
+ *
+ * `useCommunityDirectory` reads one page, by design: the switcher searches
+ * server-side and the lookup holds a bounded set. The directory screen is where
+ * a member browses every community, and it read one page of 30 too, so the
+ * 31st was never shown. This follows the route's cursor instead, one page each
+ * time the member nears the end.
+ *
+ * A failed first page is a failed directory. A failed later page keeps the rows
+ * already shown and is reported as `loadMoreFailed`, so the screen can offer a
+ * retry without swapping the list for an error.
+ */
+export function useCommunityDirectoryPages(
+  query: Omit<CommunityDirectoryQuery, 'cursor'> = {}
+): CommunityQueryMeta & {
+  entries: CommunityDirectoryEntry[];
+  /** The first page's figure. The route declines to count, so it is usually null. */
+  totalCount: number | null;
+  isLoading: boolean;
+  /** The first page failed, so there is nothing to show. */
+  isError: boolean;
+  hasMore: boolean;
+  isFetchingMore: boolean;
+  loadMoreFailed: boolean;
+  /** The next page, unless there is none or one is already on its way. */
+  loadMore: () => void;
+  refetch: () => void;
+} {
+  const flags = getCommunityFeatureFlags();
+  const enabled = flags.multiCommunityEnabled;
+
+  const pages = useInfiniteQuery({
+    queryKey: communityDirectoryGapKeys.directoryPages(query),
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam, signal }) => {
+      const page = await fetchCommunityDirectory({ ...query, cursor: pageParam ?? undefined }, signal);
+      // The same warming as the single page: whatever the member browsed past can
+      // still be named offline (§45).
+      void mergeCommunityMetadata(page.items.map((entry) => entry.community));
+      return page;
+    },
+    // On while the route says there is more and hands over the cursor to ask
+    // with. Without a cursor there is nothing to ask for, whatever `hasMore` says.
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined),
+    enabled,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    retry: 1,
+  });
+
+  const entries = useMemo(() => (pages.data?.pages ?? []).flatMap((page) => page.items), [pages.data]);
+  const isError = pages.isError && !pages.data;
+
+  return {
+    ...realMeta({ isError }),
+    entries,
+    totalCount: pages.data?.pages[0]?.totalCount ?? null,
+    isLoading: pages.isLoading,
+    isError,
+    hasMore: pages.hasNextPage,
+    isFetchingMore: pages.isFetchingNextPage,
+    loadMoreFailed: pages.isFetchNextPageError,
+    // `cancelRefetch: false`: the end of a list can be reached twice before the
+    // screen redraws, and by default a second call cancels the page on its way
+    // and asks for it again. This reuses the request already running.
+    loadMore: () => {
+      if (pages.hasNextPage && !pages.isFetchingNextPage) {
+        void pages.fetchNextPage({ cancelRefetch: false });
+      }
+    },
+    refetch: () => void pages.refetch(),
+  };
 }
 
 /**

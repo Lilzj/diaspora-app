@@ -21,21 +21,23 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
+import type { ListRenderItemInfo } from '@shopify/flash-list';
+import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { SearchBar } from '@/components/SearchBar';
 import type {
+  CommunityDirectoryEntry,
   CommunityDiscoverySort,
   CommunityType,
   CommunityUnavailableReason,
 } from '@/types/community-directory';
 import {
   useCommunityContext,
-  useCommunityDirectory,
+  useCommunityDirectoryPages,
   useCommunitySuggestions,
 } from '@/hooks/communities';
 import { getActiveLocation, useLocationStore } from '@/store/location';
@@ -67,6 +69,88 @@ const SORTS: { value: CommunityDiscoverySort; label: string }[] = [
   { value: 'recent', label: 'Newest' },
 ];
 
+/**
+ * One page at a time, each read as the member nears the end of the last. The
+ * route serves up to 50; 30 fills a phone a few times over.
+ */
+const PAGE_SIZE = 30;
+
+const keyOf = (entry: CommunityDirectoryEntry) => entry.community.id;
+
+function openCommunity(entry: CommunityDirectoryEntry) {
+  trackCommunityEvent('community.viewed', { communityId: entry.community.id });
+  router.push(`/community/${entry.community.slug}`);
+}
+
+/**
+ * Module-level, so the list keeps one renderer and redraws a row only when its
+ * entry changes (FARCH-004).
+ */
+function renderEntry({ item }: ListRenderItemInfo<CommunityDirectoryEntry>) {
+  return (
+    <CommunityRow
+      community={item.community}
+      membershipState={item.membershipState}
+      isPrimary={item.isPrimary}
+      reason={item.reason}
+      onPress={() => openCommunity(item)}
+    />
+  );
+}
+
+/**
+ * The kinds of community, as a row of chips: a short list, read in one go.
+ *
+ * A component of its own, as Discover's chip rows are. `long-lists.test.ts`
+ * reads a FlashList's whole opening tag, and this row's renderer, written in
+ * place inside the directory's header, would read as the directory's own.
+ */
+function TypeChips({
+  selected,
+  onSelect,
+}: {
+  selected: CommunityType | 'All';
+  onSelect: (type: CommunityType | 'All') => void;
+}) {
+  const { tokens } = useTheme();
+
+  return (
+    <FlatList
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      data={TYPE_FILTERS}
+      keyExtractor={(item) => item}
+      className="mb-2"
+      renderItem={({ item }) => {
+        const isActive = selected === item;
+        return (
+          <TouchableOpacity
+            accessible
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={`Show ${item === 'All' ? 'all kinds of community' : communityTypeLabel(item)}`}
+            onPress={() => onSelect(item)}
+            activeOpacity={0.7}
+            style={{
+              backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.neutral[100],
+            }}
+            className="rounded-full px-3 py-1.5 mr-2"
+          >
+            <Text
+              style={{
+                color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
+              }}
+              className="text-[11px] font-bold"
+            >
+              {item === 'All' ? 'All kinds' : communityTypeLabel(item)}
+            </Text>
+          </TouchableOpacity>
+        );
+      }}
+    />
+  );
+}
+
 export default function CommunityDiscoveryScreen() {
   const { tokens } = useTheme();
   const context = useCommunityContext();
@@ -78,12 +162,12 @@ export default function CommunityDiscoveryScreen() {
   const [sort, setSort] = useState<CommunityDiscoverySort>('relevance');
   const [onlyUnjoined, setOnlyUnjoined] = useState(false);
 
-  const directory = useCommunityDirectory({
+  const directory = useCommunityDirectoryPages({
     query: query.trim() || undefined,
     types: type === 'All' ? undefined : [type],
     sort,
     includeJoined: !onlyUnjoined,
-    limit: 30,
+    limit: PAGE_SIZE,
   });
 
   const suggestions = useCommunitySuggestions(activeLocation.countryCode);
@@ -96,9 +180,9 @@ export default function CommunityDiscoveryScreen() {
     if (directory.unavailable === 'feature-disabled') return 'feature-disabled';
     if (directory.isLoading) return 'loading';
     if (directory.isError) return isOnline ? 'error' : 'offline';
-    if ((directory.data?.items.length ?? 0) === 0) return 'empty';
+    if (directory.entries.length === 0) return 'empty';
     return null;
-  }, [directory.data, directory.isError, directory.isLoading, directory.unavailable, isOnline]);
+  }, [directory.entries, directory.isError, directory.isLoading, directory.unavailable, isOnline]);
 
   const showSuggestions =
     !query.trim() && type === 'All' && (suggestions.data?.length ?? 0) > 0 && !onlyUnjoined;
@@ -159,14 +243,15 @@ export default function CommunityDiscoveryScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollEndFlatList
-        data={directory.data?.items ?? []}
-        keyExtractor={(entry) => entry.community.id}
+      <ScrollEndFlashList
+        data={directory.entries}
+        keyExtractor={keyOf}
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 40 }}
-        // §77: 1,200 communities cost the same to scroll as 20.
-        initialNumToRender={12}
-        windowSize={7}
-        removeClippedSubviews
+        // §77: 1,200 communities cost the same to scroll as 20. The list draws the
+        // rows near the screen and recycles the rest, and reads the next page as
+        // the member nears the end. After a page fails it waits for "Try again"
+        // below, rather than asking again at every touch of the end.
+        onEndReached={directory.loadMoreFailed ? undefined : directory.loadMore}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
           <View>
@@ -203,44 +288,13 @@ export default function CommunityDiscoveryScreen() {
             ) : null}
 
             {/* Type chips */}
-            <FlatList
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              data={TYPE_FILTERS}
-              keyExtractor={(item) => item}
-              className="mb-2"
-              renderItem={({ item }) => {
-                const isActive = type === item;
-                return (
-                  <TouchableOpacity
-                    accessible
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={`Show ${item === 'All' ? 'all kinds of community' : communityTypeLabel(item)}`}
-                    onPress={() => {
-                      setType(item);
-                      trackCommunityEvent('community.filter.applied', {
-                        scope: item,
-                      });
-                    }}
-                    activeOpacity={0.7}
-                    style={{
-                      backgroundColor: isActive
-                        ? tokens.color.primary[500]
-                        : tokens.color.neutral[100],
-                    }}
-                    className="rounded-full px-3 py-1.5 mr-2"
-                  >
-                    <Text
-                      style={{
-                        color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
-                      }}
-                      className="text-[11px] font-bold"
-                    >
-                      {item === 'All' ? 'All kinds' : communityTypeLabel(item)}
-                    </Text>
-                  </TouchableOpacity>
-                );
+            <TypeChips
+              selected={type}
+              onSelect={(item) => {
+                setType(item);
+                trackCommunityEvent('community.filter.applied', {
+                  scope: item,
+                });
               }}
             />
 
@@ -337,25 +391,12 @@ export default function CommunityDiscoveryScreen() {
                 className="text-[10px] font-black uppercase tracking-widest mb-2"
               >
                 {query.trim() ? 'Search results' : 'All communities'}
-                {typeof directory.data?.totalCount === 'number'
-                  ? ` · ${directory.data.totalCount}`
-                  : ''}
+                {directory.totalCount !== null ? ` · ${directory.totalCount}` : ''}
               </Text>
             ) : null}
           </View>
         }
-        renderItem={({ item }) => (
-          <CommunityRow
-            community={item.community}
-            membershipState={item.membershipState}
-            isPrimary={item.isPrimary}
-            reason={item.reason}
-            onPress={() => {
-              trackCommunityEvent('community.viewed', { communityId: item.community.id });
-              router.push(`/community/${item.community.slug}`);
-            }}
-          />
-        )}
+        renderItem={renderEntry}
         ListEmptyComponent={
           unavailable ? (
             <CommunityUnavailablePanel
@@ -364,7 +405,7 @@ export default function CommunityDiscoveryScreen() {
               gapKey="communityDirectory"
               onAction={
                 unavailable === 'error' || unavailable === 'offline'
-                  ? () => void directory.refetch()
+                  ? directory.refetch
                   : undefined
               }
             />
@@ -372,6 +413,41 @@ export default function CommunityDiscoveryScreen() {
         }
         ListFooterComponent={
           <View className="mt-4">
+            {directory.isFetchingMore ? (
+              <View className="items-center py-4">
+                <ActivityIndicator
+                  accessibilityLabel="Loading more communities"
+                  color={tokens.color.text.placeholder}
+                />
+              </View>
+            ) : directory.loadMoreFailed ? (
+              // The rows already read stay; only the next page is asked for again.
+              <View className="items-center py-3 mb-2">
+                <Text
+                  style={{ color: tokens.color.text.secondary }}
+                  className="text-[11px] font-semibold text-center mb-2"
+                >
+                  We could not load more communities just now.
+                </Text>
+                <TouchableOpacity
+                  accessible
+                  accessibilityRole="button"
+                  accessibilityLabel="Try again to load more communities"
+                  onPress={directory.loadMore}
+                  activeOpacity={0.8}
+                  style={{
+                    backgroundColor: tokens.color.surface.card,
+                    borderColor: tokens.color.border.default,
+                  }}
+                  className="rounded-full border px-5 py-2"
+                >
+                  <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
+                    Try again
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
             <TouchableOpacity
               accessible
               accessibilityRole="button"
