@@ -35,7 +35,12 @@ jest.mock('expo-router', () => {
     Screen: () => null,
   });
 
-  return { Stack: MockStack, router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() } };
+  // The wallet layout reads its route, to leave a receipt capturable (FSEC-008).
+  return {
+    Stack: MockStack,
+    router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+    useSegments: () => ['wallet'],
+  };
 });
 
 /** Every member-only group, and what a frame of it would show the wrong person. */

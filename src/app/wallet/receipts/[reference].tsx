@@ -13,6 +13,10 @@
 // **anonymous** gift is not in `giving/me` either, because no donor identifier
 // was stored. Somebody following a receipt notification for an anonymous
 // donation will not find it here, and the honest thing is to explain why.
+//
+// It is the one wallet screen a member may capture. The wallet layout lifts its
+// screen-capture protection here (FSEC-008), because a screenshot is the only
+// way the app offers to keep a receipt.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo } from 'react';

@@ -33,6 +33,7 @@ import { Button } from '@/components/Button';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useAuthStore } from '@/store/auth';
 import { useSubmitVerification } from '@/hooks/trust';
+import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import { mediaDocumentReference } from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
 
@@ -56,6 +57,8 @@ const WIZARD_STEPS: Step[] = ['document_select', 'capture', 'selfie'];
 const STEP_TITLES = ['Choose a document', 'Photograph it', 'Add a selfie'];
 
 export default function IdentityVerificationScreen() {
+  // The member photographs an identity document here (FSEC-008).
+  useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.identityVerification);
   // `submitted` replaced `success`. The screen can report that documents were
   // received; it cannot report that they were accepted.
   const [step, setStep] = useState<Step>('intro');

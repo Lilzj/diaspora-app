@@ -1,5 +1,6 @@
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import { RequireMember } from '@/components/RequireMember';
+import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 
 /**
  * The wallet stack.
@@ -13,9 +14,22 @@ import { RequireMember } from '@/components/RequireMember';
  * mean every billing notification falling back to the inbox.
  */
 export default function WalletLayout() {
+  // Balances, history and payout accounts stay out of screenshots, recordings
+  // and the recent-apps preview (FSEC-008), on every screen this stack holds or
+  // will hold. A receipt is the one exception: a member may need to keep it as
+  // proof of a payment, and a screenshot is the only way the app offers.
+  const segments = useSegments();
+  useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.wallet, !isReceipt(segments));
+
   return (
     <RequireMember>
       <Stack screenOptions={{ headerShown: false }} />
     </RequireMember>
   );
+}
+
+/** Whether the screen showing is a receipt, `/wallet/receipts/{reference}`. */
+function isReceipt(segments: readonly string[]): boolean {
+  const wallet = segments.indexOf('wallet');
+  return wallet >= 0 && segments[wallet + 1] === 'receipts';
 }

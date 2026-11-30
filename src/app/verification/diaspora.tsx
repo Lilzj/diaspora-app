@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, Platform, Modal, FlatList, TouchableWithoutFeedback, KeyboardAvoidingView } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -8,9 +8,9 @@ import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
-import type { VerificationStatus } from '@/types/trust';
+import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
+import type { VerificationStatus, WireVerificationDocumentType } from '@/types/trust';
 import { mediaDocumentReference, SUPPORTING_NOTES_MAX_LENGTH } from '@/lib/api/trust-api';
-import type { WireVerificationDocumentType } from '@/types/trust';
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
 import { formatDocumentType } from '@/utils/format';
@@ -93,8 +93,8 @@ interface VerificationDraftData {
 }
 
 export default function DiasporaVerificationWizard() {
+  useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.diasporaVerification); // ID documents (FSEC-008)
   const tokens = useThemeTokens();
-  const insets = useSafeAreaInsets();
   const authStore = useAuthStore();
   const { submitDiaspora, error: submitError } = useSubmitVerification();
   // What the member already sent. Before 7 Oct 2026 this screen never asked, so a
