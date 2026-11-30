@@ -36,6 +36,7 @@ import { router } from 'expo-router';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
+import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import {
   isVerificationGranted,
   isVerificationInFlight,
@@ -68,6 +69,8 @@ const COUNTRY_DOCUMENT_OPTIONS: { key: WireVerificationDocumentType; label: stri
 ];
 
 export default function CountryVerificationScreen() {
+  // The member uploads a residence document here (FSEC-008).
+  useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.countryVerification);
   const { showAlert } = useNotification();
   const { submitCountry, isPending, error: submitError } = useSubmitVerification();
 
