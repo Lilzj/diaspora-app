@@ -392,10 +392,12 @@ export interface ScopeProjection {
  * Projects a scope onto the parameters certified routes accept.
  *
  * `lookup` resolves a community id to its record. A community the client has not
- * loaded contributes nothing to the projection and is reported in
- * `unexpressed`, so a scope containing an unknown id narrows the request rather
- * than silently widening it — the failure mode that would otherwise show a
- * member the whole platform when they asked for one community.
+ * loaded contributes nothing to the projection, so a scope containing an unknown
+ * id narrows the request rather than silently widening it — the failure mode
+ * that would otherwise show a member the whole platform when they asked for one
+ * community. It is not listed in `unexpressed`, which names communities, though
+ * this comment used to say it was. `useAvailableCommunities` reads by id every
+ * community a scope can hold, so an id stays unknown only while that read runs.
  */
 export function projectScope(
   scope: CommunityScope,
@@ -432,7 +434,7 @@ export function projectScope(
     const community = lookup(id);
 
     if (!community) {
-      // Not loaded. Nothing to project, and saying so is better than dropping it.
+      // Not loaded yet: nothing to project from. See above.
       continue;
     }
 

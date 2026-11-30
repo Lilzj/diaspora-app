@@ -1,25 +1,25 @@
 // The community an event was posted in ("Post in community", 21 Oct 2026).
 //
 // `EventResponse.communityId` carries only the id, so the name and slug come
-// from the community directory the app already holds. A community this member
-// cannot see in it is still named as "a community" rather than hidden — the
-// event says where it was posted, it just cannot open a page it cannot read.
+// from the communities the app already holds, or from a read of that one
+// community by id when it holds no name for it. A community this member cannot
+// read is still named as "a community" rather than hidden — the event says
+// where it was posted, it just cannot open a page it cannot read.
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useAvailableCommunities } from '@/hooks/communities';
+import { useNamedCommunity } from '@/hooks/communities';
 import { useThemeTokens } from '@/design-system';
 
 export function EventCommunityLink({ communityId }: { communityId: string | null | undefined }) {
   const tokens = useThemeTokens();
-  const { lookup } = useAvailableCommunities();
+  const community = useNamedCommunity(communityId);
 
   if (!communityId) return null;
 
-  const community = lookup(communityId);
   const name = community?.name?.trim() || 'a community';
   const slug = community?.slug ?? null;
 
