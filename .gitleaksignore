@@ -1,0 +1,102 @@
+# Findings gitleaks reports in this repository's history that are not secrets.
+#
+# The "Secret scan" step in .github/workflows/ci.yml runs gitleaks over every commit reachable
+# from HEAD and fails on any finding not listed here (the backend's BSEC-008, item 5). Each entry
+# is a fingerprint, commit:file:rule:line, so it names one line of one commit and cannot hide a
+# secret added later, even on the same line of the same file. gitleaks would also accept
+# file:rule:line without the commit, which ignores that line in every commit, and
+# src/config/__tests__/secret-scan.test.ts refuses that form.
+#
+# To add an entry, take the Fingerprint from the failing log, confirm the value is not a
+# credential, and add it under a comment saying what the value is. A real credential is rotated
+# before its entry is added: it is in history for good, and only rotation makes it worthless. For
+# a test value in new code, a gitleaks:allow comment on the line itself does the same job.
+#
+# First run, 1 December 2026, gitleaks 8.30.1: master's history up to 87c5def held the 79
+# findings below, none of them a credential anything still accepts.
+
+# Refresh tokens that the runtime remediation recorded as evidence on 22 August 2026. Under the
+# configuration the backend had then and has now, a refresh token lasts 30 days and a session
+# 90. These are more than 100 days old, so none of them can be redeemed.
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-body-binding.json:generic-api-key:58
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-body-binding.json:generic-api-key:380
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-body-binding.json:generic-api-key:702
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-defects-004-005.json:generic-api-key:58
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-defects-004-005.json:generic-api-key:380
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-defects-004-005.json:generic-api-key:702
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:58
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:380
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:702
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:1162
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:1484
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:1806
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:2266
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:2588
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:2910
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:3370
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:3692
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:4014
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:4474
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:4796
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:5118
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:5578
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:5900
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:6222
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:6682
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:7004
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:7326
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:7786
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:8108
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:8430
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:8890
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:9212
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:9994
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:10316
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:10638
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:11098
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:11420
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:11742
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:12202
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:12524
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:12846
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:13306
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:13628
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:13950
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:14410
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:14732
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:15054
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:15514
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:15836
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:16158
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:16618
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:16940
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-outbox-stress.json:generic-api-key:17262
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:58
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:380
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:846
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:1284
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:1606
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:1927
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:2402
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:2724
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:3045
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:3430
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase2-auth.json:generic-api-key:3752
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase4-signalr.json:generic-api-key:58
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase4-signalr.json:generic-api-key:380
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase4-signalr.json:generic-api-key:702
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase4-signalr.json:generic-api-key:1162
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase4-signalr.json:generic-api-key:1484
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase4-signalr.json:generic-api-key:1806
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase6-push-backend.json:generic-api-key:58
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase6-push-backend.json:generic-api-key:380
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase6-push-backend.json:generic-api-key:702
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase6-push-backend.json:generic-api-key:1261
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase6-push-backend.json:generic-api-key:1583
+0b2e91fd1d0955ad46b3c00e3c8a63237c9bb11a:runtime-remediation/evidence/evidence-phase6-push-backend.json:generic-api-key:1905
+
+# Token-shaped test values. The app-link token is base64url fragments of abc, def and ghi, and
+# the two idempotency keys are labels.
+43844db500772e318db50afcac1c990be1d9c593:src/lib/__tests__/app-links.test.ts:generic-api-key:23
+8d2a9aedbf7554cf871c469d289df2298f2a821b:src/lib/__tests__/community-journeys.test.ts:generic-api-key:228
+8d2a9aedbf7554cf871c469d289df2298f2a821b:src/lib/__tests__/financial-api.integration.test.ts:generic-api-key:311
