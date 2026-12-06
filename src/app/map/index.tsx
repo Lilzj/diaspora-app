@@ -61,6 +61,7 @@ import { heatLayerNeedsCountry, heatLayerProblem } from '@/lib/maps/geo-client';
 import { trackMapsEvent } from '@/lib/maps/analytics';
 import { boundsToViewport, openingViewport, viewportToBounds, viewportToZoom } from '@/lib/maps/geo';
 import { isMapEmpty, resultsInAreaLabel, totalOfClusters } from '@/lib/maps/server-clusters';
+import { useClosableLayerNote } from '@/lib/maps/layer-note';
 import { useChromeInset } from '@/components/layout/bottom-inset';
 import {
   DISCOVERY_CATEGORIES,
@@ -198,6 +199,9 @@ export default function MapDiscoveryScreen() {
             ? 'This layer could not be loaded. Check your connection and try again.'
             : 'This layer could not be loaded just now.')
         : null;
+  // The layer's note (its legend, or the notice in its place) can be closed, so
+  // the map under it can be read. Picking a layer opens it again.
+  const layerNote = useClosableLayerNote(activeLayer, heatNotice);
   const realtime = useMapRealtime(bounds, categories.includes('alert'));
 
   // Zoomed out, the map draws the platform's totals per town rather than a
@@ -400,6 +404,7 @@ export default function MapDiscoveryScreen() {
             active={activeLayer}
             onChange={(layer) => {
               setActiveLayer(layer);
+              layerNote.reopen();
               if (layer) trackMapsEvent('maps.layer.selected', { layerId: layer });
             }}
             timeRange={timeRange}
@@ -445,11 +450,11 @@ export default function MapDiscoveryScreen() {
               onPress={handleSearchThisArea}
             />
 
-            {heatNotice ? (
+            {layerNote.isOpen && heatNotice ? (
               <View className="absolute left-3 right-3 bottom-3">
-                <HeatLayerNotice message={heatNotice} />
+                <HeatLayerNotice message={heatNotice} onClose={layerNote.close} />
               </View>
-            ) : activeLayer && heat.data ? (
+            ) : layerNote.isOpen && activeLayer && heat.data ? (
               <View className="absolute left-3 right-3 bottom-3">
                 <HeatMapLegend
                   data={heat.data}
@@ -457,6 +462,7 @@ export default function MapDiscoveryScreen() {
                   countryCode={
                     heatLayerNeedsCountry(activeLayer, safetySource) ? heatCountry : null
                   }
+                  onClose={layerNote.close}
                 />
               </View>
             ) : null}

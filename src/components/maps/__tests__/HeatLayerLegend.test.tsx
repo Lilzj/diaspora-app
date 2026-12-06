@@ -9,9 +9,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
-import { HeatMapLegend, LayerPicker, heatUnavailableCopy } from '@/components/maps';
+import { HeatLayerNotice, HeatMapLegend, LayerPicker, heatUnavailableCopy } from '@/components/maps';
 import { heatLayerDefinition, type CertifiedHeatLayer } from '@/lib/maps/geo-client';
 
 function renderWithTheme(node: React.ReactElement) {
@@ -196,5 +196,42 @@ describe('the layer picker', () => {
     ).toEqual({ selected: true });
     fireEvent.press(screen.getByTestId('safety-source-police-recorded-crime'));
     expect(onSource).toHaveBeenCalledWith('police-recorded-crime');
+  });
+});
+
+// A layer's note covered half the map with no way to close it (6 Dec 2026).
+describe("closing a layer's note", () => {
+  it('offers no close button unless the screen can close it', () => {
+    renderWithTheme(<HeatMapLegend data={layer()} />);
+
+    expect(screen.queryByTestId('heat-layer-note-close')).toBeNull();
+  });
+
+  it('closes the legend', () => {
+    const onClose = jest.fn();
+    renderWithTheme(<HeatMapLegend data={layer()} onClose={onClose} />);
+
+    fireEvent.press(screen.getByRole('button', { name: `Close the ${layer().layer.label} note` }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the button out of the legend that a screen reader reads as one', () => {
+    renderWithTheme(<HeatMapLegend data={layer()} onClose={jest.fn()} />);
+
+    expect(within(screen.getByTestId('heat-map-legend')).queryByTestId('heat-layer-note-close')).toBeNull();
+    expect(screen.getByTestId('heat-layer-note-close')).toBeTruthy();
+  });
+
+  it('closes the notice that stands in for a legend', () => {
+    const onClose = jest.fn();
+    renderWithTheme(
+      <HeatLayerNotice message="This layer could not be loaded just now." onClose={onClose} />
+    );
+
+    expect(within(screen.getByTestId('heat-layer-notice')).queryByTestId('heat-layer-note-close')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Close this note' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

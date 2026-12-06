@@ -331,12 +331,15 @@ export function HeatMapLegend({
   data,
   requestedTimeRange,
   countryCode,
+  onClose,
 }: {
   data: HeatMapLayerData & { timeBasis?: string | null };
   /** The range asked for, so a server that ignored it is said to have. */
   requestedTimeRange?: HeatMapTimeRange;
   /** The country sent with a rent or police layer, named so it is never silent. */
   countryCode?: string | null;
+  /** Shows a close button, so the map under the legend can be read. */
+  onClose?: () => void;
 }) {
   const { tokens } = useTheme();
   const isRelative = data.scale === 'relative-to-viewport';
@@ -346,158 +349,168 @@ export function HeatMapLegend({
   const credit = heatLayerCredit(data);
   const reason = available ? null : heatUnavailableCopy(data.unavailableReason);
 
+  // The close button sits beside the block a screen reader reads as one, not
+  // inside it: an accessible View swallows any button among its children.
   return (
     <View
       style={{
         backgroundColor: tokens.color.surface.card,
         borderColor: tokens.color.border.default,
       }}
-      className="rounded-2xl border p-3.5"
-      accessible
-      accessibilityRole="text"
-      // The whole legend as one sentence. A gradient is invisible to a screen
-      // reader and this is the only representation of it there is.
-      accessibilityLabel={[
-        `${data.layer.label} layer.`,
-        data.layer.description,
-        reason ? `Not available here. ${reason}` : '',
-        available
-          ? isRelative
-            ? 'The colour scale is fitted to what is currently on screen, so a quiet area can still show bright spots.'
-            : 'The colour scale is absolute.'
-          : '',
-        available
-          ? `Values range from ${formatHeatValue(data, data.minValue)} to ${formatHeatValue(
-              data,
-              data.maxValue
-            )}. ${valueUnitLine(data)}`
-          : '',
-        available ? `${data.points.length} squares shown.` : '',
-        withheld.length > 0
-          ? `${withheld.length} squares withheld, shown in grey: too few to show, which is not zero.`
-          : '',
-        windowLine ?? '',
-        countryCode ? `Compared within ${countryCode}.` : '',
-        credit ?? '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      testID="heat-map-legend"
+      className="rounded-2xl border p-3.5 flex-row items-start"
     >
-      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
-        {data.layer.label}
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-semibold leading-relaxed mt-1"
+      <View
+        className="flex-1"
+        accessible
+        accessibilityRole="text"
+        // The whole legend as one sentence. A gradient is invisible to a screen
+        // reader and this is the only representation of it there is.
+        accessibilityLabel={[
+          `${data.layer.label} layer.`,
+          data.layer.description,
+          reason ? `Not available here. ${reason}` : '',
+          available
+            ? isRelative
+              ? 'The colour scale is fitted to what is currently on screen, so a quiet area can still show bright spots.'
+              : 'The colour scale is absolute.'
+            : '',
+          available
+            ? `Values range from ${formatHeatValue(data, data.minValue)} to ${formatHeatValue(
+                data,
+                data.maxValue
+              )}. ${valueUnitLine(data)}`
+            : '',
+          available ? `${data.points.length} squares shown.` : '',
+          withheld.length > 0
+            ? `${withheld.length} squares withheld, shown in grey: too few to show, which is not zero.`
+            : '',
+          windowLine ?? '',
+          countryCode ? `Compared within ${countryCode}.` : '',
+          credit ?? '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        testID="heat-map-legend"
       >
-        {data.layer.description}
-      </Text>
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+          {data.layer.label}
+        </Text>
+        <Text
+          style={{ color: tokens.color.text.secondary }}
+          className="text-[11px] font-semibold leading-relaxed mt-1"
+        >
+          {data.layer.description}
+        </Text>
 
-      {reason ? (
-        <View testID="heat-layer-unavailable" className="mt-2.5">
-          <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-black">
-            Not available here
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-semibold leading-relaxed mt-0.5"
-          >
-            {reason}
-          </Text>
-        </View>
-      ) : (
-        <>
-          <View className="flex-row items-center mt-2.5">
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black mr-2"
-              testID="heat-legend-min"
-            >
-              {formatHeatValue(data, data.minValue)}
+        {reason ? (
+          <View testID="heat-layer-unavailable" className="mt-2.5">
+            <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-black">
+              Not available here
             </Text>
-            <View className="flex-1 flex-row h-2 rounded-full overflow-hidden">
-              {HEAT_GRADIENT.map((color) => (
-                <View key={color} style={{ backgroundColor: color, flex: 1 }} />
-              ))}
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="text-[11px] font-semibold leading-relaxed mt-0.5"
+            >
+              {reason}
+            </Text>
+          </View>
+        ) : (
+          <>
+            <View className="flex-row items-center mt-2.5">
+              <Text
+                style={{ color: tokens.color.text.placeholder }}
+                className="text-[10px] font-black mr-2"
+                testID="heat-legend-min"
+              >
+                {formatHeatValue(data, data.minValue)}
+              </Text>
+              <View className="flex-1 flex-row h-2 rounded-full overflow-hidden">
+                {HEAT_GRADIENT.map((color) => (
+                  <View key={color} style={{ backgroundColor: color, flex: 1 }} />
+                ))}
+              </View>
+              <Text
+                style={{ color: tokens.color.text.placeholder }}
+                className="text-[10px] font-black ml-2"
+                testID="heat-legend-max"
+              >
+                {formatHeatValue(data, data.maxValue)}
+              </Text>
             </View>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black ml-2"
-              testID="heat-legend-max"
+              className="text-[10px] font-bold mt-1"
             >
-              {formatHeatValue(data, data.maxValue)}
+              {valueUnitLine(data)}
+            </Text>
+          </>
+        )}
+
+        {withheld.length > 0 ? (
+          <View className="flex-row items-center mt-2" testID="heat-legend-withheld">
+            <View
+              style={{
+                width: 12,
+                height: 12,
+                backgroundColor: WITHHELD_FILL,
+                borderColor: WITHHELD_STROKE,
+                borderWidth: 1,
+              }}
+            />
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="text-[10px] font-bold ml-2 flex-1"
+            >
+              Withheld ({withheld.length}): too few to show. Not zero.
             </Text>
           </View>
+        ) : null}
+
+        {available && isRelative ? (
+          <Text
+            style={{ color: tokens.color.warning.default }}
+            className="text-[10px] font-bold mt-2 leading-relaxed"
+          >
+            Colours are relative to what is on screen — a quiet area can still show bright spots.
+          </Text>
+        ) : null}
+
+        {windowLine ? (
+          <Text
+            style={{ color: tokens.color.text.placeholder }}
+            className="text-[10px] font-bold mt-1.5"
+            testID="heat-legend-window"
+          >
+            {windowLine}
+          </Text>
+        ) : null}
+
+        {countryCode ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[10px] font-bold mt-1"
+            testID="heat-legend-country"
           >
-            {valueUnitLine(data)}
+            Compared within {countryCode}.
           </Text>
-        </>
-      )}
+        ) : null}
 
-      {withheld.length > 0 ? (
-        <View className="flex-row items-center mt-2" testID="heat-legend-withheld">
-          <View
-            style={{
-              width: 12,
-              height: 12,
-              backgroundColor: WITHHELD_FILL,
-              borderColor: WITHHELD_STROKE,
-              borderWidth: 1,
-            }}
-          />
+        {credit ? (
           <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-bold ml-2 flex-1"
+            style={{ color: tokens.color.text.placeholder }}
+            className="text-[10px] font-semibold mt-1.5 leading-relaxed"
+            testID="heat-legend-credit"
           >
-            Withheld ({withheld.length}): too few to show. Not zero.
+            {credit}
           </Text>
-        </View>
-      ) : null}
+        ) : null}
 
-      {available && isRelative ? (
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-bold mt-2 leading-relaxed"
-        >
-          Colours are relative to what is on screen — a quiet area can still show bright spots.
-        </Text>
-      ) : null}
+        <FreshnessNote freshness={data.freshness} compact />
+      </View>
 
-      {windowLine ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-1.5"
-          testID="heat-legend-window"
-        >
-          {windowLine}
-        </Text>
+      {onClose ? (
+        <LayerNoteClose label={`Close the ${data.layer.label} note`} onPress={onClose} />
       ) : null}
-
-      {countryCode ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-1"
-          testID="heat-legend-country"
-        >
-          Compared within {countryCode}.
-        </Text>
-      ) : null}
-
-      {credit ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold mt-1.5 leading-relaxed"
-          testID="heat-legend-credit"
-        >
-          {credit}
-        </Text>
-      ) : null}
-
-      <FreshnessNote freshness={data.freshness} compact />
     </View>
   );
 }
@@ -506,7 +519,7 @@ export function HeatMapLegend({
  * What stands where a layer would be when it cannot be asked for, or was
  * refused: a missing country, or the server's refusal in its own words.
  */
-export function HeatLayerNotice({ message }: { message: string }) {
+export function HeatLayerNotice({ message, onClose }: { message: string; onClose?: () => void }) {
   const { tokens } = useTheme();
 
   return (
@@ -515,19 +528,48 @@ export function HeatLayerNotice({ message }: { message: string }) {
         backgroundColor: tokens.color.surface.card,
         borderColor: tokens.color.border.default,
       }}
-      className="rounded-2xl border p-3.5"
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={message}
-      testID="heat-layer-notice"
+      className="rounded-2xl border p-3.5 flex-row items-start"
     >
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-semibold leading-relaxed"
+      <View
+        className="flex-1"
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={message}
+        testID="heat-layer-notice"
       >
-        {message}
-      </Text>
+        <Text
+          style={{ color: tokens.color.text.secondary }}
+          className="text-[11px] font-semibold leading-relaxed"
+        >
+          {message}
+        </Text>
+      </View>
+
+      {onClose ? <LayerNoteClose label="Close this note" onPress={onClose} /> : null}
     </View>
+  );
+}
+
+/**
+ * The close button on a layer's note (6 Dec 2026). The note covered half the
+ * map for as long as its layer was on, with no way to put it away. The same
+ * size as the marker preview's, with a slop that makes the target 44 by 44.
+ */
+function LayerNoteClose({ label, onPress }: { label: string; onPress: () => void }) {
+  const { tokens } = useTheme();
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      style={{ backgroundColor: tokens.color.neutral[100], width: 32, height: 32 }}
+      className="rounded-full items-center justify-center ml-2"
+      testID="heat-layer-note-close"
+    >
+      <Ionicons name="close" size={15} color={tokens.color.text.secondary} />
+    </Pressable>
   );
 }
 
