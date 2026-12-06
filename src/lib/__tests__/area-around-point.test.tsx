@@ -271,6 +271,24 @@ describe('the area screen', () => {
     expect(screen.getByLabelText('At least 12 items for sale within 2 kilometres')).toBeTruthy();
     for (const km of [1, 2, 5, 10]) expect(screen.getByTestId(`area-radius-${km}`)).toBeTruthy();
   });
+
+  // 6 Dec 2026: a services total on the map opens this screen, which had no services tile.
+  it('counts the services around the point, beside the other counts', () => {
+    renderScreen(
+      toAreaReport(
+        nairobi({ resourceCounts: { housing: 3, marketplace: 12, jobs: 4, providers: 5, events: 2, updates: 7 } })
+      )
+    );
+
+    expect(screen.getByLabelText('5 services within 2 kilometres')).toBeTruthy();
+    expect(screen.getByTestId('area-count-providers')).toBeTruthy();
+  });
+
+  it('says services were not counted, never zero, when the server sends no count for them', () => {
+    renderScreen(toAreaReport(nairobi()));
+
+    expect(screen.getByLabelText('Services: not counted here')).toBeTruthy();
+  });
 });
 
 describe('insights and activity around a point', () => {

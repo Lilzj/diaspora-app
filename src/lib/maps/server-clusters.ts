@@ -168,6 +168,33 @@ export function toMapCluster(cell: ClusterWire): MapCluster | null {
   };
 }
 
+/**
+ * What the totals a map is drawing add up to, or 0 when it draws none.
+ *
+ * **Why the map needs this (6 Dec 2026).** Zoomed out, the map draws town totals instead of
+ * individual results, and the list and the empty state still counted individual results. Over
+ * Mauritius a member saw an orange services total and, on top of it, "Nothing here yet", and the
+ * list said "0 results". Every "is there anything here" decision now counts the totals as well.
+ */
+export function totalOfClusters(clusters: readonly MapCluster[] | null | undefined): number {
+  if (!clusters) return 0;
+  return clusters.reduce((sum, cluster) => sum + (Number.isFinite(cluster.count) ? cluster.count : 0), 0);
+}
+
+/** Whether the map may say "Nothing here yet": only when it has no results and draws no totals. */
+export function isMapEmpty(resultsCount: number, totalsCount: number): boolean {
+  return resultsCount === 0 && totalsCount === 0;
+}
+
+/**
+ * The list's heading. Results when there are any; the drawn totals when the map is counting
+ * towns and has no individual results to list, because those totals are what is on screen.
+ */
+export function resultsInAreaLabel(resultsCount: number, totalsCount: number): string {
+  const count = resultsCount === 0 && totalsCount > 0 ? totalsCount : resultsCount;
+  return `${count} result${count === 1 ? '' : 's'} in this area`;
+}
+
 function isFiniteBounds(bounds: { north: number; south: number; east: number; west: number }): boolean {
   return [bounds.north, bounds.south, bounds.east, bounds.west].every((value) => Number.isFinite(value));
 }
