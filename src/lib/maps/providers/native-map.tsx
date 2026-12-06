@@ -38,6 +38,7 @@ import type { GeoCoordinate, MapCluster, MapMarker, MapViewport, MarkerCategory 
 import { getMapProviderConfig } from '@/config/map-config';
 import { MAP_PROVIDER_GAPS } from '@/config/map-provider-gaps';
 import { CATEGORY_COLOR } from './canvas-map';
+import { useTracksUntilDrawn } from '@/lib/maps/marker-snapshot';
 import type { MapSurfaceProps, MapSurfaceProvider } from './types';
 import { heatLayerPolygons } from '../heat-shapes';
 
@@ -249,50 +250,98 @@ export function NativeMapSurface(props: MapSurfaceProps) {
       ))}
 
       {clusters.map((cluster) => (
-        <Marker
-          key={cluster.id}
-          identifier={cluster.id}
-          coordinate={toLatLng(cluster.coordinate)}
-          onPress={() => onClusterPress?.(cluster)}
-          accessibilityLabel={cluster.accessibilityLabel}
-          tracksViewChanges={false}
-        >
-          <View
-            style={{
-              minWidth: 40,
-              height: 40,
-              paddingHorizontal: 8,
-              borderRadius: 20,
-              backgroundColor: CATEGORY_COLOR[dominantCategory(cluster)],
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 3,
-              borderColor: '#FFFFFF',
-            }}
-          >
-            <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 12 }}>
-              {cluster.count > 999 ? '999+' : cluster.count}
-            </Text>
-          </View>
-        </Marker>
+        <ClusterMarker key={cluster.id} Marker={Marker} cluster={cluster} onClusterPress={onClusterPress} />
       ))}
 
       {markers.map((marker) => (
-        <Marker
+        <PinMarker
           key={marker.id}
-          identifier={marker.id}
-          coordinate={toLatLng(marker.coordinate)}
-          onPress={() => onMarkerPress?.(marker)}
-          accessibilityLabel={marker.accessibilityLabel}
-          // Off by default: leaving it on re-rasterises every pin on every
-          // frame and is the single biggest cause of a janky map on Android.
-          // The pins here are static once rendered, except the selected one.
-          tracksViewChanges={marker.id === selectedMarkerId}
-        >
-          <MarkerPin marker={marker} isSelected={marker.id === selectedMarkerId} />
-        </Marker>
+          Marker={Marker}
+          marker={marker}
+          isSelected={marker.id === selectedMarkerId}
+          onMarkerPress={onMarkerPress}
+        />
       ))}
     </MapView>
+  );
+}
+
+type NativeMarker = React.ComponentType<Record<string, unknown>>;
+
+/**
+ * A total, with its count drawn into the marker's bitmap before the bitmap is frozen. With
+ * tracking off from the first render, Android froze the bitmap before the count had laid out and
+ * every total drew as a bare disc (6 Dec 2026). See `useTracksUntilDrawn`.
+ */
+function ClusterMarker({
+  Marker,
+  cluster,
+  onClusterPress,
+}: {
+  Marker: NativeMarker;
+  cluster: MapCluster;
+  onClusterPress?: (cluster: MapCluster) => void;
+}) {
+  const category = dominantCategory(cluster);
+  const label = cluster.count > 999 ? '999+' : String(cluster.count);
+  const tracksViewChanges = useTracksUntilDrawn(`${label}:${category}`);
+
+  return (
+    <Marker
+      identifier={cluster.id}
+      coordinate={toLatLng(cluster.coordinate)}
+      onPress={() => onClusterPress?.(cluster)}
+      accessibilityLabel={cluster.accessibilityLabel}
+      tracksViewChanges={tracksViewChanges}
+    >
+      <View
+        style={{
+          minWidth: 40,
+          height: 40,
+          paddingHorizontal: 8,
+          borderRadius: 20,
+          backgroundColor: CATEGORY_COLOR[category],
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 3,
+          borderColor: '#FFFFFF',
+        }}
+      >
+        <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 12 }}>{label}</Text>
+      </View>
+    </Marker>
+  );
+}
+
+/**
+ * One result's pin. Tracking stays off once the pin has drawn, because leaving it on re-rasterises
+ * every pin on every frame and is the single biggest cause of a janky map on Android. It stays on
+ * for the selected pin, and for a moment after any pin's content changes, because a badge is text
+ * and would otherwise be frozen before it drew, like the totals' counts.
+ */
+function PinMarker({
+  Marker,
+  marker,
+  isSelected,
+  onMarkerPress,
+}: {
+  Marker: NativeMarker;
+  marker: MapMarker;
+  isSelected: boolean;
+  onMarkerPress?: (marker: MapMarker) => void;
+}) {
+  const settling = useTracksUntilDrawn(`${marker.badge ?? ''}:${marker.category}:${isSelected}`);
+
+  return (
+    <Marker
+      identifier={marker.id}
+      coordinate={toLatLng(marker.coordinate)}
+      onPress={() => onMarkerPress?.(marker)}
+      accessibilityLabel={marker.accessibilityLabel}
+      tracksViewChanges={isSelected || settling}
+    >
+      <MarkerPin marker={marker} isSelected={isSelected} />
+    </Marker>
   );
 }
 

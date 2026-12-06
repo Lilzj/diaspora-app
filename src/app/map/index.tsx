@@ -60,6 +60,7 @@ import { classifyError } from '@/lib/maps/errors';
 import { heatLayerNeedsCountry, heatLayerProblem } from '@/lib/maps/geo-client';
 import { trackMapsEvent } from '@/lib/maps/analytics';
 import { boundsToViewport, openingViewport, viewportToBounds, viewportToZoom } from '@/lib/maps/geo';
+import { isMapEmpty, resultsInAreaLabel, totalOfClusters } from '@/lib/maps/server-clusters';
 import { useChromeInset } from '@/components/layout/bottom-inset';
 import {
   DISCOVERY_CATEGORIES,
@@ -204,6 +205,13 @@ export default function MapDiscoveryScreen() {
   // the layer is the aggregate then, and two would compete.
   const serverClusters = useServerClusters(viewport, categories, !activeLayer);
   const showsTotals = serverClusters.isAvailable && serverClusters.page !== null;
+  // What the drawn totals add up to. A map drawing a total over a town must not also say "Nothing
+  // here yet" (6 Dec 2026): totals replace individual pins when zoomed out, so the empty state and
+  // the list heading count them as well as results.
+  const totalsCount = useMemo(
+    () => (showsTotals ? totalOfClusters(serverClusters.page?.clusters) : 0),
+    [serverClusters.page, showsTotals]
+  );
 
   // Place outlines were retired with the place catalogue (14 Oct 2026): the map
   // draws no boundaries and asks for none.
@@ -304,9 +312,7 @@ export default function MapDiscoveryScreen() {
         style={{ color: tokens.color.text.placeholder }}
         className="text-[10px] font-black uppercase tracking-widest"
       >
-        {search.isFetching
-          ? 'Searching…'
-          : `${results.length} result${results.length === 1 ? '' : 's'} in this area`}
+        {search.isFetching ? 'Searching…' : resultsInAreaLabel(results.length, totalsCount)}
       </Text>
 
       {showsTotals ? (
@@ -489,11 +495,15 @@ export default function MapDiscoveryScreen() {
               onOpen={handleOpen}
               ListHeaderComponent={listHeader}
               ListEmptyComponent={
-                <MapEmptyState
-                  hasFilters={categories.length < DISCOVERY_CATEGORIES.length || Boolean(query)}
-                  onClearFilters={() => setQuery('')}
-                  onWiden={handleWiden}
-                />
+                // With totals on the map and no results to list, the heading's note says how to see
+                // each one; "Nothing here yet" would contradict the totals drawn above it.
+                isMapEmpty(0, totalsCount) ? (
+                  <MapEmptyState
+                    hasFilters={categories.length < DISCOVERY_CATEGORIES.length || Boolean(query)}
+                    onClearFilters={() => setQuery('')}
+                    onWiden={handleWiden}
+                  />
+                ) : null
               }
             />
           )}
@@ -503,7 +513,7 @@ export default function MapDiscoveryScreen() {
       {/* In map-only mode the list is one control away, and the map's own
           accessibility label says so. §50 does not require the list to be on
           screen, only that it exists and is reachable. */}
-      {displayMode === 'map' && !search.isLoading && results.length === 0 && !searchError ? (
+      {displayMode === 'map' && !search.isLoading && isMapEmpty(results.length, totalsCount) && !searchError ? (
         <View className="absolute left-4 right-4 bottom-24">
           <MapEmptyState
             hasFilters={categories.length < DISCOVERY_CATEGORIES.length || Boolean(query)}
