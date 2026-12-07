@@ -1,4 +1,4 @@
-import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import axios, { isCancel, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
 
 declare module 'axios' {
@@ -210,6 +210,15 @@ apiClient.interceptors.request.use(async (config) => {
  * it is deliberately distinguished from a 500: a server that answers "no" is a
  * server the device can reach.
  *
+ * **A request this app cancelled is evidence of neither**, so it changes
+ * nothing. React Query cancels a read whose observers have gone while it was
+ * in flight — the member left the screen, or the query key moved on — and that
+ * is ordinary use. Until 7 Dec 2026 a cancellation fell into the "no response"
+ * branch below: the app marked itself offline, and React Query held every new
+ * read until some other request happened to be answered. On a device, the area
+ * screen opened from the map said "Not found" for 2 min 44 s while the network
+ * was up throughout.
+ *
  * **Nothing here logs a response body.** §21 forbids logging payment
  * information, and an interceptor that logged errors "just for debugging" is
  * exactly how a payment token ends up in a crash report.
@@ -220,6 +229,11 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (error) => {
+    // Checked first: a `CanceledError` is an `AxiosError` with no response.
+    if (isCancel(error)) {
+      return Promise.reject(error);
+    }
+
     if (axios.isAxiosError(error) && !error.response) {
       useConnectivityStore.getState().recordNetworkFailure();
       return Promise.reject(error);
