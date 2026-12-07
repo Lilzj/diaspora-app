@@ -45,7 +45,7 @@ import {
 import { useAreaReport } from '@/hooks/maps';
 import { useMemberPoint } from '@/hooks/member-point';
 import { useAreaInsights, useSubmitAreaInsight } from '@/hooks/area-insights';
-import { classifyError } from '@/lib/maps/errors';
+import { classifyRead } from '@/lib/maps/errors';
 import { trackMapsEvent } from '@/lib/maps/analytics';
 import { viewportFromCenter } from '@/lib/maps/geo';
 import { AREA_RADII_KM, DEFAULT_AREA_RADIUS_KM, type AreaReport } from '@/lib/maps/geo-client';
@@ -252,7 +252,7 @@ export default function AreaScreen() {
               ) : report.isError || !report.data ? (
                 <View className="mt-4">
                   <MapErrorState
-                    kind={report.isError ? classifyError(report.error) : 'not-found'}
+                    kind={classifyRead(report) ?? 'not-found'}
                     onRetry={() => void report.refetch()}
                   />
                 </View>
@@ -265,7 +265,7 @@ export default function AreaScreen() {
                 chosen={chosen}
                 insights={insights.data ?? []}
                 isLoading={insights.isLoading}
-                isError={insights.isError}
+                isError={insights.isError || insights.isPaused}
                 onRetry={() => void insights.refetch()}
               />
             </>

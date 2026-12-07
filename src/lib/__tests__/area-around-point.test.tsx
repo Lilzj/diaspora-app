@@ -28,6 +28,22 @@ import { fetchAreaActivity, toEventBrowseQuery } from '@/lib/api/community-life-
 
 const mockAreaReport = jest.fn();
 
+interface InsightsRead {
+  data: unknown[] | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  isPaused: boolean;
+  refetch: () => void;
+}
+const LOADED_WITH_NO_INSIGHTS: InsightsRead = {
+  data: [],
+  isLoading: false,
+  isError: false,
+  isPaused: false,
+  refetch: () => undefined,
+};
+const mockAreaInsights = jest.fn((): InsightsRead => LOADED_WITH_NO_INSIGHTS);
+
 jest.mock('@/hooks/maps', () => ({
   useAreaReport: () => mockAreaReport(),
 }));
@@ -38,7 +54,7 @@ jest.mock('@/hooks/member-point', () => ({
   }),
 }));
 jest.mock('@/hooks/area-insights', () => ({
-  useAreaInsights: () => ({ data: [], isLoading: false, isError: false }),
+  useAreaInsights: () => mockAreaInsights(),
   useSubmitAreaInsight: () => ({ mutate: jest.fn(), isPending: false, isError: false }),
 }));
 jest.mock('@/components/maps', () => ({
@@ -288,6 +304,65 @@ describe('the area screen', () => {
     renderScreen(toAreaReport(nairobi()));
 
     expect(screen.getByLabelText('Services: not counted here')).toBeTruthy();
+  });
+
+  // 7 Dec 2026: a read React Query holds for a connection is neither loading nor failed. The
+  // screen drew a held area read as "Not found — It may have been removed", and held members'
+  // notes as "Nobody has shared anything about this area yet".
+  describe('while a read is held for a connection', () => {
+    function renderWith(report: Record<string, unknown>, insights: InsightsRead = LOADED_WITH_NO_INSIGHTS) {
+      mockAreaReport.mockReturnValue({ refetch: jest.fn(), ...report });
+      mockAreaInsights.mockReturnValue(insights);
+      return render(
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <ThemeProvider>
+            <AreaScreen />
+          </ThemeProvider>
+        </SafeAreaProvider>
+      );
+    }
+
+    const HELD_REPORT = { data: undefined, isLoading: false, isError: false, isPaused: true };
+    const HELD_INSIGHTS: InsightsRead = { ...LOADED_WITH_NO_INSIGHTS, data: undefined, isPaused: true };
+
+    afterEach(() => {
+      mockAreaInsights.mockReturnValue(LOADED_WITH_NO_INSIGHTS);
+    });
+
+    it('says there is no connection, never "Not found"', () => {
+      renderWith(HELD_REPORT);
+
+      expect(screen.getByTestId('map-error-network-unavailable')).toBeTruthy();
+      expect(screen.queryByTestId('map-error-not-found')).toBeNull();
+      expect(screen.queryByText('Not found')).toBeNull();
+    });
+
+    it('still says "Not found" when the server answered that the read was not found', () => {
+      renderWith({
+        data: undefined,
+        isLoading: false,
+        isError: true,
+        isPaused: false,
+        error: { response: { status: 404 } },
+      });
+
+      expect(screen.getByTestId('map-error-not-found')).toBeTruthy();
+      expect(screen.queryByTestId('map-error-network-unavailable')).toBeNull();
+    });
+
+    it("says members' notes could not be loaded, never that nobody has shared any", () => {
+      renderWith({ data: toAreaReport(nairobi()), isLoading: false, isError: false, isPaused: false }, HELD_INSIGHTS);
+
+      expect(screen.getByText("Members' notes could not be loaded just now.")).toBeTruthy();
+      expect(screen.queryByText('Nobody has shared anything about this area yet.')).toBeNull();
+    });
+
+    it('says nobody has shared anything once the notes have loaded and there are none', () => {
+      renderWith({ data: toAreaReport(nairobi()), isLoading: false, isError: false, isPaused: false });
+
+      expect(screen.getByText('Nobody has shared anything about this area yet.')).toBeTruthy();
+      expect(screen.queryByText("Members' notes could not be loaded just now.")).toBeNull();
+    });
   });
 });
 

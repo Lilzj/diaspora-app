@@ -268,3 +268,25 @@ export function classifyError(error: unknown): MapErrorKind {
 
   return 'unknown';
 }
+
+/**
+ * Why a read that is not loading came back with nothing: it failed, or React
+ * Query is holding it until the app is online again (`isPaused`). Null when it
+ * did neither, so each screen keeps its own word for that.
+ *
+ * A held read has not loaded and has not failed, so a screen that asks only
+ * `isLoading` and `isError` falls through to whatever it says when nothing came
+ * back. On a device, the area screen said "Not found — It may have been
+ * removed" for 2 min 44 s while its read was held (7 Dec 2026). A held read is
+ * the "No connection" a request that went out and got no answer shows, and it
+ * loads by itself once the app is online.
+ */
+export function classifyRead(read: {
+  isError: boolean;
+  error: unknown;
+  isPaused: boolean;
+}): MapErrorKind | null {
+  if (read.isError) return classifyError(read.error);
+  if (read.isPaused) return 'network-unavailable';
+  return null;
+}
