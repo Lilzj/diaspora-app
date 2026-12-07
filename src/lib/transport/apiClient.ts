@@ -1,4 +1,4 @@
-import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import axios, { isCancel, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
 
 declare module 'axios' {
@@ -230,7 +230,7 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     // Checked first: a `CanceledError` is an `AxiosError` with no response.
-    if (axios.isCancel(error)) {
+    if (isCancel(error)) {
       return Promise.reject(error);
     }
 

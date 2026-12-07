@@ -18,7 +18,7 @@
 //     where after a real failure it is held until a request is answered.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import axios, { type AxiosError } from 'axios';
+import { isCancel, type AxiosError } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { QueryClient, QueryObserver, onlineManager } from '@tanstack/react-query';
 import { apiClient } from '@/lib/transport/apiClient';
@@ -104,7 +104,7 @@ describe('a cancelled request is not a lost connection', () => {
 
     const failure = (await apiClient.get('/communities').catch((error: unknown) => error)) as AxiosError;
 
-    expect(axios.isCancel(failure)).toBe(false);
+    expect(isCancel(failure)).toBe(false);
     expect(failure.response).toBeUndefined();
     expect(useConnectivityStore.getState()).toMatchObject({ isOnline: false, source: 'observed' });
   });
@@ -115,7 +115,7 @@ describe('a cancelled request is not a lost connection', () => {
 
     const failure = (await apiClient.get('/notifications/unread-count').catch((error: unknown) => error)) as AxiosError;
 
-    expect(axios.isCancel(failure)).toBe(false);
+    expect(isCancel(failure)).toBe(false);
     expect(failure.code).toBe('ECONNABORTED');
     expect(useConnectivityStore.getState()).toMatchObject({ isOnline: false, source: 'observed' });
   });
