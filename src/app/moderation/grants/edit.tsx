@@ -12,6 +12,7 @@ import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { ListError, type ListMessage } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -71,11 +72,59 @@ function Field({
   );
 }
 
+/**
+ * Why the grant this screen was opened to edit is not on it.
+ *
+ * With an id the screen edits that grant and nothing else. It used to offer
+ * "New grant" whenever the grant was not in the list, including while the list
+ * read was held, had failed or was refused. Post grant then sent a second grant,
+ * published, once the connection came back (7 Dec 2026).
+ */
+function whyNotOpened(isRead: boolean, error: unknown): { message: ListMessage; canRetry: boolean } {
+  if (isRead) {
+    return {
+      message: {
+        icon: 'help-circle-outline',
+        title: 'This grant could not be found',
+        message: 'It is not in the list of grants Diaspora sent, so it cannot be edited here. Nothing has been changed.',
+      },
+      canRetry: false,
+    };
+  }
+  if (error && isGrantAdminRefusal(error)) {
+    return {
+      message: {
+        icon: 'lock-closed-outline',
+        title: 'You can’t manage grants',
+        message: 'Posting and editing grants is for the platform’s administrators.',
+      },
+      canRetry: false,
+    };
+  }
+  if (error) {
+    return {
+      message: {
+        title: 'This grant could not be loaded',
+        message: 'Nothing has been changed. Check your connection and try again.',
+      },
+      canRetry: true,
+    };
+  }
+  // Held: React Query keeps the read until the app is online again, then sends it.
+  return {
+    message: {
+      title: 'You are offline',
+      message: 'This grant will open by itself when you are back online. Nothing has been changed.',
+    },
+    canRetry: false,
+  };
+}
+
 export default function GrantEditScreen() {
   const bottomInset = useBottomInset();
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { grants, isLoading } = useAdminGrants();
+  const { grants, isLoading, isRead, error, refetch } = useAdminGrants();
   const { save } = useGrantAdminActions();
 
   const existing = useMemo(() => (id ? grants.find((grant) => grant.grantId === id) : undefined), [grants, id]);
@@ -122,6 +171,20 @@ export default function GrantEditScreen() {
         <View className="items-center py-16">
           <ActivityIndicator />
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (id && !existing) {
+    const { message, canRetry } = whyNotOpened(isRead, error);
+    return (
+      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+        <ScreenHeader title="Edit grant" />
+        <ListError
+          {...message}
+          onRetry={canRetry ? () => void refetch() : undefined}
+          action={{ label: 'Back to grants', onPress: () => backOr('/moderation/grants') }}
+        />
       </SafeAreaView>
     );
   }
