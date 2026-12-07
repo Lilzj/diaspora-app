@@ -12,7 +12,7 @@
 // snapshot of it.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import {
+  AccessGate,
   AmountDisplay,
   FinancialErrorView,
   PaymentPendingView,
@@ -30,23 +31,58 @@ import {
   StatusBanner,
 } from '@/components/financial';
 import { usePaymentReconciliation } from '@/hooks/financial';
+import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import { describePaymentMethod, describeSubjectType, presentPaymentStatus } from '@/lib/domain/financial-status';
 import { formatMoney, isZero } from '@/lib/domain/money';
 import { shareReceipt } from '@/lib/platform/receipt-document';
+import { FinancialError } from '@/lib/transport/financial-errors';
 import { Button } from '@/components/Button';
 import { formatRelativeTime } from '@/utils/format';
 import { useNotification } from '@/providers/notification-provider';
+import { useAuthStore } from '@/store/auth';
+
+/**
+ * What the screen says while React Query holds the read because the app
+ * believes it is offline. A held read has not failed, so it carries no error,
+ * and it resumes by itself once the app is online again.
+ */
+const HELD_READ = new FinancialError({
+  kind: 'offline',
+  message: 'You are offline.',
+  hint: 'This payment will open by itself when you are back online.',
+  isRetryable: false,
+  isTerminal: false,
+  isIndeterminate: false,
+});
 
 export default function PaymentDetailScreen() {
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const accountState = useAuthStore((state) => state.user?.accountState);
 
   const { payment, isReconciling, hasTimedOut, isLoading, error, checkNow } =
     usePaymentReconciliation(id);
 
   const { showToast } = useNotification();
   const [isSharing, setSharing] = useState(false);
+
+  const refusal = useMemo(
+    () => checkAccess(FinancialPermissions.PaymentsRead, accountState, isAuthenticated),
+    [accountState, isAuthenticated]
+  );
+
+  // The read is never sent for an account that may not read payments, so it
+  // ends with no payment and no error. Say why rather than what failed.
+  if (!refusal.allowed) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+        <ScreenHeader title="Payment" showBack />
+        <AccessGate refusal={refusal} />
+      </SafeAreaView>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -61,12 +97,15 @@ export default function PaymentDetailScreen() {
     );
   }
 
+  // No payment and no error is a read React Query is holding (7 Dec 2026). This
+  // passed `error!`, null, to FinancialErrorView, which reads `error.kind`, so
+  // the screen threw.
   if (error || !payment) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
         <ScreenHeader title="Payment" showBack />
         <FinancialErrorView
-          error={error!}
+          error={error ?? HELD_READ}
           action={{ label: 'Back to wallet', onPress: () => router.replace('/wallet') }}
         />
       </SafeAreaView>

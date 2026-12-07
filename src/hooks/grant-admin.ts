@@ -21,6 +21,12 @@ export function useAdminGrants() {
   return {
     grants: query.data ?? [],
     isLoading: query.isLoading,
+    /**
+     * Whether the list has been read. `grants` is also empty while the read has
+     * not answered: held because the app believes it is offline, or failed. Only
+     * a list that was read can say a grant is not in it.
+     */
+    isRead: query.data !== undefined,
     error: query.error,
     refetch: query.refetch,
     isRefetching: query.isRefetching,
