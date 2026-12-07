@@ -80,8 +80,10 @@ describe('the map screen', () => {
     expect(source).toMatch(/<HeatLayerNotice\b(?:(?!\/>)[\s\S])*onClose=\{layerNote\.close\}/);
   });
 
-  it('draws neither once closed', () => {
-    expect(source.match(/layerNote\.isOpen && /g)?.length).toBe(2);
+  it('draws neither once closed, and draws them nowhere else', () => {
+    expect(source).toMatch(/const layerNoteCard = !layerNote\.isOpen \? null :/);
+    expect(source.match(/<HeatMapLegend\b/g)?.length).toBe(1);
+    expect(source.match(/<HeatLayerNotice\b/g)?.length).toBe(1);
   });
 
   it('opens the note again whenever a layer is picked', () => {

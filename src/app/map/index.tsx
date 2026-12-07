@@ -331,6 +331,19 @@ export default function MapDiscoveryScreen() {
     </View>
   );
 
+  // The layer's note: the notice in its place, else the legend once it has loaded. Built once, so
+  // the map draws it and "Nothing here yet" makes way for it from the same value.
+  const layerNoteCard = !layerNote.isOpen ? null : heatNotice ? (
+    <HeatLayerNotice message={heatNotice} onClose={layerNote.close} />
+  ) : activeLayer && heat.data ? (
+    <HeatMapLegend
+      data={heat.data}
+      requestedTimeRange={timeRange}
+      countryCode={heatLayerNeedsCountry(activeLayer, safetySource) ? heatCountry : null}
+      onClose={layerNote.close}
+    />
+  ) : null;
+
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       {/* ── Header ────────────────────────────────────────────────────────── */}
@@ -450,21 +463,8 @@ export default function MapDiscoveryScreen() {
               onPress={handleSearchThisArea}
             />
 
-            {layerNote.isOpen && heatNotice ? (
-              <View className="absolute left-3 right-3 bottom-3">
-                <HeatLayerNotice message={heatNotice} onClose={layerNote.close} />
-              </View>
-            ) : layerNote.isOpen && activeLayer && heat.data ? (
-              <View className="absolute left-3 right-3 bottom-3">
-                <HeatMapLegend
-                  data={heat.data}
-                  requestedTimeRange={timeRange}
-                  countryCode={
-                    heatLayerNeedsCountry(activeLayer, safetySource) ? heatCountry : null
-                  }
-                  onClose={layerNote.close}
-                />
-              </View>
+            {layerNoteCard ? (
+              <View className="absolute left-3 right-3 bottom-3">{layerNoteCard}</View>
             ) : null}
 
             {!activeLayer ? (
@@ -518,8 +518,12 @@ export default function MapDiscoveryScreen() {
 
       {/* In map-only mode the list is one control away, and the map's own
           accessibility label says so. §50 does not require the list to be on
-          screen, only that it exists and is reachable. */}
-      {displayMode === 'map' && !search.isLoading && isMapEmpty(results.length, totalsCount) && !searchError ? (
+          screen, only that it exists and is reachable.
+
+          A layer's note sits at the foot of the map too, so the card waits while
+          one is drawn and comes back once it is closed. Drawn over the note, it
+          covered what the layer's figures cannot tell you (7 Dec 2026). */}
+      {displayMode === 'map' && !search.isLoading && isMapEmpty(results.length, totalsCount) && !searchError && !layerNoteCard ? (
         <View className="absolute left-4 right-4 bottom-24">
           <MapEmptyState
             hasFilters={categories.length < DISCOVERY_CATEGORIES.length || Boolean(query)}
