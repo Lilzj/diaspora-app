@@ -45,7 +45,7 @@ import {
 import { useAreaReport } from '@/hooks/maps';
 import { useMemberPoint } from '@/hooks/member-point';
 import { useAreaInsights, useSubmitAreaInsight } from '@/hooks/area-insights';
-import { classifyError } from '@/lib/maps/errors';
+import { classifyRead } from '@/lib/maps/errors';
 import { trackMapsEvent } from '@/lib/maps/analytics';
 import { viewportFromCenter } from '@/lib/maps/geo';
 import { AREA_RADII_KM, DEFAULT_AREA_RADIUS_KM, type AreaReport } from '@/lib/maps/geo-client';
@@ -251,18 +251,8 @@ export default function AreaScreen() {
                 <MapLoadingState label="Looking at what is around…" />
               ) : report.isError || !report.data ? (
                 <View className="mt-4">
-                  {/* A read React Query is holding for a connection is not loading and has not
-                      failed, so it used to fall through to "Not found — It may have been
-                      removed". It is the same "No connection" a request that went out and got
-                      no answer shows, and it loads by itself once the app is online (7 Dec 2026). */}
                   <MapErrorState
-                    kind={
-                      report.isError
-                        ? classifyError(report.error)
-                        : report.isPaused
-                          ? 'network-unavailable'
-                          : 'not-found'
-                    }
+                    kind={classifyRead(report) ?? 'not-found'}
                     onRetry={() => void report.refetch()}
                   />
                 </View>
@@ -271,8 +261,6 @@ export default function AreaScreen() {
               )}
 
               {/* ── What members say ───────────────────────────────────────── */}
-              {/* Notes held for a connection have not loaded either: "Nobody has shared anything
-                  about this area yet" would be a claim about the area, not about the connection. */}
               <AreaInsightsSection
                 chosen={chosen}
                 insights={insights.data ?? []}

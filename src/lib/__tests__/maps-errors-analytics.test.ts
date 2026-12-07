@@ -14,7 +14,7 @@
 // a route is a location history.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { classifyError, mapErrorCopy, toMapError } from '@/lib/maps/errors';
+import { classifyError, classifyRead, mapErrorCopy, toMapError } from '@/lib/maps/errors';
 import {
   distanceBand,
   durationBand,
@@ -135,6 +135,25 @@ describe('classifying a thrown value', () => {
     expect(classifyError('boom')).toBe('unknown');
     expect(classifyError(new Error('something'))).toBe('unknown');
     expect(classifyError({ response: { status: 418 } })).toBe('unknown');
+  });
+});
+
+// 7 Dec 2026: React Query holds a read while the app reads as offline, and a held
+// read is neither loading nor failed. The area screen drew one as "Not found".
+describe('classifying a read that came back with nothing', () => {
+  it('classifies a failed read by its error', () => {
+    expect(classifyRead({ isError: true, error: { response: { status: 404 } }, isPaused: false })).toBe('not-found');
+    expect(classifyRead({ isError: true, error: { message: 'Network Error' }, isPaused: false })).toBe(
+      'network-unavailable'
+    );
+  });
+
+  it('calls a read held for a connection "no connection", never "not found"', () => {
+    expect(classifyRead({ isError: false, error: null, isPaused: true })).toBe('network-unavailable');
+  });
+
+  it('leaves a read that neither failed nor is held to the screen', () => {
+    expect(classifyRead({ isError: false, error: null, isPaused: false })).toBeNull();
   });
 });
 
