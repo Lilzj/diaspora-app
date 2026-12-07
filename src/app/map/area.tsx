@@ -251,8 +251,18 @@ export default function AreaScreen() {
                 <MapLoadingState label="Looking at what is around…" />
               ) : report.isError || !report.data ? (
                 <View className="mt-4">
+                  {/* A read React Query is holding for a connection is not loading and has not
+                      failed, so it used to fall through to "Not found — It may have been
+                      removed". It is the same "No connection" a request that went out and got
+                      no answer shows, and it loads by itself once the app is online (7 Dec 2026). */}
                   <MapErrorState
-                    kind={report.isError ? classifyError(report.error) : 'not-found'}
+                    kind={
+                      report.isError
+                        ? classifyError(report.error)
+                        : report.isPaused
+                          ? 'network-unavailable'
+                          : 'not-found'
+                    }
                     onRetry={() => void report.refetch()}
                   />
                 </View>
@@ -261,11 +271,13 @@ export default function AreaScreen() {
               )}
 
               {/* ── What members say ───────────────────────────────────────── */}
+              {/* Notes held for a connection have not loaded either: "Nobody has shared anything
+                  about this area yet" would be a claim about the area, not about the connection. */}
               <AreaInsightsSection
                 chosen={chosen}
                 insights={insights.data ?? []}
                 isLoading={insights.isLoading}
-                isError={insights.isError}
+                isError={insights.isError || insights.isPaused}
                 onRetry={() => void insights.refetch()}
               />
             </>
