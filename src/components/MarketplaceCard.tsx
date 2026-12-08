@@ -255,7 +255,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
               {priceLine()}
             </Text>
             {!swap && negotiable && (price ?? 0) > 0 && (
-              <View className="bg-surface-muted px-1 py-0.2 rounded border border-green-150">
+              <View className="bg-surface-muted px-1 py-0.2 rounded border border-success-default/30">
                 <Text className="text-[8px] font-bold text-success-default uppercase">Nego</Text>
               </View>
             )}

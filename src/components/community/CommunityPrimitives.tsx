@@ -22,7 +22,7 @@
 // stylesheet, and nothing caps text scaling.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -420,13 +420,11 @@ const LAYOUT_KEYS = new Set([
 ]);
 
 /**
- * `CreatorPrimitives.CreatorCard` next door avoids all of this by rendering
- * `onPress ? Pressable : View` as a *single* element, so there is no inner box
- * for a style to land on by mistake. That is the better shape and this could
- * adopt it — the reason it has not is that the single-element form gives up the
- * pressed-opacity feedback, which needs `Pressable`'s function style and a
- * plain `View` will not take one. Worth revisiting; not worth churning a
- * component with this many consumers for, on the day its bug was reported.
+ * `CreatorPrimitives.CreatorCard` next door renders `onPress ? Pressable : View`
+ * as a *single* element, so there is no inner box for a style to land on by
+ * mistake. This card keeps its separate surface View, and since 8 Dec 2026 its
+ * layout sits on a plain wrapping View rather than on the Pressable (see the
+ * comment at the bottom of `Card`).
  */
 
 export function Card({
@@ -443,6 +441,7 @@ export function Card({
   style?: ViewStyle;
 }) {
   const { tokens } = useTheme();
+  const [pressed, setPressed] = useState(false);
 
   /**
    * `style` used to go entirely on the inner View, which put the card's width
@@ -488,16 +487,31 @@ export function Card({
 
   if (!onPress) return inner;
 
+  /*
+   * The layout goes on a plain View around the Pressable, and the Pressable's
+   * style is a plain object. Handing the layout to the Pressable through a style
+   * *function* (`style={({ pressed }) => [layout, …]}`) did not survive on
+   * device: the Community Life hub's tiles, meant to be a two-column grid with
+   * 12 px between rows, rendered as wide as their labels with the rows touching
+   * (visual audit VI-090, 8 Dec 2026) — the rendering of a layout that never
+   * arrived, most likely dropped by NativeWind's wrapper around Pressable. A
+   * static style on a View has no such path to fall through, and the pressed
+   * feedback is the same 0.7 opacity, kept in state.
+   */
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={accessibilityHint}
-      onPress={onPress}
-      style={({ pressed }) => [layout as ViewStyle, { opacity: pressed ? 0.7 : 1 }]}
-    >
-      {inner}
-    </Pressable>
+    <View style={layout as ViewStyle}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={{ flexGrow: 1, opacity: pressed ? 0.7 : 1 }}
+      >
+        {inner}
+      </Pressable>
+    </View>
   );
 }
 

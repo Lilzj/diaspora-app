@@ -7,6 +7,8 @@ import { SettingsItem, SettingsGroup } from '@/components/SettingsItem';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { router } from 'expo-router';
 import { useNotification } from '@/providers/notification-provider';
+import { BrandMark } from '@/components/brand/BrandMark';
+import { appVersionLabel } from '@/lib/platform/app-version';
 
 export default function AboutSettingsScreen() {
   const { showAlert } = useNotification();
@@ -18,12 +20,14 @@ export default function AboutSettingsScreen() {
       <ScreenHeader title="About" />
       <ScrollEndScrollView className="flex-1 px-4 pt-4"
         contentContainerStyle={{ paddingBottom: bottomInset }}>
+        {/* The mark, not a letter "D"; the version this binary was built as, not a
+            hand-written one (visual audit VI-071). */}
         <View className="items-center mb-8">
-          <View className="w-24 h-24 bg-surface-muted rounded-2xl items-center justify-center mb-4">
-            <Text className="text-4xl text-primary-500 font-bold">D</Text>
+          <View className="mb-4">
+            <BrandMark size={96} bordered />
           </View>
           <Text className="text-xl font-bold text-content-primary">Diaspora</Text>
-          <Text className="text-sm text-content-muted mt-1">Version 1.0.0 (Build 42)</Text>
+          <Text className="text-sm text-content-muted mt-1">{appVersionLabel()}</Text>
         </View>
 
         {/*

@@ -27,6 +27,7 @@ import {
   CreatorScreen,
   CreatorSection,
 } from '@/components/creator-economy';
+import { servedIcon } from '@/lib/platform/served-icon';
 import { ListState } from '@/components/ListState';
 import {
   useAcademyActions,
@@ -150,8 +151,14 @@ export default function CreatorAcademyScreen() {
                     }}
                     className="flex-row items-center rounded-full border px-3.5 py-2 mr-2"
                   >
-                    {'icon' in entry && entry.icon ? (
-                      <Text className="text-[12px] mr-1.5">{entry.icon}</Text>
+                    {/* A server-named icon as its emoji — printed as-is it was a word (VI-057). */}
+                    {'icon' in entry && servedIcon(entry.icon, '') ? (
+                      <Text
+                        style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
+                        className="text-[12px] mr-1.5"
+                      >
+                        {servedIcon(entry.icon, '')}
+                      </Text>
                     ) : null}
                     <Text
                       style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
@@ -216,7 +223,8 @@ export default function CreatorAcademyScreen() {
             {bySection.map((group) => (
               <CreatorSection
                 key={group.section.key}
-                title={`${group.section.icon ?? ''} ${group.section.title}`.trim()}
+                // The section's icon name read "compass Start here"; its emoji now (VI-057).
+                title={`${servedIcon(group.section.icon, '')} ${group.section.title}`.trim()}
                 subtitle={group.section.description ?? undefined}
               >
                 {group.courses.map((course) => (

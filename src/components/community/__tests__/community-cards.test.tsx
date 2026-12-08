@@ -456,15 +456,38 @@ describe('Card — layout style reaches the element the parent lays out', () => 
     return null;
   }
 
-  it('puts a percentage width on the pressable, not on the surface inside it', () => {
+  /*
+   * Since 8 Dec 2026 the element the parent lays out is a plain View around the
+   * Pressable. The layout used to go on the Pressable itself through a style
+   * function, and on device it never arrived: the hub's tiles rendered as wide
+   * as their labels with the rows touching (visual audit VI-090). A static style
+   * on a View has no such path to fall through.
+   */
+  /** The box directly around the pressable: what a parent's flex-wrap measures. */
+  function outerBox(label = 'Tile'): Record<string, unknown> {
+    const find = (node: unknown): Record<string, unknown> | null => {
+      if (!node || typeof node !== 'object') return null;
+      const el = node as { props?: { style?: unknown }; children?: unknown[] };
+      for (const child of el.children ?? []) {
+        const props = (child as { props?: { accessibilityLabel?: string } } | null)?.props;
+        if (props?.accessibilityLabel === label) return styleOf(el as { props: { style?: unknown } });
+        const hit = find(child);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return find(screen.toJSON()) ?? {};
+  }
+
+  it('puts a percentage width on the box the parent lays out, not on the surface inside it', () => {
     renderWithTheme(
       <Card onPress={() => {}} accessibilityLabel="Tile" style={{ width: '48%' }}>
         <Text>Membership</Text>
       </Card>
     );
 
-    // The element a parent's flex-wrap measures is the one with the role.
-    expect(styleOf(screen.getByLabelText('Tile')).width).toBe('48%');
+    expect(outerBox().width).toBe('48%');
+    expect(findSurface(screen.toJSON())!.width).toBeUndefined();
   });
 
   it('keeps margins outside the card rather than inside its border', () => {
@@ -476,7 +499,20 @@ describe('Card — layout style reaches the element the parent lays out', () => 
 
     // Inside the border it would be padding wearing the wrong name: the gap
     // would appear within the card instead of between it and the next one.
-    expect(styleOf(screen.getByLabelText('Tile')).marginBottom).toBe(12);
+    expect(outerBox().marginBottom).toBe(12);
+    expect(findSurface(screen.toJSON())!.marginBottom).toBeUndefined();
+  });
+
+  it('fills that box with the pressable, with a plain style rather than a function', () => {
+    renderWithTheme(
+      <Card onPress={() => {}} accessibilityLabel="Tile" style={{ width: '48%' }}>
+        <Text>Going to</Text>
+      </Card>
+    );
+
+    const pressable = screen.getByLabelText('Tile');
+    expect(typeof pressable.props.style).not.toBe('function');
+    expect(styleOf(pressable).flexGrow).toBe(1);
   });
 
   it('leaves surface properties on the surface', () => {
@@ -486,11 +522,11 @@ describe('Card — layout style reaches the element the parent lays out', () => 
       </Card>
     );
 
-    const pressable = styleOf(screen.getByLabelText('Tile'));
-    expect(pressable.width).toBe(240);
+    expect(outerBox().width).toBe(240);
     // `opacity` describes the card, not its position, so it stays inside —
     // splitting on layout must not sweep everything out with it.
-    expect(pressable.opacity).toBe(1);
+    expect(styleOf(screen.getByLabelText('Tile')).opacity).toBe(1);
+    expect(findSurface(screen.toJSON())!.opacity).toBe(0.6);
   });
 
   it('still applies layout directly when there is nothing to press', () => {

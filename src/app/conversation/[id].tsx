@@ -552,7 +552,7 @@ export default function ConversationScreen() {
                     borderTopColor: tokens.color.neutral[100],
                   }}
                 >
-                  <Text style={{ fontSize: 20, width: 32 }}>{opt.icon}</Text>
+                  <Text style={{ fontSize: 20, width: 32, color: tokens.color.text.primary /* '✓' is a text glyph: black in dark mode without one (VI-092) */ }}>{opt.icon}</Text>
                   <Text
                     style={{
                       fontSize: 15,

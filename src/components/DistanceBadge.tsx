@@ -24,20 +24,24 @@ export function DistanceBadge({
   const isClose = distanceKm < 1.0;
   const isVeryClose = distanceKm < 0.3;
 
-  const getBadgeColor = () => {
-    if (isVeryClose) return 'bg-surface-muted text-success-default border-success-default/20';
-    if (isClose) return 'bg-surface-muted text-primary-600 border-subtle';
-    return 'bg-surface-background text-content-muted border-subtle';
-  };
-
-  const badgeStyles = getBadgeColor();
+  // The badge's colour goes on the Text, not the View: React Native does not
+  // pass a text colour down from a View, so a colour class on the container
+  // left the words in the platform default, black — invisible on a dark card
+  // (visual audit VI-077). "Close" is primary text rather than the amber it
+  // asked for: amber text fails contrast on light surfaces (VI-005), and which
+  // colour means "close" waits on the brand rules for amber.
+  const tone = isVeryClose
+    ? { box: 'bg-surface-muted border-success-default/20', text: 'text-success-default' }
+    : isClose
+      ? { box: 'bg-surface-muted border-subtle', text: 'text-content-primary' }
+      : { box: 'bg-surface-background border-subtle', text: 'text-content-muted' };
 
   return (
     <View className={`flex-row items-center flex-wrap gap-1.5 ${className}`}>
       <View
-        className={`flex-row items-center px-2 py-0.5 rounded border ${badgeStyles}`}
+        className={`flex-row items-center px-2 py-0.5 rounded border ${tone.box}`}
       >
-        <Text className="text-[10px] font-black tracking-wide uppercase">
+        <Text className={`text-[10px] font-black tracking-wide uppercase ${tone.text}`}>
           📍 {formattedDistance}
         </Text>
       </View>

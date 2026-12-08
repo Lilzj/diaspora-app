@@ -6,10 +6,17 @@
 // <Text>. A name printed there reads as a word: the "Ten guides" badge showed
 // "library" (UAT, 3 Nov 2026). Names become their emoji here; a name this list
 // does not know gets the caller's fallback rather than a guess.
+//
+// The Guides categories name theirs the same way ("passport", "coins",
+// "building-columns"), and Creator Academy, the course page and Discover →
+// Guides printed them as words — "compass Start here", "pen Craft", a course
+// tile reading "com / pass" (visual audit VI-057, 8 Dec 2026). Their names are
+// here too, and those screens draw through this function.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The icon names the creator catalogue serves, as emoji. */
+/** The icon names the creator catalogue and the guide categories serve, as emoji. */
 const ICON_NAME_EMOJI: Record<string, string> = {
+  // Creator catalogue (milestones, challenges, Academy sections and courses)
   book: '📖',
   library: '📚',
   star: '⭐',
@@ -20,6 +27,28 @@ const ICON_NAME_EMOJI: Record<string, string> = {
   calendar: '📅',
   shield: '🛡️',
   pen: '✍️',
+  // Guide categories (Diaspora.Modules.Guides category contributors)
+  backpack: '🎒',
+  bank: '🏦',
+  briefcase: '💼',
+  'building-columns': '🏛️',
+  bus: '🚌',
+  coins: '💰',
+  'device-mobile': '📱',
+  dots: '🗂️',
+  globe: '🌍',
+  'heart-pulse': '🏥',
+  home: '🏠',
+  hourglass: '⏳',
+  passport: '🛂',
+  plug: '🔌',
+  receipt: '🧾',
+  scale: '⚖️',
+  'shopping-bag': '🛍️',
+  siren: '🚨',
+  storefront: '🏪',
+  stroller: '👶',
+  sun: '☀️',
 };
 
 /** A word made of letters, digits and dashes: an icon name, not an emoji. */

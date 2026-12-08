@@ -74,7 +74,17 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
                 borderColor: isActive ? '#F59300' : tokens.color.neutral[200],
               }}
             >
-              <Text style={{ fontSize: 12, marginRight: 4, lineHeight: 16 }}>{filter.icon}</Text>
+              {/* The label's colour: 'Verified' is a '✓' text glyph, default black in dark mode (VI-092). */}
+              <Text
+                style={{
+                  fontSize: 12,
+                  marginRight: 4,
+                  lineHeight: 16,
+                  color: isActive ? '#FFFFFF' : tokens.color.text.secondary,
+                }}
+              >
+                {filter.icon}
+              </Text>
               <Text
                 style={{
                   fontSize: 12,

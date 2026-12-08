@@ -23,6 +23,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { servedIcon } from '@/lib/platform/served-icon';
 import { clampPercentage } from '@/lib/domain/creator-economy';
 import { CreatorCard, useToneColours } from './CreatorPrimitives';
 import type {
@@ -84,7 +85,8 @@ export function CourseCard({
           style={{ backgroundColor: tokens.color.surface.elevated }}
           className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
         >
-          <Text className="text-xl">{course.icon ?? '📘'}</Text>
+          {/* The server names an icon; printed as-is it read "com / pass" (VI-057). */}
+          <Text className="text-xl text-content-primary">{servedIcon(course.icon, '📘')}</Text>
         </View>
 
         <View className="flex-1">

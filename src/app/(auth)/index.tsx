@@ -2,10 +2,11 @@ import React, { useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/Button';
+import { BrandMark } from '@/components/brand/BrandMark';
+import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
 import { useAuthStore } from '@/store/auth';
 
 // --- Feature Column Item ---
@@ -52,7 +53,7 @@ export default function WelcomeScreen() {
 
   return (
     <View className="flex-1 bg-[#050B18]">
-      <StatusBar style="light" />
+      <FocusedStatusBar style="light" />
 
       <ScrollView
         className="flex-1 bg-surface-card"
@@ -65,8 +66,10 @@ export default function WelcomeScreen() {
       >
         {/* ===== DARK TOP SECTION: Globe Hero Image ===== */}
         <View style={{ height: 220, overflow: 'hidden' }} className="bg-[#050B18]">
+          {/* JPEG at quality 88: the same picture at a fifth of the PNG's 1.6 MB,
+              which took two to three seconds to appear (visual audit VI-012). */}
           <Image
-            source={require('../../../assets/globe-hero.png')}
+            source={require('../../../assets/globe-hero.jpg')}
             style={{ width: '112%', height: 280, marginTop: -20, alignSelf: 'center' }}
             contentFit="cover"
             transition={300}
@@ -78,16 +81,11 @@ export default function WelcomeScreen() {
 
           {/* Upper Card Content */}
           <View className="w-full items-center">
-            {/* Brand Logo Circular Badge */}
+            {/* The mark with a real alpha channel, on its white disc (VI-002). The
+                old 1536 × 1024 logo carried a painted-in checkerboard and was
+                1.2 MB for a 95-pixel badge, which is why it arrived late (VI-012). */}
             <View className="items-center mb-3">
-              <View className="w-24 h-24 rounded-full bg-surface-muted border border-faint items-center justify-center overflow-hidden shadow-sm shadow-neutral-100/50">
-                <Image
-                  source={require('../../../assets/diaspora-logo.png')}
-                  style={{ width: 95, height: 95 }}
-                  contentFit="contain"
-                  transition={200}
-                />
-              </View>
+              <BrandMark size={96} bordered />
             </View>
 
             {/* Title */}
