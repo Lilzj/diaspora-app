@@ -193,6 +193,19 @@ function toAuthError(
 
     if (status === 401 && options.anonymous) {
       const remaining = attemptsRemaining(payload);
+
+      // **A count of tries left is the whole message** (8 Dec 2026), as on a
+      // phone's lock screen: "You have 4 attempts left." and nothing under it.
+      // Sign-in sends `attemptsRemaining` for a wrong password and for an
+      // address with no account alike, so the count names neither.
+      if (remaining != null) {
+        throw integrationError('InvalidRequest', {
+          provider: PROVIDER,
+          capability: CAPABILITY,
+          message: `You have ${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} left.`,
+        });
+      }
+
       throw integrationError('InvalidRequest', {
         provider: PROVIDER,
         capability: CAPABILITY,
@@ -204,10 +217,7 @@ function toAuthError(
         // code nobody had sent them. The server's own `detail` carries the
         // specific message where there is one.
         message: detail ?? 'Those details are not right.',
-        hint:
-          remaining != null
-            ? `${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} left.`
-            : 'Check them and try again.',
+        hint: 'Check them and try again.',
       });
     }
 
