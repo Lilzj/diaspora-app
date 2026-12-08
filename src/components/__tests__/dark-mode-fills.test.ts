@@ -131,8 +131,10 @@ describe('hex colours written out', () => {
 
   /** Where a fixed colour is the point, with the reason. */
   const ALLOWED: Record<string, string> = {
-    // Reading mode sets its own page (sepia, light) whatever the scheme.
+    // Reading mode sets its own page (sepia, light) whatever the scheme. The
+    // theme classes moved out of the screen into `guides/reading-theme.ts`.
     [path.join('app', 'guide', '[id].tsx')]: 'reading-mode themes',
+    [path.join('components', 'guides', 'reading-theme.ts')]: 'reading-mode themes',
     // The theme's own definitions.
     [path.join('design-system', 'tokens.ts')]: 'palette definitions',
     // Picks its own dark value for each banner (`isDark ? … : …`).

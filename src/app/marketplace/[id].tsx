@@ -611,7 +611,7 @@ export default function ListingDetailScreen() {
             </Text>
             )}
             {!listing.swap && listing.negotiable && (listing.price ?? 0) > 0 && (
-              <Text className="text-xs font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded border border-green-150">
+              <Text className="text-xs font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded border border-success-default/30">
                 NEGOTIABLE
               </Text>
             )}

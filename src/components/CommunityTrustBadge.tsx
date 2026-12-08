@@ -158,7 +158,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
           key={badge.id}
           className={`flex-row items-center ${badge.bgColor} ${badge.borderColor} ${containerPadding}`}
         >
-          <Text className={`${badgeEmojiSize} mr-1`}>{badge.emoji}</Text>
+          {/* The label's colour, so a '✓' glyph is not default black in dark mode (VI-092). */}
+          <Text className={`${badgeEmojiSize} mr-1 ${badge.textColor}`}>{badge.emoji}</Text>
           <Text className={`${badgeTextSize} font-bold uppercase tracking-wider ${badge.textColor}`}>
             {badge.label}
           </Text>

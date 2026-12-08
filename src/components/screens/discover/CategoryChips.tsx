@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { ScrollView, TouchableOpacity, Text } from 'react-native';
+import { servedIcon } from '@/lib/platform/served-icon';
 import type { DiscoverCategories } from '@/components/screens/discover/useDiscoverCategories';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 
@@ -43,6 +44,9 @@ export function CategoryChips({ categories, search }: CategoryChipsProps) {
           chips rather than dead ones. */}
       {categoryOptions.map((cat) => {
         const isSelected = selectedCategory === cat.id;
+        // Guide categories name an icon ("compass", "passport"); printed as-is it
+        // read as a word beside the name (visual audit VI-057).
+        const icon = servedIcon(cat.icon, '');
         return (
           <TouchableOpacity
             key={cat.id}
@@ -51,7 +55,9 @@ export function CategoryChips({ categories, search }: CategoryChipsProps) {
                     isSelected ? 'bg-primary-500' : 'bg-surface-background border border-subtle'
                   }`}
           >
-            {cat.icon ? <Text className="text-xs mr-1.5">{cat.icon}</Text> : null}
+            {icon ? (
+              <Text className={`text-xs mr-1.5 ${isSelected ? 'text-white' : 'text-content-secondary'}`}>{icon}</Text>
+            ) : null}
             <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-secondary'}`}>
               {cat.name}
             </Text>

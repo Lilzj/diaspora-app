@@ -40,6 +40,18 @@ const CONFIG = require(path.join(SRC, '..', 'tailwind.config.js')) as {
 
 const PALETTES = CONFIG.theme.extend.colors;
 
+/**
+ * Tailwind's own colour families, which `extend` leaves in place, and the only
+ * steps they have. They need the same check: `bg-emerald-55`, `border-amber-250`
+ * and `border-green-150` sat on the Trust Center, donation and marketplace
+ * badges and painted nothing (visual audit VI-077, 8 Dec 2026).
+ */
+const TAILWIND_FAMILIES = new Set([
+  'slate', 'gray', 'zinc', 'stone', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald',
+  'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose',
+]);
+const TAILWIND_STEPS = new Set(['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']);
+
 /** `bg-`, `text-`, `border-` … anything that takes a colour. */
 const COLOUR_CLASS =
   /\b(?:bg|text|border|divide|ring|placeholder|shadow|from|via|to)-([a-zA-Z]+)-(\d+)\b/g;
@@ -68,14 +80,18 @@ describe('palette classes', () => {
       for (const match of source.matchAll(COLOUR_CLASS)) {
         const [full, family, step] = match;
 
-        // Only families this config actually defines as a numbered scale.
-        // `text-2xl`, `border-2` and Tailwind's own greys are not ours to
-        // police — the first two are not colours and the third resolves in
-        // Tailwind's default theme.
+        // Families this config defines as a numbered scale are checked against
+        // the config; Tailwind's own families against Tailwind's steps.
+        // `text-2xl` and `border-2` are not colours and never reach here.
         const palette = PALETTES[family];
-        if (!palette || typeof palette !== 'object') continue;
+        if (palette && typeof palette === 'object') {
+          if (!(step in (palette as Record<string, unknown>))) {
+            missing.push(`${rel} — ${full}`);
+          }
+          continue;
+        }
 
-        if (!(step in (palette as Record<string, unknown>))) {
+        if (TAILWIND_FAMILIES.has(family) && !TAILWIND_STEPS.has(step)) {
           missing.push(`${rel} — ${full}`);
         }
       }

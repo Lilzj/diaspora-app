@@ -103,32 +103,48 @@ export default function TrustCenterScreen() {
   const unlocks = gates.requirements;
   const countryHistory = profile?.experienceTimeline ?? [];
 
-  const getHealthColor = (h: string) => {
+  /*
+    Each status is two sets of classes: one for the container and one for its
+    words. They used to be a single string on the container View, and React
+    Native does not pass a text colour from a View down to the Text inside it —
+    so the words fell back to the platform default, black. In light mode that
+    hid as a plain black chip; in dark mode it was black on a near-black card,
+    invisible (visual audit VI-077). The colour now goes on the Text, from the
+    themed status tokens, and the fills stay on themed surfaces so nothing turns
+    pastel in dark mode. `emerald-55`, `emerald-250` and `amber-250` were never
+    Tailwind steps and painted nothing; `emerald-500` and `amber-500` were
+    colours outside the palette.
+  */
+  const getHealthTone = (h: string): { box: string; text: string } => {
     switch (h) {
-      case 'Excellent': return 'text-emerald-500 bg-surface-muted border-subtle';
-      case 'Good': return 'text-success-default bg-surface-muted border-subtle';
-      case 'Restricted': return 'text-warning-default bg-surface-muted border-subtle';
-      case 'Suspended': return 'text-error-default bg-surface-muted border-subtle';
-      default: return 'text-content-muted bg-surface-muted border-subtle';
+      case 'Excellent':
+      case 'Good':
+        return { box: 'bg-surface-muted border-success-default/30', text: 'text-success-default' };
+      case 'Restricted':
+        return { box: 'bg-surface-muted border-warning-default/30', text: 'text-warning-default' };
+      case 'Suspended':
+        return { box: 'bg-surface-muted border-error-default/30', text: 'text-error-default' };
+      default:
+        return { box: 'bg-surface-muted border-subtle', text: 'text-content-muted' };
     }
   };
 
-  const getAccountStateColor = (state: string) => {
+  const getAccountStateTone = (state: string): { box: string; text: string } => {
     switch (state) {
       case 'DiasporaVerified':
-        return 'text-emerald-500 bg-emerald-55 border-emerald-250';
+        return { box: 'bg-surface-muted border-success-default/30', text: 'text-success-default' };
       case 'LimitedAccess':
-        return 'text-content-muted bg-surface-background border-subtle';
+        return { box: 'bg-surface-background border-subtle', text: 'text-content-muted' };
       case 'DiasporaVerificationPending':
       case 'VerificationUnderReview':
       case 'AppealPending':
-        return 'text-amber-500 bg-surface-muted border-amber-250';
+        return { box: 'bg-surface-muted border-warning-default/30', text: 'text-warning-default' };
       case 'VerificationRejected':
       case 'RequiresMoreInformation':
       case 'Suspended':
-        return 'text-error-default bg-surface-muted border-error-default/20';
+        return { box: 'bg-surface-muted border-error-default/20', text: 'text-error-default' };
       default:
-        return 'text-content-muted bg-surface-muted border-subtle';
+        return { box: 'bg-surface-muted border-subtle', text: 'text-content-muted' };
     }
   };
 
@@ -185,20 +201,22 @@ export default function TrustCenterScreen() {
               <Text className="text-[10px] text-content-faint font-extrabold uppercase tracking-widest">Community Access Status</Text>
               <Text className="text-2xl font-black text-content-primary tracking-tight mt-0.5">Diaspora Verification</Text>
             </View>
-            <View className={`px-3 py-1.5 rounded-xl border ${getAccountStateColor(accountState)}`}>
-              <Text className="text-xs font-black uppercase tracking-wider">{getAccountStateLabel(accountState)}</Text>
+            <View className={`px-3 py-1.5 rounded-xl border ${getAccountStateTone(accountState).box}`}>
+              <Text className={`text-xs font-black uppercase tracking-wider ${getAccountStateTone(accountState).text}`}>
+                {getAccountStateLabel(accountState)}
+              </Text>
             </View>
           </View>
 
           {accountState === 'LimitedAccess' ? (
-            <View className="bg-amber-55 border border-subtle rounded-2xl p-4 mb-2">
+            <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-2">
               <Text className="text-xs font-extrabold text-warning-default mb-1">🔒 Limited Community Access Active</Text>
               <Text className="text-xs text-content-tertiary">
                 Verify your identity and country residency to unlock providers, jobs, housing, and messaging.
               </Text>
             </View>
           ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
-            <View className="bg-amber-55 border border-amber-250 rounded-2xl p-4 mb-2">
+            <View className="bg-surface-muted border border-warning-default/30 rounded-2xl p-4 mb-2">
               <Text className="text-xs font-extrabold text-warning-default mb-1">⏳ Verification Under Compliance Review</Text>
               <Text className="text-xs text-content-tertiary">
                 Our safety agents are manually checking your uploaded documents. Check back soon.
@@ -237,9 +255,9 @@ export default function TrustCenterScreen() {
 
           {/* Account health, which the server does send to the member. */}
           {health !== null && (
-            <View className={`border rounded-2xl p-3 flex-row justify-between items-center mt-2 ${getHealthColor(profile?.healthStatus.health ?? '')}`}>
-              <Text className="text-[10px] font-bold uppercase">Account health</Text>
-              <Text className="text-xs font-black uppercase">{health}</Text>
+            <View className={`border rounded-2xl p-3 flex-row justify-between items-center mt-2 ${getHealthTone(profile?.healthStatus.health ?? '').box}`}>
+              <Text className="text-[10px] font-bold uppercase text-content-muted">Account health</Text>
+              <Text className={`text-xs font-black uppercase ${getHealthTone(profile?.healthStatus.health ?? '').text}`}>{health}</Text>
             </View>
           )}
         </View>

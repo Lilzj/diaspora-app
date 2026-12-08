@@ -186,7 +186,9 @@ export function NotificationItem({
         }`}
       >
         <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-3 mt-0.5">
-          <Text className="text-lg">{categoryIcons[category] ?? '🔔'}</Text>
+          {/* A colour so '✓' (a text glyph, not a colour emoji) shows in dark mode; it
+              rendered in default black on the dark disc (visual audit VI-092). */}
+          <Text className="text-lg text-content-primary">{categoryIcons[category] ?? '🔔'}</Text>
         </View>
         
         <View className="flex-1 mr-1">

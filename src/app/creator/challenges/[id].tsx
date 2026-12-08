@@ -39,6 +39,7 @@ import {
 import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-access';
 import { presentChallengeState } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
+import { servedIcon } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { appRouteFor } from '@/lib/platform/server-route';
@@ -167,7 +168,8 @@ export default function ChallengeDetailScreen() {
                 style={{ backgroundColor: tokens.color.surface.elevated }}
                 className="w-12 h-12 rounded-2xl items-center justify-center mr-3"
               >
-                <Text className="text-2xl">{challenge.icon ?? '🏁'}</Text>
+                {/* Seeded challenges name their icon ("compass", "calendar"); as-is it read as a word (VI-057). */}
+                <Text className="text-2xl text-content-primary">{servedIcon(challenge.icon, '🏁')}</Text>
               </View>
 
               <View className="flex-1">

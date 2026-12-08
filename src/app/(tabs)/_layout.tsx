@@ -19,6 +19,16 @@ const TAB_ORDER = ['index', 'discover', 'create', 'messages', 'knowledge', 'prof
 const destinationFor = (screen: string) =>
   NAV_DESTINATIONS[TAB_ORDER.indexOf(screen as (typeof TAB_ORDER)[number])];
 
+/**
+ * Six tabs share the width: 68.5 dp each on a 411 dp phone, 60 dp at 360 dp.
+ * "Knowledge" in 12 px bold needs about 63 dp, so with the navigator's own label
+ * and item padding it read "Knowled…" even on the reference phone, and
+ * "Messages" went too at 360 dp (visual audit VI-089). The label is drawn here
+ * instead: one line, the full item width, shrinking to fit only where 12 px
+ * does not — so it is 12 px wherever it fits, as before.
+ */
+const LABEL_STYLE = { fontSize: 12, fontWeight: '700', marginTop: -4, marginBottom: 4 } as const;
+
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
@@ -35,12 +45,8 @@ export default function TabLayout() {
         tabBarActiveTintColor: nav.activeLabel,
         tabBarInactiveTintColor: nav.inactive,
         headerShown: false,
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '700',
-          marginTop: -4,
-          marginBottom: 4,
-        },
+        tabBarLabelStyle: LABEL_STYLE,
+        tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarStyle: {
           borderTopWidth: 1,
           borderTopColor: nav.border,
@@ -66,6 +72,16 @@ export default function TabLayout() {
             name={screen}
             options={{
               title: dest.label,
+              tabBarLabel: ({ color }) => (
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                  style={[LABEL_STYLE, { color: color as string, textAlign: 'center', alignSelf: 'stretch' }]}
+                >
+                  {dest.label}
+                </Text>
+              ),
               tabBarAccessibilityLabel:
                 isMessages && totalUnread > 0
                   ? `${dest.label}, ${totalUnread} unread`

@@ -32,10 +32,13 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
     void toggleSaveTutorial(tutorial.id);
   };
 
-  const difficultyColors = {
-    Beginner: 'text-success-default bg-surface-muted border-success-default/10',
-    Intermediate: 'text-warning-default bg-surface-muted border-warning-default/10',
-    Advanced: 'text-info-default bg-surface-muted border-info-default/10',
+  // Box and words separately: a text colour on the badge's View never reached
+  // its Text (React Native does not cascade it), so the label rendered black —
+  // invisible on a dark card (visual audit VI-077).
+  const difficultyTone = {
+    Beginner: { box: 'bg-surface-muted border-success-default/10', text: 'text-success-default' },
+    Intermediate: { box: 'bg-surface-muted border-warning-default/10', text: 'text-warning-default' },
+    Advanced: { box: 'bg-surface-muted border-info-default/10', text: 'text-info-default' },
   };
 
   if (variant === 'grid') {
@@ -87,8 +90,8 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
               <Text className="text-[9px] text-content-muted font-bold">
                 ⏱️ {tutorial.readingTimeMinutes} min
               </Text>
-              <View className={`px-1.5 py-0.5 rounded border ${difficultyColors[tutorial.difficulty]}`}>
-                <Text className="text-[8px] font-extrabold">{tutorial.difficulty}</Text>
+              <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
+                <Text className={`text-[8px] font-extrabold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
               </View>
             </View>
           </View>
@@ -129,8 +132,8 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
               ✓ COMPLETED
             </Text>
           )}
-          <View className={`px-1.5 py-0.5 rounded border ${difficultyColors[tutorial.difficulty]}`}>
-            <Text className="text-[8px] font-extrabold">{tutorial.difficulty}</Text>
+          <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
+            <Text className={`text-[8px] font-extrabold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
           </View>
           <Text className="text-[9px] text-content-faint font-semibold">
             · ⏱️ {tutorial.readingTimeMinutes} min read

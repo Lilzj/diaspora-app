@@ -4,6 +4,7 @@ import {
   Text,
   TouchableOpacity,
   Animated,
+  Keyboard,
   Platform,
   FlatList,
   ScrollView,
@@ -50,21 +51,35 @@ export function ScrollEndNavigationMenu({ visible, activeTab }: ScrollEndNavigat
   const conversations = useConversationStore((s) => s.conversations);
   const totalUnread = selectTotalUnread(conversations);
 
+  // Out of the way while the keyboard is up. The bar is pinned to the bottom of
+  // the window, so with a field focused it rode on top of the keyboard, taking
+  // about 60 dp between the results and the keys (visual audit VI-088).
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  const showing = visible && !keyboardOpen;
+
   useEffect(() => {
     Animated.parallel([
       Animated.spring(translateY, {
-        toValue: visible ? 0 : 120,
+        toValue: showing ? 0 : 120,
         useNativeDriver: Platform.OS !== 'web',
         friction: 8,
         tension: 40,
       }),
       Animated.timing(opacity, {
-        toValue: visible ? 1 : 0,
+        toValue: showing ? 1 : 0,
         duration: tokens.motion.duration.normal,
         useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start();
-  }, [visible, tokens.motion.duration.normal, translateY, opacity]);
+  }, [showing, tokens.motion.duration.normal, translateY, opacity]);
 
   return (
     <Animated.View
@@ -72,9 +87,9 @@ export function ScrollEndNavigationMenu({ visible, activeTab }: ScrollEndNavigat
       accessibilityLabel="Primary navigation"
       // Hidden from assistive tech while off-screen, so a screen reader does
       // not announce six destinations that cannot currently be reached.
-      accessibilityElementsHidden={!visible}
-      importantForAccessibility={visible ? 'yes' : 'no-hide-descendants'}
-      pointerEvents={visible ? 'auto' : 'none'}
+      accessibilityElementsHidden={!showing}
+      importantForAccessibility={showing ? 'yes' : 'no-hide-descendants'}
+      pointerEvents={showing ? 'auto' : 'none'}
       style={{
         position: 'absolute',
         bottom: 0,
@@ -143,8 +158,11 @@ export function ScrollEndNavigationMenu({ visible, activeTab }: ScrollEndNavigat
                 />
               )}
             </View>
+            {/* Shrinks only where 12 px does not fit (360 dp phones), as the tab bar's does (VI-089). */}
             <Text
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
               style={{
                 color: isActive ? nav.activeLabel : nav.inactive,
                 fontSize: 12,

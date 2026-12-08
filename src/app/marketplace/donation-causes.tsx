@@ -107,11 +107,11 @@ function toCauseView(cause: DonationCause): CauseView {
   };
 }
 
-const URGENCY_COLORS: Record<string, string> = {
-  'Urgent': 'bg-surface-muted text-error-default border-subtle',
-  'High': 'bg-surface-muted text-warning-default border-subtle',
-  'Moderate': 'bg-surface-muted text-warning-default border-subtle',
-  'Ongoing': 'bg-surface-muted text-success-default border-subtle',
+const URGENCY_TEXT: Record<string, string> = { // On the chip's Text: on its View the colour never reached the words (VI-077).
+  'Urgent': 'text-error-default',
+  'High': 'text-warning-default',
+  'Moderate': 'text-warning-default',
+  'Ongoing': 'text-success-default',
 };
 
 export default function DonationCausesScreen() {
@@ -331,8 +331,8 @@ export default function DonationCausesScreen() {
                     </View>
                   </View>
                 </View>
-                <View className={`px-2 py-1 rounded-lg border ${URGENCY_COLORS[cause.urgency] || 'bg-surface-muted text-content-muted border-subtle'}`}>
-                  <Text className={`text-[9px] font-black ${URGENCY_COLORS[cause.urgency]?.split(' ')[1] || ''}`}>{cause.urgency.toUpperCase()}</Text>
+                <View className="px-2 py-1 rounded-lg border bg-surface-muted border-subtle">
+                  <Text className={`text-[9px] font-black ${URGENCY_TEXT[cause.urgency] ?? 'text-content-muted'}`}>{cause.urgency.toUpperCase()}</Text>
                 </View>
               </View>
 
@@ -496,7 +496,7 @@ export default function DonationCausesScreen() {
                 <View className="flex-row items-center gap-2">
                   <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
                   {selectedCause.isVerified && (
-                    <View className="bg-surface-muted border border-emerald-250 px-1.5 py-0.5 rounded">
+                    <View className="bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
                       <Text className="text-[9px] font-black text-success-default">✓ VERIFIED</Text>
                     </View>
                   )}

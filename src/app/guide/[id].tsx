@@ -3,6 +3,8 @@ import { useNotification } from '@/providers/notification-provider';
 import { View, Text, TouchableOpacity, Modal, FlatList, Share, ScrollView, TouchableWithoutFeedback, KeyboardAvoidingView, ActivityIndicator, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
+import { readingThemeStyle } from '@/components/guides/reading-theme';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useBookmarkStore } from '@/store/bookmarks';
@@ -380,37 +382,11 @@ export default function GuideReaderScreen() {
     .filter((candidate) => candidate.guideId !== guide.guideId)
     .slice(0, 3);
 
-  // Dynamic Styles for Reading Mode
-  /**
-   * The reading themes are *explicit* choices and override the app's colour
-   * scheme — that is what picking one means.
-   *
-   * Light has to be spelled out for the same reason sepia and dark are. It used
-   * to fall through to `bg-surface-card`, which follows the scheme: a member
-   * reading in a dark app who chose "Light" got a dark page, having asked for
-   * the opposite. Outside reading mode the tokens are still correct, because
-   * there the page is simply part of the app.
-   */
-  const getThemeBg = () => {
-    if (!isReadingMode) return 'bg-surface-card';
-    if (readingTheme === 'sepia') return 'bg-surface-muted';
-    if (readingTheme === 'dark') return 'bg-[#121212]';
-    return 'bg-white';
-  };
-
-  const getThemeTextColor = () => {
-    if (!isReadingMode) return 'text-content-strong';
-    if (readingTheme === 'dark') return 'text-neutral-200';
-    if (readingTheme === 'sepia') return 'text-[#433422]';
-    return 'text-[#3A3D4A]';
-  };
-
-  const getThemeTitleColor = () => {
-    if (!isReadingMode) return 'text-content-primary';
-    if (readingTheme === 'dark') return 'text-white';
-    if (readingTheme === 'sepia') return 'text-[#2C1F11]';
-    return 'text-[#0F1117]';
-  };
+  // Reading themes override the app's scheme, the whole reader included (VI-085).
+  const reading = readingThemeStyle(isReadingMode, readingTheme);
+  const getThemeBg = () => reading.page;
+  const getThemeTextColor = () => reading.text;
+  const getThemeTitleColor = () => reading.title;
 
   const getTextSizeClass = () => {
     if (textSize === 'S') return 'text-xs';
@@ -425,8 +401,11 @@ export default function GuideReaderScreen() {
   // platform.
 
   return (
+    // In reading mode the theme's scheme for the whole screen, its status bar included.
+    <View style={[{ flex: 1 }, reading.vars]}>
+    <FocusedStatusBar style={reading.statusBar} />
     <SafeAreaView className={`flex-1 relative ${getThemeBg()}`} edges={['top']}>
-      
+
       {/* Sticky Table of Contents Button (Bottom-Right) */}
       <TouchableOpacity
         onPress={() => setTocOpen(true)}
@@ -1032,5 +1011,6 @@ export default function GuideReaderScreen() {
         }
       />
     </SafeAreaView>
+    </View>
   );
 }
