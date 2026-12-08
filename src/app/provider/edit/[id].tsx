@@ -56,6 +56,7 @@ import {
   resolveLocationPermissionProvider,
 } from '@/lib/maps/providers/device-location';
 import type { LocalFile } from '@/types/media';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 interface ServiceRow {
   /** Null for a row the owner is adding. */
@@ -161,7 +162,7 @@ export default function EditProviderScreen() {
   if (isLoading || (!loaded && provider)) {
     return (
       <SafeAreaView className="flex-1 bg-surface-background items-center justify-center">
-        <ActivityIndicator color="#F59300" />
+        <ActivityIndicator color={palettes.primary[500]} />
       </SafeAreaView>
     );
   }
@@ -171,7 +172,7 @@ export default function EditProviderScreen() {
       <SafeAreaView className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit business" showBack />
         <View className="flex-1 items-center justify-center p-6">
-          <Text className="text-base font-black text-content-primary text-center">
+          <Text className="text-base font-bold text-content-primary text-center">
             You can only edit your own business.
           </Text>
         </View>
@@ -338,7 +339,7 @@ export default function EditProviderScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit business" showBack />
       <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 48 }}>
-        <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-4 mb-2">About</Text>
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About</Text>
         <Input label="Business name" value={name} onChangeText={setName} />
         <Input label="Description" value={description} onChangeText={setDescription} multiline />
         {/* The shared dropdown with search (14 Oct 2026). The business's own
@@ -363,12 +364,12 @@ export default function EditProviderScreen() {
           testID="provider-edit-category"
         />
 
-        <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-6 mb-2">Contact</Text>
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Contact</Text>
         <PhoneInputWithCode label="Phone number" value={phone} onChangePhone={setPhone} />
         <Input label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
         <Input label="Website (optional)" value={website} onChangeText={setWebsite} keyboardType="url" autoCapitalize="none" />
 
-        <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-6 mb-2">Where it is</Text>
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Where it is</Text>
         <TownPicker label="Town or city" value={cityName} onChange={(town) => {
             setCityName(town.cityName);
             setTownPin(coordinatesOf(town));
@@ -382,14 +383,14 @@ export default function EditProviderScreen() {
           accessibilityRole="button"
           className="self-start flex-row items-center px-4 py-2.5 rounded-2xl bg-surface-card border border-subtle mb-1"
         >
-          <Ionicons name="locate-outline" size={16} color="#F59300" />
+          <Ionicons name="locate-outline" size={16} color={palettes.primary[500]} />
           <Text className="text-xs font-bold text-content-secondary ml-2">
             {isPinning ? 'Finding you…' : "I'm at the business: use my location"}
           </Text>
         </TouchableOpacity>
         {pinNote ? <Text className="text-xs text-content-muted mb-2">{pinNote}</Text> : null}
 
-        <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-6 mb-2">Photos</Text>
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Photos</Text>
         <View className="flex-row flex-wrap">
           {photos.map((media) => (
             <View key={media.mediaId} className="mr-3 mb-3">
@@ -404,7 +405,7 @@ export default function EditProviderScreen() {
                 accessibilityLabel="Remove this photo"
                 className="absolute -top-2 -right-2 bg-surface-card rounded-full"
               >
-                <Ionicons name="close-circle" size={22} color="#DC2626" />
+                <Ionicons name="close-circle" size={22} color={statusColours.error.solid} />
               </TouchableOpacity>
             </View>
           ))}
@@ -417,7 +418,7 @@ export default function EditProviderScreen() {
                 accessibilityLabel="Remove this new photo"
                 className="absolute -top-2 -right-2 bg-surface-card rounded-full"
               >
-                <Ionicons name="close-circle" size={22} color="#DC2626" />
+                <Ionicons name="close-circle" size={22} color={statusColours.error.solid} />
               </TouchableOpacity>
             </View>
           ))}
@@ -426,12 +427,12 @@ export default function EditProviderScreen() {
             accessibilityRole="button"
             className="w-24 h-[72px] rounded-xl border border-dashed border-subtle items-center justify-center mb-3"
           >
-            <Ionicons name="add" size={22} color="#9CA3AF" />
-            <Text className="text-[10px] font-bold text-content-muted">Add photo</Text>
+            <Ionicons name="add" size={22} color={palettes.neutral[400]} />
+            <Text className="text-[11px] font-bold text-content-muted">Add photo</Text>
           </TouchableOpacity>
         </View>
 
-        <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-6 mb-2">Menu and prices</Text>
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Menu and prices</Text>
         <CurrencyNote currency={memberCurrency} />
         {services.map((row, index) =>
           row.removed ? null : (

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Animated, StyleSheet, Dimensions } from 'react-native';
 import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
+import { statusColours } from '@/design-system/tokens';
 
 interface ProgressiveUnlockCardProps {
   featureKey: string;
@@ -81,10 +82,10 @@ export const ProgressiveUnlockCard: React.FC<ProgressiveUnlockCardProps> = ({
 
       {/* Info Column */}
       <View className="flex-1 mr-2">
-        <Text className="text-[10px] font-black text-success-default uppercase tracking-widest">
+        <Text className="text-[11px] font-bold text-success-default uppercase tracking-widest">
           Congratulations!
         </Text>
-        <Text className="text-sm font-black text-content-primary leading-snug mt-0.5">
+        <Text className="text-sm font-bold text-content-primary leading-snug mt-0.5">
           {title}
         </Text>
         <Text className="text-xs text-content-muted mt-1 leading-relaxed">
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     elevation: 24,
-    shadowColor: '#16A34A',
+    shadowColor: statusColours.success.solid,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
     shadowRadius: 16,

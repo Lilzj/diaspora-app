@@ -120,7 +120,7 @@ export default function EligibilityErrorScreen() {
 
           {params.errorType === 'origin_match' ? (
             <>
-              <Text className="text-2xl font-black text-content-primary text-center mb-4 tracking-tight">
+              <Text className="text-2xl font-bold text-content-primary text-center mb-4 tracking-tight">
                 Not Eligible for Diaspora
               </Text>
               <Text className="text-sm text-content-muted text-center leading-relaxed mb-6">
@@ -128,7 +128,7 @@ export default function EligibilityErrorScreen() {
               </Text>
               
               <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-6">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Verification Details</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Verification Details</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Origin Country:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.originCountryName}</Text>
@@ -145,7 +145,7 @@ export default function EligibilityErrorScreen() {
             </>
           ) : (
             <>
-              <Text className="text-2xl font-black text-content-primary text-center mb-4 tracking-tight">
+              <Text className="text-2xl font-bold text-content-primary text-center mb-4 tracking-tight">
                 Residency Verification Failed
               </Text>
               <Text className="text-sm text-content-muted text-center leading-relaxed mb-6">
@@ -153,7 +153,7 @@ export default function EligibilityErrorScreen() {
               </Text>
 
               <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-6">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Location Mismatch Details</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location Mismatch Details</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Selected Residence:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.residenceCountryName}</Text>
@@ -202,13 +202,13 @@ export default function EligibilityErrorScreen() {
               onPress={() => setShowDevOverrides(!showDevOverrides)}
               className="bg-surface-muted rounded-xl py-3 px-4 flex-row justify-between items-center"
             >
-              <Text className="text-xs font-extrabold text-content-tertiary">🛠️ Developer Sandbox Spoof Controls</Text>
+              <Text className="text-xs font-bold text-content-tertiary">🛠️ Developer Sandbox Spoof Controls</Text>
               <Text className="text-xs text-content-muted">{showDevOverrides ? '▲' : '▼'}</Text>
             </TouchableOpacity>
 
             {showDevOverrides && (
               <View className="bg-surface-background rounded-2xl p-4 mt-3 border border-subtle">
-                <Text className="text-[10px] font-black text-content-faint uppercase tracking-wider mb-3">
+                <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">
                   Force GPS Coordinates (Testing Only)
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
@@ -233,7 +233,7 @@ export default function EligibilityErrorScreen() {
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text className="text-[9px] text-content-faint mt-3 leading-relaxed">
+                <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">
                   *Selecting a simulated country updates locationStore instantly. Press "Retry Verification" above to check compliance after overrides.
                 </Text>
               </View>

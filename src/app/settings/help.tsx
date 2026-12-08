@@ -24,15 +24,15 @@ export default function HelpSettingsScreen() {
           className="bg-primary-500 rounded-3xl p-5 mb-5 shadow-lg shadow-primary-500/10 flex-row items-center justify-between"
         >
           <View className="flex-1 mr-3">
-            <Text className="text-white text-sm font-black mb-1">
+            <Text className="text-white text-sm font-bold mb-1">
               Explore Diaspora Hub 🚀
             </Text>
-            <Text className="text-white/80 text-[10px] leading-relaxed">
+            <Text className="text-white/80 text-[11px] leading-relaxed">
               Interactive guides, safety academies, release notes, and guided tours of all features.
             </Text>
           </View>
           <View className="bg-surface-card/20 w-8 h-8 rounded-full items-center justify-center">
-            <Text className="text-white text-xs font-black">→</Text>
+            <Text className="text-white text-xs font-bold">→</Text>
           </View>
         </TouchableOpacity>
 

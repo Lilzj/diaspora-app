@@ -60,7 +60,7 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
         <View className="flex-1 mr-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={1}
           >
             {campaign.name}
@@ -147,12 +147,12 @@ export function CampaignBudgetPanel({ campaign }: { campaign: Campaign }) {
           { label: 'Left', value: pricing.format(campaign.remaining), emphasise: false },
         ].map((entry) => (
           <View key={entry.label} className="flex-1">
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-widest">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
               {entry.label}
             </Text>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className={`${entry.emphasise ? 'text-lg' : 'text-sm'} font-black tracking-tight mt-0.5`}
+              className={`${entry.emphasise ? 'text-lg' : 'text-sm'} font-bold tracking-tight mt-0.5`}
             >
               {entry.value}
             </Text>

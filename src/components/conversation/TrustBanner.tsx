@@ -31,7 +31,7 @@ export function TrustBanner({ trust, displayName }: Props) {
       <View className="flex-row items-center mb-3">
         {trust.isVerified && (
           <View className="bg-teal-600 rounded-full px-2.5 py-1 mr-2 flex-row items-center">
-            <Text className="text-white font-black text-[10px]">✓ {trust.verificationLabel || 'Diaspora Verified'}</Text>
+            <Text className="text-white font-bold text-[11px]">✓ {trust.verificationLabel || 'Diaspora Verified'}</Text>
           </View>
         )}
         {trust.reputationLevel && (
@@ -44,7 +44,7 @@ export function TrustBanner({ trust, displayName }: Props) {
         {trust.rating !== undefined && trust.rating > 0 && (
           <View className="items-center">
             <StarRating rating={trust.rating} />
-            <Text className="text-[10px] text-content-muted font-semibold mt-0.5">
+            <Text className="text-[11px] text-content-muted font-semibold mt-0.5">
               {trust.rating.toFixed(1)} ({trust.reviewCount ?? 0} reviews)
             </Text>
           </View>
@@ -53,21 +53,21 @@ export function TrustBanner({ trust, displayName }: Props) {
         {trust.responseTime && (
           <View>
             <Text className="text-xs font-bold text-content-strong">⚡ {trust.responseTime}</Text>
-            <Text className="text-[10px] text-content-muted font-semibold">Response time</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">Response time</Text>
           </View>
         )}
 
         {trust.responseRate !== undefined && trust.responseRate > 0 && (
           <View>
             <Text className="text-xs font-bold text-content-strong">{trust.responseRate}%</Text>
-            <Text className="text-[10px] text-content-muted font-semibold">Reply rate</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">Reply rate</Text>
           </View>
         )}
 
         {trust.memberSince && (
           <View>
             <Text className="text-xs font-bold text-content-strong">Since {trust.memberSince}</Text>
-            <Text className="text-[10px] text-content-muted font-semibold">Member</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">Member</Text>
           </View>
         )}
       </View>

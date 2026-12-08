@@ -32,13 +32,13 @@ export const ContentTypeChip: React.FC<ContentTypeChipProps> = ({ type, size = '
   };
 
   const meta = getTypeMeta();
-  const textSize = size === 'sm' ? 'text-[9px]' : 'text-[10px]';
+  const textSize = size === 'sm' ? 'text-[11px]' : 'text-[11px]';
   const padding = size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-0.5';
 
   return (
     <View className={`flex-row items-center border rounded-lg ${meta.bg} ${padding}`}>
-      <Text className="text-[10px] mr-1">{meta.icon}</Text>
-      <Text className={`${textSize} font-black ${meta.text} uppercase tracking-wider`}>{meta.label}</Text>
+      <Text className="text-[11px] mr-1">{meta.icon}</Text>
+      <Text className={`${textSize} font-bold ${meta.text} uppercase tracking-wider`}>{meta.label}</Text>
     </View>
   );
 };

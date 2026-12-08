@@ -6,6 +6,7 @@ import React from 'react';
 import { ScrollView, TouchableOpacity, Text, View } from 'react-native';
 import type { InboxFilter } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 const FILTERS: { key: InboxFilter; label: string; icon: string }[] = [
   { key: 'All', label: 'All', icon: '💬' },
@@ -69,9 +70,9 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
                 borderRadius: 999,
                 paddingHorizontal: 14,
                 paddingVertical: 7,
-                backgroundColor: isActive ? '#F59300' : tokens.color.neutral[100],
+                backgroundColor: isActive ? palettes.primary[500] : tokens.color.neutral[100],
                 borderWidth: 1,
-                borderColor: isActive ? '#F59300' : tokens.color.neutral[200],
+                borderColor: isActive ? palettes.primary[500] : tokens.color.neutral[200],
               }}
             >
               {/* The label's colour: 'Verified' is a '✓' text glyph, default black in dark mode (VI-092). */}
@@ -80,7 +81,7 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
                   fontSize: 12,
                   marginRight: 4,
                   lineHeight: 16,
-                  color: isActive ? '#FFFFFF' : tokens.color.text.secondary,
+                  color: isActive ? fixedColours.white : tokens.color.text.secondary,
                 }}
               >
                 {filter.icon}
@@ -89,7 +90,7 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
                 style={{
                   fontSize: 12,
                   fontWeight: '700',
-                  color: isActive ? '#FFFFFF' : tokens.color.text.secondary,
+                  color: isActive ? fixedColours.white : tokens.color.text.secondary,
                   lineHeight: 16,
                 }}
               >
@@ -98,7 +99,7 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
               {badge > 0 && (
                 <View
                   style={{
-                    backgroundColor: '#EF4444',
+                    backgroundColor: statusColours.error.solid,
                     borderRadius: 999,
                     minWidth: 16,
                     height: 16,
@@ -108,7 +109,7 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
                     marginLeft: 6,
                   }}
                 >
-                  <Text style={{ fontSize: 9, fontWeight: '900', color: '#FFFFFF' }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: fixedColours.white }}>
                     {badge > 99 ? '99+' : badge}
                   </Text>
                 </View>

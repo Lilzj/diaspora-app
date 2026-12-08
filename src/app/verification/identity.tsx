@@ -36,6 +36,7 @@ import { useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import { mediaDocumentReference } from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
+import { palettes } from '@/design-system/tokens';
 
 /** Exactly `IdentityVerificationHandler.AcceptedDocuments`. */
 type IdentityDocumentType =
@@ -180,7 +181,7 @@ export default function IdentityVerificationScreen() {
             <View className="w-20 h-20 bg-surface-muted rounded-full items-center justify-center mb-6 border border-subtle">
               <Text className="text-4xl">🆔</Text>
             </View>
-            <Text className="text-2xl font-black text-content-primary text-center mb-3 tracking-tight">
+            <Text className="text-2xl font-bold text-content-primary text-center mb-3 tracking-tight">
               Secure Identity Verification
             </Text>
             <Text className="text-sm text-content-muted text-center leading-relaxed mb-6">
@@ -189,7 +190,7 @@ export default function IdentityVerificationScreen() {
             </Text>
 
             <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-8">
-              <Text className="text-xs font-extrabold text-content-strong mb-3">🛡️ Safe & Protected Data</Text>
+              <Text className="text-xs font-bold text-content-strong mb-3">🛡️ Safe & Protected Data</Text>
               <View className="gap-3">
                 <Text className="text-xs text-content-muted leading-relaxed">
                   • Encrypted transfer and secure hosting.
@@ -210,7 +211,7 @@ export default function IdentityVerificationScreen() {
         {/* Step 2: Document Select */}
         {step === 'document_select' && (
           <View>
-            <Text className="text-xl font-black text-content-primary mb-2">Select Document Type</Text>
+            <Text className="text-xl font-bold text-content-primary mb-2">Select Document Type</Text>
             <Text className="text-xs text-content-faint mb-6 uppercase tracking-wider font-semibold">Government-issued document required</Text>
 
             <View className="gap-3">
@@ -229,7 +230,7 @@ export default function IdentityVerificationScreen() {
                 >
                   <View className="flex-row items-center">
                     <Text className="text-2xl mr-4">{item.icon}</Text>
-                    <Text className="text-base font-extrabold text-content-primary">{item.name}</Text>
+                    <Text className="text-base font-bold text-content-primary">{item.name}</Text>
                   </View>
                   <Text className="text-content-faint text-lg">›</Text>
                 </TouchableOpacity>
@@ -241,7 +242,7 @@ export default function IdentityVerificationScreen() {
         {/* Step 3: The document itself. A real upload, not a timer. */}
         {step === 'capture' && (
           <View>
-            <Text className="text-xl font-black text-content-primary mb-2">Photograph your {formatDocumentType(docType)}</Text>
+            <Text className="text-xl font-bold text-content-primary mb-2">Photograph your {formatDocumentType(docType)}</Text>
             <Text className="text-xs text-content-faint mb-6 leading-relaxed">
               Make sure the whole page is in frame and the text is readable.
             </Text>
@@ -261,7 +262,7 @@ export default function IdentityVerificationScreen() {
               aspect={[3, 2]}
             />
 
-            <Text className="text-xs text-content-faint font-extrabold uppercase tracking-widest mt-6 mb-2">
+            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mt-6 mb-2">
               Where was it issued?
             </Text>
             <View className="flex-row gap-2 flex-wrap mb-6">
@@ -294,7 +295,7 @@ export default function IdentityVerificationScreen() {
         {/* Step 4: The selfie. Required by the server for this type. */}
         {step === 'selfie' && (
           <View>
-            <Text className="text-xl font-black text-content-primary mb-2">Add a selfie</Text>
+            <Text className="text-xl font-bold text-content-primary mb-2">Add a selfie</Text>
             <Text className="text-xs text-content-faint mb-6 leading-relaxed">
               A reviewer compares it with the photo on your document. Face the camera in good light.
             </Text>
@@ -323,8 +324,8 @@ export default function IdentityVerificationScreen() {
             is happening — not a face match, which is not. */}
         {step === 'analyzing' && (
           <View className="items-center">
-            <ActivityIndicator size="large" color="#F59300" className="mb-6" />
-            <Text className="text-xl font-black text-content-primary mb-2 text-center">Sending your documents</Text>
+            <ActivityIndicator size="large" color={palettes.primary[500]} className="mb-6" />
+            <Text className="text-xl font-bold text-content-primary mb-2 text-center">Sending your documents</Text>
             <Text className="text-xs text-content-muted text-center leading-relaxed">
               This takes a few seconds. Do not close the app.
             </Text>
@@ -338,7 +339,7 @@ export default function IdentityVerificationScreen() {
             <View className="w-20 h-20 bg-surface-muted rounded-full items-center justify-center mb-6 border-4 border-info-default">
               <Text className="text-4xl">⏳</Text>
             </View>
-            <Text className="text-2xl font-black text-content-primary text-center mb-2 tracking-tight">
+            <Text className="text-2xl font-bold text-content-primary text-center mb-2 tracking-tight">
               Documents received
             </Text>
             <Text className="text-sm text-content-muted text-center leading-relaxed mb-8">

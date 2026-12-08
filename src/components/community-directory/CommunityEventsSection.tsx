@@ -46,12 +46,12 @@ export function CommunityEventsSection({
     <View className="px-4">
       {!hideHeading ? (
         <View className="flex-row items-center justify-between mb-2">
-          <Text accessibilityRole="header" style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+          <Text accessibilityRole="header" style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
             Events
           </Text>
           {onSeeAll && events.length > 0 ? (
             <TouchableOpacity accessibilityRole="button" onPress={onSeeAll}>
-              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                 See all
               </Text>
             </TouchableOpacity>
@@ -70,7 +70,7 @@ export function CommunityEventsSection({
             This community’s events could not be loaded. That is not the same as there being none.
           </Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => void refetch()} className="mt-2">
-            <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+            <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
               Try again
             </Text>
           </TouchableOpacity>
@@ -105,7 +105,7 @@ function CommunityEventRow({ event }: { event: Event }) {
     >
       <Ionicons name="calendar-outline" size={20} color={tokens.color.text.secondary} />
       <View className="flex-1 ml-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black" numberOfLines={1}>
+        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold" numberOfLines={1}>
           {event.title}
         </Text>
         <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold mt-0.5" numberOfLines={1}>

@@ -93,7 +93,7 @@ export function IntegrationGapNotice({ gapKey, compact = false, detail }: Integr
         <Ionicons name="construct-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Not available yet
         </Text>
@@ -109,7 +109,7 @@ export function IntegrationGapNotice({ gapKey, compact = false, detail }: Integr
       {!compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 tracking-wide"
+          className="text-[11px] font-bold mt-2 tracking-wide"
         >
           {gap.id}
         </Text>
@@ -169,7 +169,7 @@ export function ProviderGapNotice({
         <Ionicons name="phone-portrait-outline" size={16} color={tokens.color.info.default} />
         <Text
           style={{ color: tokens.color.info.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Needs a newer version
         </Text>
@@ -185,7 +185,7 @@ export function ProviderGapNotice({
       {!compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 tracking-wide"
+          className="text-[11px] font-bold mt-2 tracking-wide"
         >
           {gap.id}
         </Text>
@@ -225,7 +225,7 @@ export function SimulationMarker({ mode, compact = false }: { mode: IntegrationM
       <Ionicons name="flask-outline" size={compact ? 10 : 12} color={tokens.color.warning.default} />
       <Text
         style={{ color: tokens.color.warning.default }}
-        className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest ml-1`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
       >
         Simulated
       </Text>
@@ -277,7 +277,7 @@ export function IntegrationStatusBadge({
           className="flex-row items-center rounded-full border px-2.5 py-1 mr-2"
         >
           <View style={{ backgroundColor: tone }} className="w-1.5 h-1.5 rounded-full mr-1.5" />
-          <Text style={{ color: tone }} className="text-[10px] font-black uppercase tracking-widest">
+          <Text style={{ color: tone }} className="text-[11px] font-bold uppercase tracking-widest">
             {statusLabel(status)}
           </Text>
         </View>
@@ -340,7 +340,7 @@ export function IntegrationErrorNotice({
         <View className="flex-1 ml-2">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black leading-relaxed"
+            className="text-xs font-bold leading-relaxed"
           >
             {message}
           </Text>
@@ -355,7 +355,7 @@ export function IntegrationErrorNotice({
           {retryAfterSeconds != null && retryAfterSeconds > 0 ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mt-2 uppercase tracking-widest"
+              className="text-[11px] font-bold mt-2 uppercase tracking-widest"
             >
               Try again in {formatWait(retryAfterSeconds)}
             </Text>

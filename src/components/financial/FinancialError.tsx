@@ -97,7 +97,7 @@ export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-lg font-black text-center tracking-tight mb-2"
+        className="text-lg font-bold text-center tracking-tight mb-2"
         accessibilityRole="header"
       >
         {error.message}
@@ -123,7 +123,7 @@ export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="h-12 px-8 rounded-full items-center justify-center"
         >
-          <Text className="text-white text-xs font-black uppercase tracking-wider">
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">
             {resolved.label}
           </Text>
         </TouchableOpacity>
@@ -171,7 +171,7 @@ export function FinancialErrorInline({ error, onRetry, action }: ErrorProps) {
             // than the text made bigger.
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Text style={{ color: fg }} className="text-[11px] font-black uppercase tracking-wider">
+            <Text style={{ color: fg }} className="text-[11px] font-bold uppercase tracking-wider">
               {resolved.label}
             </Text>
           </TouchableOpacity>
@@ -222,7 +222,7 @@ export function GapNotice({
         <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {isDev ? 'Preview · not connected' : 'Not available yet'}
         </Text>
@@ -240,7 +240,7 @@ export function GapNotice({
       {isDev && !compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-mono mt-2 leading-relaxed"
+          className="text-[11px] font-mono mt-2 leading-relaxed"
         >
           {gap.missingContract[0]}
         </Text>
@@ -276,7 +276,7 @@ export function GapUnavailableView({ gapId }: { gapId: BackendGapId | string }) 
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-lg font-black text-center tracking-tight mb-2"
+        className="text-lg font-bold text-center tracking-tight mb-2"
         accessibilityRole="header"
       >
         {gap.title} is not available yet

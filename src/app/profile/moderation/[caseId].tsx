@@ -52,14 +52,14 @@ export default function ModerationDecisionScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
-          <Text className="text-lg font-black text-content-primary">{decisionHeadline(decision)}</Text>
+          <Text className="text-lg font-bold text-content-primary">{decisionHeadline(decision)}</Text>
           {decision.title ? (
             <Text className="text-sm text-content-secondary mt-1">&ldquo;{decision.title}&rdquo;</Text>
           ) : null}
 
           {decision.reasonLabel ? (
             <View className="mt-4 p-4 rounded-2xl bg-surface-card border border-subtle">
-              <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">Why</Text>
+              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Why</Text>
               <Text className="text-sm text-content-primary mt-1 leading-relaxed">
                 {decision.hiddenAutomatically
                   ? `Several members reported it as ${decision.reasonLabel}.`

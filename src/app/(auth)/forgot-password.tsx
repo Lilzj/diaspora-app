@@ -91,7 +91,7 @@ export default function ForgotPasswordScreen() {
               <Ionicons name="shield-checkmark-outline" size={28} color={tokens.color.text.primary} />
             </View>
 
-            <Text className="text-3xl font-extrabold text-content-primary mb-3 tracking-tight">
+            <Text className="text-3xl font-bold text-content-primary mb-3 tracking-tight">
               Your code is on its way
             </Text>
 
@@ -131,7 +131,7 @@ export default function ForgotPasswordScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
         <View className="px-6">
-          <Text className="text-3xl font-extrabold text-content-primary mb-2 tracking-tight">
+          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
             Reset your password
           </Text>
           <Text className="text-base text-content-muted mb-8 leading-relaxed">

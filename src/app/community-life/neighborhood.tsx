@@ -107,19 +107,19 @@ export default function AreaEventsScreen() {
                       ] as const
                     ).map(([label, value]) => (
                       <View key={label} className="items-center flex-1">
-                        <Text style={{ color: tokens.color.text.primary }} className="text-lg font-black tracking-tight">
+                        <Text style={{ color: tokens.color.text.primary }} className="text-lg font-bold tracking-tight">
                           {`${activity.isLowerBound ? '≥' : ''}${value}`}
                         </Text>
                         <Text
                           style={{ color: tokens.color.text.placeholder }}
-                          className="text-[10px] font-bold mt-0.5 text-center"
+                          className="text-[11px] font-bold mt-0.5 text-center"
                         >
                           {label}
                         </Text>
                       </View>
                     ))}
                   </View>
-                  <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold mt-3">
+                  <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-3">
                     {`Counted within ${activity.radiusKm} km; events over the last ${activity.windowDays} days and still to come.`}
                   </Text>
                 </Card>
@@ -185,19 +185,19 @@ function AreaEventCard({ event }: { event: Event }) {
       >
         <View className="flex-row items-center">
           <View style={{ backgroundColor: tokens.color.surface.elevated }} className="w-12 items-center rounded-xl py-2">
-            <Text style={{ color: tokens.color.text.primary }} className="text-base font-black tracking-tight">
+            <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold tracking-tight">
               {event.date.slice(8, 10)}
             </Text>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               {new Date(`${event.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })}
             </Text>
           </View>
 
           <View className="flex-1 ml-3">
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black tracking-tight" numberOfLines={2}>
+            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold tracking-tight" numberOfLines={2}>
               {event.title}
             </Text>
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-0.5" numberOfLines={1}>
@@ -206,7 +206,7 @@ function AreaEventCard({ event }: { event: Event }) {
             </Text>
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[10px] font-black uppercase tracking-widest mt-1"
+              className="text-[11px] font-bold uppercase tracking-widest mt-1"
             >
               {event.category}
             </Text>

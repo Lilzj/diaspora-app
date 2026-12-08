@@ -33,6 +33,7 @@ import type {
   MapDisplayMode,
   MapErrorKind,
 } from '@/types/maps';
+import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LOCATION PERMISSION — §5
@@ -82,7 +83,7 @@ export function LocationPermissionCard({
         </View>
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black flex-1"
+          className="text-base font-bold flex-1"
         >
           {copy.title}
         </Text>
@@ -127,7 +128,7 @@ export function LocationPermissionCard({
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-black uppercase tracking-wider"
+              className="text-xs font-bold uppercase tracking-wider"
             >
               Choose a neighbourhood instead
             </Text>
@@ -138,7 +139,7 @@ export function LocationPermissionCard({
       {isSimulated ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-3 leading-relaxed"
+          className="text-[11px] font-bold mt-3 leading-relaxed"
         >
           MAP-PROVIDER-GAP-002 · This build has no device location module, so the position shown is
           a fixed development value.
@@ -291,7 +292,7 @@ export function MapErrorState({
       />
       <Text
         style={{ color: tokens.color.text.primary }}
-        className={`${compact ? 'text-sm' : 'text-base'} font-black mt-2 text-center`}
+        className={`${compact ? 'text-sm' : 'text-base'} font-bold mt-2 text-center`}
       >
         {copy.title}
       </Text>
@@ -386,7 +387,7 @@ export function MapModeSwitcher({
               style={{
                 color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
               }}
-              className="text-[11px] font-black ml-1.5"
+              className="text-[11px] font-bold ml-1.5"
             >
               {item.label}
             </Text>
@@ -471,18 +472,18 @@ export function CategoryFilterBar({
             <Ionicons
               name={CATEGORY_ICONS[category]}
               size={13}
-              color={isActive ? '#FFFFFF' : tokens.color.text.secondary}
+              color={isActive ? fixedColours.white : tokens.color.text.secondary}
             />
             <Text
-              style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-              className="text-[11px] font-black ml-1.5"
+              style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+              className="text-[11px] font-bold ml-1.5"
             >
               {CATEGORY_LABELS[category]}
             </Text>
             {typeof count === 'number' ? (
               <Text
-                style={{ color: isActive ? '#FFFFFFCC' : tokens.color.text.placeholder }}
-                className="text-[10px] font-black ml-1"
+                style={{ color: isActive ? `${fixedColours.white}CC` : tokens.color.text.placeholder }}
+                className="text-[11px] font-bold ml-1"
               >
                 {count}
               </Text>
@@ -635,7 +636,7 @@ export function SearchThisAreaButton({
         )}
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-xs font-black ml-2"
+          className="text-xs font-bold ml-2"
         >
           {isFetching ? 'Searching…' : 'Search this area'}
         </Text>
@@ -695,7 +696,7 @@ export function MapAttributionBar({
         <Text
           key={line}
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[8px] font-bold"
+          className="text-[11px] font-bold"
         >
           {line}
         </Text>

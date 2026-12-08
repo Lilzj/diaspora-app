@@ -3,6 +3,7 @@ import { Pressable, Text, ActivityIndicator, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { tv, type VariantProps } from 'tailwind-variants';
 import { useThemeTokens, type Tokens } from '@/design-system';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * The application's call-to-action primitive.
@@ -74,7 +75,7 @@ const text = tv({
       /** Sentence case, the weight of a form submit. */
       default: 'font-semibold',
       /** The dense uppercase micro-label used on cards and map overlays. */
-      compact: 'text-xs font-black uppercase tracking-wider',
+      compact: 'text-xs font-bold uppercase tracking-wider',
     },
     disabled: {
       true: 'text-content-faint',
@@ -128,7 +129,7 @@ const foregroundFor = (tokens: Tokens, variant: ButtonProps['variant'], disabled
     case 'ghost':
       return tokens.color.primary[500];
     default:
-      return '#FFFFFF';
+      return fixedColours.white;
   }
 };
 

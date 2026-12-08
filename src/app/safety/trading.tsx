@@ -17,7 +17,7 @@ import { IN_APP_TIPS, IN_PERSON_TIPS, type SafetyTip } from '@/lib/domain/tradin
 function Section({ title, lead, tips }: { title: string; lead: string; tips: SafetyTip[] }) {
   return (
     <View className="mb-7">
-      <Text className="text-lg font-black text-content-primary mb-1">{title}</Text>
+      <Text className="text-lg font-bold text-content-primary mb-1">{title}</Text>
       <Text className="text-xs text-content-muted leading-relaxed mb-3">{lead}</Text>
       {tips.map((tip) => (
         <View
@@ -28,7 +28,7 @@ function Section({ title, lead, tips }: { title: string; lead: string; tips: Saf
         >
           <Text className="text-xl mr-3">{tip.icon}</Text>
           <View className="flex-1">
-            <Text className="text-sm font-extrabold text-content-primary mb-0.5">{tip.title}</Text>
+            <Text className="text-sm font-bold text-content-primary mb-0.5">{tip.title}</Text>
             <Text className="text-xs text-content-muted leading-relaxed">{tip.body}</Text>
           </View>
         </View>
@@ -47,7 +47,7 @@ export default function TradingSafetyScreen() {
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
         <View className="p-6">
           <View className="bg-surface-muted border border-warning-default rounded-2xl p-4 mb-6">
-            <Text className="text-sm font-black text-content-primary mb-1">
+            <Text className="text-sm font-bold text-content-primary mb-1">
               Diaspora does not hold your money
             </Text>
             <Text className="text-xs text-content-secondary leading-relaxed">
@@ -72,7 +72,7 @@ export default function TradingSafetyScreen() {
             accessibilityRole="link"
             className="bg-surface-card border border-subtle rounded-2xl p-4 items-center"
           >
-            <Text className="text-xs font-black text-content-secondary uppercase tracking-widest">
+            <Text className="text-xs font-bold text-content-secondary uppercase tracking-widest">
               How payments work on Diaspora
             </Text>
           </TouchableOpacity>

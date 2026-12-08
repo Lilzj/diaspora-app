@@ -67,7 +67,7 @@ export function PromotedBadge({ subjectType, subjectId, size = 'sm' }: PromotedB
       />
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[9px]' : 'text-[10px]'}`}
+        className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[11px]' : 'text-[11px]'}`}
       >
         Promoted
       </Text>

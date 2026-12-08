@@ -106,7 +106,7 @@ export default function GrantAdminScreen() {
             testID="grant-admin-new"
             className="bg-primary-600 rounded-2xl py-3.5 items-center mb-5"
           >
-            <Text className="text-white text-sm font-black">New grant</Text>
+            <Text className="text-white text-sm font-bold">New grant</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -118,7 +118,7 @@ export default function GrantAdminScreen() {
 
         {refused ? (
           <View className="bg-surface-card border border-subtle rounded-2xl p-4" accessibilityRole="alert">
-            <Text className="text-sm font-black text-content-primary">You can’t manage grants</Text>
+            <Text className="text-sm font-bold text-content-primary">You can’t manage grants</Text>
             <Text className="text-xs text-content-muted mt-1 leading-relaxed">
               Posting and closing grants is for the platform’s administrators.
             </Text>
@@ -141,16 +141,16 @@ export default function GrantAdminScreen() {
             <View key={grant.grantId} className="bg-surface-card border border-subtle rounded-2xl p-4 mb-3">
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
-                  <Text className="text-[10px] font-black uppercase tracking-widest text-primary-600">
+                  <Text className="text-[11px] font-bold uppercase tracking-widest text-primary-600">
                     {grantCategoryLabel(grant.category)}
                   </Text>
-                  <Text className="text-sm font-black text-content-primary mt-0.5">{grant.title}</Text>
+                  <Text className="text-sm font-bold text-content-primary mt-0.5">{grant.title}</Text>
                   <Text className="text-[11px] text-content-muted mt-0.5">
                     {stateWords(grant)} · {grant.countryCodes.length ? grant.countryCodes.join(', ') : 'Everywhere'} ·{' '}
                     {grant.applicantCount === 1 ? '1 application' : `${grant.applicantCount} applications`}
                   </Text>
                 </View>
-                <Text className="text-sm font-black text-content-primary">{formatGrantAmount(grant.fundingAmount)}</Text>
+                <Text className="text-sm font-bold text-content-primary">{formatGrantAmount(grant.fundingAmount)}</Text>
               </View>
 
               <View className="flex-row flex-wrap mt-3">

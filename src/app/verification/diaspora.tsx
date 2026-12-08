@@ -363,7 +363,7 @@ export default function DiasporaVerificationWizard() {
       {/* Offline Status warning header */}
       {!isOnline && (
         <View className="bg-red-500 py-2 px-6 items-center">
-          <Text className="text-white text-xs font-black uppercase tracking-wider">
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">
             ⚠️ Network Offline · Draft Saving Locally
           </Text>
         </View>
@@ -406,7 +406,7 @@ export default function DiasporaVerificationWizard() {
             <Text className="text-xs font-semibold text-content-muted leading-relaxed mb-6">
               Diaspora is a private community for people living outside their nationality. Select your official document to prove eligibility.
             </Text>
-            <Text className="text-xs font-extrabold text-content-muted uppercase tracking-widest mb-3">Select Document Type</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Select Document Type</Text>
             <View className="space-y-2.5">
               {ACCEPTED_DOCUMENTS.map((doc) => {
                 const isSelected = docType === doc.value;
@@ -547,7 +547,7 @@ export default function DiasporaVerificationWizard() {
               kind="verificationDocument"
               aspect={[3, 2]}
             />
-            <Text className="text-[9px] text-content-faint mt-2 font-semibold">
+            <Text className="text-[11px] text-content-faint mt-2 font-semibold">
               Photographs up to 5 MB. Every detail on the page must be legible.
             </Text>
           </View>
@@ -599,7 +599,7 @@ export default function DiasporaVerificationWizard() {
             </Text>
 
             <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
-              <Text className="text-xs font-black text-content-muted uppercase mb-3 tracking-widest">Document Details</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase mb-3 tracking-widest">Document Details</Text>
               
               <View className="space-y-2.5">
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
@@ -668,7 +668,7 @@ export default function DiasporaVerificationWizard() {
             <View className="w-12 h-1 bg-subtle rounded-full mx-auto mb-5" />
 
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-lg font-black text-content-primary">
+              <Text className="text-lg font-bold text-content-primary">
                 Select {activePickerField === 'nationality' ? 'Nationality' : activePickerField === 'residenceCountry' ? 'Residence Country' : 'Issue Country'}
               </Text>
               <TouchableOpacity
@@ -678,7 +678,7 @@ export default function DiasporaVerificationWizard() {
                 }}
                 className="p-1"
               >
-                <Text className="text-content-faint font-extrabold text-xs uppercase tracking-wider">Close</Text>
+                <Text className="text-content-faint font-bold text-xs uppercase tracking-wider">Close</Text>
               </TouchableOpacity>
             </View>
 
@@ -738,7 +738,7 @@ export default function DiasporaVerificationWizard() {
                     <Text className="text-xs font-bold text-content-strong flex-1">{item.name}</Text>
                     {isSelected && (
                       <View className="w-4 h-4 rounded-full bg-primary-500 items-center justify-center">
-                        <Text className="text-white text-[9px] font-black">✓</Text>
+                        <Text className="text-white text-[11px] font-bold">✓</Text>
                       </View>
                     )}
                   </TouchableOpacity>
@@ -809,7 +809,7 @@ function ExistingSubmission({ status, submittedAt }: { status: VerificationStatu
       <ScreenHeader title="Diaspora Verification" />
       <View className="flex-1 px-6 justify-center">
         <Text className="text-4xl text-center mb-4">{approved ? '✅' : '⏳'}</Text>
-        <Text className="text-xl font-black text-content-primary text-center mb-2">
+        <Text className="text-xl font-bold text-content-primary text-center mb-2">
           {approved
             ? 'You are verified'
             : status === 'Appealed'

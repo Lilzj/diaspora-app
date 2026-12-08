@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import type { CountryStatistics } from '@/types/country';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { fixedColours } from '@/design-system/tokens';
 
 interface CountryStatsProps {
   stats: CountryStatistics;
@@ -18,7 +19,7 @@ export function CountryStats({ stats, variant = 'card' }: CountryStatsProps) {
         onPress={handlePress}
         activeOpacity={0.9}
         className="bg-surface-card rounded-xl p-4 mb-3"
-        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 2, elevation: 1 }}
+        style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 2, elevation: 1 }}
       >
         <View className="flex-row items-center mb-3">
           <Text className="text-2xl mr-2">{stats.flag}</Text>
@@ -69,14 +70,14 @@ function StatPill({ value, label }: { value: number; label: string }) {
   return (
     <View className="items-center">
       <Text className="text-sm font-bold text-content-primary">{formatNumber(value)}</Text>
-      <Text className="text-[10px] text-content-muted">{label}</Text>
+      <Text className="text-[11px] text-content-muted">{label}</Text>
     </View>
   );
 }
 
 function StatBox({ value, label }: { value: number; label: string }) {
   return (
-    <View className="bg-surface-card rounded-xl p-3 items-center flex-1 mx-1" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1 }}>
+    <View className="bg-surface-card rounded-xl p-3 items-center flex-1 mx-1" style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1 }}>
       <Text className="text-xl font-bold text-content-primary">{formatNumber(value)}</Text>
       <Text className="text-xs text-content-muted text-center mt-0.5">{label}</Text>
     </View>

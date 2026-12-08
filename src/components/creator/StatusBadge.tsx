@@ -51,13 +51,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
   };
 
   const style = getBadgeStyle();
-  const textSize = size === 'sm' ? 'text-[9px]' : size === 'lg' ? 'text-xs' : 'text-[10px]';
+  const textSize = size === 'sm' ? 'text-[11px]' : size === 'lg' ? 'text-xs' : 'text-[11px]';
   const padding = size === 'sm' ? 'px-1.5 py-0.5' : size === 'lg' ? 'px-3 py-1' : 'px-2 py-0.5';
 
   return (
     <View className={`flex-row items-center border rounded-full ${style.bg} ${padding}`}>
       <View className={`w-1.5 h-1.5 rounded-full ${style.dot} mr-1`} />
-      <Text className={`${textSize} font-black ${style.text} tracking-tight uppercase`}>{status}</Text>
+      <Text className={`${textSize} font-bold ${style.text} tracking-tight uppercase`}>{status}</Text>
     </View>
   );
 };

@@ -79,7 +79,7 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
               {describeSentence(sentence, activeLocation.countryCode)}
             </Text>
             {sentence.place?.kind === 'town' && sentence.place.source === 'google' ? (
-              <Text className="text-[10px] text-content-faint mt-0.5">Place found with Google Maps</Text>
+              <Text className="text-[11px] text-content-faint mt-0.5">Place found with Google Maps</Text>
             ) : null}
           </View>
           {sentence.place?.kind === 'near-me-unknown' ? (

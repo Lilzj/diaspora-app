@@ -77,7 +77,7 @@ function CommunityLifeIntro() {
   return (
     <View className="bg-surface-card border border-subtle rounded-3xl p-6 items-center py-10 shadow-sm">
       <Text className="text-5xl mb-4">🎉</Text>
-      <Text className="text-lg font-black text-content-primary text-center tracking-tight">Introducing Community Life!</Text>
+      <Text className="text-lg font-bold text-content-primary text-center tracking-tight">Introducing Community Life!</Text>
       <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed max-w-[280px] mb-6">
         Discover local events, follow trusted organizations, access shared community calendars, and build belonging near you.
       </Text>
@@ -85,7 +85,7 @@ function CommunityLifeIntro() {
         onPress={() => router.push('/community-life')}
         className="bg-primary-500 px-8 py-3.5 rounded-full shadow-lg shadow-primary-500/20"
       >
-        <Text className="text-white font-black text-sm">Enter Community Life Hub →</Text>
+        <Text className="text-white font-bold text-sm">Enter Community Life Hub →</Text>
       </TouchableOpacity>
     </View>
   );

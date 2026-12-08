@@ -77,7 +77,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
       label: 'Verified Provider',
       emoji: '🏠',
       bgColor: 'bg-surface-muted', // Warm coral light tint
-      textColor: 'text-[#EE8175]',
+      textColor: 'text-accent-400',
       borderColor: 'border-subtle'
     });
   }
@@ -147,8 +147,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
 
   if (displayedBadges.length === 0) return null;
 
-  const badgeTextSize = size === 'md' ? 'text-xs' : 'text-[9px]';
-  const badgeEmojiSize = size === 'md' ? 'text-sm' : 'text-[10px]';
+  const badgeTextSize = size === 'md' ? 'text-xs' : 'text-[11px]';
+  const badgeEmojiSize = size === 'md' ? 'text-sm' : 'text-[11px]';
   const containerPadding = size === 'md' ? 'px-2 py-0.5 rounded-lg border mr-2 mb-1.5' : 'px-1.5 py-0.5 rounded border mr-1.5 mb-1';
 
   return (

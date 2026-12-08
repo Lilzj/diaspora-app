@@ -53,6 +53,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
 import type { OrganizationWire } from '@/types/community-life';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 export default function EditOrganizationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -71,7 +72,7 @@ export default function EditOrganizationScreen() {
     return (
       <Frame>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#F59300" />
+          <ActivityIndicator size="large" color={palettes.primary[500]} />
         </View>
       </Frame>
     );
@@ -369,7 +370,7 @@ function PhotoGrid({
             />
             {(ref.role === 'Cover' || ref.role === 'Logo') && !isRemoved ? (
               <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded bg-black/60">
-                <Text className="text-[10px] font-bold text-white">{ref.role}</Text>
+                <Text className="text-[11px] font-bold text-white">{ref.role}</Text>
               </View>
             ) : null}
             <TouchableOpacity
@@ -378,7 +379,7 @@ function PhotoGrid({
               onPress={() => (isRemoved ? onRestoreExisting(ref.mediaId) : onRemoveExisting(ref.mediaId))}
               className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 items-center justify-center"
             >
-              <Ionicons name={isRemoved ? 'arrow-undo' : 'close'} size={16} color="#FFFFFF" />
+              <Ionicons name={isRemoved ? 'arrow-undo' : 'close'} size={16} color={fixedColours.white} />
             </TouchableOpacity>
           </View>
         );
@@ -387,7 +388,7 @@ function PhotoGrid({
         <View key={photo.mediaId} className="w-24 h-24 rounded-xl overflow-hidden bg-surface-card border border-subtle">
           <Image source={{ uri: photo.localUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
           <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded bg-black/60">
-            <Text className="text-[10px] font-bold text-white">New</Text>
+            <Text className="text-[11px] font-bold text-white">New</Text>
           </View>
           <TouchableOpacity
             accessibilityRole="button"
@@ -395,7 +396,7 @@ function PhotoGrid({
             onPress={() => onRemoveAdded(photo.mediaId)}
             className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 items-center justify-center"
           >
-            <Ionicons name="close" size={16} color="#FFFFFF" />
+            <Ionicons name="close" size={16} color={fixedColours.white} />
           </TouchableOpacity>
         </View>
       ))}
@@ -407,10 +408,10 @@ function PhotoGrid({
         className="w-24 h-24 rounded-xl border border-dashed border-subtle items-center justify-center bg-surface-background"
       >
         {isUploading ? (
-          <ActivityIndicator color="#F59300" />
+          <ActivityIndicator color={palettes.primary[500]} />
         ) : (
           <>
-            <Ionicons name="add" size={24} color="#F59300" />
+            <Ionicons name="add" size={24} color={palettes.primary[500]} />
             <Text className="text-[11px] font-bold text-content-secondary mt-1">Add photo</Text>
           </>
         )}
@@ -421,7 +422,7 @@ function PhotoGrid({
 
 function SectionLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <Text className={`text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
+    <Text className={`text-xs font-bold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
       {children}
     </Text>
   );

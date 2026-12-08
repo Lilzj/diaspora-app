@@ -168,7 +168,7 @@ export function EventReminderButton({
           />
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black ml-1.5 flex-1"
+            className="text-xs font-bold ml-1.5 flex-1"
           >
             {isScheduled ? `Reminder set — ${label}` : `Reminder saved — ${label}`}
           </Text>
@@ -190,7 +190,7 @@ export function EventReminderButton({
           onPress={() => router.push('/automation' as never)}
           className="mt-1.5"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-black">
+          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
             Manage automations →
           </Text>
         </Pressable>
@@ -219,7 +219,7 @@ export function EventReminderButton({
         <Ionicons name="alarm-outline" size={compact ? 16 : 15} color={tokens.color.text.secondary} />
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className={compact ? 'text-[10px] font-black mt-1' : 'text-xs font-black ml-1.5'}
+          className={compact ? 'text-[11px] font-bold mt-1' : 'text-xs font-bold ml-1.5'}
         >
           Remind me
         </Text>
@@ -239,7 +239,7 @@ export function EventReminderButton({
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest mb-2"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2"
       >
         Remind me
       </Text>
@@ -266,7 +266,7 @@ export function EventReminderButton({
           time, not theirs. */}
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-semibold mt-1 leading-relaxed"
+        className="text-[11px] font-semibold mt-1 leading-relaxed"
       >
         Times are in the event’s own timezone, so this stays right if you travel.
       </Text>
@@ -274,7 +274,7 @@ export function EventReminderButton({
       {isOffline ? (
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-black mt-2"
+          className="text-[11px] font-bold mt-2"
         >
           You are offline. Nothing can be saved right now.
         </Text>
@@ -305,7 +305,7 @@ export function EventReminderButton({
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-black text-center"
+          className="text-[11px] font-bold text-center"
         >
           Cancel
         </Text>
@@ -378,7 +378,7 @@ export function SaveSearchButton({
           <Ionicons name="bookmark" size={15} color={tokens.color.text.secondary} />
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black ml-1.5 flex-1"
+            className="text-xs font-bold ml-1.5 flex-1"
           >
             Search saved
           </Text>
@@ -390,7 +390,7 @@ export function SaveSearchButton({
           onPress={() => router.push('/automation/searches' as never)}
           className="mt-1.5"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-black">
+          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
             See your saved searches →
           </Text>
         </Pressable>
@@ -418,7 +418,7 @@ export function SaveSearchButton({
         ) : (
           <Ionicons name="bookmark-outline" size={15} color={tokens.color.text.secondary} />
         )}
-        <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-black ml-1.5">
+        <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-1.5">
           Save this search
         </Text>
       </Pressable>

@@ -18,7 +18,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { CreatorCard, CreatorScreen, LeaderboardHeader, LeaderboardRow } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
 import { useCreatorLeaderboard } from '@/hooks/creator-economy';
@@ -102,8 +102,8 @@ export default function CreatorLeaderboardScreen() {
                   className="rounded-full border px-3.5 py-2 mr-2"
                 >
                   <Text
-                    style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-[11px] font-black"
+                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-[11px] font-bold"
                   >
                     {item.label}
                   </Text>
@@ -128,7 +128,7 @@ export default function CreatorLeaderboardScreen() {
                     style={{
                       color: isActive ? tokens.color.primary[500] : tokens.color.text.placeholder,
                     }}
-                    className="text-[11px] font-black uppercase tracking-wider"
+                    className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {item.label}
                   </Text>
@@ -169,14 +169,14 @@ export default function CreatorLeaderboardScreen() {
                 >
                   <Text
                     style={{ color: tokens.color.primary[600] }}
-                    className="text-[10px] font-black uppercase tracking-widest mb-1"
+                    className="text-[11px] font-bold uppercase tracking-widest mb-1"
                   >
                     Where you are
                   </Text>
                   <View className="flex-row items-baseline">
                     <Text
                       style={{ color: tokens.color.primary[600], fontVariant: ['tabular-nums'] }}
-                      className="text-2xl font-black"
+                      className="text-2xl font-bold"
                     >
                       #{viewer.rank}
                     </Text>
@@ -208,7 +208,7 @@ export default function CreatorLeaderboardScreen() {
 
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold text-center mt-4 mb-4 leading-relaxed"
+          className="text-[11px] font-semibold text-center mt-4 mb-4 leading-relaxed"
         >
           Diaspora produces this ranking. Nothing here is ordered on your phone.
         </Text>

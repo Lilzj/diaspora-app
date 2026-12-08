@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
 import { useAuthStore } from '@/store/auth';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 // --- Feature Column Item ---
 interface FeatureColumnProps {
@@ -26,7 +27,7 @@ const FeatureColumn = ({ name, subtext, icon, iconBg }: FeatureColumnProps) => (
         style={{ backgroundColor: iconBg }}
         className="w-6 h-6 rounded-full items-center justify-center mr-2"
       >
-        <Ionicons name={icon} size={13} color="#FFF" />
+        <Ionicons name={icon} size={13} color={fixedColours.white} />
       </View>
       <Text className="text-sm font-bold text-content-strong">{name}</Text>
     </View>
@@ -89,12 +90,12 @@ export default function WelcomeScreen() {
             </View>
 
             {/* Title */}
-            <Text className="text-2xl font-black text-content-primary tracking-tight text-center">
+            <Text className="text-2xl font-bold text-content-primary tracking-tight text-center">
               Diaspora
             </Text>
 
             {/* Tagline */}
-            <Text style={{ marginTop: 6 }} className="text-base font-extrabold text-content-strong text-center leading-snug">
+            <Text style={{ marginTop: 6 }} className="text-base font-bold text-content-strong text-center leading-snug">
               Your community abroad, all in one place
             </Text>
 
@@ -109,37 +110,37 @@ export default function WelcomeScreen() {
                 name="Services"
                 subtext="Access essential expat services"
                 icon="construct"
-                iconBg="#F59300"
+                iconBg={palettes.primary[500]}
               />
               <FeatureColumn
                 name="Jobs"
                 subtext="Discover global career opportunities"
                 icon="briefcase"
-                iconBg="#0D7C66"
+                iconBg={palettes.secondary[500]}
               />
               <FeatureColumn
                 name="Housing"
                 subtext="Find a home abroad"
                 icon="home"
-                iconBg="#2563EB"
+                iconBg={statusColours.info.solid}
               />
             </View>
 
             {/* Trust and Scale Metrics Callout */}
             <View style={{ marginTop: 32 }} className="w-full bg-surface-background/70 border border-faint rounded-3xl p-4 flex-row justify-around items-center">
               <View className="items-center">
-                <Text className="text-lg font-black text-primary-500">50+</Text>
-                <Text className="text-[9px] font-black text-content-muted uppercase tracking-wider mt-0.5">Countries</Text>
+                <Text className="text-lg font-bold text-primary-500">50+</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Countries</Text>
               </View>
               <View className="w-px h-8 bg-subtle" />
               <View className="items-center">
-                <Text className="text-lg font-black text-success-default">10k+</Text>
-                <Text className="text-[9px] font-black text-content-muted uppercase tracking-wider mt-0.5">Expats</Text>
+                <Text className="text-lg font-bold text-success-default">10k+</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Expats</Text>
               </View>
               <View className="w-px h-8 bg-subtle" />
               <View className="items-center">
-                <Text className="text-lg font-black text-info-default">200+</Text>
-                <Text className="text-[9px] font-black text-content-muted uppercase tracking-wider mt-0.5">Local Guides</Text>
+                <Text className="text-lg font-bold text-info-default">200+</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Local Guides</Text>
               </View>
             </View>
           </View>
@@ -154,7 +155,7 @@ export default function WelcomeScreen() {
                 size="lg"
                 onPress={handleGetStarted}
                 style={{
-                  shadowColor: '#F59300',
+                  shadowColor: palettes.primary[500],
                   shadowOffset: { width: 0, height: 4 },
                   shadowOpacity: 0.3,
                   shadowRadius: 8,
@@ -175,7 +176,7 @@ export default function WelcomeScreen() {
             </View>
 
             {/* Social Proof */}
-            <Text style={{ marginTop: 18 }} className="text-center text-[10px] font-semibold text-content-faint">
+            <Text style={{ marginTop: 18 }} className="text-center text-[11px] font-semibold text-content-faint">
               🔒 Private community for people living abroad  ·  Trusted by thousands
             </Text>
           </View>

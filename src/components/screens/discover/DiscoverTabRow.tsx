@@ -34,7 +34,7 @@ export function DiscoverTabRow({ search }: DiscoverTabRowProps) {
                 }`}
           >
             <Text
-              className={`text-sm font-extrabold ${
+              className={`text-sm font-bold ${
                     isActive ? 'text-primary-500' : 'text-content-muted'
                   }`}
             >

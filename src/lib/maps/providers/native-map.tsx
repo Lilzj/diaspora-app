@@ -307,7 +307,7 @@ function ClusterMarker({
           borderColor: '#FFFFFF',
         }}
       >
-        <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 12 }}>{label}</Text>
+        <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>{label}</Text>
       </View>
     </Marker>
   );
@@ -364,7 +364,7 @@ function MarkerPin({ marker, isSelected }: { marker: MapMarker; isSelected: bool
         >
           <Text
             numberOfLines={1}
-            style={{ fontSize: 9, fontWeight: '900', color: isSelected ? '#FFFFFF' : '#111827' }}
+            style={{ fontSize: 11, fontWeight: '700', color: isSelected ? '#FFFFFF' : '#111827' }}
           >
             {marker.badge}
           </Text>

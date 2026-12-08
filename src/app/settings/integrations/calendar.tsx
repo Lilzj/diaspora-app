@@ -62,7 +62,7 @@ export default function CalendarIntegrationScreen() {
             >
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-sm font-black mb-2"
+                className="text-sm font-bold mb-2"
               >
                 {descriptor?.name ?? provider.descriptor.label}
               </Text>
@@ -198,7 +198,7 @@ function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
     <View className="mb-2.5 mt-4">
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xs font-black uppercase tracking-widest"
+        className="text-xs font-bold uppercase tracking-widest"
         accessibilityRole="header"
       >
         {title}

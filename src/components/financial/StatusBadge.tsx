@@ -71,7 +71,7 @@ export function StatusBadge({ status, size = 'md', iconless = false }: StatusBad
       ) : null}
       <Text
         style={{ color: foreground }}
-        className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[10px]' : 'text-[11px]'}`}
+        className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[11px]' : 'text-[11px]'}`}
       >
         {status.label}
       </Text>
@@ -103,7 +103,7 @@ export function StatusBanner({
     >
       <Ionicons name={status.icon as never} size={22} color={foreground} style={{ marginRight: 12 }} />
       <View className="flex-1">
-        <Text style={{ color: foreground }} className="text-sm font-black tracking-tight">
+        <Text style={{ color: foreground }} className="text-sm font-bold tracking-tight">
           {status.label}
         </Text>
         {detail ? (

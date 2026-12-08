@@ -35,6 +35,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { relativeTime } from '@/components/community-social';
+import { fixedColours } from '@/design-system/tokens';
 
 interface NotificationItemProps {
   /** The notification drawn, so a recycled row knows it has been handed another. */
@@ -100,8 +101,8 @@ function DeleteAction({
       className="bg-red-500 justify-center items-center w-20 h-full flex-row"
     >
       <Reanimated.View style={[{ alignItems: 'center' }, iconStyle]}>
-        <Ionicons name="trash-outline" size={18} color="#FFF" />
-        <Text className="text-[9px] font-black text-white mt-1 uppercase tracking-wider">
+        <Ionicons name="trash-outline" size={18} color={fixedColours.white} />
+        <Text className="text-[11px] font-bold text-white mt-1 uppercase tracking-wider">
           Delete
         </Text>
       </Reanimated.View>
@@ -198,7 +199,7 @@ export function NotificationItem({
           <Text className="text-xs text-content-muted mt-1 leading-relaxed" numberOfLines={2}>
             {body}
           </Text>
-          <Text className="text-[10px] text-content-faint mt-1.5 font-bold uppercase tracking-wider">
+          <Text className="text-[11px] text-content-faint mt-1.5 font-bold uppercase tracking-wider">
             {relativeTime(createdAt)}
           </Text>
         </View>
@@ -206,7 +207,7 @@ export function NotificationItem({
         <View className="flex-row items-center ml-2 self-center h-full">
           {!isRead && <View className="w-2 h-2 rounded-full bg-primary-500 mr-2" />}
           {onDelete && (
-            <Text className="text-content-faint text-xs font-black mr-1" style={{ fontSize: 10 }}>
+            <Text className="text-content-faint text-xs font-bold mr-1" style={{ fontSize: 11 }}>
               ⇠ Swipe
             </Text>
           )}

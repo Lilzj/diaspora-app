@@ -259,7 +259,7 @@ export function CommunityBadge({
       {/* §59: the name is always present. The flag never stands alone. */}
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className={`font-bold ml-1 ${size === 'xs' ? 'text-[9px]' : 'text-[10px]'}`}
+        className={`font-bold ml-1 ${size === 'xs' ? 'text-[11px]' : 'text-[11px]'}`}
         numberOfLines={1}
       >
         {community.name}
@@ -268,7 +268,7 @@ export function CommunityBadge({
       {extra > 0 ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className={`font-bold ml-1 ${size === 'xs' ? 'text-[9px]' : 'text-[10px]'}`}
+          className={`font-bold ml-1 ${size === 'xs' ? 'text-[11px]' : 'text-[11px]'}`}
         >
           +{extra}
         </Text>
@@ -349,15 +349,15 @@ export function MembershipStatePill({
       <Ionicons name={style.icon} size={size === 'xs' ? 9 : 11} color={style.color} />
       <Text
         style={{ color: style.color }}
-        className={`font-black uppercase tracking-wider ml-1 ${
-          size === 'xs' ? 'text-[8px]' : 'text-[9px]'
+        className={`font-bold uppercase tracking-wider ml-1 ${
+          size === 'xs' ? 'text-[11px]' : 'text-[11px]'
         }`}
       >
         {label}
       </Text>
       {isPrimary ? (
         <>
-          <Text style={{ color: style.color }} className="text-[9px] font-black mx-1">
+          <Text style={{ color: style.color }} className="text-[11px] font-bold mx-1">
             ·
           </Text>
           <Ionicons name="star" size={size === 'xs' ? 8 : 10} color={style.color} />
@@ -517,8 +517,8 @@ export function CommunityRoleBadge({
       <Ionicons name={style.icon} size={size === 'xs' ? 9 : 11} color={style.color} />
       <Text
         style={{ color: style.color }}
-        className={`font-black uppercase tracking-wider ml-1 ${
-          size === 'xs' ? 'text-[8px]' : 'text-[9px]'
+        className={`font-bold uppercase tracking-wider ml-1 ${
+          size === 'xs' ? 'text-[11px]' : 'text-[11px]'
         }`}
       >
         {style.label}
@@ -614,7 +614,7 @@ export function CommunityRow({
 
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-0.5"
+          className="text-[11px] font-bold mt-0.5"
           numberOfLines={1}
         >
           {communityTypeLabel(community.type)} · {communityOriginLabel(community)}
@@ -624,7 +624,7 @@ export function CommunityRow({
         {reason ? (
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-semibold mt-1 leading-relaxed"
+            className="text-[11px] font-semibold mt-1 leading-relaxed"
             numberOfLines={2}
           >
             {reason}
@@ -640,7 +640,7 @@ export function CommunityRow({
             >
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[8px] font-black uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider"
               >
                 {communityStatusLabel(status)}
               </Text>

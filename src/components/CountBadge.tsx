@@ -19,6 +19,7 @@ import React from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { formatBadgeCount } from '@/components/navigation/destinations';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface CountBadgeProps {
   count: number;
@@ -43,7 +44,7 @@ export function CountBadge({
   count,
   backgroundColor,
   borderColor,
-  textColor = '#ffffff',
+  textColor = fixedColours.white,
   size = 18,
   style,
 }: CountBadgeProps) {
@@ -77,7 +78,7 @@ export function CountBadge({
         style={{
           color: textColor,
           fontSize,
-          fontWeight: '800',
+          fontWeight: '700',
           lineHeight: fontSize + 2,
           textAlign: 'center',
           includeFontPadding: false,

@@ -15,6 +15,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { DropdownList } from '@/components/forms/DropdownList';
+import { palettes } from '@/design-system/tokens';
 
 export interface SelectOption {
   key: string;
@@ -112,7 +113,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
       {open ? (
         <View className="bg-surface-card border border-subtle rounded-2xl mt-2 p-2">
           {isLoading ? (
-            <ActivityIndicator color="#F59300" style={{ marginVertical: 12 }} />
+            <ActivityIndicator color={palettes.primary[500]} style={{ marginVertical: 12 }} />
           ) : unavailableMessage && options.length === 0 ? (
             <Text className="text-xs text-content-muted px-3 py-3">{unavailableMessage}</Text>
           ) : (
@@ -121,7 +122,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
                 value={term}
                 onChangeText={setTerm}
                 placeholder={searchPlaceholder}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={palettes.neutral[400]}
                 className="bg-surface-background rounded-xl px-3 py-2.5 text-sm text-content-primary mb-1"
               />
               <DropdownList testID={testID ? `${testID}-list` : undefined}>
@@ -138,13 +139,13 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
                       className={`flex-row items-center px-3 py-3 rounded-xl border ${isOn ? 'bg-surface-muted border-primary-500' : 'border-transparent'}`}
                     >
                       <View className="flex-1">
-                        <Text className={`text-sm ${isOn ? 'font-black text-primary-600' : 'font-semibold text-content-secondary'}`}>
+                        <Text className={`text-sm ${isOn ? 'font-bold text-primary-600' : 'font-semibold text-content-secondary'}`}>
                           {option.icon ? `${option.icon} ` : ''}
                           {option.label}
                         </Text>
                         {option.hint ? <Text className="text-[11px] text-content-muted">{option.hint}</Text> : null}
                       </View>
-                      {isOn ? <Text className="text-primary-600 font-black">✓</Text> : null}
+                      {isOn ? <Text className="text-primary-600 font-bold">✓</Text> : null}
                     </TouchableOpacity>
                   );
                 })}
@@ -154,7 +155,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
               </DropdownList>
               {props.multiple ? (
                 <TouchableOpacity onPress={() => setOpen(false)} accessibilityRole="button" className="items-center py-2">
-                  <Text className="text-xs font-black text-primary-600">Done</Text>
+                  <Text className="text-xs font-bold text-primary-600">Done</Text>
                 </TouchableOpacity>
               ) : null}
             </>

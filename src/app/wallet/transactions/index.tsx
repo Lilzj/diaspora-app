@@ -36,6 +36,7 @@ import { useTransactions } from '@/hooks/financial';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * The filters worth offering.
@@ -123,7 +124,7 @@ export default function TransactionHistoryScreen() {
                 className="rounded-full border px-4 py-2"
               >
                 <Text
-                  style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.secondary }}
+                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
                   className="text-xs font-bold"
                 >
                   {option.label}
@@ -214,7 +215,7 @@ function PageLimitFooter() {
         className="mt-3"
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       >
-        <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-black uppercase tracking-wider">
+        <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
           Open your full statement
         </Text>
       </TouchableOpacity>

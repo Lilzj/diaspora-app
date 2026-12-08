@@ -34,7 +34,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Polyline } from 'react-native-svg';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCard,
@@ -230,7 +230,7 @@ export default function CreatorAnalyticsScreen() {
                 >
                   <Text
                     style={{ color: tokens.color.primary[500] }}
-                    className="text-[11px] font-black uppercase tracking-wider"
+                    className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {content.isFetchingNextPage ? 'Loading…' : 'Load more'}
                   </Text>
@@ -276,7 +276,7 @@ export default function CreatorAnalyticsScreen() {
             {summary?.freshnessNote ? (
               <Text
                 style={{ color: tokens.color.text.disabled }}
-                className="text-[10px] font-semibold text-center mb-4 leading-relaxed"
+                className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
               >
                 {summary.freshnessNote} Last recalculated {formatRelativeTime(summary.generatedAt)}.
               </Text>
@@ -361,7 +361,7 @@ export default function CreatorAnalyticsScreen() {
               <View className="flex-1 mr-3">
                 <Text
                   style={{ color: tokens.color.info.default }}
-                  className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+                  className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
                 >
                   What “{openMetric.label}” counts
                 </Text>
@@ -397,12 +397,12 @@ export default function CreatorAnalyticsScreen() {
                 {summary.series.map((series, index) => (
                   <View key={series.key} className="flex-row items-center mr-4 mb-1">
                     <View
-                      style={{ backgroundColor: SERIES_COLOURS[index % SERIES_COLOURS.length] }}
+                      style={{ backgroundColor: tokens.color.chart.series[index % tokens.color.chart.series.length] }}
                       className="w-2.5 h-2.5 rounded-full mr-1.5"
                     />
                     <Text
                       style={{ color: tokens.color.text.secondary }}
-                      className="text-[10px] font-bold"
+                      className="text-[11px] font-bold"
                     >
                       {summary.metrics.find((metric) => metric.key === series.key)?.label ??
                         series.label}
@@ -440,8 +440,8 @@ export default function CreatorAnalyticsScreen() {
                   className="rounded-full border px-3 py-1.5 mr-2"
                 >
                   <Text
-                    style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-[11px] font-black"
+                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-[11px] font-bold"
                   >
                     {filter.label}
                   </Text>
@@ -455,7 +455,6 @@ export default function CreatorAnalyticsScreen() {
   );
 }
 
-const SERIES_COLOURS = ['#F59300', '#0D7C66', '#2563EB'];
 
 /**
  * The trend chart.
@@ -507,7 +506,7 @@ function TrendChart({ series }: { series: CreatorMetricSeries[] }) {
             key={series[index].key}
             points={points}
             fill="none"
-            stroke={SERIES_COLOURS[index % SERIES_COLOURS.length]}
+            stroke={tokens.color.chart.series[index % tokens.color.chart.series.length]}
             strokeWidth={2}
             strokeLinejoin="round"
             strokeLinecap="round"

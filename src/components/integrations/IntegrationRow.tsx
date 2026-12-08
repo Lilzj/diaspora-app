@@ -55,7 +55,7 @@ export function IntegrationRow({
         <View className="flex-1 mr-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight mb-1"
+            className="text-sm font-bold tracking-tight mb-1"
           >
             {descriptor.name}
           </Text>

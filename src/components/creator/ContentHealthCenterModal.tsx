@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useContentManagementStore } from '@/store/content-management';
 import { UnifiedContentItem } from '@/types/creator';
 import Svg, { Circle } from 'react-native-svg';
+import { palettes } from '@/design-system/tokens';
 
 interface ContentHealthCenterModalProps {
   visible: boolean;
@@ -38,11 +39,11 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
           {/* Header */}
           <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
             <View>
-              <Text className="text-base font-black text-content-primary tracking-tight">Content Health Center</Text>
+              <Text className="text-base font-bold text-content-primary tracking-tight">Content Health Center</Text>
               <Text className="text-xs text-content-muted">Quality and freshness checks</Text>
             </View>
             <TouchableOpacity onPress={onClose} className="bg-surface-muted p-2 rounded-full">
-              <Text className="text-xs font-black text-content-tertiary">✕</Text>
+              <Text className="text-xs font-bold text-content-tertiary">✕</Text>
             </TouchableOpacity>
           </View>
 
@@ -66,7 +67,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             */}
             {items.length === 0 ? (
               <View className="bg-surface-background border border-subtle rounded-2xl p-5">
-                <Text className="text-sm font-black text-content-primary mb-2">
+                <Text className="text-sm font-bold text-content-primary mb-2">
                   Diaspora cannot audit your content yet
                 </Text>
                 <Text className="text-xs text-content-secondary leading-relaxed">
@@ -80,8 +81,8 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
                 near-white in dark mode (Android UAT, 3 Nov 2026). */}
             <View className="bg-surface-muted rounded-3xl p-5 mb-6 flex-row items-center justify-between border border-subtle">
               <View className="flex-1 pr-4">
-                <Text className="text-xs font-black text-primary-500 uppercase tracking-widest">Overall Health Score</Text>
-                <Text className="text-2xl font-black text-content-primary mt-1">{stats.overallScore}%</Text>
+                <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">Overall Health Score</Text>
+                <Text className="text-2xl font-bold text-content-primary mt-1">{stats.overallScore}%</Text>
                 <Text className="text-xs text-content-muted leading-relaxed mt-1">
                   {stats.overallScore >= 85
                     ? 'Excellent! Your content is active, verified, and highly trusted.'
@@ -91,13 +92,13 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
 
               {/* Gauge */}
               <Svg height="64" width="64" viewBox="0 0 36 36">
-                <Circle cx="18" cy="18" r="16" fill="none" stroke="#374151" strokeWidth="3.5" />
+                <Circle cx="18" cy="18" r="16" fill="none" stroke={palettes.neutral[700]} strokeWidth="3.5" />
                 <Circle
                   cx="18"
                   cy="18"
                   r="16"
                   fill="none"
-                  stroke="#F59300"
+                  stroke={palettes.primary[500]}
                   strokeWidth="3.5"
                   strokeDasharray="100"
                   strokeDashoffset={100 - stats.overallScore}
@@ -108,31 +109,31 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             </View>
 
             {/* Health Status Breakdown */}
-            <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-3">Status Categories</Text>
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Status Categories</Text>
             <View className="flex-row flex-wrap gap-2.5 mb-6">
               <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-                <Text className="text-sm font-black text-success-default">🟢 Healthy ({stats.healthy})</Text>
-                <Text className="text-[10px] text-content-muted mt-0.5">Active & receiving engagement</Text>
+                <Text className="text-sm font-bold text-success-default">🟢 Healthy ({stats.healthy})</Text>
+                <Text className="text-[11px] text-content-muted mt-0.5">Active & receiving engagement</Text>
               </View>
 
               <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-                <Text className="text-sm font-black text-warning-default">🟡 Needs Attention ({stats.needsAttention})</Text>
-                <Text className="text-[10px] text-content-muted mt-0.5">No messages in last 10 days</Text>
+                <Text className="text-sm font-bold text-warning-default">🟡 Needs Attention ({stats.needsAttention})</Text>
+                <Text className="text-[11px] text-content-muted mt-0.5">No messages in last 10 days</Text>
               </View>
 
               <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-                <Text className="text-sm font-black text-warning-default">🟠 Expiring Soon ({stats.expiringSoon})</Text>
-                <Text className="text-[10px] text-content-muted mt-0.5">Event or listing nearing expiry</Text>
+                <Text className="text-sm font-bold text-warning-default">🟠 Expiring Soon ({stats.expiringSoon})</Text>
+                <Text className="text-[11px] text-content-muted mt-0.5">Event or listing nearing expiry</Text>
               </View>
 
               <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-                <Text className="text-sm font-black text-error-default">🔴 Action Required ({stats.actionRequired})</Text>
-                <Text className="text-[10px] text-content-muted mt-0.5">User report / status conflict</Text>
+                <Text className="text-sm font-bold text-error-default">🔴 Action Required ({stats.actionRequired})</Text>
+                <Text className="text-[11px] text-content-muted mt-0.5">User report / status conflict</Text>
               </View>
             </View>
 
             {/* Actionable Recommendations List */}
-            <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-3">
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
               {/* Not "AI": the tips are the server's fixed rubric. */}
               Recommendations ({unhealthyItems.length} {unhealthyItems.length === 1 ? 'item' : 'items'})
             </Text>
@@ -140,17 +141,17 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             {unhealthyItems.map((item) => (
               <View key={item.id} className="bg-surface-card border border-subtle rounded-2xl p-4 mb-3.5 shadow-sm">
                 <View className="flex-row justify-between items-start mb-2">
-                  <Text className="text-xs font-black text-content-primary flex-1 mr-2" numberOfLines={1}>
+                  <Text className="text-xs font-bold text-content-primary flex-1 mr-2" numberOfLines={1}>
                     {item.title}
                   </Text>
-                  <Text className="text-[10px] font-black text-primary-500">{item.healthScore}%</Text>
+                  <Text className="text-[11px] font-bold text-primary-500">{item.healthScore}%</Text>
                 </View>
 
                 {(item.healthRecommendations ?? []).map((rec) => (
                   <View key={rec.id} className="bg-surface-background border border-faint rounded-xl p-3 mt-2">
                     <Text className="text-xs font-bold text-content-strong mb-0.5">💡 {rec.title}</Text>
                     {rec.description ? (
-                      <Text className="text-[10px] text-content-tertiary leading-relaxed mb-2">{rec.description}</Text>
+                      <Text className="text-[11px] text-content-tertiary leading-relaxed mb-2">{rec.description}</Text>
                     ) : null}
                     <TouchableOpacity
                       onPress={() => {
@@ -159,7 +160,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
                       }}
                       className="bg-primary-500 px-3 py-1.5 rounded-lg self-start"
                     >
-                      <Text className="text-[10px] font-black text-white">{rec.actionText} →</Text>
+                      <Text className="text-[11px] font-bold text-white">{rec.actionText} →</Text>
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -170,7 +171,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
               <View className="items-center py-8 bg-surface-background rounded-2xl border border-subtle">
                 <Text className="text-3xl mb-2">🎉</Text>
                 <Text className="text-xs font-bold text-content-strong">All Content is Healthy!</Text>
-                <Text className="text-[10px] text-content-faint mt-1">No action required at this time.</Text>
+                <Text className="text-[11px] text-content-faint mt-1">No action required at this time.</Text>
               </View>
             )}
             </>

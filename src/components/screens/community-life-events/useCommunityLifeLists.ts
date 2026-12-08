@@ -16,6 +16,7 @@ import type {
   DirectorySearch,
 } from '@/components/screens/community-life-events/useDirectorySearch';
 import type { EventsCalendar } from '@/components/screens/community-life-events/useEventsCalendar';
+import { palettes } from '@/design-system/tokens';
 
 /**
  * The Timing chips, as the window `GET /community-life/events` actually binds.
@@ -218,7 +219,7 @@ export function useCommunityLifeLists(
           date: r.date,
           time: r.time,
           type: 'Reminder' as const,
-          color: '#F59E0B'
+          color: palettes.primary[500]
         }));
         setCalendarEvents([...apiData, ...mappedReminders]);
         setCalendarError(null);

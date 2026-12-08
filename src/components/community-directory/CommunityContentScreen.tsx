@@ -86,7 +86,7 @@ export function CommunityContentScreen({ domain }: { domain: CommunityContentDom
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black"
+            className="text-base font-bold"
             numberOfLines={1}
           >
             {labels.title}
@@ -94,7 +94,7 @@ export function CommunityContentScreen({ domain }: { domain: CommunityContentDom
           {community.data ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               {community.data.name} · {communityOriginLabel(community.data)}

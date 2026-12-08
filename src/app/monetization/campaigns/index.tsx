@@ -25,7 +25,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { FinancialErrorInline } from '@/components/financial';
 import {
   CampaignRow,
@@ -137,13 +137,13 @@ export default function CampaignsScreen() {
                   <View key={metric.label} style={{ flexBasis: '45%', flexGrow: 1 }}>
                     <Text
                       style={{ color: tokens.color.text.placeholder }}
-                      className="text-[10px] font-black uppercase tracking-widest"
+                      className="text-[11px] font-bold uppercase tracking-widest"
                     >
                       {metric.label}
                     </Text>
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-lg font-black tracking-tight mt-0.5"
+                      className="text-lg font-bold tracking-tight mt-0.5"
                     >
                       {metric.value}
                     </Text>
@@ -159,7 +159,7 @@ export default function CampaignsScreen() {
                   <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
                     Cost per result
                   </Text>
-                  <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                  <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                     {pricing.format(performance.summary.costPerResult)}
                   </Text>
                 </View>
@@ -196,8 +196,8 @@ export default function CampaignsScreen() {
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="flex-row items-center justify-center rounded-full h-14 mt-5"
         >
-          <Ionicons name="add" size={20} color="#FFFFFF" />
-          <Text style={{ color: '#FFFFFF' }} className="text-sm font-black tracking-tight ml-1.5">
+          <Ionicons name="add" size={20} color={fixedColours.white} />
+          <Text style={{ color: fixedColours.white }} className="text-sm font-bold tracking-tight ml-1.5">
             Create a campaign
           </Text>
         </TouchableOpacity>
@@ -229,14 +229,14 @@ export default function CampaignsScreen() {
                       className="flex-row items-center rounded-full border px-3.5 py-2"
                     >
                       <Text
-                        style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.primary }}
-                        className="text-xs font-black"
+                        style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
+                        className="text-xs font-bold"
                       >
                         {entry.label}
                       </Text>
                       {count > 0 ? (
                         <Text
-                          style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.placeholder }}
+                          style={{ color: isSelected ? fixedColours.white : tokens.color.text.placeholder }}
                           className="text-xs font-bold ml-1.5"
                         >
                           {count}

@@ -106,7 +106,7 @@ export function AccessGate({
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               className="mt-3 self-start"
             >
-              <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-black uppercase tracking-wider">
+              <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-bold uppercase tracking-wider">
                 {action.label}
               </Text>
             </TouchableOpacity>
@@ -127,7 +127,7 @@ export function AccessGate({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-lg font-black text-center tracking-tight mb-2"
+        className="text-lg font-bold text-center tracking-tight mb-2"
         accessibilityRole="header"
       >
         {heading}
@@ -149,7 +149,7 @@ export function AccessGate({
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="h-12 px-8 rounded-full items-center justify-center"
         >
-          <Text className="text-white text-xs font-black uppercase tracking-wider">{action.label}</Text>
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">{action.label}</Text>
         </TouchableOpacity>
       ) : null}
     </View>

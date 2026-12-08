@@ -331,7 +331,7 @@ export default function PromotionDetailScreen() {
             <StatusBadge status={status} />
           </View>
 
-          <Text style={{ color: tokens.color.text.primary }} className="text-xl font-black tracking-tight">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xl font-bold tracking-tight">
             {kind.label}
           </Text>
           <Text
@@ -417,7 +417,7 @@ export default function PromotionDetailScreen() {
                         {pricing.format(promotion.purchase.discount)} off
                       </Text>
                     ) : null}
-                    <Text style={{ color: tokens.color.text.primary }} className="text-base font-black">
+                    <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold">
                       {pricing.format(promotion.purchase.paid)}
                     </Text>
                   </View>
@@ -576,7 +576,7 @@ function DetailRow({
       </Text>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className={emphasise ? 'text-sm font-black' : 'text-xs font-bold'}
+        className={emphasise ? 'text-sm font-bold' : 'text-xs font-bold'}
       >
         {value}
       </Text>

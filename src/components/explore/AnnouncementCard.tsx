@@ -44,10 +44,10 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
       {/* Header Row */}
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center">
-          <Text className="text-[10px] bg-surface-muted text-primary-500 px-2 py-0.5 rounded-full font-black mr-2">
+          <Text className="text-[11px] bg-surface-muted text-primary-500 px-2 py-0.5 rounded-full font-bold mr-2">
             V{announcement.version}
           </Text>
-          <Text className="text-[10px] text-content-faint font-bold">
+          <Text className="text-[11px] text-content-faint font-bold">
             Released {announcement.releaseDate}
           </Text>
         </View>
@@ -64,7 +64,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
       </View>
 
       {/* Main Title */}
-      <Text className="text-base font-black text-content-primary leading-snug mb-1.5">
+      <Text className="text-base font-bold text-content-primary leading-snug mb-1.5">
         {announcement.title}
       </Text>
       
@@ -92,7 +92,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
             <View key={idx} className="flex-row items-start">
               <Text className="text-sm mr-2 mt-0.5">{typeIcons[item.type]}</Text>
               <View className="flex-1">
-                <Text className="text-[10px] font-black text-content-secondary">
+                <Text className="text-[11px] font-bold text-content-secondary">
                   {typeLabels[item.type]}: {item.title}
                 </Text>
                 <Text className="text-[11px] text-content-faint leading-normal">
@@ -110,7 +110,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
           onPress={handleAction}
           className="bg-primary-500 px-5 py-3 rounded-2xl flex-1 items-center justify-center shadow-lg shadow-primary-500/10"
         >
-          <Text className="text-white text-xs font-black">
+          <Text className="text-white text-xs font-bold">
             Explore new features now →
           </Text>
         </TouchableOpacity>

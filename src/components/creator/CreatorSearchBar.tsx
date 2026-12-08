@@ -24,7 +24,7 @@ export const CreatorSearchBar: React.FC<CreatorSearchBarProps> = ({ onOpenFilter
         />
         {filters.searchQuery.length > 0 && (
           <TouchableOpacity onPress={() => setSearchQuery('')} className="p-1">
-            <Text className="text-xs font-black text-content-faint">✕</Text>
+            <Text className="text-xs font-bold text-content-faint">✕</Text>
           </TouchableOpacity>
         )}
       </View>

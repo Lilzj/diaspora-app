@@ -100,7 +100,7 @@ export function PerformancePanel({
       <View>
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+          className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
           accessibilityRole="header"
         >
           {title}
@@ -119,7 +119,7 @@ export function PerformancePanel({
         <Ionicons name="time-outline" size={12} color={tokens.color.text.placeholder} />
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold ml-1 flex-1 leading-relaxed"
+          className="text-[11px] font-semibold ml-1 flex-1 leading-relaxed"
         >
           {/* The cadence clause only when there is a cadence. B16 does not publish
               one, and the panel rendered "Figures update about every 0 hours" —
@@ -188,10 +188,10 @@ function MetricTile({ metric }: { metric: PerformanceMetric }) {
       }}
       className="rounded-2xl border p-3.5"
     >
-      <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-widest">
+      <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
         {metric.label}
       </Text>
-      <Text style={{ color: tokens.color.text.primary }} className="text-xl font-black tracking-tight mt-1">
+      <Text style={{ color: tokens.color.text.primary }} className="text-xl font-bold tracking-tight mt-1">
         {rendered}
       </Text>
 
@@ -249,7 +249,7 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest mb-3"
+        className="text-[11px] font-bold uppercase tracking-widest mb-3"
       >
         Impressions over time
       </Text>
@@ -280,10 +280,10 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
         importantForAccessibility="no-hide-descendants"
         className="flex-row justify-between mt-2"
       >
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold">
           {new Date(series[0].date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
         </Text>
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold">
           {new Date(series[series.length - 1].date).toLocaleDateString(undefined, {
             day: 'numeric',
             month: 'short',
@@ -320,7 +320,7 @@ export function LockedPerformancePreview() {
             }}
             className="rounded-2xl border p-3.5"
           >
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-widest">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
               {label}
             </Text>
             <View

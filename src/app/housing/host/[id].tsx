@@ -40,6 +40,7 @@ import type { HousingListing } from '@/types/housing';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
+import { palettes } from '@/design-system/tokens';
 
 export default function LandlordProfileScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -135,7 +136,7 @@ export default function LandlordProfileScreen() {
   if (loading) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
-        <ActivityIndicator size="large" color="#F59300" />
+        <ActivityIndicator size="large" color={palettes.primary[500]} />
         <Text className="text-sm font-semibold text-content-muted mt-3">Loading landlord…</Text>
       </SafeAreaView>
     );
@@ -147,7 +148,7 @@ export default function LandlordProfileScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
         <Text className="text-4xl mb-3">{unreachable ? '⚠️' : '👤'}</Text>
-        <Text className="text-base font-extrabold text-content-primary text-center">
+        <Text className="text-base font-bold text-content-primary text-center">
           {unreachable ? 'We could not load this landlord' : 'This landlord is not listed'}
         </Text>
         <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
@@ -183,12 +184,12 @@ export default function LandlordProfileScreen() {
       >
         <View className="bg-surface-card px-6 py-6 border-b border-subtle shadow-sm items-center">
           <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-3 border-2 border-primary-500">
-            <Text className="text-3xl font-extrabold text-primary-500">
+            <Text className="text-3xl font-bold text-primary-500">
               {landlord.name.substring(0, 1).toUpperCase()}
             </Text>
           </View>
 
-          <Text className="text-xl font-black text-content-primary mb-1 text-center">
+          <Text className="text-xl font-bold text-content-primary mb-1 text-center">
             {landlord.name}
           </Text>
 
@@ -202,11 +203,11 @@ export default function LandlordProfileScreen() {
                 would be this screen deciding what the platform verified. */}
             {landlord.isVerified ? (
               <View className="bg-surface-muted px-2 py-0.5 rounded border border-subtle">
-                <Text className="text-[9px] font-black text-success-default uppercase">✓ VERIFIED</Text>
+                <Text className="text-[11px] font-bold text-success-default uppercase">✓ VERIFIED</Text>
               </View>
             ) : null}
             {landlord.badge ? (
-              <Text className="text-[9px] font-black text-content-muted uppercase bg-surface-background border border-subtle px-2 py-0.5 rounded">
+              <Text className="text-[11px] font-bold text-content-muted uppercase bg-surface-background border border-subtle px-2 py-0.5 rounded">
                 {landlord.badge}
               </Text>
             ) : null}
@@ -221,7 +222,7 @@ export default function LandlordProfileScreen() {
               screen this replaced printed "Tenure: undefined Years on Platform"
               and a follower count nothing sends. */}
           {joined ? (
-            <Text className="text-[11px] text-content-faint font-extrabold uppercase tracking-wider mb-1">
+            <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider mb-1">
               {joined}
             </Text>
           ) : null}
@@ -255,9 +256,9 @@ export default function LandlordProfileScreen() {
                   onPress={handleMessage}
                   accessibilityRole="button"
                   className="flex-1 min-w-[120px] py-3 rounded-xl items-center active:opacity-85"
-                  style={{ backgroundColor: '#F59300' }}
+                  style={{ backgroundColor: palettes.primary[500] }}
                 >
-                  <Text className="text-xs font-black text-white">💬 Message</Text>
+                  <Text className="text-xs font-bold text-white">💬 Message</Text>
                 </TouchableOpacity>
               ) : null}
               {landlord.phoneNumber ? (

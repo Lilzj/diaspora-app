@@ -147,10 +147,10 @@ export default function AccountSecurityScreen() {
             a warning on an expected state is a warning people learn to skip. */}
         {sessionPersistence === 'refused' && (
           <View className="bg-surface-muted border border-error-default/30 rounded-3xl p-5 mb-4">
-            <Text className="text-xs font-extrabold text-error-default uppercase tracking-widest">
+            <Text className="text-xs font-bold text-error-default uppercase tracking-widest">
               This device
             </Text>
-            <Text className="text-base font-black text-content-primary tracking-tight mt-0.5">
+            <Text className="text-base font-bold text-content-primary tracking-tight mt-0.5">
               You will be signed out when you close the app
             </Text>
             <Text className="text-xs text-content-muted mt-2 leading-5">
@@ -164,8 +164,8 @@ export default function AccountSecurityScreen() {
         <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-4">
           <View className="flex-row justify-between items-center mb-4">
             <View>
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest">Active Sessions</Text>
-              <Text className="text-base font-black text-content-primary tracking-tight mt-0.5">Trusted Devices</Text>
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Active Sessions</Text>
+              <Text className="text-base font-bold text-content-primary tracking-tight mt-0.5">Trusted Devices</Text>
             </View>
             {devices.length > 1 && (
               <TouchableOpacity onPress={handleLogoutAll}>
@@ -193,14 +193,14 @@ export default function AccountSecurityScreen() {
                   <View className="flex-1 mr-4">
                     <View className="flex-row items-center">
                       <Text className="text-xl mr-2">💻</Text>
-                      <Text className="text-sm font-extrabold text-content-primary">{item.deviceName}</Text>
+                      <Text className="text-sm font-bold text-content-primary">{item.deviceName}</Text>
                       {item.isCurrent && (
-                        <Text className="text-[8px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-black uppercase ml-2">Current</Text>
+                        <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-bold uppercase ml-2">Current</Text>
                       )}
                     </View>
                     {/* Platform and last-seen, not a geolocated guess. See the
                         file header. */}
-                    <Text className="text-[10px] text-content-muted mt-1 leading-relaxed">
+                    <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                       {item.platform}
                       {item.appVersion ? ` · v${item.appVersion}` : ''} · Last active: {lastSeenLabel(item.lastSeenAt)}
                     </Text>
@@ -211,7 +211,7 @@ export default function AccountSecurityScreen() {
                       onPress={() => handleRevokeDevice(item.id, item.deviceName)}
                       className="bg-surface-muted border border-subtle px-3 py-1.5 rounded-xl"
                     >
-                      <Text className="text-[9px] font-black text-error-default uppercase">Revoke</Text>
+                      <Text className="text-[11px] font-bold text-error-default uppercase">Revoke</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -232,7 +232,7 @@ export default function AccountSecurityScreen() {
 
         {/* Dynamic OTP Security configuration */}
         <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-6">
-          <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Layered Authentication</Text>
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Layered Authentication</Text>
           
           {/* ── The way in to a password that could not be changed ────────────
               Until sign-in moved to an email address and a password, this screen
@@ -245,8 +245,8 @@ export default function AccountSecurityScreen() {
             className="flex-row justify-between items-center py-3 border-b border-faint"
           >
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-extrabold text-content-strong">Password</Text>
-              <Text className="text-[10px] text-content-muted mt-0.5">
+              <Text className="text-xs font-bold text-content-strong">Password</Text>
+              <Text className="text-[11px] text-content-muted mt-0.5">
                 Change the password you sign in with
               </Text>
             </View>
@@ -261,8 +261,8 @@ export default function AccountSecurityScreen() {
             className="flex-row justify-between items-center py-3 border-b border-faint"
           >
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-extrabold text-content-strong">Email address</Text>
-              <Text className="text-[10px] text-content-muted mt-0.5">
+              <Text className="text-xs font-bold text-content-strong">Email address</Text>
+              <Text className="text-[11px] text-content-muted mt-0.5">
                 Change the email address you sign in with
               </Text>
             </View>
@@ -294,8 +294,8 @@ export default function AccountSecurityScreen() {
             className="flex-row justify-between items-center py-3 border-b border-faint"
           >
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-extrabold text-content-strong">Phone Verification (SMS OTP)</Text>
-              <Text className="text-[10px] text-content-muted mt-0.5">
+              <Text className="text-xs font-bold text-content-strong">Phone Verification (SMS OTP)</Text>
+              <Text className="text-[11px] text-content-muted mt-0.5">
                 {isPhoneVerified
                   ? 'Receives the codes that confirm withdrawals and changes to where your money goes'
                   : 'Verify your phone to receive the codes that confirm withdrawals and payout changes'}
@@ -315,16 +315,16 @@ export default function AccountSecurityScreen() {
 
           <View className="flex-row justify-between items-center py-3 border-b border-faint opacity-55">
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-extrabold text-content-strong">Biometric Verification PIN (MFA)</Text>
-              <Text className="text-[10px] text-content-muted mt-0.5">Verify via FaceID/Fingerprint for high-value wallet payouts</Text>
+              <Text className="text-xs font-bold text-content-strong">Biometric Verification PIN (MFA)</Text>
+              <Text className="text-[11px] text-content-muted mt-0.5">Verify via FaceID/Fingerprint for high-value wallet payouts</Text>
             </View>
             <Text className="text-xs font-bold text-content-faint uppercase">Coming Soon</Text>
           </View>
 
           <View className="flex-row justify-between items-center py-3 opacity-55">
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-extrabold text-content-strong">Hardware Security Tokens</Text>
-              <Text className="text-[10px] text-content-muted mt-0.5">Secure operations using FIDO2 WebAuthn keys</Text>
+              <Text className="text-xs font-bold text-content-strong">Hardware Security Tokens</Text>
+              <Text className="text-[11px] text-content-muted mt-0.5">Secure operations using FIDO2 WebAuthn keys</Text>
             </View>
             <Text className="text-xs font-bold text-content-faint uppercase">Coming Soon</Text>
           </View>
@@ -339,8 +339,8 @@ export default function AccountSecurityScreen() {
           className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-6 flex-row justify-between items-center"
         >
           <View className="flex-1 mr-4">
-            <Text className="text-xs font-extrabold text-content-strong">Connected services</Text>
-            <Text className="text-[10px] text-content-muted mt-0.5">
+            <Text className="text-xs font-bold text-content-strong">Connected services</Text>
+            <Text className="text-[11px] text-content-muted mt-0.5">
               Calendars, notifications, payments and the accounts you have linked
             </Text>
           </View>

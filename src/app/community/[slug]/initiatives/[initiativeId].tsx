@@ -68,7 +68,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
     <Text
       accessibilityRole="header"
       style={{ color: tokens.color.text.placeholder }}
-      className="text-[10px] font-black uppercase tracking-widest mt-6 mb-2"
+      className="text-[11px] font-bold uppercase tracking-widest mt-6 mb-2"
     >
       {children}
     </Text>
@@ -94,7 +94,7 @@ function UpdateCard({ update }: { update: CommunityInitiativeUpdate }) {
       >
         {update.body}
       </Text>
-      <Text style={{ color: tokens.color.text.placeholder }} className="text-[9px] font-bold mt-2">
+      <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-2">
         {formatMoment(update.postedAt)}
         {/* Absent where the author keeps their membership out of view. */}
         {update.author ? ` · ${update.author.displayName}` : ''}
@@ -165,7 +165,7 @@ export default function CommunityInitiativeRoute() {
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black ml-2 flex-1"
+          className="text-base font-bold ml-2 flex-1"
           numberOfLines={1}
         >
           {item?.title ?? 'Initiative'}
@@ -199,7 +199,7 @@ export default function CommunityInitiativeRoute() {
               <View style={{ backgroundColor: tone.surface }} className="px-2 py-0.5 rounded-full">
                 <Text
                   style={{ color: tone.color }}
-                  className="text-[9px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-bold uppercase tracking-wider"
                 >
                   {item.status}
                 </Text>
@@ -207,7 +207,7 @@ export default function CommunityInitiativeRoute() {
               {item.isOrganiser ? (
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold ml-2"
+                  className="text-[11px] font-bold ml-2"
                 >
                   You organise this
                 </Text>
@@ -243,7 +243,7 @@ export default function CommunityInitiativeRoute() {
               {item.organisers.length > 0 ? (
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold mt-1"
+                  className="text-[11px] font-bold mt-1"
                 >
                   Organised by {item.organisers.map((organiser) => organiser.displayName).join(', ')}
                 </Text>
@@ -266,7 +266,7 @@ export default function CommunityInitiativeRoute() {
                   style={{ borderColor: tokens.color.border.default }}
                   className="flex-1 rounded-xl border py-2.5 items-center mr-2"
                 >
-                  <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-black">
+                  <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
                     {leave.isPending ? 'Leaving…' : 'Stop taking part'}
                   </Text>
                 </TouchableOpacity>
@@ -288,7 +288,7 @@ export default function CommunityInitiativeRoute() {
                   {join.isPending ? (
                     <ActivityIndicator size="small" color={tokens.color.text.inverse} />
                   ) : (
-                    <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-black">
+                    <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-bold">
                       Take part
                     </Text>
                   )}
@@ -317,7 +317,7 @@ export default function CommunityInitiativeRoute() {
             {!item.isParticipant && !item.canJoin && item.status !== 'Completed' && item.status !== 'Cancelled' ? (
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-bold mt-2"
+                className="text-[11px] font-bold mt-2"
               >
                 Members of this community can take part.
               </Text>
@@ -327,7 +327,7 @@ export default function CommunityInitiativeRoute() {
               <Text
                 accessibilityRole="alert"
                 style={{ color: tokens.color.error.default }}
-                className="text-[10px] font-bold mt-2"
+                className="text-[11px] font-bold mt-2"
               >
                 {participationError}
               </Text>
@@ -341,7 +341,7 @@ export default function CommunityInitiativeRoute() {
                 className="rounded-2xl border p-3 mb-3"
                 testID="initiative-update-form"
               >
-                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black mb-2">
+                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
                   Post an update
                 </Text>
                 <TextInput
@@ -370,7 +370,7 @@ export default function CommunityInitiativeRoute() {
                   <Text
                     testID="initiative-update-missing"
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold mb-2"
+                    className="text-[11px] font-bold mb-2"
                   >
                     Still needed: {stillNeeded.join(' and ')}.
                   </Text>
@@ -380,7 +380,7 @@ export default function CommunityInitiativeRoute() {
                   <Text
                     accessibilityRole="alert"
                     style={{ color: tokens.color.error.default }}
-                    className="text-[10px] font-bold mb-2"
+                    className="text-[11px] font-bold mb-2"
                   >
                     {postError}
                   </Text>
@@ -406,7 +406,7 @@ export default function CommunityInitiativeRoute() {
                   {postUpdate.isPending ? (
                     <ActivityIndicator size="small" color={tokens.color.text.inverse} />
                   ) : (
-                    <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-black">
+                    <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-bold">
                       Post update
                     </Text>
                   )}
@@ -481,7 +481,7 @@ export default function CommunityInitiativeRoute() {
                     <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                       {participant.displayName}
                     </Text>
-                    <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+                    <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
                       since {formatMoment(participant.joinedAt)}
                     </Text>
                   </TouchableOpacity>
@@ -490,7 +490,7 @@ export default function CommunityInitiativeRoute() {
                   // The count is everybody; the list is those who chose to be seen.
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold mt-1"
+                    className="text-[11px] font-bold mt-1"
                   >
                     {unnamed === 1
                       ? '1 more person is taking part and keeps their membership private.'

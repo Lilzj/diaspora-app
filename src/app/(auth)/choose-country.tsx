@@ -8,6 +8,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { allCountries } from '@/lib/reference/countries';
 import { detectCountry, type CountryDetection } from '@/lib/location/detect-country';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { palettes } from '@/design-system/tokens';
 
 export default function ChooseCountryScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -169,7 +170,7 @@ export default function ChooseCountryScreen() {
         
         {isDetecting && (
           <View className="flex-row items-center mt-4 bg-surface-background p-3 rounded-xl">
-            <ActivityIndicator size="small" color="#F59300" className="mr-3" />
+            <ActivityIndicator size="small" color={palettes.primary[500]} className="mr-3" />
             <Text className="text-content-tertiary text-sm">Detecting your location...</Text>
           </View>
         )}

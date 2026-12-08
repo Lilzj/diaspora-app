@@ -96,7 +96,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
               contentFit="cover"
             />
           ) : (
-            <Text className="text-lg font-black text-warning-default">{initials}</Text>
+            <Text className="text-lg font-bold text-warning-default">{initials}</Text>
           )}
         </View>
         {/* Online indicator */}
@@ -113,13 +113,13 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
         <View className="flex-row items-center justify-between mb-0.5">
           <View className="flex-row items-center flex-1 mr-2 min-w-0">
             {conversation.isPinned && (
-              <Text className="text-[10px] mr-1.5">📌</Text>
+              <Text className="text-[11px] mr-1.5">📌</Text>
             )}
             {conversation.isMuted && (
-              <Text className="text-[10px] mr-1.5">🔕</Text>
+              <Text className="text-[11px] mr-1.5">🔕</Text>
             )}
             <Text
-              className={`font-bold text-content-primary flex-1 ${hasUnread ? 'font-black' : ''}`}
+              className={`font-bold text-content-primary flex-1 ${hasUnread ? 'font-bold' : ''}`}
               numberOfLines={1}
               style={{ fontSize: 14 }}
             >
@@ -127,7 +127,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
             </Text>
             {other?.trust.isVerified && (
               <View className="ml-1.5 bg-surface-muted border border-subtle px-1 py-0.5 rounded">
-                <Text className="text-[8px] font-black text-success-default">✓</Text>
+                <Text className="text-[11px] font-bold text-success-default">✓</Text>
               </View>
             )}
           </View>
@@ -138,8 +138,8 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
 
         {/* Row 2: Context chip */}
         <View className="flex-row items-center mb-1">
-          <Text className="text-[9px] mr-1">{getContextEmoji(conversation.context.type)}</Text>
-          <Text className="text-[10px] text-content-muted font-semibold" numberOfLines={1}>
+          <Text className="text-[11px] mr-1">{getContextEmoji(conversation.context.type)}</Text>
+          <Text className="text-[11px] text-content-muted font-semibold" numberOfLines={1}>
             {conversation.context.entityTitle}
           </Text>
         </View>
@@ -164,7 +164,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
 
           {hasUnread && (
             <View className="bg-amber-500 rounded-full min-w-5 h-5 items-center justify-center px-1.5 ml-1">
-              <Text className="text-[11px] font-black text-white">
+              <Text className="text-[11px] font-bold text-white">
                 {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
               </Text>
             </View>

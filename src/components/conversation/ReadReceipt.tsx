@@ -6,6 +6,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import type { MessageStatus } from '@/types/conversation';
+import { palettes } from '@/design-system/tokens';
 
 interface Props {
   status: MessageStatus;
@@ -27,17 +28,17 @@ export function ReadReceipt({ status, size = 'sm' }: Props) {
   }
   if (status === 'sent') {
     return (
-      <Text style={{ fontSize, color: '#9BA3B8' }}>✓</Text>
+      <Text style={{ fontSize, color: palettes.neutral[400] }}>✓</Text>
     );
   }
   if (status === 'delivered') {
     return (
-      <Text style={{ fontSize, color: '#9BA3B8' }}>✓✓</Text>
+      <Text style={{ fontSize, color: palettes.neutral[400] }}>✓✓</Text>
     );
   }
   if (status === 'read') {
     return (
-      <Text style={{ fontSize, color: '#0D7C66' }}>✓✓</Text>
+      <Text style={{ fontSize, color: palettes.secondary[500] }}>✓✓</Text>
     );
   }
   return null;

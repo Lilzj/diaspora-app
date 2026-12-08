@@ -21,6 +21,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { usePresenceStore } from '@/store/presence';
 import { useThemeTokens } from '@/design-system';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 interface Props {
   userId: string;
@@ -44,9 +45,9 @@ export function OnlineIndicator({ userId, size = 'md', showLabel = false }: Prop
   const borderWidth = size === 'sm' ? 1.5 : 2;
 
   const dotColor =
-    presence.status === 'online' ? '#16A34A'
-    : presence.status === 'away' ? '#D97706'
-    : '#9BA3B8';
+    presence.status === 'online' ? statusColours.success.solid
+    : presence.status === 'away' ? statusColours.warning.solid
+    : palettes.neutral[400];
 
   return (
     <View className="flex-row items-center">

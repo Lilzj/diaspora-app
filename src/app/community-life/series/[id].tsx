@@ -23,7 +23,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import {
   Card,
   ChipRow,
@@ -282,7 +282,7 @@ export default function SeriesDetailScreen() {
                 <Ionicons name="repeat" size={12} color={tokens.color.secondary[600]} />
                 <Text
                   style={{ color: tokens.color.secondary[600] }}
-                  className="text-[10px] font-black uppercase tracking-widest ml-1"
+                  className="text-[11px] font-bold uppercase tracking-widest ml-1"
                 >
                   Repeating event
                 </Text>
@@ -295,14 +295,14 @@ export default function SeriesDetailScreen() {
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-xl font-black tracking-tight"
+              className="text-xl font-bold tracking-tight"
             >
               {series.title}
             </Text>
 
             {series.status === 'Draft' ? (
               <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-4">
-                <Text className="text-xs font-black text-content-strong">
+                <Text className="text-xs font-bold text-content-strong">
                   Only you can see this
                 </Text>
                 <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
@@ -318,9 +318,9 @@ export default function SeriesDetailScreen() {
                   className="bg-primary-500 rounded-full py-3 items-center mt-4"
                 >
                   {isPublishing ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <ActivityIndicator size="small" color={fixedColours.white} />
                   ) : (
-                    <Text className="text-white text-[11px] font-black uppercase tracking-widest">
+                    <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
                       Publish series
                     </Text>
                   )}

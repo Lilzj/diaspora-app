@@ -106,7 +106,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
                         furnishedStatus === opt ? 'bg-primary-500' : 'bg-surface-background border border-subtle'
                       }`}
           >
-            <Text className={`text-[10px] font-bold ${furnishedStatus === opt ? 'text-white' : 'text-content-secondary'}`}>
+            <Text className={`text-[11px] font-bold ${furnishedStatus === opt ? 'text-white' : 'text-content-secondary'}`}>
               {opt}
             </Text>
           </TouchableOpacity>

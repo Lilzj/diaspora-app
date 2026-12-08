@@ -91,7 +91,7 @@ export default function ApplicantsScreen() {
               <View className="flex-row items-center">
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black tracking-tight flex-1"
+                  className="text-sm font-bold tracking-tight flex-1"
                   numberOfLines={1}
                 >
                   {applicant.displayName}
@@ -123,7 +123,7 @@ export default function ApplicantsScreen() {
                     >
                       <Text
                         style={{ color: tokens.color.secondary[600] }}
-                        className="text-[10px] font-bold"
+                        className="text-[11px] font-bold"
                       >
                         {skill}
                       </Text>

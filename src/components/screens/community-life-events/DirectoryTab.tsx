@@ -19,6 +19,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
+import { palettes } from '@/design-system/tokens';
 
 const ORG_CATEGORIES: OrgCategory[] = [
   'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
@@ -47,7 +48,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
       
       {/* Search Bar */}
       <View className="flex-row bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm mb-4">
-        <Ionicons name="search-outline" size={18} color="#9CA3AF" className="mr-2" />
+        <Ionicons name="search-outline" size={18} color={palettes.neutral[400]} className="mr-2" />
         <TextInput
           placeholder={`Search hubs, lawyers, accountants in ${placeName}...`}
           value={dirQuery}
@@ -115,22 +116,22 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
               activeOpacity={0.9}
             >
               <View className="w-16 h-16 rounded-2xl bg-surface-muted justify-center items-center mr-4 overflow-hidden border border-subtle">
-                <Ionicons name="home" size={24} color="#6B7280" />
+                <Ionicons name="home" size={24} color={palettes.neutral[500]} />
               </View>
 
               <View className="flex-1 mr-2">
                 <View className="flex-row items-center flex-wrap gap-1 mb-1">
-                  <Text className="text-[9px] font-black text-primary-500 bg-surface-muted px-2 py-0.5 rounded uppercase">
+                  <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-2 py-0.5 rounded uppercase">
                     {organizationKind(org)}
                   </Text>
                   {org.isVerified && (
                     <View className="bg-surface-muted px-1.5 py-0.5 rounded flex-row items-center">
-                      <Text className="text-[8px] font-extrabold text-success-default mr-0.5">✓ VERIFIED</Text>
+                      <Text className="text-[11px] font-bold text-success-default mr-0.5">✓ VERIFIED</Text>
                     </View>
                   )}
                 </View>
                 
-                <Text className="text-sm font-black text-content-primary leading-snug" numberOfLines={1}>
+                <Text className="text-sm font-bold text-content-primary leading-snug" numberOfLines={1}>
                   {org.name}
                 </Text>
                 
@@ -146,7 +147,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
                           isFollowing ? 'bg-surface-background border-subtle' : 'bg-primary-500 border-primary-500'
                         }`}
               >
-                <Text className={`text-[10px] font-black ${isFollowing ? 'text-content-muted' : 'text-white'}`}>
+                <Text className={`text-[11px] font-bold ${isFollowing ? 'text-content-muted' : 'text-white'}`}>
                   {isFollowing ? 'Following' : '+ Follow'}
                 </Text>
               </TouchableOpacity>

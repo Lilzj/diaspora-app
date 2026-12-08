@@ -21,6 +21,7 @@ import { useTheme } from '@/design-system';
 import { PERIOD_LABELS, isRangeQueryable } from '@/lib/domain/creator-economy';
 import { ANALYTICS_PERIODS, type AnalyticsPeriod, type AnalyticsRange } from '@/types/creator-economy';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { fixedColours } from '@/design-system/tokens';
 
 export function PeriodSelector({
   range,
@@ -79,8 +80,8 @@ export function PeriodSelector({
               className="rounded-full border px-3.5 py-2 mr-2"
             >
               <Text
-                style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                className="text-[11px] font-black"
+                style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                className="text-[11px] font-bold"
               >
                 {label}
               </Text>
@@ -154,7 +155,7 @@ function CustomRangeSheet({
           <View className="flex-row items-center justify-between mb-1">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-lg font-black tracking-tight"
+              className="text-lg font-bold tracking-tight"
               accessibilityRole="header"
             >
               Custom period
@@ -189,8 +190,8 @@ function CustomRangeSheet({
             className="rounded-full py-4 items-center mt-6"
           >
             <Text
-              style={{ color: canApply ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-xs font-black uppercase tracking-wider"
+              style={{ color: canApply ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-xs font-bold uppercase tracking-wider"
             >
               Apply
             </Text>
@@ -216,7 +217,7 @@ function DateField({
     <View>
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-black uppercase tracking-wider mb-1.5"
+        className="text-[11px] font-bold uppercase tracking-wider mb-1.5"
       >
         {label}
       </Text>

@@ -24,7 +24,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { CreatorCardSkeleton, CreatorDirectoryCard, CreatorScreen } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
 import { useCreatorDirectory } from '@/hooks/creator-economy';
@@ -160,11 +160,11 @@ export default function CreatorDiscoverScreen() {
               <Ionicons
                 name="checkmark-circle"
                 size={12}
-                color={verifiedOnly ? '#FFFFFF' : tokens.color.text.secondary}
+                color={verifiedOnly ? fixedColours.white : tokens.color.text.secondary}
               />
               <Text
-                style={{ color: verifiedOnly ? '#FFFFFF' : tokens.color.text.secondary }}
-                className="text-[11px] font-black ml-1"
+                style={{ color: verifiedOnly ? fixedColours.white : tokens.color.text.secondary }}
+                className="text-[11px] font-bold ml-1"
               >
                 Verified
               </Text>
@@ -188,8 +188,8 @@ export default function CreatorDiscoverScreen() {
                   className="rounded-full border px-3.5 py-2 mr-2"
                 >
                   <Text
-                    style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-[11px] font-black"
+                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-[11px] font-bold"
                   >
                     {item.label}
                   </Text>
@@ -248,7 +248,7 @@ export default function CreatorDiscoverScreen() {
                 ) : (
                   <Text
                     style={{ color: tokens.color.primary[500] }}
-                    className="text-[11px] font-black uppercase tracking-wider"
+                    className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     Load more
                   </Text>
@@ -258,7 +258,7 @@ export default function CreatorDiscoverScreen() {
 
             <Text
               style={{ color: tokens.color.text.disabled }}
-              className="text-[10px] font-semibold text-center mt-2 mb-4 leading-relaxed"
+              className="text-[11px] font-semibold text-center mt-2 mb-4 leading-relaxed"
             >
               Creators who have turned off discovery are not in these results at all. Diaspora decides
               who is listed.

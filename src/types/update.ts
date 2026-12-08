@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { ReactionSummaryResponse } from './community-social';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 export type UpdateCategory =
   | 'Traffic'
@@ -215,10 +216,10 @@ export const UPDATE_CATEGORY_ICONS: Record<UpdateCategory, string> = {
 };
 
 export const URGENCY_COLORS: Record<UrgencyLevel, string> = {
-  emergency: '#DC2626',
-  urgent: '#D97706',
-  normal: '#2563EB',
-  low: '#6B7280',
+  emergency: statusColours.error.solid,
+  urgent: statusColours.warning.solid,
+  normal: statusColours.info.solid,
+  low: palettes.neutral[500],
 };
 
 /** Default expiration hours per category (admin-configurable) */

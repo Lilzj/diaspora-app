@@ -22,7 +22,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import {
   CreatorScreen,
   LessonViewer,
@@ -170,9 +170,9 @@ export default function LessonViewerScreen() {
               className="rounded-full py-4 items-center flex-row justify-center"
             >
               {isDone ? (
-                <Ionicons name="checkmark" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                <Ionicons name="checkmark" size={16} color={fixedColours.white} style={{ marginRight: 6 }} />
               ) : null}
-              <Text className="text-white text-xs font-black uppercase tracking-wider">
+              <Text className="text-white text-xs font-bold uppercase tracking-wider">
                 {actions.completeLesson.isPending
                   ? 'Saving…'
                   : isDone
@@ -205,7 +205,7 @@ export default function LessonViewerScreen() {
             style={{ backgroundColor: tokens.color.success.solid }}
             className="rounded-full py-4 items-center"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">
               {nextLesson ? 'Next lesson' : 'Back to the course'}
             </Text>
           </Pressable>
@@ -256,7 +256,7 @@ export default function LessonViewerScreen() {
 
           <Text
             style={{ color: tokens.color.text.disabled }}
-            className="text-[10px] font-semibold text-center mt-8 leading-relaxed"
+            className="text-[11px] font-semibold text-center mt-8 leading-relaxed"
           >
             {isQuiz
               ? 'Diaspora marks the quiz. The answers are not in the app.'

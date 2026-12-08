@@ -361,7 +361,7 @@ function MemberCard({
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="w-9 h-9 rounded-full items-center justify-center mr-3"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[12px] font-black">
+          <Text style={{ color: tokens.color.primary[600] }} className="text-[12px] font-bold">
             {member.displayName.slice(0, 2).toUpperCase()}
           </Text>
         </View>
@@ -370,20 +370,20 @@ function MemberCard({
           <View className="flex-row items-center">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[12px] font-black"
+              className="text-[12px] font-bold"
               numberOfLines={1}
             >
               {member.displayName}
             </Text>
             {member.isVerified ? (
-              <Text style={{ color: tokens.color.success.default }} className="text-[10px] ml-1">
+              <Text style={{ color: tokens.color.success.default }} className="text-[11px] ml-1">
                 ✓
               </Text>
             ) : null}
           </View>
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[9.5px] font-semibold mt-0.5"
+            className="text-[11px] font-semibold mt-0.5"
             numberOfLines={1}
           >
             {descriptor.icon} {member.role} · {member.tierName}
@@ -410,7 +410,7 @@ function MemberCard({
             <>
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[9px] font-black uppercase tracking-widest mb-2"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2"
               >
                 Change role to
               </Text>
@@ -433,7 +433,7 @@ function MemberCard({
                   >
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-[10px] font-bold"
+                      className="text-[11px] font-bold"
                     >
                       {entry.icon} {entry.role}
                     </Text>
@@ -448,7 +448,7 @@ function MemberCard({
           {!removeVerdict.allowed ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9.5px] font-semibold mt-1 leading-relaxed"
+              className="text-[11px] font-semibold mt-1 leading-relaxed"
             >
               {removeVerdict.reason}
             </Text>

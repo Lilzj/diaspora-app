@@ -86,6 +86,7 @@ import { Avatar } from '@/components/Avatar';
 import { ReactionBar } from './ReactionBar';
 import { relativeTime } from './labels';
 import { useAuthStore } from '@/store/auth';
+import { palettes } from '@/design-system/tokens';
 
 /** Pixels of indent per level of `renderedDepth`. Six levels, capped by the server. */
 const INDENT_STEP = 14;
@@ -348,7 +349,7 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
         className="text-xs p-2 bg-surface-background rounded-xl border border-faint min-h-[50px] text-content-strong font-semibold"
       />
       <View className="flex-row justify-between items-center mt-3 pt-2 border-t border-faint">
-        <Text className="text-[10px] text-content-faint font-semibold">
+        <Text className="text-[11px] text-content-faint font-semibold">
           {draft.length}/{maxLength}
         </Text>
         <TouchableOpacity
@@ -363,10 +364,10 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
           }`}
         >
           {isPending ? (
-            <ActivityIndicator size="small" color="#6B7280" />
+            <ActivityIndicator size="small" color={palettes.neutral[500]} />
           ) : (
             <Text
-              className={`text-[10px] font-black ${
+              className={`text-[11px] font-bold ${
                 draft.trim().length === 0 ? 'text-content-faint' : 'text-white'
               }`}
             >
@@ -377,7 +378,7 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
       </View>
 
       {error ? (
-        <Text className="text-[10px] font-bold text-error-default mt-2">{error}</Text>
+        <Text className="text-[11px] font-bold text-error-default mt-2">{error}</Text>
       ) : null}
     </View>
   );
@@ -416,7 +417,7 @@ function ThreadError({ message, onRetry }: { message: string; onRetry: () => voi
         onPress={onRetry}
         className="mt-3 bg-primary-500 px-4 py-2 rounded-xl"
       >
-        <Text className="text-[10px] font-black text-white">Try again</Text>
+        <Text className="text-[11px] font-bold text-white">Try again</Text>
       </TouchableOpacity>
     </View>
   );
@@ -453,9 +454,9 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
           className="bg-surface-card border border-subtle rounded-2xl py-3 items-center mt-1"
         >
           {thread.isFetchingMore ? (
-            <ActivityIndicator size="small" color="#6B7280" />
+            <ActivityIndicator size="small" color={palettes.neutral[500]} />
           ) : (
-            <Text className="text-[11px] font-black text-content-secondary">
+            <Text className="text-[11px] font-bold text-content-secondary">
               Load more comments
             </Text>
           )}
@@ -466,7 +467,7 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
           twenty can carry a hundred rows. Saying which is what stops the
           figure reading as a contradiction of what is on screen. */}
       {thread.totalCount !== null ? (
-        <Text className="text-[10px] font-bold text-content-faint mt-3 text-center">
+        <Text className="text-[11px] font-bold text-content-faint mt-3 text-center">
           {thread.totalCount} {thread.totalCount === 1 ? 'comment' : 'comments'} on this thread
         </Text>
       ) : null}
@@ -605,7 +606,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
       }`}
     >
       {comment.isPinned ? (
-        <Text className="text-[9px] font-black text-primary-500 mb-1.5">📌 PINNED</Text>
+        <Text className="text-[11px] font-bold text-primary-500 mb-1.5">📌 PINNED</Text>
       ) : null}
 
       <View className="flex-row items-center justify-between mb-1">
@@ -615,16 +616,16 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
               <Avatar uri={avatarUrl} name={name} size={20} />
             </View>
           ) : null}
-          <Text className="text-[11px] font-black text-content-primary mr-1.5" numberOfLines={1}>
+          <Text className="text-[11px] font-bold text-content-primary mr-1.5" numberOfLines={1}>
             {comment.isTombstoned ? 'Removed' : name}
           </Text>
           {isThreadAuthor && !comment.isTombstoned ? (
-            <Text className="text-[8px] font-black text-white bg-primary-500 px-1 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-white bg-primary-500 px-1 py-0.5 rounded">
               AUTHOR
             </Text>
           ) : null}
         </View>
-        <Text className="text-[9px] text-content-faint font-bold">
+        <Text className="text-[11px] text-content-faint font-bold">
           {relativeTime(comment.createdAt)}
           {comment.isEdited ? ' · edited' : ''}
         </Text>
@@ -663,7 +664,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
               accessibilityLabel="Reply to this comment"
               onPress={() => onSetReplyTo(replyTo === comment.commentId ? null : comment.commentId)}
             >
-              <Text className="text-[10px] font-black text-primary-500 mr-3">Reply</Text>
+              <Text className="text-[11px] font-bold text-primary-500 mr-3">Reply</Text>
             </TouchableOpacity>
 
             {onReport && !isOwnComment ? (
@@ -673,7 +674,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
                 accessibilityLabel="Report this comment"
                 onPress={() => onReport(comment.commentId)}
               >
-                <Text className="text-[10px] font-bold text-content-faint">Report</Text>
+                <Text className="text-[11px] font-bold text-content-faint">Report</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -681,7 +682,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
       ) : null}
 
       {reactions.error ? (
-        <Text className="text-[9px] font-bold text-error-default mt-1.5">{reactions.error}</Text>
+        <Text className="text-[11px] font-bold text-error-default mt-1.5">{reactions.error}</Text>
       ) : null}
 
       {replyTo === comment.commentId ? (
@@ -697,7 +698,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
             className="text-xs p-1 text-content-strong"
           />
           <View className="flex-row justify-end items-center mt-2">
-            <Text className="text-[9px] text-content-faint font-semibold mr-3">
+            <Text className="text-[11px] text-content-faint font-semibold mr-3">
               {replyDraft.length}/{maxLength}
             </Text>
             <TouchableOpacity
@@ -714,7 +715,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
               }`}
             >
               <Text
-                className={`text-[9px] font-black ${
+                className={`text-[11px] font-bold ${
                   replyDraft.trim().length === 0 ? 'text-content-faint' : 'text-white'
                 }`}
               >
@@ -737,7 +738,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           onPress={() => onToggleCollapse(comment.commentId)}
           className="mt-2"
         >
-          <Text className="text-[10px] font-bold text-content-faint">
+          <Text className="text-[11px] font-bold text-content-faint">
             {isCollapsed ? `Show replies (${comment.replyCount})` : 'Collapse thread'}
           </Text>
         </TouchableOpacity>

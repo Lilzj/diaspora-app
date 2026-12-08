@@ -25,7 +25,7 @@ import { Pressable, Share, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCard,
@@ -149,8 +149,8 @@ export default function CreatorReferralsScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="rounded-full py-4 items-center flex-row justify-center"
           >
-            <Ionicons name="share-outline" size={17} color="#FFFFFF" />
-            <Text className="text-white text-xs font-black uppercase tracking-wider ml-2">
+            <Ionicons name="share-outline" size={17} color={fixedColours.white} />
+            <Text className="text-white text-xs font-bold uppercase tracking-wider ml-2">
               Share your link
             </Text>
           </Pressable>
@@ -197,7 +197,7 @@ export default function CreatorReferralsScreen() {
                   >
                     <Text
                       style={{ color: tokens.color.primary[500] }}
-                      className="text-[11px] font-black uppercase tracking-wider"
+                      className="text-[11px] font-bold uppercase tracking-wider"
                     >
                       {history.isFetchingNextPage ? 'Loading…' : 'Load more'}
                     </Text>
@@ -241,13 +241,13 @@ export default function CreatorReferralsScreen() {
             accessible
             accessibilityLabel={`Your invite code is ${data.code.split('').join(' ')}. ${data.rewardDescription}`}
           >
-            <Text className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-2">
+            <Text className="text-white/70 text-[11px] font-bold uppercase tracking-widest mb-2">
               Your invite code
             </Text>
 
             <Text
               selectable
-              className="text-white text-3xl font-black tracking-widest"
+              className="text-white text-3xl font-bold tracking-widest"
               numberOfLines={1}
               adjustsFontSizeToFit
             >
@@ -269,7 +269,7 @@ export default function CreatorReferralsScreen() {
 
             {typeof data.totalPointsEarned === 'number' && data.totalPointsEarned > 0 ? (
               <View className="flex-row items-center mt-4 pt-4 border-t border-white/20">
-                <Ionicons name="sparkles-outline" size={15} color="#FFFFFF" />
+                <Ionicons name="sparkles-outline" size={15} color={fixedColours.white} />
                 <Text className="text-white text-[12px] font-bold ml-2">
                   {formatPoints(data.totalPointsEarned)} earned so far
                 </Text>

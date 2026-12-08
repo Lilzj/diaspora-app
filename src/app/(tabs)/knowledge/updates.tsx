@@ -53,6 +53,7 @@ import { useKnowledgeSearchStore } from '@/store/knowledge-search';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import type { CommunityFeedRanking, CommunityPost } from '@/types/community-social';
 import { router } from 'expo-router';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 /**
  * The store's sort onto the module's ranking.
@@ -107,21 +108,21 @@ export default function KnowledgeUpdatesScreen() {
       <View className="flex-row items-center justify-between px-6 py-3 bg-surface-card border-b border-faint">
         <View className="flex-1 pr-4">
           <Text className="text-xs font-bold text-content-strong">Show Expired Alerts</Text>
-          <Text className="text-[10px] text-content-faint mt-0.5">
+          <Text className="text-[11px] text-content-faint mt-0.5">
             Display outdated warnings or expired community listings.
           </Text>
         </View>
         <Switch
           value={showExpiredUpdates}
           onValueChange={toggleShowExpiredUpdates}
-          trackColor={{ false: '#E5E7EB', true: '#F59300' }}
-          thumbColor="#FFF"
+          trackColor={{ false: palettes.neutral[200], true: palettes.primary[500] }}
+          thumbColor={fixedColours.white}
         />
       </View>
 
       {hasInapplicableFilter ? (
         <View className="px-6 py-2.5 bg-surface-muted border-b border-faint">
-          <Text className="text-[10px] font-semibold text-content-muted leading-relaxed">
+          <Text className="text-[11px] font-semibold text-content-muted leading-relaxed">
             Community alerts are not searchable and do not use the guide categories, so the filters
             above apply to guides and contributors only.
           </Text>
@@ -167,7 +168,7 @@ export default function KnowledgeUpdatesScreen() {
           ListFooterComponent={
             feed.isFetchingMore ? (
               <View className="py-4 items-center">
-                <ActivityIndicator size="small" color="#6B7280" />
+                <ActivityIndicator size="small" color={palettes.neutral[500]} />
               </View>
             ) : undefined
           }

@@ -288,7 +288,7 @@ export default function AddMoneyScreen() {
           <View className="items-center py-8">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-3xl font-black tracking-tight"
+              className="text-3xl font-bold tracking-tight"
               accessibilityLabel={formatMoney(intent.amount)}
             >
               {intent.amount.symbol}{intent.amount.amount.toFixed(intent.amount.exponent)}
@@ -321,7 +321,7 @@ export default function AddMoneyScreen() {
                 style={{ backgroundColor: tokens.color.primary[500] }}
                 className="h-12 rounded-full items-center justify-center"
               >
-                <Text className="text-white text-xs font-black uppercase tracking-wider">
+                <Text className="text-white text-xs font-bold uppercase tracking-wider">
                   Open payment page
                 </Text>
               </TouchableOpacity>
@@ -336,7 +336,7 @@ export default function AddMoneyScreen() {
                 style={{ borderColor: tokens.color.border.default }}
                 className="h-12 rounded-full border items-center justify-center"
               >
-                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider">
+                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
                   Check again
                 </Text>
               </TouchableOpacity>
@@ -350,7 +350,7 @@ export default function AddMoneyScreen() {
               style={{ borderColor: tokens.color.border.default }}
               className="h-12 rounded-full border items-center justify-center"
             >
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider">
+              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
                 Back to wallet
               </Text>
             </TouchableOpacity>
@@ -418,7 +418,7 @@ export default function AddMoneyScreen() {
         <View className="mt-8">
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black uppercase tracking-widest mb-2.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
           >
             How would you like to pay?
           </Text>

@@ -101,7 +101,7 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
                 ? tokens.color.warning.default
                 : tokens.color.success.default,
             }}
-            className="text-[10px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {promotion.isExpiringSoon ? 'Ending soon' : 'Promoted'}
           </Text>
@@ -134,7 +134,7 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
       </View>
 
       <View className="flex-1 mr-2">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
           {target.verb} this {target.noun}
         </Text>
         <Text

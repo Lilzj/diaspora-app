@@ -141,10 +141,10 @@ export default function EmployerProfileScreen() {
                   accessibilityElementsHidden
                   importantForAccessibility="no"
                 >
-                  <Text className="text-2xl font-black text-primary-600">{initial}</Text>
+                  <Text className="text-2xl font-bold text-primary-600">{initial}</Text>
                 </View>
                 <View className="flex-1 ml-4">
-                  <Text className="text-xl font-black text-content-primary leading-tight" accessibilityRole="header">
+                  <Text className="text-xl font-bold text-content-primary leading-tight" accessibilityRole="header">
                     {employer.displayName}
                   </Text>
                   <Text className="text-xs font-semibold text-content-muted mt-1">{employerKindLabel(employer)}</Text>
@@ -156,16 +156,16 @@ export default function EmployerProfileScreen() {
                     own label, printed only when Trust granted one. */}
                 {employer.isVerified ? (
                   <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Text className="text-[10px] font-black uppercase text-info-default">✓ Verified employer</Text>
+                    <Text className="text-[11px] font-bold uppercase text-info-default">✓ Verified employer</Text>
                   </View>
                 ) : (
                   <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Text className="text-[10px] font-black uppercase text-content-muted">Not verified by Diaspora</Text>
+                    <Text className="text-[11px] font-bold uppercase text-content-muted">Not verified by Diaspora</Text>
                   </View>
                 )}
                 {employer.isIntermediary ? (
                   <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Text className="text-[10px] font-black uppercase text-warning-default">Recruiter or agency</Text>
+                    <Text className="text-[11px] font-bold uppercase text-warning-default">Recruiter or agency</Text>
                   </View>
                 ) : null}
               </View>
@@ -198,7 +198,7 @@ export default function EmployerProfileScreen() {
             {/* The team's view. `viewerRole` is set only for a member. */}
             {teamSentence ? (
               <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-                <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">Your employer</Text>
+                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your employer</Text>
                 <Text className="text-sm text-content-secondary mt-1">{teamSentence}</Text>
                 {employer.legalName || employer.registrationNumber ? (
                   <Text className="text-xs text-content-muted mt-2 leading-relaxed">
@@ -283,7 +283,7 @@ export default function EmployerProfileScreen() {
 
             {/* What they are hiring for now. A failure here is this section's, not the page's. */}
             <View className="px-4 pt-6">
-              <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary mb-3">
+              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">
                 {openJobsLabel(employer.openJobCount)}
               </Text>
             </View>
@@ -326,7 +326,7 @@ export default function EmployerProfileScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-      <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
+      <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
       {children}
     </View>
   );

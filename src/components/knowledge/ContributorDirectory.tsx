@@ -131,7 +131,7 @@ export function ContributorRow({ creator }: { creator: PublicCreator }) {
         <Avatar uri={creator.avatarUrl} name={creator.displayName} size={44} />
       </View>
       <View className="flex-1">
-        <Text className="text-sm font-extrabold text-content-primary" numberOfLines={1}>
+        <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>
           {creator.displayName} {creator.isVerifiedCreator ? '✓' : ''}
         </Text>
         <Text className="text-xs text-content-muted mt-0.5" numberOfLines={1}>

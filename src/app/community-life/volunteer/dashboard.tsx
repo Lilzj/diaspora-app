@@ -101,7 +101,7 @@ export default function VolunteerDashboardScreen() {
                   <Text
                     accessibilityRole="header"
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black tracking-tight mb-2.5"
+                    className="text-sm font-bold tracking-tight mb-2.5"
                   >
                     In progress
                   </Text>
@@ -124,7 +124,7 @@ export default function VolunteerDashboardScreen() {
                           <View className="flex-1 pr-3">
                             <Text
                               style={{ color: tokens.color.text.primary }}
-                              className="text-xs font-black tracking-tight"
+                              className="text-xs font-bold tracking-tight"
                               numberOfLines={2}
                             >
                               {application.opportunityTitle}
@@ -222,7 +222,7 @@ export default function VolunteerDashboardScreen() {
                   <Text
                     accessibilityRole="header"
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black tracking-tight mb-2.5"
+                    className="text-sm font-bold tracking-tight mb-2.5"
                   >
                     Coming up
                   </Text>
@@ -238,13 +238,13 @@ export default function VolunteerDashboardScreen() {
                           >
                             <Text
                               style={{ color: tokens.color.text.primary }}
-                              className="text-base font-black tracking-tight"
+                              className="text-base font-bold tracking-tight"
                             >
                               {assignment.date.slice(8, 10)}
                             </Text>
                             <Text
                               style={{ color: tokens.color.text.placeholder }}
-                              className="text-[9px] font-black uppercase tracking-widest"
+                              className="text-[11px] font-bold uppercase tracking-widest"
                             >
                               {new Date(`${assignment.date}T00:00:00`).toLocaleDateString(undefined, {
                                 month: 'short',
@@ -255,7 +255,7 @@ export default function VolunteerDashboardScreen() {
                           <View className="flex-1 ml-3">
                             <Text
                               style={{ color: tokens.color.text.primary }}
-                              className="text-xs font-black tracking-tight"
+                              className="text-xs font-bold tracking-tight"
                               numberOfLines={2}
                             >
                               {assignment.opportunityTitle}
@@ -275,7 +275,7 @@ export default function VolunteerDashboardScreen() {
                               />
                               <Text
                                 style={{ color: tokens.color.text.placeholder }}
-                                className="text-[10px] font-semibold ml-0.5"
+                                className="text-[11px] font-semibold ml-0.5"
                                 numberOfLines={1}
                               >
                                 {assignment.location.areaName}, {assignment.location.cityName}
@@ -407,7 +407,7 @@ export default function VolunteerDashboardScreen() {
                             <View className="flex-1 ml-3">
                               <Text
                                 style={{ color: tokens.color.text.primary }}
-                                className="text-xs font-black tracking-tight"
+                                className="text-xs font-bold tracking-tight"
                                 numberOfLines={2}
                               >
                                 {certificate.title}

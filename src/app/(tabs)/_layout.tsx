@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { useConversationStore, selectTotalUnread } from '@/store/conversation';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { CountBadge } from '@/components/CountBadge';
 import {
   NAV_DESTINATIONS,
@@ -54,7 +54,7 @@ export default function TabLayout() {
           paddingBottom: insets.bottom || tokens.spacing[2],
           paddingTop: tokens.spacing[2],
           backgroundColor: nav.background,
-          shadowColor: '#000',
+          shadowColor: fixedColours.black,
           shadowOffset: { width: 0, height: -4 },
           shadowOpacity: 0.02,
           shadowRadius: 8,

@@ -146,7 +146,7 @@ export default function AppealsScreen() {
 
     return (
       <View className="mt-4 bg-surface-background rounded-2xl p-4 border border-faint">
-        <Text className="text-[10px] font-black text-content-faint uppercase tracking-wider mb-3">Moderation Queue Progress</Text>
+        <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">Moderation Queue Progress</Text>
         
         <View className="flex-row justify-between items-center relative">
           {/* Connector line */}
@@ -162,13 +162,13 @@ export default function AppealsScreen() {
                 <View className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
                   isCurrent ? 'bg-primary-500 border-primary-600' : isCompleted ? 'bg-primary-300 border-primary-400' : 'bg-surface-card border-subtle'
                 }`}>
-                  <Text className={`text-[8px] font-black ${isCompleted ? 'text-white' : 'text-content-faint'}`}>
+                  <Text className={`text-[11px] font-bold ${isCompleted ? 'text-white' : 'text-content-faint'}`}>
                     {idx + 1}
                   </Text>
                 </View>
                 <Text 
                   numberOfLines={2}
-                  className={`text-[8px] font-extrabold text-center mt-1.5 w-full leading-tight ${
+                  className={`text-[11px] font-bold text-center mt-1.5 w-full leading-tight ${
                     isCurrent ? 'text-primary-500' : isCompleted ? 'text-content-secondary' : 'text-content-faint'
                   }`}
                 >
@@ -195,21 +195,21 @@ export default function AppealsScreen() {
       >
         
         <View className="mb-6 flex-row justify-between items-center">
-          <Text className="text-sm font-extrabold text-content-muted">Governance Appeals</Text>
+          <Text className="text-sm font-bold text-content-muted">Governance Appeals</Text>
           <TouchableOpacity
             onPress={() => setShowSubmitForm(!showSubmitForm)}
             className="bg-primary-500 px-4 py-2 rounded-xl"
           >
-            <Text className="text-xs font-black text-white">{showSubmitForm ? 'Hide Form' : 'File New Appeal'}</Text>
+            <Text className="text-xs font-bold text-white">{showSubmitForm ? 'Hide Form' : 'File New Appeal'}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Appeal Form */}
         {showSubmitForm && (
           <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-6">
-            <Text className="text-base font-black text-content-primary mb-4">File Governance Appeal</Text>
+            <Text className="text-base font-bold text-content-primary mb-4">File Governance Appeal</Text>
 
-            <Text className="text-xs text-content-faint font-extrabold uppercase tracking-widest mb-2">Appeal Type</Text>
+            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
             <View className="flex-row gap-2 mb-4 flex-wrap">
               {[
                 { id: 'Verification' as const, label: 'Residency Verification' },
@@ -224,7 +224,7 @@ export default function AppealsScreen() {
                   onPress={() => setAppealType(opt.id)}
                   className={`px-3 py-2 rounded-xl border ${appealType === opt.id ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'}`}
                 >
-                  <Text className={`text-[10px] font-bold ${appealType === opt.id ? 'text-primary-500' : 'text-content-tertiary'}`}>{opt.label}</Text>
+                  <Text className={`text-[11px] font-bold ${appealType === opt.id ? 'text-primary-500' : 'text-content-tertiary'}`}>{opt.label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -241,7 +241,7 @@ export default function AppealsScreen() {
               </Text>
             ) : (
               <>
-                <Text className="text-xs text-content-faint font-extrabold uppercase tracking-widest mb-2">Reference ID</Text>
+                <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Reference ID</Text>
                 {/* Both fields carried only a placeholder. The visible label above
                     each is a sibling Text, which a screen reader does not associate
                     with the field — so this form announced two unnamed inputs. It
@@ -258,7 +258,7 @@ export default function AppealsScreen() {
               </>
             )}
 
-            <Text className="text-xs text-content-faint font-extrabold uppercase tracking-widest mb-2">Justification / Reason</Text>
+            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Justification / Reason</Text>
             <TextInput
               testID="appeal-reason"
               value={reason}
@@ -271,7 +271,7 @@ export default function AppealsScreen() {
             />
 
             {/* The server's floor, stated before the member hits it. */}
-            <Text className="text-[10px] text-content-faint font-semibold mb-6">
+            <Text className="text-[11px] text-content-faint font-semibold mb-6">
               {reason.trim().length < APPEAL_REASON_MIN_LENGTH
                 ? `${APPEAL_REASON_MIN_LENGTH - reason.trim().length} more characters needed`
                 : `${reason.trim().length} characters`}
@@ -317,23 +317,23 @@ export default function AppealsScreen() {
             {appeals.map((item) => (
               <View key={item.appealId} className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-4">
                 <View className="flex-row justify-between items-center mb-2">
-                  <Text className="text-xs font-black text-primary-500 uppercase tracking-wider">{item.type} Appeal</Text>
+                  <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">{item.type} Appeal</Text>
                   <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
-                    <Text className="text-[9px] text-content-muted font-bold uppercase">{item.status}</Text>
+                    <Text className="text-[11px] text-content-muted font-bold uppercase">{item.status}</Text>
                   </View>
                 </View>
 
-                <Text className="text-[10px] text-content-faint font-bold mb-3">
+                <Text className="text-[11px] text-content-faint font-bold mb-3">
                   Filed on {item.createdAt.slice(0, 10)}
                   {item.isCorrectionRequest ? ' · Correction request' : ''}
                   {item.evidenceCount > 0 ? ` · ${item.evidenceCount} evidence items` : ''}
                 </Text>
-                <Text className="text-xs font-extrabold text-content-strong mb-1">Your justification:</Text>
+                <Text className="text-xs font-bold text-content-strong mb-1">Your justification:</Text>
                 <Text className="text-xs text-content-muted leading-relaxed mb-3 bg-surface-background/50 p-2.5 rounded-lg border border-faint">{item.reason}</Text>
 
                 {item.explanation && (
                   <>
-                    <Text className="text-xs font-extrabold text-content-strong mb-1">Moderator review comments:</Text>
+                    <Text className="text-xs font-bold text-content-strong mb-1">Moderator review comments:</Text>
                     <Text className="text-xs text-content-muted leading-relaxed bg-surface-muted/30 border border-subtle/30 p-2.5 rounded-lg">{item.explanation}</Text>
                   </>
                 )}

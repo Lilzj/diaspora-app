@@ -90,7 +90,7 @@ function DraftForm({
       style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
       className="rounded-2xl border p-3 mb-3"
     >
-      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black mb-2">
+      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
         {heading}
       </Text>
 
@@ -144,7 +144,7 @@ function DraftForm({
         <Text
           testID="governance-form-missing"
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mb-2"
+          className="text-[11px] font-bold mb-2"
         >
           Still needed: {missing.join(' and ')}.
         </Text>
@@ -154,7 +154,7 @@ function DraftForm({
         <Text
           accessibilityRole="alert"
           style={{ color: tokens.color.error.default }}
-          className="text-[10px] font-bold mb-2"
+          className="text-[11px] font-bold mb-2"
         >
           {error}
         </Text>
@@ -178,7 +178,7 @@ function DraftForm({
           {isPending ? (
             <ActivityIndicator size="small" color={tokens.color.text.inverse} />
           ) : (
-            <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-black">
+            <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-bold">
               {submitLabel}
             </Text>
           )}
@@ -229,7 +229,7 @@ function SmallAction({
     >
       <Text
         style={{ color: tone === 'danger' ? tokens.color.error.default : tokens.color.text.secondary }}
-        className="text-[10px] font-bold"
+        className="text-[11px] font-bold"
       >
         {label}
       </Text>
@@ -304,7 +304,7 @@ export function CommunityRuleControls({
         <Text
           accessibilityRole="alert"
           style={{ color: tokens.color.error.default }}
-          className="text-[10px] font-bold mt-1"
+          className="text-[11px] font-bold mt-1"
         >
           {removeError}
         </Text>
@@ -382,7 +382,7 @@ export function CommunityNoticeControls({
         <Text
           accessibilityRole="alert"
           style={{ color: tokens.color.error.default }}
-          className="text-[10px] font-bold mt-1"
+          className="text-[11px] font-bold mt-1"
         >
           {removeError}
         </Text>

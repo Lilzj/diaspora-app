@@ -110,7 +110,7 @@ export default function AreaComparisonScreen() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: bottomInset }} keyboardShouldPersistTaps="handled">
         <View className="px-4 pt-4">
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black mb-2">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
             {`First: ${label(a, a ? `Within ${radiusKm} km of you` : 'not chosen yet')}`}
           </Text>
           <AddressSearchField
@@ -126,7 +126,7 @@ export default function AreaComparisonScreen() {
             </View>
           ) : null}
 
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black mb-2 mt-2">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2 mt-2">
             {`Second: ${label(b, b ? `Within ${radiusKm} km of you` : 'not chosen yet')}`}
           </Text>
           <AddressSearchField
@@ -157,7 +157,7 @@ export default function AreaComparisonScreen() {
                 >
                   <Text
                     style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
-                    className="text-[11px] font-black"
+                    className="text-[11px] font-bold"
                   >
                     {value} km
                   </Text>
@@ -240,7 +240,7 @@ function ComparisonTable({ areas }: { areas: AreaReport[] }) {
           <Text
             key={`${area.latitude},${area.longitude},${index}`}
             style={{ color: tokens.color.text.primary }}
-            className="flex-1 text-[11px] font-black text-center"
+            className="flex-1 text-[11px] font-bold text-center"
             numberOfLines={2}
           >
             {area.displayName}
@@ -265,7 +265,7 @@ function ComparisonTable({ areas }: { areas: AreaReport[] }) {
             <Text
               key={index}
               style={{ color: tokens.color.text.primary }}
-              className="flex-1 text-xs font-black text-center"
+              className="flex-1 text-xs font-bold text-center"
             >
               {value}
             </Text>

@@ -328,17 +328,17 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           {/* Header */}
           <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
             <View className="flex-1 mr-3">
-              <Text className="text-xs font-black text-primary-500 uppercase tracking-wider">{item.contentType} Actions</Text>
+              <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">{item.contentType} Actions</Text>
               <Text className="text-sm font-bold text-content-primary leading-snug" numberOfLines={1}>{item.title}</Text>
             </View>
             <TouchableOpacity onPress={onClose} className="bg-surface-muted px-3 py-1.5 rounded-full">
-              <Text className="text-xs font-black text-content-tertiary">✕</Text>
+              <Text className="text-xs font-bold text-content-tertiary">✕</Text>
             </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {/* Primary Actions Group */}
-            <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-2">Primary Operations</Text>
+            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">Primary Operations</Text>
             
             <TouchableOpacity
               onPress={() => {
@@ -354,7 +354,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
               <Text className="text-lg mr-3">✏️</Text>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">Edit {item.contentType}</Text>
-                <Text className="text-[9px] text-content-faint">Change its details, photos and price</Text>
+                <Text className="text-[11px] text-content-faint">Change its details, photos and price</Text>
               </View>
             </TouchableOpacity>
 
@@ -374,7 +374,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
                 <Text className="text-lg mr-3">📄</Text>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-content-strong">Duplicate Content</Text>
-                  <Text className="text-[9px] text-content-faint">Create a draft copy to reuse structure</Text>
+                  <Text className="text-[11px] text-content-faint">Create a draft copy to reuse structure</Text>
                 </View>
               </TouchableOpacity>
             )}
@@ -389,7 +389,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
               <Text className="text-lg mr-3">📊</Text>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">View Detailed Insights</Text>
-                <Text className="text-[9px] text-content-faint">Inspect view counts, reading times, conversion rates</Text>
+                <Text className="text-[11px] text-content-faint">Inspect view counts, reading times, conversion rates</Text>
               </View>
             </TouchableOpacity>
 
@@ -403,7 +403,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
               <Text className="text-lg mr-3">💬</Text>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">Manage Comments & Feedback</Text>
-                <Text className="text-[9px] text-content-faint">Reply, pin top responses, or report inappropriate flags</Text>
+                <Text className="text-[11px] text-content-faint">Reply, pin top responses, or report inappropriate flags</Text>
               </View>
             </TouchableOpacity>
 
@@ -414,7 +414,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             {(item.contentType === 'Marketplace' && canPerform('markSold', 'Marketplace'))
             || (item.contentType === 'Housing' && canPerform('markOccupied', 'Housing')) ? (
               <>
-                <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
+                <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
                 {item.contentType === 'Marketplace' ? (
                   <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center">
                     <Text className="text-xs font-bold text-content-strong">🔵 Mark as Sold</Text>
@@ -431,7 +431,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
               <Text className="text-lg mr-3">🔄</Text>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">About listing freshness</Text>
-                <Text className="text-[9px] text-content-faint">How ranking works, and how to buy reach</Text>
+                <Text className="text-[11px] text-content-faint">How ranking works, and how to buy reach</Text>
               </View>
             </TouchableOpacity>
 
@@ -457,7 +457,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
               <Text className="text-lg mr-3">⚡</Text>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">Promote this listing</Text>
-                <Text className="text-[9px] text-content-faint">Increase search priority and local reach</Text>
+                <Text className="text-[11px] text-content-faint">Increase search priority and local reach</Text>
               </View>
             </TouchableOpacity>
 
@@ -479,7 +479,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             */}
 
             {/* Danger Zone */}
-            <Text className="text-[10px] font-black text-error-default uppercase tracking-widest mt-4 mb-2">Lifecycle Management</Text>
+            <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mt-4 mb-2">Lifecycle Management</Text>
 
             {/* Offered only where the platform has the route. A control that
                 exists in order to explain that it does not work is a control
@@ -506,7 +506,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
                 <Text className="text-lg mr-3">🗑️</Text>
                 {/* "Delete Permanently" came off when the control did nothing.
                     It is "Delete" now — the dialog says the rest. */}
-                <Text className="text-xs font-black text-error-default">Delete</Text>
+                <Text className="text-xs font-bold text-error-default">Delete</Text>
               </TouchableOpacity>
             ) : null}
           </ScrollView>

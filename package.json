@@ -79,6 +79,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "typecheck": "tsc --noEmit",
+    "tokens:sync": "node scripts/sync-tokens.js",
     "lint": "node --max-old-space-size=8192 node_modules/eslint/bin/eslint.js src",
     "lint:fix": "node --max-old-space-size=8192 node_modules/eslint/bin/eslint.js src --fix",
     "lint:baseline": "node --max-old-space-size=8192 node_modules/eslint/bin/eslint.js src --suppress-all",

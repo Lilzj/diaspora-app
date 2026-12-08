@@ -12,7 +12,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useNotification } from '@/providers/notification-provider';
-import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
 
 export default function AccessGatewayScreen() {
   const tokens = useThemeTokens();
@@ -195,7 +195,7 @@ export default function AccessGatewayScreen() {
 
     return (
       <View className="bg-surface-background border border-faint rounded-3xl p-5 mb-6">
-        <Text className="text-xs font-extrabold text-content-muted uppercase tracking-wider mb-4">Review Progress Tracker</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-4">Review Progress Tracker</Text>
         <View className="space-y-4">
           {steps.map((step, idx) => {
             const isCompleted = step.completed;
@@ -219,7 +219,7 @@ export default function AccessGatewayScreen() {
                       top: 24,
                       bottom: 0,
                       width: 2,
-                      backgroundColor: isCompleted ? '#10B981' : tokens.color.neutral[200],
+                      backgroundColor: isCompleted ? statusColours.success.solid : tokens.color.neutral[200],
                       zIndex: 1,
                     }}
                   />
@@ -233,17 +233,17 @@ export default function AccessGatewayScreen() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderWidth: 2,
-                    borderColor: isCompleted ? '#059669' : isActive ? '#F59300' : tokens.color.neutral[200],
-                    backgroundColor: isCompleted ? '#10B981' : tokens.color.surface.card,
+                    borderColor: isCompleted ? statusColours.success.solid : isActive ? palettes.primary[500] : tokens.color.neutral[200],
+                    backgroundColor: isCompleted ? statusColours.success.solid : tokens.color.surface.card,
                     zIndex: 10,
                   }}
                 >
                   {isCompleted ? (
-                    <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '900' }}>✓</Text>
+                    <Text style={{ color: fixedColours.white, fontSize: 11, fontWeight: '700' }}>✓</Text>
                   ) : isActive ? (
-                    <ActivityIndicator size="small" color="#F59300" style={{ transform: [{ scale: 0.6 }] }} />
+                    <ActivityIndicator size="small" color={palettes.primary[500]} style={{ transform: [{ scale: 0.6 }] }} />
                   ) : (
-                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#9CA3AF' }} />
+                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: palettes.neutral[400] }} />
                   )}
                 </View>
 
@@ -252,13 +252,13 @@ export default function AccessGatewayScreen() {
                     style={{
                       fontSize: 12,
                       fontWeight: '700',
-                      color: isCompleted ? tokens.color.text.primary : isActive ? '#D97706' : '#9CA3AF',
+                      color: isCompleted ? tokens.color.text.primary : isActive ? tokens.color.text.brand : palettes.neutral[400],
                     }}
                   >
                     {step.label}
                   </Text>
                   {isActive && (
-                    <Text style={{ fontSize: 10, color: tokens.color.text.placeholder, marginTop: 4, lineHeight: 15 }}>
+                    <Text style={{ fontSize: 11, color: tokens.color.text.placeholder, marginTop: 4, lineHeight: 15 }}>
                       Our safety compliance agents are verifying details. This finishes in 24-48 business hours.
                     </Text>
                   )}
@@ -278,7 +278,7 @@ export default function AccessGatewayScreen() {
         <View className="flex-row items-center">
           <Avatar uri={user?.avatarUrl} name={user?.fullName || 'User'} size={38} />
           <View className="ml-3">
-            <Text className="text-xs text-content-faint font-extrabold uppercase">Account Security</Text>
+            <Text className="text-xs text-content-faint font-bold uppercase">Account Security</Text>
             <Text className="text-sm font-bold text-content-primary">{user?.fullName}</Text>
           </View>
         </View>
@@ -302,7 +302,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Text className="text-3xl">🛡️</Text>
               </View>
-              <Text className="text-xl font-black text-content-primary text-center tracking-tight">Verification Under Review</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification Under Review</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Your Diaspora verification files have been sent for manual compliance check. We restrict community access until verified.
               </Text>
@@ -313,7 +313,7 @@ export default function AccessGatewayScreen() {
             {/* Submitted Info Snapshot */}
             {diasporaVerification && (
               <View className="bg-surface-card border border-subtle rounded-3xl p-5 mb-8 shadow-sm">
-                <Text className="text-xs font-extrabold text-content-muted uppercase tracking-wider mb-3">Submitted Application details</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-3">Submitted Application details</Text>
                 <View className="space-y-2">
                   <View className="flex-row justify-between py-1.5 border-b border-faint">
                     <Text className="text-xs text-content-muted">Nationality</Text>
@@ -363,7 +363,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Text className="text-3xl">⚠️</Text>
               </View>
-              <Text className="text-xl font-black text-content-primary text-center tracking-tight">Verification Rejected</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification Rejected</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Unfortunately, our safety agents could not approve your submitted documents.
               </Text>
@@ -371,7 +371,7 @@ export default function AccessGatewayScreen() {
 
             {/* Rejection Details Box */}
             <View className="bg-surface-muted border border-error-default/20 rounded-3xl p-5 mb-6">
-              <Text className="text-xs font-black text-error-default uppercase tracking-wider mb-2">Moderation Reject Details</Text>
+              <Text className="text-xs font-bold text-error-default uppercase tracking-wider mb-2">Moderation Reject Details</Text>
               <Text className="text-xs text-content-secondary leading-relaxed font-semibold">
                 {/* The reviewer's own words, or nothing invented in their place
                     (6 Nov 2026: this fell back to a made-up finding about the
@@ -385,7 +385,7 @@ export default function AccessGatewayScreen() {
             {isAppealInFlight ? (
               <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
                 <Text className="text-xs font-bold text-warning-default">⏳ Appeal Under Review</Text>
-                <Text className="text-[10px] text-content-muted mt-1 leading-relaxed">
+                <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                   Your priority appeal has been submitted and is currently inside the safety review queue. We will notify you once reviewed.
                 </Text>
               </View>
@@ -399,7 +399,7 @@ export default function AccessGatewayScreen() {
                   <View className="bg-surface-card border border-subtle rounded-3xl p-5 mt-4">
                     <Text className="text-sm font-bold text-content-strong mb-3">Submit Appeal Request</Text>
                     
-                    <Text className="text-xs text-content-faint font-extrabold uppercase mb-2">Appeal Explanation</Text>
+                    <Text className="text-xs text-content-faint font-bold uppercase mb-2">Appeal Explanation</Text>
                     <TextInput
                       value={appealExplanation}
                       onChangeText={setAppealExplanation}
@@ -430,7 +430,7 @@ export default function AccessGatewayScreen() {
                         onPress={handleAppealSubmit} 
                         className="flex-1 bg-primary-500 py-3 rounded-2xl items-center"
                       >
-                        <Text className="text-xs font-black text-white">Send Appeal</Text>
+                        <Text className="text-xs font-bold text-white">Send Appeal</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -457,7 +457,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Text className="text-3xl">⏳</Text>
               </View>
-              <Text className="text-xl font-black text-content-primary text-center tracking-tight">Appeal Review Active</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Appeal Review Active</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Your appeal request is under compliance review. We will notify you immediately once resolved.
               </Text>
@@ -466,7 +466,7 @@ export default function AccessGatewayScreen() {
             <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
               <Text className="text-xs font-bold text-content-strong mb-2">Appeal Details Status</Text>
               <Text className="text-xs text-content-tertiary leading-relaxed">
-                Status: <Text className="font-extrabold text-warning-default">Pending Safety Check</Text>
+                Status: <Text className="font-bold text-warning-default">Pending Safety Check</Text>
               </Text>
               <Text className="text-xs text-content-tertiary leading-relaxed mt-2">
                 "Our safety and compliance board is reviewing your submitted documents and explanation details."
@@ -492,7 +492,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Text className="text-3xl">🚨</Text>
               </View>
-              <Text className="text-xl font-black text-content-primary text-center tracking-tight">Account Suspended</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Account Suspended</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Your Diaspora account is suspended.
               </Text>
@@ -504,7 +504,7 @@ export default function AccessGatewayScreen() {
                 staff member wrote, and the end date (a dated suspension now ends
                 on its own), and this box shows exactly those. */}
             <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mb-8">
-              <Text className="text-xs font-extrabold text-content-tertiary uppercase tracking-wider mb-2">Why</Text>
+              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-wider mb-2">Why</Text>
               {access?.reasonLabel ? (
                 <Text className="text-xs text-content-primary leading-relaxed">
                   Diaspora staff found your account was involved in {access.reasonLabel}.
@@ -546,7 +546,7 @@ export default function AccessGatewayScreen() {
                 <View className="bg-surface-card border border-subtle rounded-3xl p-5 mt-4">
                   <Text className="text-sm font-bold text-content-strong mb-3">Appeal this suspension</Text>
 
-                  <Text className="text-xs text-content-faint font-extrabold uppercase mb-2">Why it is a mistake</Text>
+                  <Text className="text-xs text-content-faint font-bold uppercase mb-2">Why it is a mistake</Text>
                   <TextInput
                     value={appealExplanation}
                     onChangeText={setAppealExplanation}
@@ -569,7 +569,7 @@ export default function AccessGatewayScreen() {
                       accessibilityState={{ disabled: isSubmittingAppeal }}
                       className="flex-1 bg-primary-500 py-3 rounded-2xl items-center"
                     >
-                      <Text className="text-xs font-black text-white">{isSubmittingAppeal ? 'Sending…' : 'Send appeal'}</Text>
+                      <Text className="text-xs font-bold text-white">{isSubmittingAppeal ? 'Sending…' : 'Send appeal'}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>

@@ -19,10 +19,11 @@
 import React, { useMemo } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/design-system';
+import { fontWeight as weight, useTheme } from '@/design-system';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
 import { amountPlaceholder, formatMoney, parseAmountInput, resolveCurrency } from '@/lib/domain/money';
 import type { CurrencyFact, Money, PaymentMethodKind, Wallet } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 // ── Amount field ─────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ export function AmountInput({
     <View>
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-black uppercase tracking-widest mb-2"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2"
       >
         {label}
       </Text>
@@ -124,7 +125,7 @@ export function AmountInput({
           style={{
             color: tokens.color.text.primary,
             fontSize: 28,
-            fontWeight: '800',
+            fontWeight: weight.extrabold,
             letterSpacing: -0.5,
             paddingVertical: 16,
             flex: 1,
@@ -134,7 +135,7 @@ export function AmountInput({
 
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-black uppercase tracking-widest"
+          className="text-[11px] font-bold uppercase tracking-widest"
         >
           {currency}
         </Text>
@@ -222,7 +223,7 @@ export function MethodPicker({
         accessible
         accessibilityLabel="No payment methods are set up on Diaspora at the moment. Payments are unavailable."
       >
-        <Text style={{ color: tokens.color.warning.default }} className="text-xs font-black uppercase tracking-widest mb-1">
+        <Text style={{ color: tokens.color.warning.default }} className="text-xs font-bold uppercase tracking-widest mb-1">
           Payments unavailable
         </Text>
         <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
@@ -306,7 +307,7 @@ export function MethodPicker({
               }}
               className="w-5 h-5 rounded-full border-2 items-center justify-center"
             >
-              {isSelected ? <Ionicons name="checkmark" size={12} color="#FFFFFF" /> : null}
+              {isSelected ? <Ionicons name="checkmark" size={12} color={fixedColours.white} /> : null}
             </View>
           </TouchableOpacity>
         );
@@ -339,7 +340,7 @@ export function PromotionField({
     <View>
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-black uppercase tracking-widest mb-2"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2"
       >
         Promotion code
       </Text>
@@ -379,7 +380,7 @@ export function PromotionField({
           }}
           className="rounded-2xl px-5 items-center justify-center"
         >
-          <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+          <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
             {isApplying ? 'Checking' : 'Apply'}
           </Text>
         </TouchableOpacity>

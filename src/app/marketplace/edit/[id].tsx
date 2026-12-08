@@ -418,7 +418,7 @@ export default function EditMarketplaceListingScreen() {
             numberOfLines={2}
           />
 
-          <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3 mt-2">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3 mt-2">
             Condition
           </Text>
           <View className="flex-row flex-wrap gap-2 mb-6">
@@ -475,7 +475,7 @@ export default function EditMarketplaceListingScreen() {
 
           {isDigital ? null : (
             <View className="mb-6">
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-1">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1">
                 How the buyer gets it
               </Text>
               <Toggle label="Collection in person" value={form.offersPickup} onChange={(value) => set('offersPickup', value)} />
@@ -508,7 +508,7 @@ export default function EditMarketplaceListingScreen() {
                       ) : null}
                       {mediaId === coverId && !isRemoved ? (
                         <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded">
-                          <Text className="text-[8px] font-extrabold text-content-strong">COVER</Text>
+                          <Text className="text-[11px] font-bold text-content-strong">COVER</Text>
                         </View>
                       ) : null}
                       <TouchableOpacity
@@ -521,7 +521,7 @@ export default function EditMarketplaceListingScreen() {
                         accessibilityLabel={isRemoved ? `Keep photo ${index + 1}` : `Remove photo ${index + 1}`}
                         className="absolute top-1 right-1 bg-black/60 px-1.5 h-5 rounded-full items-center justify-center"
                       >
-                        <Text className="text-white text-[10px] font-bold">{isRemoved ? 'Undo' : '✕'}</Text>
+                        <Text className="text-white text-[11px] font-bold">{isRemoved ? 'Undo' : '✕'}</Text>
                       </TouchableOpacity>
                     </View>
                   );
@@ -538,7 +538,7 @@ export default function EditMarketplaceListingScreen() {
                       accessibilityLabel={`Remove new photo ${index + 1}`}
                       className="absolute top-1 right-1 bg-black/60 w-5 h-5 rounded-full items-center justify-center"
                     >
-                      <Text className="text-white text-[10px] font-bold">✕</Text>
+                      <Text className="text-white text-[11px] font-bold">✕</Text>
                     </TouchableOpacity>
                   </View>
                 ))}

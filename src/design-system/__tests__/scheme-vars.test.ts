@@ -1,8 +1,9 @@
 /**
- * `SCHEME_VARS` is a copy of `global.css`'s colour variables, kept for scoping a
- * scheme to part of the screen with NativeWind's `vars()` (the guide reader's
- * reading themes). A copy drifts; this reads the stylesheet and fails if the two
- * schemes there and here ever disagree, in either direction.
+ * `SCHEME_VARS` holds `global.css`'s colour variables, for scoping a scheme to
+ * part of the screen with NativeWind's `vars()` (the guide reader's reading
+ * themes). Both are generated from tokens.ts; this reads the stylesheet as the
+ * app ships it and fails if the two schemes there and here ever disagree, in
+ * either direction.
  */
 
 // Node's globals declared locally, as props-width-ceiling does: adding "node"
@@ -22,7 +23,7 @@ const CSS = withoutComments(fs.readFileSync(path.join(__dirname, '..', '..', '..
 
 function variables(block: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of block.matchAll(/(--color-[a-z-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim().replace(/\s+/g, ' ');
+  for (const m of block.matchAll(/(--color-[a-z0-9-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim().replace(/\s+/g, ' ');
   return out;
 }
 

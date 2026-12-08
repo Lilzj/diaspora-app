@@ -75,13 +75,13 @@ export function ComparisonPill({
     >
       <Text
         style={{ color: colour }}
-        className={`${compact ? 'text-[10px]' : 'text-[11px]'} font-black mr-0.5`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold mr-0.5`}
       >
         {delta.glyph}
       </Text>
       <Text
         style={{ color: colour, fontVariant: ['tabular-nums'] }}
-        className={`${compact ? 'text-[10px]' : 'text-[11px]'} font-black`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold`}
       >
         {delta.label}
       </Text>
@@ -121,7 +121,7 @@ export function MetricCard({
     <>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
         numberOfLines={1}
       >
         {metric.label}
@@ -135,7 +135,7 @@ export function MetricCard({
         <>
           <Text
             style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-            className={`${compact ? 'text-lg' : 'text-2xl'} font-black tracking-tight mt-0.5`}
+            className={`${compact ? 'text-lg' : 'text-2xl'} font-bold tracking-tight mt-0.5`}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -305,14 +305,14 @@ export function MetricDefinitionSheet({
                 <View className="flex-1 mr-3">
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-black uppercase tracking-widest"
+                    className="text-[11px] font-bold uppercase tracking-widest"
                   >
                     What this counts
                   </Text>
                   <Text
                     accessibilityRole="header"
                     style={{ color: tokens.color.text.primary }}
-                    className="text-lg font-black tracking-tight mt-0.5"
+                    className="text-lg font-bold tracking-tight mt-0.5"
                   >
                     {/* The tile's own word — "Sales" on a seller's dashboard — so
                         the sheet is plainly about the figure that was tapped. */}
@@ -347,7 +347,7 @@ export function MetricDefinitionSheet({
                 >
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[9px] font-black uppercase tracking-widest mb-1"
+                    className="text-[11px] font-bold uppercase tracking-widest mb-1"
                   >
                     How it is worked out
                   </Text>
@@ -396,7 +396,7 @@ function DefinitionRow({ label, value }: { label: string; value: string }) {
     <View accessible accessibilityRole="text" accessibilityLabel={`${label}: ${value}`}>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {label}
       </Text>
@@ -487,7 +487,7 @@ export function ComparisonCard({
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
       >
         {label}
       </Text>
@@ -497,7 +497,7 @@ export function ComparisonCard({
           <View key={column.key} className="flex-1 pr-2">
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-bold mb-1"
+              className="text-[11px] font-bold mb-1"
               numberOfLines={1}
             >
               {column.label}
@@ -510,7 +510,7 @@ export function ComparisonCard({
                 <>
                   <Text
                     style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                    className="text-base font-black tracking-tight"
+                    className="text-base font-bold tracking-tight"
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.7}

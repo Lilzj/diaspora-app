@@ -42,7 +42,7 @@ import type { Event, RSVPStatus } from '@/types/community-life';
 // Frontend Phase 18 — §12's reminder, as a contextual entry point rather than
 // a second automation surface. See the comment at the call site.
 import { EventReminderButton } from '@/components/automation';
-import { useTheme } from '@/design-system';
+import { fixedColours, palettes, statusColours, useTheme } from '@/design-system';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
@@ -486,7 +486,7 @@ export default function EventDetailScreen() {
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
-        <ActivityIndicator size="large" color="#F59300" />
+        <ActivityIndicator size="large" color={palettes.primary[500]} />
         <Text className="text-xs font-bold text-content-faint mt-4 uppercase tracking-widest">Loading Event Details...</Text>
       </SafeAreaView>
     );
@@ -495,7 +495,7 @@ export default function EventDetailScreen() {
   if (errorMsg || !event) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Ionicons name="warning" size={48} color="#EF4444" />
+        <Ionicons name="warning" size={48} color={statusColours.error.solid} />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Event Not Found'}</Text>
         <Text className="text-xs text-content-faint mt-1.5 text-center leading-relaxed">
           {unreachable
@@ -531,7 +531,7 @@ export default function EventDetailScreen() {
         <TouchableOpacity onPress={() => backOr('/community-life/events')} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
           <Ionicons name="arrow-back" size={20} color={tokens.color.text.primary} />
         </TouchableOpacity>
-        <Text className="text-sm font-black text-content-primary uppercase tracking-widest">Event Details</Text>
+        <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Event Details</Text>
         <View className="flex-row gap-2">
           <TouchableOpacity onPress={handleShare} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
             <Ionicons name="share-social-outline" size={18} color={tokens.color.text.primary} />
@@ -540,7 +540,7 @@ export default function EventDetailScreen() {
             <Ionicons
               name={saved ? 'heart' : 'heart-outline'}
               size={18}
-              color={saved ? '#EF4444' : tokens.color.text.secondary}
+              color={saved ? statusColours.error.solid : tokens.color.text.secondary}
             />
           </TouchableOpacity>
         </View>
@@ -580,7 +580,7 @@ export default function EventDetailScreen() {
 
           {/* Price Badge Overlay */}
           <View className="absolute top-4 left-4 bg-black/60 px-3.5 py-1.5 rounded-full">
-            <Text className="text-white text-xs font-black uppercase tracking-widest">
+            <Text className="text-white text-xs font-bold uppercase tracking-widest">
               {describeEventPrice(event)}
             </Text>
           </View>
@@ -603,27 +603,27 @@ export default function EventDetailScreen() {
         {/* Title & Core Meta */}
         <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
           <View className="flex-row items-center justify-between mb-2">
-            <Text className="text-xs font-black text-primary-500 uppercase tracking-widest">
+            <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
               {event.category}
             </Text>
             <View className="bg-surface-muted px-2 py-0.5 rounded">
-              <Text className="text-[10px] font-black text-content-muted uppercase">{event.timezone}</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">{event.timezone}</Text>
             </View>
           </View>
 
-          <Text className="text-xl font-black text-content-primary leading-snug">{event.title}</Text>
+          <Text className="text-xl font-bold text-content-primary leading-snug">{event.title}</Text>
 
           {/* Date, Time, Location */}
           <View className="mt-4 gap-3">
             <View className="flex-row items-center">
               <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
-                <Ionicons name="calendar-outline" size={16} color="#F59300" />
+                <Ionicons name="calendar-outline" size={16} color={palettes.primary[500]} />
               </View>
               <View>
-                <Text className="text-xs font-black text-content-strong">
+                <Text className="text-xs font-bold text-content-strong">
                   {event.endDate ? `${event.date} – ${event.endDate}` : event.date}
                 </Text>
-                <Text className="text-[10px] text-content-muted font-bold mt-0.5">
+                <Text className="text-[11px] text-content-muted font-bold mt-0.5">
                   {/* With an end date, each time belongs to its own day, so say which. */}
                   {event.endDate
                     ? `${event.time} on ${event.date} – ${event.endTime} on ${event.endDate}`
@@ -634,11 +634,11 @@ export default function EventDetailScreen() {
 
             <View className="flex-row items-center">
               <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
-                <Ionicons name="location-outline" size={16} color="#F59300" />
+                <Ionicons name="location-outline" size={16} color={palettes.primary[500]} />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-black text-content-strong">{event.location.addressLine}</Text>
-                <Text className="text-[10px] text-content-muted font-bold mt-0.5">
+                <Text className="text-xs font-bold text-content-strong">{event.location.addressLine}</Text>
+                <Text className="text-[11px] text-content-muted font-bold mt-0.5">
                   {/* Joined, not concatenated: an event with no area rendered
                       ", Port Louis" — a comma with nothing before it. */}
                   {[event.location.areaName, event.location.cityName]
@@ -666,16 +666,16 @@ export default function EventDetailScreen() {
           {event.capacity ? (
             <View className="flex-row gap-2.5 mt-4 pt-3.5 border-t border-faint flex-wrap">
               <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center">
-                <Ionicons name="people-outline" size={13} color="#6B7280" className="mr-1" />
-                <Text className="text-[9px] font-extrabold text-content-muted uppercase">
+                <Ionicons name="people-outline" size={13} color={palettes.neutral[500]} className="mr-1" />
+                <Text className="text-[11px] font-bold text-content-muted uppercase">
                   {event.capacity.goingCount === 1 ? '1 going' : `${event.capacity.goingCount} going`}
                 </Text>
               </View>
 
               {event.capacity.waitlistCount > 0 ? (
                 <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center">
-                  <Ionicons name="hourglass-outline" size={13} color="#6B7280" className="mr-1" />
-                  <Text className="text-[9px] font-extrabold text-content-muted uppercase">
+                  <Ionicons name="hourglass-outline" size={13} color={palettes.neutral[500]} className="mr-1" />
+                  <Text className="text-[11px] font-bold text-content-muted uppercase">
                     {event.capacity.waitlistCount} waiting
                   </Text>
                 </View>
@@ -683,8 +683,8 @@ export default function EventDetailScreen() {
 
               {event.capacity.maximum != null ? (
                 <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center">
-                  <Ionicons name="bookmark-outline" size={13} color="#6B7280" className="mr-1" />
-                  <Text className="text-[9px] font-extrabold text-content-muted uppercase">
+                  <Ionicons name="bookmark-outline" size={13} color={palettes.neutral[500]} className="mr-1" />
+                  <Text className="text-[11px] font-bold text-content-muted uppercase">
                     {event.capacity.isFull
                       ? 'Full'
                       : event.capacity.remainingPlaces != null
@@ -715,12 +715,12 @@ export default function EventDetailScreen() {
             className="flex-row items-center justify-between bg-surface-card border-b border-faint px-6 py-4 mb-3 active:bg-surface-muted"
           >
             <View className="flex-row items-center">
-              <Ionicons name="people-outline" size={16} color="#6B7280" />
-              <Text className="text-xs font-black text-content-secondary ml-2">Who is coming</Text>
+              <Ionicons name="people-outline" size={16} color={palettes.neutral[500]} />
+              <Text className="text-xs font-bold text-content-secondary ml-2">Who is coming</Text>
             </View>
             <View className="flex-row items-center">
               <Text className="text-[11px] font-bold text-content-muted mr-1">Check people in</Text>
-              <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
+              <Ionicons name="chevron-forward" size={14} color={palettes.neutral[400]} />
             </View>
           </TouchableOpacity>
         ) : null}
@@ -740,8 +740,8 @@ export default function EventDetailScreen() {
         {isOrganiser && event.status === 'Draft' ? (
           <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
-              <Ionicons name="eye-off-outline" size={16} color="#F59300" />
-              <Text className="text-xs font-black text-content-strong ml-2 uppercase tracking-widest">
+              <Ionicons name="eye-off-outline" size={16} color={palettes.primary[500]} />
+              <Text className="text-xs font-bold text-content-strong ml-2 uppercase tracking-widest">
                 Draft
               </Text>
             </View>
@@ -760,9 +760,9 @@ export default function EventDetailScreen() {
               className="bg-primary-500 rounded-full py-3 items-center mt-4"
             >
               {publish.isPending ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={fixedColours.white} />
               ) : (
-                <Text className="text-white text-[11px] font-black uppercase tracking-widest">
+                <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
                   Publish event
                 </Text>
               )}
@@ -787,12 +787,12 @@ export default function EventDetailScreen() {
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">RSVP Status</Text>
             {capacityLine ? (
-              <Text className="text-[10px] font-black text-content-muted">{capacityLine}</Text>
+              <Text className="text-[11px] font-bold text-content-muted">{capacityLine}</Text>
             ) : null}
           </View>
 
           {doorLine ? (
-            <Text className="text-[10px] font-bold text-content-muted mb-3">{doorLine}</Text>
+            <Text className="text-[11px] font-bold text-content-muted mb-3">{doorLine}</Text>
           ) : null}
 
           {/*
@@ -810,7 +810,7 @@ export default function EventDetailScreen() {
           */}
           {isOrganiser && capacityDraft === null ? (
             <View className="flex-row items-center gap-2 mb-3">
-              <Text className="text-[10px] font-bold text-content-muted flex-1">
+              <Text className="text-[11px] font-bold text-content-muted flex-1">
                 {event.capacity?.maximum == null
                   ? 'No limit on places'
                   : event.capacity.maximum === 1
@@ -828,7 +828,7 @@ export default function EventDetailScreen() {
                 }
                 className="px-3 py-1.5 rounded-full border border-subtle"
               >
-                <Text className="text-[10px] font-black text-content-secondary uppercase tracking-wider">
+                <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
                   Set places
                 </Text>
               </TouchableOpacity>
@@ -837,7 +837,7 @@ export default function EventDetailScreen() {
 
           {isOrganiser && capacityDraft !== null ? (
             <View className="mb-3">
-              <Text className="text-[10px] font-bold text-content-muted mb-2">
+              <Text className="text-[11px] font-bold text-content-muted mb-2">
                 How many places? People who arrive after it is full join the waitlist.
               </Text>
 
@@ -851,7 +851,7 @@ export default function EventDetailScreen() {
               />
 
               {capacityProblem ? (
-                <Text className="text-[10px] font-bold text-content-muted mt-2">
+                <Text className="text-[11px] font-bold text-content-muted mt-2">
                   {capacityProblem}
                 </Text>
               ) : null}
@@ -865,7 +865,7 @@ export default function EventDetailScreen() {
                   onPress={handleCapacitySave}
                   className="flex-1 bg-primary-500 rounded-full py-2.5 items-center"
                 >
-                  <Text className="text-white text-[10px] font-black uppercase tracking-wider">
+                  <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
                     Save
                   </Text>
                 </TouchableOpacity>
@@ -878,7 +878,7 @@ export default function EventDetailScreen() {
                   onPress={() => submitCapacity(null)}
                   className="px-4 rounded-full border border-subtle justify-center"
                 >
-                  <Text className="text-[10px] font-black text-content-secondary uppercase tracking-wider">
+                  <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
                     No limit
                   </Text>
                 </TouchableOpacity>
@@ -889,7 +889,7 @@ export default function EventDetailScreen() {
                   onPress={() => setCapacityDraft(null)}
                   className="px-4 rounded-full border border-subtle justify-center"
                 >
-                  <Text className="text-[10px] font-black text-content-secondary uppercase tracking-wider">
+                  <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
                     Cancel
                   </Text>
                 </TouchableOpacity>
@@ -919,11 +919,11 @@ export default function EventDetailScreen() {
                   <Ionicons
                     name={option.icon}
                     size={14}
-                    color={isSelected ? '#FFFFFF' : tokens.color.text.secondary}
+                    color={isSelected ? fixedColours.white : tokens.color.text.secondary}
                     className="mr-1.5"
                   />
                   <Text
-                    className={`text-xs font-black ${isSelected ? 'text-white' : 'text-content-secondary'}`}
+                    className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-secondary'}`}
                     numberOfLines={1}
                   >
                     {rsvpActionLabel(option.status, rsvpStatus, event.capacity)}
@@ -970,7 +970,7 @@ export default function EventDetailScreen() {
             </View>
           ) : (event.price ?? 0) > 0 ? (
             <View className="mt-5 pt-5 border-t border-faint">
-              <Text className="text-[10px] font-semibold text-content-faint text-center leading-relaxed">
+              <Text className="text-[11px] font-semibold text-content-faint text-center leading-relaxed">
                 Mark yourself as Going to pay the{' '}
                 {formatPrice(event.price ?? 0, event.currency ?? memberCurrency.code)} entry with Diaspora.
               </Text>
@@ -993,8 +993,8 @@ export default function EventDetailScreen() {
               {event.agenda.map((item, idx) => (
                 <View key={item.id || idx} className="relative">
                   <View className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-primary-500 border-2 border-white" />
-                  <Text className="text-[10px] font-black text-primary-500">{item.time}</Text>
-                  <Text className="text-xs font-black text-content-strong mt-0.5">{item.title}</Text>
+                  <Text className="text-[11px] font-bold text-primary-500">{item.time}</Text>
+                  <Text className="text-xs font-bold text-content-strong mt-0.5">{item.title}</Text>
                   {item.description && (
                     <Text className="text-[11px] text-content-muted mt-0.5 font-medium leading-relaxed">
                       {item.description}
@@ -1029,18 +1029,18 @@ export default function EventDetailScreen() {
             activeOpacity={0.8}
           >
             <View className="w-12 h-12 rounded-2xl bg-surface-muted items-center justify-center border border-subtle mr-4 overflow-hidden">
-              <Ionicons name={host?.type === 'Organization' ? 'home' : 'person'} size={20} color="#6B7280" />
+              <Ionicons name={host?.type === 'Organization' ? 'home' : 'person'} size={20} color={palettes.neutral[500]} />
             </View>
             <View className="flex-1">
-              <Text className="text-sm font-black text-content-primary leading-snug">{host?.name}</Text>
-              <Text className="text-[10px] text-content-muted font-bold mt-0.5 capitalize">
+              <Text className="text-sm font-bold text-content-primary leading-snug">{host?.name}</Text>
+              <Text className="text-[11px] text-content-muted font-bold mt-0.5 capitalize">
                 {host?.type === 'Organization' ? 'Organisation' : 'Member'}
               </Text>
             </View>
             {host?.isVerified && (
               <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded flex-row items-center">
-                <Ionicons name="checkmark-circle" size={10} color="#10B981" className="mr-0.5" />
-                <Text className="text-[8px] font-black text-success-default uppercase">Verified</Text>
+                <Ionicons name="checkmark-circle" size={10} color={statusColours.success.solid} className="mr-0.5" />
+                <Text className="text-[11px] font-bold text-success-default uppercase">Verified</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -1064,7 +1064,7 @@ export default function EventDetailScreen() {
           </Text>
           
           <View className="h-32 bg-surface-muted rounded-2xl overflow-hidden justify-center items-center border border-subtle">
-            <Ionicons name="map" size={32} color="#9CA3AF" />
+            <Ionicons name="map" size={32} color={palettes.neutral[400]} />
             <Text className="text-xs text-content-muted font-bold mt-2">Mini-Map Preview</Text>
             {/* `|| 51.5` / `|| -0.1` is central London. An event whose venue has
               * no coordinates was therefore shown a specific latitude and
@@ -1075,7 +1075,7 @@ export default function EventDetailScreen() {
               * Coordinates are shown when the venue has them and the line is
               * omitted when it does not. */}
             {typeof event.location?.latitude === 'number' && typeof event.location?.longitude === 'number' && (
-              <Text className="text-[10px] text-content-faint mt-0.5">
+              <Text className="text-[11px] text-content-faint mt-0.5">
                 Lat: {event.location.latitude} · Long: {event.location.longitude}
               </Text>
             )}
@@ -1118,7 +1118,7 @@ export default function EventDetailScreen() {
               className="flex-1 items-center justify-center bg-surface-background border border-subtle py-3 rounded-2xl active:bg-surface-muted"
             >
               <Ionicons name="navigate-outline" size={16} color={tokens.color.text.secondary} />
-              <Text className="text-[10px] font-black text-content-secondary mt-1">Directions</Text>
+              <Text className="text-[11px] font-bold text-content-secondary mt-1">Directions</Text>
             </TouchableOpacity>
 
             {/* §51's contextual discovery: the calendar integration is reached
@@ -1132,7 +1132,7 @@ export default function EventDetailScreen() {
               className="flex-1 items-center justify-center bg-surface-background border border-subtle py-3 rounded-2xl active:bg-surface-muted"
             >
               <Ionicons name="calendar-outline" size={16} color={tokens.color.text.secondary} />
-              <Text className="text-[10px] font-black text-content-secondary mt-1">Calendar</Text>
+              <Text className="text-[11px] font-bold text-content-secondary mt-1">Calendar</Text>
             </TouchableOpacity>
 
           {/* Frontend Phase 18, §12. Contextual, not a second automation
@@ -1237,15 +1237,15 @@ export default function EventDetailScreen() {
             onPress={handleCall}
             className="flex-1 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
           >
-            <Text className="text-xs font-extrabold text-content-secondary">📞 Direct Call</Text>
+            <Text className="text-xs font-bold text-content-secondary">📞 Direct Call</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
           onPress={handleMessage}
           className="flex-row items-center justify-center py-3.5 rounded-2xl active:opacity-90"
-          style={{ flex: 2, backgroundColor: '#F59300' }}
+          style={{ flex: 2, backgroundColor: palettes.primary[500] }}
         >
-          <Text className="text-white font-black text-xs">💬 Message Organizer</Text>
+          <Text className="text-white font-bold text-xs">💬 Message Organizer</Text>
         </TouchableOpacity>
         {event?.contact?.website && (
           <TouchableOpacity

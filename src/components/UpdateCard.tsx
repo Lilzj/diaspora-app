@@ -39,6 +39,7 @@ import { ReputationBadge } from './ReputationBadge';
 import { useCommunityCapabilities, useReact } from '@/hooks/community-social';
 import { corroboratingReactionFor, toReactionTally } from '@/lib/api/community-social-api';
 import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 interface UpdateCardProps {
   update: UpdateSummary;
@@ -60,10 +61,10 @@ const ACCESSIBLE_URGENCY_STYLES: Record<
 > = {
   // Solid, with white text, so they read the same in both schemes. The pale
   // fills with dark text glared in dark mode (Android UAT, 3 Nov 2026).
-  emergency: { text: '#FFFFFF', bg: '#DC2626', border: '#DC2626', label: '🚨 EMERGENCY' },
-  urgent: { text: '#FFFFFF', bg: '#B45309', border: '#B45309', label: '⚠️ URGENT' },
-  normal: { text: '#FFFFFF', bg: '#2563EB', border: '#2563EB', label: 'NORMAL' },
-  low: { text: '#FFFFFF', bg: '#6B7280', border: '#6B7280', label: 'LOW' },
+  emergency: { text: fixedColours.white, bg: statusColours.error.solid, border: statusColours.error.solid, label: '🚨 EMERGENCY' },
+  urgent: { text: fixedColours.white, bg: statusColours.warning.solid, border: statusColours.warning.solid, label: '⚠️ URGENT' },
+  normal: { text: fixedColours.white, bg: statusColours.info.solid, border: statusColours.info.solid, label: 'NORMAL' },
+  low: { text: fixedColours.white, bg: palettes.neutral[500], border: palettes.neutral[500], label: 'LOW' },
 };
 
 /** How the platform's three verification states are worded and coloured. */
@@ -180,7 +181,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           backgroundColor: tokens.color.surface.card,
           borderRadius: 20,
           padding: 16,
-          shadowColor: '#000',
+          shadowColor: fixedColours.black,
           shadowOffset: { width: 0, height: 1 },
           shadowOpacity: 0.03,
           shadowRadius: 4,
@@ -201,12 +202,12 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           >
             <Text
               style={{ color: urgencyStyle.text }}
-              className="text-xs font-extrabold tracking-wider"
+              className="text-xs font-bold tracking-wider"
             >
               {urgencyStyle.label}
             </Text>
           </View>
-          <Text className="text-xs text-content-faint font-extrabold">
+          <Text className="text-xs text-content-faint font-bold">
             Expires {expiresIn}
           </Text>
         </View>
@@ -214,7 +215,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
         {/* Title & Category Icon */}
         <View className="flex-row items-center mb-1.5">
           <Text className="text-lg mr-2">{categoryIcon}</Text>
-          <Text className="font-extrabold text-content-primary text-base flex-1 leading-snug" numberOfLines={1}>
+          <Text className="font-bold text-content-primary text-base flex-1 leading-snug" numberOfLines={1}>
             {update.title}
           </Text>
         </View>
@@ -236,8 +237,8 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
         {/* Trust Indicator panel */}
         <View className="bg-surface-background rounded-xl p-3 border border-faint mb-3">
           <View className="flex-row items-center justify-between mb-1.5">
-            <Text className="text-xs font-extrabold text-content-faint uppercase tracking-wider">Community trust scoring</Text>
-            <Text className={`text-xs font-black ${verification.className}`}>
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Community trust scoring</Text>
+            <Text className={`text-xs font-bold ${verification.className}`}>
               {verification.label}
             </Text>
           </View>
@@ -281,7 +282,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
                 hasConfirmed ? 'bg-surface-muted border-success-default' : 'bg-surface-card border-subtle'
               }`}
             >
-              <Text className={`text-xs font-extrabold uppercase ${hasConfirmed ? 'text-success-default' : 'text-content-secondary'}`}>
+              <Text className={`text-xs font-bold uppercase ${hasConfirmed ? 'text-success-default' : 'text-content-secondary'}`}>
                 {hasConfirmed
                   ? '✓ You confirmed this'
                   : isConfirming
@@ -295,7 +296,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
         {/* Bottom Panel: Author Info */}
         <View className="flex-row items-center justify-between pt-2 border-t border-faint">
           <Text className="text-xs text-content-faint font-bold">
-            Alert posted by: <Text className="text-content-secondary font-extrabold">{author.name}</Text>
+            Alert posted by: <Text className="text-content-secondary font-bold">{author.name}</Text>
           </Text>
           <ReputationBadge level={author.reputationLevel} size="sm" showLabel={false} />
         </View>

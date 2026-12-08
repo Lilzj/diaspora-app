@@ -151,7 +151,7 @@ export default function CourseDetailScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="rounded-full py-4 items-center"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">
               {course.progress?.state === 'InProgress' ? 'Continue' : 'Start'}
             </Text>
           </Pressable>
@@ -303,7 +303,7 @@ export default function CourseDetailScreen() {
                 >
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold"
+                    className="text-[11px] font-bold"
                   >
                     {tag}
                   </Text>

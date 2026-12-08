@@ -241,7 +241,7 @@ export default function ResidenceScreen() {
         <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityLabel="Go back">
           <Text className="text-xl text-content-tertiary">←</Text>
         </TouchableOpacity>
-        <Text className="text-2xl font-black text-content-primary tracking-tight">Where you live</Text>
+        <Text className="text-2xl font-bold text-content-primary tracking-tight">Where you live</Text>
       </View>
 
       <KeyboardAwareScrollView
@@ -267,7 +267,7 @@ export default function ResidenceScreen() {
           */}
           {hinted !== null && (
             <View className="bg-surface-muted border border-subtle rounded-3xl p-5">
-              <Text className="text-sm font-extrabold text-content-primary">
+              <Text className="text-sm font-bold text-content-primary">
                 Living in {allCountries.find((country) => country.code === hinted)?.name ?? hinted} now?
               </Text>
               <Text className="text-xs text-content-secondary leading-relaxed mt-1">
@@ -287,7 +287,7 @@ export default function ResidenceScreen() {
                   }}
                   accessibilityRole="button"
                 >
-                  <Text className="text-xs font-extrabold text-primary-600">Yes, I moved</Text>
+                  <Text className="text-xs font-bold text-primary-600">Yes, I moved</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -304,7 +304,7 @@ export default function ResidenceScreen() {
           )}
 
           <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
-            <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-4">
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
               Your countries
             </Text>
 
@@ -344,7 +344,7 @@ export default function ResidenceScreen() {
                 className="bg-primary-500 rounded-2xl py-4 items-center"
                 accessibilityRole="button"
               >
-                <Text className="text-sm font-extrabold text-white">I have moved country</Text>
+                <Text className="text-sm font-bold text-white">I have moved country</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -355,7 +355,7 @@ export default function ResidenceScreen() {
                 className="border border-subtle rounded-2xl py-4 items-center"
                 accessibilityRole="button"
               >
-                <Text className="text-sm font-extrabold text-content-secondary">
+                <Text className="text-sm font-bold text-content-secondary">
                   Add another country I live in
                 </Text>
               </TouchableOpacity>
@@ -369,7 +369,7 @@ export default function ResidenceScreen() {
 
           {mode !== 'idle' && (
             <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm gap-4">
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
                 {mode === 'moving'
                   ? 'Record a move'
                   : mode === 'leaving'
@@ -456,7 +456,7 @@ export default function ResidenceScreen() {
                   className="flex-1 border border-subtle rounded-2xl py-4 items-center"
                   accessibilityRole="button"
                 >
-                  <Text className="text-sm font-extrabold text-content-secondary">Cancel</Text>
+                  <Text className="text-sm font-bold text-content-secondary">Cancel</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -467,7 +467,7 @@ export default function ResidenceScreen() {
                   }`}
                   accessibilityRole="button"
                 >
-                  <Text className="text-sm font-extrabold text-white">
+                  <Text className="text-sm font-bold text-white">
                     {editor.isPending ? 'Saving…' : 'Save'}
                   </Text>
                 </TouchableOpacity>
@@ -514,10 +514,10 @@ function ResidenceRow({
         <View className="flex-row items-center flex-1">
           <Text className="text-xl mr-3">{residence.flag}</Text>
           <View className="flex-1">
-            <Text className="text-sm font-extrabold text-content-primary">
+            <Text className="text-sm font-bold text-content-primary">
               {residence.countryName}
             </Text>
-            <Text className="text-[10px] text-content-muted mt-0.5">
+            <Text className="text-[11px] text-content-muted mt-0.5">
               {period} · {standing}
             </Text>
           </View>
@@ -528,7 +528,7 @@ function ResidenceRow({
             onPress={() => router.push('/verification/country')}
             accessibilityRole="button"
           >
-            <Text className="text-[11px] font-extrabold text-primary-500">Verify</Text>
+            <Text className="text-[11px] font-bold text-primary-500">Verify</Text>
           </TouchableOpacity>
         )}
       </View>

@@ -46,14 +46,14 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
             {/* A colour so the '✓' text glyph shows in dark mode; emoji ignore it. */}
             <Text className="text-base mr-2 text-content-primary">{meta.icon}</Text>
             <View className="flex-1">
-              <Text className="text-xs font-black text-content-primary">{event.title}</Text>
-              <Text className="text-[9px] text-content-faint font-semibold">{event.timestamp} · {event.identityName}</Text>
+              <Text className="text-xs font-bold text-content-primary">{event.title}</Text>
+              <Text className="text-[11px] text-content-faint font-semibold">{event.timestamp} · {event.identityName}</Text>
             </View>
           </View>
 
           {event.badge && (
             <View className="px-2 py-0.5 rounded-full bg-surface-muted">
-              <Text className={`text-[8px] font-black ${meta.badgeText}`}>{event.badge}</Text>
+              <Text className={`text-[11px] font-bold ${meta.badgeText}`}>{event.badge}</Text>
             </View>
           )}
         </View>
@@ -65,7 +65,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
             onPress={() => onPressContent?.(event.contentId!)}
             className="mt-2 pt-2 border-t border-faint flex-row items-center"
           >
-            <Text className="text-[10px] font-extrabold text-primary-500">View Associated Item →</Text>
+            <Text className="text-[11px] font-bold text-primary-500">View Associated Item →</Text>
           </TouchableOpacity>
         )}
       </View>

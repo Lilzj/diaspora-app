@@ -75,15 +75,15 @@ export const PublishingIdentitySelector: React.FC = () => {
           <View className="flex-1">
             <Text
               style={{ color: tokens.color.text.brand }}
-              className="text-[9px] font-extrabold uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Publishing As
             </Text>
             <View className="flex-row items-center">
-              <Text className="text-xs font-black text-content-primary" numberOfLines={1}>
+              <Text className="text-xs font-bold text-content-primary" numberOfLines={1}>
                 {activeIdentity.name}
               </Text>
-              {activeIdentity.verified && <Text className="text-[10px] text-success-default ml-1">✓</Text>}
+              {activeIdentity.verified && <Text className="text-[11px] text-success-default ml-1">✓</Text>}
             </View>
           </View>
         </View>
@@ -104,11 +104,11 @@ export const PublishingIdentitySelector: React.FC = () => {
             
             <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
               <View className="flex-1 mr-2">
-                <Text className="text-base font-black text-content-primary tracking-tight">Switch Publishing Identity</Text>
+                <Text className="text-base font-bold text-content-primary tracking-tight">Switch Publishing Identity</Text>
                 <Text className="text-xs text-content-muted">Select which profile or organization to publish content as</Text>
               </View>
               <TouchableOpacity onPress={() => setIsSelectorOpen(false)} className="bg-surface-muted p-2 rounded-full">
-                <Text className="text-xs font-black text-content-tertiary">✕</Text>
+                <Text className="text-xs font-bold text-content-tertiary">✕</Text>
               </TouchableOpacity>
             </View>
 
@@ -126,17 +126,17 @@ export const PublishingIdentitySelector: React.FC = () => {
                     <Image source={{ uri: identity.avatar }} className="w-10 h-10 rounded-full mr-3 bg-surface-muted" />
                     <View className="flex-1">
                       <View className="flex-row items-center">
-                        <Text className="text-xs font-black text-content-primary mr-1">{identity.name}</Text>
+                        <Text className="text-xs font-bold text-content-primary mr-1">{identity.name}</Text>
                         {identity.verified && <Text className="text-xs text-success-default">✓</Text>}
                       </View>
-                      <Text className="text-[10px] text-content-muted font-semibold">{identity.handle} · {identity.followerCount} followers</Text>
+                      <Text className="text-[11px] text-content-muted font-semibold">{identity.handle} · {identity.followerCount} followers</Text>
                       {identity.badgeText && (
-                        <Text className="text-[8px] font-black text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
+                        <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
                           {identity.badgeText}
                         </Text>
                       )}
                     </View>
-                    {isSelected && <Text className="text-primary-500 font-black text-lg">✓</Text>}
+                    {isSelected && <Text className="text-primary-500 font-bold text-lg">✓</Text>}
                   </TouchableOpacity>
                 );
               })}

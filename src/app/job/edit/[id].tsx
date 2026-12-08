@@ -44,6 +44,7 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
 import type { JobResponse } from '@/types/jobs-hiring';
+import { palettes } from '@/design-system/tokens';
 
 // The choices are the platform's own words for each value (`job-detail-api`),
 // the ones the job page prints — not a second list. They cover every value the
@@ -71,7 +72,7 @@ export default function EditJobScreen() {
     return (
       <Frame>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#F59300" />
+          <ActivityIndicator size="large" color={palettes.primary[500]} />
         </View>
       </Frame>
     );
@@ -302,7 +303,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
 
 function SectionLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <Text className={`text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
+    <Text className={`text-xs font-bold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
       {children}
     </Text>
   );

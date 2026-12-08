@@ -104,7 +104,7 @@ export const AutomationRow = memo(function AutomationRow({
         <View className="flex-1 pr-2">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black leading-snug"
+            className="text-sm font-bold leading-snug"
             numberOfLines={2}
           >
             {automation.name}
@@ -145,7 +145,7 @@ export const AutomationRow = memo(function AutomationRow({
         {lastRun ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mb-1"
+            className="text-[11px] font-bold mb-1"
           >
             Last: {lastRun}
           </Text>
@@ -231,7 +231,7 @@ export const SavedSearchRow = memo(function SavedSearchRow({
           <View className="flex-1 pr-2">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black leading-snug"
+              className="text-sm font-bold leading-snug"
               numberOfLines={1}
             >
               {name}
@@ -265,7 +265,7 @@ export const SavedSearchRow = memo(function SavedSearchRow({
           style={{
             color: alertsEnabled ? tokens.color.success.default : tokens.color.text.placeholder,
           }}
-          className="text-[11px] font-black ml-1.5"
+          className="text-[11px] font-bold ml-1.5"
         >
           {alertText}
         </Text>

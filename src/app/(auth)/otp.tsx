@@ -290,7 +290,7 @@ export default function OtpScreen() {
                 <View className="w-20 h-20 bg-surface-muted border-4 border-success-default rounded-full items-center justify-center mb-5">
                   <Text className="text-4xl text-success-default font-bold">✓</Text>
                 </View>
-                <Text className="text-2xl font-extrabold text-content-primary tracking-tight text-center">
+                <Text className="text-2xl font-bold text-content-primary tracking-tight text-center">
                   Signed in
                 </Text>
               </View>
@@ -302,7 +302,7 @@ export default function OtpScreen() {
            screen had no scroll container at all — so Verify and Resend were
            simply behind the keyboard with no way to reach either. */
         <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16 }}>
-          <Text className="text-3xl font-extrabold text-content-primary mb-2 tracking-tight">
+          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
             Enter verification code
           </Text>
           <Text className="text-base text-content-muted mb-8 leading-relaxed">
@@ -323,7 +323,7 @@ export default function OtpScreen() {
                 keyboardType="number-pad"
                 maxLength={6}
                 editable={!isLoading}
-                className={`w-12 h-14 rounded-2xl border-2 text-center text-2xl font-extrabold text-content-primary ${
+                className={`w-12 h-14 rounded-2xl border-2 text-center text-2xl font-bold text-content-primary ${
                   digit ? 'border-primary-500 bg-surface-card' : 'border-subtle bg-surface-background'
                 } ${error ? 'border-error-default' : ''}`}
                 accessibilityLabel={`Verification code, digit ${index + 1} of ${OTP_LENGTH}`}

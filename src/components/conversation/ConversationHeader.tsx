@@ -17,6 +17,7 @@ import {
   otherParticipant,
 } from '@/lib/platform/conversation-title';
 import { backOr } from '@/lib/platform/navigation';
+import { fixedColours } from '@/design-system/tokens';
 
 interface Props {
   conversation: Conversation;
@@ -43,7 +44,7 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
       style={{
         paddingTop: Platform.OS === 'ios' ? insets.top + 8 : 12,
         paddingBottom: 12,
-        shadowColor: '#000',
+        shadowColor: fixedColours.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.06,
         shadowRadius: 6,
@@ -65,7 +66,7 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
           {other?.avatarUrl ? (
             <Image source={{ uri: other.avatarUrl }} style={{ width: 40, height: 40 }} contentFit="cover" />
           ) : (
-            <Text className="text-sm font-black text-warning-default">{initials}</Text>
+            <Text className="text-sm font-bold text-warning-default">{initials}</Text>
           )}
         </View>
         {other && (
@@ -83,7 +84,7 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
           </Text>
           {other?.trust.isVerified && (
             <View className="bg-surface-muted border border-subtle rounded px-1 py-0.5">
-              <Text className="text-[8px] font-black text-success-default">✓ VERIFIED</Text>
+              <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
             </View>
           )}
         </View>

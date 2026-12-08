@@ -33,6 +33,7 @@ import type {
   Weekday,
 } from '@/types/community-advanced';
 import { ChipRow } from './CommunityPrimitives';
+import { fixedColours } from '@/design-system/tokens';
 
 const FREQUENCIES: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'Daily', label: 'Daily' },
@@ -224,8 +225,8 @@ export function RecurrenceEditor({
                   className="rounded-full border items-center justify-center mr-1.5"
                 >
                   <Text
-                    style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-xs font-black"
+                    style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-xs font-bold"
                   >
                     {day.short}
                   </Text>
@@ -313,7 +314,7 @@ export function RecurrenceEditor({
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-black uppercase tracking-widest mb-1"
+          className="text-[11px] font-bold uppercase tracking-widest mb-1"
         >
           Preview
         </Text>
@@ -325,7 +326,7 @@ export function RecurrenceEditor({
         </Text>
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold mt-1.5 leading-relaxed"
+          className="text-[11px] font-semibold mt-1.5 leading-relaxed"
         >
           Diaspora works out the exact dates when you save, so they are the same on every device.
         </Text>

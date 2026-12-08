@@ -34,6 +34,7 @@ import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { LedgerEntry, Wallet } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 const ENTRY_FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'Everything' },
@@ -130,7 +131,7 @@ export default function StatementScreen() {
                   className="rounded-full border px-4 py-2"
                 >
                   <Text
-                    style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.secondary }}
+                    style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
                     className="text-xs font-bold"
                   >
                     {item.walletType === 'Promotional' ? 'Credit' : 'Main'} · {item.currency}
@@ -164,7 +165,7 @@ export default function StatementScreen() {
                 className="rounded-full border px-4 py-2"
               >
                 <Text
-                  style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.secondary }}
+                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
                   className="text-xs font-bold"
                 >
                   {option.label}

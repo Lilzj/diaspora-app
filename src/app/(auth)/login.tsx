@@ -168,7 +168,7 @@ export default function LoginScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
         <View className="px-6">
-          <Text className="text-3xl font-extrabold text-content-primary mb-2 tracking-tight">
+          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
             Welcome back
           </Text>
           <Text className="text-base text-content-muted mb-8 leading-relaxed">

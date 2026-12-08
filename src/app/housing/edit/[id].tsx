@@ -47,6 +47,7 @@ import {
   updateHousingListing,
   type HousingEditValues,
 } from '@/lib/api/housing-listings-api';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 /** The form's own copy: text fields stay text until save, so "1." is not rejected mid-typing. */
 interface FormState {
@@ -419,7 +420,7 @@ export default function EditHousingListingScreen() {
                 </TouchableOpacity>
                 {isCover ? (
                   <View className="absolute left-1 bottom-1 bg-primary-500 rounded-full px-2 py-0.5">
-                    <Text className="text-[10px] font-bold text-white">Cover</Text>
+                    <Text className="text-[11px] font-bold text-white">Cover</Text>
                   </View>
                 ) : null}
                 <TouchableOpacity
@@ -432,7 +433,7 @@ export default function EditHousingListingScreen() {
                       : setRemoved((current) => [...current, photo.mediaId])
                   }
                 >
-                  <Ionicons name="close" size={14} color="#FFFFFF" />
+                  <Ionicons name="close" size={14} color={fixedColours.white} />
                 </TouchableOpacity>
               </View>
             );
@@ -444,7 +445,7 @@ export default function EditHousingListingScreen() {
             accessibilityLabel="Add a photo"
             className="w-28 h-28 rounded-xl border border-dashed border-line items-center justify-center"
           >
-            {photoUpload.upload.isUploading ? <ActivityIndicator /> : <Ionicons name="add" size={28} color="#9CA3AF" />}
+            {photoUpload.upload.isUploading ? <ActivityIndicator /> : <Ionicons name="add" size={28} color={palettes.neutral[400]} />}
           </TouchableOpacity>
         </View>
         {photoUpload.dropZone.error ? (

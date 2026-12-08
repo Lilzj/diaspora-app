@@ -116,7 +116,7 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
         {outgoing && settled ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold uppercase tracking-wider mt-0.5"
+            className="text-[11px] font-bold uppercase tracking-wider mt-0.5"
           >
             Out
           </Text>
@@ -217,7 +217,7 @@ export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
           {entry.policyVersion ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-mono mt-0.5"
+              className="text-[11px] font-mono mt-0.5"
             >
               {entry.policyVersion}
             </Text>
@@ -233,7 +233,7 @@ export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
           />
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-semibold mt-1"
+            className="text-[11px] font-semibold mt-1"
           >
             {/* Not "balance" — this is the balance *after this entry*, which is
                 a different and more useful number. */}

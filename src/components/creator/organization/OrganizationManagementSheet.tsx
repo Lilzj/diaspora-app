@@ -275,7 +275,7 @@ function OrganizationSheetBody({
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[10px] font-semibold mt-0.5"
+                className="text-[11px] font-semibold mt-0.5"
                 numberOfLines={1}
               >
                 {organization.location}
@@ -328,7 +328,7 @@ function OrganizationSheetBody({
                   */}
                   <Text
                     style={isActive ? undefined : { color: tokens.color.text.secondary }}
-                    className={`text-[11.5px] font-black ${isActive ? 'text-white' : ''}`}
+                    className={`text-[11.5px] font-bold ${isActive ? 'text-white' : ''}`}
                   >
                     {entry.label}
                   </Text>

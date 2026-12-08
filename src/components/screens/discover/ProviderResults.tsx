@@ -56,7 +56,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
           {/* The badge is now the server's own
               `isVerified`, not a fixture's status string. */}
           {item.isVerified && (
-            <Text className="text-[10px] bg-surface-muted text-success-default px-2 py-0.5 rounded font-extrabold">
+            <Text className="text-[11px] bg-surface-muted text-success-default px-2 py-0.5 rounded font-bold">
               ✓ VERIFIED
             </Text>
           )}

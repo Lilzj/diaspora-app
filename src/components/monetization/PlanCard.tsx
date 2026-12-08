@@ -26,6 +26,7 @@ import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/enti
 import { pricePerMonth } from '@/lib/domain/pricing';
 import { PriceTag } from './PriceTag';
 import type { PlanView } from '@/types/monetization';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface PlanCardProps {
   view: PlanView;
@@ -105,7 +106,7 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
     >
       <View className="flex-row items-start justify-between mb-1">
         <View className="flex-1 mr-3">
-          <Text style={{ color: tokens.color.text.primary }} className="text-base font-black tracking-tight">
+          <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold tracking-tight">
             {plan.name}
           </Text>
           <Text
@@ -134,7 +135,7 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
             style={{ backgroundColor: tokens.color.success.surface }}
             className="rounded-xl px-3 py-2 mt-2.5"
           >
-            <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-black">
+            <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold">
               {trial.headline}
             </Text>
             <Text
@@ -180,7 +181,7 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
                 {entitlement.value ? ` · ${describeEntitlementValue(entitlement.value)}` : ''}
               </Text>
               {isNew ? (
-                <Text style={{ color: tokens.color.primary[500] }} className="text-[9px] font-black uppercase tracking-wider">
+                <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
                   New
                 </Text>
               ) : null}
@@ -202,7 +203,7 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
           style={{ backgroundColor: tokens.color.warning.surface }}
           className="rounded-xl px-3 py-2.5 mt-3"
         >
-          <Text style={{ color: tokens.color.warning.default }} className="text-[10px] font-black uppercase tracking-widest mb-1">
+          <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold uppercase tracking-widest mb-1">
             You would lose
           </Text>
           <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold leading-relaxed">
@@ -221,7 +222,7 @@ function Chip({ tone, label }: { tone: 'success' | 'neutral'; label: string }) {
 
   return (
     <View style={{ backgroundColor: background }} className="rounded-full px-2.5 py-1">
-      <Text style={{ color: foreground }} className="text-[10px] font-black uppercase tracking-wider">
+      <Text style={{ color: foreground }} className="text-[11px] font-bold uppercase tracking-wider">
         {label}
       </Text>
     </View>
@@ -267,11 +268,11 @@ export function AudiencePicker({
             <Ionicons
               name={audience.icon as never}
               size={14}
-              color={isSelected ? '#FFFFFF' : tokens.color.text.secondary}
+              color={isSelected ? fixedColours.white : tokens.color.text.secondary}
             />
             <Text
-              style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.primary }}
-              className="text-xs font-black ml-1.5"
+              style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
+              className="text-xs font-bold ml-1.5"
             >
               {audience.title}
             </Text>

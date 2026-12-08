@@ -36,6 +36,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { RewardHistoryEntry } from '@/types/financial-gaps';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -194,11 +195,11 @@ export default function RewardsScreen() {
                     activity grants them — publishing and helping earn XP — so
                     the old name described the wrong thing.
                   */}
-                  <Text className="text-white/75 text-[11px] font-black uppercase tracking-widest mb-2">
+                  <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest mb-2">
                     Reward points
                   </Text>
                   <Text
-                    className="text-white text-5xl font-black tracking-tight"
+                    className="text-white text-5xl font-bold tracking-tight"
                     style={{ fontVariant: ['tabular-nums'] }}
                     numberOfLines={1}
                     adjustsFontSizeToFit
@@ -219,7 +220,7 @@ export default function RewardsScreen() {
 
                   <View className="flex-row mt-5 pt-4 border-t border-white/20">
                     <View className="flex-1">
-                      <Text className="text-white/65 text-[10px] font-black uppercase tracking-widest mb-1">
+                      <Text className="text-white/65 text-[11px] font-bold uppercase tracking-widest mb-1">
                         Earned in total
                       </Text>
                       <Text className="text-white text-sm font-bold">
@@ -227,7 +228,7 @@ export default function RewardsScreen() {
                       </Text>
                     </View>
                     <View className="flex-1">
-                      <Text className="text-white/65 text-[10px] font-black uppercase tracking-widest mb-1">
+                      <Text className="text-white/65 text-[11px] font-bold uppercase tracking-widest mb-1">
                         Converted
                       </Text>
                       <Text className="text-white text-sm font-bold">
@@ -280,8 +281,8 @@ export default function RewardsScreen() {
                   className="h-13 py-4 rounded-full items-center justify-center mt-4"
                 >
                   <Text
-                    style={{ color: canConvert ? '#FFFFFF' : tokens.color.text.disabled }}
-                    className="text-xs font-black uppercase tracking-wider"
+                    style={{ color: canConvert ? fixedColours.white : tokens.color.text.disabled }}
+                    className="text-xs font-bold uppercase tracking-wider"
                   >
                     Convert to wallet credit
                   </Text>
@@ -306,7 +307,7 @@ export default function RewardsScreen() {
 
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-base font-black tracking-tight mt-8 mb-1"
+                  className="text-base font-bold tracking-tight mt-8 mb-1"
                   accessibilityRole="header"
                 >
                   How you earned them
@@ -339,7 +340,7 @@ export default function RewardsScreen() {
                         className="rounded-xl border px-3 py-1.5 mr-2"
                       >
                         <Text
-                          style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
+                          style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
                           className="text-[11px] font-bold"
                         >
                           {option.label}
@@ -352,7 +353,7 @@ export default function RewardsScreen() {
                 {range !== 'recent' && allEntries.length > entries.length ? (
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-medium leading-relaxed mb-1"
+                    className="text-[11px] font-medium leading-relaxed mb-1"
                   >
                     {entries.length} of {allEntries.length} loaded entries fall in this period.
                     Scroll to load more.
@@ -428,7 +429,7 @@ function RewardRow({ entry }: { entry: RewardHistoryEntry }) {
           color: isNegative ? tokens.color.text.secondary : tokens.color.success.default,
           fontVariant: ['tabular-nums'],
         }}
-        className="text-base font-black tracking-tight"
+        className="text-base font-bold tracking-tight"
       >
         {isNegative ? '−' : '+'}
         {Math.abs(entry.points).toLocaleString()}

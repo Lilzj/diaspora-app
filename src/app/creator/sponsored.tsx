@@ -20,7 +20,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCard,
@@ -121,8 +121,8 @@ export default function SponsoredContentScreen() {
                   className="flex-1 rounded-xl py-2.5 items-center"
                 >
                   <Text
-                    style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-[11px] font-black"
+                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-[11px] font-bold"
                   >
                     {item.label}
                   </Text>
@@ -141,8 +141,8 @@ export default function SponsoredContentScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="rounded-full py-4 items-center flex-row justify-center"
           >
-            <Ionicons name="megaphone-outline" size={17} color="#FFFFFF" />
-            <Text className="text-white text-xs font-black uppercase tracking-wider ml-2">
+            <Ionicons name="megaphone-outline" size={17} color={fixedColours.white} />
+            <Text className="text-white text-xs font-bold uppercase tracking-wider ml-2">
               Promote something
             </Text>
           </Pressable>
@@ -270,7 +270,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
       <View className="flex-row items-start justify-between mb-2">
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-[13px] font-black tracking-tight flex-1 mr-2"
+          className="text-[13px] font-bold tracking-tight flex-1 mr-2"
           numberOfLines={2}
         >
           {item.contentTitle}
@@ -281,7 +281,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
       <View className="flex-row items-center">
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold"
+          className="text-[11px] font-bold"
         >
           {String(item.contentType)}
           {item.packageLabel ? ` · ${item.packageLabel}` : ''}
@@ -297,7 +297,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
             <View>
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[9px] font-black uppercase tracking-widest mb-0.5"
+                className="text-[11px] font-bold uppercase tracking-widest mb-0.5"
               >
                 Paid
               </Text>
@@ -311,13 +311,13 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
             <View className="items-end">
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[9px] font-black uppercase tracking-widest mb-0.5"
+                className="text-[11px] font-bold uppercase tracking-widest mb-0.5"
               >
                 {new Date(item.endsAt).getTime() > Date.now() ? 'Ends' : 'Ended'}
               </Text>
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-black"
+                className="text-[12px] font-bold"
               >
                 {formatRelativeTime(item.endsAt)}
               </Text>
@@ -335,7 +335,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
           <View className="flex-row items-center justify-between mb-2">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               How it did
             </Text>
@@ -347,13 +347,13 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
               <View key={metric.key} className="mr-5 mb-1">
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9px] font-bold"
+                  className="text-[11px] font-bold"
                 >
                   {metric.label}
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                  className="text-[14px] font-black"
+                  className="text-[14px] font-bold"
                 >
                   {metric.format === 'percentage'
                     ? `${metric.value.toFixed(1)}%`
@@ -372,7 +372,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
         >
           <Text
             style={{ color: tokens.color.error.default }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             Why it was refused
           </Text>
@@ -395,7 +395,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
         >
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             Promote again
           </Text>

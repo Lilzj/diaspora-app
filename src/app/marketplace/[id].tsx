@@ -34,7 +34,7 @@ import { MapPreviewCard } from '@/components/MapPreviewCard';
 
 // B15 — the financial platform. Marketplace keeps the listing; Financial takes
 // the money; neither module knows about the other.
-import { useTheme } from '@/design-system';
+import { palettes, useTheme } from '@/design-system';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { itemAnalyticsRoute } from '@/lib/analytics/item-pages';
@@ -380,7 +380,7 @@ export default function ListingDetailScreen() {
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
-        <ActivityIndicator size="large" color="#F59300" />
+        <ActivityIndicator size="large" color={palettes.primary[500]} />
         <Text className="text-sm font-bold text-content-faint mt-4 uppercase tracking-widest">Loading details...</Text>
       </SafeAreaView>
     );
@@ -473,7 +473,7 @@ export default function ListingDetailScreen() {
         <TouchableOpacity onPress={() => backOr()} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
           <Text className="text-lg text-content-secondary">←</Text>
         </TouchableOpacity>
-        <Text className="text-base font-extrabold text-content-strong uppercase tracking-widest">Marketplace Item</Text>
+        <Text className="text-base font-bold text-content-strong uppercase tracking-widest">Marketplace Item</Text>
         <View className="flex-row gap-2">
           <TouchableOpacity onPress={handleShare} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
             <Text className="text-sm">↗️</Text>
@@ -529,7 +529,7 @@ export default function ListingDetailScreen() {
 
           {/* Status Overlay */}
           <View className="absolute top-4 left-4 bg-black/60 px-3 py-1 rounded-full border border-white/20">
-            <Text className="text-white text-[10px] font-black uppercase tracking-widest">{listing.status}</Text>
+            <Text className="text-white text-[11px] font-bold uppercase tracking-widest">{listing.status}</Text>
           </View>
 
           {/* Dots Indicator */}
@@ -550,7 +550,7 @@ export default function ListingDetailScreen() {
         {canManage && analyticsRoute ? (
           <View className="mx-5 mt-4 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center justify-between">
             <View className="flex-1 mr-3">
-              <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Your item
               </Text>
               <Text className="text-xs text-content-muted mt-1">
@@ -584,16 +584,16 @@ export default function ListingDetailScreen() {
             </View>
           </View>
 
-          <Text className="text-2xl font-black text-content-primary leading-snug">{listing.title}</Text>
+          <Text className="text-2xl font-bold text-content-primary leading-snug">{listing.title}</Text>
           
           {listing.swap ? (
             // A swap has no price to show. What the lister wants back is the
             // whole question a reader has, and any top-up is said in words.
             <View className="mt-3 bg-surface-muted border border-subtle rounded-2xl px-4 py-3">
-              <Text className="text-[10px] font-black text-primary-500 uppercase tracking-widest mb-1">
+              <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest mb-1">
                 Wants in exchange
               </Text>
-              <Text className="text-base font-extrabold text-content-primary">
+              <Text className="text-base font-bold text-content-primary">
                 {listing.swap.wants || 'The lister has not said yet'}
               </Text>
               {describeSwapTopUp(listing.swap, listing.price, getCurrencySymbol()) ? (
@@ -606,7 +606,7 @@ export default function ListingDetailScreen() {
 
           <View className="flex-row items-baseline mt-3 flex-wrap gap-2">
             {!listing.swap && (
-            <Text className="text-3xl font-black text-primary-500">
+            <Text className="text-3xl font-bold text-primary-500">
               {describeListingPrice(listing.price, getCurrencySymbol())}
             </Text>
             )}
@@ -659,7 +659,7 @@ export default function ListingDetailScreen() {
                   {/* `areaName` does not exist on the wire — it sends
                       `neighbourhood` — so this rendered a bare "· Curepipe".
                       `placeLabelOf` joins only the parts that are there. */}
-                  <Text className="text-sm font-extrabold text-content-strong">
+                  <Text className="text-sm font-bold text-content-strong">
                     {placeLabelOf(listing as never)}
                   </Text>
                   {listing.location.landmark && (
@@ -704,7 +704,7 @@ export default function ListingDetailScreen() {
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Seller Profile</Text>
           <View className="flex-row items-center mb-4">
             <View className="w-12 h-12 rounded-full bg-surface-muted items-center justify-center border border-subtle mr-4">
-              <Text className="text-lg font-black text-content-strong">
+              <Text className="text-lg font-bold text-content-strong">
                 {/* `seller.name` is `displayName` on the wire, so this was
                     `.split` on `undefined` — a render throw that killed the
                     process. Normalised at the fetch site; guarded here too,
@@ -718,7 +718,7 @@ export default function ListingDetailScreen() {
               </Text>
             </View>
             <View className="flex-1">
-              <Text className="text-base font-extrabold text-content-primary">{listing.seller.name}</Text>
+              <Text className="text-base font-bold text-content-primary">{listing.seller.name}</Text>
               {/*
                 Both halves of this line used to be invented, directly above
                 "Pay with Diaspora". The star read
@@ -750,14 +750,14 @@ export default function ListingDetailScreen() {
             </View>
             {listing.seller.isVerified && (
               <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
-                <Text className="text-[8px] font-black text-success-default uppercase">Verified</Text>
+                <Text className="text-[11px] font-bold text-success-default uppercase">Verified</Text>
               </View>
             )}
           </View>
 
           {/* Render Seller Community Trust Labels in detail page */}
           <View className="mb-4 bg-surface-background border border-subtle p-4 rounded-2xl">
-            <Text className="text-[10px] font-black text-content-muted uppercase tracking-wider mb-2">Community Trust Profile</Text>
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-2">Community Trust Profile</Text>
             <CommunityTrustBadge profile={listing.seller} size="md" />
             {/* The platform's own trust level for this seller (Phase 11). The
                 badge above reads fields the listing rarely carries. */}
@@ -772,14 +772,14 @@ export default function ListingDetailScreen() {
           <View className="flex-row justify-between border-t border-faint pt-4 flex-wrap gap-2">
             {listing.seller.responseTime && (
               <View>
-                <Text className="text-[10px] text-content-faint font-bold uppercase">Response Time</Text>
-                <Text className="text-xs font-extrabold text-content-secondary mt-0.5">⚡ {listing.seller.responseTime}</Text>
+                <Text className="text-[11px] text-content-faint font-bold uppercase">Response Time</Text>
+                <Text className="text-xs font-bold text-content-secondary mt-0.5">⚡ {listing.seller.responseTime}</Text>
               </View>
             )}
             {listing.seller.languagesSpoken && (
               <View>
-                <Text className="text-[10px] text-content-faint font-bold uppercase">Languages</Text>
-                <Text className="text-xs font-extrabold text-content-secondary mt-0.5">🗣️ {listing.seller.languagesSpoken.join(', ')}</Text>
+                <Text className="text-[11px] text-content-faint font-bold uppercase">Languages</Text>
+                <Text className="text-xs font-bold text-content-secondary mt-0.5">🗣️ {listing.seller.languagesSpoken.join(', ')}</Text>
               </View>
             )}
           </View>
@@ -822,7 +822,7 @@ export default function ListingDetailScreen() {
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">📍 Local Proximity Hub</Text>
             </View>
             <View className="bg-surface-background px-2 py-0.5 rounded border border-faint">
-              <Text className="text-[8px] font-black text-content-tertiary uppercase">Within {listing.location.cityName}</Text>
+              <Text className="text-[11px] font-bold text-content-tertiary uppercase">Within {listing.location.cityName}</Text>
             </View>
           </View>
 
@@ -843,7 +843,7 @@ export default function ListingDetailScreen() {
                     isActive ? 'bg-surface-card shadow-sm' : 'bg-transparent'
                   }`}
                 >
-                  <Text className={`text-[10px] font-bold ${isActive ? 'text-primary-500' : 'text-content-tertiary'}`}>
+                  <Text className={`text-[11px] font-bold ${isActive ? 'text-primary-500' : 'text-content-tertiary'}`}>
                     {tab.label} ({tab.count})
                   </Text>
                 </TouchableOpacity>

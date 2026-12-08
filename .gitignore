@@ -117,6 +117,14 @@ docs/uat/*
 docs/uat/android/*
 !docs/uat/android/*.md
 
+# The brand rules (visual audit, Wave 1): what amber, teal and coral are for, as
+# the owner decided them on 8 Dec 2026. Tracked because src/design-system/tokens.ts
+# points at it, and a rule nobody can read cannot be followed. Same shape as above:
+# open the folder, then re-include its markdown past the `*.md` rule.
+!docs/design/
+docs/design/*
+!docs/design/*.md
+
 # The CI bundle export (FARCH-001). Local runs land here too.
 dist-ci/
 

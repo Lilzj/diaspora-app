@@ -35,6 +35,7 @@ import type { StateDescriptor, StateTone } from '@/lib/domain/community-state';
 import type { Money } from '@/types/financial';
 import type { Sourced } from '@/types/community-advanced';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
+import { fixedColours } from '@/design-system/tokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Media
@@ -154,7 +155,7 @@ export function CommunityStatusBadge({
       <Ionicons name={state.icon as never} size={isSmall ? 11 : 13} color={fg} />
       <Text
         style={{ color: fg }}
-        className={`${isSmall ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest ml-1`}
+        className={`${isSmall ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
       >
         {state.label}
       </Text>
@@ -183,7 +184,7 @@ export function CommunityStatusPanel({
     >
       <View className="flex-row items-center mb-1.5">
         <Ionicons name={state.icon as never} size={16} color={fg} />
-        <Text style={{ color: fg }} className="text-[10px] font-black uppercase tracking-widest ml-1.5">
+        <Text style={{ color: fg }} className="text-[11px] font-bold uppercase tracking-widest ml-1.5">
           {state.label}
         </Text>
       </View>
@@ -311,7 +312,7 @@ export function Stat({
       ) : (
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-lg font-black tracking-tight"
+          className="text-lg font-bold tracking-tight"
           accessibilityLabel={`${label}: ${value.value}`}
         >
           {value.value.toLocaleString()}
@@ -366,7 +367,7 @@ export function Section({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black tracking-tight"
+            className="text-base font-bold tracking-tight"
           >
             {title}
           </Text>
@@ -389,7 +390,7 @@ export function Section({
           >
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {action}
             </Text>
@@ -722,7 +723,7 @@ export function ChipRow<T extends string>({
             className="rounded-full border px-3.5 py-2 mr-2 mb-2 justify-center"
           >
             <Text
-              style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.secondary }}
+              style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
               className="text-[11px] font-bold"
             >
               {option.label}

@@ -25,7 +25,7 @@ import { Switch, Text, TextInput, View } from 'react-native';
 import { Linking } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import {
   Card,
   CommunityScreen,
@@ -301,7 +301,7 @@ export default function DonateScreen() {
             />
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-semibold text-center mt-2.5 leading-relaxed"
+              className="text-[11px] font-semibold text-center mt-2.5 leading-relaxed"
             >
               Handled by Diaspora's payment platform. Your card details never reach the organiser.
             </Text>
@@ -331,7 +331,7 @@ export default function DonateScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight mb-3"
+            className="text-sm font-bold tracking-tight mb-3"
           >
             How much would you like to give?
           </Text>
@@ -356,11 +356,11 @@ export default function DonateScreen() {
                   style={{
                     backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
                     borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                    color: isSelected ? '#FFFFFF' : tokens.color.text.primary,
+                    color: isSelected ? fixedColours.white : tokens.color.text.primary,
                     minWidth: 76,
                     lineHeight: 46,
                   }}
-                  className="rounded-2xl border text-center text-sm font-black mr-2.5 mb-2.5 px-3 overflow-hidden"
+                  className="rounded-2xl border text-center text-sm font-bold mr-2.5 mb-2.5 px-3 overflow-hidden"
                 >
                   {symbol}
                   {value}
@@ -384,7 +384,7 @@ export default function DonateScreen() {
             }}
             className="flex-row items-center rounded-xl border px-4"
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-base font-black">
+            <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold">
               {symbol}
             </Text>
             <TextInput
@@ -399,7 +399,7 @@ export default function DonateScreen() {
               placeholder="0.00"
               placeholderTextColor={tokens.color.text.placeholder}
               style={{ color: tokens.color.text.primary, minHeight: 48 }}
-              className="flex-1 ml-1.5 text-base font-black"
+              className="flex-1 ml-1.5 text-base font-bold"
             />
           </View>
 

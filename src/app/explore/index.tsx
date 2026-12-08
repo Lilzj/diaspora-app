@@ -99,8 +99,8 @@ export default function ExploreDashboardScreen() {
             <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
           </TouchableOpacity>
           <View>
-            <Text className="text-xl font-black text-content-primary tracking-tight">Explore Diaspora</Text>
-            <Text className="text-[10px] text-content-faint font-bold uppercase tracking-wider">Guided Product Tours</Text>
+            <Text className="text-xl font-bold text-content-primary tracking-tight">Explore Diaspora</Text>
+            <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider">Guided Product Tours</Text>
           </View>
         </View>
 
@@ -110,14 +110,14 @@ export default function ExploreDashboardScreen() {
           accessibilityRole="button"
           accessibilityLabel="Open the onboarding tour"
         >
-          <Text className="text-[10px] font-bold text-content-tertiary">Onboarding Tour</Text>
+          <Text className="text-[11px] font-bold text-content-tertiary">Onboarding Tour</Text>
         </TouchableOpacity>
       </View>
 
       <ScrollEndScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Tour progress — a count of local tours, not a percentage of nothing */}
         <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
-          <Text className="text-xs font-black text-content-muted uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Your Walkthroughs
           </Text>
 
@@ -126,13 +126,13 @@ export default function ExploreDashboardScreen() {
               <Text className="text-lg mr-2.5">🔍</Text>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-secondary">Features Discovered</Text>
-                <Text className="text-[10px] text-content-faint">
+                <Text className="text-[11px] text-content-faint">
                   {toursCompleted} of {totalTours} walkthroughs finished on this device
                 </Text>
               </View>
             </View>
             <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
-              <Text className="text-[10px] font-black text-primary-500">
+              <Text className="text-[11px] font-bold text-primary-500">
                 {toursCompleted}/{totalTours}
               </Text>
             </View>
@@ -141,7 +141,7 @@ export default function ExploreDashboardScreen() {
 
         {/* Replay Tours Directory — the real, local capability */}
         <View className="bg-surface-card py-5 px-6 border-b border-faint mb-3">
-          <Text className="text-xs font-black text-content-muted uppercase tracking-widest mb-1">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">
             Product Tours
           </Text>
           <Text className="text-[11px] text-content-faint font-semibold mb-3.5">
@@ -161,20 +161,20 @@ export default function ExploreDashboardScreen() {
                   accessibilityLabel={`Replay ${tour.title}. ${isCompletedTour ? 'Completed before' : 'Not completed yet'}`}
                 >
                   <View className="flex-1 mr-3">
-                    <Text className="text-xs font-black text-content-primary">
+                    <Text className="text-xs font-bold text-content-primary">
                       {tour.title}
                     </Text>
-                    <Text className="text-[10px] text-content-faint mt-0.5" numberOfLines={1}>
+                    <Text className="text-[11px] text-content-faint mt-0.5" numberOfLines={1}>
                       {tour.description}
                     </Text>
                   </View>
                   <View className="flex-row items-center gap-1.5">
                     {isCompletedTour && (
-                      <Text className="text-[9px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-bold">
+                      <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-bold">
                         ✓ COMPLETED
                       </Text>
                     )}
-                    <Text className="text-xs text-primary-500 font-extrabold">REPLAY →</Text>
+                    <Text className="text-xs text-primary-500 font-bold">REPLAY →</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -188,12 +188,12 @@ export default function ExploreDashboardScreen() {
           where the real written knowledge lives, which is the Knowledge Hub.
         */}
         <View className="bg-surface-card py-5 px-6 border-b border-faint mb-3">
-          <Text className="text-xs font-black text-content-muted uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Not available yet
           </Text>
 
           <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-2.5">
-            <Text className="text-xs font-black text-content-primary mb-1">
+            <Text className="text-xs font-bold text-content-primary mb-1">
               Diaspora does not have tutorials yet
             </Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">
@@ -207,12 +207,12 @@ export default function ExploreDashboardScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open the Knowledge Hub"
             >
-              <Text className="text-[11px] font-black text-white">Open Knowledge Hub</Text>
+              <Text className="text-[11px] font-bold text-white">Open Knowledge Hub</Text>
             </TouchableOpacity>
           </View>
 
           <View className="bg-surface-background border border-subtle rounded-2xl p-4">
-            <Text className="text-xs font-black text-content-primary mb-1">
+            <Text className="text-xs font-bold text-content-primary mb-1">
               There are no release notes to show
             </Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">

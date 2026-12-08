@@ -157,13 +157,13 @@ export function TabGapNote({ children }: { children: React.ReactNode }) {
     >
       <Text
         style={{ color: tokens.color.text.brand }}
-        className="text-[9px] font-black uppercase tracking-widest mb-1"
+        className="text-[11px] font-bold uppercase tracking-widest mb-1"
       >
         ⚗️ Preview data
       </Text>
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[10.5px] font-semibold leading-relaxed"
+        className="text-[11px] font-semibold leading-relaxed"
       >
         {children}
       </Text>
@@ -189,7 +189,7 @@ export function TabHeading({
     <View className="flex-row items-center justify-between mb-3">
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest flex-1 mr-2"
+        className="text-[11px] font-bold uppercase tracking-widest flex-1 mr-2"
         numberOfLines={1}
       >
         {title}
@@ -202,7 +202,7 @@ export function TabHeading({
           accessibilityRole="button"
           accessibilityLabel={action}
           style={{ color: tokens.color.text.brand }}
-          className="text-[10px] font-black uppercase tracking-tight"
+          className="text-[11px] font-bold uppercase tracking-tight"
         >
           {action}
         </Text>

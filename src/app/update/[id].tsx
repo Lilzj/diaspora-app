@@ -201,7 +201,7 @@ export default function UpdateDetailScreen() {
           >
             <Text className="text-xl text-content-tertiary">←</Text>
           </TouchableOpacity>
-          <Text className="text-lg font-black text-content-primary tracking-tight">
+          <Text className="text-lg font-bold text-content-primary tracking-tight">
             Community post
           </Text>
         </View>
@@ -240,7 +240,7 @@ export default function UpdateDetailScreen() {
                   onPress={() => (isSignedOut ? router.push('/login') : refresh())}
                   className="bg-primary-500 px-5 py-3 rounded-xl active:bg-primary-600"
                 >
-                  <Text className="text-white font-extrabold text-sm">
+                  <Text className="text-white font-bold text-sm">
                     {isSignedOut ? 'Sign in' : 'Try again'}
                   </Text>
                 </TouchableOpacity>
@@ -259,7 +259,7 @@ export default function UpdateDetailScreen() {
                   onPress={() => backOr()}
                   className="bg-primary-500 px-5 py-3 rounded-xl active:bg-primary-600"
                 >
-                  <Text className="text-white font-extrabold text-sm">Go back</Text>
+                  <Text className="text-white font-bold text-sm">Go back</Text>
                 </TouchableOpacity>
               }
             />
@@ -272,7 +272,7 @@ export default function UpdateDetailScreen() {
                   testID="post-closed-banner"
                   className="bg-surface-muted border border-warning-default rounded-2xl p-4 mb-4"
                 >
-                  <Text className="text-sm font-black text-content-primary">
+                  <Text className="text-sm font-bold text-content-primary">
                     {closedStatus === 'withdrawn' ? 'Withdrawn by its author' : 'Cancelled by its author'}
                   </Text>
                   <Text className="text-xs font-semibold text-content-secondary mt-1 leading-relaxed">
@@ -309,7 +309,7 @@ export default function UpdateDetailScreen() {
                   size={40}
                 />
                 <View className="flex-1 ml-3">
-                  <Text className="text-[10px] font-black text-content-faint uppercase tracking-wider">
+                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider">
                     Posted by
                   </Text>
                   <Text className="text-sm font-bold text-content-primary mt-0.5">
@@ -331,7 +331,7 @@ export default function UpdateDetailScreen() {
                       onPress={() => close('cancel')}
                       className="flex-1 bg-surface-card border border-subtle rounded-xl py-3 items-center"
                     >
-                      <Text className="text-xs font-extrabold text-content-primary">It is over</Text>
+                      <Text className="text-xs font-bold text-content-primary">It is over</Text>
                     </TouchableOpacity>
                   ) : null}
                   {post.canWithdraw ? (
@@ -344,7 +344,7 @@ export default function UpdateDetailScreen() {
                       onPress={() => close('withdraw')}
                       className="flex-1 bg-surface-card border border-subtle rounded-xl py-3 items-center"
                     >
-                      <Text className="text-xs font-extrabold text-error-default">Withdraw report</Text>
+                      <Text className="text-xs font-bold text-error-default">Withdraw report</Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -355,7 +355,7 @@ export default function UpdateDetailScreen() {
               ) : null}
 
               <View className="mt-8">
-                <Text className="text-lg font-black text-content-primary mb-4">💬 Discussion</Text>
+                <Text className="text-lg font-bold text-content-primary mb-4">💬 Discussion</Text>
                 <CommentThreadComposer {...comments.composer} />
               </View>
             </View>
@@ -396,7 +396,7 @@ export default function UpdateDetailScreen() {
                     onPress={() => setReportTarget({ contentType: 'post', contentId: post.postId })}
                     className="items-center py-8"
                   >
-                    <Text className="text-xs text-content-faint font-extrabold uppercase">
+                    <Text className="text-xs text-content-faint font-bold uppercase">
                       Report this post
                     </Text>
                   </TouchableOpacity>

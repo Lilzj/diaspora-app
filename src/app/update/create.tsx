@@ -520,7 +520,7 @@ export default function CreateUpdateScreen() {
         {/* Expiration slider */}
         <View className="flex-row justify-between mb-2">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Expiration Limit</Text>
-          <Text className="text-xs font-extrabold text-primary-500">Expires in {expiresHours} hours</Text>
+          <Text className="text-xs font-bold text-primary-500">Expires in {expiresHours} hours</Text>
         </View>
         <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-5">
           <Text className="text-[11px] text-content-muted mb-3">
@@ -538,7 +538,7 @@ export default function CreateUpdateScreen() {
                     : 'bg-surface-card border-subtle'
                 }`}
               >
-                <Text className={`text-xs font-black ${expiresHours === h ? 'text-white' : 'text-content-tertiary'}`}>
+                <Text className={`text-xs font-bold ${expiresHours === h ? 'text-white' : 'text-content-tertiary'}`}>
                   {h}h
                 </Text>
               </TouchableOpacity>

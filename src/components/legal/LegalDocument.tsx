@@ -70,7 +70,7 @@ export function LegalDocument({ title, updated, intro, sections }: LegalDocument
         >
           <Text
             style={{ color: tokens.color.text.brand }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             ⚗️ Draft
           </Text>
@@ -94,7 +94,7 @@ export function LegalDocument({ title, updated, intro, sections }: LegalDocument
           <View key={section.heading} className={index === 0 ? 'mt-7' : 'mt-6'}>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[15px] font-black tracking-tight mb-2"
+              className="text-[15px] font-bold tracking-tight mb-2"
               accessibilityRole="header"
             >
               {index + 1}. {section.heading}

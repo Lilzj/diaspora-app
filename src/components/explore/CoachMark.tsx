@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useExploreStore, ElementLayout } from '@/store/explore';
 import { TourStep } from '@/types/explore';
+import { palettes } from '@/design-system/tokens';
 
 interface CoachMarkProps {
   step: TourStep;
@@ -125,7 +126,7 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
       {/* Step Progress Tracker Badge */}
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center">
-          <Text className="text-[10px] font-black text-primary-500 uppercase tracking-widest">
+          <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
             Step {stepNumber} of {totalSteps}
           </Text>
 
@@ -167,12 +168,12 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
           accessibilityLabel="Skip product tour"
           className="bg-surface-background px-2.5 py-1 rounded-full border border-faint"
         >
-          <Text className="text-[10px] font-bold text-content-faint">Skip Tour</Text>
+          <Text className="text-[11px] font-bold text-content-faint">Skip Tour</Text>
         </TouchableOpacity>
       </View>
 
       {/* Main Educational Copy */}
-      <Text className="text-base font-black text-content-primary leading-snug mb-1.5 flex-wrap">
+      <Text className="text-base font-bold text-content-primary leading-snug mb-1.5 flex-wrap">
         {step.title}
       </Text>
       
@@ -190,7 +191,7 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
           accessibilityLabel="Pause tour, continue later"
           className="py-2"
         >
-          <Text className="text-[10px] font-black text-content-faint uppercase tracking-wider">
+          <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider">
             Pause Tour
           </Text>
         </TouchableOpacity>
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
   card: {
     // Add subtle visual enhancements in CSS that shadow styling doesn't fully capture
     elevation: 20,
-    shadowColor: '#0F1117',
+    shadowColor: palettes.neutral[900],
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.15,
     shadowRadius: 24,

@@ -275,7 +275,7 @@ function CountryRow({ country }: { country: KnowledgeCountrySummary }) {
     >
       <View className="flex-row items-center">
         {flag ? <Text className="text-2xl mr-2">{flag}</Text> : null}
-        <Text className="text-sm font-black text-content-primary flex-1">{country.displayName}</Text>
+        <Text className="text-sm font-bold text-content-primary flex-1">{country.displayName}</Text>
       </View>
 
       {country.summary ? (
@@ -296,8 +296,8 @@ function CountryRow({ country }: { country: KnowledgeCountrySummary }) {
 function Figure({ value, label }: { value: number; label: string }) {
   return (
     <View className="mr-6 mb-1">
-      <Text className="text-sm font-black text-content-primary">{formatCount(value)}</Text>
-      <Text className="text-[10px] text-content-faint font-bold uppercase">{label}</Text>
+      <Text className="text-sm font-bold text-content-primary">{formatCount(value)}</Text>
+      <Text className="text-[11px] text-content-faint font-bold uppercase">{label}</Text>
     </View>
   );
 }

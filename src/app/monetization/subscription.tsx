@@ -179,7 +179,7 @@ export default function SubscriptionScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   className="self-start mt-2.5 px-1"
                 >
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                     Check your payments
                   </Text>
                 </TouchableOpacity>
@@ -198,7 +198,7 @@ export default function SubscriptionScreen() {
               >
                 <Text
                   style={{ color: tokens.color.warning.default }}
-                  className="text-[10px] font-black uppercase tracking-widest mb-1"
+                  className="text-[11px] font-bold uppercase tracking-widest mb-1"
                 >
                   Ending
                 </Text>
@@ -228,10 +228,10 @@ export default function SubscriptionScreen() {
               style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
               className="rounded-3xl border p-5"
             >
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-widest">
+              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
                 Your plan
               </Text>
-              <Text style={{ color: tokens.color.text.primary }} className="text-2xl font-black tracking-tight mt-1">
+              <Text style={{ color: tokens.color.text.primary }} className="text-2xl font-bold tracking-tight mt-1">
                 {plan?.name ?? subscription.planCode}
               </Text>
 

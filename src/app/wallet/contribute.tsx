@@ -22,7 +22,7 @@ import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { useTheme } from '@/design-system';
+import { fontWeight as weight, useTheme } from '@/design-system';
 import {
   AccessGate,
   AmountDisplay,
@@ -46,6 +46,7 @@ import type {
   PaymentIntent,
   PaymentMethodKind,
 } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 /** The five kinds, in the words the client's donation screen already used. */
 const KIND_LABELS: Record<string, { label: string; icon: string; unit: string }> = {
@@ -199,7 +200,7 @@ export default function ContributeScreen() {
           <>
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-black uppercase tracking-widest mb-3"
+              className="text-[11px] font-bold uppercase tracking-widest mb-3"
             >
               Choose a fund
             </Text>
@@ -222,7 +223,7 @@ export default function ContributeScreen() {
               <>
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[11px] font-black uppercase tracking-widest mt-8 mb-3"
+                  className="text-[11px] font-bold uppercase tracking-widest mt-8 mb-3"
                 >
                   What can you offer?
                 </Text>
@@ -289,7 +290,7 @@ export default function ContributeScreen() {
                       <>
                         <Text
                           style={{ color: tokens.color.text.secondary }}
-                          className="text-[11px] font-black uppercase tracking-widest mb-2"
+                          className="text-[11px] font-bold uppercase tracking-widest mb-2"
                         >
                           How much can you pledge?
                         </Text>
@@ -308,14 +309,14 @@ export default function ContributeScreen() {
                             style={{
                               color: tokens.color.text.primary,
                               fontSize: 28,
-                              fontWeight: '800',
+                              fontWeight: weight.extrabold,
                               paddingVertical: 16,
                               flex: 1,
                             }}
                           />
                           <Text
                             style={{ color: tokens.color.text.placeholder }}
-                            className="text-[11px] font-black uppercase tracking-widest"
+                            className="text-[11px] font-bold uppercase tracking-widest"
                           >
                             {unit}
                           </Text>
@@ -324,7 +325,7 @@ export default function ContributeScreen() {
                         <View className="mt-4">
                           <Text
                             style={{ color: tokens.color.text.secondary }}
-                            className="text-[11px] font-black uppercase tracking-widest mb-2"
+                            className="text-[11px] font-bold uppercase tracking-widest mb-2"
                           >
                             What exactly? (optional)
                           </Text>
@@ -415,8 +416,8 @@ export default function ContributeScreen() {
             className="h-14 rounded-full items-center justify-center"
           >
             <Text
-              style={{ color: canSubmit ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-sm font-black tracking-tight"
+              style={{ color: canSubmit ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-sm font-bold tracking-tight"
             >
               {createContribution.isPending ? 'Sending…' : isMonetary ? 'Review' : 'Confirm pledge'}
             </Text>
@@ -469,7 +470,7 @@ function FundCard({
       }}
       className="rounded-2xl p-4"
     >
-      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight mb-1">
+      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight mb-1">
         {fund.name}
       </Text>
       <Text
@@ -495,13 +496,13 @@ function FundCard({
           </View>
           <View className="flex-row items-center justify-between mt-1.5">
             <AmountDisplay value={fund.raised} size="small" tone="credit" compact />
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               {fund.contributorCount} contributors
             </Text>
           </View>
         </View>
       ) : (
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mt-2">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-2">
           {fund.contributorCount} contributors
         </Text>
       )}

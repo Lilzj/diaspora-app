@@ -87,7 +87,7 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
         accessibilityRole="button"
         accessibilityLabel={`Open guide: ${guide.title}`}
       >
-        <Text className="text-sm font-black text-content-primary leading-snug">
+        <Text className="text-sm font-bold text-content-primary leading-snug">
           {guide.title}
         </Text>
 
@@ -98,20 +98,20 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
         ) : null}
 
         <View className="flex-row items-center flex-wrap gap-x-2 gap-y-1 mt-3">
-          <Text className="text-[10px] font-bold text-content-faint uppercase tracking-wide">
+          <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wide">
             {guide.countryCode}
           </Text>
-          <Text className="text-[10px] text-content-faint">·</Text>
-          <Text className="text-[10px] font-bold text-content-faint">
+          <Text className="text-[11px] text-content-faint">·</Text>
+          <Text className="text-[11px] font-bold text-content-faint">
             {guide.readingTimeMinutes} min read
           </Text>
           {guide.isVerified && (
-            <Text className="text-[9px] font-black text-success-default bg-surface-muted px-1.5 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-1.5 py-0.5 rounded">
               VERIFIED
             </Text>
           )}
           {guide.isFeatured && (
-            <Text className="text-[9px] font-black text-primary-500 bg-surface-muted px-1.5 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.5 rounded">
               FEATURED
             </Text>
           )}
@@ -154,7 +154,7 @@ export default function ContributorProfileScreen() {
         <TouchableOpacity onPress={() => backOr()} className="mr-3 p-1" accessibilityRole="button" accessibilityLabel="Go back">
           <Text className="text-xl text-content-tertiary">←</Text>
         </TouchableOpacity>
-        <Text className="text-lg font-black text-content-primary tracking-tight">
+        <Text className="text-lg font-bold text-content-primary tracking-tight">
           Contributor
         </Text>
       </View>
@@ -166,7 +166,7 @@ export default function ContributorProfileScreen() {
           <Text className="text-5xl mb-5" accessibilityElementsHidden importantForAccessibility="no">
             👤
           </Text>
-          <Text className="text-base font-black text-content-primary text-center" accessibilityRole="header">
+          <Text className="text-base font-bold text-content-primary text-center" accessibilityRole="header">
             This contributor page cannot be opened
           </Text>
           <Text className="text-xs text-content-muted text-center mt-2.5 leading-relaxed">
@@ -180,7 +180,7 @@ export default function ContributorProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open the Knowledge Hub"
           >
-            <Text className="text-white font-black text-xs">Browse the Knowledge Hub</Text>
+            <Text className="text-white font-bold text-xs">Browse the Knowledge Hub</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -243,7 +243,7 @@ export default function ContributorProfileScreen() {
                           accessibilityRole="button"
                           accessibilityLabel="Try again"
                         >
-                          <Text className="text-white font-black text-xs">Try again</Text>
+                          <Text className="text-white font-bold text-xs">Try again</Text>
                         </TouchableOpacity>
                       </View>
                     ) : null
@@ -279,7 +279,7 @@ export default function ContributorProfileScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Load more guides"
                     >
-                      <Text className="text-xs font-black text-primary-500">
+                      <Text className="text-xs font-bold text-primary-500">
                         {authored.isFetchingMore ? 'Loading…' : 'Load more'}
                       </Text>
                     </TouchableOpacity>

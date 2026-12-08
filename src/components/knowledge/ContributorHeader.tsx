@@ -47,7 +47,7 @@ export function ContributorHeader({ userId }: { userId: string }) {
           <Avatar uri={creator?.avatarUrl} name={name} size={56} />
         </View>
         <View className="flex-1">
-          <Text className="text-lg font-black text-content-primary" numberOfLines={1}>
+          <Text className="text-lg font-bold text-content-primary" numberOfLines={1}>
             {name} {creator?.isVerifiedCreator ? '✓' : ''}
           </Text>
           {creator ? (

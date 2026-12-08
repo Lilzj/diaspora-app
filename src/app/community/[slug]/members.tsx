@@ -173,7 +173,7 @@ export default function CommunityMembersScreen() {
           <View className="flex-1">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black"
+              className="text-sm font-bold"
               numberOfLines={1}
             >
               {/* Never the id. A GUID where a name belongs is what the
@@ -205,7 +205,7 @@ export default function CommunityMembersScreen() {
             >
               <Text
                 style={{ color: tokens.color.primary[600] }}
-                className="text-xs font-black"
+                className="text-xs font-bold"
               >
                 Roles
               </Text>
@@ -240,14 +240,14 @@ export default function CommunityMembersScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black"
+            className="text-base font-bold"
           >
             Members
           </Text>
           {record ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               {record.name}
@@ -295,7 +295,7 @@ export default function CommunityMembersScreen() {
                 {members.isFetchingMore ? (
                   <ActivityIndicator color={tokens.color.primary[500]} />
                 ) : (
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                     Show more members
                   </Text>
                 )}

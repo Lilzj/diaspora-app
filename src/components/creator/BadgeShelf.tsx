@@ -110,7 +110,7 @@ export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeS
           >
             <Text
               style={{ color: tokens.color.text.brand }}
-              className="text-xs font-black uppercase tracking-tight"
+              className="text-xs font-bold uppercase tracking-tight"
             >
               View all ({ordered.length}) →
             </Text>
@@ -145,7 +145,7 @@ export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeS
             <Text className="text-2xl mb-1">{badge.icon}</Text>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[9px] font-black text-center"
+              className="text-[11px] font-bold text-center"
               numberOfLines={2}
             >
               {badge.title}
@@ -154,7 +154,7 @@ export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeS
               style={{
                 color: badge.isEarned ? tokens.color.success.default : tokens.color.text.placeholder,
               }}
-              className="text-[8px] font-bold mt-0.5"
+              className="text-[11px] font-bold mt-0.5"
               numberOfLines={1}
             >
               {badge.statusText}
@@ -176,13 +176,13 @@ export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeS
             <Text className="text-xl mb-1">🎖️</Text>
             <Text
               style={{ color: tokens.color.primary[600] }}
-              className="text-[10px] font-black text-center"
+              className="text-[11px] font-bold text-center"
             >
               View all
             </Text>
             <Text
               style={{ color: tokens.color.text.brand }}
-              className="text-[8px] font-bold mt-0.5"
+              className="text-[11px] font-bold mt-0.5"
             >
               +{remaining} more →
             </Text>
@@ -229,7 +229,7 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
           <View key={source} className="mb-5">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+              className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
             >
               {badgeSourceLabel(source)} · {groupEarned.length}/{inGroup.length}
             </Text>
@@ -254,7 +254,7 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
                   <View className="flex-row items-center justify-between">
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-[13px] font-black flex-1 mr-2"
+                      className="text-[13px] font-bold flex-1 mr-2"
                     >
                       {badge.title}
                     </Text>
@@ -264,7 +264,7 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
                           ? tokens.color.success.default
                           : tokens.color.text.placeholder,
                       }}
-                      className="text-[9px] font-black uppercase tracking-wider"
+                      className="text-[11px] font-bold uppercase tracking-wider"
                     >
                       {badge.statusText}
                     </Text>
@@ -282,7 +282,7 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
                   {badge.progress ? (
                     <Text
                       style={{ color: tokens.color.text.brand }}
-                      className="text-[10px] font-black mt-1.5"
+                      className="text-[11px] font-bold mt-1.5"
                     >
                       {badge.progress}
                     </Text>

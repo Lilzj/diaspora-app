@@ -61,7 +61,7 @@ export function GuideBody({
         .sort((a, b) => a.order - b.order)
         .map((section) => (
           <View key={section.sectionId} className="mb-6" testID={`guide-section-${section.sectionId}`}>
-            <Text className={`text-lg font-black mb-3 leading-snug ${headingClassName}`}>
+            <Text className={`text-lg font-bold mb-3 leading-snug ${headingClassName}`}>
               {section.title}
             </Text>
             {[...section.blocks]
@@ -170,7 +170,7 @@ function Callout({
 
   return (
     <View className={`bg-surface-background border-l-4 ${border} p-3 rounded-r-xl my-2`}>
-      <Text className={`text-[10px] font-black uppercase tracking-wider mb-1 ${labelColor}`}>
+      <Text className={`text-[11px] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>
         {label}
       </Text>
       <Text className={`leading-relaxed ${textClassName}`}>{text}</Text>
@@ -203,7 +203,7 @@ function GuideMediaBlock({ block }: { block: GuideBlockResponse }) {
         <View className="w-full h-[120px] bg-surface-muted rounded-xl items-center justify-center">
           <Text className="text-2xl">{isLoading ? '⏳' : '🖼️'}</Text>
           {!isLoading && !block.mediaId ? (
-            <Text className="text-[10px] text-content-faint mt-1 font-semibold">
+            <Text className="text-[11px] text-content-faint mt-1 font-semibold">
               No image attached
             </Text>
           ) : null}

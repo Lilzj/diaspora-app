@@ -51,7 +51,7 @@ type VisaListRow = string | VisaAdvisoryResponse;
 
 function renderVisaRow({ item }: ListRenderItemInfo<VisaListRow>) {
   return typeof item === 'string' ? (
-    <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-2">
+    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
       {item}
     </Text>
   ) : (
@@ -167,7 +167,7 @@ function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
       className="bg-surface-card border border-faint rounded-2xl p-4 mb-3"
     >
       <View className="flex-row items-start justify-between mb-1">
-        <Text className="text-base font-extrabold text-content-primary flex-1 mr-2" numberOfLines={2}>
+        <Text className="text-base font-bold text-content-primary flex-1 mr-2" numberOfLines={2}>
           {advisory.title}
         </Text>
         {/* `isOfficial` is what separates a government statement from something
@@ -199,7 +199,7 @@ function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
             outside its effective window is shown as such rather than hidden,
             because somebody may have acted on it last month. */}
         {!advisory.isActive ? (
-          <Text className="text-[10px] font-black text-error-default uppercase">Not in force</Text>
+          <Text className="text-[11px] font-bold text-error-default uppercase">Not in force</Text>
         ) : advisory.processingTime ? (
           <Text className="text-[11px] font-bold text-content-faint">
             ⏱ {advisory.processingTime}

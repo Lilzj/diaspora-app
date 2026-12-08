@@ -86,11 +86,11 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
           <ContentTypeChip type={draft.draftType} size="sm" />
           <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded-full flex-row items-center">
             <View className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1" />
-            <Text className="text-[9px] font-black text-success-default uppercase">Autosaved</Text>
+            <Text className="text-[11px] font-bold text-success-default uppercase">Autosaved</Text>
           </View>
         </View>
 
-        <Text className="text-[9px] text-content-faint font-semibold">{draft.lastEdited}</Text>
+        <Text className="text-[11px] text-content-faint font-semibold">{draft.lastEdited}</Text>
       </View>
 
       {/* Editable Title */}
@@ -103,13 +103,13 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
             autoFocus
           />
           <TouchableOpacity onPress={handleSaveRename} className="bg-primary-500 px-3 py-1.5 rounded-xl">
-            <Text className="text-xs font-black text-white">Save</Text>
+            <Text className="text-xs font-bold text-white">Save</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <TouchableOpacity onPress={() => setIsEditingTitle(true)}>
           <Text className="text-sm font-bold text-content-primary leading-snug my-1">
-            {draft.title} <Text className="text-[10px] text-content-faint font-normal">✏️</Text>
+            {draft.title} <Text className="text-[11px] text-content-faint font-normal">✏️</Text>
           </Text>
         </TouchableOpacity>
       )}
@@ -121,8 +121,8 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
       {/* Progress Bar */}
       <View className="mb-3">
         <View className="flex-row justify-between mb-1">
-          <Text className="text-[9px] font-extrabold text-content-faint uppercase">Draft Progress</Text>
-          <Text className="text-[9px] font-black text-primary-500">{draft.progressPercent}% · {draft.estimatedCompletion}</Text>
+          <Text className="text-[11px] font-bold text-content-faint uppercase">Draft Progress</Text>
+          <Text className="text-[11px] font-bold text-primary-500">{draft.progressPercent}% · {draft.estimatedCompletion}</Text>
         </View>
         <View className="h-1.5 bg-surface-muted rounded-full overflow-hidden">
           <View className="h-full bg-primary-500 rounded-full" style={{ width: `${draft.progressPercent}%` }} />
@@ -132,16 +132,16 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
       {/* Actions */}
       <View className="flex-row justify-between items-center pt-2.5 border-t border-faint">
         <TouchableOpacity onPress={handleResume} className="bg-primary-500 px-3.5 py-1.5 rounded-xl">
-          <Text className="text-xs font-black text-white">Continue Draft →</Text>
+          <Text className="text-xs font-bold text-white">Continue Draft →</Text>
         </TouchableOpacity>
 
         <View className="flex-row gap-1.5">
           <TouchableOpacity onPress={handleDuplicate} className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl">
-            <Text className="text-xs font-black text-content-secondary">📄 Copy</Text>
+            <Text className="text-xs font-bold text-content-secondary">📄 Copy</Text>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={handleDelete} className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl">
-            <Text className="text-xs font-black text-error-default">🗑️</Text>
+            <Text className="text-xs font-bold text-error-default">🗑️</Text>
           </TouchableOpacity>
         </View>
       </View>

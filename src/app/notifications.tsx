@@ -173,7 +173,7 @@ export default function NotificationsScreen() {
             <Text className="text-base mr-2.5">🌍</Text>
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-strong">Notifications by community</Text>
-              <Text className="text-[10px] font-semibold text-content-muted mt-0.5">
+              <Text className="text-[11px] font-semibold text-content-muted mt-0.5">
                 Choose which communities each kind of notification covers
               </Text>
             </View>

@@ -6,6 +6,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import type { ConversationRequest } from '@/types/conversation';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 interface Props {
   request: ConversationRequest;
@@ -28,7 +29,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
 
   return (
     <View className="bg-surface-card border border-subtle rounded-2xl mx-4 mb-3 overflow-hidden"
-      style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}>
+      style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}>
       
       {/* Request header */}
       <View className="bg-surface-muted border-b border-subtle px-4 py-2.5 flex-row items-center">
@@ -36,7 +37,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
         <Text className="text-xs font-bold text-warning-default">Message Request</Text>
         {!request.fromUser.trust.isVerified && (
           <View className="ml-auto bg-surface-muted border border-subtle px-2 py-0.5 rounded-full">
-            <Text className="text-[9px] font-bold text-content-tertiary">Unknown User</Text>
+            <Text className="text-[11px] font-bold text-content-tertiary">Unknown User</Text>
           </View>
         )}
       </View>
@@ -47,7 +48,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
           {request.fromUser.avatarUrl ? (
             <Image source={{ uri: request.fromUser.avatarUrl }} style={{ width: 48, height: 48 }} contentFit="cover" />
           ) : (
-            <Text className="text-base font-black text-warning-default">{initials}</Text>
+            <Text className="text-base font-bold text-warning-default">{initials}</Text>
           )}
         </View>
         <View className="flex-1">
@@ -62,7 +63,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
       <View className="mx-4 mb-3 bg-surface-background border border-subtle rounded-xl px-3 py-2 flex-row items-center">
         <Text className="text-base mr-2">{getContextIcon(request.context.type)}</Text>
         <View className="flex-1">
-          <Text className="text-[10px] font-bold text-content-faint uppercase">About</Text>
+          <Text className="text-[11px] font-bold text-content-faint uppercase">About</Text>
           <Text className="text-xs font-semibold text-content-secondary" numberOfLines={1}>{request.context.entityTitle}</Text>
         </View>
       </View>
@@ -92,9 +93,9 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
           onPress={onAccept}
           activeOpacity={0.7}
           className="flex-2 py-3.5 items-center"
-          style={{ flex: 2, backgroundColor: '#F59300' }}
+          style={{ flex: 2, backgroundColor: palettes.primary[500] }}
         >
-          <Text className="text-xs font-black text-white">✓ Accept</Text>
+          <Text className="text-xs font-bold text-white">✓ Accept</Text>
         </TouchableOpacity>
       </View>
     </View>

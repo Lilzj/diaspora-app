@@ -189,12 +189,12 @@ export default function MonetizationHomeScreen() {
           >
             <View className="flex-row items-start justify-between">
               <View className="flex-1 mr-3">
-                <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-widest">
+                <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
                   Current plan
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-xl font-black tracking-tight mt-1"
+                  className="text-xl font-bold tracking-tight mt-1"
                 >
                   {subscription
                     ? (overview.plans.find((plan) => plan.code === subscription.planCode)?.name ??
@@ -302,13 +302,13 @@ export default function MonetizationHomeScreen() {
                   <View key={metric.label} className="flex-1">
                     <Text
                       style={{ color: tokens.color.text.placeholder }}
-                      className="text-[10px] font-black uppercase tracking-widest"
+                      className="text-[11px] font-bold uppercase tracking-widest"
                     >
                       {metric.label}
                     </Text>
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-lg font-black tracking-tight mt-0.5"
+                      className="text-lg font-bold tracking-tight mt-0.5"
                     >
                       {metric.value}
                     </Text>
@@ -459,7 +459,7 @@ export default function MonetizationHomeScreen() {
                     </Text>
                   </View>
 
-                  <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                  <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                     {pricing.format(charge.amount)}
                   </Text>
                 </TouchableOpacity>

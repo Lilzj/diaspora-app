@@ -26,7 +26,7 @@ import { ConversationEmptyState } from '@/components/conversation/ConversationEm
 import { ListState } from '@/components/ListState';
 import { Skeleton } from '@/components/Skeleton';
 import type { Conversation, InboxFilter } from '@/types/conversation';
-import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes, useThemeTokens } from '@/design-system';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 
 export default function MessagesScreen() {
@@ -171,7 +171,7 @@ export default function MessagesScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-background items-center justify-center px-8">
         <Text className="text-5xl mb-6">💬</Text>
-        <Text className="text-xl font-black text-content-primary text-center mb-3">
+        <Text className="text-xl font-bold text-content-primary text-center mb-3">
           Sign in to Message
         </Text>
         <Text className="text-sm text-content-muted text-center mb-8 leading-relaxed">
@@ -181,7 +181,7 @@ export default function MessagesScreen() {
           onPress={() => router.push('/(auth)/login')}
           className="bg-amber-500 px-8 py-4 rounded-2xl"
         >
-          <Text className="text-white font-black text-sm">Sign In →</Text>
+          <Text className="text-white font-bold text-sm">Sign In →</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -191,10 +191,10 @@ export default function MessagesScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
       {/* Header */}
       <View className="bg-surface-card px-4 py-4 border-b border-faint"
-        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 }}>
+        style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 }}>
         <View className="flex-row items-center justify-between mb-3">
           <View>
-            <Text className="text-xl font-black text-content-primary">Messages</Text>
+            <Text className="text-xl font-bold text-content-primary">Messages</Text>
             {totalUnread > 0 && (
               <Text className="text-xs font-semibold text-warning-default">{totalUnread} unread</Text>
             )}
@@ -297,7 +297,7 @@ export default function MessagesScreen() {
             />
           }
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F59300" />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palettes.primary[500]} />
           }
           contentContainerStyle={{ paddingBottom: bottomInset }}
           showsVerticalScrollIndicator={false}

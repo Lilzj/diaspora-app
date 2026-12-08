@@ -92,7 +92,7 @@ export default function SignupBonusScreen() {
               style={{ backgroundColor: tokens.color.primary[500] }}
               className="rounded-full py-4 items-center"
             >
-              <Text className="text-white text-xs font-black uppercase tracking-wider">
+              <Text className="text-white text-xs font-bold uppercase tracking-wider">
                 {acknowledge.isPending ? 'Just a moment…' : 'Accept bonus'}
               </Text>
             </Pressable>
@@ -120,12 +120,12 @@ export default function SignupBonusScreen() {
             <Text className="text-4xl mb-3">{isAwarded ? '🎉' : '🎁'}</Text>
 
             <Text
-              className="text-white text-4xl font-black tracking-tight"
+              className="text-white text-4xl font-bold tracking-tight"
               style={{ fontVariant: ['tabular-nums'] }}
             >
               {bonus.points.toLocaleString()}
             </Text>
-            <Text className="text-white/75 text-[11px] font-black uppercase tracking-widest mt-1">
+            <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest mt-1">
               points
             </Text>
 
@@ -223,7 +223,7 @@ export default function SignupBonusScreen() {
 
           <Text
             style={{ color: tokens.color.text.disabled }}
-            className="text-[10px] font-semibold text-center mt-6 mb-4 leading-relaxed"
+            className="text-[11px] font-semibold text-center mt-6 mb-4 leading-relaxed"
           >
             Diaspora awards the points, not this app. Accepting tells Diaspora you want the bonus;
             your balance updates when Diaspora says so.

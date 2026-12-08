@@ -18,7 +18,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
+import { fontWeight as weight, useTheme } from '@/design-system';
 import { describeMoney, formatMoney, isNegative, isZero } from '@/lib/domain/money';
 import type { Money } from '@/types/financial';
 
@@ -47,7 +47,7 @@ interface AmountDisplayProps {
 }
 
 const SIZE_STYLE: Record<AmountSize, { fontSize: number; lineHeight: number; fontWeight: '600' | '700' | '800' }> = {
-  hero: { fontSize: 40, lineHeight: 48, fontWeight: '800' },
+  hero: { fontSize: 40, lineHeight: 48, fontWeight: weight.extrabold },
   large: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
   medium: { fontSize: 17, lineHeight: 24, fontWeight: '700' },
   small: { fontSize: 14, lineHeight: 20, fontWeight: '600' },

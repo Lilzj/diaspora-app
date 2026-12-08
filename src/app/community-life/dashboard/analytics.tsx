@@ -171,7 +171,7 @@ function SeriesPanel({
               <View>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-2xl font-black tracking-tight"
+                  className="text-2xl font-bold tracking-tight"
                 >
                   {latest.toLocaleString()}
                 </Text>
@@ -188,14 +188,14 @@ function SeriesPanel({
                   style={{
                     color: change >= 0 ? tokens.color.success.default : tokens.color.error.default,
                   }}
-                  className="text-sm font-black tracking-tight"
+                  className="text-sm font-bold tracking-tight"
                 >
                   {change >= 0 ? '+' : ''}
                   {change}%
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold"
+                  className="text-[11px] font-bold"
                 >
                   over the period
                 </Text>

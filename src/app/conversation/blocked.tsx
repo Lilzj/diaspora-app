@@ -148,7 +148,7 @@ export default function BlockedUsersScreen() {
                 {item.reason && (
                   <Text className="text-[11px] text-content-muted mt-0.5">Reason: {item.reason}</Text>
                 )}
-                <Text className="text-[10px] text-content-faint mt-0.5">
+                <Text className="text-[11px] text-content-faint mt-0.5">
                   Blocked {new Date(item.blockedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </Text>
               </View>

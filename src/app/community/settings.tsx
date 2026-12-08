@@ -158,7 +158,7 @@ export default function CommunitySettingsScreen() {
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-lg font-black ml-2 flex-1"
+          className="text-lg font-bold ml-2 flex-1"
         >
           Community settings
         </Text>
@@ -191,7 +191,7 @@ export default function CommunitySettingsScreen() {
                 style={{ backgroundColor: tokens.color.primary[500] }}
                 className="rounded-2xl py-2.5 items-center"
               >
-                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-black">
+                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-bold">
                   Choose communities
                 </Text>
               </TouchableOpacity>
@@ -215,7 +215,7 @@ export default function CommunitySettingsScreen() {
                           <MembershipStatePill state={membership.state} size="xs" />
                           <Text
                             style={{ color: tokens.color.text.placeholder }}
-                            className="text-[8px] font-bold mt-1"
+                            className="text-[11px] font-bold mt-1"
                           >
                             {membership.visibility === 'Public'
                               ? 'Visible to all'
@@ -285,7 +285,7 @@ export default function CommunitySettingsScreen() {
             </Text>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-semibold leading-relaxed mt-0.5 mb-2"
+              className="text-[11px] font-semibold leading-relaxed mt-0.5 mb-2"
             >
               Applies to new memberships. Each community you already belong to keeps its own setting.
             </Text>
@@ -318,7 +318,7 @@ export default function CommunitySettingsScreen() {
                       style={{
                         color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
                       }}
-                      className="text-[10px] font-bold"
+                      className="text-[11px] font-bold"
                     >
                       {option.label}
                     </Text>
@@ -380,7 +380,7 @@ export default function CommunitySettingsScreen() {
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-semibold mt-0.5 mb-2"
+                  className="text-[11px] font-semibold mt-0.5 mb-2"
                 >
                   {category.hint}
                 </Text>
@@ -415,7 +415,7 @@ export default function CommunitySettingsScreen() {
                               ? tokens.color.text.inverse
                               : tokens.color.text.secondary,
                           }}
-                          className="text-[10px] font-bold"
+                          className="text-[11px] font-bold"
                         >
                           {scope.label}
                         </Text>
@@ -429,7 +429,7 @@ export default function CommunitySettingsScreen() {
                 {current === 'primary-only' && !context.primaryMembership ? (
                   <Text
                     style={{ color: tokens.color.warning.default }}
-                    className="text-[10px] font-bold mt-1"
+                    className="text-[11px] font-bold mt-1"
                   >
                     You have no main community set, so this currently means no notifications.
                   </Text>
@@ -494,7 +494,7 @@ export default function CommunitySettingsScreen() {
             {save.isPending ? (
               <ActivityIndicator color={tokens.color.text.inverse} />
             ) : (
-              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-black">
+              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
                 Save
               </Text>
             )}
@@ -540,13 +540,13 @@ function SectionCard({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black"
+        className="text-sm font-bold"
       >
         {title}
       </Text>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-semibold leading-relaxed mt-0.5 mb-3"
+        className="text-[11px] font-semibold leading-relaxed mt-0.5 mb-3"
       >
         {hint}
       </Text>
@@ -582,7 +582,7 @@ function PrivacySwitch({
         </Text>
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold leading-relaxed mt-0.5"
+          className="text-[11px] font-semibold leading-relaxed mt-0.5"
         >
           {hint}
         </Text>

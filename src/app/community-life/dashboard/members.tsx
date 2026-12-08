@@ -100,7 +100,7 @@ export default function OrganizationMembersScreen() {
                 <View className="flex-row items-center">
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black tracking-tight flex-1"
+                    className="text-sm font-bold tracking-tight flex-1"
                     numberOfLines={1}
                   >
                     {member.displayName}

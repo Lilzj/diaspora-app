@@ -34,7 +34,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -150,7 +150,7 @@ export default function CommunityDeletionReviewScreen() {
             }}
             className="rounded-2xl border p-4 mt-4"
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black mb-1">
+            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
               We could not read the queue
             </Text>
             <Text
@@ -167,7 +167,7 @@ export default function CommunityDeletionReviewScreen() {
               onPress={() => void queue.refetch()}
               className="mt-3"
             >
-              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                 Try again
               </Text>
             </TouchableOpacity>
@@ -209,7 +209,7 @@ export default function CommunityDeletionReviewScreen() {
                     accessibilityLabel={`Open ${item.communityName}`}
                     onPress={() => router.push(`/community/${item.communitySlug}` as never)}
                   >
-                    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                       {item.communityName}
                     </Text>
                   </TouchableOpacity>
@@ -286,9 +286,9 @@ export default function CommunityDeletionReviewScreen() {
                           className="flex-1 rounded-xl px-4 py-2.5 items-center mr-2"
                         >
                           {decide.isPending ? (
-                            <ActivityIndicator color="#ffffff" />
+                            <ActivityIndicator color={fixedColours.white} />
                           ) : (
-                            <Text className="text-xs font-black" style={{ color: '#ffffff' }}>
+                            <Text className="text-xs font-bold" style={{ color: fixedColours.white }}>
                               Send the decision
                             </Text>
                           )}
@@ -308,7 +308,7 @@ export default function CommunityDeletionReviewScreen() {
                         >
                           <Text
                             style={{ color: tokens.color.text.secondary }}
-                            className="text-xs font-black"
+                            className="text-xs font-bold"
                           >
                             Cancel
                           </Text>
@@ -330,7 +330,7 @@ export default function CommunityDeletionReviewScreen() {
                         <Ionicons name="trash-outline" size={14} color={tokens.color.error.default} />
                         <Text
                           style={{ color: tokens.color.error.default }}
-                          className="text-xs font-black ml-1.5"
+                          className="text-xs font-bold ml-1.5"
                         >
                           Approve
                         </Text>
@@ -350,7 +350,7 @@ export default function CommunityDeletionReviewScreen() {
                         style={{ backgroundColor: tokens.color.primary[600] }}
                         className="flex-1 rounded-xl px-4 py-2.5 items-center"
                       >
-                        <Text className="text-xs font-black" style={{ color: '#ffffff' }}>
+                        <Text className="text-xs font-bold" style={{ color: fixedColours.white }}>
                           Keep it open
                         </Text>
                       </TouchableOpacity>

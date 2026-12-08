@@ -107,7 +107,7 @@ export function ListSectionHeading({ title, subtitle }: { title: string; subtitl
       <View className="flex-1 mr-3">
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black tracking-tight"
+          className="text-base font-bold tracking-tight"
           accessibilityRole="header"
         >
           {title}

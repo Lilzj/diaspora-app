@@ -176,7 +176,7 @@ function SectionHeading({ title, spacedAbove }: { title: string; spacedAbove?: b
   return (
     <Text
       style={{ color: tokens.color.text.primary }}
-      className={`text-base font-black tracking-tight mb-3 ${spacedAbove ? 'mt-8' : ''}`}
+      className={`text-base font-bold tracking-tight mb-3 ${spacedAbove ? 'mt-8' : ''}`}
       accessibilityRole="header"
     >
       {title}
@@ -251,7 +251,7 @@ function PurchaseRow({ purchase }: { purchase: MonetizationPurchase }) {
       <View className="items-end">
         <AmountDisplay value={purchase.paid} size="medium" tone={status.isSettled ? 'default' : 'muted'} />
         {purchase.discount.minorUnits > 0 ? (
-          <Text style={{ color: tokens.color.success.default }} className="text-[10px] font-bold mt-0.5">
+          <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold mt-0.5">
             {purchase.promotionCode ?? 'Discount'} applied
           </Text>
         ) : null}

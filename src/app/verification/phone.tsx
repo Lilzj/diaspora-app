@@ -134,7 +134,7 @@ export default function PhoneVerificationScreen() {
       <KeyboardAwareScrollView className="flex-1 p-6" contentContainerStyle={{ paddingBottom: 40 }}>
         {step === 'display' ? (
           <View>
-            <Text className="text-2xl font-black text-content-primary tracking-tight mb-2">
+            <Text className="text-2xl font-bold text-content-primary tracking-tight mb-2">
               Your phone number
             </Text>
             <Text className="text-sm text-content-muted leading-relaxed mb-6">
@@ -143,7 +143,7 @@ export default function PhoneVerificationScreen() {
             </Text>
 
             <View className="w-full bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
-              <Text className="text-xs text-content-faint font-extrabold uppercase tracking-widest mb-2">
+              <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
                 Number on your account
               </Text>
               <Text className="text-xl font-bold text-content-primary">
@@ -162,7 +162,7 @@ export default function PhoneVerificationScreen() {
 
         {step === 'request' ? (
           <View>
-            <Text className="text-2xl font-black text-content-primary mb-2">Change your number</Text>
+            <Text className="text-2xl font-bold text-content-primary mb-2">Change your number</Text>
             <Text className="text-sm text-content-muted mb-6 leading-relaxed">
               We will send a 6-digit code by SMS to confirm you can receive messages on the new
               number.
@@ -203,13 +203,13 @@ export default function PhoneVerificationScreen() {
 
         {step === 'verify' ? (
           <View>
-            <Text className="text-2xl font-black text-content-primary mb-2">Enter the code</Text>
+            <Text className="text-2xl font-bold text-content-primary mb-2">Enter the code</Text>
             <Text className="text-sm text-content-muted mb-6 leading-relaxed">
               Enter the 6-digit code sent to{' '}
               <Text className="font-bold text-content-strong">{phoneNumber}</Text>
             </Text>
 
-            <Text className="text-xs text-content-faint font-extrabold uppercase tracking-widest mb-2">
+            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
               Verification code
             </Text>
             <TextInput
@@ -219,7 +219,7 @@ export default function PhoneVerificationScreen() {
               maxLength={6}
               placeholder="123456"
               accessibilityLabel="Verification code"
-              className="bg-surface-background border border-subtle rounded-2xl p-4 text-center text-xl font-black tracking-widest mb-6"
+              className="bg-surface-background border border-subtle rounded-2xl p-4 text-center text-xl font-bold tracking-widest mb-6"
               style={{ color: tokens.color.text.primary }}
               placeholderTextColor={tokens.color.text.placeholder}
             />

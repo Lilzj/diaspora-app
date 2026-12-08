@@ -25,7 +25,7 @@ export function ReputationBadge({ level, size = 'sm', showLabel = true }: Reputa
   const icon = REPUTATION_LEVEL_ICONS[level] ?? UNKNOWN_LEVEL_ICON;
   const label = REPUTATION_LEVEL_LABELS[level] ?? readableLevel(String(level));
 
-  const textSize = size === 'lg' ? 'text-sm' : size === 'md' ? 'text-xs' : 'text-[10px]';
+  const textSize = size === 'lg' ? 'text-sm' : size === 'md' ? 'text-xs' : 'text-[11px]';
   const iconSize = size === 'lg' ? 'text-base' : size === 'md' ? 'text-sm' : 'text-xs';
 
   return (

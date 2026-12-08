@@ -6,16 +6,17 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Animated } from 'react-native';
 import type { ConnectionState } from '@/types/conversation';
+import { fixedColours, statusColours } from '@/design-system/tokens';
 
 interface Props {
   state: ConnectionState;
 }
 
 const BANNER_CONFIG: Record<ConnectionState, { label: string; bg: string; text: string; show: boolean }> = {
-  connecting: { label: 'Connecting...', bg: '#D97706', text: '#FFFFFF', show: true },
-  connected: { label: '✓ Connected', bg: '#16A34A', text: '#FFFFFF', show: true },
-  disconnected: { label: 'Connection lost', bg: '#DC2626', text: '#FFFFFF', show: true },
-  reconnecting: { label: 'Reconnecting...', bg: '#D97706', text: '#FFFFFF', show: true },
+  connecting: { label: 'Connecting...', bg: statusColours.warning.solid, text: fixedColours.white, show: true },
+  connected: { label: '✓ Connected', bg: statusColours.success.solid, text: fixedColours.white, show: true },
+  disconnected: { label: 'Connection lost', bg: statusColours.error.solid, text: fixedColours.white, show: true },
+  reconnecting: { label: 'Reconnecting...', bg: statusColours.warning.solid, text: fixedColours.white, show: true },
 };
 
 export function ConnectionBanner({ state }: Props) {

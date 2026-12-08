@@ -175,7 +175,7 @@ export default function CommunityModerationScreen() {
                       )}
                       <Text
                         style={{ color: tokens.color.text.primary }}
-                        className="text-[10px] font-bold ml-1"
+                        className="text-[11px] font-bold ml-1"
                       >
                         {decision.label}
                       </Text>
@@ -213,14 +213,14 @@ export default function CommunityModerationScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black"
+            className="text-base font-bold"
           >
             Reports
           </Text>
           {community.data ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               {community.data.name}

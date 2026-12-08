@@ -44,7 +44,7 @@ import { ConnectionBanner } from '@/components/conversation/ConnectionBanner';
 import { Dialog } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
 import type { Message, ConnectionState, ReplyReference, Conversation } from '@/types/conversation';
-import { useTheme } from '@/design-system';
+import { palettes, statusColours, useTheme } from '@/design-system';
 
 // The day separator is drawn by `ThreadMessage`, where its rule now lives.
 export { formatDateSeparator } from '@/components/conversation/ThreadMessage';
@@ -409,7 +409,7 @@ export default function ConversationScreen() {
               <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: tokens.color.neutral[200], alignSelf: 'center', marginBottom: 20 }} />
 
               {/* Title */}
-              <Text style={{ fontSize: 13, fontWeight: '800', color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: 1, paddingHorizontal: 24, marginBottom: 12 }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: palettes.neutral[400], textTransform: 'uppercase', letterSpacing: 1, paddingHorizontal: 24, marginBottom: 12 }}>
                 Conversation Options
               </Text>
 
@@ -557,7 +557,7 @@ export default function ConversationScreen() {
                     style={{
                       fontSize: 15,
                       fontWeight: '600',
-                      color: 'danger' in opt && opt.danger ? '#EF4444' : tokens.color.text.primary,
+                      color: 'danger' in opt && opt.danger ? statusColours.error.solid : tokens.color.text.primary,
                       flex: 1,
                     }}
                   >

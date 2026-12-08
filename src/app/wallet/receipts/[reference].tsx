@@ -94,7 +94,7 @@ export default function ReceiptScreen() {
 
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-lg font-black text-center tracking-tight mb-2"
+            className="text-lg font-bold text-center tracking-tight mb-2"
             accessibilityRole="header"
           >
             This receipt is not in your history
@@ -147,14 +147,14 @@ export default function ReceiptScreen() {
             <View className="items-center">
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-4xl font-black tracking-tight"
+                className="text-4xl font-bold tracking-tight"
                 accessibilityLabel={`${record.contribution.pledgeQuantity ?? ''} ${record.contribution.pledgeUnit ?? 'pledged'}`}
               >
                 {record.contribution.pledgeQuantity}
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-xs font-black uppercase tracking-widest mt-1"
+                className="text-xs font-bold uppercase tracking-widest mt-1"
               >
                 {record.contribution.pledgeUnit ?? 'pledged'}
               </Text>
@@ -190,7 +190,7 @@ export default function ReceiptScreen() {
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+              className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
             >
               Your message
             </Text>
@@ -228,7 +228,7 @@ function ReceiptPaymentLink({ paymentIntentId }: { paymentIntentId: string }) {
         accessibilityRole="link"
         accessibilityLabel="See the payment for this gift"
         style={{ color: tokens.color.primary[500] }}
-        className="text-xs font-black uppercase tracking-wider text-center py-3"
+        className="text-xs font-bold uppercase tracking-wider text-center py-3"
       >
         See the payment
       </Text>

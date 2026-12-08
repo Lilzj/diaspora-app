@@ -20,15 +20,15 @@ export default function AuditLogScreen() {
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomInset }}>
         <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
-          <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-2">Account Activity Trace</Text>
-          <Text className="text-sm font-extrabold text-content-primary mb-6">Sensitive Operations History</Text>
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Account Activity Trace</Text>
+          <Text className="text-sm font-bold text-content-primary mb-6">Sensitive Operations History</Text>
 
           <View className="space-y-6">
             {logs.map((item) => (
               <View key={item.eventId} className="border-b border-faint pb-4 mb-4 last:border-b-0 last:pb-0 last:mb-0">
                 <View className="flex-row justify-between items-center mb-1.5">
-                  <Text className="text-xs font-extrabold text-content-strong">{item.action}</Text>
-                  <Text className="text-[9px] text-content-faint font-bold">
+                  <Text className="text-xs font-bold text-content-strong">{item.action}</Text>
+                  <Text className="text-[11px] text-content-faint font-bold">
                     {new Date(item.timestamp).toLocaleString()}
                   </Text>
                 </View>
@@ -36,8 +36,8 @@ export default function AuditLogScreen() {
                 <Text className="text-xs text-content-muted mb-2 leading-relaxed">{item.details}</Text>
 
                 <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-                  <Text className="text-[9px] font-bold text-content-faint">🌐 IP: {item.ipAddress}</Text>
-                  <Text className="text-[9px] font-bold text-content-faint">🔑 ID: {item.deviceFingerprint}</Text>
+                  <Text className="text-[11px] font-bold text-content-faint">🌐 IP: {item.ipAddress}</Text>
+                  <Text className="text-[11px] font-bold text-content-faint">🔑 ID: {item.deviceFingerprint}</Text>
                 </View>
               </View>
             ))}

@@ -40,7 +40,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -190,7 +190,7 @@ export default function CommunityCloseScreen() {
       <ScrollEndScrollView
         contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
       >
-        <Text style={{ color: tokens.color.text.primary }} className="text-base font-black mb-1">
+        <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold mb-1">
           {record?.name}
         </Text>
 
@@ -211,7 +211,7 @@ export default function CommunityCloseScreen() {
                 <Text
                   accessibilityRole="header"
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black ml-2"
+                  className="text-sm font-bold ml-2"
                 >
                   {deletion.request.status === 'Approved'
                     ? 'Diaspora has approved this'
@@ -266,7 +266,7 @@ export default function CommunityCloseScreen() {
               {withdraw.isPending ? (
                 <ActivityIndicator color={tokens.color.primary[500]} />
               ) : (
-                <Text style={{ color: tokens.color.primary[600] }} className="text-sm font-black">
+                <Text style={{ color: tokens.color.primary[600] }} className="text-sm font-bold">
                   Withdraw this request
                 </Text>
               )}
@@ -283,7 +283,7 @@ export default function CommunityCloseScreen() {
                 }}
                 className="rounded-2xl border p-4 mb-4"
               >
-                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black mb-1">
+                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
                   Diaspora decided not to close this community
                 </Text>
                 {deletion.request.decisionReason ? (
@@ -300,7 +300,7 @@ export default function CommunityCloseScreen() {
                   onPress={() => router.push(`/community/${slug}/ownership` as never)}
                   className="mt-3"
                 >
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                     Hand the community to someone else instead →
                   </Text>
                 </TouchableOpacity>
@@ -339,7 +339,7 @@ export default function CommunityCloseScreen() {
             >
               <Ionicons name="swap-horizontal-outline" size={18} color={tokens.color.primary[600]} />
               <View className="flex-1 ml-3">
-                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                   Hand it over instead
                 </Text>
                 <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold">
@@ -411,9 +411,9 @@ export default function CommunityCloseScreen() {
               className="rounded-2xl px-4 py-3.5 mt-4 items-center"
             >
               {request.isPending ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={fixedColours.white} />
               ) : (
-                <Text className="text-sm font-black" style={{ color: '#ffffff' }}>
+                <Text className="text-sm font-bold" style={{ color: fixedColours.white }}>
                   Ask Diaspora to close this community
                 </Text>
               )}

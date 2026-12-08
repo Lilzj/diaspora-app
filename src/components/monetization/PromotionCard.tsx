@@ -24,6 +24,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { presentPlacementStatus, describeSubjectType } from '@/lib/domain/financial-status';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import type { Promotion } from '@/types/monetization';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface PromotionRowProps {
   promotion: Promotion;
@@ -82,7 +83,7 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
         <View className="flex-1 mr-2">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={1}
           >
             {kind.label}
@@ -105,7 +106,7 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
 
         <View className="items-end">
           {promotion.paid ? (
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
               {pricing.format(promotion.paid)}
             </Text>
           ) : null}
@@ -228,13 +229,13 @@ export function ExpiringPromotionCard({
         <Ionicons name="alarm-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {timing.label}
         </Text>
       </View>
 
-      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
         Your {kind.label.toLowerCase()} on your {subjectLabel} is ending
       </Text>
       <Text
@@ -254,7 +255,7 @@ export function ExpiringPromotionCard({
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="flex-1 h-11 rounded-full items-center justify-center"
           >
-            <Text style={{ color: '#FFFFFF' }} className="text-xs font-black tracking-tight">
+            <Text style={{ color: fixedColours.white }} className="text-xs font-bold tracking-tight">
               Extend it
             </Text>
           </TouchableOpacity>
@@ -268,7 +269,7 @@ export function ExpiringPromotionCard({
           style={{ borderColor: tokens.color.border.default }}
           className={`${promotion.isRenewable ? '' : 'flex-1'} h-11 rounded-full border items-center justify-center px-5`}
         >
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black tracking-tight">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold tracking-tight">
             See it
           </Text>
         </TouchableOpacity>

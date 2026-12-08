@@ -110,7 +110,7 @@ function OverlayHeader({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-xl font-black tracking-tight"
+            className="text-xl font-bold tracking-tight"
           >
             {title}
           </Text>

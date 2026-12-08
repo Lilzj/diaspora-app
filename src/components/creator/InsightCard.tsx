@@ -57,11 +57,11 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
           {/* Header */}
           <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
             <View className="flex-1 mr-2">
-              <Text className="text-xs font-black text-primary-500 uppercase tracking-wider">{item.contentType} Analytics</Text>
-              <Text className="text-base font-black text-content-primary leading-snug" numberOfLines={1}>{item.title}</Text>
+              <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">{item.contentType} Analytics</Text>
+              <Text className="text-base font-bold text-content-primary leading-snug" numberOfLines={1}>{item.title}</Text>
             </View>
             <TouchableOpacity onPress={onClose} className="bg-surface-muted p-2 rounded-full">
-              <Text className="text-xs font-black text-content-tertiary">✕</Text>
+              <Text className="text-xs font-bold text-content-tertiary">✕</Text>
             </TouchableOpacity>
           </View>
 
@@ -79,8 +79,8 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
                   }}
                   className="flex-1 bg-surface-background border border-subtle p-3.5 rounded-2xl"
                 >
-                  <Text className="text-xs font-black text-content-primary">See full analytics</Text>
-                  <Text className="text-[10px] text-content-faint font-semibold mt-0.5">Views, enquiries and saves</Text>
+                  <Text className="text-xs font-bold text-content-primary">See full analytics</Text>
+                  <Text className="text-[11px] text-content-faint font-semibold mt-0.5">Views, enquiries and saves</Text>
                 </TouchableOpacity>
               ) : null}
 
@@ -96,8 +96,8 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
                 }}
                 className="flex-1 bg-surface-background border border-subtle p-3.5 rounded-2xl"
               >
-                <Text className="text-xs font-black text-content-primary">Messages →</Text>
-                <Text className="text-[10px] text-content-faint font-semibold mt-0.5">Enquiries about this item</Text>
+                <Text className="text-xs font-bold text-content-primary">Messages →</Text>
+                <Text className="text-[11px] text-content-faint font-semibold mt-0.5">Enquiries about this item</Text>
               </TouchableOpacity>
             </View>
 
@@ -118,15 +118,15 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
             {/* Health Score Panel */}
             {typeof item.healthScore === 'number' && status ? (
               <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-4 mt-2">
-                <Text className="text-xs font-black text-content-primary uppercase tracking-wider mb-1">Content health</Text>
-                <Text className={`text-xs font-black ${STATUS_TEXT[item.healthStatus ?? ''] ?? 'text-content-secondary'}`}>
+                <Text className="text-xs font-bold text-content-primary uppercase tracking-wider mb-1">Content health</Text>
+                <Text className={`text-xs font-bold ${STATUS_TEXT[item.healthStatus ?? ''] ?? 'text-content-secondary'}`}>
                   {item.healthScore}% · {status}
                 </Text>
                 {(item.healthRecommendations ?? []).map((rec) => (
                   <View key={rec.id} className="mt-2.5">
                     <Text className="text-xs font-bold text-content-strong">💡 {rec.title}</Text>
                     {rec.description ? (
-                      <Text className="text-[10px] text-content-faint mt-0.5">{rec.description}</Text>
+                      <Text className="text-[11px] text-content-faint mt-0.5">{rec.description}</Text>
                     ) : null}
                   </View>
                 ))}
@@ -143,7 +143,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row justify-between items-center py-2.5 border-b border-faint">
       <Text className="text-xs text-content-secondary font-semibold">{label}</Text>
-      <Text className="text-xs font-black text-content-primary">{value}</Text>
+      <Text className="text-xs font-bold text-content-primary">{value}</Text>
     </View>
   );
 }

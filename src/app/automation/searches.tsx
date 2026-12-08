@@ -115,7 +115,7 @@ export default function SavedSearchesScreen() {
                 style={{
                   color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
                 }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
               >
                 {entry.label}
               </Text>
@@ -156,7 +156,7 @@ export default function SavedSearchesScreen() {
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest mb-2"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2"
               >
                 {SUBJECTS.find((entry) => entry.value === key)?.label ?? key}
               </Text>

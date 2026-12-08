@@ -23,6 +23,7 @@ import type {
   CommunityPostVisibility,
   CommunityReactionKey,
 } from '@/types/community-social';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 /**
  * A camelCase wire value as a sentence-cased phrase.
@@ -72,13 +73,13 @@ export function categoryLabel(category: CommunityPostCategory | null): string {
 const URGENCY_STYLES: Record<string, { text: string; background: string; border: string }> = {
   // Solid, with white text, so they read the same in both schemes. The pale
   // fills with dark text glared in dark mode (Android UAT, 3 Nov 2026).
-  emergency: { text: '#FFFFFF', background: '#DC2626', border: '#DC2626' },
-  urgent: { text: '#FFFFFF', background: '#B45309', border: '#B45309' },
-  normal: { text: '#FFFFFF', background: '#4B5563', border: '#4B5563' },
+  emergency: { text: fixedColours.white, background: statusColours.error.solid, border: statusColours.error.solid },
+  urgent: { text: fixedColours.white, background: statusColours.warning.solid, border: statusColours.warning.solid },
+  normal: { text: fixedColours.white, background: palettes.neutral[600], border: palettes.neutral[600] },
   // `low` is a real level and had no entry, so it fell through to `normal`'s
   // styling and was indistinguishable from it. `elevated` had an entry and is
   // not a level the platform has ever had.
-  low: { text: '#FFFFFF', background: '#6B7280', border: '#6B7280' },
+  low: { text: fixedColours.white, background: palettes.neutral[500], border: palettes.neutral[500] },
 };
 
 export function urgencyStyle(urgency: CommunityPostUrgency | null): {

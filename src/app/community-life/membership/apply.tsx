@@ -190,7 +190,7 @@ export default function MembershipApplyScreen() {
           <Card>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               You are applying for
             </Text>
@@ -198,7 +198,7 @@ export default function MembershipApplyScreen() {
               <View className="flex-1 pr-3">
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-base font-black tracking-tight"
+                  className="text-base font-bold tracking-tight"
                 >
                   {tier.name}
                 </Text>
@@ -214,7 +214,7 @@ export default function MembershipApplyScreen() {
                   <AmountDisplay value={tier.price} size="medium" accessibilityPrefix="Membership price" />
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold"
+                    className="text-[11px] font-bold"
                   >
                     {tier.billingPeriod === 'Yearly'
                       ? 'per year'
@@ -230,7 +230,7 @@ export default function MembershipApplyScreen() {
               ) : (
                 <Text
                   style={{ color: tokens.color.success.default }}
-                  className="text-base font-black tracking-tight"
+                  className="text-base font-bold tracking-tight"
                 >
                   Free
                 </Text>

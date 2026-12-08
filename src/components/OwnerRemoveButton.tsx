@@ -15,6 +15,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
+import { statusColours } from '@/design-system/tokens';
 
 interface OwnerRemoveButtonProps {
   /** What the member calls it: "listing", "event", "update", "guide". */
@@ -71,7 +72,7 @@ export function OwnerRemoveButton({ noun, onRemove, fallback = '/(tabs)' }: Owne
       className="items-center py-4 mb-4"
     >
       {isRemoving ? (
-        <ActivityIndicator color="#DC2626" />
+        <ActivityIndicator color={statusColours.error.solid} />
       ) : (
         <Text className="text-sm font-bold text-error-default">Remove this {noun}</Text>
       )}

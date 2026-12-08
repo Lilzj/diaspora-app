@@ -9,6 +9,7 @@ import { AddressSearchField } from '@/components/maps/AddressSearchField';
 import { resolveLocationPermissionProvider } from '@/lib/maps/providers/device-location';
 import type { ListingAccount } from '@/components/screens/housing-create/useListingAccount';
 import type { HousingLocation } from '@/components/screens/housing-create/useHousingLocation';
+import { palettes } from '@/design-system/tokens';
 
 interface LocationStepProps {
   account: ListingAccount;
@@ -119,14 +120,14 @@ export function LocationStep({ account, location }: LocationStepProps) {
           className="h-32 bg-surface-muted rounded-2xl border border-subtle overflow-hidden items-center justify-center"
         >
           {isSelectingPin ? (
-            <ActivityIndicator size="small" color="#F59300" />
+            <ActivityIndicator size="small" color={palettes.primary[500]} />
           ) : (
             <View className="items-center px-6">
               <Text className="text-2xl mb-1">📍</Text>
-              <Text className="text-xs font-extrabold text-content-muted uppercase">
+              <Text className="text-xs font-bold text-content-muted uppercase">
                 Use my current location
               </Text>
-              <Text className="text-[10px] text-content-faint mt-1 font-semibold text-center">
+              <Text className="text-[11px] text-content-faint mt-1 font-semibold text-center">
                 Only if you are at the property. You can post without a pin.
               </Text>
             </View>

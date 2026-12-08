@@ -26,10 +26,10 @@ import type { PriceView } from '@/lib/domain/pricing';
 export type PriceTagSize = 'small' | 'medium' | 'large' | 'hero';
 
 const SIZES: Record<PriceTagSize, { price: string; original: string; note: string }> = {
-  small: { price: 'text-sm font-black', original: 'text-[11px] font-semibold', note: 'text-[10px] font-semibold' },
-  medium: { price: 'text-lg font-black', original: 'text-xs font-semibold', note: 'text-[11px] font-semibold' },
-  large: { price: 'text-2xl font-black', original: 'text-sm font-semibold', note: 'text-xs font-semibold' },
-  hero: { price: 'text-4xl font-black', original: 'text-base font-semibold', note: 'text-sm font-semibold' },
+  small: { price: 'text-sm font-bold', original: 'text-[11px] font-semibold', note: 'text-[11px] font-semibold' },
+  medium: { price: 'text-lg font-bold', original: 'text-xs font-semibold', note: 'text-[11px] font-semibold' },
+  large: { price: 'text-2xl font-bold', original: 'text-sm font-semibold', note: 'text-xs font-semibold' },
+  hero: { price: 'text-4xl font-bold', original: 'text-base font-semibold', note: 'text-sm font-semibold' },
 };
 
 export interface PriceTagProps {
@@ -96,7 +96,7 @@ export function PriceTag({ price, size = 'medium', align = 'left', hideNote = fa
           <Ionicons name="pricetag" size={10} color={tokens.color.success.default} />
           <Text
             style={{ color: tokens.color.success.default }}
-            className="text-[10px] font-black uppercase tracking-wider ml-1"
+            className="text-[11px] font-bold uppercase tracking-wider ml-1"
           >
             {price.discountLabel}
           </Text>
@@ -146,7 +146,7 @@ export function LabelledPrice({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{ color: emphasise ? tokens.color.text.primary : tokens.color.text.secondary }}
-        className={emphasise ? 'text-sm font-black' : 'text-xs font-semibold'}
+        className={emphasise ? 'text-sm font-bold' : 'text-xs font-semibold'}
       >
         {label}
       </Text>

@@ -400,7 +400,7 @@ export default function ProviderDetailScreen() {
                 className="mt-3 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center"
               >
                 <View className="flex-1">
-                  <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+                  <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                     How your profile is doing
                   </Text>
                   <Text className="text-[13px] text-content-secondary mt-1">
@@ -542,7 +542,7 @@ export default function ProviderDetailScreen() {
               accessibilityRole="button"
               className="mx-6 mb-2 py-3.5 rounded-2xl bg-primary-500 items-center"
             >
-              <Text className="text-sm font-black text-white">Edit business</Text>
+              <Text className="text-sm font-bold text-white">Edit business</Text>
             </TouchableOpacity>
           ) : null}
           {provider.viewerState?.canManageStatus ? (

@@ -184,7 +184,7 @@ export default function ViewingsScreen() {
       >
         <ScrollView className="flex-1 px-5" refreshControl={refreshControl} contentContainerStyle={{ paddingBottom: 48 }}>
           {open.length > 0 && (
-            <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-3 mb-2">
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-3 mb-2">
               Open
             </Text>
           )}
@@ -201,7 +201,7 @@ export default function ViewingsScreen() {
           ))}
 
           {past.length > 0 && (
-            <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mt-5 mb-2">
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-5 mb-2">
               Past
             </Text>
           )}
@@ -279,12 +279,12 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
           onPress={() => router.push({ pathname: '/housing/[id]', params: { id: viewing.listingSlug || viewing.listingId } })}
           accessibilityRole="link"
         >
-          <Text className="text-base font-extrabold text-content-primary" numberOfLines={2}>
+          <Text className="text-base font-bold text-content-primary" numberOfLines={2}>
             {viewing.listingTitle}
           </Text>
         </TouchableOpacity>
         <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
-          <Text className="text-[10px] font-bold text-content-secondary">{viewingStatusLabel(viewing, side)}</Text>
+          <Text className="text-[11px] font-bold text-content-secondary">{viewingStatusLabel(viewing, side)}</Text>
         </View>
       </View>
 
@@ -335,7 +335,7 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
       {isScheduling && (
         <View className="border-t border-faint mt-4 pt-4">
           <DatePickerInput label="Day" value={date} onChangeDate={setDate} placeholder="Choose a day" />
-          <Text className="text-xs font-extrabold text-content-secondary mb-2 mt-3 uppercase tracking-wider">Time</Text>
+          <Text className="text-xs font-bold text-content-secondary mb-2 mt-3 uppercase tracking-wider">Time</Text>
           <TextInput
             value={time}
             onChangeText={setTime}
@@ -345,7 +345,7 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
             accessibilityLabel="Time"
             className="border border-subtle rounded-2xl px-4 py-3 text-sm text-content-primary bg-surface-background"
           />
-          <Text className="text-xs font-extrabold text-content-secondary mb-2 mt-3 uppercase tracking-wider">
+          <Text className="text-xs font-bold text-content-secondary mb-2 mt-3 uppercase tracking-wider">
             Where to meet (optional)
           </Text>
           <TextInput

@@ -41,12 +41,12 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
       </View>
 
       {/* Title */}
-      <Text className="text-xs font-black text-content-primary mb-1 leading-snug">
+      <Text className="text-xs font-bold text-content-primary mb-1 leading-snug">
         {category.name}
       </Text>
 
       {/* Description */}
-      <Text className="text-[10px] text-content-muted leading-normal" numberOfLines={2}>
+      <Text className="text-[11px] text-content-muted leading-normal" numberOfLines={2}>
         {category.description}
       </Text>
     </TouchableOpacity>

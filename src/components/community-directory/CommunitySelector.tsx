@@ -131,7 +131,7 @@ export function CommunityScopeChip({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className={`font-bold ml-1.5 ${compact ? 'text-[10px]' : 'text-xs'}`}
+        className={`font-bold ml-1.5 ${compact ? 'text-[11px]' : 'text-xs'}`}
         numberOfLines={1}
       >
         {label}
@@ -265,7 +265,7 @@ export function CommunitySelectorSheet({
           >
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-base font-black"
+              className="text-base font-bold"
               accessibilityRole="header"
             >
               {title}
@@ -349,7 +349,7 @@ export function CommunitySelectorSheet({
                       </Text>
                       <Text
                         style={{ color: tokens.color.text.placeholder }}
-                        className="text-[10px] font-semibold mt-0.5 leading-relaxed"
+                        className="text-[11px] font-semibold mt-0.5 leading-relaxed"
                       >
                         Show content from more than one community at once, instead of switching
                         between them.
@@ -478,7 +478,7 @@ export function CommunitySelectorSheet({
                 >
                   <Text
                     style={{ color: tokens.color.text.inverse }}
-                    className="text-sm font-black"
+                    className="text-sm font-bold"
                   >
                     Done ({selected.size})
                   </Text>
@@ -499,7 +499,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
     <Text
       accessibilityRole="header"
       style={{ color: tokens.color.text.placeholder }}
-      className="text-[10px] font-black uppercase tracking-widest mb-2"
+      className="text-[11px] font-bold uppercase tracking-widest mb-2"
     >
       {children}
     </Text>

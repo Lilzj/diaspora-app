@@ -99,13 +99,13 @@ export default function PromotionsAnalyticsScreen() {
             <View key={metric.label} style={{ flexBasis: '50%' }} className="mb-3">
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
               >
                 {metric.label}
               </Text>
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-xl font-black tracking-tight mt-0.5"
+                className="text-xl font-bold tracking-tight mt-0.5"
               >
                 {metric.value}
               </Text>
@@ -115,7 +115,7 @@ export default function PromotionsAnalyticsScreen() {
           <View style={{ flexBasis: '100%' }}>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               Cost per result
             </Text>

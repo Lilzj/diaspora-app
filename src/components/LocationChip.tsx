@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PlatformLocation } from '@/store/location';
+import { palettes } from '@/design-system/tokens';
 
 interface LocationChipProps {
   location: PlatformLocation;
@@ -31,17 +32,17 @@ export function LocationChip({
     >
       <Text className="text-base mr-1.5">{location.flag}</Text>
       <View className="flex-row items-center">
-        <Text className="text-xs font-black text-content-primary">
+        <Text className="text-xs font-bold text-content-primary">
           {location.neighborhood}
         </Text>
-        <Text className="text-[10px] font-bold text-content-faint ml-1">
+        <Text className="text-[11px] font-bold text-content-faint ml-1">
           · {location.cityName}
         </Text>
       </View>
       <Ionicons
         name="chevron-down"
         size={12}
-        color="#9CA3AF"
+        color={palettes.neutral[400]}
         className="ml-2 mt-0.5"
       />
     </TouchableOpacity>

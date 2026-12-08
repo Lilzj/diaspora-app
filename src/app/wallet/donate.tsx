@@ -40,6 +40,7 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { useLocationStore } from '@/store/location';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import type { DonationCause, PaymentIntent, PaymentMethodKind } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 const SUGGESTED = [5, 10, 25, 50];
 
@@ -159,7 +160,7 @@ export default function DonateScreen() {
       <KeyboardAwareScrollView contentContainerStyle={{ padding: 20 }}>
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[11px] font-black uppercase tracking-widest mb-3"
+          className="text-[11px] font-bold uppercase tracking-widest mb-3"
         >
           Choose a cause
         </Text>
@@ -229,7 +230,7 @@ export default function DonateScreen() {
             <View className="mt-6">
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-black uppercase tracking-widest mb-2"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2"
               >
                 Message (optional)
               </Text>
@@ -327,8 +328,8 @@ export default function DonateScreen() {
             className="h-14 rounded-full items-center justify-center"
           >
             <Text
-              style={{ color: canContinue ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-sm font-black tracking-tight"
+              style={{ color: canContinue ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-sm font-bold tracking-tight"
             >
               Review
             </Text>
@@ -387,7 +388,7 @@ function CauseCard({
       <View className="flex-row items-start justify-between mb-1">
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="flex-1 text-sm font-black tracking-tight mr-2"
+          className="flex-1 text-sm font-bold tracking-tight mr-2"
         >
           {cause.title}
         </Text>
@@ -428,13 +429,13 @@ function CauseCard({
 
           <View className="flex-row items-center justify-between mt-1.5">
             <AmountDisplay value={cause.raised} size="small" tone="credit" compact />
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               of {cause.target.symbol ?? ''}{cause.target.amount.toLocaleString()} · {cause.supporterCount} supporters
             </Text>
           </View>
         </View>
       ) : (
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mt-2">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-2">
           {cause.supporterCount} supporters
         </Text>
       )}

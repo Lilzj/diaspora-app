@@ -280,7 +280,7 @@ export default function ReportBuilderScreen() {
                     </Text>
                     <Text
                       style={{ color: tokens.color.text.placeholder }}
-                      className="text-[10px] font-semibold mt-0.5"
+                      className="text-[11px] font-semibold mt-0.5"
                       numberOfLines={2}
                     >
                       {definition.definition}
@@ -360,7 +360,7 @@ export default function ReportBuilderScreen() {
           }}
           className="rounded-full py-3.5 items-center"
         >
-          <Text className="text-white text-xs font-black uppercase tracking-wider">
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">
             {create.isPending || update.isPending ? 'Saving…' : reportId ? 'Save changes' : 'Save report'}
           </Text>
         </Pressable>
@@ -370,7 +370,7 @@ export default function ReportBuilderScreen() {
             accessible
             accessibilityRole="text"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-semibold text-center mt-2"
+            className="text-[11px] font-semibold text-center mt-2"
           >
             {name.trim().length === 0
               ? 'Give the report a name to save it.'
@@ -385,7 +385,7 @@ export default function ReportBuilderScreen() {
             accessible
             accessibilityRole="alert"
             style={{ color: tokens.color.error.default }}
-            className="text-[10px] font-semibold text-center mt-2"
+            className="text-[11px] font-semibold text-center mt-2"
           >
             {saveError.isIndeterminate
               ? 'We could not confirm the report was saved. Check your reports before saving it again.'

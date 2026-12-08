@@ -127,21 +127,21 @@ export default function ModerationQueueScreen() {
                     {/* `title` is the literal "(removed)" when the content is
                         already gone. That is a state, not a heading. */}
                     {isGone ? (
-                      <Text className="text-sm font-black text-content-faint italic">
+                      <Text className="text-sm font-bold text-content-faint italic">
                         This content has already been removed
                       </Text>
                     ) : (
-                      <Text className="text-sm font-black text-content-primary leading-snug">
+                      <Text className="text-sm font-bold text-content-primary leading-snug">
                         {item.title}
                       </Text>
                     )}
-                    <Text className="text-[10px] font-bold text-content-faint uppercase tracking-wider mt-1">
+                    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mt-1">
                       {humanise(item.contentType)} · {item.status}
                     </Text>
                   </View>
 
                   <View className="bg-surface-muted px-2 py-1 rounded-lg">
-                    <Text className="text-[10px] font-black text-error-default">
+                    <Text className="text-[11px] font-bold text-error-default">
                       {item.reportCount} {item.reportCount === 1 ? 'report' : 'reports'}
                     </Text>
                   </View>
@@ -155,14 +155,14 @@ export default function ModerationQueueScreen() {
                   {queueRowReasons(item).map((reason) => (
                     <Text
                       key={reason}
-                      className="text-[10px] font-bold text-content-secondary bg-surface-muted px-2 py-1 rounded mr-2 mb-1.5"
+                      className="text-[11px] font-bold text-content-secondary bg-surface-muted px-2 py-1 rounded mr-2 mb-1.5"
                     >
                       {humanise(reason)}
                     </Text>
                   ))}
                 </View>
 
-                <Text className="text-[10px] font-semibold text-content-faint mb-3">
+                <Text className="text-[11px] font-semibold text-content-faint mb-3">
                   First reported {relativeTime(item.createdAt)} · last{' '}
                   {relativeTime(queueRowLastReportedAt(item))}
                 </Text>
@@ -182,7 +182,7 @@ export default function ModerationQueueScreen() {
           {/* Point 4. There is no next page to offer and no way to know
               whether one exists, so the list says what it is rather than
               letting its own length imply completeness. */}
-          <Text className="text-[10px] font-semibold text-content-faint leading-relaxed mt-2">
+          <Text className="text-[11px] font-semibold text-content-faint leading-relaxed mt-2">
             This queue is not paged. The server groups reports by content after
             reading them, so this may not be everything waiting — pull to refresh
             after acting on what is here.

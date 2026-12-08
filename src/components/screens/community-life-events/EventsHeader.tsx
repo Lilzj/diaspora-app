@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { backOr } from '@/lib/platform/navigation';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 interface EventsHeaderProps {
   place: EventsPlace;
@@ -24,7 +25,7 @@ export function EventsHeader({ place }: EventsHeaderProps) {
           <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
         </TouchableOpacity>
         <View>
-          <Text className="text-xl font-black text-content-primary tracking-tight">Community Life</Text>
+          <Text className="text-xl font-bold text-content-primary tracking-tight">Community Life</Text>
           {/* Location Switcher */}
           <TouchableOpacity
             onPress={() => setIsLocationModalOpen(true)}
@@ -34,7 +35,7 @@ export function EventsHeader({ place }: EventsHeaderProps) {
             <Text className="text-xs font-bold text-primary-500 mr-1">
               📍 {placeName} {selectedLocation.flag}
             </Text>
-            <Ionicons name="chevron-down" size={12} color="#F59300" />
+            <Ionicons name="chevron-down" size={12} color={palettes.primary[500]} />
           </TouchableOpacity>
         </View>
       </View>
@@ -56,7 +57,7 @@ export function EventsHeader({ place }: EventsHeaderProps) {
           className="bg-primary-500 p-2.5 rounded-full items-center justify-center shadow-md"
           activeOpacity={0.8}
         >
-          <Ionicons name="add" size={22} color="#FFFFFF" />
+          <Ionicons name="add" size={22} color={fixedColours.white} />
         </TouchableOpacity>
       </View>
     </View>

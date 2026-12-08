@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { presentWalletStatus } from '@/lib/domain/financial-status';
 import { describeMoney, isZero } from '@/lib/domain/money';
 import type { Wallet } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 interface WalletBalanceProps {
   wallet: Wallet;
@@ -61,7 +62,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           />
           <Text
             style={{ color: isDark ? tokens.color.text.secondary : 'rgba(255,255,255,0.75)' }}
-            className="text-[11px] font-black uppercase tracking-widest ml-1.5"
+            className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
           >
             {wallet.walletType === 'Promotional' ? 'Diaspora credit' : 'Available balance'}
           </Text>
@@ -100,7 +101,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
             <View className="flex-1">
               <Text
                 style={{ color: isDark ? tokens.color.text.placeholder : 'rgba(255,255,255,0.65)' }}
-                className="text-[10px] font-black uppercase tracking-widest mb-1"
+                className="text-[11px] font-bold uppercase tracking-widest mb-1"
               >
                 Still clearing
               </Text>
@@ -118,7 +119,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
             <View className="flex-1">
               <Text
                 style={{ color: isDark ? tokens.color.text.placeholder : 'rgba(255,255,255,0.65)' }}
-                className="text-[10px] font-black uppercase tracking-widest mb-1"
+                className="text-[11px] font-bold uppercase tracking-widest mb-1"
               >
                 Held
               </Text>
@@ -141,7 +142,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           className="rounded-xl px-3 py-2 mt-4"
         >
           <Text
-            style={{ color: isDark ? tokens.color.warning.default : '#FFFFFF' }}
+            style={{ color: isDark ? tokens.color.warning.default : fixedColours.white }}
             className="text-[11px] font-semibold leading-relaxed"
           >
             {wallet.statusReason}
@@ -159,15 +160,15 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Text
-            style={{ color: isDark ? tokens.color.primary[400] : '#FFFFFF' }}
-            className="text-[11px] font-black uppercase tracking-wider"
+            style={{ color: isDark ? tokens.color.primary[400] : fixedColours.white }}
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             View statement
           </Text>
           <Ionicons
             name="chevron-forward"
             size={13}
-            color={isDark ? tokens.color.primary[400] : '#FFFFFF'}
+            color={isDark ? tokens.color.primary[400] : fixedColours.white}
           />
         </TouchableOpacity>
       ) : null}

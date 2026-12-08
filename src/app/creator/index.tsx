@@ -332,7 +332,7 @@ export default function CreatorStudioScreen() {
               >
                 <Text
                   style={{ color: isActive ? tokens.color.text.brand : tokens.color.text.placeholder }}
-                  className="text-[11px] font-black"
+                  className="text-[11px] font-bold"
                   numberOfLines={1}
                 >
                   {entry.label}
@@ -407,7 +407,7 @@ export default function CreatorStudioScreen() {
                     <View className="flex-1 mr-3">
                       <Text
                         style={{ color: tokens.color.text.placeholder }}
-                        className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+                        className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
                       >
                         Your standing
                       </Text>
@@ -473,11 +473,11 @@ export default function CreatorStudioScreen() {
                     style={{ backgroundColor: tokens.color.secondary[500] }}
                     className="rounded-2xl p-4"
                   >
-                    <Text className="text-white/70 text-[9px] font-black uppercase tracking-widest">
+                    <Text className="text-white/70 text-[11px] font-bold uppercase tracking-widest">
                       Points
                     </Text>
                     <Text
-                      className="text-white text-2xl font-black tracking-tight mt-1"
+                      className="text-white text-2xl font-bold tracking-tight mt-1"
                       style={{ fontVariant: ['tabular-nums'] }}
                       numberOfLines={1}
                       adjustsFontSizeToFit
@@ -485,7 +485,7 @@ export default function CreatorStudioScreen() {
                       {points.data.available.toLocaleString()}
                     </Text>
                     {points.data.pending > 0 ? (
-                      <Text className="text-white/70 text-[10px] font-bold mt-0.5">
+                      <Text className="text-white/70 text-[11px] font-bold mt-0.5">
                         +{points.data.pending.toLocaleString()} pending
                       </Text>
                     ) : null}
@@ -501,11 +501,11 @@ export default function CreatorStudioScreen() {
                     style={{ backgroundColor: tokens.color.primary[500] }}
                     className="rounded-2xl p-4"
                   >
-                    <Text className="text-white/70 text-[9px] font-black uppercase tracking-widest">
+                    <Text className="text-white/70 text-[11px] font-bold uppercase tracking-widest">
                       Available
                     </Text>
                     <Text
-                      className="text-white text-2xl font-black tracking-tight mt-1"
+                      className="text-white text-2xl font-bold tracking-tight mt-1"
                       style={{ fontVariant: ['tabular-nums'] }}
                       numberOfLines={1}
                       adjustsFontSizeToFit
@@ -514,7 +514,7 @@ export default function CreatorStudioScreen() {
                       {formatMoney(revenueSummary.available)}
                     </Text>
                     {revenueSummary.pending.minorUnits > 0 ? (
-                      <Text className="text-white/70 text-[10px] font-bold mt-0.5">
+                      <Text className="text-white/70 text-[11px] font-bold mt-0.5">
                         {formatMoney(revenueSummary.pending)} pending
                       </Text>
                     ) : null}
@@ -605,7 +605,7 @@ export default function CreatorStudioScreen() {
               >
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black mb-1"
+                  className="text-sm font-bold mb-1"
                 >
                   Some figures are not measured yet
                 </Text>
@@ -817,7 +817,7 @@ function ProgrammeRow({
       </View>
 
       <View className="flex-1 mr-2">
-        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
           {label}
         </Text>
         <Text
@@ -833,7 +833,7 @@ function ProgrammeRow({
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="min-w-5 h-5 rounded-full items-center justify-center px-1.5 mr-1.5"
         >
-          <Text className="text-white text-[10px] font-black">{badge}</Text>
+          <Text className="text-white text-[11px] font-bold">{badge}</Text>
         </View>
       ) : null}
 

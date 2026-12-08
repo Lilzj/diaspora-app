@@ -42,6 +42,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMediaUpload, toLocalFile } from '@/hooks/media';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
 import type { MediaKind, MediaOwnerType } from '@/types/media';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 interface ImagePickerInputProps {
   label: string;
@@ -219,13 +220,13 @@ export function ImagePickerInput({
             <View className="absolute inset-0 bg-black/20 justify-center items-center">
               {busy ? (
                 <>
-                  <ActivityIndicator color="#FFF" />
+                  <ActivityIndicator color={fixedColours.white} />
                   {/* Two different waits, said differently. A bar at 100% that
                       keeps spinning reads as a stuck upload.
 
                       The circle carries the percentage alone: "UPLOADING 12%"
                       does not fit 96 px and was clipped at both ends. */}
-                  <Text className="text-white text-[10px] font-bold mt-1 uppercase" numberOfLines={1}>
+                  <Text className="text-white text-[11px] font-bold mt-1 uppercase" numberOfLines={1}>
                     {upload.phase === 'processing'
                       ? circle
                         ? '…'
@@ -237,8 +238,8 @@ export function ImagePickerInput({
                 </>
               ) : (
                 <>
-                  <Ionicons name="camera-outline" size={24} color="#FFF" />
-                  <Text className="text-white text-[10px] font-bold mt-1 uppercase">
+                  <Ionicons name="camera-outline" size={24} color={fixedColours.white} />
+                  <Text className="text-white text-[11px] font-bold mt-1 uppercase">
                     Change Photo
                   </Text>
                 </>
@@ -259,16 +260,16 @@ export function ImagePickerInput({
           // rendered beside it where there is room to read it.
           <View className="items-center px-4">
             {busy ? (
-              <ActivityIndicator color="#F59300" />
+              <ActivityIndicator color={palettes.primary[500]} />
             ) : circle ? (
-              <Ionicons name={allowCamera ? 'camera-outline' : 'images-outline'} size={30} color="#F59300" />
+              <Ionicons name={allowCamera ? 'camera-outline' : 'images-outline'} size={30} color={palettes.primary[500]} />
             ) : (
               <>
-                <Ionicons name={allowCamera ? 'camera-outline' : 'images-outline'} size={28} color="#F59300" />
-                <Text className="text-xs font-extrabold text-content-muted mt-2">
+                <Ionicons name={allowCamera ? 'camera-outline' : 'images-outline'} size={28} color={palettes.primary[500]} />
+                <Text className="text-xs font-bold text-content-muted mt-2">
                   {allowCamera ? 'Tap to Add Photo' : 'Tap to Select Photo'}
                 </Text>
-                <Text className="text-[10px] text-content-faint mt-1">
+                <Text className="text-[11px] text-content-faint mt-1">
                   {allowCamera ? 'Camera or Gallery' : 'From Photo Gallery'}
                 </Text>
               </>
@@ -279,10 +280,10 @@ export function ImagePickerInput({
 
       {circle && !preview ? (
         <View className="items-center mt-3 px-4">
-          <Text className="text-xs font-extrabold text-content-muted text-center">
+          <Text className="text-xs font-bold text-content-muted text-center">
             {allowCamera ? 'Tap to add your photo' : 'Tap to select a photo'}
           </Text>
-          <Text className="text-[10px] text-content-faint mt-1 leading-relaxed text-center">
+          <Text className="text-[11px] text-content-faint mt-1 leading-relaxed text-center">
             {allowCamera ? 'Take one now, or choose from your gallery.' : 'From your photo gallery.'}
           </Text>
         </View>
@@ -294,7 +295,7 @@ export function ImagePickerInput({
           different next step from the member. */}
       {upload.phase === 'failed' && upload.error ? (
         <View className={`flex-row items-start mt-2 ${circle ? 'justify-center px-4' : ''}`}>
-          <Ionicons name="alert-circle-outline" size={14} color="#DC2626" />
+          <Ionicons name="alert-circle-outline" size={14} color={statusColours.error.solid} />
           <Text
             className={`text-[11px] font-semibold text-error-default ml-1.5 ${circle ? 'text-center' : 'flex-1'}`}
           >
@@ -312,7 +313,7 @@ export function ImagePickerInput({
           accessibilityLabel={`Remove ${label}`}
           className="mt-2 self-start"
         >
-          <Text className="text-[11px] font-black text-content-muted">Remove</Text>
+          <Text className="text-[11px] font-bold text-content-muted">Remove</Text>
         </TouchableOpacity>
       ) : null}
     </View>

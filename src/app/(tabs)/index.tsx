@@ -54,7 +54,7 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { feedbackFor, useHomeFeed, useRecommendationFeedback } from '@/hooks/recommendations';
 import { routeForRecommendation } from '@/lib/api/recommendations-api';
 import type { FeedSection, Recommendation } from '@/types/recommendations';
-import { useThemeTokens } from '@/design-system';
+import { fixedColours, useThemeTokens } from '@/design-system';
 import { readSearch } from '@/lib/platform/search-intent';
 import { resolveSearch } from '@/lib/platform/search-place';
 import { outsideMessage, searchAtHome, sentenceParams } from '@/lib/platform/search-sentence';
@@ -272,7 +272,7 @@ export default function HomeScreen() {
               className="flex-row items-center mt-0.5"
               activeOpacity={0.7}
             >
-              <Text className="text-sm font-extrabold text-content-primary mr-1">
+              <Text className="text-sm font-bold text-content-primary mr-1">
                 📍 {locationLabel(activeLocation)}
               </Text>
               <Text className="text-xs text-content-muted font-bold">· {activeLocation.flag} ▾</Text>
@@ -317,7 +317,7 @@ export default function HomeScreen() {
             <View
               className="w-full h-14 bg-surface-card rounded-2xl border border-faint flex-row items-center pl-4 pr-2"
               style={{
-                shadowColor: '#000',
+                shadowColor: fixedColours.black,
                 shadowOffset: { width: 0, height: 4 },
                 shadowOpacity: 0.05,
                 shadowRadius: 10,
@@ -397,7 +397,7 @@ export default function HomeScreen() {
                 <View className="flex-row items-center">
                   <Text className="text-xl mr-3">🌍</Text>
                   <View className="flex-1">
-                    <Text className="text-sm font-black text-content-strong">
+                    <Text className="text-sm font-bold text-content-strong">
                       Choose your communities
                     </Text>
                     <Text className="text-xs font-semibold text-content-muted mt-0.5 leading-relaxed">
@@ -429,13 +429,13 @@ export default function HomeScreen() {
                     size={40}
                   />
                   <View className="flex-1 ml-3">
-                    <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest">
+                    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
                       Your community
                     </Text>
-                    <Text className="text-sm font-black text-content-strong mt-0.5">
+                    <Text className="text-sm font-bold text-content-strong mt-0.5">
                       {(communityContext.activeCommunity ?? communityContext.primaryCommunity)!.name}
                     </Text>
-                    <Text className="text-[10px] font-bold text-content-muted mt-0.5">
+                    <Text className="text-[11px] font-bold text-content-muted mt-0.5">
                       {communityOriginLabel(
                         (communityContext.activeCommunity ?? communityContext.primaryCommunity)!
                       )}
@@ -456,7 +456,7 @@ export default function HomeScreen() {
                     onPress={() => router.push('/community')}
                     className="ml-2"
                   >
-                    <Text className="text-[10px] font-bold text-primary-600">All communities</Text>
+                    <Text className="text-[11px] font-bold text-primary-600">All communities</Text>
                   </TouchableOpacity>
                 </View>
               </TouchableOpacity>
@@ -529,7 +529,7 @@ export default function HomeScreen() {
               >
                 <Text className="text-xl mr-3">✨</Text>
                 <View className="flex-1">
-                  <Text className="text-sm font-black text-content-strong">
+                  <Text className="text-sm font-bold text-content-strong">
                     These are popular picks, not yours yet
                   </Text>
                   <Text className="text-xs font-semibold text-content-muted mt-0.5 leading-relaxed">
@@ -621,7 +621,7 @@ function FeedSectionRail({
           profile can still cold-start one rail by never having used that part of
           the app. Saying so is what makes the rail's contents explicable. */}
       {section.isColdStart ? (
-        <Text className="px-6 mb-2 text-[10px] font-bold text-content-faint uppercase tracking-wider">
+        <Text className="px-6 mb-2 text-[11px] font-bold text-content-faint uppercase tracking-wider">
           Popular picks
         </Text>
       ) : null}

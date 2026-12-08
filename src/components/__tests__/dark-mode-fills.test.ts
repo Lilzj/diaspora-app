@@ -36,6 +36,11 @@ const path = require('path') as {
 
 const SRC = path.join(process.cwd(), 'src');
 
+/** The config as NativeWind loads it; its theme is generated from tokens.ts. */
+const TAILWIND = require(path.join(process.cwd(), 'tailwind.config.js')) as {
+  theme: { extend: { colors: Record<string, Record<string, string>> } };
+};
+
 const PALETTE =
   'primary|secondary|accent|amber|emerald|orange|rose|red|green|blue|teal|purple|yellow|' +
   'indigo|sky|pink|lime|cyan|violet|fuchsia|slate|gray|zinc|stone|neutral';
@@ -94,10 +99,10 @@ describe('dark mode', () => {
 
   it('gives the status colours a dark value', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'global.css'), 'utf8');
-    const config = fs.readFileSync(path.join(process.cwd(), 'tailwind.config.js'), 'utf8');
+    const colors = TAILWIND.theme.extend.colors;
 
     for (const tone of ['success', 'warning', 'error', 'info']) {
-      expect(config).toContain(`default: 'rgb(var(--color-${tone}) / <alpha-value>)'`);
+      expect(colors[tone].default).toBe(`rgb(var(--color-${tone}) / <alpha-value>)`);
       // Once in :root and once under prefers-color-scheme: dark.
       expect(css.split(`--color-${tone}:`).length - 1).toBe(2);
     }
@@ -107,13 +112,15 @@ describe('dark mode', () => {
 describe('a status fill with white text on it', () => {
   // `*-default` lightens in dark mode, which is right for text and wrong for a
   // button: white on #F87171 or #4ADE80 does not read. Those use `*-solid`.
+  // Warning's is #B45309, not #D97706: white on that was 3.19:1, and it sat
+  // beside brand amber (visual audit VI-021).
   it('uses the fixed shade', () => {
     const button = fs.readFileSync(path.join(SRC, 'components', 'Button.tsx'), 'utf8');
-    const config = fs.readFileSync(path.join(process.cwd(), 'tailwind.config.js'), 'utf8');
+    const colors = TAILWIND.theme.extend.colors;
 
     expect(button).toContain("danger: 'bg-error-solid");
-    for (const [tone, hex] of [['success', '#16A34A'], ['warning', '#D97706'], ['error', '#DC2626'], ['info', '#2563EB']]) {
-      expect(config).toMatch(new RegExp(`${tone}: \{[^}]*?solid: '${hex}'`));
+    for (const [tone, hex] of [['success', '#16A34A'], ['warning', '#B45309'], ['error', '#DC2626'], ['info', '#2563EB']]) {
+      expect(colors[tone].solid).toBe(hex);
     }
   });
 });

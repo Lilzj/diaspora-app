@@ -195,7 +195,7 @@ export default function GivingScreen() {
               <>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-base font-black tracking-tight mb-3"
+                  className="text-base font-bold tracking-tight mb-3"
                   accessibilityRole="header"
                 >
                   Repeating gifts
@@ -218,7 +218,7 @@ export default function GivingScreen() {
                         <View className="flex-1 pr-3">
                           <Text
                             style={{ color: tokens.color.text.primary }}
-                            className="text-sm font-black tracking-tight"
+                            className="text-sm font-bold tracking-tight"
                             numberOfLines={2}
                           >
                             {schedule.causeTitle ?? schedule.causeCode}
@@ -316,7 +316,7 @@ export default function GivingScreen() {
                         >
                           <Text
                             style={{ color: tokens.color.text.primary }}
-                            className="text-[11px] font-black uppercase tracking-wider"
+                            className="text-[11px] font-bold uppercase tracking-wider"
                           >
                             {cancelStanding.isPending ? 'Stopping…' : 'Stop this gift'}
                           </Text>
@@ -345,7 +345,7 @@ export default function GivingScreen() {
               <>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-base font-black tracking-tight mb-3"
+                  className="text-base font-bold tracking-tight mb-3"
                   accessibilityRole="header"
                 >
                   Donations
@@ -365,7 +365,7 @@ export default function GivingScreen() {
               <>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className={`text-base font-black tracking-tight mb-3 ${donations.length > 0 ? 'mt-8' : ''}`}
+                  className={`text-base font-bold tracking-tight mb-3 ${donations.length > 0 ? 'mt-8' : ''}`}
                   accessibilityRole="header"
                 >
                   Contributions
@@ -454,10 +454,10 @@ function ContributionRow({ contribution }: { contribution: Contribution }) {
         <AmountDisplay value={contribution.amount} size="medium" tone={status.isSettled ? 'default' : 'muted'} />
       ) : (
         <View className="items-end">
-          <Text style={{ color: tokens.color.text.primary }} className="text-base font-black tracking-tight">
+          <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold tracking-tight">
             {contribution.pledgeQuantity ?? '—'}
           </Text>
-          <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold uppercase tracking-wider">
+          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider">
             {contribution.pledgeUnit ?? 'pledged'}
           </Text>
         </View>
@@ -480,7 +480,7 @@ function AnonymousNote() {
         <Ionicons name="eye-off-outline" size={15} color={tokens.color.text.secondary} />
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Anonymous gifts
         </Text>

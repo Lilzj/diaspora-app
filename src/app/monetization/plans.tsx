@@ -23,7 +23,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import {
   AccessGate,
   FinancialErrorInline,
@@ -174,7 +174,7 @@ export default function PlansScreen() {
           <View className="mb-6">
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+              className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
             >
               What are you using Diaspora for?
             </Text>
@@ -277,7 +277,7 @@ export default function PlansScreen() {
               style={{ backgroundColor: tokens.color.primary[500] }}
               className="h-14 rounded-full items-center justify-center"
             >
-              <Text style={{ color: '#FFFFFF' }} className="text-sm font-black tracking-tight">
+              <Text style={{ color: fixedColours.white }} className="text-sm font-bold tracking-tight">
                 {selected.relativeToCurrent === 'downgrade' ? 'Move to' : 'Upgrade to'} {selected.plan.name}
               </Text>
             </TouchableOpacity>

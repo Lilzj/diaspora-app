@@ -24,7 +24,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { useTheme } from '@/design-system';
+import { fontWeight as weight, useTheme } from '@/design-system';
 import {
   FinancialErrorInline,
   PaymentConfirmButton,
@@ -219,7 +219,7 @@ export default function ConvertRewardsScreen() {
           <Ionicons name="swap-horizontal-outline" size={40} color={tokens.color.text.placeholder} />
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black tracking-tight mt-4 text-center"
+            className="text-base font-bold tracking-tight mt-4 text-center"
           >
             You cannot convert points right now
           </Text>
@@ -274,7 +274,7 @@ export default function ConvertRewardsScreen() {
             */}
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-3xl font-black tracking-tight"
+              className="text-3xl font-bold tracking-tight"
               accessibilityLabel={formatMoney(completed.netValue)}
             >
               {formatMoney(completed.netValue)}
@@ -303,7 +303,7 @@ export default function ConvertRewardsScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="h-12 rounded-full items-center justify-center mt-8"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">Back to wallet</Text>
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">Back to wallet</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -333,7 +333,7 @@ export default function ConvertRewardsScreen() {
             accessible
             accessibilityLabel={`You have ${balance?.available.toLocaleString() ?? 0} points. ${policy.pointsPerMajorUnit.toLocaleString()} points is worth 1 ${policy.currency}.${holdSentence ? ` ${holdSentence}` : ''}`}
           >
-            <Text style={{ color: tokens.color.text.secondary }} className="text-[10px] font-black uppercase tracking-widest mb-2">
+            <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold uppercase tracking-widest mb-2">
               The rate
             </Text>
             {/*
@@ -367,7 +367,7 @@ export default function ConvertRewardsScreen() {
         <View className="mt-6">
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black uppercase tracking-widest mb-2"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2"
           >
             How many points?
           </Text>
@@ -387,7 +387,7 @@ export default function ConvertRewardsScreen() {
               style={{
                 color: tokens.color.text.primary,
                 fontSize: 28,
-                fontWeight: '800',
+                fontWeight: weight.extrabold,
                 paddingVertical: 16,
                 flex: 1,
                 fontVariant: ['tabular-nums'],
@@ -395,7 +395,7 @@ export default function ConvertRewardsScreen() {
             />
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               points
             </Text>
@@ -418,7 +418,7 @@ export default function ConvertRewardsScreen() {
                 It said "Use all N" with N the whole balance while filling in
                 the capped number, so the field disagreed with the button.
               */}
-              <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-black uppercase tracking-wider">
+              <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
                 {isCapped
                   ? `Use the most you can (${useMost.toLocaleString()})`
                   : `Use all ${useMost.toLocaleString()}`}

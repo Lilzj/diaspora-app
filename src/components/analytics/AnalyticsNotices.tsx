@@ -109,7 +109,7 @@ export function AnalyticsGapNotice({ gapKey, compact = false, detail }: Analytic
         <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {isDev ? 'Development data · not measured' : 'Not available yet'}
         </Text>
@@ -125,7 +125,7 @@ export function AnalyticsGapNotice({ gapKey, compact = false, detail }: Analytic
       {isDev && !compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 leading-relaxed"
+          className="text-[11px] font-bold mt-2 leading-relaxed"
         >
           {gap.id} · needs {gap.missingBackendCapability[0]}
         </Text>
@@ -163,7 +163,7 @@ export function AnalyticsGapUnavailable({ gapKey }: { gapKey: string }) {
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black tracking-tight text-center"
+        className="text-base font-bold tracking-tight text-center"
       >
         Not available yet
       </Text>
@@ -297,7 +297,7 @@ export function DataStatusBadge({
       <Ionicons name={presentation.icon} size={compact ? 10 : 12} color={colour} />
       <Text
         style={{ color: colour }}
-        className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest ml-1`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
       >
         {presentation.label}
       </Text>
@@ -366,7 +366,7 @@ export function MetricProvenance({
       <Ionicons name={icon} size={compact ? 9 : 10} color={colour} />
       <Text
         style={{ color: colour }}
-        className={`${compact ? 'text-[8px]' : 'text-[9px]'} font-black uppercase tracking-widest ml-1`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
       >
         {label}
       </Text>
@@ -417,7 +417,7 @@ export function FreshnessIndicator({
         <Ionicons name="time-outline" size={11} color={tokens.color.text.disabled} />
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-bold ml-1.5"
+          className="text-[11px] font-bold ml-1.5"
         >
           {computed ? `Updated ${computed}` : 'No update date published'}
           {showSource && freshness.sourceName ? ` · ${freshness.sourceName}` : ''}
@@ -427,7 +427,7 @@ export function FreshnessIndicator({
       {freshness.methodology ? (
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold mt-1 leading-relaxed"
+          className="text-[11px] font-semibold mt-1 leading-relaxed"
         >
           {freshness.methodology}
         </Text>
@@ -436,7 +436,7 @@ export function FreshnessIndicator({
       {timezoneNote ? (
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold mt-1 leading-relaxed"
+          className="text-[11px] font-semibold mt-1 leading-relaxed"
         >
           {timezoneNote}
         </Text>
@@ -444,12 +444,12 @@ export function FreshnessIndicator({
 
       {freshness.limitations?.map((limitation) => (
         <View key={limitation} className="flex-row items-start mt-1">
-          <Text style={{ color: tokens.color.warning.default }} className="text-[10px] font-black mr-1">
+          <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold mr-1">
             ·
           </Text>
           <Text
             style={{ color: tokens.color.warning.default }}
-            className="text-[10px] font-semibold flex-1 leading-relaxed"
+            className="text-[11px] font-semibold flex-1 leading-relaxed"
           >
             {limitation}
           </Text>
@@ -506,7 +506,7 @@ export function SuppressionNote() {
       accessible
       accessibilityRole="text"
       style={{ color: tokens.color.text.disabled }}
-      className="text-[10px] font-semibold leading-relaxed mt-2"
+      className="text-[11px] font-semibold leading-relaxed mt-2"
     >
       Some figures are withheld where the group they cover is small enough that publishing a number
       could identify the people in it. That is deliberate, and it applies to everyone.

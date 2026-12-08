@@ -75,7 +75,7 @@ export function EarnPointsList({ rules }: { rules: WireReputationRule[] }) {
                 </View>
                 <Text
                   style={{ color: tokens.color.primary[500], fontVariant: ['tabular-nums'] }}
-                  className="text-[13px] font-black"
+                  className="text-[13px] font-bold"
                 >
                   +{rule.creditPoints}
                 </Text>

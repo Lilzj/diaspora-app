@@ -14,7 +14,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCardSkeleton,
@@ -147,8 +147,8 @@ export default function CommunityGrantsScreen() {
                   className="flex-1 rounded-xl py-2.5 items-center"
                 >
                   <Text
-                    style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-[11px] font-black"
+                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-[11px] font-bold"
                   >
                     {item.label}
                   </Text>
@@ -173,7 +173,7 @@ export default function CommunityGrantsScreen() {
           >
             <Text
               style={{ color: tokens.color.warning.default }}
-              className="text-[13px] font-black"
+              className="text-[13px] font-bold"
             >
               ⏳ {needsResponse.length}{' '}
               {needsResponse.length === 1 ? 'application needs' : 'applications need'} something
@@ -216,8 +216,8 @@ export default function CommunityGrantsScreen() {
                       className="rounded-full border px-3.5 py-2 mr-2"
                     >
                       <Text
-                        style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                        className="text-[11px] font-black"
+                        style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                        className="text-[11px] font-bold"
                       >
                         {item === 'all' ? 'All' : grantCategoryLabel(item)}
                       </Text>
@@ -283,7 +283,7 @@ export default function CommunityGrantsScreen() {
 
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold text-center mt-2 mb-4 leading-relaxed"
+          className="text-[11px] font-semibold text-center mt-2 mb-4 leading-relaxed"
         >
           A panel at Diaspora decides every grant. Nothing about eligibility or a decision is worked
           out on your phone.

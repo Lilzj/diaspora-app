@@ -43,6 +43,7 @@ import { useKnowledgeSearchStore } from '@/store/knowledge-search';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useGuideCategories, useGuideSearch } from '@/hooks/guides';
 import type { GuideCardResponse, GuideSortKey } from '@/types/guides';
+import { palettes } from '@/design-system/tokens';
 
 /**
  * The Hub's four chips, in the contract's spelling.
@@ -121,7 +122,7 @@ export default function KnowledgeGuidesScreen() {
           ListFooterComponent={
             results.isFetchingMore ? (
               <View className="py-4 items-center">
-                <ActivityIndicator color="#F59300" />
+                <ActivityIndicator color={palettes.primary[500]} />
               </View>
             ) : undefined
           }

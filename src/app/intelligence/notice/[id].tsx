@@ -24,6 +24,7 @@ import {
 } from '@/components/community-social';
 import { useContentComments, useContentEngagement, useReact } from '@/hooks/community-social';
 import { useNotification } from '@/providers/notification-provider';
+import { palettes } from '@/design-system/tokens';
 
 function day(iso: string | null): string | null {
   if (!iso) return null;
@@ -65,7 +66,7 @@ export default function NoticeScreen() {
         accessible
         accessibilityLabel="Loading notice"
       >
-        <ActivityIndicator color="#F59300" />
+        <ActivityIndicator color={palettes.primary[500]} />
       </SafeAreaView>
     );
   }
@@ -74,14 +75,14 @@ export default function NoticeScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
         <Text className="text-4xl mb-3">📢</Text>
-        <Text className="text-base font-black text-content-primary text-center">
+        <Text className="text-base font-bold text-content-primary text-center">
           This notice is not available
         </Text>
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
           {error ?? 'It may have been withdrawn or replaced.'}
         </Text>
         <TouchableOpacity onPress={() => backOr()} className="mt-6 bg-surface-muted px-4 py-2.5 rounded-xl">
-          <Text className="text-xs font-black text-content-secondary uppercase">Go back</Text>
+          <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -101,13 +102,13 @@ export default function NoticeScreen() {
         ListHeaderComponent={
           <View className="px-6 pt-6">
             <View className="flex-row items-center flex-wrap mb-3">
-              <Text className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md mr-2 bg-surface-muted text-content-secondary">
+              <Text className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md mr-2 bg-surface-muted text-content-secondary">
                 {card.severity}
               </Text>
               <Text className="text-[11px] font-bold text-content-faint">{card.categoryName}</Text>
             </View>
 
-            <Text className="text-2xl font-black text-content-primary leading-snug mb-2">
+            <Text className="text-2xl font-bold text-content-primary leading-snug mb-2">
               {card.title}
             </Text>
 
@@ -141,7 +142,7 @@ export default function NoticeScreen() {
                 accessibilityRole="link"
                 className="bg-surface-card border border-subtle rounded-2xl p-4 items-center"
               >
-                <Text className="text-xs font-black text-content-secondary uppercase tracking-widest">
+                <Text className="text-xs font-bold text-content-secondary uppercase tracking-widest">
                   Read the source
                 </Text>
               </TouchableOpacity>
@@ -160,7 +161,7 @@ export default function NoticeScreen() {
             ) : null}
 
             <View className="mt-8">
-              <Text className="text-lg font-black text-content-primary mb-4">💬 Discussion</Text>
+              <Text className="text-lg font-bold text-content-primary mb-4">💬 Discussion</Text>
               <CommentThreadComposer {...comments.composer} />
             </View>
           </View>

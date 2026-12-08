@@ -416,7 +416,7 @@ export default function SearchScreen() {
             >
               <View className="flex-row items-center">
                 <Text className="text-sm mr-2">📍</Text>
-                <Text className="text-xs font-black text-content-strong">
+                <Text className="text-xs font-bold text-content-strong">
                   Search Near: {locationLabel(activeLocation)}
                 </Text>
               </View>
@@ -552,7 +552,7 @@ export default function SearchScreen() {
           {filteredHelpTutorials.length > 0 && (
             <View className="mb-6">
               <View className="flex-row items-center justify-between mb-3 px-1">
-                <Text className="text-xs font-black text-content-faint uppercase tracking-widest">
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
                   ❓ Help &amp; Tutorials ({filteredHelpTutorials.length})
                 </Text>
               </View>
@@ -565,7 +565,7 @@ export default function SearchScreen() {
           {/* 👤 SERVICE PROVIDERS — GET /providers */}
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-3 px-1">
-              <Text className="text-xs font-black text-content-faint uppercase tracking-widest">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
                 👤 Service Providers
                 {providers.length > 0 ? ` (${providers.length})` : ''}
               </Text>

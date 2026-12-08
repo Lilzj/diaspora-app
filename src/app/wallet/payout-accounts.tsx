@@ -58,6 +58,7 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { PayoutDestination } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * How to draw a payout account.
@@ -329,7 +330,7 @@ export default function PayoutAccountsScreen() {
                   }}
                   className="flex-1 rounded-full py-3 items-center"
                 >
-                  <Text className="text-white text-[11px] font-black uppercase tracking-widest">
+                  <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
                     Save
                   </Text>
                 </TouchableOpacity>
@@ -346,7 +347,7 @@ export default function PayoutAccountsScreen() {
                 >
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-[11px] font-black uppercase tracking-widest"
+                    className="text-[11px] font-bold uppercase tracking-widest"
                   >
                     Cancel
                   </Text>
@@ -417,9 +418,9 @@ export default function PayoutAccountsScreen() {
                 className="rounded-full py-4 items-center mt-6"
               >
                 {startOnboarding.isPending ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
+                  <ActivityIndicator size="small" color={fixedColours.white} />
                 ) : (
-                  <Text className="text-white text-sm font-black uppercase tracking-widest">
+                  <Text className="text-white text-sm font-bold uppercase tracking-widest">
                     {destinations.length === 0 ? 'Add an account' : 'Add another'}
                   </Text>
                 )}
@@ -515,7 +516,7 @@ function DestinationRow({
           >
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[11px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               Check again
             </Text>
@@ -533,7 +534,7 @@ function DestinationRow({
         >
           <Text
             style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             Remove
           </Text>

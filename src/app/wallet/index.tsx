@@ -209,7 +209,7 @@ export default function WalletScreen() {
             style={{ borderColor: tokens.color.border.default }}
             className="border rounded-2xl p-4 mb-4"
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black mb-1">
+            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
               {checkout === 'complete' ? 'Payment sent' : 'Payment cancelled'}
             </Text>
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold leading-relaxed">
@@ -414,7 +414,7 @@ export default function WalletScreen() {
         <View className="flex-row items-center justify-between mt-8 mb-1">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black tracking-tight"
+            className="text-base font-bold tracking-tight"
             accessibilityRole="header"
           >
             Recent activity
@@ -426,7 +426,7 @@ export default function WalletScreen() {
             accessibilityLabel="See all transactions"
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-black uppercase tracking-wider">
+            <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
               See all
             </Text>
           </TouchableOpacity>
@@ -526,7 +526,7 @@ function NoWalletYet() {
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black text-center tracking-tight mb-2"
+        className="text-base font-bold text-center tracking-tight mb-2"
       >
         Your wallet opens after verification
       </Text>
@@ -546,7 +546,7 @@ function NoWalletYet() {
         style={{ backgroundColor: tokens.color.primary[500] }}
         className="h-11 px-6 rounded-full items-center justify-center mt-5"
       >
-        <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+        <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
           Start verification
         </Text>
       </TouchableOpacity>

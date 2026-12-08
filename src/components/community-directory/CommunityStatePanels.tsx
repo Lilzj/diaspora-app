@@ -268,7 +268,7 @@ export function CommunityUnavailablePanel({
 
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black text-center"
+          className="text-sm font-bold text-center"
         >
           {copy.title}
         </Text>

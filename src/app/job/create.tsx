@@ -372,7 +372,7 @@ export default function CreateJobScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#F59300" />
+          <ActivityIndicator size="large" className="text-primary-500" />
         </View>
       </SafeAreaView>
     );
@@ -383,7 +383,7 @@ export default function CreateJobScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <ScrollView className="flex-1 px-5 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
-          <Text className="text-lg font-black text-content-primary mb-2">Posting jobs is locked for now</Text>
+          <Text className="text-lg font-bold text-content-primary mb-2">Posting jobs is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Posting a job needs a verified Diaspora account. Once your account is verified, you can
             post straight away.
@@ -623,16 +623,16 @@ export default function CreateJobScreen() {
           {step === 3 ? (
             <View className="pb-8">
               <View className="bg-surface-card border border-line rounded-2xl p-4">
-                <Text className="text-[10px] font-bold text-content-tertiary uppercase">
+                <Text className="text-[11px] font-bold text-content-tertiary uppercase">
                   {JOB_TYPES.find((type) => type.value === form.jobType)?.label} · {categoryName}
                 </Text>
-                <Text className="text-base font-black text-content-primary mt-1">{form.title.trim() || 'Job title'}</Text>
+                <Text className="text-base font-bold text-content-primary mt-1">{form.title.trim() || 'Job title'}</Text>
                 <Text className="text-xs text-content-muted font-bold mt-1">🏢 {employerName}</Text>
                 <Text className="text-xs text-content-muted font-semibold mt-1">
                   📍 {[form.cityName.trim(), form.countryCode.trim().toUpperCase()].filter(Boolean).join(', ')} ·{' '}
                   {WORKPLACES.find((place) => place.value === form.workplaceType)?.label}
                 </Text>
-                <Text className="text-sm font-black text-primary-500 mt-3">{payLabel}</Text>
+                <Text className="text-sm font-bold text-primary-500 mt-3">{payLabel}</Text>
                 <Text className="text-xs text-content-secondary mt-3 leading-relaxed" numberOfLines={6}>
                   {form.description.trim()}
                 </Text>

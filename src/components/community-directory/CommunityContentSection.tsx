@@ -276,7 +276,7 @@ export function CommunityContentSection({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black"
+            className="text-sm font-bold"
           >
             {DOMAIN_LABELS[domain].title}
           </Text>
@@ -527,7 +527,7 @@ function CommunityLifeRow({
       {secondary ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-0.5"
+          className="text-[11px] font-bold mt-0.5"
         >
           {secondary}
         </Text>
@@ -535,7 +535,7 @@ function CommunityLifeRow({
       {place ? (
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-semibold mt-0.5"
+          className="text-[11px] font-semibold mt-0.5"
         >
           {place}
         </Text>

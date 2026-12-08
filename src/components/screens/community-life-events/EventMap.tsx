@@ -37,7 +37,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
             
             {/* Park Block */}
             <Rect x="75" y="20" width="100" height="60" rx="10" fill="#C5E8C5" />
-            <Text style={{ position: 'absolute', top: 40, left: 95 }} className="text-[10px] font-black text-content-muted uppercase tracking-widest">Green Park</Text>
+            <Text style={{ position: 'absolute', top: 40, left: 95 }} className="text-[11px] font-bold text-content-muted uppercase tracking-widest">Green Park</Text>
           </Svg>
         </View>
 
@@ -72,20 +72,20 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
         {selectedMapEvent && (
           <View className="absolute bottom-4 left-4 right-4 bg-surface-card/95 rounded-2xl p-3 border border-subtle shadow-xl flex-row items-center">
             <View className="flex-1 mr-2">
-              <Text className="text-[8px] font-black text-primary-500 uppercase tracking-widest">{selectedMapEvent.category}</Text>
-              <Text className="text-xs font-black text-content-primary leading-tight mt-0.5" numberOfLines={1}>{selectedMapEvent.title}</Text>
-              <Text className="text-[9px] text-content-muted font-bold mt-0.5">📍 {selectedMapEvent.location.areaName} · {selectedMapEvent.date}</Text>
+              <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">{selectedMapEvent.category}</Text>
+              <Text className="text-xs font-bold text-content-primary leading-tight mt-0.5" numberOfLines={1}>{selectedMapEvent.title}</Text>
+              <Text className="text-[11px] text-content-muted font-bold mt-0.5">📍 {selectedMapEvent.location.areaName} · {selectedMapEvent.date}</Text>
             </View>
             <TouchableOpacity
               onPress={() => router.push(`/community-life/event/${selectedMapEvent.id}`)}
               className="bg-primary-500 px-3.5 py-2 rounded-xl"
             >
-              <Text className="text-white font-black text-[10px]">DETAILS</Text>
+              <Text className="text-white font-bold text-[11px]">DETAILS</Text>
             </TouchableOpacity>
           </View>
         )}
       </View>
-      <Text className="text-[10px] text-content-faint font-bold text-center">Tap red markers to view event callouts</Text>
+      <Text className="text-[11px] text-content-faint font-bold text-center">Tap red markers to view event callouts</Text>
     </View>
   );
 }

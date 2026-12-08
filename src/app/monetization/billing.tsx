@@ -244,7 +244,7 @@ export default function BillingScreen() {
                               </Text>
                             </View>
                             {charge.willRenew ? (
-                              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                                 {pricing.format(charge.amount)}
                               </Text>
                             ) : null}
@@ -370,7 +370,7 @@ export default function BillingScreen() {
                         </View>
 
                         <View className="items-end">
-                          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                             {pricing.format(charge.amount)}
                           </Text>
                           {charge.status !== 'Completed' ? (
@@ -422,7 +422,7 @@ export default function BillingScreen() {
                           {new Date(entry.refund.issuedAt).toLocaleDateString()}
                         </Text>
                       </View>
-                      <Text style={{ color: tokens.color.success.default }} className="text-sm font-black">
+                      <Text style={{ color: tokens.color.success.default }} className="text-sm font-bold">
                         {pricing.format(entry.refund.amount)}
                       </Text>
                     </TouchableOpacity>

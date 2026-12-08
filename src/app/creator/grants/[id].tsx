@@ -21,7 +21,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCard,
@@ -226,7 +226,7 @@ export default function GrantDetailScreen() {
               >
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-xs font-black uppercase tracking-wider"
+                  className="text-xs font-bold uppercase tracking-wider"
                 >
                   {actions.saveDraft.isPending ? 'Saving…' : 'Save draft'}
                 </Text>
@@ -250,8 +250,8 @@ export default function GrantDetailScreen() {
                 className="flex-1 rounded-full py-4 items-center"
               >
                 <Text
-                  style={{ color: canSubmit ? '#FFFFFF' : tokens.color.text.disabled }}
-                  className="text-xs font-black uppercase tracking-wider"
+                  style={{ color: canSubmit ? fixedColours.white : tokens.color.text.disabled }}
+                  className="text-xs font-bold uppercase tracking-wider"
                 >
                   {actions.submit.isPending ? 'Submitting…' : 'Submit'}
                 </Text>
@@ -272,7 +272,7 @@ export default function GrantDetailScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="rounded-full py-4 items-center"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">Apply</Text>
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">Apply</Text>
           </Pressable>
         ) : undefined
       }
@@ -285,7 +285,7 @@ export default function GrantDetailScreen() {
               <View className="flex-1 mr-3">
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-widest mb-1"
+                  className="text-[11px] font-bold uppercase tracking-widest mb-1"
                 >
                   {grant.fundingMinimum ? 'Up to' : 'Funding'}
                 </Text>
@@ -314,7 +314,7 @@ export default function GrantDetailScreen() {
                             ? tokens.color.error.default
                             : tokens.color.text.primary,
                     }}
-                    className="text-[13px] font-black"
+                    className="text-[13px] font-bold"
                   >
                     {grantWindow.text}
                   </Text>
@@ -373,7 +373,7 @@ export default function GrantDetailScreen() {
                   >
                     <Text
                       style={{ color: tokens.color.warning.default }}
-                      className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+                      className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
                     >
                       The panel needs
                     </Text>
@@ -389,7 +389,7 @@ export default function GrantDetailScreen() {
                     {application.respondByAt ? (
                       <Text
                         style={{ color: tokens.color.text.secondary }}
-                        className="text-[11px] font-black mt-2"
+                        className="text-[11px] font-bold mt-2"
                       >
                         Respond by {formatRelativeTime(application.respondByAt)}
                       </Text>
@@ -417,7 +417,7 @@ export default function GrantDetailScreen() {
                   >
                     <Text
                       style={{ color: tokens.color.error.default }}
-                      className="text-[12px] font-black"
+                      className="text-[12px] font-bold"
                     >
                       {actions.withdraw.isPending ? 'Withdrawing…' : 'Withdraw application'}
                     </Text>
@@ -534,7 +534,7 @@ export default function GrantDetailScreen() {
                           }}
                           className="w-5 h-5 rounded-md border-2 items-center justify-center mr-3 mt-0.5"
                         >
-                          {isTicked ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
+                          {isTicked ? <Ionicons name="checkmark" size={13} color={fixedColours.white} /> : null}
                         </View>
 
                         <Text
@@ -562,7 +562,7 @@ export default function GrantDetailScreen() {
 
           <Text
             style={{ color: tokens.color.text.disabled }}
-            className="text-[10px] font-semibold text-center mb-4 leading-relaxed"
+            className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
           >
             A panel at Diaspora reviews every application. Nothing about a decision happens on your
             phone.
@@ -597,7 +597,7 @@ function FormField({
     <View className="mb-4">
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-[13px] font-black mb-1"
+        className="text-[13px] font-bold mb-1"
       >
         {field.label}
         {field.isRequired ? (
@@ -632,8 +632,8 @@ function FormField({
                 className="rounded-full border px-3.5 py-2 mr-2 mb-2"
               >
                 <Text
-                  style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                  className="text-[11px] font-black"
+                  style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                  className="text-[11px] font-bold"
                 >
                   {option.label}
                 </Text>
@@ -666,7 +666,7 @@ function FormField({
       {field.maxLength && field.kind !== 'select' ? (
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-bold text-right mt-1"
+          className="text-[11px] font-bold text-right mt-1"
         >
           {field.maxLength - value.length} left
         </Text>

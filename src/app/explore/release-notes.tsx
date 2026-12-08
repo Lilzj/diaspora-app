@@ -58,8 +58,8 @@ export default function ReleaseNotesScreen() {
           <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
         </TouchableOpacity>
         <View>
-          <Text className="text-xl font-black text-content-primary tracking-tight">Release Notes</Text>
-          <Text className="text-[10px] text-content-faint font-bold uppercase tracking-wider">What&apos;s New</Text>
+          <Text className="text-xl font-bold text-content-primary tracking-tight">Release Notes</Text>
+          <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider">What&apos;s New</Text>
         </View>
       </View>
 
@@ -74,7 +74,7 @@ export default function ReleaseNotesScreen() {
           </Text>
 
           <Text
-            className="text-base font-black text-content-primary text-center"
+            className="text-base font-bold text-content-primary text-center"
             accessibilityRole="header"
           >
             There are no release notes to show
@@ -96,7 +96,7 @@ export default function ReleaseNotesScreen() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Text className="text-white font-black text-xs">Go back</Text>
+            <Text className="text-white font-bold text-xs">Go back</Text>
           </TouchableOpacity>
         </View>
 

@@ -75,7 +75,7 @@ export function PaymentPendingView({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xl font-black text-center tracking-tight mb-2"
+        className="text-xl font-bold text-center tracking-tight mb-2"
         accessibilityRole="header"
       >
         {hasTimedOut ? 'This is taking longer than usual' : 'Confirming your payment'}
@@ -112,7 +112,7 @@ export function PaymentPendingView({
         style={{ borderColor: tokens.color.border.default }}
         className="h-12 px-6 rounded-full border items-center justify-center"
       >
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
           {isChecking ? 'Checking…' : 'Check again'}
         </Text>
       </TouchableOpacity>
@@ -177,7 +177,7 @@ export function PaymentResultView({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xl font-black text-center tracking-tight mb-2"
+        className="text-xl font-bold text-center tracking-tight mb-2"
         accessibilityRole="header"
       >
         {headline}
@@ -217,7 +217,7 @@ export function PaymentResultView({
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="h-13 py-4 rounded-full items-center justify-center"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">
               {primaryAction.label}
             </Text>
           </TouchableOpacity>
@@ -233,7 +233,7 @@ export function PaymentResultView({
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-black uppercase tracking-wider"
+              className="text-xs font-bold uppercase tracking-wider"
             >
               {secondaryAction.label}
             </Text>
@@ -309,7 +309,7 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
               </Text>
             ) : null}
 
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold mt-2">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-2">
               {formatRelativeTime(refund.issuedAt)}
             </Text>
           </View>
@@ -341,7 +341,7 @@ export function RefundEligibilityNote({ payment }: { payment: PaymentIntent }) {
       style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
       className="rounded-2xl border p-4"
     >
-      <Text style={{ color: tokens.color.info.default }} className="text-[10px] font-black uppercase tracking-widest mb-1.5">
+      <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-bold uppercase tracking-widest mb-1.5">
         {partial ? 'Partially refunded' : 'Refunds'}
       </Text>
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">

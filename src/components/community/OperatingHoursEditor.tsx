@@ -29,6 +29,7 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import type { OperatingHourWire } from '@/lib/api/community-life-api';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * The days the platform accepts.
@@ -226,7 +227,7 @@ export function OperatingHoursEditor({
   return (
     <View className="bg-surface-card border border-subtle rounded-2xl p-4 gap-3">
       <View>
-        <Text className="text-xs font-black text-content-strong">Opening hours</Text>
+        <Text className="text-xs font-bold text-content-strong">Opening hours</Text>
         <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
           A day you leave blank is not published as closed — it is left unsaid. Use the note for
           anything two clock times cannot say.
@@ -239,7 +240,7 @@ export function OperatingHoursEditor({
         return (
           <View key={day} className="border-t border-faint pt-3">
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xs font-black text-content-secondary">{DAY_LABELS[day]}</Text>
+              <Text className="text-xs font-bold text-content-secondary">{DAY_LABELS[day]}</Text>
 
               <TouchableOpacity
                 accessibilityRole="switch"
@@ -251,7 +252,7 @@ export function OperatingHoursEditor({
                 }`}
               >
                 <Text
-                  className={`text-[10px] font-black uppercase tracking-widest ${
+                  className={`text-[11px] font-bold uppercase tracking-widest ${
                     draft.isClosed ? 'text-white' : 'text-content-muted'
                   }`}
                 >
@@ -313,9 +314,9 @@ export function OperatingHoursEditor({
           className="flex-1 bg-primary-500 rounded-full py-3 items-center"
         >
           {isSaving ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={fixedColours.white} />
           ) : (
-            <Text className="text-white text-[10px] font-black uppercase tracking-widest">
+            <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
               {filledCount === 0 ? 'Clear hours' : 'Save hours'}
             </Text>
           )}
@@ -327,7 +328,7 @@ export function OperatingHoursEditor({
           disabled={isSaving}
           className="border border-subtle rounded-full px-5 py-3 items-center"
         >
-          <Text className="text-[10px] font-black text-content-secondary uppercase tracking-widest">
+          <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
             Cancel
           </Text>
         </TouchableOpacity>

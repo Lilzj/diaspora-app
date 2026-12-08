@@ -138,7 +138,7 @@ export default function StartCommunityScreen() {
   };
 
   const label = (text: string) => (
-    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black mb-2 mt-5">
+    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-2 mt-5">
       {text}
     </Text>
   );
@@ -158,7 +158,7 @@ export default function StartCommunityScreen() {
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black ml-2"
+          className="text-base font-bold ml-2"
         >
           Start a community
         </Text>
@@ -207,7 +207,7 @@ export default function StartCommunityScreen() {
                 style={chip(type === option)}
                 className="rounded-full border px-3 py-2 mr-2 mb-2"
               >
-                <Text style={chipText(type === option)} className="text-xs font-black">
+                <Text style={chipText(type === option)} className="text-xs font-bold">
                   {communityTypeLabel(option)}
                 </Text>
               </TouchableOpacity>
@@ -304,7 +304,7 @@ export default function StartCommunityScreen() {
               style={chip(visibility === option)}
               className="rounded-xl border px-3 py-3 mb-2"
             >
-              <Text style={chipText(visibility === option)} className="text-sm font-black">
+              <Text style={chipText(visibility === option)} className="text-sm font-bold">
                 {option}
               </Text>
               <Text style={chipText(visibility === option)} className="text-xs font-bold mt-0.5">
@@ -348,7 +348,7 @@ export default function StartCommunityScreen() {
             {propose.isPending ? (
               <ActivityIndicator color={tokens.color.text.inverse} />
             ) : (
-              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-black">
+              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
                 Create community
               </Text>
             )}

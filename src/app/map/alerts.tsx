@@ -252,7 +252,7 @@ export default function CommunityAlertsScreen() {
             </Text>
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-xs font-black uppercase tracking-wider"
+              className="text-xs font-bold uppercase tracking-wider"
             >
               Choose a place
             </Text>
@@ -288,7 +288,7 @@ export default function CommunityAlertsScreen() {
             <View className="items-center py-10 px-6" testID="alerts-no-place">
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-base font-black text-center"
+                className="text-base font-bold text-center"
               >
                 Where should we look?
               </Text>
@@ -305,7 +305,7 @@ export default function CommunityAlertsScreen() {
                 style={{ backgroundColor: tokens.color.primary[500] }}
                 className="mt-4 px-5 py-2.5 rounded-xl"
               >
-                <Text className="text-white text-xs font-black uppercase tracking-wider">
+                <Text className="text-white text-xs font-bold uppercase tracking-wider">
                   Choose a place
                 </Text>
               </Pressable>
@@ -349,7 +349,7 @@ export default function CommunityAlertsScreen() {
                           style={{ backgroundColor: tokens.color.primary[500] }}
                           className="flex-1 py-2.5 rounded-xl items-center"
                         >
-                          <Text className="text-white text-[10px] font-black uppercase tracking-wider">
+                          <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
                             Read
                           </Text>
                         </Pressable>
@@ -375,7 +375,7 @@ export default function CommunityAlertsScreen() {
                         >
                           <Text
                             style={{ color: tokens.color.text.secondary }}
-                            className="text-[10px] font-black uppercase tracking-wider"
+                            className="text-[11px] font-bold uppercase tracking-wider"
                           >
                             Directions
                           </Text>
@@ -394,7 +394,7 @@ export default function CommunityAlertsScreen() {
                           >
                             <Text
                               style={{ color: tokens.color.text.secondary }}
-                              className="text-[10px] font-black uppercase tracking-wider"
+                              className="text-[11px] font-bold uppercase tracking-wider"
                             >
                               Share
                             </Text>

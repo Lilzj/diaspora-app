@@ -6,6 +6,7 @@ import type { JobCardResponse } from '@/types/jobs-hiring';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { placeOf } from '@/lib/platform/listing-place';
 import { JOB_TYPE_LABELS, describeSalary, describeSchedule, lastOpenDay, placesLeftLabel } from '@/lib/api/job-detail-api';
+import { fixedColours } from '@/design-system/tokens';
 
 interface JobCardProps {
   /** The card every job list sends: `GET /jobs`, an employer's jobs, similar jobs. */
@@ -193,7 +194,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
         activeOpacity={0.9}
         className="w-[280px] bg-surface-card rounded-2xl p-4 mr-4 border border-subtle"
         style={{
-          shadowColor: '#000',
+          shadowColor: fixedColours.black,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.08,
           shadowRadius: 8,
@@ -202,14 +203,14 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
       >
         <View className="flex-row justify-between items-start mb-2">
           <View className="bg-surface-background px-2 py-1 rounded-lg border border-faint">
-            <Text className="text-[10px] font-bold text-content-muted uppercase">{employmentType}</Text>
+            <Text className="text-[11px] font-bold text-content-muted uppercase">{employmentType}</Text>
           </View>
           <TouchableOpacity onPress={handleSaveToggle} className="w-8 h-8 rounded-full bg-surface-background items-center justify-center border border-faint">
             <Text className="text-xs">{saved ? '❤️' : '🤍'}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text className="text-base font-extrabold text-content-primary leading-snug mb-1" numberOfLines={2}>
+        <Text className="text-base font-bold text-content-primary leading-snug mb-1" numberOfLines={2}>
           {title}
         </Text>
 
@@ -234,8 +235,8 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
         {/* `mt-3` is the space the perks row took, which was always empty: no
             job card carries perks. */}
         <View className="flex-row items-center justify-between border-t border-faint pt-3 mt-3">
-          <Text className="text-base font-black text-primary-500">{getSalaryDisplay()}</Text>
-          <Text className="text-[10px] text-content-faint font-bold">{getDaysRemaining()}</Text>
+          <Text className="text-base font-bold text-primary-500">{getSalaryDisplay()}</Text>
+          <Text className="text-[11px] text-content-faint font-bold">{getDaysRemaining()}</Text>
         </View>
       </TouchableOpacity>
     );
@@ -248,7 +249,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
       activeOpacity={0.9}
       className="bg-surface-card rounded-[24px] p-5 mb-4 border border-subtle"
       style={{
-        shadowColor: '#000',
+        shadowColor: fixedColours.black,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
         shadowRadius: 2,
@@ -259,12 +260,12 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
       <View className="flex-row items-center justify-between mb-3.5">
         <View className="flex-row items-center">
           <View className="bg-surface-background px-2.5 py-0.5 rounded-full border border-subtle">
-            <Text className="text-[10px] font-extrabold text-content-tertiary uppercase">{employmentType}</Text>
+            <Text className="text-[11px] font-bold text-content-tertiary uppercase">{employmentType}</Text>
           </View>
         </View>
 
         <View className="flex-row items-center">
-          <Text className="text-[10px] text-content-faint font-semibold mr-3">{getDaysRemaining()}</Text>
+          <Text className="text-[11px] text-content-faint font-semibold mr-3">{getDaysRemaining()}</Text>
           <TouchableOpacity onPress={handleSaveToggle} className="p-1">
             <Text className="text-base">{saved ? '❤️' : '🤍'}</Text>
           </TouchableOpacity>
@@ -273,7 +274,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
 
       {/* Opportunity details */}
       <View className="mb-3.5">
-        <Text className="text-base font-extrabold text-content-primary leading-snug mb-1">{title}</Text>
+        <Text className="text-base font-bold text-content-primary leading-snug mb-1">{title}</Text>
         <View className="flex-row items-center flex-wrap mt-1.5 gap-1.5">
           <Text className="text-sm font-bold text-content-tertiary mr-1">{employer.name}</Text>
           <CommunityTrustBadge
@@ -301,7 +302,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
       <View className="flex-row items-center justify-between border-t border-faint pt-4 mt-4">
         <View className="flex-1 min-w-0 mr-3">
           <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Salary</Text>
-          <Text className="text-lg font-black text-primary-500 mt-0.5" numberOfLines={2}>{getSalaryDisplay()}</Text>
+          <Text className="text-lg font-bold text-primary-500 mt-0.5" numberOfLines={2}>{getSalaryDisplay()}</Text>
         </View>
 
         <View className="flex-row gap-2 shrink-0">
@@ -324,7 +325,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
               job.canManage ? 'Opens your posting and its applicants' : 'Opens the job posting, where you can send your application'
             }
           >
-            <Text className="text-white font-extrabold text-sm">{actionLabel}</Text>
+            <Text className="text-white font-bold text-sm">{actionLabel}</Text>
           </TouchableOpacity>
         </View>
       </View>

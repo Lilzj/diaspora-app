@@ -75,10 +75,10 @@ function SavedRow({ title, subtitle, onPress }: { title: string; subtitle?: stri
       accessibilityLabel={title}
     >
       <View className="flex-1 pr-2">
-        <Text className="text-[13px] font-black text-content-primary">{title}</Text>
+        <Text className="text-[13px] font-bold text-content-primary">{title}</Text>
         {subtitle ? <Text className="text-[11px] text-content-muted mt-0.5">{subtitle}</Text> : null}
       </View>
-      <Text className="text-content-tertiary text-xs font-extrabold">›</Text>
+      <Text className="text-content-tertiary text-xs font-bold">›</Text>
     </TouchableOpacity>
   );
 }

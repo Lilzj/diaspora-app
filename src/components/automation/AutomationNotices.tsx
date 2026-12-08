@@ -105,7 +105,7 @@ export function AutomationGapNotice({ gapKey, compact = false, detail }: Automat
         <Ionicons name="construct-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Not available yet
         </Text>
@@ -121,7 +121,7 @@ export function AutomationGapNotice({ gapKey, compact = false, detail }: Automat
       {!compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 tracking-wide"
+          className="text-[11px] font-bold mt-2 tracking-wide"
           selectable
         >
           {gap.id}
@@ -163,7 +163,7 @@ export function SimulationMarker({ subject = 'This', compact = false }: Simulati
       <Ionicons name="flask-outline" size={compact ? 10 : 12} color={tokens.color.info.default} />
       <Text
         style={{ color: tokens.color.info.default }}
-        className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest ml-1`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
       >
         Simulated
       </Text>
@@ -224,7 +224,7 @@ export function AutomationStatusBadge({
       >
         <Text
           style={{ color: colors.text }}
-          className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest`}
+          className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
         >
           {presentation.label}
         </Text>
@@ -262,7 +262,7 @@ export function RunStatusBadge({ status, isSimulated, compact = false }: RunStat
       >
         <Text
           style={{ color: colors.text }}
-          className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest`}
+          className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
         >
           {presentation.label}
         </Text>
@@ -336,7 +336,7 @@ export function SupportBadge({ support, compact = false }: SupportBadgeProps) {
     >
       <Text
         style={{ color: colors.text }}
-        className={`${compact ? 'text-[9px]' : 'text-[10px]'} font-black uppercase tracking-widest`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
       >
         {presentation.label}
       </Text>
@@ -423,7 +423,7 @@ export function AutomationErrorNotice({
             >
               <Text
                 style={{ color: tokens.color.text.inverse }}
-                className="text-xs font-black"
+                className="text-xs font-bold"
               >
                 {actionLabel}
               </Text>
@@ -438,7 +438,7 @@ export function AutomationErrorNotice({
               style={{ borderColor: tokens.color.surface.border }}
               className="rounded-xl border px-3.5 py-2"
             >
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                 Try again
               </Text>
             </Pressable>
@@ -533,7 +533,7 @@ export function DependencyList({
               {dependency.gapId ? (
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9px] font-bold mt-1 tracking-wide"
+                  className="text-[11px] font-bold mt-1 tracking-wide"
                   selectable
                 >
                   {dependency.gapId}
@@ -549,7 +549,7 @@ export function DependencyList({
                 >
                   <Text
                     style={{ color: tokens.color.primary[600] }}
-                    className="text-[11px] font-black"
+                    className="text-[11px] font-bold"
                   >
                     {dependency.actionLabel} →
                   </Text>
@@ -565,7 +565,7 @@ export function DependencyList({
                 >
                   <Text
                     style={{ color: tokens.color.primary[600] }}
-                    className="text-[11px] font-black"
+                    className="text-[11px] font-bold"
                   >
                     {dependency.actionLabel} →
                   </Text>

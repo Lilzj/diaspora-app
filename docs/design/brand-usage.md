@@ -1,0 +1,93 @@
+# Brand usage
+
+How Diaspora's colours, type and shapes are used. The values live in
+`src/design-system/tokens.ts`. Every class below is generated from that file, and the
+tests named at the end enforce these rules. The owner settled seven decisions on
+8 Dec 2026 (OD-1 to OD-7, end of this page); this page writes them out.
+
+## Colour roles
+
+| Colour | Value | What it is for | What it is not for |
+|---|---|---|---|
+| **Amber** (primary) | `#F59300` | The one primary action on a screen; the active bottom-navigation item; brand moments (the logo, onboarding); progress (spinners, progress bars). | Links, tags, eyebrows, icons, counters, selected chips or tabs, warnings. |
+| **Teal** (secondary) | `#0D7C66` light, `#3DD4B3` dark | Money and points (`text-money`). Selection controls: switches, checkboxes, radios, check marks (`selection.control`). | Links and information. |
+| **Coral** (accent) | `#E8533A` | A chart series (the third). | Anything else, until the owner assigns it a role. |
+| **Neutrals** | `neutral` ramp | Surfaces, text, lines and dividers: everything without a role above. | — |
+| **Status** | success, warning, error, info | Outcomes and system state, always with an icon or a word as well as the colour. | Decoration. |
+
+### Amber
+
+- **On an amber fill, labels and icons are near-black** (`text-on-primary`, `#0F1117`).
+  That is 8.14:1; white was 2.32:1 and failed (OD-1).
+- **Amber as a word is `text-content-brand`** (`#924F00` light, 6.29:1; `#F59300` dark),
+  never `text-primary-500`, which fails as text on white.
+- **One amber action per screen.** A second action is outline or neutral. If everything is
+  amber, nothing is (OD-2).
+
+### Selection
+
+- A selected **filter chip** is inverse: `bg-selection-chip` with `text-selection-on-chip`
+  (near-black in light, near-white in dark).
+- The active **tab** is underlined with `border-selection-indicator`.
+- A **switch, checkbox, radio or check mark** uses `selection.control`, which is teal.
+- **A selected state never uses the primary button's amber fill (OD-7).** A selected filter
+  should not look like a button to press.
+
+### Status
+
+- **Text and icons:** `text-success-default`, `text-warning-default`, `text-error-default`,
+  `text-info-default`. These are the 700 shades in light mode, which keep small text near
+  4.5:1, and lighter shades in dark mode.
+- **A fill with white text on it** (a badge, the danger button): `bg-*-solid`.
+- **Warning is `#B45309`, never brand amber's neighbour `#D97706`**, and always carries an
+  icon. The two used to be indistinguishable (VI-021).
+
+### Charts
+
+- Use `tokens.color.chart.series`, in legend order. There is one set per scheme.
+- The colours are spaced in lightness, so the series stay apart in greyscale (VI-093).
+- There is no amber in the series.
+
+## Type
+
+- **The system font:** Roboto on Android, San Francisco on iOS. Nothing is loaded (OD-6).
+  `font-mono` is the platform's monospace.
+- **`Text`** (`src/components/Text.tsx`) is the type scale as a component: `variant`
+  (`display-*`, `heading-*`, `body-*`, `label-*`, `eyebrow`, `numeral-*`) and `tone` (the
+  colour roles above).
+- **Tailwind's named sizes are the token sizes:** `text-xs` 12, `text-sm` 14,
+  `text-base` 16, `text-lg` 18, `text-xl` 20, `text-2xl` 24, `text-3xl` 30, `text-4xl` 36
+  (OD-5: the 14 px rem stays, and the sizes are mapped).
+- **Floor:** readable text is 12 px or larger. 11 px is for the uppercase eyebrow only.
+- **Weight stops at bold.** 800 is for display numerals (balances, stats), through `Text`'s
+  `numeral-*` variants or the `fontWeight.extrabold` token. Nothing is 900.
+
+## Shape and space
+
+- **Cards** are `rounded-lg` (16 px). **Controls** (buttons, chips, inputs) are pills,
+  `rounded-full` (OD-4).
+- **Spacing** is a 4 px grid: `n` is `4n` px for every key, so `h-14` is 56 px, the large
+  button.
+
+## How it is held
+
+| Test | Fails when |
+|---|---|
+| `theme-sync.test.ts` | `global.css` or `theme.generated.json` differs from `tokens.ts`. Fix it with `npm run tokens:sync`. |
+| `hex-literals.test.ts` | A hex colour appears outside `src/design-system/` without an allow-list entry and a reason. |
+| `type-scale.test.ts` | Text is below 11 px, or weight is above bold outside the numerals. |
+| `palette-classes.test.ts` | A class names a palette step that does not exist. |
+| `dark-mode-fills.test.ts` | A fill cannot follow the scheme. |
+| `text-colour-on-containers.test.ts` | A text colour is set on a View, which React Native never passes to its Text. |
+
+## Owner decisions, 8 Dec 2026
+
+| # | Decision |
+|---|---|
+| OD-1 | Near-black `#0F1117` labels and icons on the `#F59300` fill. |
+| OD-2 | Amber only for the one primary action per screen, the active navigation item, brand moments and progress. |
+| OD-3 | Teal for money and points, and for selection controls. |
+| OD-4 | Cards 16 px; buttons, chips and inputs pill-shaped. |
+| OD-5 | Keep the 14 px rem; Tailwind's text sizes come from the typography tokens. |
+| OD-6 | The system font; Inter removed from the tokens. |
+| OD-7 | Selected filter chip inverse; active tab underlined. |
