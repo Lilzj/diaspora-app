@@ -430,6 +430,55 @@ describe('failure reporting', () => {
     });
   });
 
+  // 8 Dec 2026: sign-in counts down like a phone. The count is the whole
+  // message — no second line under it — and it names no credential, because
+  // the server sends it for an address with no account too.
+  it('says how many tries are left, and nothing else, when sign-in counts them', async () => {
+    auth
+      .onPost('/auth/login')
+      .reply(401, { code: 'Identity.User.InvalidCredentials', detail: 'Those sign-in details are not right.', attemptsRemaining: 4 });
+
+    const failure = await authApi
+      .loginWithPassword({ email: 'member@diaspora.test', password: 'a-long-passphrase' })
+      .catch((cause: unknown) => cause);
+
+    expect(failure).toMatchObject({ kind: 'InvalidRequest', message: 'You have 4 attempts left.' });
+    expect((failure as { hint?: string }).hint).toBeUndefined();
+  });
+
+  it('counts the last try in the singular', async () => {
+    auth.onPost('/auth/login').reply(401, { detail: 'Those sign-in details are not right.', attemptsRemaining: 1 });
+
+    await expect(authApi.loginWithPassword({ email: 'member@diaspora.test', password: 'a-long-passphrase' })).rejects.toMatchObject({
+      message: 'You have 1 attempt left.',
+    });
+  });
+
+  it('keeps the server’s words and the check-them hint when no count is sent', async () => {
+    auth.onPost('/auth/login').reply(401, { detail: 'Those sign-in details are not right.' });
+
+    await expect(authApi.loginWithPassword({ email: 'member@diaspora.test', password: 'a-long-passphrase' })).rejects.toMatchObject({
+      message: 'Those sign-in details are not right.',
+      hint: 'Check them and try again.',
+    });
+  });
+
+  it('reports a paused sign-in with the wait the server gave', async () => {
+    auth
+      .onPost('/auth/login')
+      .reply(
+        429,
+        { code: 'Identity.User.SignInPaused', detail: 'Too many attempts. Try again in 5 minutes.', retryAfter: 300 },
+        { 'retry-after': '300' }
+      );
+
+    await expect(authApi.loginWithPassword({ email: 'member@diaspora.test', password: 'a-long-passphrase' })).rejects.toMatchObject({
+      kind: 'RateLimited',
+      message: 'Too many attempts. Try again in 5 minutes.',
+      retryAfterSeconds: 300,
+    });
+  });
+
   it('surfaces the retry interval on a 429', async () => {
     auth
       .onPost('/auth/resend-otp')

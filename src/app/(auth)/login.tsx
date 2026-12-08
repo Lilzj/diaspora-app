@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +33,15 @@ import { routeForAccess } from '@/lib/platform/auth-destination';
  * +7 all belonged to the phone field and have gone with it. They are still in
  * `lib/calling-code.ts`, still used by registration, which is where a phone
  * number is genuinely required.
+ *
+ * ── Wrong passwords count down, like a phone (8 Dec 2026) ───────────────────
+ *
+ * Each wrong password says how many tries are left ("You have 4 attempts
+ * left."). The last one pauses signing in, and the server answers 429 with a
+ * `Retry-After`: the screen then says "Try again in 5 minutes." and the button
+ * counts down, disabled, until the pause is over. Each wrong password after a
+ * pause pauses it again, for longer — the server decides how long; this screen
+ * only shows it.
  */
 export default function LoginScreen() {
   const { tokens } = useTheme();
@@ -45,10 +54,40 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<{ message: string; hint: string | null } | null>(null);
 
+  // When signing in may be tried again, as a moment rather than a number of
+  // seconds left: JavaScript timers stop while the app is in the background,
+  // so a count that only went down on each tick would still show 4:59 after
+  // five minutes away. `now` is refreshed every second while a pause lasts.
+  const [pausedUntil, setPausedUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  const secondsLeft = pausedUntil == null ? 0 : Math.max(0, Math.ceil((pausedUntil - now) / 1000));
+  const isPaused = secondsLeft > 0;
+
+  useEffect(() => {
+    if (pausedUntil == null) return undefined;
+
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= pausedUntil) setPausedUntil(null);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [pausedUntil]);
+
   // Deliberately shallow. The server is the authority on whether an address
   // exists, and a stricter client-side pattern only ever rejects real addresses
   // — the member finds out on submit either way.
   const canContinue = email.trim().includes('@') && password.length > 0;
+
+  // A pause belongs to the address it was earned on. A member who mistyped
+  // their address can correct it and try at once; the server answers again
+  // if the corrected one is paused too.
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+    if (pausedUntil != null) setPausedUntil(null);
+  };
 
   /**
    * Signs in.
@@ -62,7 +101,8 @@ export default function LoginScreen() {
    * speculating about which half was wrong.
    */
   const handleSignIn = async () => {
-    if (!canContinue) return;
+    // The keyboard's Go key reaches here too, so a disabled button is not enough.
+    if (!canContinue || isPaused) return;
 
     setIsLoading(true);
     setError(null);
@@ -84,6 +124,19 @@ export default function LoginScreen() {
         router.replace('/access-gateway');
       }
     } catch (cause) {
+      // Signing in is paused: count down from the server's `Retry-After`.
+      if (
+        isIntegrationError(cause) &&
+        cause.kind === 'RateLimited' &&
+        cause.retryAfterSeconds != null &&
+        cause.retryAfterSeconds > 0
+      ) {
+        const start = Date.now();
+        setNow(start);
+        setPausedUntil(start + cause.retryAfterSeconds * 1000);
+        return;
+      }
+
       setError(
         isIntegrationError(cause)
           ? { message: cause.message, hint: cause.hint ?? null }
@@ -151,7 +204,7 @@ export default function LoginScreen() {
               testID="email-input"
               placeholder="you@example.com"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={handleEmailChange}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -227,8 +280,16 @@ export default function LoginScreen() {
           </TouchableOpacity>
 
           {/* Reported where it happened. The member stays on the screen with the
-              fields they need rather than being advanced past the failure. */}
-          {error ? (
+              fields they need rather than being advanced past the failure.
+              The pause is said in whole minutes, which change rarely enough to
+              announce; the seconds count down on the button instead. */}
+          {isPaused ? (
+            <View accessibilityRole="alert" className="mt-4">
+              <Text testID="sign-in-paused" className="text-error-default text-sm font-semibold">
+                Too many attempts. Try again in {minutesWord(Math.ceil(secondsLeft / 60))}.
+              </Text>
+            </View>
+          ) : error ? (
             <View accessibilityRole="alert" className="mt-4">
               <Text className="text-error-default text-sm font-semibold">{error.message}</Text>
               {error.hint ? (
@@ -240,9 +301,9 @@ export default function LoginScreen() {
 
         <View className="px-6 py-6">
           <Button
-            label="Sign in"
+            label={isPaused ? `Try again in ${clock(secondsLeft)}` : 'Sign in'}
             isLoading={isLoading}
-            disabled={!canContinue}
+            disabled={!canContinue || isPaused}
             onPress={handleSignIn}
           />
           <TouchableOpacity
@@ -257,4 +318,15 @@ export default function LoginScreen() {
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );
+}
+
+/** "1 minute", "5 minutes". Never "0 minutes": under a minute left still reads 1. */
+function minutesWord(minutes: number): string {
+  const whole = Math.max(1, minutes);
+  return `${whole} ${whole === 1 ? 'minute' : 'minutes'}`;
+}
+
+/** Seconds as a countdown clock: 299 reads "4:59", 3600 reads "60:00". */
+function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
