@@ -79,11 +79,11 @@ export default function MultiCommunityGapsScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-lg font-black"
+            className="text-lg font-bold"
           >
             What is not connected
           </Text>
-          <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
             Multi-community · {gaps.length} entries
           </Text>
         </View>
@@ -119,13 +119,13 @@ export default function MultiCommunityGapsScreen() {
                 <View key={status} className="flex-row items-center justify-between py-1">
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold flex-1 pr-2"
+                    className="text-[11px] font-bold flex-1 pr-2"
                   >
                     {status}
                   </Text>
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-[10px] font-black"
+                    className="text-[11px] font-bold"
                   >
                     {count}
                   </Text>
@@ -138,7 +138,7 @@ export default function MultiCommunityGapsScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-2"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2"
           >
             Feature flags
           </Text>
@@ -153,7 +153,7 @@ export default function MultiCommunityGapsScreen() {
               <View key={flag} className="flex-row items-center justify-between py-1">
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[10px] font-bold flex-1 pr-2"
+                  className="text-[11px] font-bold flex-1 pr-2"
                 >
                   {flag}
                 </Text>
@@ -222,14 +222,14 @@ function GapCard({
         <View style={{ backgroundColor: priorityTone.surface }} className="px-2 py-0.5 rounded-full">
           <Text
             style={{ color: priorityTone.color }}
-            className="text-[8px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {gap.priority}
           </Text>
         </View>
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-black ml-2 flex-1"
+          className="text-[11px] font-bold ml-2 flex-1"
         >
           {gap.id}
         </Text>
@@ -245,7 +245,7 @@ function GapCard({
       </Text>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-bold mt-0.5"
+        className="text-[11px] font-bold mt-0.5"
       >
         {gap.feature}
       </Text>
@@ -258,7 +258,7 @@ function GapCard({
         />
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[9px] font-bold ml-1"
+          className="text-[11px] font-bold ml-1"
         >
           {gap.frontendStatus} · owner {gap.owner} · {gap.recommendedPhase}
         </Text>
@@ -279,7 +279,7 @@ function GapCard({
             >
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-[10px] font-black"
+                className="text-[11px] font-bold"
               >
                 {contract.method} {contract.endpoint}
               </Text>
@@ -328,13 +328,13 @@ function Detail({
     <View className={compact ? 'mt-1.5' : 'mt-2.5'}>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[8px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {label}
       </Text>
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[10px] font-semibold leading-relaxed mt-0.5"
+        className="text-[11px] font-semibold leading-relaxed mt-0.5"
       >
         {body}
       </Text>
@@ -351,7 +351,7 @@ function DetailList({ label, items }: { label: string; items: string[] }) {
     <View className="mt-2.5">
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[8px] font-black uppercase tracking-widest mb-0.5"
+        className="text-[11px] font-bold uppercase tracking-widest mb-0.5"
       >
         {label}
       </Text>
@@ -359,7 +359,7 @@ function DetailList({ label, items }: { label: string; items: string[] }) {
         <Text
           key={index}
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-semibold leading-relaxed"
+          className="text-[11px] font-semibold leading-relaxed"
         >
           • {item}
         </Text>

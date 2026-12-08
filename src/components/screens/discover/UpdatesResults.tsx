@@ -41,7 +41,7 @@ export function UpdatesResults() {
       {filteredUpdates.length > 0 ? null : (
         <View className="bg-surface-card border border-subtle rounded-3xl p-6 items-center py-10 shadow-sm">
           <Text className="text-4xl mb-3">📢</Text>
-          <Text className="text-base font-black text-content-primary text-center tracking-tight">
+          <Text className="text-base font-bold text-content-primary text-center tracking-tight">
             Community updates aren&apos;t available yet
           </Text>
           <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed max-w-[280px]">
@@ -53,7 +53,7 @@ export function UpdatesResults() {
             onPress={() => router.push('/community-life')}
             className="bg-primary-500 px-6 py-3 rounded-full mt-5"
           >
-            <Text className="text-white font-black text-xs">
+            <Text className="text-white font-bold text-xs">
               See what is happening nearby →
             </Text>
           </TouchableOpacity>

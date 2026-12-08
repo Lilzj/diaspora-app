@@ -27,6 +27,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { canStartTrial, describeEntitlement } from '@/lib/domain/entitlements';
 import { GATED_FEATURES, type EntitlementDecision, type GatedFeature } from '@/types/monetization';
 import type { Subscription } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface LockedFeatureProps {
   decision: EntitlementDecision;
@@ -122,14 +123,14 @@ export function LockedFeature({
               <Ionicons name="lock-closed" size={12} color={tokens.color.text.placeholder} />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest ml-1"
+                className="text-[11px] font-bold uppercase tracking-widest ml-1"
               >
                 On a paid plan
               </Text>
             </View>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-base font-black tracking-tight mt-0.5"
+              className="text-base font-bold tracking-tight mt-0.5"
               accessibilityRole={compact ? undefined : 'header'}
             >
               {spec.title}
@@ -194,7 +195,7 @@ export function LockedFeature({
             style={{ backgroundColor: tokens.color.success.surface }}
             className="rounded-xl px-3.5 py-2.5 mt-3"
           >
-            <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-black">
+            <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold">
               {trial.headline}
             </Text>
             <Text
@@ -221,7 +222,7 @@ export function LockedFeature({
               style={{ backgroundColor: tokens.color.primary[500] }}
               className="h-13 rounded-full items-center justify-center mt-4 py-3.5"
             >
-              <Text style={{ color: '#FFFFFF' }} className="text-sm font-black tracking-tight">
+              <Text style={{ color: fixedColours.white }} className="text-sm font-bold tracking-tight">
                 {trial ? `Start ${plan.trialDays}-day free trial` : `Get ${plan.name}`}
               </Text>
             </TouchableOpacity>
@@ -235,7 +236,7 @@ export function LockedFeature({
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 className="items-center justify-center mt-3"
               >
-                <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+                <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                   Compare all plans
                 </Text>
               </TouchableOpacity>
@@ -278,7 +279,7 @@ function PlanLine({
       <View className="flex-row items-baseline">
         <Text
           style={{ color: muted ? tokens.color.text.secondary : tokens.color.text.primary }}
-          className="text-xs font-black"
+          className="text-xs font-bold"
         >
           {value}
         </Text>

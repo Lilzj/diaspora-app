@@ -4,6 +4,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated } from 'react-native';
+import { palettes } from '@/design-system/tokens';
 
 interface Props {
   label?: string;
@@ -58,7 +59,7 @@ export function TypingIndicator({ label = 'Typing...' }: Props) {
                 width: 7,
                 height: 7,
                 borderRadius: 3.5,
-                backgroundColor: '#9BA3B8',
+                backgroundColor: palettes.neutral[400],
                 marginHorizontal: 2,
               }}
             />

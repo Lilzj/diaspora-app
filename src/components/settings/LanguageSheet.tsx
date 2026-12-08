@@ -69,7 +69,7 @@ export function LanguageSheet({ visible, onClose, selected, onSelect }: Language
             >
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className={`text-sm ${isSelected ? 'font-black' : 'font-medium'}`}
+                className={`text-sm ${isSelected ? 'font-bold' : 'font-medium'}`}
               >
                 {language.name}
               </Text>

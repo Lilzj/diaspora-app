@@ -12,6 +12,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import type { ConversationContextSnapshot } from '@/types/conversation';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 interface Props {
   context: ConversationContextSnapshot;
@@ -19,11 +20,11 @@ interface Props {
 
 function getStatusColor(status?: string): string {
   switch (status) {
-    case 'Available': case 'Active': return '#16A34A';
-    case 'Sold': case 'Rented': case 'Filled': return '#DC2626';
-    case 'Cancelled': case 'Unavailable': return '#6B7280';
-    case 'PriceChanged': return '#D97706';
-    default: return '#6B7280';
+    case 'Available': case 'Active': return statusColours.success.solid;
+    case 'Sold': case 'Rented': case 'Filled': return statusColours.error.solid;
+    case 'Cancelled': case 'Unavailable': return palettes.neutral[500];
+    case 'PriceChanged': return statusColours.warning.solid;
+    default: return palettes.neutral[500];
   }
 }
 
@@ -59,7 +60,7 @@ export function ContextCard({ context }: Props) {
 
   return (
     <View className="mx-4 mb-3 bg-surface-card border border-subtle rounded-2xl overflow-hidden"
-      style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}>
+      style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}>
       
       {/* Header — always visible */}
       <TouchableOpacity
@@ -81,7 +82,7 @@ export function ContextCard({ context }: Props) {
 
         <View className="flex-1 ml-3">
           <View className="flex-row items-center">
-            <Text className="text-[10px] text-content-faint font-bold uppercase tracking-wider mr-1">
+            <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider mr-1">
               {context.type.replace(/([A-Z])/g, ' $1').trim()}
             </Text>
           </View>
@@ -97,7 +98,7 @@ export function ContextCard({ context }: Props) {
 
         {context.entityPrice && (
           <View className="ml-2">
-            <Text className="text-sm font-black text-warning-default">{context.entityPrice}</Text>
+            <Text className="text-sm font-bold text-warning-default">{context.entityPrice}</Text>
           </View>
         )}
 

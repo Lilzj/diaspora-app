@@ -99,7 +99,7 @@ export function CreatorStatusChip({
       <Ionicons name={presentation.icon as never} size={isSmall ? 10 : 12} color={colours.fg} />
       <Text
         style={{ color: colours.fg }}
-        className={`font-black uppercase tracking-wider ml-1 ${isSmall ? 'text-[9px]' : 'text-[10px]'}`}
+        className={`font-bold uppercase tracking-wider ml-1 ${isSmall ? 'text-[11px]' : 'text-[11px]'}`}
       >
         {presentation.label}
       </Text>
@@ -168,7 +168,7 @@ export function StatTile({
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
         numberOfLines={1}
       >
         {metric.label}
@@ -177,7 +177,7 @@ export function StatTile({
       <View className="mt-1.5">
         <Text
           style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-          className="text-xl font-black tracking-tight"
+          className="text-xl font-bold tracking-tight"
           numberOfLines={1}
           adjustsFontSizeToFit
         >
@@ -196,7 +196,7 @@ export function StatTile({
           ) : null}
           <Text
             style={{ color: changeColours.fg }}
-            className="text-[10px] font-black ml-0.5"
+            className="text-[11px] font-bold ml-0.5"
           >
             {change.text}
           </Text>
@@ -253,7 +253,7 @@ export function CreatorProgressBar({
           </Text>
           <Text
             style={{ color: colours.fg, fontVariant: ['tabular-nums'] }}
-            className="text-[11px] font-black"
+            className="text-[11px] font-bold"
           >
             {Math.round(percentage)}%
           </Text>
@@ -389,7 +389,7 @@ function RequirementRow({
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="self-start rounded-full px-3 py-1.5 mt-2"
           >
-            <Text className="text-white text-[10px] font-black uppercase tracking-wider">
+            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
               {requirement.actionLabel ?? 'Open'}
             </Text>
           </Pressable>
@@ -435,7 +435,7 @@ export function CreatorSection({
           <View className="flex-row items-center">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-base font-black tracking-tight"
+              className="text-base font-bold tracking-tight"
               accessibilityRole="header"
             >
               {title}
@@ -447,7 +447,7 @@ export function CreatorSection({
                 accessible
                 accessibilityLabel={`${count} ${count === 1 ? 'item' : 'items'}`}
               >
-                <Text className="text-white text-[10px] font-black">{count}</Text>
+                <Text className="text-white text-[11px] font-bold">{count}</Text>
               </View>
             ) : null}
           </View>
@@ -471,7 +471,7 @@ export function CreatorSection({
           >
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {actionLabel}
             </Text>
@@ -558,7 +558,7 @@ export function QuickAction({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-[10px] font-black text-center leading-tight"
+        className="text-[11px] font-bold text-center leading-tight"
         numberOfLines={2}
       >
         {label}
@@ -569,7 +569,7 @@ export function QuickAction({
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="absolute top-2 right-2 min-w-4 h-4 rounded-full items-center justify-center px-1"
         >
-          <Text className="text-white text-[9px] font-black">{badge}</Text>
+          <Text className="text-white text-[11px] font-bold">{badge}</Text>
         </View>
       ) : null}
     </Pressable>

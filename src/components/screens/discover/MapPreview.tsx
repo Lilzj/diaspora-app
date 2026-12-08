@@ -65,7 +65,7 @@ export function MapPreview({ map, search }: MapPreviewProps) {
         accessibilityLabel="Open the full map, with pan, zoom, filters and directions"
         className="flex-row items-center justify-center bg-primary-500 py-3.5 rounded-2xl active:bg-primary-600"
       >
-        <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+        <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
           Open the full map
         </Text>
       </TouchableOpacity>

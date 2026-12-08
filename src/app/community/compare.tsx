@@ -114,11 +114,11 @@ export default function CommunityCompareScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-lg font-black"
+            className="text-lg font-bold"
           >
             Compare communities
           </Text>
-          <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
             Up to {MAX_COMPARED}, side by side
           </Text>
         </View>
@@ -130,7 +130,7 @@ export default function CommunityCompareScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-2"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2"
           >
             Comparing
           </Text>
@@ -151,7 +151,7 @@ export default function CommunityCompareScreen() {
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold"
+                  className="text-[11px] font-bold"
                 >
                   {communityOriginLabel(ref)}
                 </Text>
@@ -195,7 +195,7 @@ export default function CommunityCompareScreen() {
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest mb-2"
+              className="text-[11px] font-bold uppercase tracking-widest mb-2"
             >
               Period
             </Text>

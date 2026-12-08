@@ -92,7 +92,7 @@ export function CreatorHeader({
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black tracking-tight"
+          className="text-base font-bold tracking-tight"
           numberOfLines={1}
         >
           {title}
@@ -334,7 +334,7 @@ function CreatorRefusalView({ refusal }: { refusal: CreatorRefusal }) {
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black tracking-tight text-center"
+        className="text-base font-bold tracking-tight text-center"
         accessibilityRole="header"
       >
         {isSuspended ? 'Your creator account is suspended' : 'Some creator features are paused'}
@@ -355,7 +355,7 @@ function CreatorRefusalView({ refusal }: { refusal: CreatorRefusal }) {
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="rounded-full px-5 py-3 mt-6"
         >
-          <Text className="text-white text-xs font-black uppercase tracking-wider">
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">
             Open appeals
           </Text>
         </Pressable>

@@ -194,7 +194,7 @@ export default function CreateSelectorScreen() {
     <FeatureGate featureName="Creation Hub">
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
       <View className="px-6 py-4">
-        <Text className="text-3xl font-extrabold text-content-primary tracking-tight">Create Post</Text>
+        <Text className="text-3xl font-bold text-content-primary tracking-tight">Create Post</Text>
         <Text className="text-sm text-content-muted mt-1 leading-relaxed">
           What would you like to contribute to the diaspora community today?
         </Text>
@@ -215,11 +215,11 @@ export default function CreateSelectorScreen() {
 
             <View className="flex-1">
               <View className="flex-row items-center mb-1">
-                <Text className="text-[10px] font-extrabold text-primary-500 tracking-wider mr-2 bg-surface-muted px-2 py-0.5 rounded">
+                <Text className="text-[11px] font-bold text-primary-500 tracking-wider mr-2 bg-surface-muted px-2 py-0.5 rounded">
                   {opt.badge}
                 </Text>
               </View>
-              <Text className="text-base font-extrabold text-content-primary leading-snug">{opt.title}</Text>
+              <Text className="text-base font-bold text-content-primary leading-snug">{opt.title}</Text>
               <Text className="text-sm text-content-tertiary mt-1 leading-relaxed">{opt.desc}</Text>
               
               {/* Value proposition to the community */}

@@ -134,7 +134,7 @@ function PackageCard({
         </View>
 
         <View className="flex-1 mr-3">
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
             {pkg.name}
           </Text>
           <Text
@@ -147,7 +147,7 @@ function PackageCard({
 
         <View className="items-end">
           {pkg.options.length > 1 ? (
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-wider mb-0.5">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider mb-0.5">
               From
             </Text>
           ) : null}
@@ -254,7 +254,7 @@ export function PromotionDurationSelector({
                 <View className="flex-1">
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black tracking-tight"
+                    className="text-sm font-bold tracking-tight"
                   >
                     {option.durationDays ? `${option.durationDays} days` : option.name}
                   </Text>

@@ -274,7 +274,7 @@ export default function PaymentDetailScreen() {
           <>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-base font-black tracking-tight mt-8 mb-3"
+              className="text-base font-bold tracking-tight mt-8 mb-3"
               accessibilityRole="header"
             >
               Refunds

@@ -31,7 +31,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCard,
@@ -222,7 +222,7 @@ export default function CreatorRevenueScreen() {
                   >
                     <Text
                       style={{ color: tokens.color.primary[500] }}
-                      className="text-[11px] font-black uppercase tracking-wider"
+                      className="text-[11px] font-bold uppercase tracking-wider"
                     >
                       {earnings.isFetchingNextPage ? 'Loading…' : 'Load more'}
                     </Text>
@@ -298,7 +298,7 @@ export default function CreatorRevenueScreen() {
             {summary ? (
               <Text
                 style={{ color: tokens.color.text.disabled }}
-                className="text-[10px] font-semibold text-center mb-4 leading-relaxed"
+                className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
               >
                 Totalled {new Date(summary.generatedAt).toLocaleTimeString()}. Your wallet balance is
                 live.
@@ -338,7 +338,7 @@ export default function CreatorRevenueScreen() {
                 style={{ backgroundColor: tokens.color.primary[500] }}
                 className="self-start rounded-full px-4 py-2.5 mt-3"
               >
-                <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+                <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
                   Verify
                 </Text>
               </Pressable>
@@ -355,7 +355,7 @@ export default function CreatorRevenueScreen() {
             <CreatorCard>
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest mb-4"
+                className="text-[11px] font-bold uppercase tracking-widest mb-4"
               >
                 Attribution
               </Text>
@@ -460,7 +460,7 @@ export default function CreatorRevenueScreen() {
               {summary.hasOtherCurrencies ? (
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold mt-3 leading-relaxed"
+                  className="text-[11px] font-bold mt-3 leading-relaxed"
                 >
                   These totals are in {summary.currency}. You have earned in other currencies too,
                   and Diaspora does not add currencies together.
@@ -546,8 +546,8 @@ function FilterChip({
       className="rounded-full border px-3 py-1.5 mr-2"
     >
       <Text
-        style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-        className="text-[11px] font-black"
+        style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+        className="text-[11px] font-bold"
       >
         {label}
       </Text>

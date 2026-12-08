@@ -11,7 +11,7 @@ import { useSavedStore } from '@/store/saved';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
-import { useTheme } from '@/design-system';
+import { fixedColours, palettes, statusColours, useTheme } from '@/design-system';
 import type { OrganizationWire } from '@/types/community-life';
 import { useMembershipProgramme, usePublishOrganization } from '@/hooks/community-life';
 import {
@@ -616,7 +616,7 @@ export default function OrgProfileScreen() {
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
-        <ActivityIndicator size="large" color="#F59300" />
+        <ActivityIndicator size="large" color={palettes.primary[500]} />
         <Text className="text-xs font-bold text-content-muted mt-4 uppercase tracking-widest">Loading Community Hub...</Text>
       </SafeAreaView>
     );
@@ -625,7 +625,7 @@ export default function OrgProfileScreen() {
   if (errorMsg || !org) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Ionicons name="warning" size={48} color="#EF4444" />
+        <Ionicons name="warning" size={48} color={statusColours.error.solid} />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Hub Profile Not Found'}</Text>
         <TouchableOpacity onPress={() => backOr()} className="bg-primary-500 px-6 py-3 rounded-full mt-6">
           <Text className="text-white font-bold text-xs">Back to Directory</Text>
@@ -642,14 +642,14 @@ export default function OrgProfileScreen() {
         <TouchableOpacity onPress={() => backOr()} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
           <Ionicons name="arrow-back" size={20} color={tokens.color.text.primary} />
         </TouchableOpacity>
-        <Text className="text-sm font-black text-content-primary uppercase tracking-widest">Community Hub</Text>
+        <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Community Hub</Text>
         <TouchableOpacity
           onPress={handleFollowToggle}
           className={`px-4 py-2 rounded-full border ${
             isFollowing ? 'bg-surface-background border-subtle' : 'bg-primary-500 border-primary-500'
           }`}
         >
-          <Text className={`text-[10px] font-black uppercase ${isFollowing ? 'text-content-muted' : 'text-white'}`}>
+          <Text className={`text-[11px] font-bold uppercase ${isFollowing ? 'text-content-muted' : 'text-white'}`}>
             {isFollowing ? 'Following' : 'Follow Hub'}
           </Text>
         </TouchableOpacity>
@@ -694,18 +694,18 @@ export default function OrgProfileScreen() {
             {/* `category` is not a field either; the response spells the
               * readable form `organizationTypeName` (and the key
               * `organizationTypeKey`). This chip was blank on every profile. */}
-            <Text className="text-[10px] font-black text-primary-500 uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded">
               {org.organizationTypeName ?? org.organizationTypeKey}
             </Text>
             {org.isVerified && (
               <View className="bg-surface-muted px-2.5 py-0.5 rounded flex-row items-center border border-subtle">
-                <Ionicons name="checkmark-circle" size={10} color="#10B981" className="mr-0.5" />
-                <Text className="text-[8px] font-black text-success-default uppercase">Verified Hub</Text>
+                <Ionicons name="checkmark-circle" size={10} color={statusColours.success.solid} className="mr-0.5" />
+                <Text className="text-[11px] font-bold text-success-default uppercase">Verified Hub</Text>
               </View>
             )}
           </View>
 
-          <Text className="text-xl font-black text-content-primary leading-snug">{org.name}</Text>
+          <Text className="text-xl font-bold text-content-primary leading-snug">{org.name}</Text>
           {/* `addressLine` is not on `LocationResponse` — the place line read
               "📍 undefined" on every organisation. `displayName` is the
               platform's own one-line rendering of where something is. */}
@@ -779,8 +779,8 @@ export default function OrgProfileScreen() {
         {canManage && org.status === 'Draft' ? (
           <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
-              <Ionicons name="eye-off-outline" size={16} color="#F59300" />
-              <Text className="text-xs font-black text-content-strong ml-2 uppercase tracking-widest">
+              <Ionicons name="eye-off-outline" size={16} color={palettes.primary[500]} />
+              <Text className="text-xs font-bold text-content-strong ml-2 uppercase tracking-widest">
                 Draft
               </Text>
             </View>
@@ -798,9 +798,9 @@ export default function OrgProfileScreen() {
               className="bg-primary-500 rounded-full py-3 items-center mt-4"
             >
               {publish.isPending ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={fixedColours.white} />
               ) : (
-                <Text className="text-white text-[11px] font-black uppercase tracking-widest">
+                <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
                   Publish organisation
                 </Text>
               )}
@@ -838,15 +838,15 @@ export default function OrgProfileScreen() {
               <Ionicons
                 name={org.isVerified ? 'shield-checkmark' : 'shield-outline'}
                 size={16}
-                color={org.isVerified ? '#10B981' : '#9CA3AF'}
+                color={org.isVerified ? statusColours.success.solid : palettes.neutral[400]}
                 className="mr-1"
               />
-              <Text className="text-sm font-black text-content-primary">
+              <Text className="text-sm font-bold text-content-primary">
                 {org.isVerified ? 'Verified by Diaspora' : 'Not yet verified'}
               </Text>
             </View>
             {org.verificationBadge && (
-              <Text className="text-[10px] font-black text-success-default bg-surface-muted px-2 py-0.5 rounded uppercase">
+              <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded uppercase">
                 {org.verificationBadge}
               </Text>
             )}
@@ -861,18 +861,18 @@ export default function OrgProfileScreen() {
 
           <View className="flex-row gap-6">
             <View>
-              <Text className="text-sm font-black text-content-primary">
+              <Text className="text-sm font-bold text-content-primary">
                 {org.statistics?.memberCount ?? 0}
               </Text>
-              <Text className="text-[10px] text-content-faint font-bold uppercase tracking-widest">
+              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">
                 {org.statistics?.memberCount === 1 ? 'Member' : 'Members'}
               </Text>
             </View>
             <View>
-              <Text className="text-sm font-black text-content-primary">
+              <Text className="text-sm font-bold text-content-primary">
                 {org.statistics?.publishedEventCount ?? 0}
               </Text>
-              <Text className="text-[10px] text-content-faint font-bold uppercase tracking-widest">
+              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">
                 Events posted
               </Text>
             </View>
@@ -892,7 +892,7 @@ export default function OrgProfileScreen() {
                 }`}
               >
                 <Text
-                  className={`text-[11px] font-black uppercase ${
+                  className={`text-[11px] font-bold uppercase ${
                     isActive ? 'text-primary-500' : 'text-content-muted'
                   }`}
                 >
@@ -968,7 +968,7 @@ export default function OrgProfileScreen() {
                         accessibilityLabel="Edit opening hours"
                         onPress={() => setIsEditingHours(true)}
                       >
-                        <Text className="text-[11px] font-black text-primary-500 uppercase tracking-widest">
+                        <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
                           {operatingHours.length > 0 ? 'Edit' : 'Add'}
                         </Text>
                       </TouchableOpacity>
@@ -1001,11 +1001,11 @@ export default function OrgProfileScreen() {
                     {org.leaders.map((leader, idx) => (
                       <View key={idx} className="flex-row items-center bg-surface-card border border-subtle p-3 rounded-2xl flex-1 shadow-sm">
                         <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3 overflow-hidden">
-                          <Ionicons name="person" size={16} color="#6B7280" />
+                          <Ionicons name="person" size={16} color={palettes.neutral[500]} />
                         </View>
                         <View>
-                          <Text className="text-xs font-black text-content-strong">{leader.name}</Text>
-                          <Text className="text-[9px] text-content-muted font-bold mt-0.5">{leader.role}</Text>
+                          <Text className="text-xs font-bold text-content-strong">{leader.name}</Text>
+                          <Text className="text-[11px] text-content-muted font-bold mt-0.5">{leader.role}</Text>
                         </View>
                       </View>
                     ))}
@@ -1035,7 +1035,7 @@ export default function OrgProfileScreen() {
               */}
               {membership.isVisible ? (
                 <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mt-2">
-                  <Text className="text-xs font-black text-primary-500 uppercase tracking-widest">
+                  <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
                     {membership.heading}
                   </Text>
                   <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
@@ -1067,7 +1067,7 @@ export default function OrgProfileScreen() {
                       onPress={() => router.push(`/community-life/membership/${id}` as never)}
                       className="border border-subtle rounded-full py-3 items-center mt-3"
                     >
-                      <Text className="text-[10px] font-black text-primary-500 uppercase tracking-widest">
+                      <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
                         See membership plans
                       </Text>
                     </TouchableOpacity>
@@ -1087,11 +1087,11 @@ export default function OrgProfileScreen() {
                       {isJoining ? (
                         <ActivityIndicator
                           size="small"
-                          color={membership.isLeaving ? tokens.color.primary[500] : '#FFFFFF'}
+                          color={membership.isLeaving ? tokens.color.primary[500] : fixedColours.white}
                         />
                       ) : (
                         <Text
-                          className={`text-[10px] font-black uppercase tracking-widest ${
+                          className={`text-[11px] font-bold uppercase tracking-widest ${
                             membership.isLeaving ? 'text-primary-500' : 'text-white'
                           }`}
                         >
@@ -1127,8 +1127,8 @@ export default function OrgProfileScreen() {
                         * not meet while `orgEvents` was `any[]`: the category and
                         * date rendered blank and every row opened
                         * `/community-life/event/undefined`. */}
-                      <Text className="text-[9px] font-black text-primary-500 uppercase">{evt.category}</Text>
-                      <Text className="text-sm font-black text-content-primary mt-0.5">{evt.title}</Text>
+                      <Text className="text-[11px] font-bold text-primary-500 uppercase">{evt.category}</Text>
+                      <Text className="text-sm font-bold text-content-primary mt-0.5">{evt.title}</Text>
                       <Text className="text-xs text-content-muted font-bold mt-1">
                         🗓 {eventWhen(evt.date)}
                         {evt.venueName || evt.location?.areaName
@@ -1136,7 +1136,7 @@ export default function OrgProfileScreen() {
                           : ''}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color="#D1D5DB" />
+                    <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
                   </TouchableOpacity>
                 ))
               ) : (
@@ -1208,7 +1208,7 @@ export default function OrgProfileScreen() {
             <View>
               {associatedData.providers.length > 0 ? (
                 <>
-                  <Text className="text-[10px] font-bold text-content-muted uppercase mb-3.5">
+                  <Text className="text-[11px] font-bold text-content-muted uppercase mb-3.5">
                     What this organisation offers:
                   </Text>
                   {associatedData.providers.map((service, idx) => (
@@ -1346,7 +1346,7 @@ export default function OrgProfileScreen() {
             onPress={() => Linking.openURL(`tel:${org.contact?.phone}`)}
             className="flex-1 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
           >
-            <Text className="text-xs font-extrabold text-content-secondary">📞 Call</Text>
+            <Text className="text-xs font-bold text-content-secondary">📞 Call</Text>
           </TouchableOpacity>
         ) : null}
         {canMessage ? (
@@ -1382,9 +1382,9 @@ export default function OrgProfileScreen() {
             });
           }}
           className="flex-row items-center justify-center py-3.5 rounded-2xl active:opacity-90"
-          style={{ flex: 2, backgroundColor: '#F59300' }}
+          style={{ flex: 2, backgroundColor: palettes.primary[500] }}
         >
-          <Text className="text-white font-black text-xs">💬 Message Hub</Text>
+          <Text className="text-white font-bold text-xs">💬 Message Hub</Text>
         </TouchableOpacity>
         ) : null}
         {org.contact?.website ? (

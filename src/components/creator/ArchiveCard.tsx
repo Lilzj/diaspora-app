@@ -69,16 +69,16 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
         <View className="flex-row items-center gap-2">
           <ContentTypeChip type={item.contentType} size="sm" />
           <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded-full">
-            <Text className="text-[9px] font-black text-content-tertiary uppercase">Reason: {item.archiveReason}</Text>
+            <Text className="text-[11px] font-bold text-content-tertiary uppercase">Reason: {item.archiveReason}</Text>
           </View>
         </View>
 
-        <Text className="text-[9px] text-content-faint font-semibold">{item.archiveDate}</Text>
+        <Text className="text-[11px] text-content-faint font-semibold">{item.archiveDate}</Text>
       </View>
 
       <Text className="text-sm font-bold text-content-strong leading-snug my-1">{item.title}</Text>
 
-      <Text className="text-[10px] text-content-faint font-semibold mb-3">
+      <Text className="text-[11px] text-content-faint font-semibold mb-3">
         Original Identity: {item.publishingIdentityName}
       </Text>
 
@@ -93,10 +93,10 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
             accessibilityRole="button"
             accessibilityLabel={`Restore ${item.title}`}
           >
-            <Text className="text-xs font-black text-success-default">↺ Restore Content</Text>
+            <Text className="text-xs font-bold text-success-default">↺ Restore Content</Text>
           </TouchableOpacity>
         ) : (
-          <Text className="text-[10px] font-semibold text-content-faint">
+          <Text className="text-[11px] font-semibold text-content-faint">
             Restore this from the item itself
           </Text>
         )}
@@ -110,7 +110,7 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
           >
             {/* "Delete Permanently" came off when nothing was deleted. The route
                 is wired, so the label says what it does again. */}
-            <Text className="text-xs font-black text-error-default">🗑️ Delete permanently</Text>
+            <Text className="text-xs font-bold text-error-default">🗑️ Delete permanently</Text>
           </TouchableOpacity>
         ) : null}
       </View>

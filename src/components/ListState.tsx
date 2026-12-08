@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/design-system';
+import { palettes } from '@/design-system/tokens';
 
 /**
  * Title and sentence read out as one. A title that already ends a sentence is not
@@ -55,7 +56,7 @@ export function ListEmpty({ icon = 'albums-outline', title, message, action, tes
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black tracking-tight text-center"
+          className="text-sm font-bold tracking-tight text-center"
         >
           {title}
         </Text>
@@ -76,7 +77,7 @@ export function ListEmpty({ icon = 'albums-outline', title, message, action, tes
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="rounded-full px-5 py-3 mt-5"
         >
-          <Text className="text-white text-xs font-black">{action.label}</Text>
+          <Text className="text-white text-xs font-bold">{action.label}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -115,7 +116,7 @@ export function ListError({
         </View>
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black tracking-tight text-center"
+          className="text-sm font-bold tracking-tight text-center"
         >
           {title}
         </Text>
@@ -136,7 +137,7 @@ export function ListError({
           style={{ borderColor: tokens.color.border.default }}
           className="rounded-full border px-5 py-3 mt-5"
         >
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
             Try again
           </Text>
         </Pressable>
@@ -149,7 +150,7 @@ export function ListError({
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="rounded-full px-5 py-3 mt-3"
         >
-          <Text className="text-white text-xs font-black">{action.label}</Text>
+          <Text className="text-white text-xs font-bold">{action.label}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -160,7 +161,7 @@ export function ListError({
 export function ListLoading({ label = 'Loading' }: { label?: string }) {
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} className="items-center py-12">
-      <ActivityIndicator color="#F59300" />
+      <ActivityIndicator color={palettes.primary[500]} />
     </View>
   );
 }

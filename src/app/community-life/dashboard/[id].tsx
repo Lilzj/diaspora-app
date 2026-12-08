@@ -253,7 +253,7 @@ export default function OrganizationDashboardScreen() {
                         <View className="flex-1 ml-3">
                           <Text
                             style={{ color: tokens.color.text.primary }}
-                            className="text-sm font-black tracking-tight"
+                            className="text-sm font-bold tracking-tight"
                           >
                             {link.label}
                           </Text>
@@ -270,7 +270,7 @@ export default function OrganizationDashboardScreen() {
                             style={{ backgroundColor: tokens.color.primary[500] }}
                             className="rounded-full min-w-[22px] h-5.5 px-1.5 items-center justify-center mr-2"
                           >
-                            <Text className="text-white text-[10px] font-black">{link.badge}</Text>
+                            <Text className="text-white text-[11px] font-bold">{link.badge}</Text>
                           </View>
                         ) : null}
 
@@ -327,7 +327,7 @@ export default function OrganizationDashboardScreen() {
                     </Text>
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-sm font-black tracking-tight"
+                      className="text-sm font-bold tracking-tight"
                     >
                       {value}
                     </Text>

@@ -71,7 +71,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { Avatar } from '@/components/Avatar';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
-import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes, useThemeTokens } from '@/design-system';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -337,7 +337,7 @@ export default function GuideReaderScreen() {
         accessibilityRole="progressbar"
         accessibilityLabel="Loading guide"
       >
-        <ActivityIndicator color="#F59300" />
+        <ActivityIndicator color={palettes.primary[500]} />
       </SafeAreaView>
     );
   }
@@ -346,7 +346,7 @@ export default function GuideReaderScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
         <Text className="text-4xl mb-3">📖</Text>
-        <Text className="text-base font-black text-content-primary text-center">
+        <Text className="text-base font-bold text-content-primary text-center">
           {isNotFound ? 'This guide is not available' : 'We could not load this guide'}
         </Text>
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
@@ -357,14 +357,14 @@ export default function GuideReaderScreen() {
         <View className="flex-row mt-6 gap-3">
           {!isNotFound ? (
             <TouchableOpacity onPress={refresh} className="bg-primary-500 px-4 py-2.5 rounded-xl">
-              <Text className="text-xs font-black text-white uppercase">Try again</Text>
+              <Text className="text-xs font-bold text-white uppercase">Try again</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
             onPress={() => backOr()}
             className="bg-surface-muted px-4 py-2.5 rounded-xl"
           >
-            <Text className="text-xs font-black text-content-secondary uppercase">Go back</Text>
+            <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -421,9 +421,9 @@ export default function GuideReaderScreen() {
             onPress={() => backOr()}
             className="w-9 h-9 items-center justify-center bg-surface-muted rounded-full mr-2.5 active:scale-95"
           >
-            <Ionicons name="arrow-back" size={20} color={isReadingMode ? (readingTheme === 'dark' ? '#FFF' : '#1F2937') : tokens.color.text.primary} />
+            <Ionicons name="arrow-back" size={20} color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[800]) : tokens.color.text.primary} />
           </TouchableOpacity>
-          <Text className={`text-sm font-black tracking-tight ${getThemeTitleColor()} flex-1`} numberOfLines={1}>
+          <Text className={`text-sm font-bold tracking-tight ${getThemeTitleColor()} flex-1`} numberOfLines={1}>
             {guide.title}
           </Text>
         </View>
@@ -441,7 +441,7 @@ export default function GuideReaderScreen() {
             onPress={handleShare}
             className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:scale-95"
           >
-            <Ionicons name="share-social-outline" size={16} color={isReadingMode ? (readingTheme === 'dark' ? '#FFF' : '#4B5563') : tokens.color.text.secondary} />
+            <Ionicons name="share-social-outline" size={16} color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : tokens.color.text.secondary} />
           </TouchableOpacity>
           
           {!isAuthor ? (
@@ -449,7 +449,7 @@ export default function GuideReaderScreen() {
               onPress={handleReport}
               className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:scale-95"
             >
-              <Ionicons name="alert-circle-outline" size={16} color={isReadingMode ? (readingTheme === 'dark' ? '#FFF' : '#4B5563') : tokens.color.text.secondary} />
+              <Ionicons name="alert-circle-outline" size={16} color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : tokens.color.text.secondary} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -482,7 +482,7 @@ export default function GuideReaderScreen() {
                 onPress={() => setTextSize(sz)}
                 className={`w-7 h-7 rounded items-center justify-center ${textSize === sz ? 'bg-surface-card shadow border border-subtle' : ''}`}
               >
-                <Text className="text-[10px] font-bold text-content-secondary">{sz}</Text>
+                <Text className="text-[11px] font-bold text-content-secondary">{sz}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -496,7 +496,7 @@ export default function GuideReaderScreen() {
                   readingTheme === th ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-line'
                 }`}
               >
-                <Text className={`text-[10px] font-bold ${readingTheme === th ? 'text-white' : 'text-content-secondary'}`}>
+                <Text className={`text-[11px] font-bold ${readingTheme === th ? 'text-white' : 'text-content-secondary'}`}>
                   {th}
                 </Text>
               </TouchableOpacity>
@@ -546,10 +546,10 @@ export default function GuideReaderScreen() {
                 </Text>
                 <View className="flex-row">
                   <TouchableOpacity onPress={resumeReading} className="bg-primary-500 px-3 py-1.5 rounded-lg mr-2">
-                    <Text className="text-[10px] font-black text-white">Resume</Text>
+                    <Text className="text-[11px] font-bold text-white">Resume</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setShowResumeBanner(false)} className="bg-surface-card border border-subtle px-3 py-1.5 rounded-lg">
-                    <Text className="text-[10px] font-bold text-content-tertiary">Dismiss</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">Dismiss</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -563,7 +563,7 @@ export default function GuideReaderScreen() {
             >
               {/* Category & Offline Saved toggle */}
               <View className="flex-row justify-between items-center mb-3">
-                <Text className="text-[10px] text-primary-500 font-extrabold uppercase tracking-widest">
+                <Text className="text-[11px] text-primary-500 font-bold uppercase tracking-widest">
                   {/* The catalogue's name for the key, or the key itself. There is
                       no country name or flag on this contract — only a code. */}
                   {categoryName} · {guide.countryCode}
@@ -577,13 +577,13 @@ export default function GuideReaderScreen() {
                     isDownloadedOffline ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'
                   }`}
                 >
-                  <Text className={`text-[9px] font-black ${isDownloadedOffline ? 'text-success-default' : 'text-content-muted'}`}>
+                  <Text className={`text-[11px] font-bold ${isDownloadedOffline ? 'text-success-default' : 'text-content-muted'}`}>
                     {isDownloadedOffline ? '✓ OFFLINE SAVED' : '📥 DOWNLOAD OFFLINE'}
                   </Text>
                 </TouchableOpacity>
               </View>
 
-              <Text className={`text-2xl font-black mb-2 leading-snug ${getThemeTitleColor()}`}>
+              <Text className={`text-2xl font-bold mb-2 leading-snug ${getThemeTitleColor()}`}>
                 {guide.title}
               </Text>
               
@@ -620,28 +620,28 @@ export default function GuideReaderScreen() {
                   <Avatar uri={guide.author?.avatarUrl} name={guide.author?.name ?? undefined} size={40} />
                 </View>
                 <View className="flex-1 mr-3">
-                  <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-1">
+                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">
                     Written by
                   </Text>
                   {/* The author's name, which the server sends since 14 Oct 2026. */}
                   {(guide.author as { name?: string | null } | null | undefined)?.name ? (
-                    <Text className="text-sm font-black text-content-primary mb-1">
+                    <Text className="text-sm font-bold text-content-primary mb-1">
                       {(guide.author as { name?: string | null }).name}
                     </Text>
                   ) : null}
                   <View className="flex-row items-center flex-wrap">
                     {guide.author?.trustLevel ? (
-                      <Text className="text-xs font-black text-content-strong mr-2">
+                      <Text className="text-xs font-bold text-content-strong mr-2">
                         {guide.author.trustLevel}
                       </Text>
                     ) : null}
                     {guide.author?.isApprovedContributor ? (
-                      <Text className="text-[10px] font-black text-success-default mr-2">
+                      <Text className="text-[11px] font-bold text-success-default mr-2">
                         ✓ APPROVED CONTRIBUTOR
                       </Text>
                     ) : null}
                     {guide.author?.isCommunityGuide ? (
-                      <Text className="text-[10px] font-black text-primary-500 mr-2">
+                      <Text className="text-[11px] font-bold text-primary-500 mr-2">
                         ★ COMMUNITY GUIDE
                       </Text>
                     ) : null}
@@ -658,7 +658,7 @@ export default function GuideReaderScreen() {
                           key={`${badge.badge}-${badge.countryCode ?? 'global'}`}
                           className="bg-surface-muted rounded-md px-2 py-0.5 mr-1.5 mb-1"
                         >
-                          <Text className="text-[10px] font-bold text-content-tertiary">
+                          <Text className="text-[11px] font-bold text-content-tertiary">
                             {trustBadgeLabel(badge.badge)}
                             {badge.countryCode ? ` · ${badge.countryCode}` : ''}
                           </Text>
@@ -676,7 +676,7 @@ export default function GuideReaderScreen() {
               <View className="bg-surface-background rounded-2xl p-4 my-4 border border-faint flex-row justify-between items-center">
                 <View className="flex-1 mr-3">
                   <View className="flex-row items-center mb-1">
-                    <Text className="text-[10px] font-black text-content-faint uppercase tracking-wide mr-1.5">
+                    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wide mr-1.5">
                       Version Timeline
                     </Text>
                     {guide.currentVersion > 0 ? (
@@ -684,17 +684,17 @@ export default function GuideReaderScreen() {
                         onPress={() => setVersionModalOpen(true)}
                         className="bg-subtle px-2 py-0.5 rounded"
                       >
-                        <Text className="text-[9px] font-extrabold text-content-secondary">
+                        <Text className="text-[11px] font-bold text-content-secondary">
                           v{guide.currentVersion} History →
                         </Text>
                       </TouchableOpacity>
                     ) : (
-                      <Text className="text-[9px] font-extrabold text-content-faint">
+                      <Text className="text-[11px] font-bold text-content-faint">
                         Not published yet
                       </Text>
                     )}
                   </View>
-                  <Text className="text-[10px] text-content-muted">
+                  <Text className="text-[11px] text-content-muted">
                     {guide.updatedAt
                       ? `Updated: ${new Date(guide.updatedAt).toLocaleDateString()}`
                       : `Created: ${new Date(guide.createdAt).toLocaleDateString()}`}
@@ -711,7 +711,7 @@ export default function GuideReaderScreen() {
                   }`}
                 >
                   <Text
-                    className={`text-[10px] font-black uppercase ${
+                    className={`text-[11px] font-bold uppercase ${
                       guide.trustMark.state === 'Verified'
                         ? 'text-success-default'
                         : 'text-content-muted'
@@ -803,7 +803,7 @@ export default function GuideReaderScreen() {
                   is unbounded) and draws deleted comments as tombstones, since
                   dropping one would take its replies with it. Its comments are
                   this list's rows (FARCH-004); the compose box ends the header. */}
-              <Text className="text-lg font-black text-content-primary mb-4">💬 Discussion</Text>
+              <Text className="text-lg font-bold text-content-primary mb-4">💬 Discussion</Text>
               <CommentThreadComposer {...comments.composer} />
             </View>
           </>
@@ -829,13 +829,13 @@ export default function GuideReaderScreen() {
                       onPress={() => router.push(`/guide/${rel.guideId}`)}
                       className="bg-surface-card border border-subtle rounded-2xl p-4 w-[240px] mr-3 shadow-sm"
                     >
-                      <Text className="text-[9px] font-extrabold text-primary-500 uppercase">
+                      <Text className="text-[11px] font-bold text-primary-500 uppercase">
                         {rel.countryCode}
                       </Text>
                       <Text className="text-sm font-bold text-content-primary mt-1 leading-snug" numberOfLines={2}>
                         {rel.title}
                       </Text>
-                      <Text className="text-[10px] text-content-muted mt-2">
+                      <Text className="text-[11px] text-content-muted mt-2">
                         🕐 {rel.readingTimeMinutes} min read
                       </Text>
                     </TouchableOpacity>
@@ -882,7 +882,7 @@ export default function GuideReaderScreen() {
           <TouchableWithoutFeedback>
             <View className="bg-surface-card rounded-t-3xl p-6 min-h-[300px] shadow-2xl">
               <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-lg font-black text-content-primary">Table of Contents</Text>
+                <Text className="text-lg font-bold text-content-primary">Table of Contents</Text>
                 <TouchableOpacity onPress={() => setTocOpen(false)}>
                   <Text className="text-content-muted font-semibold">Close</Text>
                 </TouchableOpacity>
@@ -932,7 +932,7 @@ export default function GuideReaderScreen() {
             <View className="bg-surface-card rounded-t-3xl p-6 max-h-[85%] shadow-2xl w-full">
               <View className="flex-row items-center justify-between mb-4 border-b border-faint pb-3">
                 <View>
-                  <Text className="text-lg font-black text-content-primary">Version History</Text>
+                  <Text className="text-lg font-bold text-content-primary">Version History</Text>
                   <Text className="text-xs text-content-faint mt-0.5">Timeline of community updates</Text>
                 </View>
                 <TouchableOpacity onPress={() => setVersionModalOpen(false)} className="bg-surface-muted px-3 py-1.5 rounded-xl">
@@ -958,11 +958,11 @@ export default function GuideReaderScreen() {
                       </View>
                       <View className="flex-1 bg-surface-background p-4 rounded-2xl border border-faint">
                         <View className="flex-row justify-between items-center mb-1">
-                          <Text className="text-sm font-black text-content-strong">
+                          <Text className="text-sm font-bold text-content-strong">
                             v{ver.versionNumber}
                             {ver.versionNumber === guide.currentVersion ? ' (Current)' : ''}
                           </Text>
-                          <Text className="text-[10px] text-content-faint font-bold">
+                          <Text className="text-[11px] text-content-faint font-bold">
                             {new Date(ver.publishedAt).toLocaleDateString()}
                           </Text>
                         </View>
@@ -979,7 +979,7 @@ export default function GuideReaderScreen() {
                             ? `🔍 ${ver.revisionNotes}`
                             : 'No revision notes were left for this version.'}
                         </Text>
-                        <Text className="text-[10px] text-content-muted mt-1.5">
+                        <Text className="text-[11px] text-content-muted mt-1.5">
                           {ver.wordCount} words · {ver.readingTimeMinutes} min read
                         </Text>
                       </View>

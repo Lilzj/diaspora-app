@@ -52,7 +52,6 @@ export {
   BarChart,
   ChartCard,
   LineChart,
-  SERIES_COLOURS,
   SeriesTable,
   Sparkline,
 } from './AnalyticsCharts';

@@ -89,7 +89,7 @@ export function CommunityGapNotice({ gapKey, compact = false, detail }: Communit
         <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {isDev ? 'Preview · not connected' : 'Not available yet'}
         </Text>
@@ -105,7 +105,7 @@ export function CommunityGapNotice({ gapKey, compact = false, detail }: Communit
       {isDev && !compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 leading-relaxed"
+          className="text-[11px] font-bold mt-2 leading-relaxed"
         >
           {gap.id} · needs {gap.missingContract[0]}
         </Text>
@@ -156,7 +156,7 @@ export function PartlyRealNotice({
         <Ionicons name="git-merge-outline" size={16} color={tokens.color.info.default} />
         <Text
           style={{ color: tokens.color.info.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Partly connected
         </Text>
@@ -173,7 +173,7 @@ export function PartlyRealNotice({
           style={{ color: tokens.color.text.primary }}
           className="text-xs font-semibold leading-relaxed ml-1.5 flex-1"
         >
-          <Text className="font-black">Real: </Text>
+          <Text className="font-bold">Real: </Text>
           {realPart}
         </Text>
       </View>
@@ -184,14 +184,14 @@ export function PartlyRealNotice({
           style={{ color: tokens.color.text.primary }}
           className="text-xs font-semibold leading-relaxed ml-1.5 flex-1"
         >
-          <Text className="font-black">Simulated: </Text>
+          <Text className="font-bold">Simulated: </Text>
           {simulatedPart}
         </Text>
       </View>
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-bold mt-2.5 leading-relaxed"
+        className="text-[11px] font-bold mt-2.5 leading-relaxed"
       >
         {gap.id} · needs {gap.missingContract[0]}
       </Text>
@@ -221,7 +221,7 @@ export function SimulatedFigure({ label = 'Simulated' }: { label?: string }) {
       <Ionicons name="flask-outline" size={10} color={tokens.color.warning.default} />
       <Text
         style={{ color: tokens.color.warning.default }}
-        className="text-[9px] font-black uppercase tracking-widest ml-1"
+        className="text-[11px] font-bold uppercase tracking-widest ml-1"
       >
         {label}
       </Text>
@@ -245,7 +245,7 @@ export function VerifiedFigure({ label = 'Verified' }: { label?: string }) {
       <Ionicons name="shield-checkmark-outline" size={10} color={tokens.color.success.default} />
       <Text
         style={{ color: tokens.color.success.default }}
-        className="text-[9px] font-black uppercase tracking-widest ml-1"
+        className="text-[11px] font-bold uppercase tracking-widest ml-1"
       >
         {label}
       </Text>
@@ -323,7 +323,7 @@ export function CommunityGapUnavailable({ gapKey }: { gapKey: string }) {
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black tracking-tight text-center"
+        className="text-base font-bold tracking-tight text-center"
         accessibilityRole="header"
       >
         {gap?.title ?? 'Not available yet'}
@@ -356,7 +356,7 @@ export function PeriodicUpdateNote({ what = 'This figure' }: { what?: string }) 
       <Ionicons name="time-outline" size={11} color={tokens.color.text.placeholder} />
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-semibold ml-1"
+        className="text-[11px] font-semibold ml-1"
       >
         {what} updates every 30 seconds, not instantly.
       </Text>

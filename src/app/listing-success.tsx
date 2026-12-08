@@ -152,7 +152,7 @@ export default function ListingSuccessScreen() {
             <Text className="text-5xl">{isPublished ? '🎉' : '📄'}</Text>
           </View>
 
-          <Text className="text-2xl font-extrabold text-content-primary text-center mb-2 tracking-tight">
+          <Text className="text-2xl font-bold text-content-primary text-center mb-2 tracking-tight">
             {isPublished ? 'Listing published' : 'Listing saved as a draft'}
           </Text>
           <Text className="text-sm text-content-muted text-center leading-relaxed max-w-[300px]">

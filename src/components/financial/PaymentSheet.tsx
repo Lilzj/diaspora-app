@@ -252,7 +252,7 @@ export function PaymentSheet({
         >
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black tracking-tight"
+            className="text-base font-bold tracking-tight"
             accessibilityRole="header"
           >
             {phase === 'done' ? 'Payment' : 'Review and pay'}
@@ -312,7 +312,7 @@ export function PaymentSheet({
 
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-black uppercase tracking-widest mb-2.5"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
               >
                 How would you like to pay?
               </Text>

@@ -53,6 +53,7 @@ import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 
 import { useFollow } from '@/hooks/community-social';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 interface FollowButtonProps {
   userId: string;
@@ -117,7 +118,7 @@ export function FollowButton({
     textSize = 'text-sm font-semibold';
   } else if (size === 'lg') {
     paddingClass = 'h-12 px-6 justify-center items-center';
-    textSize = 'text-xs font-black uppercase tracking-wider';
+    textSize = 'text-xs font-bold uppercase tracking-wider';
   }
 
   return (
@@ -141,7 +142,7 @@ export function FollowButton({
       style={size === 'lg' ? { height: 48, justifyContent: 'center', alignItems: 'center' } : undefined}
     >
       {isPending ? (
-        <ActivityIndicator size="small" color={isFollowing ? '#6B7280' : '#FFFFFF'} />
+        <ActivityIndicator size="small" color={isFollowing ? palettes.neutral[500] : fixedColours.white} />
       ) : (
         <Text
           className={`${textSize} ${isFollowing ? 'text-content-secondary' : 'text-white'}`}

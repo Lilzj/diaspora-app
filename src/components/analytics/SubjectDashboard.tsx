@@ -464,7 +464,7 @@ export function SubjectDashboard({
                         >
                           <Text
                             style={{ color: tokens.color.primary[500] }}
-                            className="text-[11px] font-black uppercase tracking-wider"
+                            className="text-[11px] font-bold uppercase tracking-wider"
                           >
                             {insight.action.label}
                           </Text>

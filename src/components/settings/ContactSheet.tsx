@@ -28,6 +28,7 @@ import { Button } from '@/components/Button';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
+import { fixedColours } from '@/design-system/tokens';
 
 export type ContactKind = 'contact' | 'report';
 
@@ -113,7 +114,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
       >
         <Text
           style={{ color: tokens.color.text.brand }}
-          className="text-[10px] font-black uppercase tracking-widest mb-1"
+          className="text-[11px] font-bold uppercase tracking-widest mb-1"
         >
           ⚗️ Not connected yet
         </Text>
@@ -128,7 +129,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
       >
         What is it about?
       </Text>
@@ -150,7 +151,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
               className="rounded-xl border px-3 py-2 mr-2 mb-2"
             >
               <Text
-                style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
+                style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
                 className="text-[11.5px] font-bold"
               >
                 {option}
@@ -162,7 +163,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest mb-2"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2"
       >
         Your message
       </Text>
@@ -187,7 +188,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10.5px] font-medium mb-4"
+        className="text-[11px] font-medium mb-4"
       >
         {message.trim().length < 10
           ? 'A sentence or two is enough — enough for somebody to act on.'

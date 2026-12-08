@@ -45,6 +45,7 @@ import type {
 } from '@/types/jobs-hiring';
 import { backOr } from '@/lib/platform/navigation';
 import { useAuthStore } from '@/store/auth';
+import { palettes } from '@/design-system/tokens';
 
 /** The server's own ceiling on a headline (`JobLimits.MaxHeadline`). */
 const HEADLINE_MAX_LENGTH = 200;
@@ -173,7 +174,7 @@ export default function CandidateProfileScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Work profile" />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#F59300" size="large" />
+          <ActivityIndicator color={palettes.primary[500]} size="large" />
         </View>
       </SafeAreaView>
     );
@@ -285,7 +286,7 @@ export default function CandidateProfileScreen() {
             for a visibility change with nothing to change. */}
         {hasProfile ? (
           <View className="px-5 pt-8">
-            <Text className="text-sm font-black uppercase tracking-widest text-content-strong mb-1">
+            <Text className="text-sm font-bold uppercase tracking-widest text-content-strong mb-1">
               Who can find you
             </Text>
             <Text className="text-xs text-content-faint mb-4 leading-relaxed">
@@ -307,7 +308,7 @@ export default function CandidateProfileScreen() {
                     selected ? 'border-primary-500 bg-surface-card' : 'border-subtle bg-surface-card'
                   }`}
                 >
-                  <Text className="text-sm font-extrabold text-content-primary">
+                  <Text className="text-sm font-bold text-content-primary">
                     {option.label}
                     {selected ? '  ✓' : ''}
                   </Text>

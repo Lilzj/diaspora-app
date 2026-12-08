@@ -165,7 +165,7 @@ export default function MembershipProgrammeScreen() {
               <View className="flex-row items-center">
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-base font-black tracking-tight flex-1"
+                  className="text-base font-bold tracking-tight flex-1"
                 >
                   {programme.organizationName}
                 </Text>
@@ -299,7 +299,7 @@ export default function MembershipProgrammeScreen() {
                             accessibilityLabel={`Sort out: ${requirement.label}`}
                             onPress={() => router.push(requirement.actionRoute as never)}
                             style={{ color: tokens.color.primary[500] }}
-                            className="text-[11px] font-black uppercase tracking-wider mt-1.5"
+                            className="text-[11px] font-bold uppercase tracking-wider mt-1.5"
                           >
                             Sort this out
                           </Text>

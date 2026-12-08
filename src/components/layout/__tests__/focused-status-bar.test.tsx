@@ -51,7 +51,7 @@ describe('FocusedStatusBar', () => {
 
 // `@types/node` is not a dependency of this app, so these come through
 // `require`, as in the other source-reading tests.
-/* eslint-disable @typescript-eslint/no-var-requires */
+/* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require('fs') as {
   readdirSync: (p: string, o: { withFileTypes: true }) => Array<{ name: string; isDirectory: () => boolean }>;
   readFileSync: (p: string, enc: string) => string;

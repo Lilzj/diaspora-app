@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
+import { fixedColours } from '@/design-system/tokens';
 
 interface ProviderCardProps {
   listingId: string;
@@ -44,7 +45,7 @@ export const ProviderCard = memo(function ProviderCard({
         activeOpacity={0.9}
         className="w-[280px] bg-surface-card rounded-2xl overflow-hidden mr-4"
         style={{
-          shadowColor: '#000',
+          shadowColor: fixedColours.black,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.08,
           shadowRadius: 8,
@@ -96,7 +97,7 @@ export const ProviderCard = memo(function ProviderCard({
       activeOpacity={0.9}
       className="flex-row bg-surface-card rounded-xl p-3 mb-3"
       style={{
-        shadowColor: '#000',
+        shadowColor: fixedColours.black,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.06,
         shadowRadius: 2,

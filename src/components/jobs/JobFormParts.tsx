@@ -6,7 +6,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 export function SectionLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <Text className={`text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
+    <Text className={`text-xs font-bold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
       {children}
     </Text>
   );

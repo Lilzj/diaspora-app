@@ -180,7 +180,7 @@ export default function CommunityInitiativeEditRoute() {
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black ml-2"
+          className="text-base font-bold ml-2"
         >
           {isEditing ? 'Edit initiative' : 'Start an initiative'}
         </Text>
@@ -304,7 +304,7 @@ export default function CommunityInitiativeEditRoute() {
                   })}
                 </View>
                 {isEditing && (status === 'Completed' || status === 'Cancelled') && status !== original?.status ? (
-                  <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mb-3">
+                  <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mb-3">
                     {status === 'Cancelled'
                       ? 'Once cancelled it cannot be changed again, and no more updates can be posted.'
                       : 'Once completed it cannot be changed again.'}
@@ -317,12 +317,12 @@ export default function CommunityInitiativeEditRoute() {
               <Text
                 testID="initiative-form-missing"
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-bold mb-2"
+                className="text-[11px] font-bold mb-2"
               >
                 Still needed: {stillNeeded.join(' and ')}.
               </Text>
             ) : nothingChanged ? (
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mb-2">
+              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mb-2">
                 Nothing has changed yet.
               </Text>
             ) : null}
@@ -331,7 +331,7 @@ export default function CommunityInitiativeEditRoute() {
               <Text
                 accessibilityRole="alert"
                 style={{ color: tokens.color.error.default }}
-                className="text-[10px] font-bold mb-2"
+                className="text-[11px] font-bold mb-2"
               >
                 {writeError}
               </Text>
@@ -357,7 +357,7 @@ export default function CommunityInitiativeEditRoute() {
               {pending ? (
                 <ActivityIndicator size="small" color={tokens.color.text.inverse} />
               ) : (
-                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-black">
+                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-bold">
                   {isEditing ? 'Save changes' : 'Start initiative'}
                 </Text>
               )}

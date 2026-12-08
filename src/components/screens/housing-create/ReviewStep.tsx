@@ -8,6 +8,7 @@ import type { ListingCheck } from '@/components/screens/housing-create/useListin
 import type { HousingDetails } from '@/components/screens/housing-create/useHousingDetails';
 import type { HousingLocation } from '@/components/screens/housing-create/useHousingLocation';
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
+import { palettes } from '@/design-system/tokens';
 
 interface ReviewStepProps {
   catalogue: HousingCatalogue;
@@ -35,15 +36,15 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
             bullet points actually contained. The label now describes
             the thing the button does.
           */}
-          <Text className="text-xs font-black text-content-faint uppercase tracking-wider">📋 Listing checklist</Text>
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">📋 Listing checklist</Text>
           <TouchableOpacity onPress={runListingCheck} className="bg-primary-500 px-3 py-1.5 rounded-lg">
-            <Text className="text-[10px] font-black text-white uppercase">Check listing</Text>
+            <Text className="text-[11px] font-bold text-white uppercase">Check listing</Text>
           </TouchableOpacity>
         </View>
 
         {aiLoading && (
           <View className="flex-row items-center py-2">
-            <ActivityIndicator size="small" color="#F59300" className="mr-2" />
+            <ActivityIndicator size="small" color={palettes.primary[500]} className="mr-2" />
             <Text className="text-xs font-medium text-content-tertiary">Checking what you have filled in...</Text>
           </View>
         )}
@@ -68,23 +69,23 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
         </View>
         <View className="p-4">
           <View className="bg-surface-muted px-2 py-0.5 rounded border border-subtle mb-2 self-start">
-            <Text className="text-[9px] font-bold text-primary-600 uppercase">{listingType} · {propertyTypeName ?? 'Property type not chosen'}</Text>
+            <Text className="text-[11px] font-bold text-primary-600 uppercase">{listingType} · {propertyTypeName ?? 'Property type not chosen'}</Text>
           </View>
-          <Text className="text-base font-black text-content-primary leading-snug">{title || 'Opportunity Title'}</Text>
+          <Text className="text-base font-bold text-content-primary leading-snug">{title || 'Opportunity Title'}</Text>
           <Text className="text-xs text-content-muted font-bold mt-1">📍 {cityName || 'Town not chosen'}</Text>
           
           <View className="flex-row items-center gap-3 border-t border-faint pt-2.5 mt-2.5 mb-2.5">
-            <Text className="text-[10px] text-content-muted font-semibold">🛏️ {bedrooms} Bed</Text>
-            <Text className="text-[10px] text-content-muted font-semibold">🚿 {bathrooms} Bath</Text>
-            <Text className="text-[10px] text-content-muted font-semibold">🛋️ {furnished}</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">🛏️ {bedrooms} Bed</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">🚿 {bathrooms} Bath</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">🛋️ {furnished}</Text>
           </View>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2.5">
-            <Text className="text-sm font-black text-primary-500">
+            <Text className="text-sm font-bold text-primary-500">
               {getCurrencySymbol()}{rent || '0'}/mo
             </Text>
             <View className="bg-surface-background px-3 py-1 rounded border border-subtle">
-              <Text className="text-[9px] font-bold text-content-muted uppercase">PREVIEW</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">PREVIEW</Text>
             </View>
           </View>
         </View>

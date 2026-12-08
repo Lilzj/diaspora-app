@@ -44,7 +44,7 @@ export default function CommunityEventsRoute() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black"
+            className="text-base font-bold"
             numberOfLines={1}
           >
             Events
@@ -52,7 +52,7 @@ export default function CommunityEventsRoute() {
           {community.data ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               Posted in {community.data.name}

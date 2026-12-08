@@ -11,7 +11,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import { ChallengeCard, CreatorCardSkeleton, CreatorScreen } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
@@ -106,8 +106,8 @@ export default function CreatorChallengesScreen() {
                   className="flex-1 rounded-xl py-2.5 items-center"
                 >
                   <Text
-                    style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                    className="text-[11px] font-black"
+                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                    className="text-[11px] font-bold"
                   >
                     {item.label}
                   </Text>
@@ -139,7 +139,7 @@ export default function CreatorChallengesScreen() {
 
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold text-center mt-3 mb-4 leading-relaxed"
+          className="text-[11px] font-semibold text-center mt-3 mb-4 leading-relaxed"
         >
           Progress is counted by Diaspora. Joining a challenge does not change anything you already
           published.

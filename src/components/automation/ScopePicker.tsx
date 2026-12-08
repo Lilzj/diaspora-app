@@ -142,7 +142,7 @@ export function ScopePicker({ scopes, selected, onSelect, compact = false }: Sco
                 style={{
                   color: isSelected ? tokens.color.text.inverse : tokens.color.text.secondary,
                 }}
-                className="text-[11px] font-black ml-1.5"
+                className="text-[11px] font-bold ml-1.5"
               >
                 {presentation.label}
               </Text>

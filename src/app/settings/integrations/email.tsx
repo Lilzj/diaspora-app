@@ -106,7 +106,7 @@ export default function EmailIntegrationScreen() {
             style={{ borderColor: tokens.color.border.default }}
             className="border rounded-2xl p-4 mb-3"
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black mb-1">
+            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
               {email?.address || 'No email address on your account'}
             </Text>
 
@@ -334,7 +334,7 @@ function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
     <View className="mb-2.5 mt-4">
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xs font-black uppercase tracking-widest"
+        className="text-xs font-bold uppercase tracking-widest"
         accessibilityRole="header"
       >
         {title}

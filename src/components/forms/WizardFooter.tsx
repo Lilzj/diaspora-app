@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Button } from '@/components/Button';
+import { palettes } from '@/design-system/tokens';
 
 interface WizardFooterProps {
   /** Shown when there is a previous step. Omit on the first. */
@@ -55,7 +56,7 @@ export function WizardFooter({
           scrolling the whole form for what they missed. */}
       {problem || stillNeeded.length > 0 ? (
         <View className="px-6 pt-3 flex-row items-start">
-          <Ionicons name="alert-circle-outline" size={14} color="#F59300" />
+          <Ionicons name="alert-circle-outline" size={14} color={palettes.primary[500]} />
           <Text className="text-[11px] font-semibold text-content-tertiary ml-1.5 flex-1">
             {stillNeeded.length > 0 ? `Still needed: ${stillNeeded.join(', ')}` : problem}
           </Text>

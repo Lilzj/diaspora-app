@@ -62,7 +62,7 @@ export default function TutorialReaderScreen() {
         <TouchableOpacity onPress={() => backOr()} className="mr-3">
           <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
         </TouchableOpacity>
-        <Text className="text-sm font-black text-content-primary tracking-tight">Tutorial</Text>
+        <Text className="text-sm font-bold text-content-primary tracking-tight">Tutorial</Text>
       </View>
 
       <View className="flex-1 items-center justify-center px-8">
@@ -75,7 +75,7 @@ export default function TutorialReaderScreen() {
         </Text>
 
         <Text
-          className="text-base font-black text-content-primary text-center"
+          className="text-base font-bold text-content-primary text-center"
           accessibilityRole="header"
         >
           Diaspora does not have tutorials yet
@@ -98,7 +98,7 @@ export default function TutorialReaderScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open Explore"
           >
-            <Text className="text-white font-black text-xs">Explore</Text>
+            <Text className="text-white font-bold text-xs">Explore</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -107,7 +107,7 @@ export default function TutorialReaderScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open the Knowledge Hub"
           >
-            <Text className="text-content-secondary font-black text-xs">Knowledge Hub</Text>
+            <Text className="text-content-secondary font-bold text-xs">Knowledge Hub</Text>
           </TouchableOpacity>
         </View>
       </View>

@@ -33,7 +33,7 @@ export function PostedBy({
         {label}
       </Text>
       {isOfficial && !postedByPlatform ? (
-        <Text className="text-[10px] font-black text-success-default">🛡️ OFFICIAL</Text>
+        <Text className="text-[11px] font-bold text-success-default">🛡️ OFFICIAL</Text>
       ) : null}
     </View>
   );

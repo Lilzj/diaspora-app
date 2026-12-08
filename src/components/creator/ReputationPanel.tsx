@@ -59,13 +59,13 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
 
       {/* ── Level and score ──────────────────────────────────────────────── */}
       <View className="flex-row items-baseline justify-between">
-        <Text style={{ color: tokens.color.text.primary }} className="text-lg font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-lg font-bold">
           {reputation.tierLabel}
         </Text>
         {reputation.score !== null && reputation.score !== undefined ? (
           <Text
             style={{ color: tokens.color.text.brand, fontVariant: ['tabular-nums'] }}
-            className="text-sm font-black"
+            className="text-sm font-bold"
           >
             {reputation.score.toLocaleString()} points
           </Text>
@@ -91,7 +91,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                  className="text-[12px] font-black"
+                  className="text-[12px] font-bold"
                 >
                   {dimension.maxScore !== null && dimension.maxScore !== undefined
                     ? `${dimension.score.toLocaleString()} / ${dimension.maxScore.toLocaleString()}`
@@ -99,7 +99,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
                 </Text>
               </View>
               {dimension.description ? (
-                <Text style={{ color: tokens.color.text.secondary }} className="text-[10px] mt-0.5">
+                <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] mt-0.5">
                   {dimension.description}
                 </Text>
               ) : null}
@@ -128,11 +128,11 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
               >
                 <Text
                   style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                  className="text-base font-black"
+                  className="text-base font-bold"
                 >
                   {signal.value.toLocaleString()}
                 </Text>
-                <Text style={{ color: tokens.color.text.secondary }} className="text-[10px] font-semibold">
+                <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold">
                   {signal.label}
                 </Text>
               </View>
@@ -146,7 +146,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
         <View className="mt-2">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
           >
             Badges
           </Text>
@@ -167,7 +167,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
                 <Text style={{ color: tokens.color.text.primary }} className="text-[11px] font-bold">
                   {badge.title}
                 </Text>
-                <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] ml-1">
+                <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] ml-1">
                   · {badgeSourceLabel(badge.source)}
                 </Text>
               </View>
@@ -181,7 +181,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
         <View className="mt-2" testID="reputation-unavailable">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
           >
             Not available
           </Text>
@@ -190,7 +190,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
               <Text style={{ color: tokens.color.text.primary }} className="text-[11px] font-bold">
                 {item.label}
               </Text>
-              <Text style={{ color: tokens.color.text.secondary }} className="text-[10px]">
+              <Text style={{ color: tokens.color.text.secondary }} className="text-[11px]">
                 {item.reason}
               </Text>
             </View>

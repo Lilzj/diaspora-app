@@ -182,14 +182,14 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
             <View className="flex-1">
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-[11.5px] font-black"
+                className="text-[11.5px] font-bold"
                 numberOfLines={2}
               >
                 {row.title}
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[9.5px] font-semibold mt-0.5"
+                className="text-[11px] font-semibold mt-0.5"
                 numberOfLines={1}
               >
                 {row.detail}
@@ -202,7 +202,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-medium leading-relaxed mt-2 px-1"
+        className="text-[11px] font-medium leading-relaxed mt-2 px-1"
       >
         This is assembled from posts, events and membership rather than fetched as an activity
         feed — the organisation service does not expose one. Role changes, moderation and settings

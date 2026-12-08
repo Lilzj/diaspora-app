@@ -38,6 +38,7 @@ import type {
   CreatorMilestoneReward,
   GrantApplication,
 } from '@/types/creator-economy';
+import { fixedColours } from '@/design-system/tokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reward
@@ -72,7 +73,7 @@ export function RewardPill({ reward }: { reward: CreatorMilestoneReward }) {
         color={colours.fg}
       />
 
-      <Text style={{ color: colours.fg }} className="text-[10px] font-black ml-1">
+      <Text style={{ color: colours.fg }} className="text-[11px] font-bold ml-1">
         {reward.kind === 'points' && typeof reward.points === 'number'
           ? formatPoints(reward.points)
           : reward.label}
@@ -120,7 +121,7 @@ export function MilestoneCard({
           <View className="flex-row items-start justify-between">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black tracking-tight flex-1 mr-2"
+              className="text-sm font-bold tracking-tight flex-1 mr-2"
               numberOfLines={2}
             >
               {milestone.title}
@@ -167,8 +168,8 @@ export function MilestoneCard({
             className="rounded-full px-4 py-2"
           >
             <Text
-              style={{ color: canClaim ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-[10px] font-black uppercase tracking-wider"
+              style={{ color: canClaim ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {isClaiming ? 'Claiming…' : 'Claim'}
             </Text>
@@ -176,7 +177,7 @@ export function MilestoneCard({
         ) : milestone.claimedAt ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold"
+            className="text-[11px] font-bold"
           >
             Claimed {formatRelativeTime(milestone.claimedAt)}
           </Text>
@@ -242,7 +243,7 @@ export function ChallengeCard({
           <View className="flex-row items-start justify-between">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black tracking-tight flex-1 mr-2"
+              className="text-sm font-bold tracking-tight flex-1 mr-2"
               numberOfLines={2}
             >
               {challenge.title}
@@ -281,7 +282,7 @@ export function ChallengeCard({
           {challenge.participantCount ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mr-3"
+              className="text-[11px] font-bold mr-3"
             >
               {challenge.participantCount.toLocaleString()} taking part
             </Text>
@@ -289,7 +290,7 @@ export function ChallengeCard({
           {deadline ? (
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-black"
+              className="text-[11px] font-bold"
             >
               Ends {deadline}
             </Text>
@@ -386,7 +387,7 @@ export function ChallengeTaskRow({
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="self-start rounded-full px-3 py-1.5 mt-2.5"
           >
-            <Text className="text-white text-[10px] font-black uppercase tracking-wider">
+            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
               {task.actionLabel ?? 'Open'}
             </Text>
           </Pressable>
@@ -433,13 +434,13 @@ export function GrantCard({
         <View className="flex-1 mr-3">
           <Text
             style={{ color: tokens.color.primary[500] }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             {grantCategoryLabel(grant.category)}
           </Text>
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={2}
           >
             {grant.title}
@@ -451,7 +452,7 @@ export function GrantCard({
           {grant.fundingMinimum ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-bold mt-0.5"
+              className="text-[11px] font-bold mt-0.5"
             >
               up to
             </Text>
@@ -480,7 +481,7 @@ export function GrantCard({
           />
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-bold ml-1"
+            className="text-[11px] font-bold ml-1"
           >
             {metCount}/{grant.requirements.length} requirements
           </Text>
@@ -496,7 +497,7 @@ export function GrantCard({
                     ? tokens.color.error.default
                     : tokens.color.text.secondary,
             }}
-            className="text-[10px] font-black"
+            className="text-[11px] font-bold"
           >
             {grantWindow.tone === 'soon' ? '⏳ ' : ''}
             {grantWindow.text}
@@ -565,7 +566,7 @@ export function GrantApplicationCard({
       <View className="flex-row items-start justify-between">
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black tracking-tight flex-1 mr-2"
+          className="text-sm font-bold tracking-tight flex-1 mr-2"
           numberOfLines={2}
         >
           {application.grantTitle}
@@ -578,7 +579,7 @@ export function GrantApplicationCard({
           <AmountDisplay value={application.awardedAmount} size="medium" tone="credit" />
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mt-0.5"
+            className="text-[11px] font-bold mt-0.5"
           >
             awarded
           </Text>
@@ -588,7 +589,7 @@ export function GrantApplicationCard({
       {application.submittedAt ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2"
+          className="text-[11px] font-bold mt-2"
         >
           Submitted {formatRelativeTime(application.submittedAt)}
         </Text>
@@ -601,7 +602,7 @@ export function GrantApplicationCard({
         >
           <Text
             style={{ color: tokens.color.warning.default }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             They need more from you
           </Text>
@@ -617,7 +618,7 @@ export function GrantApplicationCard({
           {application.respondByAt ? (
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-black mt-1.5"
+              className="text-[11px] font-bold mt-1.5"
             >
               Respond by {formatRelativeTime(application.respondByAt)}
             </Text>
@@ -629,7 +630,7 @@ export function GrantApplicationCard({
         <View className="mt-3">
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
           >
             Reporting
           </Text>
@@ -651,7 +652,7 @@ export function GrantApplicationCard({
                         ? tokens.color.success.default
                         : tokens.color.text.placeholder,
                 }}
-                className="text-[10px] font-black"
+                className="text-[11px] font-bold"
               >
                 {report.state}
               </Text>

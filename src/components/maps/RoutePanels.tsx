@@ -129,7 +129,7 @@ export function TravelModeSwitcher({
               style={{
                 color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
               }}
-              className="text-[10px] font-black mt-0.5"
+              className="text-[11px] font-bold mt-0.5"
             >
               {MODE_META[item].label}
             </Text>
@@ -171,7 +171,7 @@ export function TravelEstimateRow({
         <Ionicons name={meta.icon} size={16} color={tokens.color.text.secondary} />
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black ml-2"
+          className="text-sm font-bold ml-2"
         >
           {formatDuration(estimate.duration.seconds)}
         </Text>
@@ -184,7 +184,7 @@ export function TravelEstimateRow({
         {estimate.duration.inTrafficSeconds ? (
           <Text
             style={{ color: tokens.color.warning.default }}
-            className="text-[10px] font-black ml-2 uppercase tracking-wider"
+            className="text-[11px] font-bold ml-2 uppercase tracking-wider"
           >
             {formatDuration(estimate.duration.inTrafficSeconds)} in traffic
           </Text>
@@ -264,7 +264,7 @@ export function RouteSummaryCard({
         <View className="flex-1 pr-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-lg font-black"
+            className="text-lg font-bold"
           >
             {formatDuration(route.duration.seconds)}
           </Text>
@@ -283,7 +283,7 @@ export function RouteSummaryCard({
           >
             <Text
               style={{ color: tokens.color.success.default }}
-              className="text-[9px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Best
             </Text>
@@ -418,7 +418,7 @@ function TransitLeg({ segment, isLast }: { segment: RouteSegment; isLast: boolea
           />
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black ml-1.5"
+            className="text-xs font-bold ml-1.5"
           >
             {segment.summary}
           </Text>
@@ -443,7 +443,7 @@ function TransitLeg({ segment, isLast }: { segment: RouteSegment; isLast: boolea
             {segment.transit.agency ? (
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-bold mt-0.5"
+                className="text-[11px] font-bold mt-0.5"
               >
                 {segment.transit.agency}
               </Text>
@@ -478,7 +478,7 @@ export function RouteInstructionList({ route }: { route: Route }) {
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black w-6 mt-0.5"
+            className="text-[11px] font-bold w-6 mt-0.5"
           >
             {index + 1}
           </Text>
@@ -491,7 +491,7 @@ export function RouteInstructionList({ route }: { route: Route }) {
           {instruction.distance.metres > 0 ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold ml-2"
+              className="text-[11px] font-bold ml-2"
             >
               {formatMetres(instruction.distance.metres)}
             </Text>
@@ -550,7 +550,7 @@ export function NavigationBanner({
       <View className="flex-row items-center justify-between mb-1.5">
         <Text
           style={{ color: tone.default }}
-          className="text-[10px] font-black uppercase tracking-widest"
+          className="text-[11px] font-bold uppercase tracking-widest"
         >
           {navigationPhaseLabel(state)}
         </Text>
@@ -564,7 +564,7 @@ export function NavigationBanner({
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Stop
             </Text>
@@ -576,7 +576,7 @@ export function NavigationBanner({
         <>
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black leading-snug"
+            className="text-base font-bold leading-snug"
           >
             {progress.currentInstruction.text}
           </Text>
@@ -593,19 +593,19 @@ export function NavigationBanner({
           <View className="flex-row items-center gap-3 mt-2.5">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {formatMetres(progress.remainingDistance.metres)} left
             </Text>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {formatDuration(progress.remainingDuration.seconds)}
             </Text>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Arrive {formatClock(progress.estimatedArrivalAt)}
             </Text>
@@ -642,7 +642,7 @@ export function NavigationBanner({
       {route?.source === 'simulated' && phase !== 'Idle' ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2.5 leading-relaxed"
+          className="text-[11px] font-bold mt-2.5 leading-relaxed"
         >
           Guidance is a preview. The route is estimated, not calculated from real roads, and the
           directions do not name streets.

@@ -172,7 +172,7 @@ export default function TrustCenterScreen() {
         showBack 
         rightAction={
           <TouchableOpacity onPress={() => router.push('/profile/community-guidelines')} className="p-2">
-            <Text className="text-xs font-black text-primary-500 uppercase">Guidelines</Text>
+            <Text className="text-xs font-bold text-primary-500 uppercase">Guidelines</Text>
           </TouchableOpacity>
         }
       />
@@ -186,7 +186,7 @@ export default function TrustCenterScreen() {
         */}
         {error !== null && (
           <View className="bg-surface-muted border-b border-error-default/20 p-4">
-            <Text className="text-xs font-extrabold text-error-default mb-0.5">
+            <Text className="text-xs font-bold text-error-default mb-0.5">
               We could not load your trust profile
             </Text>
             <Text className="text-xs text-content-tertiary">{error}</Text>
@@ -198,11 +198,11 @@ export default function TrustCenterScreen() {
         <View className="bg-surface-card p-6 border-b border-faint">
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-1 mr-3">
-              <Text className="text-[10px] text-content-faint font-extrabold uppercase tracking-widest">Community Access Status</Text>
-              <Text className="text-2xl font-black text-content-primary tracking-tight mt-0.5">Diaspora Verification</Text>
+              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">Community Access Status</Text>
+              <Text className="text-2xl font-bold text-content-primary tracking-tight mt-0.5">Diaspora Verification</Text>
             </View>
             <View className={`px-3 py-1.5 rounded-xl border ${getAccountStateTone(accountState).box}`}>
-              <Text className={`text-xs font-black uppercase tracking-wider ${getAccountStateTone(accountState).text}`}>
+              <Text className={`text-xs font-bold uppercase tracking-wider ${getAccountStateTone(accountState).text}`}>
                 {getAccountStateLabel(accountState)}
               </Text>
             </View>
@@ -210,21 +210,21 @@ export default function TrustCenterScreen() {
 
           {accountState === 'LimitedAccess' ? (
             <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-2">
-              <Text className="text-xs font-extrabold text-warning-default mb-1">🔒 Limited Community Access Active</Text>
+              <Text className="text-xs font-bold text-warning-default mb-1">🔒 Limited Community Access Active</Text>
               <Text className="text-xs text-content-tertiary">
                 Verify your identity and country residency to unlock providers, jobs, housing, and messaging.
               </Text>
             </View>
           ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
             <View className="bg-surface-muted border border-warning-default/30 rounded-2xl p-4 mb-2">
-              <Text className="text-xs font-extrabold text-warning-default mb-1">⏳ Verification Under Compliance Review</Text>
+              <Text className="text-xs font-bold text-warning-default mb-1">⏳ Verification Under Compliance Review</Text>
               <Text className="text-xs text-content-tertiary">
                 Our safety agents are manually checking your uploaded documents. Check back soon.
               </Text>
             </View>
           ) : accountState === 'VerificationRejected' ? (
             <View className="bg-surface-muted border border-error-default/20 rounded-2xl p-4 mb-2">
-              <Text className="text-xs font-extrabold text-error-default mb-1">⚠️ Verification Document Rejected</Text>
+              <Text className="text-xs font-bold text-error-default mb-1">⚠️ Verification Document Rejected</Text>
               <Text className="text-xs text-content-tertiary">
                 Your submitted scan could not be verified. You can retry upload or file an appeal.
               </Text>
@@ -246,8 +246,8 @@ export default function TrustCenterScreen() {
           */}
           {canSeeRisk && riskLevel !== null && riskScore !== null && (
             <View className="bg-surface-background border border-subtle rounded-2xl p-3 flex-row justify-between items-center mt-2">
-              <Text className="text-[10px] font-bold text-content-muted uppercase">🛡️ Internal Risk Index (Admin view)</Text>
-              <Text className={`text-xs font-black ${riskLevel === 'Low' ? 'text-success-default' : riskLevel === 'Medium' ? 'text-warning-default' : 'text-error-default'}`}>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">🛡️ Internal Risk Index (Admin view)</Text>
+              <Text className={`text-xs font-bold ${riskLevel === 'Low' ? 'text-success-default' : riskLevel === 'Medium' ? 'text-warning-default' : 'text-error-default'}`}>
                 {riskLevel} ({riskScore}/100)
               </Text>
             </View>
@@ -256,8 +256,8 @@ export default function TrustCenterScreen() {
           {/* Account health, which the server does send to the member. */}
           {health !== null && (
             <View className={`border rounded-2xl p-3 flex-row justify-between items-center mt-2 ${getHealthTone(profile?.healthStatus.health ?? '').box}`}>
-              <Text className="text-[10px] font-bold uppercase text-content-muted">Account health</Text>
-              <Text className={`text-xs font-black uppercase ${getHealthTone(profile?.healthStatus.health ?? '').text}`}>{health}</Text>
+              <Text className="text-[11px] font-bold uppercase text-content-muted">Account health</Text>
+              <Text className={`text-xs font-bold uppercase ${getHealthTone(profile?.healthStatus.health ?? '').text}`}>{health}</Text>
             </View>
           )}
         </View>
@@ -291,7 +291,7 @@ export default function TrustCenterScreen() {
               {/* Layered Verifications Checklist */}
               <TourSpotlight spotlightKey="trust_status_card">
               <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-4">Verification Ranks</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Verification Ranks</Text>
                 
                 <View className="gap-4">
                   {/* One state per row, from the member's own cases (20 Oct 2026):
@@ -310,8 +310,8 @@ export default function TrustCenterScreen() {
                         <View className="flex-row items-center flex-1 mr-4">
                           <Text className="text-2xl mr-3">{v.icon}</Text>
                           <View className="flex-1">
-                            <Text className="text-sm font-extrabold text-content-primary">{v.label}</Text>
-                            <Text className="text-[10px] text-content-muted mt-0.5">{v.desc}</Text>
+                            <Text className="text-sm font-bold text-content-primary">{v.label}</Text>
+                            <Text className="text-[11px] text-content-muted mt-0.5">{v.desc}</Text>
                           </View>
                         </View>
 
@@ -321,7 +321,7 @@ export default function TrustCenterScreen() {
                           accessibilityLabel={`${v.label}: ${state.label}`}
                           className={`px-3 py-1.5 rounded-xl border ${state.boxClass}`}
                         >
-                          <Text className={`text-[10px] font-black uppercase ${state.textClass}`}>{state.label}</Text>
+                          <Text className={`text-[11px] font-bold uppercase ${state.textClass}`}>{state.label}</Text>
                         </TouchableOpacity>
                       </View>
                     );
@@ -333,7 +333,7 @@ export default function TrustCenterScreen() {
               {/* Country timelines and reputation details */}
               <TourSpotlight spotlightKey="trust_reputation_tiers">
               <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-4">Country Experience timeline</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Country Experience timeline</Text>
                 
                 <ListState
                   loading={isLoading && countryHistory.length === 0}
@@ -364,16 +364,16 @@ export default function TrustCenterScreen() {
                             <View className="flex-row items-center">
                               <Text className="text-xl mr-3">{c.flag}</Text>
                               <View>
-                                <Text className="text-sm font-extrabold text-content-primary">{c.countryName}</Text>
-                                <Text className="text-[10px] text-content-muted mt-0.5">
+                                <Text className="text-sm font-bold text-content-primary">{c.countryName}</Text>
+                                <Text className="text-[11px] text-content-muted mt-0.5">
                                   {c.startYear} – {c.endYear || 'Present'} · {c.role}
                                 </Text>
                               </View>
                             </View>
 
                             <View className="items-end">
-                              <Text className="text-xs font-black text-primary-500">{rep ? `${rep.points} pts` : '0 pts'}</Text>
-                              <Text className="text-[10px] mt-0.5 text-amber-500">{'★'.repeat(stars)}</Text>
+                              <Text className="text-xs font-bold text-primary-500">{rep ? `${rep.points} pts` : '0 pts'}</Text>
+                              <Text className="text-[11px] mt-0.5 text-amber-500">{'★'.repeat(stars)}</Text>
                             </View>
                           </View>
                         </View>
@@ -394,7 +394,7 @@ export default function TrustCenterScreen() {
                   className="mt-4 pt-4 border-t border-faint"
                   accessibilityRole="button"
                 >
-                  <Text className="text-xs font-extrabold text-primary-500">
+                  <Text className="text-xs font-bold text-primary-500">
                     Moved country? Update where you live →
                   </Text>
                 </TouchableOpacity>
@@ -420,9 +420,9 @@ export default function TrustCenterScreen() {
                 {unlocks.map((f) => (
                   <View key={f.featureId} className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
                     <View className="flex-row justify-between items-center mb-3">
-                      <Text className="text-sm font-black text-content-primary">{f.name}</Text>
+                      <Text className="text-sm font-bold text-content-primary">{f.name}</Text>
                       <View className={`px-2 py-1 rounded-lg border ${f.isUnlocked ? 'bg-surface-muted border-success-default' : 'bg-surface-background border-subtle'}`}>
-                        <Text className={`text-[9px] font-black uppercase ${f.isUnlocked ? 'text-success-default' : 'text-content-faint'}`}>
+                        <Text className={`text-[11px] font-bold uppercase ${f.isUnlocked ? 'text-success-default' : 'text-content-faint'}`}>
                           {f.isUnlocked ? '✓ Unlocked' : 'Locked'}
                         </Text>
                       </View>
@@ -435,7 +435,7 @@ export default function TrustCenterScreen() {
                           <Text className="text-xs text-content-tertiary font-medium">
                             {r.isMet ? '✅' : '❌'} {r.description}
                           </Text>
-                          <Text className="text-[10px] font-bold text-content-muted">{r.currentProgress}</Text>
+                          <Text className="text-[11px] font-bold text-content-muted">{r.currentProgress}</Text>
                         </View>
                       ))}
                     </View>
@@ -448,7 +448,7 @@ export default function TrustCenterScreen() {
           {/* Tab 3: Visual Trust Journey */}
           {activeTab === 'journey' && (
             <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-6">Your diaspora progress timeline</Text>
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-6">Your diaspora progress timeline</Text>
 
               <ListState
                 loading={timeline.isLoading}
@@ -470,13 +470,13 @@ export default function TrustCenterScreen() {
 
                       <View className="flex-row items-center gap-1.5 mb-1">
                         <Text className="text-sm">{evt.icon}</Text>
-                        <Text className="text-xs font-black text-content-primary">{evt.label}</Text>
+                        <Text className="text-xs font-bold text-content-primary">{evt.label}</Text>
                         {/*
                           An ISO instant, not the date string the seeded store
                           held. Sliced rather than formatted so a timezone library
                           is not dragged into this screen for one line.
                         */}
-                        <Text className="text-[9px] text-content-faint font-bold ml-auto">
+                        <Text className="text-[11px] text-content-faint font-bold ml-auto">
                           {evt.timestamp.slice(0, 10)}
                         </Text>
                       </View>

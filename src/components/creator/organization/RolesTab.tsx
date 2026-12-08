@@ -84,12 +84,12 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
         <View className="flex-row items-center mb-2.5">
           <Text className="text-lg mr-2">{mine.icon}</Text>
           <View className="flex-1">
-            <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-black">
+            <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
               {capabilities.role ?? 'No role'}
             </Text>
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-semibold mt-0.5 leading-relaxed"
+              className="text-[11px] font-semibold mt-0.5 leading-relaxed"
             >
               {capabilities.role ? mine.description : 'You hold no role in this organisation.'}
             </Text>
@@ -99,7 +99,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
         {isReadOnly(capabilities) ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10.5px] font-semibold leading-relaxed"
+            className="text-[11px] font-semibold leading-relaxed"
           >
             You can read this organisation but not manage any part of it. Management controls are
             hidden throughout — and refused by the organisation even if they were not.
@@ -157,7 +157,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                 <View className="flex-row items-center">
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-[12px] font-black"
+                    className="text-[12px] font-bold"
                   >
                     {entry.role}
                   </Text>
@@ -168,7 +168,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                     >
                       <Text
                         style={{ color: tokens.color.primary[600] }}
-                        className="text-[8px] font-black uppercase tracking-wider"
+                        className="text-[11px] font-bold uppercase tracking-wider"
                       >
                         You
                       </Text>
@@ -177,7 +177,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                 </View>
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[9.5px] font-semibold mt-0.5"
+                  className="text-[11px] font-semibold mt-0.5"
                 >
                   {/*
                     Three cases, and the third is the one that would otherwise
@@ -210,14 +210,14 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
               >
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[10.5px] font-semibold leading-relaxed mb-2.5"
+                  className="text-[11px] font-semibold leading-relaxed mb-2.5"
                 >
                   {entry.description}
                 </Text>
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9px] font-black uppercase tracking-widest mb-1.5"
+                  className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
                 >
                   Usually carries
                 </Text>
@@ -225,7 +225,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                 {entry.conventional.length === 0 ? (
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10.5px] font-semibold"
+                    className="text-[11px] font-semibold"
                   >
                     No management capabilities.
                   </Text>
@@ -235,7 +235,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                       <Ionicons name="checkmark" size={12} color={tokens.color.text.secondary} />
                       <Text
                         style={{ color: tokens.color.text.secondary }}
-                        className="text-[10.5px] font-semibold ml-2"
+                        className="text-[11px] font-semibold ml-2"
                       >
                         {CAPABILITY_LABELS[key]}
                       </Text>
@@ -245,7 +245,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9.5px] font-medium leading-relaxed mt-2.5"
+                  className="text-[11px] font-medium leading-relaxed mt-2.5"
                 >
                   What a role usually carries is a description. What any one person may actually do
                   is granted by the organisation and answered per member — which is what the list
@@ -259,7 +259,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-medium leading-relaxed mt-1 px-1"
+        className="text-[11px] font-medium leading-relaxed mt-1 px-1"
       >
         Roles are assigned from the Members tab. Custom roles are not supported — these six are the
         organisation role model the platform defines.
@@ -267,7 +267,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-medium leading-relaxed mt-2 px-1"
+        className="text-[11px] font-medium leading-relaxed mt-2 px-1"
       >
         {hasCounts
           ? 'Counts are taken from the members loaded so far.'

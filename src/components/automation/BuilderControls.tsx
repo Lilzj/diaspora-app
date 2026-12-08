@@ -142,7 +142,7 @@ const OptionRow = memo(function OptionRow({
           {disabled && disabledReason ? (
             <Text
               style={{ color: tokens.color.warning.default }}
-              className="text-[10px] font-bold mt-1.5"
+              className="text-[11px] font-bold mt-1.5"
             >
               {disabledReason}
             </Text>
@@ -278,7 +278,7 @@ export function ConditionEditor({
       <View className="flex-row items-center justify-between mb-2">
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-[13px] font-black flex-1 pr-2"
+          className="text-[13px] font-bold flex-1 pr-2"
         >
           {definition.label}
         </Text>
@@ -321,7 +321,7 @@ export function ConditionEditor({
                   style={{
                     color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
                   }}
-                  className="text-[11px] font-black"
+                  className="text-[11px] font-bold"
                 >
                   {OPERATOR_LABELS[operator] ?? operator}
                 </Text>
@@ -357,7 +357,7 @@ export function ConditionEditor({
       {definition.requiresServerEvaluation ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 leading-relaxed"
+          className="text-[11px] font-bold mt-2 leading-relaxed"
         >
           Diaspora checks this on its own servers when the automation runs.
         </Text>
@@ -446,7 +446,7 @@ function ConditionValueEditor({
                 style={{
                   color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
                 }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
               >
                 {choice.label}
               </Text>
@@ -486,7 +486,7 @@ function ConditionValueEditor({
       {definition.unit ? (
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[11px] font-black ml-2"
+          className="text-[11px] font-bold ml-2"
         >
           {definition.unit}
         </Text>
@@ -496,7 +496,7 @@ function ConditionValueEditor({
         <>
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black mx-2"
+            className="text-[11px] font-bold mx-2"
           >
             and
           </Text>
@@ -613,7 +613,7 @@ export function CountryValueEditor({
                 <Text className="text-[12px] mr-1">{country?.flag ?? ''}</Text>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-[12px] font-black mr-1"
+                  className="text-[12px] font-bold mr-1"
                 >
                   {country?.name ?? code}
                 </Text>
@@ -837,7 +837,7 @@ export function ScheduleEditor({
                 style={{
                   color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
                 }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
               >
                 {frequency.label}
               </Text>
@@ -878,7 +878,7 @@ export function ScheduleEditor({
                   style={{
                     color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
                   }}
-                  className="text-[10px] font-black"
+                  className="text-[11px] font-bold"
                 >
                   {day}
                 </Text>
@@ -892,7 +892,7 @@ export function ScheduleEditor({
         <View className="mb-3">
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black mb-1.5"
+            className="text-[11px] font-bold mb-1.5"
           >
             Day of the month
           </Text>
@@ -917,7 +917,7 @@ export function ScheduleEditor({
 
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-black mb-1.5"
+        className="text-[11px] font-bold mb-1.5"
       >
         Time
       </Text>
@@ -935,7 +935,7 @@ export function ScheduleEditor({
           }}
           className="rounded-xl border px-3 py-2.5 text-[13px] font-semibold w-16 text-center"
         />
-        <Text style={{ color: tokens.color.text.primary }} className="text-base font-black mx-1.5">
+        <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold mx-1.5">
           :
         </Text>
         <TextInput
@@ -979,7 +979,7 @@ export function ScheduleEditor({
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {/* §41: the client's estimate is never presented as the schedule. */}
             {isAuthoritative ? 'Next run' : 'Would be'}
@@ -1055,7 +1055,7 @@ function EventOffsetEditor({ schedule, onChange, nextOccurrenceLabel }: EventOff
         {nextOccurrenceLabel ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mt-1"
+            className="text-[11px] font-bold mt-1"
           >
             {nextOccurrenceLabel}
           </Text>

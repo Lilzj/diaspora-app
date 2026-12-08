@@ -13,6 +13,7 @@ import { Input } from '@/components/Input';
 import { useAddressSearch } from '@/hooks/address-search';
 import type { ResolvedAddress } from '@/lib/maps/address-search';
 import type { GeoCoordinate } from '@/types/maps';
+import { palettes } from '@/design-system/tokens';
 
 export interface AddressSearchFieldProps {
   label: string;
@@ -50,7 +51,7 @@ export function AddressSearchField({
       />
 
       {search.isSearching || search.isResolving ? (
-        <ActivityIndicator size="small" color="#F59300" style={{ marginBottom: 8 }} />
+        <ActivityIndicator size="small" color={palettes.primary[500]} style={{ marginBottom: 8 }} />
       ) : null}
 
       {search.suggestions.length > 0 ? (

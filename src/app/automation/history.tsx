@@ -118,7 +118,7 @@ export default function AutomationHistoryScreen() {
                 style={{
                   color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
                 }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
               >
                 {filter.label}
               </Text>

@@ -35,6 +35,7 @@ import type {
   LessonQuiz,
   LessonQuizResult,
 } from '@/types/creator-economy';
+import { fixedColours } from '@/design-system/tokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Course
@@ -92,7 +93,7 @@ export function CourseCard({
         <View className="flex-1">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={2}
           >
             {course.title}
@@ -101,7 +102,7 @@ export function CourseCard({
           <View className="flex-row items-center mt-1">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
             >
               {LEVEL_LABELS[String(course.level)] ?? course.level} · {course.estimatedMinutes} min ·{' '}
               {course.lessonCount} lessons
@@ -149,7 +150,7 @@ export function CourseCard({
             <Ionicons name="ribbon-outline" size={12} color={tokens.color.primary[500]} />
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[10px] font-black ml-1"
+              className="text-[11px] font-bold ml-1"
             >
               Certificate
             </Text>
@@ -161,7 +162,7 @@ export function CourseCard({
             <Ionicons name="checkmark-circle" size={12} color={tokens.color.success.default} />
             <Text
               style={{ color: tokens.color.success.default }}
-              className="text-[10px] font-black ml-1"
+              className="text-[11px] font-bold ml-1"
             >
               Completed
             </Text>
@@ -172,7 +173,7 @@ export function CourseCard({
       {course.prerequisiteCourseIds.length > 0 && !progress ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold mt-2 leading-relaxed"
+          className="text-[11px] font-semibold mt-2 leading-relaxed"
         >
           Best done after {course.prerequisiteCourseIds.length} earlier{' '}
           {course.prerequisiteCourseIds.length === 1 ? 'course' : 'courses'}.
@@ -204,11 +205,11 @@ export function CourseProgressBar({
       <View className="flex-row justify-between items-baseline mb-1.5">
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-bold"
+          className="text-[11px] font-bold"
         >
           {progress.lessonsCompleted} of {progress.lessonCount} lessons
         </Text>
-        <Text style={{ color: colours.fg }} className="text-[10px] font-black">
+        <Text style={{ color: colours.fg }} className="text-[11px] font-bold">
           {Math.round(percentage)}%
         </Text>
       </View>
@@ -270,7 +271,7 @@ export function LessonCard({
         {lesson.isComplete ? (
           <Ionicons name="checkmark" size={15} color={colours.fg} />
         ) : (
-          <Text style={{ color: colours.fg }} className="text-[11px] font-black">
+          <Text style={{ color: colours.fg }} className="text-[11px] font-bold">
             {index + 1}
           </Text>
         )}
@@ -292,7 +293,7 @@ export function LessonCard({
           />
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold ml-1"
+            className="text-[11px] font-bold ml-1"
           >
             {String(lesson.kind)} · {lesson.estimatedMinutes} min
           </Text>
@@ -348,7 +349,7 @@ function LessonBlockView({
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black tracking-tight mt-6 mb-2"
+          className="text-base font-bold tracking-tight mt-6 mb-2"
         >
           {block.text}
         </Text>
@@ -371,7 +372,7 @@ function LessonBlockView({
             <View key={index} className="flex-row mb-2">
               <Text
                 style={{ color: tokens.color.primary[500] }}
-                className="text-[14px] font-black mr-2.5 leading-7"
+                className="text-[14px] font-bold mr-2.5 leading-7"
               >
                 {block.ordered ? `${index + 1}.` : '•'}
               </Text>
@@ -406,7 +407,7 @@ function LessonBlockView({
             {block.title ? (
               <Text
                 style={{ color: palette.fg }}
-                className="text-[11px] font-black uppercase tracking-widest ml-1.5"
+                className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
               >
                 {block.title}
               </Text>
@@ -485,7 +486,7 @@ function LessonBlockView({
           <View className="flex-1 mr-3">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-black"
+              className="text-[13px] font-bold"
             >
               {block.label}
             </Text>
@@ -573,7 +574,7 @@ export function QuizView({
             color={resultColours.fg}
           />
           <View className="ml-3 flex-1">
-            <Text style={{ color: resultColours.fg }} className="text-sm font-black">
+            <Text style={{ color: resultColours.fg }} className="text-sm font-bold">
               {result.passed ? 'Passed' : 'Not quite'}
             </Text>
             <Text
@@ -594,7 +595,7 @@ export function QuizView({
           <View key={question.questionId} className="mb-6">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[14px] font-black leading-6 mb-3"
+              className="text-[14px] font-bold leading-6 mb-3"
             >
               {questionIndex + 1}. {question.prompt}
             </Text>
@@ -690,7 +691,7 @@ export function QuizView({
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="rounded-full py-4 items-center"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">Try again</Text>
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">Try again</Text>
           </Pressable>
         ) : null
       ) : (
@@ -710,8 +711,8 @@ export function QuizView({
           className="rounded-full py-4 items-center"
         >
           <Text
-            style={{ color: isComplete ? '#FFFFFF' : tokens.color.text.disabled }}
-            className="text-xs font-black uppercase tracking-wider"
+            style={{ color: isComplete ? fixedColours.white : tokens.color.text.disabled }}
+            className="text-xs font-bold uppercase tracking-wider"
           >
             {isSubmitting ? 'Checking…' : `Submit (${answered}/${quiz.questions.length})`}
           </Text>
@@ -742,13 +743,13 @@ export function CertificateCard({ certificate }: { certificate: CreatorCertifica
       className="rounded-3xl p-5 mb-3"
     >
       <View className="flex-row items-center mb-4">
-        <Ionicons name="ribbon" size={20} color="#FFFFFF" />
-        <Text className="text-white/75 text-[10px] font-black uppercase tracking-widest ml-2">
+        <Ionicons name="ribbon" size={20} color={fixedColours.white} />
+        <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest ml-2">
           Certificate of completion
         </Text>
       </View>
 
-      <Text className="text-white text-lg font-black tracking-tight leading-6">
+      <Text className="text-white text-lg font-bold tracking-tight leading-6">
         {certificate.courseTitle}
       </Text>
 
@@ -758,13 +759,13 @@ export function CertificateCard({ certificate }: { certificate: CreatorCertifica
 
       <View className="flex-row items-end justify-between mt-5 pt-4 border-t border-white/20">
         <View>
-          <Text className="text-white/60 text-[9px] font-black uppercase tracking-widest mb-0.5">
+          <Text className="text-white/60 text-[11px] font-bold uppercase tracking-widest mb-0.5">
             Issued
           </Text>
           <Text className="text-white text-[11px] font-bold">{issued}</Text>
         </View>
         <View className="items-end">
-          <Text className="text-white/60 text-[9px] font-black uppercase tracking-widest mb-0.5">
+          <Text className="text-white/60 text-[11px] font-bold uppercase tracking-widest mb-0.5">
             Reference
           </Text>
           <Text
@@ -805,14 +806,14 @@ export function EducationBadge({
       <Text className="text-2xl mb-1.5">{icon}</Text>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-[10px] font-black text-center leading-tight"
+        className="text-[11px] font-bold text-center leading-tight"
         numberOfLines={2}
       >
         {label}
       </Text>
       <Text
         style={{ color: isEarned ? tokens.color.success.default : tokens.color.text.placeholder }}
-        className="text-[9px] font-bold mt-1"
+        className="text-[11px] font-bold mt-1"
       >
         {isEarned ? 'Earned' : 'Locked'}
       </Text>

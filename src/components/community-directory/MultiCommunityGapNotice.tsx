@@ -103,7 +103,7 @@ export function MultiCommunityGapNotice({
         <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {partial ? 'Partly available' : isDev ? 'Preview · not connected' : 'Not available yet'}
         </Text>
@@ -119,7 +119,7 @@ export function MultiCommunityGapNotice({
       {isDev && !compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-2 leading-relaxed"
+          className="text-[11px] font-bold mt-2 leading-relaxed"
         >
           {gap.id} · needs {gap.missingBackendCapability[0]}
         </Text>
@@ -291,7 +291,7 @@ export function CommunityMetricFigure({
       testID={`community-metric-${metric.key}`}
     >
       <View className="flex-row items-baseline flex-wrap">
-        <Text style={{ color: tokens.color.text.primary }} className={`${textSize} font-black`}>
+        <Text style={{ color: tokens.color.text.primary }} className={`${textSize} font-bold`}>
           {shown}
         </Text>
 
@@ -311,7 +311,7 @@ export function CommunityMetricFigure({
           >
             <Text
               style={{ color: tokens.color.warning.default }}
-              className="text-[8px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Estimate
             </Text>
@@ -321,7 +321,7 @@ export function CommunityMetricFigure({
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-bold uppercase tracking-wider mt-0.5"
+        className="text-[11px] font-bold uppercase tracking-wider mt-0.5"
       >
         {metric.label}
       </Text>
@@ -331,7 +331,7 @@ export function CommunityMetricFigure({
           style={{
             color: change.value >= 0 ? tokens.color.success.default : tokens.color.text.secondary,
           }}
-          className="text-[10px] font-bold mt-0.5"
+          className="text-[11px] font-bold mt-0.5"
         >
           {change.value >= 0 ? '▲' : '▼'} {Math.abs(change.value)}%
           {change.source === 'simulated' ? ' (estimate)' : ''}
@@ -393,7 +393,7 @@ export function CommunityFreshnessNote({
         <Ionicons name="time-outline" size={11} color={tokens.color.text.placeholder} />
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold ml-1 flex-1"
+          className="text-[11px] font-bold ml-1 flex-1"
         >
           {summary}
         </Text>
@@ -402,7 +402,7 @@ export function CommunityFreshnessNote({
       {expired ? (
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-wider mt-1.5"
+          className="text-[11px] font-bold uppercase tracking-wider mt-1.5"
         >
           Out of date — treat as historical
         </Text>
@@ -411,7 +411,7 @@ export function CommunityFreshnessNote({
       {freshness.methodology && !compact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold leading-relaxed mt-1.5"
+          className="text-[11px] font-semibold leading-relaxed mt-1.5"
         >
           {freshness.methodology}
         </Text>
@@ -421,7 +421,7 @@ export function CommunityFreshnessNote({
         <View className="mt-2">
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-black uppercase tracking-wider mb-1"
+            className="text-[11px] font-bold uppercase tracking-wider mb-1"
           >
             What this does not tell you
           </Text>
@@ -429,7 +429,7 @@ export function CommunityFreshnessNote({
             <Text
               key={index}
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-semibold leading-relaxed"
+              className="text-[11px] font-semibold leading-relaxed"
             >
               • {limitation}
             </Text>
@@ -473,7 +473,7 @@ export function CommunityAssociationNote({
         accessibilityRole="text"
         accessibilityLabel={sentence}
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-bold"
+        className="text-[11px] font-bold"
         testID={`community-association-note-${basis}`}
       >
         {basis === 'origin' ? 'matched by origin' : 'matched by location'}
@@ -492,7 +492,7 @@ export function CommunityAssociationNote({
       <Ionicons name="information-circle-outline" size={11} color={tokens.color.text.placeholder} />
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-semibold leading-relaxed ml-1 flex-1"
+        className="text-[11px] font-semibold leading-relaxed ml-1 flex-1"
       >
         {sentence}
       </Text>
@@ -520,7 +520,7 @@ export function CommunitySourceBadge({ source }: { source: DataSource }) {
     >
       <Text
         style={{ color: tokens.color.warning.default }}
-        className="text-[8px] font-black uppercase tracking-wider"
+        className="text-[11px] font-bold uppercase tracking-wider"
       >
         Preview data
       </Text>

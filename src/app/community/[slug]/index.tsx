@@ -211,7 +211,7 @@ export default function CommunityProfileScreen() {
           >
             <Ionicons name="time-outline" size={18} color={tokens.color.warning.default} />
             <View className="flex-1 ml-2.5">
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                 {closure.request.status === 'Approved'
                   ? 'This community is due to close'
                   : 'Diaspora is reviewing your request to close this'}
@@ -236,7 +236,7 @@ export default function CommunityProfileScreen() {
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.primary }}
-                className="text-xl font-black"
+                className="text-xl font-bold"
               >
                 {record.name}
               </Text>
@@ -260,7 +260,7 @@ export default function CommunityProfileScreen() {
                   >
                     <Text
                       style={{ color: tokens.color.warning.default }}
-                      className="text-[8px] font-black uppercase tracking-wider"
+                      className="text-[11px] font-bold uppercase tracking-wider"
                     >
                       {communityStatusLabel(record.status)}
                     </Text>
@@ -318,7 +318,7 @@ export default function CommunityProfileScreen() {
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[9px] font-black uppercase tracking-widest mb-1"
+                className="text-[11px] font-bold uppercase tracking-widest mb-1"
               >
                 {communityStatusLabel(record.status)}
               </Text>
@@ -334,7 +334,7 @@ export default function CommunityProfileScreen() {
           {record.supportedLanguages && record.supportedLanguages.length > 1 ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mt-3"
+              className="text-[11px] font-bold mt-3"
             >
               Members post in {record.supportedLanguages.join(', ')}
             </Text>
@@ -676,7 +676,7 @@ function ScreenHeader({ onBack, title }: { onBack: () => void; title: string }) 
       </TouchableOpacity>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black ml-2 flex-1"
+        className="text-base font-bold ml-2 flex-1"
         numberOfLines={1}
       >
         {title}
@@ -701,7 +701,7 @@ function SectionHeading({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black"
+        className="text-sm font-bold"
       >
         {title}
       </Text>
@@ -816,7 +816,7 @@ function NavRow({
         >
           <Text
             style={{ color: tokens.color.info.default }}
-            className="text-[8px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {badge}
           </Text>

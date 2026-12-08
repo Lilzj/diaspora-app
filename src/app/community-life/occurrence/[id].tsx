@@ -187,7 +187,7 @@ export default function OccurrenceScreen() {
               <Ionicons name="calendar" size={12} color={tokens.color.info.default} />
               <Text
                 style={{ color: tokens.color.info.default }}
-                className="text-[10px] font-black uppercase tracking-widest ml-1"
+                className="text-[11px] font-bold uppercase tracking-widest ml-1"
               >
                 One date
               </Text>
@@ -274,7 +274,7 @@ export default function OccurrenceScreen() {
                     <View className="flex-1 ml-3">
                       <Text
                         style={{ color: tokens.color.text.primary }}
-                        className="text-xs font-black tracking-tight"
+                        className="text-xs font-bold tracking-tight"
                         numberOfLines={1}
                       >
                         {series.title}

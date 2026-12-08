@@ -147,7 +147,7 @@ function MapResultRow({
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-10 h-10 rounded-xl items-center justify-center mr-3"
       >
-        <Text className="text-[9px] font-black" style={{ color: tokens.color.text.secondary }}>
+        <Text className="text-[11px] font-bold" style={{ color: tokens.color.text.secondary }}>
           {CATEGORY_LABELS[result.category].slice(0, 4).toUpperCase()}
         </Text>
       </View>
@@ -156,7 +156,7 @@ function MapResultRow({
         <Text
           numberOfLines={1}
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black"
+          className="text-sm font-bold"
         >
           {marker.title}
         </Text>
@@ -175,7 +175,7 @@ function MapResultRow({
           {marker.distance ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {formatDistance(toKm(marker.distance))}
             </Text>
@@ -188,7 +188,7 @@ function MapResultRow({
               <Ionicons name="ellipse-outline" size={9} color={tokens.color.text.placeholder} />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[9px] font-bold ml-1"
+                className="text-[11px] font-bold ml-1"
               >
                 Approximate
               </Text>
@@ -202,7 +202,7 @@ function MapResultRow({
       {marker.badge ? (
         <Text
           style={{ color: tokens.color.primary[500] }}
-          className="text-sm font-black"
+          className="text-sm font-bold"
         >
           {marker.badge}
         </Text>
@@ -254,14 +254,14 @@ export function MarkerCallout({
         <View className="flex-1 pr-3">
           <Text
             style={{ color: tokens.color.primary[500] }}
-            className="text-[10px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {CATEGORY_LABELS[result.category]}
           </Text>
           <Text
             numberOfLines={2}
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black mt-0.5 leading-snug"
+            className="text-base font-bold mt-0.5 leading-snug"
           >
             {marker.title}
           </Text>
@@ -292,7 +292,7 @@ export function MarkerCallout({
         {marker.distance ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {formatDistance(toKm(marker.distance))}
           </Text>
@@ -300,7 +300,7 @@ export function MarkerCallout({
         {marker.isPrivacyReduced ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold"
+            className="text-[11px] font-bold"
           >
             · Approximate location
           </Text>
@@ -317,7 +317,7 @@ export function MarkerCallout({
           className="flex-1 py-3 rounded-2xl items-center"
           testID="marker-callout-open"
         >
-          <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+          <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
             View details
           </Text>
         </Pressable>
@@ -397,7 +397,7 @@ export function MapEmptyState({
       <Ionicons name="map-outline" size={30} color={tokens.color.text.placeholder} />
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black mt-3 text-center"
+        className="text-base font-bold mt-3 text-center"
       >
         Nothing here yet
       </Text>
@@ -421,7 +421,7 @@ export function MapEmptyState({
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Clear filters
             </Text>
@@ -436,7 +436,7 @@ export function MapEmptyState({
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="px-4 py-2.5 rounded-xl"
           >
-            <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
               Search wider
             </Text>
           </Pressable>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Modal, Platform, FlatList, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { palettes } from '@/design-system/tokens';
 
 interface DatePickerInputProps {
   label: string;
@@ -134,7 +135,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
         <Text className={`text-sm font-semibold ${value ? 'text-content-strong' : 'text-content-faint'}`}>
           {value || placeholder}
         </Text>
-        <Ionicons name="calendar-outline" size={18} color="#F59300" />
+        <Ionicons name="calendar-outline" size={18} color={palettes.primary[500]} />
       </TouchableOpacity>
 
       <Modal
@@ -151,7 +152,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
             {/* Header row with interactive Month/Year links */}
             <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
               <TouchableOpacity onPress={prevMonth} className="p-2">
-                <Text className="text-lg font-black text-content-faint">‹</Text>
+                <Text className="text-lg font-bold text-content-faint">‹</Text>
               </TouchableOpacity>
               
               <View className="flex-row gap-2">
@@ -162,10 +163,10 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                   }}
                   className="flex-row items-center"
                 >
-                  <Text className={`text-sm font-black ${showMonthPicker ? 'text-primary-500' : 'text-content-primary'}`}>
+                  <Text className={`text-sm font-bold ${showMonthPicker ? 'text-primary-500' : 'text-content-primary'}`}>
                     {MONTHS[currentMonth].substring(0, 3)}
                   </Text>
-                  <Text className="text-[10px] text-content-faint ml-1">▼</Text>
+                  <Text className="text-[11px] text-content-faint ml-1">▼</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
@@ -175,15 +176,15 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                   }}
                   className="flex-row items-center"
                 >
-                  <Text className={`text-sm font-black ${showYearPicker ? 'text-primary-500' : 'text-content-primary'}`}>
+                  <Text className={`text-sm font-bold ${showYearPicker ? 'text-primary-500' : 'text-content-primary'}`}>
                     {currentYear}
                   </Text>
-                  <Text className="text-[10px] text-content-faint ml-1">▼</Text>
+                  <Text className="text-[11px] text-content-faint ml-1">▼</Text>
                 </TouchableOpacity>
               </View>
 
               <TouchableOpacity onPress={nextMonth} className="p-2">
-                <Text className="text-lg font-black text-content-faint">›</Text>
+                <Text className="text-lg font-bold text-content-faint">›</Text>
               </TouchableOpacity>
             </View>
 
@@ -234,7 +235,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                           isSelected ? 'bg-surface-muted' : 'active:bg-surface-background'
                         }`}
                       >
-                        <Text className={`text-sm ${isSelected ? 'font-black text-primary-500' : 'font-bold text-content-secondary'}`}>
+                        <Text className={`text-sm ${isSelected ? 'font-bold text-primary-500' : 'font-bold text-content-secondary'}`}>
                           {item}
                         </Text>
                       </TouchableOpacity>
@@ -251,7 +252,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                 <View className="flex-row justify-between mb-2">
                   {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
                     <View key={d} style={{ width: '14.28%' }} className="items-center">
-                      <Text className="text-[10px] font-black text-content-faint uppercase">{d}</Text>
+                      <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
                     </View>
                   ))}
                 </View>
@@ -267,7 +268,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
               onPress={() => setModalVisible(false)}
               className="mt-5 py-3 bg-surface-muted rounded-2xl items-center"
             >
-              <Text className="text-xs font-extrabold text-content-muted uppercase tracking-wide">Cancel</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-wide">Cancel</Text>
             </TouchableOpacity>
           </View>
         </View>

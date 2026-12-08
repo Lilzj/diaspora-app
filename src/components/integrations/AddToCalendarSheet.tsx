@@ -185,7 +185,7 @@ export function AddToCalendarSheet({ visible, event, onClose }: AddToCalendarShe
           <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 24 }}>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-xl font-black tracking-tight mb-1"
+              className="text-xl font-bold tracking-tight mb-1"
               accessibilityRole="header"
             >
               Add to calendar
@@ -285,7 +285,7 @@ export function AddToCalendarSheet({ visible, event, onClose }: AddToCalendarShe
                           <View className="flex-row items-center mb-2">
                             <Text
                               style={{ color: tokens.color.text.placeholder }}
-                              className="text-[10px] font-black uppercase tracking-widest mr-2"
+                              className="text-[11px] font-bold uppercase tracking-widest mr-2"
                             >
                               {descriptor?.name ?? provider.descriptor.label}
                             </Text>
@@ -430,7 +430,7 @@ function CalendarRow({
         {isDefault ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mt-0.5"
+            className="text-[11px] font-bold uppercase tracking-widest mt-0.5"
           >
             Default
           </Text>
@@ -491,7 +491,7 @@ function ExportResult({ outcome, onClose }: { outcome: ExportOutcome; onClose: (
       </View>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black text-center mb-1"
+        className="text-sm font-bold text-center mb-1"
       >
         {message}
       </Text>

@@ -30,12 +30,10 @@ import {
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useServiceCategories } from '@/hooks/providers';
 import { AddressSearchField } from '@/components/maps/AddressSearchField';
-import {
-  resolveDeviceLocationProvider,
-  resolveLocationPermissionProvider,
-} from '@/lib/maps/providers/device-location';
+import { resolveDeviceLocationProvider, resolveLocationPermissionProvider } from '@/lib/maps/providers/device-location';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
+import { palettes } from '@/design-system/tokens';
 
 const steps = ['Basics', 'Contact Info', 'Services & Menu', 'Photos', 'Business Hours', 'Preview'];
 
@@ -741,7 +739,7 @@ export default function PostScreen() {
                 accessibilityRole="button"
                 className="self-start flex-row items-center px-4 py-2.5 rounded-2xl bg-surface-background border border-subtle mb-2"
               >
-                <Ionicons name="locate-outline" size={16} color="#F59300" />
+                <Ionicons name="locate-outline" size={16} color={palettes.primary[500]} />
                 <Text className="text-xs font-bold text-content-secondary ml-2">
                   {isPinning ? 'Finding you…' : pin ? 'Pin set: use my location again' : "I'm at the business: use my location"}
                 </Text>
@@ -833,11 +831,11 @@ export default function PostScreen() {
                       <Text className="text-sm font-bold text-content-primary">{svc.name}</Text>
                     </View>
                     <View className="flex-row items-center gap-3">
-                      <Text className="text-sm font-extrabold text-content-tertiary">
+                      <Text className="text-sm font-bold text-content-tertiary">
                         {currencySymbol}{svc.minPrice} — {currencySymbol}{svc.maxPrice}
                       </Text>
                       <TouchableOpacity onPress={() => handleRemoveService(svc.id)} className="p-1">
-                        <Text className="text-error-default font-black text-xs">✕</Text>
+                        <Text className="text-error-default font-bold text-xs">✕</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -939,7 +937,7 @@ export default function PostScreen() {
                             cannot choose it. */}
                         {index === 0 && (
                           <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded">
-                            <Text className="text-[8px] font-extrabold text-content-strong">
+                            <Text className="text-[11px] font-bold text-content-strong">
                               COVER
                             </Text>
                           </View>
@@ -951,7 +949,7 @@ export default function PostScreen() {
                           accessibilityLabel={`Remove photo ${index + 1}`}
                           className="absolute top-1 right-1 bg-black/60 w-5 h-5 rounded-full items-center justify-center"
                         >
-                          <Text className="text-white text-[10px] font-bold">✕</Text>
+                          <Text className="text-white text-[11px] font-bold">✕</Text>
                         </TouchableOpacity>
                       </View>
                     ))}
@@ -980,15 +978,15 @@ export default function PostScreen() {
                   className="flex-row items-center"
                 >
                   <Text className="text-lg mr-1.5">{is24Hours ? '✅' : '⬜'}</Text>
-                  <Text className="text-xs font-extrabold text-content-strong">24/7 Operations</Text>
+                  <Text className="text-xs font-bold text-content-strong">24/7 Operations</Text>
                 </TouchableOpacity>
 
                 <View className="flex-row">
                   <TouchableOpacity onPress={handleCopyWeekdays} className="mr-3 bg-surface-muted px-2 py-1 rounded">
-                    <Text className="text-[10px] font-extrabold text-content-tertiary">Copy Mon to Weekdays</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to Weekdays</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={handleCopyAllDays} className="bg-surface-muted px-2 py-1 rounded">
-                    <Text className="text-[10px] font-extrabold text-content-tertiary">Copy Mon to All</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to All</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1016,7 +1014,7 @@ export default function PostScreen() {
                         />
                       </View>
                     ) : (
-                      <Text className="text-xs font-extrabold text-content-faint">CLOSED</Text>
+                      <Text className="text-xs font-bold text-content-faint">CLOSED</Text>
                     )}
 
                     {/* Closed Switch */}
@@ -1024,7 +1022,7 @@ export default function PostScreen() {
                       onPress={() => updateDayHour(idx, 'closed', !dayItem.closed)}
                       className="ml-4 bg-surface-muted border border-subtle px-2 py-1 rounded"
                     >
-                      <Text className="text-[10px] font-bold text-content-tertiary">
+                      <Text className="text-[11px] font-bold text-content-tertiary">
                         {dayItem.closed ? 'Open' : 'Close'}
                       </Text>
                     </TouchableOpacity>
@@ -1102,7 +1100,7 @@ export default function PostScreen() {
                   <View className="flex-row justify-between items-center mb-1">
                     <View className="flex-row flex-wrap">
                       {selectedCategories.map((catId) => (
-                        <Text key={catId} className="text-[10px] font-bold text-primary-500 uppercase tracking-widest mr-2 bg-surface-muted px-2 py-0.5 rounded">
+                        <Text key={catId} className="text-[11px] font-bold text-primary-500 uppercase tracking-widest mr-2 bg-surface-muted px-2 py-0.5 rounded">
                           {categoryName(catId)}
                         </Text>
                       ))}
@@ -1112,7 +1110,7 @@ export default function PostScreen() {
                         unpublished listing was shown a verification tick — the
                         one badge on this platform that is supposed to mean
                         somebody checked. */}
-                    <Text className="text-[10px] bg-surface-muted text-content-muted px-2 py-0.5 rounded font-extrabold">
+                    <Text className="text-[11px] bg-surface-muted text-content-muted px-2 py-0.5 rounded font-bold">
                       PREVIEW
                     </Text>
                   </View>
@@ -1130,7 +1128,7 @@ export default function PostScreen() {
                   {/* Services & Menu Preview Block */}
                   {services.length > 0 && (
                     <View className="mb-4">
-                      <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-2">Services & Menu</Text>
+                      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Services & Menu</Text>
                       <View className="bg-surface-background rounded-2xl p-3 border border-faint">
                         {services.map((svc) => (
                           <View key={svc.id} className="flex-row justify-between py-1.5 border-b border-faint last:border-b-0">
@@ -1159,7 +1157,7 @@ export default function PostScreen() {
                   </View>
 
                   {/* Hours preview */}
-                  <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-2">Business Hours</Text>
+                  <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Business Hours</Text>
                   <View className="bg-surface-background rounded-2xl p-3 border border-faint">
                     {businessHours.slice(0, 3).map((h) => (
                       <View key={h.day} className="flex-row justify-between mb-1">
@@ -1169,7 +1167,7 @@ export default function PostScreen() {
                         </Text>
                       </View>
                     ))}
-                    <Text className="text-[10px] text-content-faint text-center font-bold mt-1">Show other days...</Text>
+                    <Text className="text-[11px] text-content-faint text-center font-bold mt-1">Show other days...</Text>
                   </View>
                 </View>
               </View>

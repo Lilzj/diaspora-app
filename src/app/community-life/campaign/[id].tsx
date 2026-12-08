@@ -187,7 +187,7 @@ export default function CampaignScreen() {
                 <Text
                   accessibilityRole="header"
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black tracking-tight mb-3"
+                  className="text-sm font-bold tracking-tight mb-3"
                 >
                   Manage
                 </Text>
@@ -300,7 +300,7 @@ export default function CampaignScreen() {
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-xl font-black tracking-tight"
+              className="text-xl font-bold tracking-tight"
             >
               {campaign.title}
             </Text>
@@ -354,7 +354,7 @@ export default function CampaignScreen() {
                 <View className="items-end">
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-lg font-black tracking-tight"
+                    className="text-lg font-bold tracking-tight"
                   >
                     {campaign.progress.percentage.value === null
                       ? '—'
@@ -362,7 +362,7 @@ export default function CampaignScreen() {
                   </Text>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold"
+                    className="text-[11px] font-bold"
                   >
                     {campaign.progress.percentage.value === null ? 'no target set' : 'of target'}
                   </Text>
@@ -435,7 +435,7 @@ export default function CampaignScreen() {
                     <Text
                       accessibilityRole="header"
                       style={{ color: tokens.color.text.primary }}
-                      className="text-sm font-black tracking-tight mb-1"
+                      className="text-sm font-bold tracking-tight mb-1"
                     >
                       Your gifts
                     </Text>
@@ -453,7 +453,7 @@ export default function CampaignScreen() {
                           </Text>
                           <Text
                             style={{ color: tokens.color.text.placeholder }}
-                            className="text-[10px] font-semibold mt-0.5"
+                            className="text-[11px] font-semibold mt-0.5"
                           >
                             {presentGivingStatus(gift.status).label}
                           </Text>
@@ -463,7 +463,7 @@ export default function CampaignScreen() {
                     ))}
                     <Text
                       style={{ color: tokens.color.text.placeholder }}
-                      className="text-[10px] font-semibold mt-2 leading-relaxed"
+                      className="text-[11px] font-semibold mt-2 leading-relaxed"
                     >
                       Gifts you made anonymously are not listed: Diaspora does not record who gave them.
                     </Text>
@@ -576,13 +576,13 @@ export default function CampaignScreen() {
                     <Card>
                       <Text
                         style={{ color: tokens.color.text.placeholder }}
-                        className="text-[10px] font-black uppercase tracking-widest"
+                        className="text-[11px] font-bold uppercase tracking-widest"
                       >
                         {readableDate(update.publishedAt)}
                       </Text>
                       <Text
                         style={{ color: tokens.color.text.primary }}
-                        className="text-sm font-black tracking-tight mt-1"
+                        className="text-sm font-bold tracking-tight mt-1"
                       >
                         {update.title}
                       </Text>
@@ -632,7 +632,7 @@ export default function CampaignScreen() {
                   <Text
                     accessibilityRole="header"
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black tracking-tight mb-2.5"
+                    className="text-sm font-bold tracking-tight mb-2.5"
                   >
                     Milestones
                   </Text>
@@ -691,7 +691,7 @@ export default function CampaignScreen() {
                   <Text
                     accessibilityRole="header"
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black tracking-tight mb-2.5"
+                    className="text-sm font-bold tracking-tight mb-2.5"
                   >
                     Where the money goes
                   </Text>
@@ -722,7 +722,7 @@ export default function CampaignScreen() {
                           />
                           <Text
                             style={{ color: tokens.color.text.placeholder }}
-                            className="text-[10px] font-bold mt-0.5"
+                            className="text-[11px] font-bold mt-0.5"
                           >
                             {line.spent
                               ? `${line.spent.symbol ?? ''}${line.spent.amount.toLocaleString()} spent`
@@ -756,7 +756,7 @@ export default function CampaignScreen() {
                                     ? tokens.color.success.default
                                     : tokens.color.text.placeholder,
                                 }}
-                                className="text-[9px] font-black uppercase tracking-widest ml-1"
+                                className="text-[11px] font-bold uppercase tracking-widest ml-1"
                               >
                                 {line.isPlatformVerified ? 'Payout verified' : "Organiser's figure"}
                               </Text>

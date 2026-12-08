@@ -295,7 +295,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
             */}
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-xs font-black tracking-tight"
+              className="text-xs font-bold tracking-tight"
             >
               {option.percentage}%
             </Text>
@@ -310,7 +310,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
 
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mt-1"
+            className="text-[11px] font-bold mt-1"
           >
             {option.count.toLocaleString()} {option.count === 1 ? 'vote' : 'votes'}
           </Text>
@@ -337,7 +337,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black tracking-tight mb-2.5"
+            className="text-xs font-bold tracking-tight mb-2.5"
           >
             What people wrote
           </Text>

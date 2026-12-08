@@ -45,6 +45,7 @@ import { View, Text, Modal, TouchableOpacity, StyleSheet, TouchableWithoutFeedba
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { palettes } from '@/design-system/tokens';
 
 interface ProviderNotificationModalProps {
   visible: boolean;
@@ -74,11 +75,11 @@ export function ProviderNotificationModal({
             <View className="w-12 h-1 bg-subtle rounded-full mx-auto mb-4" />
 
             <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-base font-black text-content-primary tracking-tight flex-1">
+              <Text className="text-base font-bold text-content-primary tracking-tight flex-1">
                 Alerts from {providerName}
               </Text>
               <TouchableOpacity onPress={onClose} className="p-1">
-                <Ionicons name="close" size={20} color="#9CA3AF" />
+                <Ionicons name="close" size={20} color={palettes.neutral[400]} />
               </TouchableOpacity>
             </View>
 
@@ -89,7 +90,7 @@ export function ProviderNotificationModal({
               to know the answer is no today, not that it might be yes later.
             */}
             <View className="bg-surface-background border border-faint rounded-2xl p-4 mb-4">
-              <Text className="text-xs font-black text-content-strong mb-1.5">
+              <Text className="text-xs font-bold text-content-strong mb-1.5">
                 Diaspora cannot alert you about one provider
               </Text>
               <Text className="text-[11px] text-content-muted font-semibold leading-relaxed">
@@ -97,20 +98,20 @@ export function ProviderNotificationModal({
               </Text>
             </View>
 
-            <Text className="text-[10px] font-black text-content-muted uppercase tracking-widest mb-2 ml-1">
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2 ml-1">
               What you can do instead
             </Text>
 
             <View className="bg-surface-card border border-faint rounded-2xl px-4 py-1 mb-4">
               <View className="py-3 border-b border-faint">
                 <Text className="text-xs font-bold text-content-secondary">Bookmark this provider</Text>
-                <Text className="text-[10px] text-content-faint font-semibold mt-0.5 leading-relaxed">
+                <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
                   Saves them to your bookmarks so you can check back. Use the bookmark control on their profile.
                 </Text>
               </View>
               <View className="py-3">
                 <Text className="text-xs font-bold text-content-secondary">Turn on alerts by category</Text>
-                <Text className="text-[10px] text-content-faint font-semibold mt-0.5 leading-relaxed">
+                <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
                   Diaspora can notify you about housing, jobs or marketplace activity across the whole app — but not for one provider on their own.
                 </Text>
               </View>
@@ -125,13 +126,13 @@ export function ProviderNotificationModal({
               className="w-full bg-primary-500 py-3 rounded-2xl items-center justify-center shadow-lg shadow-primary-500/10 mt-2 mb-2"
               style={{ height: 48 }}
             >
-              <Text className="text-white font-black text-xs uppercase tracking-wider">
+              <Text className="text-white font-bold text-xs uppercase tracking-wider">
                 Notification settings
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={onClose} activeOpacity={0.8} className="w-full py-2 items-center mb-1">
-              <Text className="text-content-faint font-black text-xs uppercase tracking-wider">Close</Text>
+              <Text className="text-content-faint font-bold text-xs uppercase tracking-wider">Close</Text>
             </TouchableOpacity>
           </View>
         </TouchableWithoutFeedback>

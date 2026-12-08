@@ -68,13 +68,13 @@ export default function CreatorGapRegisterScreen() {
               >
                 <Text
                   style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                  className="text-lg font-black"
+                  className="text-lg font-bold"
                 >
                   {counts[priority] ?? 0}
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9px] font-black uppercase tracking-widest mt-0.5"
+                  className="text-[11px] font-bold uppercase tracking-widest mt-0.5"
                 >
                   {priority}
                 </Text>
@@ -96,7 +96,7 @@ export default function CreatorGapRegisterScreen() {
 
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold text-center mb-4 leading-relaxed"
+          className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
         >
           The same register, in full prose, is in
           frontend-phase-7-creator-economy-backend-gap-register.md.
@@ -141,13 +141,13 @@ function GapRow({
             <View className="flex-row items-center mb-1">
               <Text
                 style={{ color: toneColour }}
-                className="text-[9px] font-black uppercase tracking-widest mr-2"
+                className="text-[11px] font-bold uppercase tracking-widest mr-2"
               >
                 {gap.priority}
               </Text>
               <Text
                 style={{ color: tokens.color.text.placeholder, fontVariant: ['tabular-nums'] }}
-                className="text-[9px] font-black tracking-widest"
+                className="text-[11px] font-bold tracking-widest"
               >
                 {gap.id}
               </Text>
@@ -155,13 +155,13 @@ function GapRow({
 
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-black tracking-tight"
+              className="text-[13px] font-bold tracking-tight"
             >
               {gap.title}
             </Text>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mt-0.5"
+              className="text-[11px] font-bold mt-0.5"
             >
               {gap.feature}
             </Text>
@@ -185,7 +185,7 @@ function GapRow({
 
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest mb-1.5 mt-3"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5 mt-3"
           >
             Missing contract
           </Text>
@@ -202,7 +202,7 @@ function GapRow({
 
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest mb-1.5 mt-3"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5 mt-3"
           >
             What already exists
           </Text>
@@ -246,7 +246,7 @@ function Detail({ label, body }: { label: string; body: string }) {
     <View className="mb-3">
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-black uppercase tracking-widest mb-1"
+        className="text-[11px] font-bold uppercase tracking-widest mb-1"
       >
         {label}
       </Text>

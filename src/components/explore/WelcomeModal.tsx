@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet, Pressable } from 'react-native';
 import { useExploreStore } from '@/store/explore';
+import { palettes } from '@/design-system/tokens';
 
 interface WelcomeModalProps {
   visible: boolean;
@@ -52,13 +53,13 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
             <View className="w-16 h-16 bg-surface-muted rounded-full justify-center items-center mb-2.5">
               <Text className="text-3xl">🌍</Text>
             </View>
-            <Text className="text-xs bg-surface-muted text-success-default px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider">
+            <Text className="text-xs bg-surface-muted text-success-default px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
               Welcome to Diaspora
             </Text>
           </View>
 
           {/* Heading */}
-          <Text className="text-xl font-black text-content-primary text-center leading-tight mb-2">
+          <Text className="text-xl font-bold text-content-primary text-center leading-tight mb-2">
             Build Your New Life Abroad, Confidently
           </Text>
 
@@ -73,7 +74,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
               <Text className="text-base mr-2">⏱️</Text>
               <View>
                 <Text className="text-xs font-bold text-content-strong">Duration</Text>
-                <Text className="text-[10px] text-content-faint">~ 2 - 3 minutes (Highly interactive)</Text>
+                <Text className="text-[11px] text-content-faint">~ 2 - 3 minutes (Highly interactive)</Text>
               </View>
             </View>
 
@@ -81,7 +82,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
               <Text className="text-base mr-2">💡</Text>
               <View>
                 <Text className="text-xs font-bold text-content-strong">Benefits</Text>
-                <Text className="text-[10px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>
+                <Text className="text-[11px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>
               </View>
             </View>
           </View>
@@ -93,7 +94,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
               onPress={handleStart}
               className="bg-primary-500 w-full py-3.5 rounded-2xl shadow-lg shadow-primary-500/20 items-center justify-center"
             >
-              <Text className="text-white text-xs font-black">Start Guided Tour →</Text>
+              <Text className="text-white text-xs font-bold">Start Guided Tour →</Text>
             </TouchableOpacity>
 
             <View className="flex-row gap-2">
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     elevation: 24,
-    shadowColor: '#0F1117',
+    shadowColor: palettes.neutral[900],
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.2,
     shadowRadius: 32,

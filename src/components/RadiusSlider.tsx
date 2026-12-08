@@ -3,6 +3,7 @@ import { TouchableOpacity, Text, View, Modal, TouchableWithoutFeedback, ScrollVi
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeTokens } from '@/design-system';
+import { palettes } from '@/design-system/tokens';
 
 interface RadiusSliderProps {
   value: number; // in kilometers. -1 = City, -2 = Country
@@ -35,18 +36,18 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
       >
         <View className="flex-row items-center">
           <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
-            <Ionicons name="navigate-outline" size={16} color="#F59300" />
+            <Ionicons name="navigate-outline" size={16} color={palettes.primary[500]} />
           </View>
           <View className="flex-col">
-            <Text className="text-[10px] font-black text-content-muted uppercase tracking-widest">
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
               Discovery Radius
             </Text>
-            <Text className="text-sm font-extrabold text-content-strong mt-0.5">
+            <Text className="text-sm font-bold text-content-strong mt-0.5">
               {activeOption.label}
             </Text>
           </View>
         </View>
-        <Ionicons name="chevron-down" size={20} color="#9CA3AF" />
+        <Ionicons name="chevron-down" size={20} color={palettes.neutral[400]} />
       </TouchableOpacity>
 
       {/* Radius selector Bottom Sheet Modal */}
@@ -69,7 +70,7 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
               <View className="w-12 h-1 bg-subtle rounded-full mx-auto mb-5" />
 
               <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-lg font-black text-content-primary">Select Discovery Radius</Text>
+                <Text className="text-lg font-bold text-content-primary">Select Discovery Radius</Text>
                 <TouchableOpacity
                   onPress={() => setIsOpen(false)}
                   className="p-1"
@@ -101,10 +102,10 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
                         isActive ? 'bg-surface-muted' : 'active:bg-surface-background'
                       }`}
                     >
-                      <Text className={`text-xs ${isActive ? 'text-primary-500 font-extrabold' : 'text-content-secondary font-bold'}`}>
+                      <Text className={`text-xs ${isActive ? 'text-primary-500 font-bold' : 'text-content-secondary font-bold'}`}>
                         {opt.label}
                       </Text>
-                      {isActive && <Ionicons name="checkmark-circle" size={18} color="#F59300" />}
+                      {isActive && <Ionicons name="checkmark-circle" size={18} color={palettes.primary[500]} />}
                     </TouchableOpacity>
                   );
                 })}

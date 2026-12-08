@@ -72,7 +72,7 @@ export function PermissionExplainer({ permissions }: { permissions: IntegrationP
           <View className="flex-row items-center justify-between mb-1">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-xs font-black flex-1 mr-2"
+              className="text-xs font-bold flex-1 mr-2"
             >
               {permission.label}
             </Text>
@@ -82,7 +82,7 @@ export function PermissionExplainer({ permissions }: { permissions: IntegrationP
                   ? tokens.color.text.secondary
                   : tokens.color.text.placeholder,
               }}
-              className="text-[9px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               {permission.isMandatory ? 'Required' : 'Optional'}
             </Text>
@@ -150,7 +150,7 @@ export function ConsentSheet({
                 once as a heading with nothing to do, once as the control. */}
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-xl font-black tracking-tight mb-1"
+              className="text-xl font-bold tracking-tight mb-1"
               accessibilityRole="header"
             >
               {integrationName}
@@ -196,7 +196,7 @@ export function ConsentSheet({
               <>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-widest mt-4 mb-2"
+                  className="text-[11px] font-bold uppercase tracking-widest mt-4 mb-2"
                 >
                   Permissions
                 </Text>
@@ -261,7 +261,7 @@ function ConsentBlock({
         <Ionicons name={icon} size={14} color={tone} />
         <Text
           style={{ color: tone }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {title}
         </Text>

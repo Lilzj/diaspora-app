@@ -92,8 +92,8 @@ export function useEventsTab({
             style={{ color: tokens.color.text.placeholder }}
             className={
               item.heading === 'Upcoming'
-                ? 'text-[9px] font-black uppercase tracking-widest mb-2'
-                : 'text-[9px] font-black uppercase tracking-widest mb-2 mt-3'
+                ? 'text-[11px] font-bold uppercase tracking-widest mb-2'
+                : 'text-[11px] font-bold uppercase tracking-widest mb-2 mt-3'
             }
           >
             {item.heading}

@@ -132,7 +132,7 @@ export default function AutomationSettingsScreen() {
               onPress={() => router.push('/settings/notifications' as never)}
               className="mb-6 py-2"
             >
-              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                 Change your notification settings →
               </Text>
             </Pressable>
@@ -233,7 +233,7 @@ export default function AutomationSettingsScreen() {
               {isGapPreviewBuild() ? (
                 <Text
                   style={{ color: tokens.color.warning.default }}
-                  className="text-[10px] font-black mt-2 uppercase tracking-widest"
+                  className="text-[11px] font-bold mt-2 uppercase tracking-widest"
                 >
                   Internal test build
                 </Text>
@@ -246,7 +246,7 @@ export default function AutomationSettingsScreen() {
                   screenshot can carry is the cheapest fix for that. */}
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-bold mt-2"
+                className="text-[11px] font-bold mt-2"
                 selectable
                 accessibilityLabel={`App version ${buildLabel()}`}
               >
@@ -255,7 +255,7 @@ export default function AutomationSettingsScreen() {
 
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-bold mt-2"
+                className="text-[11px] font-bold mt-2"
               >
                 {access.provenance === 'server'
                   ? `Up to ${access.maxActiveAutomations ?? 'unlimited'} active automations`
@@ -303,7 +303,7 @@ function CapabilityRow({
         style={{
           color: available ? tokens.color.success.default : tokens.color.text.placeholder,
         }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {available ? 'Ready' : 'Coming'}
       </Text>
@@ -311,7 +311,7 @@ function CapabilityRow({
       {!available && gap ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-bold ml-2"
+          className="text-[11px] font-bold ml-2"
           selectable
         >
           {gap.id.replace('FRONTEND-PHASE18-', '')}
@@ -328,7 +328,7 @@ function SectionHeading({ title }: { title: string }) {
     <Text
       accessibilityRole="header"
       style={{ color: tokens.color.text.placeholder }}
-      className="text-[10px] font-black uppercase tracking-widest mb-2 mt-3"
+      className="text-[11px] font-bold uppercase tracking-widest mb-2 mt-3"
     >
       {title}
     </Text>

@@ -21,7 +21,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
       {/* How far, when the list is the circle around the member */}
       {eventScope === 'nearby' ? (
         <View className="flex-row justify-between items-center border-b border-faint pb-2.5">
-          <Text className="text-[10px] font-black text-content-muted uppercase">Within</Text>
+          <Text className="text-[11px] font-bold text-content-muted uppercase">Within</Text>
           <View className="flex-row gap-1.5">
             {EVENT_RADII_KM.map((radius) => (
               <TouchableOpacity
@@ -33,7 +33,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
                             eventRadiusKm === radius ? 'bg-surface-muted border-primary-300' : 'bg-surface-background border-subtle'
                           }`}
               >
-                <Text className={`text-[9px] font-black ${
+                <Text className={`text-[11px] font-bold ${
                             eventRadiusKm === radius ? 'text-primary-500' : 'text-content-tertiary'
                           }`}>{radius} km</Text>
               </TouchableOpacity>
@@ -44,7 +44,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
 
       {/* Sort — Nearest only when there is a point to measure from */}
       <View className="flex-row justify-between items-center">
-        <Text className="text-[10px] font-black text-content-muted uppercase">Sort</Text>
+        <Text className="text-[11px] font-bold text-content-muted uppercase">Sort</Text>
         <View className="flex-row gap-1.5">
           {[
             { key: 'date' as const, label: 'Soonest' },
@@ -59,7 +59,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
                           eventSortBy === s.key ? 'bg-surface-muted border-primary-300' : 'bg-surface-background border-subtle'
                         }`}
             >
-              <Text className={`text-[9px] font-black ${
+              <Text className={`text-[11px] font-bold ${
                           eventSortBy === s.key ? 'text-primary-500' : 'text-content-tertiary'
                         }`}>{s.label}</Text>
             </TouchableOpacity>
@@ -69,7 +69,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
 
       {/* Time filter — sent as an explicit start window, not a bucket */}
       <View className="flex-row justify-between items-center border-t border-faint pt-2.5">
-        <Text className="text-[10px] font-black text-content-muted uppercase">Timing</Text>
+        <Text className="text-[11px] font-bold text-content-muted uppercase">Timing</Text>
         <View className="flex-row gap-1.5">
           {[
             { key: 'all' as const, label: 'Anytime' },
@@ -84,7 +84,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
                           eventTimeFilter === t.key ? 'bg-surface-muted border-primary-300' : 'bg-surface-background border-subtle'
                         }`}
             >
-              <Text className={`text-[9px] font-black ${
+              <Text className={`text-[11px] font-bold ${
                           eventTimeFilter === t.key ? 'text-primary-500' : 'text-content-tertiary'
                         }`}>{t.label}</Text>
             </TouchableOpacity>

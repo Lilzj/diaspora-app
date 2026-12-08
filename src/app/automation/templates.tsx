@@ -156,7 +156,7 @@ export default function AutomationTemplatesScreen() {
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest mb-2"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2"
               >
                 {TEMPLATE_CATEGORY_LABELS[category]}
               </Text>
@@ -181,7 +181,7 @@ export default function AutomationTemplatesScreen() {
             style={{ borderColor: tokens.color.border.default }}
             className="rounded-2xl border p-4 mb-6"
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
               {published.unknownToThisBuild.length === 1
                 ? 'One more automation is available'
                 : `${published.unknownToThisBuild.length} more automations are available`}
@@ -220,7 +220,7 @@ export default function AutomationTemplatesScreen() {
           <View className="items-center py-12">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-base font-black mb-1 text-center"
+              className="text-base font-bold mb-1 text-center"
             >
               Nothing here yet
             </Text>
@@ -249,7 +249,7 @@ export default function AutomationTemplatesScreen() {
         >
           <Ionicons name="construct-outline" size={18} color={tokens.color.text.secondary} />
           <View className="flex-1 ml-3">
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
               Build one from scratch
             </Text>
             <Text
@@ -311,7 +311,7 @@ function TemplateCard({
         <View className="flex-1 pr-2">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-[13px] font-black leading-snug"
+            className="text-[13px] font-bold leading-snug"
           >
             {template.name}
           </Text>
@@ -330,14 +330,14 @@ function TemplateCard({
         {template.fields.length > 0 ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold ml-2"
+            className="text-[11px] font-bold ml-2"
           >
             {template.fields.length} {template.fields.length === 1 ? 'question' : 'questions'}
           </Text>
         ) : (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold ml-2"
+            className="text-[11px] font-bold ml-2"
           >
             Nothing to fill in
           </Text>

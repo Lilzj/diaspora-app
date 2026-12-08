@@ -106,13 +106,13 @@ export default function AnalyticsScreen() {
               <View key={metric.label} className="flex-1">
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-widest"
+                  className="text-[11px] font-bold uppercase tracking-widest"
                 >
                   {metric.label}
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-2xl font-black tracking-tight mt-0.5"
+                  className="text-2xl font-bold tracking-tight mt-0.5"
                 >
                   {metric.value}
                 </Text>
@@ -206,13 +206,13 @@ export default function AnalyticsScreen() {
                       >
                         <Text
                           style={{ color: tokens.color.text.placeholder }}
-                          className="text-[10px] font-black uppercase tracking-widest"
+                          className="text-[11px] font-bold uppercase tracking-widest"
                         >
                           {metric.label}
                         </Text>
                         <Text
                           style={{ color: tokens.color.text.primary }}
-                          className="text-xl font-black tracking-tight mt-1"
+                          className="text-xl font-bold tracking-tight mt-1"
                         >
                           {renderMetric(metric, (money) => pricing.format(money))}
                         </Text>
@@ -288,7 +288,7 @@ export default function AnalyticsScreen() {
                         >
                           <Text
                             style={{ color: tokens.color.text.placeholder }}
-                            className="text-sm font-black mr-3"
+                            className="text-sm font-bold mr-3"
                           >
                             {index + 1}
                           </Text>

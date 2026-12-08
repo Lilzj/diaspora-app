@@ -42,7 +42,7 @@ export default function ProfileScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
       {/* Top Header */}
       <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center justify-between">
-        <Text className="text-2xl font-black text-content-primary tracking-tight">My Profile</Text>
+        <Text className="text-2xl font-bold text-content-primary tracking-tight">My Profile</Text>
         {/* Remediation Wave A: `signOut` now invalidates the server session
             before it clears the local one, so it is awaited. Navigating first
             would unmount this screen mid-request. */}
@@ -82,11 +82,11 @@ export default function ProfileScreen() {
           <Avatar uri={user?.avatarUrl} name={user?.fullName ?? 'Member'} size={84} />
 
           <View className="flex-row items-center mt-3.5">
-            <Text className="text-xl font-black text-content-primary mr-2">
+            <Text className="text-xl font-bold text-content-primary mr-2">
               {user?.fullName ?? 'Your profile'}
             </Text>
             {isVerifiedMember ? (
-              <Text className="text-xs bg-surface-muted text-success-default px-2 py-0.5 rounded font-extrabold">
+              <Text className="text-xs bg-surface-muted text-success-default px-2 py-0.5 rounded font-bold">
                 ✓ VERIFIED
               </Text>
             ) : null}
@@ -106,7 +106,7 @@ export default function ProfileScreen() {
               className="bg-surface-background px-4 py-2.5 rounded-full flex-row items-center border border-subtle mb-6"
             >
               <ReputationBadge level={reputation.level} />
-              <Text className="text-[10px] text-primary-500 font-extrabold ml-2 border-l border-subtle pl-2">
+              <Text className="text-[11px] text-primary-500 font-bold ml-2 border-l border-subtle pl-2">
                 REPUTATION DASHBOARD →
               </Text>
             </TouchableOpacity>
@@ -136,7 +136,7 @@ export default function ProfileScreen() {
                 <Text className="text-xs text-content-muted mt-0.5">Your public page, about and badges</Text>
               </View>
             </View>
-            <Text className="text-content-secondary font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-content-secondary font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Purchases & tenancies.
@@ -163,7 +163,7 @@ export default function ProfileScreen() {
                 <Text className="text-xs text-content-muted mt-0.5">What you bought, where you rent, and rating them</Text>
               </View>
             </View>
-            <Text className="text-content-secondary font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-content-secondary font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Wallet Card — B15's financial surface. Placed above Creator Studio
@@ -183,7 +183,7 @@ export default function ProfileScreen() {
                 <Text className="text-xs text-content-muted mt-0.5">Balance, transactions and payments</Text>
               </View>
             </View>
-            <Text className="text-secondary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-secondary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Grow Card — Phase 6's business surface. Sits below the wallet
@@ -203,7 +203,7 @@ export default function ProfileScreen() {
                 <Text className="text-xs text-content-muted mt-0.5">Promotions, plans and advertising</Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Analytics Card — Frontend Phase 15. The one entry point into the
@@ -226,7 +226,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-content-muted font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-content-muted font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Creator Studio — one card, because there is now one screen.
@@ -251,7 +251,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-secondary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-secondary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Trust & Safety Center Card */}
@@ -266,7 +266,7 @@ export default function ProfileScreen() {
                 <Text className="text-xs text-content-muted mt-0.5">Manage verifications, sessions & privacy</Text>
               </View>
             </View>
-            <Text className="text-success-default font-extrabold text-xs font-black">VIEW →</Text>
+            <Text className="text-success-default font-bold text-xs font-bold">VIEW →</Text>
           </TouchableOpacity>
 
           {/* Settings. `/settings` was in the notification route allow-list with
@@ -288,7 +288,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-content-muted font-extrabold text-xs font-black">OPEN →</Text>
+            <Text className="text-content-muted font-bold text-xs font-bold">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Remediation Wave K — the hiring workflow's two entry points.
@@ -313,7 +313,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Viewings — 15 Sep 2026. Both sides of the diary: requests for the
@@ -334,7 +334,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* The work profile. Its only way in used to be a refusal on Apply —
@@ -356,7 +356,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* One entry, two destinations, because the platform has no route
@@ -379,7 +379,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Explore Diaspora Hub Card */}
@@ -403,7 +403,7 @@ export default function ProfileScreen() {
                 </View>
               </View>
             </View>
-            <Text className="text-info-default font-extrabold text-xs font-black">ENTER →</Text>
+            <Text className="text-info-default font-bold text-xs font-bold">ENTER →</Text>
           </TouchableOpacity>
 
           {/* Frontend Phase 18 — Automations. §6 asks for one Automation Center
@@ -426,7 +426,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/* Saved: the one screen for everything saved, guides included
@@ -447,7 +447,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
           </TouchableOpacity>
 
           {/*

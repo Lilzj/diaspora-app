@@ -27,7 +27,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import {
   CreatorCard,
@@ -177,8 +177,8 @@ export default function CreatorVerificationScreen() {
               className="rounded-full py-4 items-center"
             >
               <Text
-                style={{ color: canSubmit ? '#FFFFFF' : tokens.color.text.disabled }}
-                className="text-xs font-black uppercase tracking-wider"
+                style={{ color: canSubmit ? fixedColours.white : tokens.color.text.disabled }}
+                className="text-xs font-bold uppercase tracking-wider"
               >
                 {actions.submit.isPending
                   ? 'Submitting…'
@@ -255,7 +255,7 @@ export default function CreatorVerificationScreen() {
                       ? tokens.color.success.default
                       : tokens.color.error.default,
                 }}
-                className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+                className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
               >
                 What the reviewer said
               </Text>
@@ -277,7 +277,7 @@ export default function CreatorVerificationScreen() {
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[10px] font-black uppercase tracking-widest mb-2"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2"
               >
                 What the reviewer needs
               </Text>
@@ -344,7 +344,7 @@ export default function CreatorVerificationScreen() {
                         }}
                         className="w-5 h-5 rounded-md border-2 items-center justify-center mr-3"
                       >
-                        {isTicked ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
+                        {isTicked ? <Ionicons name="checkmark" size={13} color={fixedColours.white} /> : null}
                       </View>
 
                       <Text
@@ -481,10 +481,10 @@ export default function CreatorVerificationScreen() {
                         style={{
                           color:
                             appealReason.trim().length >= APPEAL_MINIMUM
-                              ? '#FFFFFF'
+                              ? fixedColours.white
                               : tokens.color.text.disabled,
                         }}
-                        className="text-[11px] font-black uppercase tracking-wider"
+                        className="text-[11px] font-bold uppercase tracking-wider"
                       >
                         {actions.appeal.isPending ? 'Sending…' : 'Send appeal'}
                       </Text>
@@ -504,7 +504,7 @@ export default function CreatorVerificationScreen() {
                   >
                     <Text
                       style={{ color: tokens.color.primary[500] }}
-                      className="text-[13px] font-black"
+                      className="text-[13px] font-bold"
                     >
                       Appeal this decision
                     </Text>
@@ -574,7 +574,7 @@ function TimelineLine({
       </Text>
       <Text
         style={{ color: isUrgent ? tokens.color.warning.default : tokens.color.text.secondary }}
-        className="text-[11px] font-black"
+        className="text-[11px] font-bold"
       >
         {formatRelativeTime(at)}
       </Text>

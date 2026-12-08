@@ -31,7 +31,7 @@ export function EventsTabBar({ tabs }: EventsTabBarProps) {
           >
             <Text className="text-sm mr-1.5">{tab.icon}</Text>
             <Text
-              className={`text-xs font-black ${
+              className={`text-xs font-bold ${
                   isActive ? 'text-primary-500' : 'text-content-muted'
                 }`}
             >

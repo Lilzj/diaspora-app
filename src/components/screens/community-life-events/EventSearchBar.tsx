@@ -7,6 +7,7 @@ import { useThemeTokens } from '@/design-system';
 import { Ionicons } from '@expo/vector-icons';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
+import { palettes } from '@/design-system/tokens';
 
 interface EventSearchBarProps {
   eventSearch: EventSearch;
@@ -21,7 +22,7 @@ export function EventSearchBar({ eventSearch, place }: EventSearchBarProps) {
   return (
     <View className="flex-row gap-3 mb-4">
       <View className="flex-1 flex-row bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm">
-        <Ionicons name="search-outline" size={18} color="#9CA3AF" className="mr-2" />
+        <Ionicons name="search-outline" size={18} color={palettes.neutral[400]} className="mr-2" />
         <TextInput
           placeholder={`Search events in ${placeName}...`}
           value={eventQuery}

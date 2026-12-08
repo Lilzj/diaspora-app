@@ -306,7 +306,7 @@ function AlertModalComponent({ type, title, message, buttons, visible, onDismiss
             >
               <Text
                 style={{ color: btnText, includeFontPadding: false, textAlignVertical: 'center' }}
-                className={`text-xs font-black uppercase tracking-wider ${isCancel ? 'font-bold' : ''}`}
+                className={`text-xs font-bold uppercase tracking-wider ${isCancel ? 'font-bold' : ''}`}
               >
                 {btn.text}
               </Text>
@@ -354,7 +354,7 @@ function AlertModalComponent({ type, title, message, buttons, visible, onDismiss
               {/* Text Content */}
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-lg font-black text-center tracking-tight mb-2"
+                className="text-lg font-bold text-center tracking-tight mb-2"
               >
                 {title}
               </Text>

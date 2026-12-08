@@ -129,7 +129,7 @@ export default function IntegrationsScreen() {
                 screenshot into a bug report. */}
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mt-6 text-center"
+              className="text-[11px] font-bold mt-6 text-center"
               selectable
             >
               {providerStatus.environment} · push:{providerStatus.push.transport} ·{' '}
@@ -177,12 +177,12 @@ function Summary({ connected, attention }: { connected: number; attention: numbe
         accessibilityRole="text"
         accessibilityLabel={`${connected} ${connected === 1 ? 'integration' : 'integrations'} working`}
       >
-        <Text style={{ color: tokens.color.text.primary }} className="text-2xl font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-2xl font-bold">
           {connected}
         </Text>
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-black uppercase tracking-widest mt-0.5"
+          className="text-[11px] font-bold uppercase tracking-widest mt-0.5"
         >
           Working
         </Text>
@@ -206,13 +206,13 @@ function Summary({ connected, attention }: { connected: number; attention: numbe
           style={{
             color: attention > 0 ? tokens.color.warning.default : tokens.color.text.primary,
           }}
-          className="text-2xl font-black"
+          className="text-2xl font-bold"
         >
           {attention}
         </Text>
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-black uppercase tracking-widest mt-0.5"
+          className="text-[11px] font-bold uppercase tracking-widest mt-0.5"
         >
           Need attention
         </Text>
@@ -228,7 +228,7 @@ function SectionHeading({ title, subtitle }: { title: string; subtitle: string }
     <View className="mb-2.5 mt-2">
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xs font-black uppercase tracking-widest"
+        className="text-xs font-bold uppercase tracking-widest"
         accessibilityRole="header"
       >
         {title}

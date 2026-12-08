@@ -256,7 +256,7 @@ function ApplicationRow({
         accessibilityRole="button"
         onPress={() => router.push(`/job/${application.jobId}`)}
       >
-        <Text className="text-base font-extrabold text-content-primary" numberOfLines={2}>
+        <Text className="text-base font-bold text-content-primary" numberOfLines={2}>
           {application.jobTitle}
         </Text>
         <Text className="text-sm font-semibold text-content-muted mt-0.5">
@@ -266,7 +266,7 @@ function ApplicationRow({
 
       <View className="flex-row items-center flex-wrap gap-2 mt-3">
         <View className="px-2.5 py-1 rounded-full bg-surface-background border border-faint">
-          <Text className="text-[10px] font-black uppercase text-content-tertiary">
+          <Text className="text-[11px] font-bold uppercase text-content-tertiary">
             {STATUS_LABELS[application.status]}
           </Text>
         </View>
@@ -276,14 +276,14 @@ function ApplicationRow({
             opened it — not an inference from the status. */}
         {waiting ? (
           <View className="px-2.5 py-1 rounded-full bg-surface-muted">
-            <Text className="text-[10px] font-black uppercase text-warning-default">
+            <Text className="text-[11px] font-bold uppercase text-warning-default">
               Not opened · {application.daysWaiting}d
             </Text>
           </View>
         ) : null}
 
         {application.attachmentCount > 0 ? (
-          <Text className="text-[10px] font-bold text-content-faint">
+          <Text className="text-[11px] font-bold text-content-faint">
             {application.attachmentCount} attached
           </Text>
         ) : null}

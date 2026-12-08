@@ -33,7 +33,7 @@ export function MonetizationSection({
         <View className="flex-1 mr-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black tracking-tight"
+            className="text-base font-bold tracking-tight"
             accessibilityRole="header"
           >
             {title}
@@ -56,7 +56,7 @@ export function MonetizationSection({
             accessibilityLabel={action.label}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+            <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
               {action.label}
             </Text>
           </TouchableOpacity>
@@ -128,7 +128,7 @@ export function MonetizationRow({
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[9px] font-black uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
               >
                 {marker}
               </Text>
@@ -152,7 +152,7 @@ export function MonetizationRow({
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="rounded-full px-2 py-0.5 mr-2"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-black">
+          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
             {badge}
           </Text>
         </View>

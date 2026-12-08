@@ -17,7 +17,7 @@ import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
-import { useThemeTokens } from '@/design-system';
+import { palettes, statusColours, useThemeTokens } from '@/design-system';
 import { useLocationStore, getActiveLocation } from '@/store/location';
 import { useAuthStore } from '@/store/auth';
 import { toOrganizationTypeKey } from '@/lib/domain/community-life-catalogue';
@@ -394,11 +394,11 @@ export default function CreateOrgScreen() {
             className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center"
           >
             {isDraftSaving ? (
-              <ActivityIndicator size="small" color="#F59300" />
+              <ActivityIndicator size="small" color={palettes.primary[500]} />
             ) : (
               <>
                 <Ionicons name="cloud-upload-outline" size={13} color={tokens.color.text.secondary} className="mr-1" />
-                <Text className="text-[10px] font-black text-content-tertiary">SAVE DRAFT</Text>
+                <Text className="text-[11px] font-bold text-content-tertiary">SAVE DRAFT</Text>
               </>
             )}
           </TouchableOpacity>
@@ -407,7 +407,7 @@ export default function CreateOrgScreen() {
 
       {isSubmitting ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#F59300" />
+          <ActivityIndicator size="large" color={palettes.primary[500]} />
           <Text className="text-xs text-content-faint font-semibold mt-3">Registering Community Hub...</Text>
         </View>
       ) : (
@@ -420,7 +420,7 @@ export default function CreateOrgScreen() {
           {/* STEP 1: CATEGORY */}
           {step === 1 && (
             <View>
-              <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Select Hub Category</Text>
+              <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select Hub Category</Text>
               <Text className="text-xs text-content-faint font-semibold mb-5">Categorize your organization so members can locate you.</Text>
               
               {/* The shared dropdown with search (14 Oct 2026). Server keys. */}
@@ -444,7 +444,7 @@ export default function CreateOrgScreen() {
           {step === 2 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Hub Details</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub Details</Text>
                 <Text className="text-xs text-content-faint font-semibold">Introduce your mission and services to members.</Text>
               </View>
 
@@ -479,7 +479,7 @@ export default function CreateOrgScreen() {
                   className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
                   maxLength={200}
                 />
-                <Text className="text-[10px] text-content-muted font-semibold mt-1.5">
+                <Text className="text-[11px] text-content-muted font-semibold mt-1.5">
                   What people see beside your name in a list.
                 </Text>
               </View>
@@ -522,7 +522,7 @@ export default function CreateOrgScreen() {
           {step === 3 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Hub Location</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub Location</Text>
                 <Text className="text-xs text-content-faint font-semibold">Where can members visit your organization?</Text>
               </View>
 
@@ -564,7 +564,7 @@ export default function CreateOrgScreen() {
           {step === 4 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Contact & Social Channels</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Contact & Social Channels</Text>
                 <Text className="text-xs text-content-faint font-semibold">Help diaspora members consult or reach your leadership.</Text>
               </View>
 
@@ -638,7 +638,7 @@ export default function CreateOrgScreen() {
           {step === 5 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Identity Verification</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Identity Verification</Text>
                 <Text className="text-xs text-content-faint font-semibold font-medium">To unlock the verified badge and directory priority, upload official documents.</Text>
               </View>
 
@@ -653,11 +653,11 @@ export default function CreateOrgScreen() {
               </View>
 
               <View className="bg-surface-background border border-subtle border-dashed rounded-2xl p-6 items-center justify-center mt-2">
-                <Ionicons name="shield-checkmark-outline" size={32} color="#10B981" />
-                <Text className="text-xs font-black text-content-secondary mt-2">
+                <Ionicons name="shield-checkmark-outline" size={32} color={statusColours.success.solid} />
+                <Text className="text-xs font-bold text-content-secondary mt-2">
                   Verification is reviewed by hand
                 </Text>
-                <Text className="text-[10px] text-content-muted mt-0.5 text-center max-w-[240px]">
+                <Text className="text-[11px] text-content-muted mt-0.5 text-center max-w-[240px]">
                   Your organisation is saved as a draft. Once an administrator has
                   verified it, it shows the trust checkmark.</Text>
               </View>
@@ -668,18 +668,18 @@ export default function CreateOrgScreen() {
           {step === 6 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Preview & Publish Hub</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & Publish Hub</Text>
                 <Text className="text-xs text-content-faint font-semibold font-medium">Review your organization profile before sharing.</Text>
               </View>
 
               <View className="bg-surface-card border border-subtle rounded-3xl p-4 shadow-sm flex-row items-center">
                 <View className="w-12 h-12 rounded-2xl bg-subtle justify-center items-center mr-3">
-                  <Ionicons name="home" size={20} color="#6B7280" />
+                  <Ionicons name="home" size={20} color={palettes.neutral[500]} />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[9px] font-black text-primary-500 uppercase">{organizationTypeName(formData.category)}</Text>
-                  <Text className="text-sm font-black text-content-primary mt-0.5">{formData.name || 'Untitled Organization'}</Text>
-                  <Text className="text-[10px] text-content-muted font-bold mt-0.5">📍 {formData.areaName}</Text>
+                  <Text className="text-[11px] font-bold text-primary-500 uppercase">{organizationTypeName(formData.category)}</Text>
+                  <Text className="text-sm font-bold text-content-primary mt-0.5">{formData.name || 'Untitled Organization'}</Text>
+                  <Text className="text-[11px] text-content-muted font-bold mt-0.5">📍 {formData.areaName}</Text>
                 </View>
               </View>
 
@@ -699,8 +699,8 @@ export default function CreateOrgScreen() {
                 nobody without a person deciding.
               */}
               <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-2">
-                <Text className="text-xs font-black text-content-secondary">Who may join</Text>
-                <Text className="text-[10px] text-content-muted font-bold mt-0.5">
+                <Text className="text-xs font-bold text-content-secondary">Who may join</Text>
+                <Text className="text-[11px] text-content-muted font-bold mt-0.5">
                   You can change this later.
                 </Text>
 
@@ -720,13 +720,13 @@ export default function CreateOrgScreen() {
                         }`}
                       >
                         <Text
-                          className={`text-xs font-black ${
+                          className={`text-xs font-bold ${
                             isChosen ? 'text-primary-500' : 'text-content-secondary'
                           }`}
                         >
                           {option.label}
                         </Text>
-                        <Text className="text-[10px] text-content-muted font-semibold mt-0.5 leading-relaxed">
+                        <Text className="text-[11px] text-content-muted font-semibold mt-0.5 leading-relaxed">
                           {option.hint}
                         </Text>
                       </TouchableOpacity>

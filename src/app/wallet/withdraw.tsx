@@ -274,7 +274,7 @@ export default function WithdrawScreen() {
             accessible
             accessibilityLabel="Withdrawals are not available yet. Your balance is safe and you can still spend it here."
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-base font-black mb-2">
+            <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold mb-2">
               Withdrawals are not available yet
             </Text>
             <Text
@@ -313,7 +313,7 @@ export default function WithdrawScreen() {
           <View className="items-center py-8">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-3xl font-black tracking-tight"
+              className="text-3xl font-bold tracking-tight"
               accessibilityLabel={formatMoney(withdrawal.net)}
             >
               {withdrawal.net.symbol}
@@ -350,7 +350,7 @@ export default function WithdrawScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="h-12 rounded-full items-center justify-center mt-8"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">Back to wallet</Text>
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">Back to wallet</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -422,7 +422,7 @@ export default function WithdrawScreen() {
           >
             <Text
               style={{ color: tokens.color.warning.default }}
-              className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+              className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
             >
               Not available right now
             </Text>
@@ -438,7 +438,7 @@ export default function WithdrawScreen() {
         <View className="mt-8">
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black uppercase tracking-widest mb-2.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
           >
             Where should it go?
           </Text>

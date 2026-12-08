@@ -122,7 +122,7 @@ export function ListingPhoto({
       >
         <Text className="text-lg opacity-40">🖼️</Text>
         {showLabel && (
-          <Text className="text-[9px] font-bold uppercase tracking-wider text-content-faint mt-1">
+          <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-1">
             Photo unavailable
           </Text>
         )}
@@ -143,7 +143,7 @@ export function ListingPhoto({
     >
       <Text className="text-lg opacity-40">🖼️</Text>
       {showLabel && (
-        <Text className="text-[9px] font-bold uppercase tracking-wider text-content-faint mt-1">
+        <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-1">
           {label}
         </Text>
       )}

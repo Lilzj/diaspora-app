@@ -97,7 +97,7 @@ export default function ReputationDashboard() {
           <TouchableOpacity onPress={() => backOr()} className="mr-4">
             <Text className="text-xl text-content-tertiary">←</Text>
           </TouchableOpacity>
-          <Text className="text-2xl font-black text-content-primary tracking-tight">
+          <Text className="text-2xl font-bold text-content-primary tracking-tight">
             Reputation Progression
           </Text>
         </View>
@@ -108,7 +108,7 @@ export default function ReputationDashboard() {
         ) : (
           <View className="flex-1 items-center justify-center px-8">
             <Text className="text-3xl mb-2">📉</Text>
-            <Text className="text-sm font-extrabold text-content-strong text-center">
+            <Text className="text-sm font-bold text-content-strong text-center">
               We could not load your reputation
             </Text>
             <Text className="text-xs text-content-muted mt-1 text-center leading-relaxed">{error}</Text>
@@ -157,7 +157,7 @@ export default function ReputationDashboard() {
         <TouchableOpacity onPress={() => backOr()} className="mr-4">
           <Text className="text-xl text-content-tertiary">←</Text>
         </TouchableOpacity>
-        <Text className="text-2xl font-black text-content-primary tracking-tight">Reputation Progression</Text>
+        <Text className="text-2xl font-bold text-content-primary tracking-tight">Reputation Progression</Text>
       </View>
 
       <ScrollEndScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
@@ -165,24 +165,24 @@ export default function ReputationDashboard() {
         {/* Core Progress Level Panel */}
         <View className="bg-surface-card rounded-3xl p-6 mb-6 items-center border border-subtle shadow-sm">
           <ReputationBadge level={reputation.level} size="lg" />
-          <Text className="text-xl font-black text-content-primary mt-3.5">{levelLabel}</Text>
+          <Text className="text-xl font-bold text-content-primary mt-3.5">{levelLabel}</Text>
           {/*
             `combinedScore` is the sum of the three dimensions: every award less
             every penalty, ever. "XP SCORE: N POINTS" called it points, the
             word the wallet uses for something that can become money.
           */}
-          <Text className="text-[10px] text-content-faint font-extrabold uppercase mt-1 mb-5">Lifetime XP: {reputation.combinedScore}</Text>
+          <Text className="text-[11px] text-content-faint font-bold uppercase mt-1 mb-5">Lifetime XP: {reputation.combinedScore}</Text>
 
           {reputation.nextLevel && (
             <View className="w-full">
               <View className="flex-row justify-between mb-1.5">
                 <Text className="text-xs text-content-tertiary font-bold">Progress to {nextLevelLabel}</Text>
-                <Text className="text-xs text-primary-500 font-extrabold">{Math.floor(combinedProgress * 100)}%</Text>
+                <Text className="text-xs text-primary-500 font-bold">{Math.floor(combinedProgress * 100)}%</Text>
               </View>
               <View className="h-2.5 bg-surface-muted rounded-full overflow-hidden mb-1.5">
                 <View className="h-full bg-primary-500 rounded-full" style={{ width: `${combinedProgress * 100}%` }} />
               </View>
-              <Text className="text-[10px] text-content-faint font-semibold text-center">
+              <Text className="text-[11px] text-content-faint font-semibold text-center">
                 {reputation.nextLevel.pointsNeeded} XP needed to level up
               </Text>
             </View>
@@ -191,7 +191,7 @@ export default function ReputationDashboard() {
 
         {/* How to earn XP — from `GET /trust/reputation/rules`; see lib/reputation-rules.ts */}
         <View className="bg-surface-muted border border-subtle rounded-3xl p-4 mb-6">
-          <Text className="text-xs font-black text-info-default mb-1">💡 How to earn XP & leveling up</Text>
+          <Text className="text-xs font-bold text-info-default mb-1">💡 How to earn XP & leveling up</Text>
           <ListState
             loading={rulesLoading}
             loadingLabel="Loading how XP is earned"
@@ -214,18 +214,18 @@ export default function ReputationDashboard() {
                     {row.label}
                     {row.limit ? ` (${row.limit})` : ''}
                   </Text>
-                  <Text className="text-[11px] text-info-default font-black">{row.amount}</Text>
+                  <Text className="text-[11px] text-info-default font-bold">{row.amount}</Text>
                 </View>
               ))
             )}
           </ListState>
           {losing.length > 0 && (
             <>
-              <Text className="text-xs font-black text-info-default mt-3 mb-1">What lowers it</Text>
+              <Text className="text-xs font-bold text-info-default mt-3 mb-1">What lowers it</Text>
               {losing.map((row) => (
                 <View key={row.actionType} className="flex-row items-center justify-between py-0.5">
                   <Text className="text-[11px] text-info-default font-semibold flex-1 mr-3">{row.label}</Text>
-                  <Text className="text-[11px] text-error-default font-black">{row.amount}</Text>
+                  <Text className="text-[11px] text-error-default font-bold">{row.amount}</Text>
                 </View>
               ))}
             </>
@@ -244,7 +244,7 @@ export default function ReputationDashboard() {
                 </Text>
               </View>
               <View className={`px-2 py-0.5 rounded ${b.unlocked ? 'bg-surface-muted' : 'bg-surface-muted'}`}>
-                <Text className={`text-[8px] font-black uppercase ${b.unlocked ? 'text-success-default' : 'text-content-faint'}`}>
+                <Text className={`text-[11px] font-bold uppercase ${b.unlocked ? 'text-success-default' : 'text-content-faint'}`}>
                   {b.unlocked ? 'UNLOCKED' : 'LOCKED'}
                 </Text>
               </View>
@@ -284,7 +284,7 @@ export default function ReputationDashboard() {
                   <Text className="text-xs font-bold text-content-strong leading-snug">
                     {item.description ?? item.eventType}
                   </Text>
-                  <Text className="text-[9px] text-content-faint font-semibold mt-0.5">
+                  <Text className="text-[11px] text-content-faint font-semibold mt-0.5">
                     {relativeDay(item.createdAt)}
                   </Text>
                 </View>
@@ -294,7 +294,7 @@ export default function ReputationDashboard() {
                   negative rows; against the real feed that prints "+-20".
                 */}
                 <Text
-                  className={`text-xs font-black ${item.points < 0 ? 'text-error-default' : 'text-success-default'}`}
+                  className={`text-xs font-bold ${item.points < 0 ? 'text-error-default' : 'text-success-default'}`}
                 >
                   {item.points < 0 ? '' : '+'}
                   {item.points} XP

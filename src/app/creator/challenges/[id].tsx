@@ -139,7 +139,7 @@ export default function ChallengeDetailScreen() {
               }}
               className="rounded-full py-4 items-center"
             >
-              <Text className="text-white text-xs font-black uppercase tracking-wider">
+              <Text className="text-white text-xs font-bold uppercase tracking-wider">
                 {actions.join.isPending || actions.claim.isPending
                   ? 'Just a moment…'
                   : canClaim
@@ -206,7 +206,7 @@ export default function ChallengeDetailScreen() {
               {challenge.endsAt ? (
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[11px] font-black"
+                  className="text-[11px] font-bold"
                 >
                   {challenge.state === 'Upcoming' ? 'Starts' : 'Ends'}{' '}
                   {formatRelativeTime(
@@ -335,7 +335,7 @@ export default function ChallengeDetailScreen() {
 
           <Text
             style={{ color: tokens.color.text.disabled }}
-            className="text-[10px] font-semibold text-center mb-4 leading-relaxed"
+            className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
           >
             Diaspora counts your progress. Nothing here is worked out on your phone.
           </Text>

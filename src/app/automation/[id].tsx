@@ -321,7 +321,7 @@ export default function AutomationDetailScreen() {
                 {entry.provenance === 'local' ? (
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold ml-1.5"
+                    className="text-[11px] font-bold ml-1.5"
                   >
                     · on this device
                   </Text>
@@ -340,7 +340,7 @@ export default function AutomationDetailScreen() {
           >
             <Text
               style={{ color: tokens.color.error.default }}
-              className="text-xs font-black text-center"
+              className="text-xs font-bold text-center"
             >
               Delete this automation
             </Text>
@@ -369,7 +369,7 @@ export default function AutomationDetailScreen() {
           ) : (
             <Ionicons name="flask-outline" size={16} color={tokens.color.text.primary} />
           )}
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black ml-1.5">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
             Test
           </Text>
         </Pressable>
@@ -406,7 +406,7 @@ export default function AutomationDetailScreen() {
                     ? tokens.color.text.primary
                     : tokens.color.text.inverse,
               }}
-              className="text-sm font-black"
+              className="text-sm font-bold"
             >
               {automation.status === 'ACTIVE' ? 'Pause' : 'Turn on'}
             </Text>
@@ -458,7 +458,7 @@ function SectionHeading({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {title}
       </Text>
@@ -469,7 +469,7 @@ function SectionHeading({
           accessibilityLabel={action.label}
           onPress={action.onPress}
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-black">
+          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
             {action.label}
           </Text>
         </Pressable>

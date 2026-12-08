@@ -37,7 +37,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import {
   AccessGate,
   FinancialErrorInline,
@@ -266,7 +266,7 @@ export default function PromoteScreen() {
       >
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-xl font-black tracking-tight"
+          className="text-xl font-bold tracking-tight"
           accessibilityRole="header"
         >
           {params.title ?? `Your ${target.noun}`}
@@ -293,7 +293,7 @@ export default function PromoteScreen() {
           >
             <Text
               style={{ color: tokens.color.info.default }}
-              className="text-[10px] font-black uppercase tracking-widest mb-1"
+              className="text-[11px] font-bold uppercase tracking-widest mb-1"
             >
               Already promoted
             </Text>
@@ -314,7 +314,7 @@ export default function PromoteScreen() {
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               className="mt-3 self-start"
             >
-              <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-black uppercase tracking-wider">
+              <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-bold uppercase tracking-wider">
                 See it
               </Text>
             </TouchableOpacity>
@@ -412,14 +412,14 @@ export default function PromoteScreen() {
             className="h-14 rounded-full flex-row items-center justify-center px-5"
           >
             <Text
-              style={{ color: canTransact ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-sm font-black tracking-tight"
+              style={{ color: canTransact ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-sm font-bold tracking-tight"
             >
               Review
             </Text>
             <Text
-              style={{ color: canTransact ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-sm font-black tracking-tight ml-2 opacity-80"
+              style={{ color: canTransact ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-sm font-bold tracking-tight ml-2 opacity-80"
             >
               · {price.formatted}
             </Text>
@@ -470,13 +470,13 @@ function StepLabel({ index, label }: { index: number; label: string }) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Text style={{ color: '#FFFFFF' }} className="text-[11px] font-black">
+        <Text style={{ color: fixedColours.white }} className="text-[11px] font-bold">
           {index}
         </Text>
       </View>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black tracking-tight"
+        className="text-sm font-bold tracking-tight"
         accessibilityRole="header"
       >
         {label}

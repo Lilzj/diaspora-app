@@ -45,6 +45,7 @@ import type {
 } from '@/types/maps';
 import { FreshnessNote, SourcedFigure } from './MapsGapNotice';
 import { HEAT_GRADIENT, WITHHELD_FILL, WITHHELD_STROKE } from '@/lib/maps/heat-shapes';
+import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -154,8 +155,8 @@ export function LayerPicker({
           className="px-3.5 py-2 rounded-full border"
         >
           <Text
-            style={{ color: active === null ? '#FFFFFF' : tokens.color.text.secondary }}
-            className="text-[11px] font-black"
+            style={{ color: active === null ? fixedColours.white : tokens.color.text.secondary }}
+            className="text-[11px] font-bold"
           >
             None
           </Text>
@@ -178,8 +179,8 @@ export function LayerPicker({
               testID={`layer-${layer}`}
             >
               <Text
-                style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                className="text-[11px] font-black"
+                style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                className="text-[11px] font-bold"
               >
                 {LAYER_LABELS[layer]}
               </Text>
@@ -209,7 +210,7 @@ export function LayerPicker({
                   style={{
                     color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
                   }}
-                  className="text-[10px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-bold uppercase tracking-wider"
                 >
                   {range.label}
                 </Text>
@@ -241,7 +242,7 @@ export function LayerPicker({
                   style={{
                     color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
                   }}
-                  className="text-[10px] font-black"
+                  className="text-[11px] font-bold"
                 >
                   {SAFETY_SOURCE_LABELS[source]}
                 </Text>
@@ -392,7 +393,7 @@ export function HeatMapLegend({
           .join(' ')}
         testID="heat-map-legend"
       >
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
           {data.layer.label}
         </Text>
         <Text
@@ -404,7 +405,7 @@ export function HeatMapLegend({
 
         {reason ? (
           <View testID="heat-layer-unavailable" className="mt-2.5">
-            <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-black">
+            <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold">
               Not available here
             </Text>
             <Text
@@ -419,7 +420,7 @@ export function HeatMapLegend({
             <View className="flex-row items-center mt-2.5">
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black mr-2"
+                className="text-[11px] font-bold mr-2"
                 testID="heat-legend-min"
               >
                 {formatHeatValue(data, data.minValue)}
@@ -431,7 +432,7 @@ export function HeatMapLegend({
               </View>
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black ml-2"
+                className="text-[11px] font-bold ml-2"
                 testID="heat-legend-max"
               >
                 {formatHeatValue(data, data.maxValue)}
@@ -439,7 +440,7 @@ export function HeatMapLegend({
             </View>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mt-1"
+              className="text-[11px] font-bold mt-1"
             >
               {valueUnitLine(data)}
             </Text>
@@ -459,7 +460,7 @@ export function HeatMapLegend({
             />
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[10px] font-bold ml-2 flex-1"
+              className="text-[11px] font-bold ml-2 flex-1"
             >
               Withheld ({withheld.length}): too few to show. Not zero.
             </Text>
@@ -469,7 +470,7 @@ export function HeatMapLegend({
         {available && isRelative ? (
           <Text
             style={{ color: tokens.color.warning.default }}
-            className="text-[10px] font-bold mt-2 leading-relaxed"
+            className="text-[11px] font-bold mt-2 leading-relaxed"
           >
             Colours are relative to what is on screen — a quiet area can still show bright spots.
           </Text>
@@ -478,7 +479,7 @@ export function HeatMapLegend({
         {windowLine ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mt-1.5"
+            className="text-[11px] font-bold mt-1.5"
             testID="heat-legend-window"
           >
             {windowLine}
@@ -488,7 +489,7 @@ export function HeatMapLegend({
         {countryCode ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mt-1"
+            className="text-[11px] font-bold mt-1"
             testID="heat-legend-country"
           >
             Compared within {countryCode}.
@@ -498,7 +499,7 @@ export function HeatMapLegend({
         {credit ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-semibold mt-1.5 leading-relaxed"
+            className="text-[11px] font-semibold mt-1.5 leading-relaxed"
             testID="heat-legend-credit"
           >
             {credit}
@@ -599,13 +600,13 @@ export function NeighborhoodScorePanel({
         <View className="flex-1">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {score.cityName}
           </Text>
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xl font-black mt-0.5"
+            className="text-xl font-bold mt-0.5"
           >
             {score.name}
           </Text>
@@ -619,7 +620,7 @@ export function NeighborhoodScorePanel({
         ) : (
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-black text-right"
+            className="text-xs font-bold text-right"
             accessibilityLabel="No overall score: nothing about this neighbourhood has been assessed yet."
             testID="score-overall-unscored"
           >
@@ -647,7 +648,7 @@ export function NeighborhoodScorePanel({
         >
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             Compare with nearby areas
           </Text>
@@ -692,7 +693,7 @@ export function ScoreDimensionRow({ dimension }: { dimension: ScoreDimension }) 
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[7px] font-black uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider"
               >
                 Est
               </Text>
@@ -714,7 +715,7 @@ export function ScoreDimensionRow({ dimension }: { dimension: ScoreDimension }) 
           ) : null}
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black ml-1"
+            className="text-xs font-bold ml-1"
           >
             {dimension.score}
           </Text>
@@ -737,7 +738,7 @@ export function ScoreDimensionRow({ dimension }: { dimension: ScoreDimension }) 
       {dimension.explanation ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold mt-1 leading-relaxed"
+          className="text-[11px] font-semibold mt-1 leading-relaxed"
         >
           {dimension.explanation}
         </Text>
@@ -773,7 +774,7 @@ export function NeighborhoodComparison({ scores }: { scores: NeighborhoodScore[]
             <Text
               numberOfLines={1}
               style={{ color: tokens.color.text.primary }}
-              className="text-[11px] font-black"
+              className="text-[11px] font-bold"
             >
               {score.name}
             </Text>
@@ -782,7 +783,7 @@ export function NeighborhoodComparison({ scores }: { scores: NeighborhoodScore[]
             ) : (
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-xs font-black"
+                className="text-xs font-bold"
                 accessibilityLabel="Not scored"
               >
                 —
@@ -819,7 +820,7 @@ export function NeighborhoodComparison({ scores }: { scores: NeighborhoodScore[]
                       ? scoreColor(dimension.score, tokens)
                       : tokens.color.text.placeholder,
                   }}
-                  className="text-sm font-black"
+                  className="text-sm font-bold"
                 >
                   {dimension ? dimension.score : '—'}
                 </Text>
@@ -908,7 +909,7 @@ export function CostOfLivingPanel({ index }: { index: CostOfLivingIndex }) {
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         Cost of living
       </Text>
@@ -925,12 +926,12 @@ export function CostOfLivingPanel({ index }: { index: CostOfLivingIndex }) {
           } ${index.baselineName}.`}
           testID="cost-headline"
         >
-          <Text style={{ color: tokens.color.text.primary }} className="text-3xl font-black">
+          <Text style={{ color: tokens.color.text.primary }} className="text-3xl font-bold">
             {headline}
           </Text>
           <Text
             style={{ color: above ? tokens.color.warning.default : tokens.color.success.default }}
-            className="text-xs font-black ml-2"
+            className="text-xs font-bold ml-2"
           >
             {index.overallIndex === null ? 'Rent ' : ''}
             {versusBaseline(headline)} vs {index.baselineName}
@@ -988,7 +989,7 @@ export function CostOfLivingPanel({ index }: { index: CostOfLivingIndex }) {
 
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-xs font-black"
+              className="text-xs font-bold"
               // Fixed width so the column does not jitter between rows.
             >
               {category.index}
@@ -1009,7 +1010,7 @@ export function CostOfLivingPanel({ index }: { index: CostOfLivingIndex }) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-bold mt-3"
+        className="text-[11px] font-bold mt-3"
       >
         100 = {index.baselineName}. Figures in {index.currency}.
       </Text>
@@ -1089,7 +1090,7 @@ export function SafetyCountsPanel({
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         Safety — what was counted
       </Text>
@@ -1115,10 +1116,10 @@ export function SafetyCountsPanel({
             className="border-t pt-4 mt-4"
             testID={`safety-count-${count.kind}`}
           >
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
               {SAFETY_COUNT_KIND[count.kind] ?? count.kind}
             </Text>
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mt-0.5">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-0.5">
               {count.source}
               {period ? ` · ${period}` : ''}
             </Text>
@@ -1131,7 +1132,7 @@ export function SafetyCountsPanel({
                   accessibilityRole="text"
                   accessibilityLabel={`${formatCount(count.total)} counted. ${count.area}${period ? `, ${period}` : ''}.`}
                 >
-                  <Text style={{ color: tokens.color.text.primary }} className="text-2xl font-black">
+                  <Text style={{ color: tokens.color.text.primary }} className="text-2xl font-bold">
                     {formatCount(count.total)}
                   </Text>
                   <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold ml-2 flex-1">
@@ -1144,7 +1145,7 @@ export function SafetyCountsPanel({
                     <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold flex-1">
                       {category.label}
                     </Text>
-                    <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+                    <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                       {formatCount(category.count)}
                     </Text>
                   </View>
@@ -1160,12 +1161,12 @@ export function SafetyCountsPanel({
               </Text>
             )}
 
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold leading-relaxed mt-2">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold leading-relaxed mt-2">
               {count.method}
             </Text>
 
             {count.attribution ? (
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mt-1">
+              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-1">
                 {count.attribution}
               </Text>
             ) : null}
@@ -1175,7 +1176,7 @@ export function SafetyCountsPanel({
 
       {limitations.length > 0 ? (
         <View style={{ borderTopColor: tokens.color.border.default }} className="border-t pt-3 mt-4">
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
             What this does not tell you
           </Text>
           {limitations.map((line) => (
@@ -1224,7 +1225,7 @@ export function SafetyScorePanel({ score }: { score: SafetyScore }) {
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         Community safety
       </Text>
@@ -1235,7 +1236,7 @@ export function SafetyScorePanel({ score }: { score: SafetyScore }) {
         accessibilityRole="text"
         accessibilityLabel={`Community safety score for ${score.name}: ${score.score} out of 100. ${band.label}. This is a community-reported figure, not an official crime statistic.`}
       >
-        <Text style={{ color: tokens.color.text.primary }} className="text-3xl font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-3xl font-bold">
           {score.score}
         </Text>
         <View
@@ -1244,7 +1245,7 @@ export function SafetyScorePanel({ score }: { score: SafetyScore }) {
         >
           <Text
             style={{ color: 'default' in tone ? tone.default : tokens.color.info.default }}
-            className="text-[10px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {band.label}
           </Text>

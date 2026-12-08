@@ -178,7 +178,7 @@ function GapRow({
         <View className="flex-1 mr-2">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {gap.id}
           </Text>
@@ -191,13 +191,13 @@ function GapRow({
           <View className="flex-row items-center mt-1">
             <Text
               style={{ color: priorityColour }}
-              className="text-[9px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               {gap.priority}
             </Text>
             <Text
               style={{ color: tokens.color.text.disabled }}
-              className="text-[9px] font-bold uppercase tracking-widest ml-2"
+              className="text-[11px] font-bold uppercase tracking-widest ml-2"
             >
               {gap.coverage === 'partial' ? 'partly covered' : 'nothing behind it'} · {gap.owner}
             </Text>
@@ -217,7 +217,7 @@ function GapRow({
 
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest mt-3 mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mt-3 mb-1"
           >
             What is missing
           </Text>
@@ -237,7 +237,7 @@ function GapRow({
 
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest mt-3 mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mt-3 mb-1"
           >
             Contracts needed
           </Text>
@@ -249,13 +249,13 @@ function GapRow({
             >
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
               >
                 {contract.endpoint}
               </Text>
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-semibold mt-1 leading-relaxed"
+                className="text-[11px] font-semibold mt-1 leading-relaxed"
               >
                 {contract.request}
               </Text>
@@ -277,7 +277,7 @@ function GapDetail({ label, value }: { label: string; value: string }) {
     <View className="mt-2">
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-black uppercase tracking-widest mb-0.5"
+        className="text-[11px] font-bold uppercase tracking-widest mb-0.5"
       >
         {label}
       </Text>

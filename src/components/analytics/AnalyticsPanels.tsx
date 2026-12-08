@@ -51,7 +51,7 @@ import type {
   AnalyticsRetentionTable,
 } from '@/types/analytics';
 import { AnalyticsEmptyState } from './AnalyticsPrimitives';
-import { SERIES_COLOURS } from './AnalyticsCharts';
+import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BREAKDOWN — §8, §41
@@ -102,7 +102,7 @@ export function BreakdownPanel({
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-black uppercase tracking-widest mb-3"
+          className="text-[11px] font-bold uppercase tracking-widest mb-3"
         >
           {breakdown.label}
         </Text>
@@ -126,7 +126,7 @@ export function BreakdownPanel({
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary, fontVariant: ['tabular-nums'] }}
-                className="text-[12px] font-black"
+                className="text-[12px] font-bold"
               >
                 {formatValue(bucket.value, definition?.format ?? 'count', { locale, compact: true })}
               </Text>
@@ -194,7 +194,7 @@ export function BreakdownPanel({
           accessible
           accessibilityRole="text"
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-bold mt-2"
+          className="text-[11px] font-bold mt-2"
         >
           {hidden} more not shown
           {breakdown.remainingBucketCount
@@ -266,7 +266,7 @@ export function LeaderboardPanel({
           >
             <Text
               style={{ color: tokens.color.text.placeholder, fontVariant: ['tabular-nums'] }}
-              className="text-[13px] font-black w-6"
+              className="text-[13px] font-bold w-6"
             >
               {row.position}
             </Text>
@@ -284,7 +284,7 @@ export function LeaderboardPanel({
               row.secondaryLabel ? (
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold mt-0.5"
+                  className="text-[11px] font-bold mt-0.5"
                 >
                   {formatValue(row.secondaryValue, row.secondaryFormat ?? 'count', { locale })}{' '}
                   {row.secondaryLabel}
@@ -294,7 +294,7 @@ export function LeaderboardPanel({
 
             <Text
               style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-              className="text-[13px] font-black"
+              className="text-[13px] font-bold"
             >
               {formatValue(row.value, row.format, { locale, compact: true })}
             </Text>
@@ -385,7 +385,7 @@ export function FunnelPanel({
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-black uppercase tracking-widest mb-3"
+          className="text-[11px] font-bold uppercase tracking-widest mb-3"
         >
           {funnel.label}
         </Text>
@@ -423,7 +423,7 @@ export function FunnelPanel({
               </Text>
               <Text
                 style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                className="text-[13px] font-black"
+                className="text-[13px] font-bold"
               >
                 {formatCount(step.count, { locale, compact: true })}
               </Text>
@@ -448,7 +448,7 @@ export function FunnelPanel({
             >
               <View
                 style={{
-                  backgroundColor: SERIES_COLOURS[Math.min(index, SERIES_COLOURS.length - 1)],
+                  backgroundColor: tokens.color.chart.series[Math.min(index, tokens.color.chart.series.length - 1)],
                   width: `${Math.max(1, Math.round(bars[index] * 100))}%`,
                   opacity: 0.85,
                 }}
@@ -459,7 +459,7 @@ export function FunnelPanel({
             {dropOff !== null && dropOff !== undefined && dropOff > 0.001 ? (
               <Text
                 style={{ color: tokens.color.text.disabled }}
-                className="text-[10px] font-bold mt-0.5"
+                className="text-[11px] font-bold mt-0.5"
               >
                 {formatPercentage(dropOff, { locale })} stop here
               </Text>
@@ -475,7 +475,7 @@ export function FunnelPanel({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
           >
             Not recorded
           </Text>
@@ -495,7 +495,7 @@ export function FunnelPanel({
               </Text>
               <Text
                 style={{ color: tokens.color.text.disabled }}
-                className="text-[10px] font-semibold leading-relaxed"
+                className="text-[11px] font-semibold leading-relaxed"
               >
                 {step.reason}
               </Text>
@@ -509,7 +509,7 @@ export function FunnelPanel({
           accessible
           accessibilityRole="text"
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-semibold mt-2 leading-relaxed"
+          className="text-[11px] font-semibold mt-2 leading-relaxed"
         >
           These steps do not narrow consistently, which usually means they were counted over
           different periods. Treat the shape as approximate.
@@ -519,7 +519,7 @@ export function FunnelPanel({
       {funnel.computation === 'client-derived' ? (
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold mt-2 leading-relaxed"
+          className="text-[11px] font-semibold mt-2 leading-relaxed"
         >
           The percentages are worked out on this device from the counts above, rather than being
           measured as one journey.
@@ -572,7 +572,7 @@ export function RetentionGrid({
         accessible
         accessibilityRole="text"
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-semibold leading-relaxed mb-3"
+        className="text-[11px] font-semibold leading-relaxed mb-3"
       >
         {retention.measurementWindow}
       </Text>
@@ -583,7 +583,7 @@ export function RetentionGrid({
             <View style={{ width: 96 }}>
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[9px] font-black uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
               >
                 Cohort
               </Text>
@@ -592,7 +592,7 @@ export function RetentionGrid({
               <View key={label} style={{ width: cellWidth }} className="items-center">
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9px] font-black uppercase tracking-widest"
+                  className="text-[11px] font-bold uppercase tracking-widest"
                   numberOfLines={1}
                 >
                   {label}
@@ -629,7 +629,7 @@ export function RetentionGrid({
                   </Text>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[9px] font-bold"
+                    className="text-[11px] font-bold"
                   >
                     {formatCount(cohort.cohortSize, { locale, compact: true })} members
                   </Text>
@@ -654,7 +654,7 @@ export function RetentionGrid({
           accessible
           accessibilityRole="text"
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold mt-3 leading-relaxed"
+          className="text-[11px] font-semibold mt-3 leading-relaxed"
         >
           Cells marked “—” are periods that have not finished yet, not periods where nobody came
           back.
@@ -669,7 +669,7 @@ export function RetentionGrid({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1.5"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
           >
             Not counted
           </Text>
@@ -686,7 +686,7 @@ export function RetentionGrid({
               </Text>
               <Text
                 style={{ color: tokens.color.text.disabled }}
-                className="text-[10px] font-semibold leading-relaxed"
+                className="text-[11px] font-semibold leading-relaxed"
               >
                 {cohort.reason}
               </Text>
@@ -723,7 +723,7 @@ function RetentionCell({
         }}
         className="h-8 mr-[3px] rounded-md border items-center justify-center"
       >
-        <Text style={{ color: tokens.color.text.disabled }} className="text-[10px] font-bold">
+        <Text style={{ color: tokens.color.text.disabled }} className="text-[11px] font-bold">
           —
         </Text>
       </View>
@@ -746,10 +746,10 @@ function RetentionCell({
     >
       <Text
         style={{
-          color: intensity > 0.55 ? '#FFFFFF' : tokens.color.text.primary,
+          color: intensity > 0.55 ? fixedColours.white : tokens.color.text.primary,
           fontVariant: ['tabular-nums'],
         }}
-        className="text-[10px] font-black"
+        className="text-[11px] font-bold"
       >
         {formatPercentage(value, { locale, maximumFractionDigits: 0 })}
       </Text>

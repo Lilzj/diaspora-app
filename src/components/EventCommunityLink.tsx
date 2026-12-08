@@ -37,7 +37,7 @@ export function EventCommunityLink({ communityId }: { communityId: string | null
         activeOpacity={0.8}
       >
         <Ionicons name="people-outline" size={18} color={tokens.color.text.secondary} />
-        <Text className="text-sm font-black text-content-primary ml-2 flex-1" numberOfLines={1}>
+        <Text className="text-sm font-bold text-content-primary ml-2 flex-1" numberOfLines={1}>
           {community ? name : 'A community'}
         </Text>
         {slug ? (

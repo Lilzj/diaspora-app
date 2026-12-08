@@ -29,7 +29,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import { BadgeShelf, BadgeSheet } from '@/components/creator/BadgeShelf';
 import { MyReputationPanel } from '@/components/creator/ReputationPanel';
@@ -252,7 +252,7 @@ export default function CreatorProfileScreen() {
             style={{ backgroundColor: tokens.color.primary[500] }}
             className="rounded-full py-4 items-center"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">
               {update.isPending ? 'Saving…' : 'Save changes'}
             </Text>
           </Pressable>
@@ -274,11 +274,11 @@ export default function CreatorProfileScreen() {
                 className="w-14 h-14 rounded-full items-center justify-center mr-3.5 overflow-hidden"
               >
                 {imageBusy === 'avatar' ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={fixedColours.white} />
                 ) : freshAvatar ?? profile.avatarUrl ? (
                   <Image source={{ uri: (freshAvatar ?? profile.avatarUrl) as string }} style={{ width: 56, height: 56 }} contentFit="cover" />
                 ) : (
-                  <Text className="text-white text-xl font-black">
+                  <Text className="text-white text-xl font-bold">
                     {(displayName || profile.displayName).charAt(0).toUpperCase()}
                   </Text>
                 )}
@@ -311,7 +311,7 @@ export default function CreatorProfileScreen() {
                   placeholder="Your name"
                   placeholderTextColor={tokens.color.text.disabled}
                   style={{ color: tokens.color.text.primary, paddingVertical: 0 }}
-                  className="text-base font-black tracking-tight"
+                  className="text-base font-bold tracking-tight"
                   numberOfLines={1}
                 />
                 {profile.handle ? (
@@ -392,7 +392,7 @@ export default function CreatorProfileScreen() {
               />
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-sm font-black mt-2.5"
+                className="text-sm font-bold mt-2.5"
               >
                 {profile.completeness.percentage}% complete
               </Text>
@@ -471,7 +471,7 @@ export default function CreatorProfileScreen() {
                 style={{
                   color: bioRemaining < 40 ? tokens.color.warning.default : tokens.color.text.placeholder,
                 }}
-                className="text-[10px] font-bold text-right mt-2"
+                className="text-[11px] font-bold text-right mt-2"
               >
                 {bioRemaining} left
               </Text>
@@ -590,13 +590,13 @@ function AudienceFigure({ label, value }: { label: string; value: string }) {
     <View className="flex-1" accessible accessibilityLabel={`${label}: ${value}`}>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-black uppercase tracking-widest mb-1"
+        className="text-[11px] font-bold uppercase tracking-widest mb-1"
       >
         {label}
       </Text>
       <Text
         style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-        className="text-sm font-black"
+        className="text-sm font-bold"
       >
         {value}
       </Text>
@@ -626,7 +626,7 @@ function TagRow({
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest mb-2"
+        className="text-[11px] font-bold uppercase tracking-widest mb-2"
       >
         {label}
       </Text>

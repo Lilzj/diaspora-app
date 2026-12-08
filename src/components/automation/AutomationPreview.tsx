@@ -74,7 +74,7 @@ function RuleSection({ keyword, lines, emptyText }: RuleSectionProps) {
     >
       <Text
         style={{ color: tokens.color.primary[600] }}
-        className="text-[10px] font-black uppercase tracking-widest mb-1"
+        className="text-[11px] font-bold uppercase tracking-widest mb-1"
       >
         {keyword}
       </Text>
@@ -137,7 +137,7 @@ export function BackendGapBanner({ gapIds }: BackendGapBannerProps) {
         <Ionicons name="construct-outline" size={16} color={tokens.color.warning.default} />
         <Text
           style={{ color: tokens.color.warning.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Waiting on Diaspora
         </Text>
@@ -156,7 +156,7 @@ export function BackendGapBanner({ gapIds }: BackendGapBannerProps) {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[9px] font-bold mt-2 tracking-wide"
+        className="text-[11px] font-bold mt-2 tracking-wide"
         selectable
       >
         {gapIds.join(' · ')}
@@ -204,7 +204,7 @@ export function AudienceCard({ audience }: AudienceCardProps) {
         <Ionicons name="people-outline" size={16} color={tokens.color.text.secondary} />
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Who this reaches
         </Text>
@@ -231,7 +231,7 @@ export function AudienceCard({ audience }: AudienceCardProps) {
         <View className="mt-2.5">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             Diaspora also leaves out
           </Text>
@@ -283,7 +283,7 @@ export function AutomationPreviewCard({
         <View className="flex-row items-center justify-between mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             What this does
           </Text>
@@ -306,7 +306,7 @@ export function AutomationPreviewCard({
           <View className="pt-1">
             <Text
               style={{ color: tokens.color.primary[600] }}
-              className="text-[10px] font-black uppercase tracking-widest mb-1"
+              className="text-[11px] font-bold uppercase tracking-widest mb-1"
             >
               When it runs
             </Text>
@@ -357,7 +357,7 @@ export function AutomationPreviewCard({
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             What this needs
           </Text>
@@ -404,7 +404,7 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
 
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black leading-snug"
+          className="text-sm font-bold leading-snug"
         >
           {SIMULATION_HEADING}
         </Text>
@@ -427,7 +427,7 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-2"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2"
           >
             Your conditions
           </Text>
@@ -468,7 +468,7 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
           {/* "Would have" rather than "did". The tense is the guarantee. */}
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-2"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2"
           >
             What would have happened
           </Text>

@@ -38,6 +38,7 @@ import type {
   TargetingOption,
   TargetingOptions,
 } from '@/types/monetization-gaps';
+import { fixedColours } from '@/design-system/tokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objective
@@ -134,7 +135,7 @@ export function ObjectiveSelector({
             </View>
 
             <View className="flex-1 mr-2">
-              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
                 {objective.label}
               </Text>
               <Text
@@ -143,7 +144,7 @@ export function ObjectiveSelector({
               >
                 {objective.description}
               </Text>
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase tracking-wider mt-1.5">
+              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider mt-1.5">
                 Measured by {objective.leadMetric}
               </Text>
             </View>
@@ -320,7 +321,7 @@ function Field({
   return (
     <View>
       <View className="flex-row items-center justify-between mb-1.5">
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
           {label}
         </Text>
         <Text
@@ -469,7 +470,7 @@ function Dimension({
 
   return (
     <View>
-      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider">
+      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
         {title}
       </Text>
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium leading-relaxed mt-1 mb-2.5">
@@ -496,10 +497,10 @@ function Dimension({
               className="flex-row items-center rounded-full border px-3 py-1.5"
             >
               {isSelected ? (
-                <Ionicons name="checkmark" size={12} color="#FFFFFF" style={{ marginRight: 4 }} />
+                <Ionicons name="checkmark" size={12} color={fixedColours.white} style={{ marginRight: 4 }} />
               ) : null}
               <Text
-                style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.primary }}
+                style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
                 className="text-xs font-bold"
               >
                 {option.label}
@@ -577,7 +578,7 @@ function ReachEstimate({
         />
         <Text
           style={{ color: tone === 'warning' ? tokens.color.warning.default : tokens.color.info.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Estimated reach
         </Text>
@@ -633,7 +634,7 @@ export function BudgetForm({
   return (
     <View style={{ gap: 20 }}>
       <View>
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider mb-2.5">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider mb-2.5">
           How the budget is spent
         </Text>
 
@@ -659,8 +660,8 @@ export function BudgetForm({
                 className="flex-1 rounded-2xl border px-4 py-3 items-center"
               >
                 <Text
-                  style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.primary }}
-                  className="text-sm font-black"
+                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
+                  className="text-sm font-bold"
                 >
                   {kind === 'Total' ? 'Total' : 'Per day'}
                 </Text>
@@ -671,7 +672,7 @@ export function BudgetForm({
       </View>
 
       <View>
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider mb-2.5">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider mb-2.5">
           {budgetKind === 'Total' ? 'Total budget' : 'Budget per day'}
         </Text>
 
@@ -685,7 +686,7 @@ export function BudgetForm({
       </View>
 
       <View>
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider mb-2.5">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider mb-2.5">
           How long it runs
         </Text>
 
@@ -707,8 +708,8 @@ export function BudgetForm({
                 className="rounded-full border px-4 py-2"
               >
                 <Text
-                  style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.primary }}
-                  className="text-xs font-black"
+                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
+                  className="text-xs font-bold"
                 >
                   {days} days
                 </Text>
@@ -770,13 +771,13 @@ export function CampaignCreativePreview({
           <View style={{ backgroundColor: tokens.color.neutral[200] }} className="h-2.5 w-24 rounded-full" />
         </View>
         <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-full px-2 py-0.5">
-          <Text style={{ color: tokens.color.text.placeholder }} className="text-[9px] font-black uppercase tracking-widest">
+          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
             Ad
           </Text>
         </View>
       </View>
 
-      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
         {creative.headline.length > 0 ? creative.headline : 'Your headline'}
       </Text>
       <Text
@@ -790,12 +791,12 @@ export function CampaignCreativePreview({
         style={{ backgroundColor: tokens.color.primary[500] }}
         className="self-start rounded-full px-4 py-2 mt-3"
       >
-        <Text style={{ color: '#FFFFFF' }} className="text-xs font-black">
+        <Text style={{ color: fixedColours.white }} className="text-xs font-bold">
           {creative.callToActionLabel.length > 0 ? creative.callToActionLabel : 'Find out more'}
         </Text>
       </View>
 
-      <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold mt-3">
+      <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-3">
         Shown in {placementLabel}
       </Text>
     </View>
@@ -926,14 +927,14 @@ export function CampaignTierSelector({
             <View className="flex-row items-center justify-between">
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-base font-black tracking-tight"
+                className="text-base font-bold tracking-tight"
               >
                 {product.name}
               </Text>
               {price ? (
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-base font-black tracking-tight"
+                  className="text-base font-bold tracking-tight"
                 >
                   {price}
                 </Text>
@@ -950,7 +951,7 @@ export function CampaignTierSelector({
             {product.durationDays ? (
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest mt-2"
+                className="text-[11px] font-bold uppercase tracking-widest mt-2"
               >
                 {`Runs for ${product.durationDays} days`}
               </Text>

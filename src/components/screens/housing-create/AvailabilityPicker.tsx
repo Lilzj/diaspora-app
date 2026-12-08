@@ -97,13 +97,13 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
           {/* Header row */}
           <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
             <TouchableOpacity onPress={prevMonth} className="p-2">
-              <Text className="text-lg font-black text-content-muted">‹</Text>
+              <Text className="text-lg font-bold text-content-muted">‹</Text>
             </TouchableOpacity>
-            <Text className="text-sm font-extrabold text-content-primary">
+            <Text className="text-sm font-bold text-content-primary">
               {monthsList[calendarMonth]} {calendarYear}
             </Text>
             <TouchableOpacity onPress={nextMonth} className="p-2">
-              <Text className="text-lg font-black text-content-muted">›</Text>
+              <Text className="text-lg font-bold text-content-muted">›</Text>
             </TouchableOpacity>
           </View>
 
@@ -111,7 +111,7 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
           <View className="flex-row justify-between mb-2">
             {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
               <View key={d} style={{ width: '14.28%' }} className="items-center">
-                <Text className="text-[10px] font-black text-content-faint uppercase">{d}</Text>
+                <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
               </View>
             ))}
           </View>

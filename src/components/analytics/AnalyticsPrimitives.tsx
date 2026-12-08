@@ -31,6 +31,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { ListEmpty } from '@/components/ListState';
+import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LAYOUT
@@ -56,7 +57,7 @@ export function AnalyticsSection({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-[15px] font-black tracking-tight"
+            className="text-[15px] font-bold tracking-tight"
           >
             {title}
           </Text>
@@ -169,8 +170,8 @@ export function AnalyticsChipRow<T extends string>({
             className="rounded-full border px-3 py-1.5 mr-2"
           >
             <Text
-              style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-              className="text-[11px] font-black"
+              style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+              className="text-[11px] font-bold"
             >
               {option.label}
             </Text>
@@ -349,7 +350,7 @@ export function AnalyticsRefusal({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black tracking-tight text-center"
+        className="text-base font-bold tracking-tight text-center"
       >
         Not available to you
       </Text>
@@ -369,7 +370,7 @@ export function AnalyticsRefusal({
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="rounded-full px-5 py-3 mt-6"
         >
-          <Text className="text-white text-xs font-black uppercase tracking-wider">
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">
             {actionLabel}
           </Text>
         </Pressable>
@@ -403,7 +404,7 @@ export function WithheldMetricsNote({ count }: { count: number }) {
       <Ionicons name="information-circle-outline" size={12} color={tokens.color.text.disabled} />
       <Text
         style={{ color: tokens.color.text.disabled }}
-        className="text-[10px] font-semibold ml-1.5 flex-1 leading-relaxed"
+        className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"
       >
         {sentence}
       </Text>

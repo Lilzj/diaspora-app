@@ -54,6 +54,7 @@ import type {
   EmployerDecisionStatus,
   EmployerResponsivenessResponse,
 } from '@/types/jobs-hiring';
+import { palettes } from '@/design-system/tokens';
 
 /** What each decision is called on a button. The wire values are not display text. */
 const DECISION_LABELS: Record<EmployerDecisionStatus, string> = {
@@ -153,7 +154,7 @@ export default function HiringWorkspaceScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Hiring" />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#F59300" />
+          <ActivityIndicator size="large" color={palettes.primary[500]} />
           <Text className="text-sm font-semibold text-content-muted mt-3">Loading your hiring…</Text>
         </View>
       </SafeAreaView>
@@ -217,7 +218,7 @@ export default function HiringWorkspaceScreen() {
           <>
             {/* People waiting on you. First, deliberately. */}
             <View className="mx-4 mt-4 p-4 rounded-2xl bg-surface-card border border-subtle">
-              <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Waiting on you
               </Text>
               <View className="flex-row mt-3 gap-6">
@@ -234,7 +235,7 @@ export default function HiringWorkspaceScreen() {
             <Responsiveness responsiveness={summary.responsiveness} />
 
             <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-              <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Coming up
               </Text>
               <View className="flex-row mt-3 gap-6">
@@ -260,7 +261,7 @@ export default function HiringWorkspaceScreen() {
               className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center"
             >
               <View className="flex-1">
-                <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                   How your jobs are doing
                 </Text>
                 <Text className="text-[13px] text-content-secondary mt-1">
@@ -280,7 +281,7 @@ export default function HiringWorkspaceScreen() {
               className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center"
             >
               <View className="flex-1">
-                <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                   Your public profile
                 </Text>
                 <Text className="text-[13px] text-content-secondary mt-1">
@@ -291,7 +292,7 @@ export default function HiringWorkspaceScreen() {
             </TouchableOpacity>
 
             <View className="flex-row items-center justify-between px-4 pt-6 pb-2">
-              <Text className="text-sm font-black uppercase tracking-widest text-content-strong">
+              <Text className="text-sm font-bold uppercase tracking-widest text-content-strong">
                 Applicants
               </Text>
               <TouchableOpacity
@@ -364,13 +365,13 @@ function Stat({ label, value, emphasise }: { label: string; value: number; empha
   return (
     <View>
       <Text
-        className={`text-2xl font-black ${
+        className={`text-2xl font-bold ${
           emphasise && value > 0 ? 'text-warning-default' : 'text-content-primary'
         }`}
       >
         {value}
       </Text>
-      <Text className="text-[10px] font-bold uppercase tracking-wider text-content-faint mt-0.5">
+      <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-0.5">
         {label}
       </Text>
     </View>
@@ -416,7 +417,7 @@ function Responsiveness({
   if (figures.length === 0) {
     return (
       <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-        <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+        <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
           Your response record
         </Text>
         {/* Not "0%". The platform has not measured enough to say anything, and
@@ -433,14 +434,14 @@ function Responsiveness({
 
   return (
     <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-      <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">
+      <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
         Your response record
       </Text>
       <View className="flex-row mt-3 gap-6">
         {figures.map((figure) => (
           <View key={figure.label}>
-            <Text className="text-xl font-black text-content-primary">{figure.value}</Text>
-            <Text className="text-[10px] font-bold uppercase tracking-wider text-content-faint mt-0.5">
+            <Text className="text-xl font-bold text-content-primary">{figure.value}</Text>
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-0.5">
               {figure.label}
             </Text>
           </View>
@@ -486,7 +487,7 @@ function ApplicantRow({
               one. `applicantName` is null only when the account can no longer be
               found, and then the row says so rather than inventing a name. */}
           <View className="flex-row items-center flex-wrap">
-            <Text className="text-base font-extrabold text-content-primary" numberOfLines={1}>
+            <Text className="text-base font-bold text-content-primary" numberOfLines={1}>
               {applicantLabel(application)}
             </Text>
             {application.applicantIsVerified === true ? (
@@ -494,7 +495,7 @@ function ApplicantRow({
                 accessibilityLabel="Verified account"
                 className="ml-2 px-2 py-0.5 rounded-full bg-surface-muted"
               >
-                <Text className="text-[10px] font-black uppercase text-success-default">
+                <Text className="text-[11px] font-bold uppercase text-success-default">
                   ✓ Verified
                 </Text>
               </View>
@@ -512,7 +513,7 @@ function ApplicantRow({
 
         {!application.hasBeenViewed ? (
           <View className="px-2 py-1 rounded-full bg-surface-muted">
-            <Text className="text-[10px] font-black uppercase text-warning-default">New</Text>
+            <Text className="text-[11px] font-bold uppercase text-warning-default">New</Text>
           </View>
         ) : null}
       </View>

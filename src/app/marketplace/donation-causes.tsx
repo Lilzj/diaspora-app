@@ -13,7 +13,7 @@ import { ListState } from '@/components/ListState';
 import { useLocationStore } from '@/store/location';
 import type { DonationCause } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import { useThemeTokens } from '@/design-system';
+import { palettes, useThemeTokens } from '@/design-system';
 
 const SUPPORT_TYPES = ['Monetary', 'Goods / Items', 'Volunteer Service', 'Professional Skills', 'Food & Supplies'];
 
@@ -227,14 +227,14 @@ export default function DonationCausesScreen() {
                 make. "Raise a cause" describes what the sheet behind it now
                 does: explains where causes come from, and opens the campaign
                 flow that creates one. */}
-            <Text className="text-xs font-black text-white">+ Raise a Cause</Text>
+            <Text className="text-xs font-bold text-white">+ Raise a Cause</Text>
           </TouchableOpacity>
         }
       />
 
       {/* Hero Banner */}
       <View className="bg-primary-500 px-6 py-4 mx-4 mt-3 rounded-3xl mb-4">
-        <Text className="text-white font-black text-base mb-0.5">Support a Community Cause 🤝</Text>
+        <Text className="text-white font-bold text-base mb-0.5">Support a Community Cause 🤝</Text>
         <Text className="text-white/80 text-xs leading-relaxed">
           Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
         </Text>
@@ -317,22 +317,22 @@ export default function DonationCausesScreen() {
                 <View className="flex-row items-center flex-1 mr-3">
                   <Text className="text-2xl mr-3">{cause.icon}</Text>
                   <View className="flex-1">
-                    <Text className="text-sm font-extrabold text-content-primary leading-snug">{cause.title}</Text>
+                    <Text className="text-sm font-bold text-content-primary leading-snug">{cause.title}</Text>
                     <View className="flex-row items-center mt-1 flex-wrap gap-1">
-                      <Text className="text-[10px] font-bold text-content-faint">{cause.organizer}</Text>
+                      <Text className="text-[11px] font-bold text-content-faint">{cause.organizer}</Text>
                       {cause.isVerified && (
                         <View className="bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
-                          <Text className="text-[9px] font-black text-success-default">✓ VERIFIED</Text>
+                          <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
                         </View>
                       )}
                       <View className="bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
-                        <Text className="text-[9px] font-bold text-content-muted">{cause.organizerType}</Text>
+                        <Text className="text-[11px] font-bold text-content-muted">{cause.organizerType}</Text>
                       </View>
                     </View>
                   </View>
                 </View>
                 <View className="px-2 py-1 rounded-lg border bg-surface-muted border-subtle">
-                  <Text className={`text-[9px] font-black ${URGENCY_TEXT[cause.urgency] ?? 'text-content-muted'}`}>{cause.urgency.toUpperCase()}</Text>
+                  <Text className={`text-[11px] font-bold ${URGENCY_TEXT[cause.urgency] ?? 'text-content-muted'}`}>{cause.urgency.toUpperCase()}</Text>
                 </View>
               </View>
 
@@ -343,7 +343,7 @@ export default function DonationCausesScreen() {
               <View className="flex-row flex-wrap gap-1.5 mb-3">
                 {cause.supportTypes.map((t) => (
                   <View key={t} className="bg-surface-muted border border-subtle px-2.5 py-1 rounded-xl">
-                    <Text className="text-[10px] font-bold text-primary-600">{t}</Text>
+                    <Text className="text-[11px] font-bold text-primary-600">{t}</Text>
                   </View>
                 ))}
               </View>
@@ -353,8 +353,8 @@ export default function DonationCausesScreen() {
                   timestamp at all, so there is nothing honest to render in its
                   place. GAP-11. */}
               <View className="flex-row items-center justify-between border-t border-faint pt-3 mb-3">
-                <Text className="text-[10px] text-content-faint">📍 {cause.location || '—'}</Text>
-                <Text className="text-[10px] text-content-faint">🤝 {cause.supportersCount} supporters</Text>
+                <Text className="text-[11px] text-content-faint">📍 {cause.location || '—'}</Text>
+                <Text className="text-[11px] text-content-faint">🤝 {cause.supportersCount} supporters</Text>
               </View>
 
               {/* Action buttons */}
@@ -363,10 +363,10 @@ export default function DonationCausesScreen() {
                 <TouchableOpacity
                   onPress={(e) => { e.stopPropagation(); void handleMessage(cause); }}
                   className="flex-1 py-3 rounded-2xl items-center justify-center"
-                  style={{ backgroundColor: '#F59300' }}
+                  style={{ backgroundColor: palettes.primary[500] }}
                   activeOpacity={0.8}
                 >
-                  <Text className="text-white font-black text-xs">💬 Message</Text>
+                  <Text className="text-white font-bold text-xs">💬 Message</Text>
                 </TouchableOpacity>
                 ) : null}
                 {cause.contactPhone ? (
@@ -397,7 +397,7 @@ export default function DonationCausesScreen() {
         navigationBarTranslucent>
         <SafeAreaView className="flex-1 bg-surface-card">
           <View className="px-6 py-4 border-b border-faint flex-row items-center justify-between">
-            <Text className="text-base font-black text-content-primary">Raise a cause</Text>
+            <Text className="text-base font-bold text-content-primary">Raise a cause</Text>
             <TouchableOpacity
               onPress={() => setPostCauseVisible(false)}
               className="p-2"
@@ -421,13 +421,13 @@ export default function DonationCausesScreen() {
             */}
             <Text className="text-sm text-content-secondary leading-relaxed mb-5">
               Causes on this page are the giving side of a{' '}
-              <Text className="font-black text-content-primary">Diaspora campaign</Text>. When a
+              <Text className="font-bold text-content-primary">Diaspora campaign</Text>. When a
               campaign is reviewed and published, Diaspora opens a cause for it and it appears here
               — so raising a cause means starting a campaign.
             </Text>
 
             <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-5">
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                 Raising money
               </Text>
               <Text className="text-sm text-content-secondary leading-relaxed mb-4">
@@ -443,7 +443,7 @@ export default function DonationCausesScreen() {
                 accessibilityLabel="Start a campaign"
                 accessibilityHint="Opens the campaign form. Your campaign is created as a draft for review."
               >
-                <Text className="font-black text-sm text-white">🤝 Start a campaign</Text>
+                <Text className="font-bold text-sm text-white">🤝 Start a campaign</Text>
               </TouchableOpacity>
             </View>
 
@@ -453,7 +453,7 @@ export default function DonationCausesScreen() {
               form that goes nowhere.
             */}
             <View className="bg-surface-background border border-subtle rounded-3xl p-5">
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                 Asking for goods, time or skills
               </Text>
               <Text className="text-sm text-content-secondary leading-relaxed">
@@ -482,7 +482,7 @@ export default function DonationCausesScreen() {
         navigationBarTranslucent>
         <SafeAreaView className="flex-1 bg-surface-card">
           <View className="px-6 py-4 border-b border-faint flex-row items-center justify-between">
-            <Text className="text-base font-black text-content-primary">Cause Details</Text>
+            <Text className="text-base font-bold text-content-primary">Cause Details</Text>
             <TouchableOpacity onPress={() => setSelectedCause(null)} className="p-2">
               <Text className="text-content-muted text-sm font-bold">✕ Close</Text>
             </TouchableOpacity>
@@ -492,24 +492,24 @@ export default function DonationCausesScreen() {
             <ScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}>
               <View className="items-center mb-6">
                 <Text className="text-6xl mb-4">{selectedCause.icon}</Text>
-                <Text className="text-xl font-black text-content-primary text-center mb-2 px-4 leading-tight">{selectedCause.title}</Text>
+                <Text className="text-xl font-bold text-content-primary text-center mb-2 px-4 leading-tight">{selectedCause.title}</Text>
                 <View className="flex-row items-center gap-2">
                   <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
                   {selectedCause.isVerified && (
                     <View className="bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
-                      <Text className="text-[9px] font-black text-success-default">✓ VERIFIED</Text>
+                      <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
                     </View>
                   )}
                 </View>
               </View>
 
               <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-2.5">About this cause</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">About this cause</Text>
                 <Text className="text-sm text-content-secondary leading-relaxed">{selectedCause.description}</Text>
               </View>
 
               <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Support Types Needed</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Support Types Needed</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {selectedCause.supportTypes.map((t: string) => (
                     <View key={t} className="bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-2xl">
@@ -520,7 +520,7 @@ export default function DonationCausesScreen() {
               </View>
 
               <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
-                <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
+                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
                 <View className="gap-2.5">
                   <View className="flex-row justify-between border-b border-subtle/50 pb-2">
                     <Text className="text-xs text-content-muted font-semibold">📍 Location</Text>
@@ -555,12 +555,12 @@ export default function DonationCausesScreen() {
                       router.push({ pathname: '/wallet/donate', params: { cause: code } });
                     }}
                     className="w-full py-4 rounded-2xl items-center justify-center"
-                    style={{ backgroundColor: '#0D7C66' }}
+                    style={{ backgroundColor: palettes.secondary[500] }}
                     activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel={`Give money to ${selectedCause.title}`}
                   >
-                    <Text className="text-white font-black text-sm">💚 Give with Diaspora</Text>
+                    <Text className="text-white font-bold text-sm">💚 Give with Diaspora</Text>
                   </TouchableOpacity>
                 ) : (
                   <View className="w-full bg-surface-muted border border-subtle py-3.5 rounded-2xl px-4">
@@ -575,10 +575,10 @@ export default function DonationCausesScreen() {
                 <TouchableOpacity
                   onPress={() => handleMessage(selectedCause)}
                   className="w-full py-4 rounded-2xl items-center justify-center"
-                  style={{ backgroundColor: '#F59300' }}
+                  style={{ backgroundColor: palettes.primary[500] }}
                   activeOpacity={0.8}
                 >
-                  <Text className="text-white font-black text-sm">💬 Message Organizer</Text>
+                  <Text className="text-white font-bold text-sm">💬 Message Organizer</Text>
                 </TouchableOpacity>
                 ) : null}
                 {selectedCause.contactPhone ? (
@@ -587,7 +587,7 @@ export default function DonationCausesScreen() {
                     className="w-full border border-subtle bg-surface-background py-4 rounded-2xl items-center justify-center"
                     activeOpacity={0.8}
                   >
-                    <Text className="text-content-secondary font-black text-sm">📞 Call Organizer</Text>
+                    <Text className="text-content-secondary font-bold text-sm">📞 Call Organizer</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>

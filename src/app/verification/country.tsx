@@ -48,6 +48,7 @@ import type { WireVerificationDocumentType } from '@/types/trust';
 import { allCountries } from '@/lib/reference/countries';
 import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -187,7 +188,7 @@ export default function CountryVerificationScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-background items-center justify-center p-6">
         <Text className="text-4xl mb-3">{approved ? '✅' : '⏳'}</Text>
-        <Text className="text-lg font-black text-content-primary text-center">
+        <Text className="text-lg font-bold text-content-primary text-center">
           {approved ? 'Your residency is verified' : 'Your residency is being reviewed'}
         </Text>
         <Text className="text-sm text-content-muted text-center mt-2 leading-relaxed max-w-[300px]">
@@ -200,7 +201,7 @@ export default function CountryVerificationScreen() {
           accessibilityRole="button"
           className="mt-6 bg-primary-500 px-6 py-3 rounded-full"
         >
-          <Text className="text-sm font-black text-white">Back</Text>
+          <Text className="text-sm font-bold text-white">Back</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -214,7 +215,7 @@ export default function CountryVerificationScreen() {
         <TouchableOpacity onPress={() => backOr()} className="mr-4">
           <Text className="text-xl text-content-tertiary">←</Text>
         </TouchableOpacity>
-        <Text className="text-2xl font-black text-content-primary tracking-tight">Verify Residency</Text>
+        <Text className="text-2xl font-bold text-content-primary tracking-tight">Verify Residency</Text>
       </View>
 
       {/* The address and evidence fields sit low in this form; with a plain
@@ -262,7 +263,7 @@ export default function CountryVerificationScreen() {
               >
                 <Text className="text-base mr-3">{item.flag}</Text>
                 <Text className="text-xs font-bold text-content-secondary">{item.name}</Text>
-                <Text className="text-[10px] text-content-faint ml-auto font-black">{item.code}</Text>
+                <Text className="text-[11px] text-content-faint ml-auto font-bold">{item.code}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -274,7 +275,7 @@ export default function CountryVerificationScreen() {
         <View className="flex-row justify-between items-center mb-1">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Date of Arrival</Text>
           {calculatedYears !== null && (
-            <Text className="text-[10px] font-black text-success-default bg-surface-muted px-2 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded">
               {calculatedYears} years calculated
             </Text>
           )}
@@ -331,7 +332,7 @@ export default function CountryVerificationScreen() {
           kind="verificationDocument"
           aspect={[3, 2]}
         />
-        <Text className="text-[9px] text-content-faint mt-1 mb-6 font-semibold">
+        <Text className="text-[11px] text-content-faint mt-1 mb-6 font-semibold">
           Photographs up to 5 MB. Make sure your name and the date are readable.
         </Text>
 
@@ -357,9 +358,9 @@ export default function CountryVerificationScreen() {
           className={`rounded-2xl py-4 items-center justify-center shadow-lg shadow-primary-500/10 mb-8 ${isPending ? 'bg-primary-300' : 'bg-primary-500'}`}
         >
           {isPending ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={fixedColours.white} />
           ) : (
-            <Text className="text-white font-extrabold text-sm">Submit For Verification</Text>
+            <Text className="text-white font-bold text-sm">Submit For Verification</Text>
           )}
         </TouchableOpacity>
 
@@ -370,19 +371,19 @@ export default function CountryVerificationScreen() {
           <View className="space-y-3">
             <View>
               <Text className="text-xs font-bold text-content-secondary">Why documents are required:</Text>
-              <Text className="text-[10px] text-content-muted leading-relaxed mt-0.5">
+              <Text className="text-[11px] text-content-muted leading-relaxed mt-0.5">
                 To prevent identity impersonation, false reviews, and ensure a highly trusted directory network for African diaspora communities.
               </Text>
             </View>
             <View className="mt-3">
               <Text className="text-xs font-bold text-content-secondary">Privacy & Encryption protection:</Text>
-              <Text className="text-[10px] text-content-muted leading-relaxed mt-0.5">
+              <Text className="text-[11px] text-content-muted leading-relaxed mt-0.5">
                 All documents are encrypted using bank-grade AES-256 standard and saved in isolated storage containers. Only certified compliance reviewers have access.
               </Text>
             </View>
             <View className="mt-3">
               <Text className="text-xs font-bold text-content-secondary">Timeline & Data Retention policy:</Text>
-              <Text className="text-[10px] text-content-muted leading-relaxed mt-0.5">
+              <Text className="text-[11px] text-content-muted leading-relaxed mt-0.5">
                 Application review completes in 24-48 business hours. Uploaded documents are automatically deleted from servers 30 days after review finishes.
               </Text>
             </View>

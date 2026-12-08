@@ -143,11 +143,11 @@ export default function InvoiceScreen() {
             <View className="flex-1 mr-3">
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
               >
                 Invoice · {describeInvoiceKind(invoice.kind)}
               </Text>
-              <Text style={{ color: tokens.color.text.primary }} className="text-xl font-black tracking-tight mt-0.5">
+              <Text style={{ color: tokens.color.text.primary }} className="text-xl font-bold tracking-tight mt-0.5">
                 {invoice.number}
               </Text>
             </View>
@@ -288,13 +288,13 @@ function Total({
       <View className="flex-row items-center justify-between">
         <Text
           style={{ color: emphasise ? tokens.color.text.primary : tokens.color.text.secondary }}
-          className={emphasise ? 'text-sm font-black' : 'text-xs font-semibold'}
+          className={emphasise ? 'text-sm font-bold' : 'text-xs font-semibold'}
         >
           {label}
         </Text>
         <Text
           style={{ color: tokens.color.text.primary }}
-          className={emphasise ? 'text-lg font-black tracking-tight' : 'text-xs font-bold'}
+          className={emphasise ? 'text-lg font-bold tracking-tight' : 'text-xs font-bold'}
         >
           {value}
         </Text>

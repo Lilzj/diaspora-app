@@ -72,7 +72,7 @@ export default function MapDiagnosticsScreen() {
             >
               <Text
                 style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
               >
                 {label}
               </Text>
@@ -141,13 +141,13 @@ export default function MapDiagnosticsScreen() {
                 <View className="flex-row items-center justify-between mb-1">
                   <Text
                     style={{ color: tokens.color.warning.default }}
-                    className="text-[10px] font-black uppercase tracking-widest"
+                    className="text-[11px] font-bold uppercase tracking-widest"
                   >
                     {gap.id}
                   </Text>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[9px] font-black uppercase tracking-wider"
+                    className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {gap.priority} · {gap.coverage}
                   </Text>
@@ -163,7 +163,7 @@ export default function MapDiagnosticsScreen() {
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-wider mt-3 mb-1"
+                  className="text-[11px] font-bold uppercase tracking-wider mt-3 mb-1"
                 >
                   Needs
                 </Text>
@@ -173,7 +173,7 @@ export default function MapDiagnosticsScreen() {
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold mt-2"
+                  className="text-[11px] font-bold mt-2"
                 >
                   Owner: {gap.owner} · {gap.recommendedPhase}
                 </Text>
@@ -187,13 +187,13 @@ export default function MapDiagnosticsScreen() {
                 <View className="flex-row items-center justify-between mb-1">
                   <Text
                     style={{ color: tokens.color.info.default }}
-                    className="text-[10px] font-black uppercase tracking-widest"
+                    className="text-[11px] font-bold uppercase tracking-widest"
                   >
                     {gap.id}
                   </Text>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[9px] font-black uppercase tracking-wider"
+                    className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {gap.priority}
                   </Text>
@@ -209,7 +209,7 @@ export default function MapDiagnosticsScreen() {
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-wider mt-3 mb-1"
+                  className="text-[11px] font-bold uppercase tracking-wider mt-3 mb-1"
                 >
                   Candidates
                 </Text>
@@ -219,7 +219,7 @@ export default function MapDiagnosticsScreen() {
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-wider mt-3 mb-1"
+                  className="text-[11px] font-bold uppercase tracking-wider mt-3 mb-1"
                 >
                   Integration work
                 </Text>
@@ -252,7 +252,7 @@ function Card({ children }: { children: React.ReactNode }) {
 function CardTitle({ children }: { children: React.ReactNode }) {
   const { tokens } = useTheme();
   return (
-    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
       {children}
     </Text>
   );
@@ -272,7 +272,7 @@ function Row({ label, value }: { label: string; value: string }) {
       </Text>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-[11px] font-black flex-shrink ml-3 text-right"
+        className="text-[11px] font-bold flex-shrink ml-3 text-right"
       >
         {value}
       </Text>
@@ -285,7 +285,7 @@ function Mono({ children }: { children: React.ReactNode }) {
   return (
     <Text
       style={{ color: tokens.color.text.placeholder }}
-      className="text-[10px] font-semibold leading-relaxed mt-0.5"
+      className="text-[11px] font-semibold leading-relaxed mt-0.5"
     >
       {children}
     </Text>

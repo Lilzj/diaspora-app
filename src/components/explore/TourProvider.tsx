@@ -15,6 +15,7 @@ import { router, usePathname } from 'expo-router';
 import { useExploreStore, ElementLayout } from '@/store/explore';
 import { getTourConfig } from '@/config/featureRegistry';
 import { CoachMark } from './CoachMark';
+import { palettes } from '@/design-system/tokens';
 
 /**
  * The part of a native view this provider needs: its box on screen.
@@ -275,11 +276,11 @@ const TourOverlay: React.FC = () => {
           left: targetX,
           width: targetW,
           height: targetH,
-          borderColor: '#F59300',
+          borderColor: palettes.primary[500],
           borderWidth: 2,
           borderRadius: 8,
           backgroundColor: 'transparent',
-          shadowColor: '#F59300',
+          shadowColor: palettes.primary[500],
           shadowOffset: { width: 0, height: 0 },
           shadowOpacity: reduceMotion ? 0 : 0.6,
           shadowRadius: 10,

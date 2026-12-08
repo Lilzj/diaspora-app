@@ -12,6 +12,7 @@ import type { EventsCalendar } from '@/components/screens/community-life-events/
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
+import { palettes } from '@/design-system/tokens';
 
 interface CalendarTabProps {
   calendar: EventsCalendar;
@@ -96,7 +97,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
                         calendarView === mode ? 'bg-primary-500' : 'transparent'
                       }`}
             >
-              <Text className={`text-[10px] font-black uppercase ${
+              <Text className={`text-[11px] font-bold uppercase ${
                         calendarView === mode ? 'text-white' : 'text-content-muted'
                       }`}>
                 {mode}
@@ -110,16 +111,16 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
       {calendarView === 'month' && (
         <View className="bg-surface-card border border-subtle rounded-3xl p-4 shadow-sm mb-5">
           <View className="flex-row justify-between items-center mb-3 px-1">
-            <Text className="text-base font-black text-content-strong">{calendarMonth.label}</Text>
+            <Text className="text-base font-bold text-content-strong">{calendarMonth.label}</Text>
             <View className="bg-surface-background px-2 py-0.5 rounded border border-subtle">
-              <Text className="text-[8px] font-black text-content-muted uppercase">Cached Calendar Mode</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">Cached Calendar Mode</Text>
             </View>
           </View>
 
           {/* Weekdays */}
           <View className="flex-row mb-2">
             {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, idx) => (
-              <Text key={idx} className="flex-1 text-center text-xs font-extrabold text-content-faint">
+              <Text key={idx} className="flex-1 text-center text-xs font-bold text-content-faint">
                 {day}
               </Text>
             ))}
@@ -143,7 +144,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
                             isSelected ? 'bg-primary-500' : isToday ? 'bg-surface-muted' : 'transparent'
                           }`}
                 >
-                  <Text className={`text-xs font-black ${
+                  <Text className={`text-xs font-bold ${
                             isSelected ? 'text-white' : isToday ? 'text-primary-500' : 'text-content-strong'
                           }`}>
                     {dayNum}
@@ -162,7 +163,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
 
       {/* Day Agenda Details */}
       <View>
-        <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-3">
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
           Schedule for {selectedDateStr}
         </Text>
         
@@ -189,15 +190,15 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
             >
               <View
                 className="w-3 h-10 rounded-full mr-3"
-                style={{ backgroundColor: item.color || '#F59300' }}
+                style={{ backgroundColor: item.color || palettes.primary[500] }}
               />
               <View className="flex-1">
-                <Text className="text-[9px] font-black uppercase text-content-muted">
+                <Text className="text-[11px] font-bold uppercase text-content-muted">
                   {item.type} {item.time ? `· ${item.time}` : ''}
                 </Text>
-                <Text className="text-sm font-black text-content-strong">{item.title}</Text>
+                <Text className="text-sm font-bold text-content-strong">{item.title}</Text>
               </View>
-              {item.type === 'Event' && <Ionicons name="chevron-forward" size={16} color="#D1D5DB" />}
+              {item.type === 'Event' && <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />}
             </TouchableOpacity>
           ))}
         </ListState>

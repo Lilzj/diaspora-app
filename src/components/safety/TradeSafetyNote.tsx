@@ -26,7 +26,7 @@ export function TradeSafetyNote({ compact = false }: { compact?: boolean }) {
         <Text className="text-sm mr-2">🛡️</Text>
         <Text className="flex-1 text-[11px] font-semibold text-content-secondary leading-relaxed">
           {SAFETY_LINE}{' '}
-          <Text className="font-black text-primary-500">How to trade safely →</Text>
+          <Text className="font-bold text-primary-500">How to trade safely →</Text>
         </Text>
       </View>
     </TouchableOpacity>

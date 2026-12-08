@@ -95,10 +95,10 @@ export default function KnowledgeLayout() {
       {/* Search Header */}
       <View className="px-6 pt-4 pb-2">
         <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-2xl font-black text-content-primary tracking-tight">Knowledge Hub</Text>
+          <Text className="text-2xl font-bold text-content-primary tracking-tight">Knowledge Hub</Text>
           {(searchQuery || selectedCountry || selectedCategory) && (
             <TouchableOpacity onPress={resetFilters} className="bg-surface-muted px-2.5 py-1 rounded-lg">
-              <Text className="text-[10px] font-bold text-content-muted uppercase">Clear All</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">Clear All</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -132,7 +132,7 @@ export default function KnowledgeLayout() {
             <Text className="text-[11px] font-bold text-content-secondary">
               📍 {selectedCountry ? selectedCountry : 'All Countries'}
             </Text>
-            <Text className="text-[9px] text-content-faint ml-1">▾</Text>
+            <Text className="text-[11px] text-content-faint ml-1">▾</Text>
           </TouchableOpacity>
 
           {/* Sort selection Chips */}
@@ -277,7 +277,7 @@ export default function KnowledgeLayout() {
                     accessibilityRole="button"
                     accessibilityLabel="Try again"
                   >
-                    <Text className="text-white font-black text-xs">Try again</Text>
+                    <Text className="text-white font-bold text-xs">Try again</Text>
                   </TouchableOpacity>
                 </View>
               )}

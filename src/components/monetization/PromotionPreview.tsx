@@ -60,7 +60,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
     >
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[10px] font-black uppercase tracking-widest mb-3"
+        className="text-[11px] font-bold uppercase tracking-widest mb-3"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
@@ -86,14 +86,14 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
             <Ionicons name={kind.icon as never} size={13} color={tokens.color.primary[600]} />
             <Text
               style={{ color: tokens.color.primary[600] }}
-              className="text-[9px] font-black uppercase tracking-widest ml-1"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1"
             >
               {kind.label}
             </Text>
           </View>
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xs font-black mt-1"
+            className="text-xs font-bold mt-1"
             numberOfLines={1}
           >
             {subjectTitle ?? `Your ${target.noun}`}
@@ -108,7 +108,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
           />
         ))}
 
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold mt-1">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-1">
           Other {target.plural}
         </Text>
       </View>

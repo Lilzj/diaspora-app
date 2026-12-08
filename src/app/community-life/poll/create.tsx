@@ -423,7 +423,7 @@ export default function CreatePollScreen() {
               <Card>
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black tracking-tight leading-snug"
+                  className="text-sm font-bold tracking-tight leading-snug"
                 >
                   {question.trim() || 'Your question will appear here'}
                 </Text>

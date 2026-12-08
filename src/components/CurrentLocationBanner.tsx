@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PlatformLocation, locationLabel } from '@/store/location';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 interface CurrentLocationBannerProps {
   location: PlatformLocation;
@@ -21,10 +22,10 @@ export function CurrentLocationBanner({
       <View className="mx-6 my-2 bg-surface-muted border border-subtle rounded-2xl p-4 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
           <View className="bg-surface-muted p-2 rounded-xl mr-3">
-            <Ionicons name="airplane" size={18} color="#D97706" />
+            <Ionicons name="airplane" size={18} color={statusColours.warning.solid} />
           </View>
           <View className="flex-1">
-            <Text className="text-xs font-black text-warning-default uppercase tracking-wider">
+            <Text className="text-xs font-bold text-warning-default uppercase tracking-wider">
               Travel Mode Enabled
             </Text>
             <Text className="text-xs font-bold text-warning-default mt-0.5 leading-snug">
@@ -36,7 +37,7 @@ export function CurrentLocationBanner({
           onPress={onActionPress}
           className="bg-amber-600 px-3.5 py-2 rounded-xl active:bg-amber-700"
         >
-          <Text className="text-white font-extrabold text-[10px] uppercase">
+          <Text className="text-white font-bold text-[11px] uppercase">
             Change
           </Text>
         </TouchableOpacity>
@@ -49,10 +50,10 @@ export function CurrentLocationBanner({
       <View className="mx-6 my-2 bg-surface-muted/40 border border-subtle rounded-2xl p-4 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
           <View className="bg-surface-muted p-2 rounded-xl mr-3">
-            <Ionicons name="location-outline" size={18} color="#6B7280" />
+            <Ionicons name="location-outline" size={18} color={palettes.neutral[500]} />
           </View>
           <View className="flex-1">
-            <Text className="text-xs font-black text-content-strong uppercase tracking-wider">
+            <Text className="text-xs font-bold text-content-strong uppercase tracking-wider">
               GPS Access Disabled
             </Text>
             {/* ── Both strings were built inline ──────────────────────────
@@ -76,7 +77,7 @@ export function CurrentLocationBanner({
           onPress={onActionPress}
           className="bg-surface-inverse px-3.5 py-2 rounded-xl active:bg-surface-inverse"
         >
-          <Text className="text-content-inverse font-extrabold text-[10px] uppercase">
+          <Text className="text-content-inverse font-bold text-[11px] uppercase">
             Enable
           </Text>
         </TouchableOpacity>

@@ -77,7 +77,7 @@ function NoticeCard({ notice }: { notice: OfficialNoticeCardResponse }) {
     >
       <View className="flex-row items-center flex-wrap mb-1.5">
         <Text
-          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md mr-2 ${
+          className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-md mr-2 ${
             SEVERITY_TONE[notice.severity] ?? 'bg-surface-muted text-content-secondary'
           }`}
         >
@@ -85,13 +85,13 @@ function NoticeCard({ notice }: { notice: OfficialNoticeCardResponse }) {
         </Text>
         <Text className="text-[11px] font-bold text-content-faint">{notice.categoryName}</Text>
         {!notice.isActive ? (
-          <Text className="text-[10px] font-black text-error-default uppercase ml-2">
+          <Text className="text-[11px] font-bold text-error-default uppercase ml-2">
             {notice.isExpired ? 'Expired' : 'Not in force'}
           </Text>
         ) : null}
       </View>
 
-      <Text className="text-base font-extrabold text-content-primary mb-1" numberOfLines={2}>
+      <Text className="text-base font-bold text-content-primary mb-1" numberOfLines={2}>
         {notice.title}
       </Text>
       <Text className="text-sm text-content-muted mb-2" numberOfLines={3}>

@@ -9,6 +9,7 @@ import { LIFESTYLE_OPTIONS } from '@/components/screens/housing-create/form';
 import type { HousingAmenities } from '@/components/screens/housing-create/useHousingAmenities';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
 import type { HousingDetails } from '@/components/screens/housing-create/useHousingDetails';
+import { palettes } from '@/design-system/tokens';
 
 interface PropertyDetailsStepProps {
   amenities: HousingAmenities;
@@ -112,7 +113,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
                       furnished === opt.key ? 'bg-primary-500' : 'bg-transparent'
                     }`}
           >
-            <Text className={`text-[10px] font-bold text-center ${furnished === opt.key ? 'text-white' : 'text-content-secondary'}`}>
+            <Text className={`text-[11px] font-bold text-center ${furnished === opt.key ? 'text-white' : 'text-content-secondary'}`}>
               {opt.label}
             </Text>
           </TouchableOpacity>
@@ -133,7 +134,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
         </View>
       ) : amenityGroups.length === 0 ? (
         <View className="py-4 mb-5">
-          <ActivityIndicator size="small" color="#F59300" />
+          <ActivityIndicator size="small" color={palettes.primary[500]} />
         </View>
       ) : (
         <View className="mb-5">
@@ -181,7 +182,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       />
 
       {/* Lifestyle Match Badges Select checklist */}
-      <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Lifestyle Matches Preferences</Text>
+      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Lifestyle Matches Preferences</Text>
       <View className="flex-row flex-wrap gap-2.5">
         {LIFESTYLE_OPTIONS.map((opt) => {
           const isSel = !!selectedLifestyleMatches[opt.value];

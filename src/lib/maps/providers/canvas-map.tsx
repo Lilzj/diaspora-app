@@ -618,7 +618,7 @@ export function CanvasMapSurface({
                     borderColor: '#FFFFFF',
                   }}
                 >
-                  <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 12 }}>
+                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>
                     {cluster.count > 999 ? '999+' : cluster.count}
                   </Text>
                 </View>
@@ -667,8 +667,8 @@ export function CanvasMapSurface({
                     <Text
                       numberOfLines={1}
                       style={{
-                        fontSize: 9,
-                        fontWeight: '900',
+                        fontSize: 11,
+                        fontWeight: '700',
                         color: isSelected ? '#FFFFFF' : '#111827',
                       }}
                     >

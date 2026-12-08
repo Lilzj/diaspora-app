@@ -110,7 +110,7 @@ export function RangePicker({
           accessibilityRole="text"
           accessibilityLabel={`Showing ${describeRange(range, locale)}. ${describeTimezone(range)}`}
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold"
+          className="text-[11px] font-bold"
         >
           {describeRange(range, locale)}
         </Text>
@@ -123,7 +123,7 @@ export function RangePicker({
             <Ionicons name="globe-outline" size={10} color={tokens.color.text.disabled} />
             <Text
               style={{ color: tokens.color.text.disabled }}
-              className="text-[10px] font-bold ml-1"
+              className="text-[11px] font-bold ml-1"
             >
               your timezone
             </Text>
@@ -188,7 +188,7 @@ function CustomRangeSheet({
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-lg font-black tracking-tight"
+              className="text-lg font-bold tracking-tight"
             >
               Choose a period
             </Text>
@@ -237,7 +237,7 @@ function CustomRangeSheet({
             }}
             className="rounded-full py-3.5 items-center mt-5"
           >
-            <Text className="text-white text-xs font-black uppercase tracking-wider">Apply</Text>
+            <Text className="text-white text-xs font-bold uppercase tracking-wider">Apply</Text>
           </Pressable>
         </Pressable>
       </Pressable>
@@ -366,7 +366,7 @@ export function AnalyticsFilterBar({
             >
               <Text
                 style={{ color: isActive ? tokens.color.primary[600] : tokens.color.text.secondary }}
-                className="text-[11px] font-black"
+                className="text-[11px] font-bold"
                 numberOfLines={1}
               >
                 {summary}
@@ -390,7 +390,7 @@ export function AnalyticsFilterBar({
           >
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Clear
             </Text>
@@ -468,7 +468,7 @@ function FilterValueSheet({
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-lg font-black tracking-tight"
+              className="text-lg font-bold tracking-tight"
             >
               {definition.label}
             </Text>
@@ -536,7 +536,7 @@ function FilterValueSheet({
             >
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-xs font-black uppercase tracking-wider"
+                className="text-xs font-bold uppercase tracking-wider"
               >
                 Clear
               </Text>
@@ -549,7 +549,7 @@ function FilterValueSheet({
               style={{ backgroundColor: tokens.color.primary[500] }}
               className="flex-1 rounded-full py-3 items-center"
             >
-              <Text className="text-white text-xs font-black uppercase tracking-wider">Apply</Text>
+              <Text className="text-white text-xs font-bold uppercase tracking-wider">Apply</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -631,7 +631,7 @@ export function ExportSheet({
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-lg font-black tracking-tight"
+              className="text-lg font-bold tracking-tight"
             >
               Export
             </Text>
@@ -667,7 +667,7 @@ export function ExportSheet({
                 <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
                 <Text
                   style={{ color: tokens.color.error.default }}
-                  className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+                  className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
                 >
                   Could not export
                 </Text>
@@ -688,7 +688,7 @@ export function ExportSheet({
               >
                 <Text
                   style={{ color: tokens.color.primary[500] }}
-                  className="text-[11px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-bold uppercase tracking-wider"
                 >
                   Try again
                 </Text>
@@ -706,7 +706,7 @@ export function ExportSheet({
                 <Ionicons name="checkmark-circle" size={14} color={tokens.color.success.default} />
                 <Text
                   style={{ color: tokens.color.success.default }}
-                  className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+                  className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
                 >
                   Ready
                 </Text>
@@ -728,7 +728,7 @@ export function ExportSheet({
                   style={{ backgroundColor: tokens.color.primary[500] }}
                   className="rounded-full py-3 items-center mt-3"
                 >
-                  <Text className="text-white text-xs font-black uppercase tracking-wider">
+                  <Text className="text-white text-xs font-bold uppercase tracking-wider">
                     Download
                   </Text>
                 </Pressable>

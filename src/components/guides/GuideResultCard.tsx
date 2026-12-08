@@ -68,7 +68,7 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
       testID={`guide-card-${guide.guideId}`}
     >
       <View className="flex-row items-center mb-1.5 flex-wrap">
-        <Text className="text-[11px] font-black text-primary-500 uppercase tracking-widest">
+        <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
           {/* The key is the fallback, and it is honest: a category the catalogue
               no longer lists is still the category this guide is filed under. */}
           {categoryName ?? guide.categoryKey}
@@ -87,14 +87,14 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
         {guide.status !== 'Published' ? (
           <>
             <Text className="text-content-faint mx-1.5">·</Text>
-            <Text className="text-[11px] font-black text-content-muted uppercase">
+            <Text className="text-[11px] font-bold text-content-muted uppercase">
               {guide.status}
             </Text>
           </>
         ) : null}
       </View>
 
-      <Text className="font-extrabold text-content-primary text-base leading-snug mb-1" numberOfLines={2}>
+      <Text className="font-bold text-content-primary text-base leading-snug mb-1" numberOfLines={2}>
         {guide.title}
       </Text>
 
@@ -108,7 +108,7 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
         <View className="flex-row flex-wrap mb-2">
           {guide.tags.slice(0, 4).map((tag) => (
             <View key={tag} className="bg-surface-muted rounded-md px-2 py-0.5 mr-1.5 mb-1">
-              <Text className="text-[10px] font-bold text-content-tertiary">#{tag}</Text>
+              <Text className="text-[11px] font-bold text-content-tertiary">#{tag}</Text>
             </View>
           ))}
         </View>
@@ -119,10 +119,10 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
           {/* Trust's decision, not a computed "quality". Nothing in Guides can
               set this — only a Trust integration event can. */}
           {guide.isVerified ? (
-            <Text className="text-[10px] font-black text-success-default mr-2">🛡️ VERIFIED</Text>
+            <Text className="text-[11px] font-bold text-success-default mr-2">🛡️ VERIFIED</Text>
           ) : null}
           {guide.isFeatured ? (
-            <Text className="text-[10px] font-black text-primary-500 mr-2">★ FEATURED</Text>
+            <Text className="text-[11px] font-bold text-primary-500 mr-2">★ FEATURED</Text>
           ) : null}
           <Text className="text-[11px] font-bold text-content-faint">
             {DIFFICULTY_LABEL[guide.difficulty]}
@@ -135,7 +135,7 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
       </View>
 
       {guide.authorName || updated ? (
-        <Text className="text-[10px] text-content-faint font-semibold mt-1.5">
+        <Text className="text-[11px] text-content-faint font-semibold mt-1.5">
           {/* The server names the author on the card since 14 Oct 2026. */}
           {[guide.authorName ? `By ${guide.authorName}` : null, updated ? `Updated ${relativeDate(updated)}` : null]
             .filter(Boolean)

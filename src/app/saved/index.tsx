@@ -79,7 +79,7 @@ export default function SavedScreen() {
         >
           <Text className="text-xl text-content-tertiary">←</Text>
         </TouchableOpacity>
-        <Text className="text-2xl font-black text-content-primary tracking-tight">Saved</Text>
+        <Text className="text-2xl font-bold text-content-primary tracking-tight">Saved</Text>
       </View>
 
       <ScrollEndScrollView

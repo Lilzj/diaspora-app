@@ -29,7 +29,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useEmbassies } from '@/hooks/country-intelligence';
-import { useThemeTokens } from '@/design-system';
+import { palettes, useThemeTokens } from '@/design-system';
 import type { EmbassyResponse } from '@/types/country-intelligence';
 
 type Lens = 'serving' | 'locatedIn';
@@ -121,7 +121,7 @@ export default function EmbassyDirectoryScreen() {
           ListFooterComponent={
             results.isFetchingMore ? (
               <View className="py-4 items-center">
-                <ActivityIndicator color="#F59300" />
+                <ActivityIndicator color={palettes.primary[500]} />
               </View>
             ) : undefined
           }
@@ -178,11 +178,11 @@ function EmbassyRow({ embassy }: { embassy: EmbassyResponse }) {
       className="bg-surface-card border border-faint rounded-2xl p-4 mb-3"
     >
       <View className="flex-row items-start justify-between mb-1">
-        <Text className="text-base font-extrabold text-content-primary flex-1 mr-2" numberOfLines={2}>
+        <Text className="text-base font-bold text-content-primary flex-1 mr-2" numberOfLines={2}>
           {embassy.name}
         </Text>
         {embassy.isVerified ? (
-          <Text className="text-[10px] font-black text-success-default">🛡️ VERIFIED</Text>
+          <Text className="text-[11px] font-bold text-success-default">🛡️ VERIFIED</Text>
         ) : null}
       </View>
 
@@ -217,7 +217,7 @@ function Badge({ label, tone }: { label: string; tone?: 'urgent' }) {
       }`}
     >
       <Text
-        className={`text-[10px] font-bold ${
+        className={`text-[11px] font-bold ${
           tone === 'urgent' ? 'text-error-default' : 'text-content-tertiary'
         }`}
       >

@@ -542,7 +542,7 @@ export default function AutomationBuilderScreen() {
         {mutations.isOffline ? (
           <Text
             style={{ color: tokens.color.warning.default }}
-            className="text-[11px] font-black text-center mb-2"
+            className="text-[11px] font-bold text-center mb-2"
           >
             {/* §61: never claim a server-side automation was activated offline. */}
             You are offline. Nothing can be saved to Diaspora right now.
@@ -565,7 +565,7 @@ export default function AutomationBuilderScreen() {
               ) : (
                 <Ionicons name="flask-outline" size={16} color={tokens.color.text.primary} />
               )}
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black ml-1.5">
+              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
                 Test
               </Text>
             </Pressable>
@@ -588,7 +588,7 @@ export default function AutomationBuilderScreen() {
             {mutations.create.isPending ? (
               <ActivityIndicator size="small" color={tokens.color.text.inverse} />
             ) : (
-              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-black">
+              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
                 {/* The label tells the truth about what the button does. A
                     draft with an unmet dependency saves without activating, and
                     a button that said "Turn on" would be promising otherwise. */}
@@ -620,7 +620,7 @@ function Section({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.primary[600] }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {title}
       </Text>
@@ -708,7 +708,7 @@ function AddConditionMenu({
         className="rounded-2xl border border-dashed p-3.5 flex-row items-center justify-center"
       >
         <Ionicons name="add" size={16} color={tokens.color.text.secondary} />
-        <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-black ml-1">
+        <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-1">
           Add a condition
         </Text>
       </Pressable>
@@ -755,7 +755,7 @@ function AddConditionMenu({
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-black text-center"
+          className="text-[11px] font-bold text-center"
         >
           Cancel
         </Text>
@@ -785,7 +785,7 @@ function TemplateFields({
           <View key={`${field.target}-${field.targetId ?? field.key}-${index}`} className="mb-4">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-black mb-1"
+              className="text-[13px] font-bold mb-1"
             >
               {field.label}
             </Text>
@@ -825,7 +825,7 @@ function TemplateFields({
                             ? tokens.color.text.inverse
                             : tokens.color.text.secondary,
                         }}
-                        className="text-[11px] font-black"
+                        className="text-[11px] font-bold"
                       >
                         {choice.label}
                       </Text>

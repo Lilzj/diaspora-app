@@ -35,6 +35,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { PaymentIntent } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 const FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'All' },
@@ -111,7 +112,7 @@ export default function PaymentHistoryScreen() {
                 className="rounded-full border px-4 py-2"
               >
                 <Text
-                  style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.secondary }}
+                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
                   className="text-xs font-bold"
                 >
                   {option.label}
@@ -222,7 +223,7 @@ function PaymentRow({ payment }: { payment: PaymentIntent }) {
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[10px] font-bold uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider"
               >
                 Part refunded
               </Text>

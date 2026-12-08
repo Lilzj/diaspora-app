@@ -212,7 +212,7 @@ export default function CampaignDetailScreen() {
             >
               <Text
                 style={{ color: tokens.color.error.default }}
-                className="text-[10px] font-black uppercase tracking-widest mb-1"
+                className="text-[11px] font-bold uppercase tracking-widest mb-1"
               >
                 Not approved
               </Text>

@@ -17,7 +17,7 @@ import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
-import { useThemeTokens } from '@/design-system';
+import { palettes, useThemeTokens } from '@/design-system';
 import { defaultScheduleDate } from '@/utils/calendar-date';
 import {
   createEvent,
@@ -636,11 +636,11 @@ export default function CreateEventScreen() {
             className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center"
           >
             {isDraftSaving ? (
-              <ActivityIndicator size="small" color="#F59300" />
+              <ActivityIndicator size="small" color={palettes.primary[500]} />
             ) : (
               <>
                 <Ionicons name="cloud-upload-outline" size={13} color={tokens.color.text.secondary} className="mr-1" />
-                <Text className="text-[10px] font-black text-content-tertiary">SAVE DRAFT</Text>
+                <Text className="text-[11px] font-bold text-content-tertiary">SAVE DRAFT</Text>
               </>
             )}
           </TouchableOpacity>
@@ -649,7 +649,7 @@ export default function CreateEventScreen() {
 
       {isSubmitting ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#F59300" />
+          <ActivityIndicator size="large" color={palettes.primary[500]} />
           <Text className="text-xs text-content-faint font-semibold mt-3">Publishing Community Event...</Text>
         </View>
       ) : (
@@ -662,7 +662,7 @@ export default function CreateEventScreen() {
           {/* STEP 1: CATEGORY */}
           {step === 1 && (
             <View>
-              <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Select Event Type</Text>
+              <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select Event Type</Text>
               <Text className="text-xs text-content-faint font-semibold mb-5">Categorize your event so members can find it under specific filters.</Text>
               
               {/* The shared dropdown with search (14 Oct 2026). Server keys. */}
@@ -686,7 +686,7 @@ export default function CreateEventScreen() {
           {step === 2 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">About Your Event</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">About Your Event</Text>
                 <Text className="text-xs text-content-faint font-semibold">Introduce your event with a title, description and cover image.</Text>
               </View>
 
@@ -719,7 +719,7 @@ export default function CreateEventScreen() {
                   className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
                   maxLength={200}
                 />
-                <Text className="text-[10px] text-content-faint font-medium mt-1.5">
+                <Text className="text-[11px] text-content-faint font-medium mt-1.5">
                   This is what people see in a list, before they open the event.
                 </Text>
               </View>
@@ -749,7 +749,7 @@ export default function CreateEventScreen() {
           {step === 3 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Timing Details</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Timing Details</Text>
                 <Text className="text-xs text-content-faint font-semibold">Specify the date, timings and recurring settings.</Text>
               </View>
 
@@ -794,8 +794,8 @@ export default function CreateEventScreen() {
               <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-2">
                 <View className="flex-row justify-between items-center">
                   <View className="flex-1 mr-3">
-                    <Text className="text-xs font-black text-content-secondary">Repeats</Text>
-                    <Text className="text-[10px] text-content-muted font-bold mt-0.5">
+                    <Text className="text-xs font-bold text-content-secondary">Repeats</Text>
+                    <Text className="text-[11px] text-content-muted font-bold mt-0.5">
                       Creates a series. Every occurrence is generated for you.
                     </Text>
                   </View>
@@ -819,7 +819,7 @@ export default function CreateEventScreen() {
                           formData.recurrencePattern === p ? 'bg-surface-muted border-primary-300' : 'bg-surface-muted border-subtle'
                         }`}
                       >
-                        <Text className={`text-[10px] font-black ${
+                        <Text className={`text-[11px] font-bold ${
                           formData.recurrencePattern === p ? 'text-primary-500' : 'text-content-muted'
                         }`}>{p}</Text>
                       </TouchableOpacity>
@@ -834,7 +834,7 @@ export default function CreateEventScreen() {
           {step === 4 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Event Location</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Event Location</Text>
                 <Text className="text-xs text-content-faint font-semibold">Where will the attendees gather?</Text>
               </View>
 
@@ -878,8 +878,8 @@ export default function CreateEventScreen() {
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-1">
                   Times are saved in
                 </Text>
-                <Text className="text-sm font-black text-content-strong">{formData.timezone}</Text>
-                <Text className="text-[10px] text-content-muted font-semibold mt-1 leading-relaxed">
+                <Text className="text-sm font-bold text-content-strong">{formData.timezone}</Text>
+                <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
                   {formData.timezone === deviceTimeZone()
                     ? "This device's timezone. Change it if the event is somewhere else."
                     : 'You chose this.'}
@@ -892,7 +892,7 @@ export default function CreateEventScreen() {
                     onPress={() => setZoneDraft(formData.timezone)}
                     className="mt-3 self-start"
                   >
-                    <Text className="text-[11px] font-black text-primary-500 uppercase tracking-widest">
+                    <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
                       Change timezone
                     </Text>
                   </TouchableOpacity>
@@ -919,7 +919,7 @@ export default function CreateEventScreen() {
                               onPress={() => setZoneDraft(zone)}
                               className="bg-surface-card border border-subtle rounded-full px-3 py-1.5"
                             >
-                              <Text className="text-[10px] font-black text-content-secondary">
+                              <Text className="text-[11px] font-bold text-content-secondary">
                                 {zone}
                               </Text>
                             </TouchableOpacity>
@@ -950,7 +950,7 @@ export default function CreateEventScreen() {
                         }}
                         className="bg-primary-500 rounded-full px-5 py-2.5"
                       >
-                        <Text className="text-white text-[10px] font-black uppercase tracking-widest">
+                        <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
                           Save
                         </Text>
                       </TouchableOpacity>
@@ -960,7 +960,7 @@ export default function CreateEventScreen() {
                         onPress={() => setZoneDraft(null)}
                         className="border border-subtle rounded-full px-5 py-2.5"
                       >
-                        <Text className="text-[10px] font-black text-content-secondary uppercase tracking-widest">
+                        <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
                           Cancel
                         </Text>
                       </TouchableOpacity>
@@ -1008,7 +1008,7 @@ export default function CreateEventScreen() {
           {step === 5 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Pricing & Contacts</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Pricing & Contacts</Text>
                 <Text className="text-xs text-content-faint font-semibold font-medium">Define entry costs and organizer coordinates.</Text>
               </View>
 
@@ -1031,7 +1031,7 @@ export default function CreateEventScreen() {
                   accessibilityLabel="Charge on the door"
                   className="bg-surface-background border border-subtle rounded-xl p-4 flex-row items-center justify-between"
                 >
-                  <Text className="text-xs font-black text-content-strong">
+                  <Text className="text-xs font-bold text-content-strong">
                     {formData.isFree ? 'Free entry' : 'Pay on the door'}
                   </Text>
                   <View
@@ -1042,7 +1042,7 @@ export default function CreateEventScreen() {
                     <View className="w-4 h-4 rounded-full bg-white" />
                   </View>
                 </TouchableOpacity>
-                <Text className="text-[10px] text-content-faint font-medium mt-1.5 leading-relaxed">
+                <Text className="text-[11px] text-content-faint font-medium mt-1.5 leading-relaxed">
                   Diaspora does not handle event payments, so an amount cannot be listed here —
                   put the price in the description and collect it yourself.
                 </Text>
@@ -1072,13 +1072,13 @@ export default function CreateEventScreen() {
           {step === 6 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-black text-content-primary tracking-tight mb-1">Preview & Publish</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & Publish</Text>
                 <Text className="text-xs text-content-faint font-semibold font-medium">Verify your event layout before sharing it with the diaspora.</Text>
               </View>
 
               {/* Post in community — optional, set at creation only. */}
               <View className="bg-surface-card rounded-3xl border border-subtle p-4">
-                <Text className="text-sm font-black text-content-primary">Post in community</Text>
+                <Text className="text-sm font-bold text-content-primary">Post in community</Text>
                 {formData.isRecurring ? (
                   <Text className="text-xs text-content-muted font-semibold mt-1">
                     A repeating event cannot be posted in a community yet. Make it a one-time event to choose one.
@@ -1123,12 +1123,12 @@ export default function CreateEventScreen() {
               {/* Card Preview Layout */}
               <View className="bg-surface-card rounded-3xl border border-subtle overflow-hidden shadow-md p-4">
                 <View className="h-32 bg-subtle rounded-2xl overflow-hidden justify-center items-center">
-                  <Ionicons name="sparkles" size={24} color="#9CA3AF" />
-                  <Text className="text-[10px] text-content-muted font-black mt-1 uppercase">Image Preview Available</Text>
+                  <Ionicons name="sparkles" size={24} color={palettes.neutral[400]} />
+                  <Text className="text-[11px] text-content-muted font-bold mt-1 uppercase">Image Preview Available</Text>
                 </View>
                 <View className="mt-3.5">
-                  <Text className="text-[9px] font-black text-primary-500 uppercase">{eventCategoryName(formData.category)}</Text>
-                  <Text className="text-base font-black text-content-primary mt-1 leading-snug">{formData.title || 'Untitled Event'}</Text>
+                  <Text className="text-[11px] font-bold text-primary-500 uppercase">{eventCategoryName(formData.category)}</Text>
+                  <Text className="text-base font-bold text-content-primary mt-1 leading-snug">{formData.title || 'Untitled Event'}</Text>
                   {/* The review is what the member checks before publishing, so it shows what
                       will be saved: both days of a multi-day event, and a place even when the
                       optional area is blank (it was a bare 📍 for an event with a city only). */}
@@ -1158,7 +1158,7 @@ export default function CreateEventScreen() {
                       🔁 Repeats {(formData.recurrencePattern ?? 'Weekly').toLowerCase()} from this date
                     </Text>
                   ) : null}
-                  <Text className="text-[10px] font-black text-success-default uppercase mt-2">
+                  <Text className="text-[11px] font-bold text-success-default uppercase mt-2">
                     {formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}
                   </Text>
                 </View>

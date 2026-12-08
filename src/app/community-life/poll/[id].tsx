@@ -191,7 +191,7 @@ export default function PollScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-lg font-black tracking-tight leading-snug mt-3"
+            className="text-lg font-bold tracking-tight leading-snug mt-3"
           >
             {poll.question}
           </Text>
@@ -339,7 +339,7 @@ export default function PollScreen() {
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.primary }}
-                className="text-sm font-black tracking-tight mb-3"
+                className="text-sm font-bold tracking-tight mb-3"
               >
                 Manage
               </Text>

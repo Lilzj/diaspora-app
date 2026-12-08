@@ -24,6 +24,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 /**
  * What an empty event list should say, given what the search actually narrowed by.
@@ -174,12 +175,12 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
             {/* Cover image area */}
             <View className="relative h-44 bg-surface-muted">
               <View className="w-full h-full justify-center items-center bg-subtle">
-                <Ionicons name="image" size={32} color="#9CA3AF" />
+                <Ionicons name="image" size={32} color={palettes.neutral[400]} />
               </View>
               
               {/* Pricing Tag Overlay */}
               <View className="absolute top-4 left-4 bg-black/60 px-3 py-1 rounded-full border border-white/10">
-                <Text className="text-white text-[10px] font-black uppercase">
+                <Text className="text-white text-[11px] font-bold uppercase">
                   {describeEventPrice(item)}
                 </Text>
               </View>
@@ -187,7 +188,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
               {/* RSVP Badge (if RSVP'd) */}
               {item.rsvpStatus && (
                 <View className="absolute top-4 left-20 bg-success-solid px-2.5 py-1 rounded-full">
-                  <Text className="text-white text-[8px] font-black uppercase">✓ {item.rsvpStatus}</Text>
+                  <Text className="text-white text-[11px] font-bold uppercase">✓ {item.rsvpStatus}</Text>
                 </View>
               )}
 
@@ -206,7 +207,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                   <Ionicons
                     name={isSaved(item.id) ? 'heart' : 'heart-outline'}
                             size={18}
-                            color={isSaved(item.id) ? '#EF4444' : tokens.color.text.secondary}
+                            color={isSaved(item.id) ? statusColours.error.solid : tokens.color.text.secondary}
                   />
                 </TouchableOpacity>
               </View>
@@ -216,19 +217,19 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
             <View className="p-5">
               <View className="flex-row items-center justify-between mb-1.5">
                 <View className="flex-row items-center gap-1.5">
-                  <Text className="text-[10px] font-black text-primary-500 uppercase tracking-widest">
+                  <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
                     {item.category}
                   </Text>
                   {item.price === 0 && (
-                    <Text className="text-[9px] font-black text-success-default bg-surface-muted px-1.5 rounded uppercase">FREE</Text>
+                    <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-1.5 rounded uppercase">FREE</Text>
                   )}
                 </View>
-                <Text className="text-[10px] font-bold text-content-faint">
+                <Text className="text-[11px] font-bold text-content-faint">
                           ⏱ {item.date} · {item.time}
                         </Text>
               </View>
 
-              <Text className="text-base font-extrabold text-content-primary leading-snug mb-1.5">
+              <Text className="text-base font-bold text-content-primary leading-snug mb-1.5">
                 {item.title}
               </Text>
 
@@ -238,7 +239,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
 
               <View className="flex-row items-center justify-between border-t border-faint pt-3">
                 <View className="flex-row items-center flex-1 mr-2">
-                  <Ionicons name="location-outline" size={13} color="#6B7280" />
+                  <Ionicons name="location-outline" size={13} color={palettes.neutral[500]} />
                   <Text className="text-xs font-semibold text-content-muted ml-1 flex-shrink" numberOfLines={1}>
                     {[item.location?.areaName, item.location?.cityName]
                       .filter(Boolean)
@@ -260,7 +261,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                     {eventHost(item)?.name ?? ''}
                   </Text>
                   {eventHost(item)?.isVerified && (
-                    <Ionicons name="checkmark-circle" size={13} color="#10B981" />
+                    <Ionicons name="checkmark-circle" size={13} color={statusColours.success.solid} />
                   )}
                 </View>
               </View>

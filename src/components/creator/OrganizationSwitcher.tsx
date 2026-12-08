@@ -107,7 +107,7 @@ export const OrganizationSwitcher: React.FC = () => {
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-1 mr-3">
-              <Text className="text-base font-black text-content-primary" numberOfLines={1}>
+              <Text className="text-base font-bold text-content-primary" numberOfLines={1}>
                 {org.name} {org.isVerified ? '✓' : ''}
               </Text>
               <Text className="text-xs font-semibold text-content-muted mt-0.5">Your role: {org.role}</Text>
@@ -119,7 +119,7 @@ export const OrganizationSwitcher: React.FC = () => {
             accessibilityLabel={`Open ${org.name}`}
             className="bg-primary-500 rounded-full py-3 items-center mt-3"
           >
-            <Text className="text-xs font-black text-white">
+            <Text className="text-xs font-bold text-white">
               {tabOf(org.role) === 'member' ? 'Open organisation' : 'Manage organisation'}
             </Text>
           </TouchableOpacity>

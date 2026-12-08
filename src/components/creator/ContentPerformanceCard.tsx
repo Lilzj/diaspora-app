@@ -63,7 +63,7 @@ export function ContentPerformanceCard({
           <View className="flex-row items-center mt-1">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
             >
               {String(item.contentType)} · {item.status}
               {item.publishedAt ? ` · ${formatRelativeTime(item.publishedAt)}` : ''}
@@ -79,7 +79,7 @@ export function ContentPerformanceCard({
             <Ionicons name="megaphone" size={9} color={tokens.color.primary[600]} />
             <Text
               style={{ color: tokens.color.primary[600] }}
-              className="text-[9px] font-black uppercase tracking-widest ml-1"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1"
             >
               Sponsored
             </Text>
@@ -101,13 +101,13 @@ export function ContentPerformanceCard({
           <View key={metric.key} className="mr-5 mb-1">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               {metric.label}
             </Text>
             <Text
               style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-              className="text-[15px] font-black"
+              className="text-[15px] font-bold"
             >
               {metric.format === 'percentage'
                 ? `${metric.value.toFixed(1)}%`
@@ -120,13 +120,13 @@ export function ContentPerformanceCard({
           <View className="mb-1">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               Earned
             </Text>
             <Text
               style={{ color: tokens.color.success.default, fontVariant: ['tabular-nums'] }}
-              className="text-[15px] font-black"
+              className="text-[15px] font-bold"
             >
               {item.revenue.symbol ?? ''}
               {item.revenue.amount.toFixed(2)}

@@ -90,7 +90,7 @@ export default function LandlordAnalyticsScreen() {
             <Text className="text-sm font-bold text-content-primary">Viewing requests</Text>
             <Text className="text-xs text-content-muted mt-0.5">Agree a time, or decline, for people who asked to see your homes</Text>
           </View>
-          <Text className="text-primary-500 font-extrabold text-xs">OPEN →</Text>
+          <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
         </TouchableOpacity>
       </View>
     </SubjectDashboard>

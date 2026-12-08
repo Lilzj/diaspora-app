@@ -33,13 +33,13 @@ export function MemberTrustLine({ userId }: { userId: string | null | undefined 
       accessibilityLabel={`Trust level: ${label}.${since ? ` Member since ${since}.` : ''}`}
       testID="member-trust-line"
     >
-      <Text className="text-[11px] font-extrabold text-content-primary">
+      <Text className="text-[11px] font-bold text-content-primary">
         Trust level: {label}
         {profile.isVerifiedMember ? ' · Verified' : ''}
         {since ? ` · Member since ${since}` : ''}
       </Text>
       {low ? (
-        <Text className="text-[10px] font-semibold text-content-secondary mt-0.5 leading-relaxed">
+        <Text className="text-[11px] font-semibold text-content-secondary mt-0.5 leading-relaxed">
           This member is still building trust. Meet in public and avoid paying in advance.
         </Text>
       ) : null}

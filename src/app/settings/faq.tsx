@@ -160,7 +160,7 @@ export default function FaqScreen() {
           <View key={group.title} className="mb-6">
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+              className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
               accessibilityRole="header"
             >
               {group.title}
@@ -185,7 +185,7 @@ export default function FaqScreen() {
                   <View className="flex-row items-start">
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-[13px] font-black flex-1 mr-3 leading-snug"
+                      className="text-[13px] font-bold flex-1 mr-3 leading-snug"
                     >
                       {item.q}
                     </Text>

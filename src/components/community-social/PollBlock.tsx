@@ -22,6 +22,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 
 import { arePollResultsHidden, isPollOpen } from '@/lib/api/community-social-api';
 import type { PollResponse } from '@/types/community-social';
+import { fixedColours } from '@/design-system/tokens';
 
 interface PollBlockProps {
   poll: PollResponse;
@@ -70,11 +71,11 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
 
   return (
     <View className="bg-surface-background border border-faint rounded-2xl p-4 mt-3">
-      <Text className="text-sm font-black text-content-strong leading-snug mb-1">
+      <Text className="text-sm font-bold text-content-strong leading-snug mb-1">
         {poll.question}
       </Text>
 
-      <Text className="text-[10px] font-bold text-content-faint uppercase tracking-wider mb-3">
+      <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">
         {poll.allowsMultiple ? 'Choose as many as you like' : 'Choose one'}
         {isPollOpen(poll) ? '' : ' · Closed'}
       </Text>
@@ -119,7 +120,7 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
               {/* The whole point of this file. `sharePercent === null` is not
                   zero per cent, so nothing is drawn at all. */}
               {option.sharePercent !== null ? (
-                <Text className="text-[10px] font-black text-content-muted">
+                <Text className="text-[11px] font-bold text-content-muted">
                   {option.sharePercent}%
                 </Text>
               ) : null}
@@ -150,10 +151,10 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
           }`}
         >
           {isVoting ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={fixedColours.white} />
           ) : (
             <Text
-              className={`text-xs font-black ${
+              className={`text-xs font-bold ${
                 pending.length === 0 ? 'text-content-faint' : 'text-white'
               }`}
             >
@@ -167,14 +168,14 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
           what `arePollResultsHidden` reads, and it can still be null on the
           answer to this member's own vote: a poll with `afterClose` hides its
           counts from the person who just voted in it. */}
-      <Text className="text-[10px] font-bold text-content-faint mt-2">
+      <Text className="text-[11px] font-bold text-content-faint mt-2">
         {resultsHidden || poll.totalVotes === null
           ? hiddenReason(poll)
           : `${poll.totalVotes} ${poll.totalVotes === 1 ? 'vote' : 'votes'}`}
       </Text>
 
       {error ? (
-        <Text className="text-[10px] font-bold text-error-default mt-1.5">{error}</Text>
+        <Text className="text-[11px] font-bold text-error-default mt-1.5">{error}</Text>
       ) : null}
     </View>
   );

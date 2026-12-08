@@ -45,7 +45,7 @@ import {
   useBottomInset,
   useFloatingFooter,
 } from '@/components/layout/bottom-inset';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useMyOrganizations } from '@/hooks/community-life';
 import { useAutomationScopeStore } from '@/store/automation-scope';
 import {
@@ -238,7 +238,7 @@ export default function AutomationCenterScreen() {
       {canCreate ? (
         <FloatingFooter
           {...footer.props}
-          style={{ shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 12, elevation: 6 }}
+          style={{ shadowColor: fixedColours.black, shadowOpacity: 0.12, shadowRadius: 12, elevation: 6 }}
         >
           {quota.isNearLimit || quota.isAtLimit ? (
             <View
@@ -254,7 +254,7 @@ export default function AutomationCenterScreen() {
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-black text-center"
+                className="text-[11px] font-bold text-center"
               >
                 {/* §55: warn before the limit rather than refusing at it. */}
                 {quota.isAtLimit
@@ -278,7 +278,7 @@ export default function AutomationCenterScreen() {
             className="rounded-2xl py-4 items-center flex-row justify-center"
           >
             <Ionicons name="add" size={18} color={tokens.color.text.inverse} />
-            <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-black ml-1.5">
+            <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold ml-1.5">
               Create an automation
             </Text>
           </Pressable>
@@ -320,7 +320,7 @@ function Summary({
       className="rounded-2xl border px-4 py-3 mb-3 mt-2"
     >
       <View className="flex-row items-center">
-        <Text style={{ color: tokens.color.text.primary }} className="text-lg font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-lg font-bold">
           {activeCount}
         </Text>
         <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-1.5">
@@ -386,7 +386,7 @@ function TabBar({
           >
             <Text
               style={{ color: selected ? tokens.color.text.inverse : tokens.color.text.secondary }}
-              className="text-[11px] font-black"
+              className="text-[11px] font-bold"
             >
               {entry.label}
             </Text>
@@ -445,7 +445,7 @@ function BrowseTemplatesCard() {
     >
       <Ionicons name="albums-outline" size={20} color={tokens.color.text.inverse} />
       <View className="flex-1 ml-3">
-        <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-black">
+        <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
           Browse ready-made ones
         </Text>
         <Text
@@ -512,7 +512,7 @@ function OrganizationScopeRow({ selectedId }: { selectedId: string }) {
           >
             <Text
               style={{ color: selected ? tokens.color.text.inverse : tokens.color.text.secondary }}
-              className="text-[11px] font-black"
+              className="text-[11px] font-bold"
             >
               {organization.name}
             </Text>

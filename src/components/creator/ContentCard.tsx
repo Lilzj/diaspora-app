@@ -50,7 +50,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
               isSelected ? 'bg-primary-500 border-primary-500' : 'border-line bg-surface-card'
             }`}
           >
-            {isSelected && <Text className="text-white text-xs font-black">✓</Text>}
+            {isSelected && <Text className="text-white text-xs font-bold">✓</Text>}
           </TouchableOpacity>
         )}
 
@@ -74,7 +74,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
             <StatusBadge status={item.currentStatus} size="sm" />
             {item.performanceBadge && (
               <View className="bg-surface-inverse px-1.5 py-0.2 rounded-md">
-                <Text className="text-[8px] font-black text-content-inverse uppercase">{item.performanceBadge}</Text>
+                <Text className="text-[11px] font-bold text-content-inverse uppercase">{item.performanceBadge}</Text>
               </View>
             )}
           </View>
@@ -85,18 +85,18 @@ export const ContentCard: React.FC<ContentCardProps> = ({
 
           {/* Pricing or Salary if available */}
           {(item.price || item.salaryRange) && (
-            <Text className="text-xs font-black text-primary-500 mt-0.5">
+            <Text className="text-xs font-bold text-primary-500 mt-0.5">
               {item.price || item.salaryRange}
             </Text>
           )}
 
           {/* Publishing Identity */}
           <View className="flex-row items-center mt-1.5">
-            <Text className="text-[9px] text-content-faint font-semibold mr-1">Published as:</Text>
+            <Text className="text-[11px] text-content-faint font-semibold mr-1">Published as:</Text>
             <View className="bg-surface-muted px-1.5 py-0.2 rounded flex-row items-center">
-              <Text className="text-[9px] font-bold text-content-secondary">{item.publishingIdentity.name}</Text>
+              <Text className="text-[11px] font-bold text-content-secondary">{item.publishingIdentity.name}</Text>
               {item.publishingIdentity.verified && (
-                <Text className="text-[8px] text-success-default font-black ml-0.5">✓</Text>
+                <Text className="text-[11px] text-success-default font-bold ml-0.5">✓</Text>
               )}
             </View>
           </View>
@@ -107,7 +107,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           onPress={() => onOpenQuickActions(item)}
           className="p-1.5 bg-surface-background rounded-xl border border-subtle ml-1"
         >
-          <Text className="text-content-muted font-black text-xs">•••</Text>
+          <Text className="text-content-muted font-bold text-xs">•••</Text>
         </TouchableOpacity>
       </View>
 
@@ -129,7 +129,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           onPress={() => onOpenComments(item)}
           className="bg-surface-background border border-subtle px-2.5 py-1 rounded-xl flex-row items-center"
         >
-          <Text className="text-[9px] font-extrabold text-content-secondary">Manage Comments ({item.commentsCount})</Text>
+          <Text className="text-[11px] font-bold text-content-secondary">Manage Comments ({item.commentsCount})</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>

@@ -775,7 +775,7 @@ export default function CreateListingScreen() {
       <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Sell an item" />
         <ScrollView className="flex-1 px-6 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
-          <Text className="text-lg font-black text-content-primary mb-2">Selling is locked for now</Text>
+          <Text className="text-lg font-bold text-content-primary mb-2">Selling is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Listing an item needs a verified Diaspora account. Once your account is verified, you can
             list straight away.
@@ -839,13 +839,13 @@ export default function CreateListingScreen() {
                       <Text className="text-3xl mr-4">{item.icon}</Text>
                       <View className="flex-1">
                         <View className="flex-row items-center gap-2">
-                          <Text className={`text-base font-extrabold ${isSel ? 'text-primary-500' : 'text-content-primary'}`}>
+                          <Text className={`text-base font-bold ${isSel ? 'text-primary-500' : 'text-content-primary'}`}>
                             {item.label}
                           </Text>
                         </View>
                         <Text className="text-xs text-content-muted mt-0.5 leading-relaxed">{item.desc}</Text>
                         {isSpecial && (
-                          <Text className="text-[10px] text-primary-400 font-semibold mt-1">
+                          <Text className="text-[11px] text-primary-400 font-semibold mt-1">
                             {item.value === 'Donation' ? 'You choose the cause it goes to, below' : 'Next, a short form for what you want in return →'}
                           </Text>
                         )}
@@ -854,7 +854,7 @@ export default function CreateListingScreen() {
                     <View className={`w-5 h-5 rounded-full border items-center justify-center ${
                       isSel ? 'border-primary-500 bg-primary-500' : 'border-line'
                     }`}>
-                      {isSel && <Text className="text-[10px] text-white font-bold">✓</Text>}
+                      {isSel && <Text className="text-[11px] text-white font-bold">✓</Text>}
                     </View>
                   </TouchableOpacity>
                 );
@@ -948,7 +948,7 @@ export default function CreateListingScreen() {
                 onChangeText={setBrand}
               />
 
-              <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                 {fields.condition === 'accepted' ? 'Condition you would accept' : 'Item Condition'}
               </Text>
               {CONDITIONS.map((cond) => {
@@ -962,13 +962,13 @@ export default function CreateListingScreen() {
                     }`}
                   >
                     <View className="flex-1 mr-3">
-                      <Text className="text-sm font-extrabold text-content-strong">{cond.label}</Text>
+                      <Text className="text-sm font-bold text-content-strong">{cond.label}</Text>
                       <Text className="text-[11px] text-content-muted mt-0.5 leading-relaxed">{cond.desc}</Text>
                     </View>
                     <View className={`w-4 h-4 rounded-full border items-center justify-center ${
                       isSel ? 'border-primary-500 bg-primary-500' : 'border-line'
                     }`}>
-                      {isSel && <Text className="text-[8px] text-white font-bold">✓</Text>}
+                      {isSel && <Text className="text-[11px] text-white font-bold">✓</Text>}
                     </View>
                   </TouchableOpacity>
                 );
@@ -1050,9 +1050,9 @@ export default function CreateListingScreen() {
                     className="bg-surface-inverse py-3.5 rounded-xl justify-center items-center mb-6 active:bg-black"
                   >
                     {aiLoading ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
+                      <ActivityIndicator size="small" className="text-white" />
                     ) : (
-                      <Text className="text-content-inverse font-extrabold text-xs">📋 Check this listing</Text>
+                      <Text className="text-content-inverse font-bold text-xs">📋 Check this listing</Text>
                     )}
                   </TouchableOpacity>
 
@@ -1166,7 +1166,7 @@ export default function CreateListingScreen() {
                           accessibilityLabel={`Remove gallery photo ${index + 1}`}
                           className="absolute top-1 right-1 bg-black/60 w-5 h-5 rounded-full items-center justify-center"
                         >
-                          <Text className="text-white text-[10px] font-bold">✕</Text>
+                          <Text className="text-white text-[11px] font-bold">✕</Text>
                         </TouchableOpacity>
 
                         {index > 0 && (
@@ -1176,7 +1176,7 @@ export default function CreateListingScreen() {
                             accessibilityLabel={`Move gallery photo ${index + 1} earlier`}
                             className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded"
                           >
-                            <Text className="text-[8px] font-extrabold text-content-strong">
+                            <Text className="text-[11px] font-bold text-content-strong">
                               ◀ MOVE
                             </Text>
                           </TouchableOpacity>
@@ -1236,7 +1236,7 @@ export default function CreateListingScreen() {
                 ) : (
                   <View className="w-full h-40 bg-surface-background border border-dashed border-line rounded-2xl items-center justify-center">
                     <Text className="text-xs font-bold text-content-muted">No cover photo added</Text>
-                    <Text className="text-[10px] text-content-faint mt-1 font-semibold">Listings with a photo get far more replies</Text>
+                    <Text className="text-[11px] text-content-faint mt-1 font-semibold">Listings with a photo get far more replies</Text>
                   </View>
                 )}
                 <View className="mt-4">
@@ -1245,19 +1245,19 @@ export default function CreateListingScreen() {
                       {selectedCategoryObj?.name || 'Other'} · {intent}
                     </Text>
                     <View className="bg-surface-muted px-2 py-0.5 rounded border border-subtle">
-                      <Text className="text-[8px] font-bold text-info-default uppercase">{condition}</Text>
+                      <Text className="text-[11px] font-bold text-info-default uppercase">{condition}</Text>
                     </View>
                   </View>
-                  <Text className="text-lg font-extrabold text-content-primary leading-snug">{title || 'Untitled Item'}</Text>
+                  <Text className="text-lg font-bold text-content-primary leading-snug">{title || 'Untitled Item'}</Text>
                   <Text className="text-xs text-content-muted mt-1 font-semibold">📍 {cityName}{landmark.trim() ? ` · ${landmark.trim()}` : ''}</Text>
-                  <Text className="text-base font-black text-primary-500 mt-2">
+                  <Text className="text-base font-bold text-primary-500 mt-2">
                     {intent === 'Giving Away'
                       ? 'FREE'
                       : intent === 'Buying Request' || intent === 'Wanted'
                       ? `Up to ${getCurrencySymbol()}${maxPrice || '0'}`
                       : `${getCurrencySymbol()}${price || '0'}`}
                     {negotiable && intent !== 'Giving Away' && intent !== 'Buying Request' && intent !== 'Wanted' && (
-                      <Text className="text-[10px] font-bold text-success-default"> (Negotiable)</Text>
+                      <Text className="text-[11px] font-bold text-success-default"> (Negotiable)</Text>
                     )}
                   </Text>
                 </View>

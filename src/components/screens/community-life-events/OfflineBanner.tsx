@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
+import { fixedColours } from '@/design-system/tokens';
 
 interface OfflineBannerProps {
   lists: CommunityLifeLists;
@@ -18,7 +19,7 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
   return (
     <View className="bg-amber-500 px-6 py-2 flex-row justify-between items-center z-20">
       <View className="flex-row items-center">
-        <Ionicons name="cloud-offline-outline" size={16} color="#FFFFFF" className="mr-2" />
+        <Ionicons name="cloud-offline-outline" size={16} color={fixedColours.white} className="mr-2" />
         {/*
           Was "Offline Mode (Using Cached Data)". There is no cache: the
           lists live in `useState` and are empty on a cold start. The banner
@@ -33,9 +34,9 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
         disabled={isRetrying}
       >
         {isRetrying ? (
-          <ActivityIndicator size="small" color="#FFFFFF" />
+          <ActivityIndicator size="small" color={fixedColours.white} />
         ) : (
-          <Text className="text-white text-[10px] font-black uppercase">Retry</Text>
+          <Text className="text-white text-[11px] font-bold uppercase">Retry</Text>
         )}
       </TouchableOpacity>
     </View>

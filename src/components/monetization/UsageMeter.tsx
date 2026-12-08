@@ -99,7 +99,7 @@ export function UsageMeter({ usage, isSimulated = false }: UsageMeterProps) {
     >
       <View className="flex-row items-start justify-between mb-2">
         <View className="flex-1 mr-3">
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black tracking-tight">
+          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
             {described.label}
           </Text>
           {described.description ? (
@@ -112,7 +112,7 @@ export function UsageMeter({ usage, isSimulated = false }: UsageMeterProps) {
           ) : null}
         </View>
 
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
           {usage.isUnlimited
             ? 'Unlimited'
             : usage.limit !== null
@@ -242,7 +242,7 @@ export function EntitlementList({
             </View>
 
             {entitlement.value ? (
-              <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-black">
+              <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
                 {describeEntitlementValue(entitlement.value)}
               </Text>
             ) : null}

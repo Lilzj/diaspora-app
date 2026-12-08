@@ -25,6 +25,7 @@ import { useEmbassy } from '@/hooks/country-intelligence';
 import { PLATFORM_ATTRIBUTION } from '@/components/intelligence/PostedBy';
 import { useMediaAsset } from '@/hooks/media';
 import { backOr } from '@/lib/platform/navigation';
+import { palettes } from '@/design-system/tokens';
 
 export default function EmbassyDetailScreen() {
   const bottomInset = useBottomInset();
@@ -43,7 +44,7 @@ export default function EmbassyDetailScreen() {
         accessibilityRole="progressbar"
         accessibilityLabel="Loading mission"
       >
-        <ActivityIndicator color="#F59300" />
+        <ActivityIndicator color={palettes.primary[500]} />
       </SafeAreaView>
     );
   }
@@ -52,14 +53,14 @@ export default function EmbassyDetailScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
         <Text className="text-4xl mb-3">🏛️</Text>
-        <Text className="text-base font-black text-content-primary text-center">
+        <Text className="text-base font-bold text-content-primary text-center">
           This mission is not available
         </Text>
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
           {error ?? 'It may have been removed from the directory.'}
         </Text>
         <TouchableOpacity onPress={() => backOr()} className="mt-6 bg-surface-muted px-4 py-2.5 rounded-xl">
-          <Text className="text-xs font-black text-content-secondary uppercase">Go back</Text>
+          <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -89,10 +90,10 @@ export default function EmbassyDetailScreen() {
               className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-5 flex-row items-center justify-between"
             >
               <View className="flex-1 mr-3">
-                <Text className="text-[10px] font-black text-error-default uppercase tracking-widest mb-1">
+                <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mb-1">
                   Emergency line · out of hours
                 </Text>
-                <Text className="text-lg font-black text-content-primary">
+                <Text className="text-lg font-bold text-content-primary">
                   {embassy.emergencyTelephone}
                 </Text>
               </View>
@@ -112,7 +113,7 @@ export default function EmbassyDetailScreen() {
               {embassy.city ? ` · ${embassy.city}` : ''} · Serving {embassy.servesCountryCode}
             </Text>
             {embassy.isVerified ? (
-              <Text className="text-[10px] font-black text-success-default ml-2">🛡️ VERIFIED</Text>
+              <Text className="text-[11px] font-bold text-success-default ml-2">🛡️ VERIFIED</Text>
             ) : null}
           </View>
 
@@ -200,7 +201,7 @@ export default function EmbassyDetailScreen() {
                   {/* Per service, because a mission that takes walk-ins for one
                       and not another is normal. */}
                   {service.requiresAppointment ? (
-                    <Text className="text-[10px] font-black text-content-muted uppercase">
+                    <Text className="text-[11px] font-bold text-content-muted uppercase">
                       Appointment
                     </Text>
                   ) : null}
@@ -219,7 +220,7 @@ export default function EmbassyDetailScreen() {
             className="bg-surface-card border border-subtle rounded-2xl p-4 flex-row items-center justify-between"
             accessibilityRole="button"
           >
-            <Text className="text-xs font-black text-content-secondary">
+            <Text className="text-xs font-bold text-content-secondary">
               Entry rules for {embassy.countryCode}
             </Text>
             <Text className="text-content-faint text-lg">›</Text>
@@ -233,7 +234,7 @@ export default function EmbassyDetailScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-4">
-      <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-3">
+      <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-3">
         {title}
       </Text>
       {children}
@@ -244,7 +245,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="py-1.5">
-      <Text className="text-[10px] font-bold text-content-faint uppercase">{label}</Text>
+      <Text className="text-[11px] font-bold text-content-faint uppercase">{label}</Text>
       <Text className="text-xs text-content-secondary mt-0.5">{value}</Text>
     </View>
   );
@@ -261,7 +262,7 @@ function ActionRow({
 }) {
   return (
     <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="py-1.5">
-      <Text className="text-[10px] font-bold text-content-faint uppercase">{label}</Text>
+      <Text className="text-[11px] font-bold text-content-faint uppercase">{label}</Text>
       <Text className="text-xs font-bold text-primary-500 mt-0.5" numberOfLines={1}>
         {value}
       </Text>
@@ -272,7 +273,7 @@ function ActionRow({
 function Chip({ label }: { label: string }) {
   return (
     <View className="bg-surface-muted rounded-md px-2 py-1 mr-1.5 mb-1.5">
-      <Text className="text-[10px] font-bold text-content-tertiary">{label}</Text>
+      <Text className="text-[11px] font-bold text-content-tertiary">{label}</Text>
     </View>
   );
 }

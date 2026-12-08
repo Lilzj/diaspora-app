@@ -199,7 +199,7 @@ export default function AnalyticsDefinitionsScreen() {
                                   ? tokens.color.info.default
                                   : tokens.color.warning.default,
                           }}
-                          className="text-[9px] font-black uppercase tracking-widest mt-0.5"
+                          className="text-[11px] font-bold uppercase tracking-widest mt-0.5"
                         >
                           {status.label}
                         </Text>
@@ -236,7 +236,7 @@ export default function AnalyticsDefinitionsScreen() {
 
                         <Text
                           style={{ color: tokens.color.text.disabled }}
-                          className="text-[10px] font-semibold mt-2 leading-relaxed"
+                          className="text-[11px] font-semibold mt-2 leading-relaxed"
                         >
                           {entry.freshnessPolicy} · Owned by {entry.owner} ·{' '}
                           {entry.higherIsBetter ? 'Higher is better' : 'Lower is better'}

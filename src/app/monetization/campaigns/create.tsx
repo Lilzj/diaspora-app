@@ -341,7 +341,7 @@ export default function CreateCampaignScreen() {
 
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-xl font-black tracking-tight mt-4"
+          className="text-xl font-bold tracking-tight mt-4"
           accessibilityRole="header"
         >
           {spec.title}
@@ -366,7 +366,7 @@ export default function CreateCampaignScreen() {
             <View>
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[10px] font-black uppercase tracking-widest mb-2.5"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
               >
                 How it will look
               </Text>
@@ -531,7 +531,7 @@ function NameField({ value, onChangeText }: { value: string; onChangeText: (next
 
   return (
     <View>
-      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black uppercase tracking-wider mb-2">
+      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider mb-2">
         Campaign name
       </Text>
       <TextInput
@@ -580,7 +580,7 @@ function ReviewRow({
       </Text>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className={`flex-1 text-right ${emphasise ? 'text-sm font-black' : 'text-xs font-bold'}`}
+        className={`flex-1 text-right ${emphasise ? 'text-sm font-bold' : 'text-xs font-bold'}`}
       >
         {value}
       </Text>

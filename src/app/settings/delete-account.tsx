@@ -13,6 +13,7 @@ import {
   previewAccountDeletion,
   type AccountErasureReceipt,
 } from '@/lib/api/privacy-api';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * Delete Account.
@@ -231,7 +232,7 @@ export default function DeleteAccountScreen() {
               }`}
             >
               {busy ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={fixedColours.white} />
               ) : (
                 <Text
                   className={`font-semibold ${canSubmit ? 'text-white' : 'text-content-faint'}`}

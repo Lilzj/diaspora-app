@@ -106,7 +106,7 @@ export default function MyReviewsScreen() {
 
         {/* ── Reviews of your business — this half is live ─────────────── */}
         <View className="border-t border-faint mt-6 pt-6">
-          <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
             Reviews of your business
           </Text>
 

@@ -52,16 +52,16 @@ import { describeBucket } from '@/lib/analytics/time-range';
 import type { AnalyticsPoint, AnalyticsSeries } from '@/types/analytics';
 import { AnalyticsEmptyState } from './AnalyticsPrimitives';
 
-/**
- * The series palette.
+/*
+ * The series palette is `tokens.color.chart.series`, one set per scheme.
  *
- * Five colours chosen to stay distinguishable in the most common forms of colour
- * blindness — amber, teal, blue, coral and violet differ in lightness as well as
- * in hue, so they separate in greyscale too. That is the fallback that matters:
- * §55 says colour is never the only indicator, and for a multi-series line chart
- * the legend order plus the lightness ordering is the second channel.
+ * It used to be five literals said to "differ in lightness as well as in hue, so
+ * they separate in greyscale too". Measured, teal, blue and violet sat within
+ * 3 L* of each other and merged (visual audit VI-093). That is the fallback that
+ * matters: §55 says colour is never the only indicator, and for a multi-series
+ * line chart the legend order plus the lightness ordering is the second channel.
+ * The token sets are spaced at least 7.6 L* apart, with no amber (owner decision OD-2).
  */
-const SERIES_COLOURS = ['#F59300', '#0D7C66', '#2563EB', '#E8533A', '#7C3AED'];
 
 const CHART_HEIGHT = 140;
 const AXIS_GUTTER = 22;
@@ -215,7 +215,7 @@ export function LineChart({
             key={series[index].key}
             d={entry.path}
             fill="none"
-            stroke={SERIES_COLOURS[index % SERIES_COLOURS.length]}
+            stroke={tokens.color.chart.series[index % tokens.color.chart.series.length]}
             strokeWidth={2}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -244,7 +244,7 @@ export function LineChart({
                   cx={entry.scale.x(selectedIndex, pointCount)}
                   cy={entry.scale.y(point.value)}
                   r={3.5}
-                  fill={SERIES_COLOURS[index % SERIES_COLOURS.length]}
+                  fill={tokens.color.chart.series[index % tokens.color.chart.series.length]}
                   stroke={tokens.color.surface.card}
                   strokeWidth={1.5}
                 />
@@ -293,8 +293,8 @@ export function AreaChart({ series, height = CHART_HEIGHT, locale }: ChartProps)
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         <Defs>
           <LinearGradient id="analytics-area" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={SERIES_COLOURS[0]} stopOpacity={0.28} />
-            <Stop offset="1" stopColor={SERIES_COLOURS[0]} stopOpacity={0.02} />
+            <Stop offset="0" stopColor={tokens.color.chart.series[0]} stopOpacity={0.28} />
+            <Stop offset="1" stopColor={tokens.color.chart.series[0]} stopOpacity={0.02} />
           </LinearGradient>
         </Defs>
 
@@ -302,7 +302,7 @@ export function AreaChart({ series, height = CHART_HEIGHT, locale }: ChartProps)
         <Path
           d={linePath}
           fill="none"
-          stroke={SERIES_COLOURS[0]}
+          stroke={tokens.color.chart.series[0]}
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -377,7 +377,7 @@ export function BarChart({
               width={barWidth}
               height={Math.max(0, height - top)}
               rx={Math.min(2, barWidth / 2)}
-              fill={isSelected ? SERIES_COLOURS[0] : SERIES_COLOURS[0]}
+              fill={isSelected ? tokens.color.chart.series[0] : tokens.color.chart.series[0]}
               // A partial bucket is drawn faded. Its own visual channel, and the
               // summary says so in words as well — §55.
               fillOpacity={point.isPartialBucket ? 0.35 : isSelected ? 1 : 0.85}
@@ -423,6 +423,7 @@ export function Sparkline({
   width?: number;
   height?: number;
 }) {
+  const { tokens } = useTheme();
   const scale = useMemo(
     () => buildScale(points.map((point) => point.value), width, height),
     [points, width, height]
@@ -436,7 +437,7 @@ export function Sparkline({
         <Path
           d={buildPath(points, scale)}
           fill="none"
-          stroke={colour ?? SERIES_COLOURS[0]}
+          stroke={colour ?? tokens.color.chart.series[0]}
           strokeWidth={1.5}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -536,14 +537,14 @@ export function ChartCard({
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-[13px] font-black tracking-tight"
+            className="text-[13px] font-bold tracking-tight"
           >
             {title}
           </Text>
           {subtitle ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-semibold mt-0.5"
+              className="text-[11px] font-semibold mt-0.5"
             >
               {subtitle}
             </Text>
@@ -567,7 +568,7 @@ export function ChartCard({
           />
           <Text
             style={{ color: tokens.color.primary[500] }}
-            className="text-[10px] font-black uppercase tracking-widest ml-1"
+            className="text-[11px] font-bold uppercase tracking-widest ml-1"
           >
             {isTableOpen ? 'Chart' : 'Table'}
           </Text>
@@ -596,7 +597,7 @@ export function ChartCard({
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {selected[0]?.point
               ? describeBucket(selected[0].point.at, selected[0].entry.granularity, locale)
@@ -607,12 +608,12 @@ export function ChartCard({
               item.point ? (
                 <View key={item.entry.key} className="flex-row items-center mr-3">
                   <View
-                    style={{ backgroundColor: SERIES_COLOURS[index % SERIES_COLOURS.length] }}
+                    style={{ backgroundColor: tokens.color.chart.series[index % tokens.color.chart.series.length] }}
                     className="w-2 h-2 rounded-full mr-1"
                   />
                   <Text
                     style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-                    className="text-[12px] font-black"
+                    className="text-[12px] font-bold"
                   >
                     {formatValue(item.point.value, item.entry.format, { locale })}
                   </Text>
@@ -653,12 +654,12 @@ export function ChartCard({
               {series.map((entry, index) => (
                 <View key={entry.key} className="flex-row items-center mr-4 mb-1">
                   <View
-                    style={{ backgroundColor: SERIES_COLOURS[index % SERIES_COLOURS.length] }}
+                    style={{ backgroundColor: tokens.color.chart.series[index % tokens.color.chart.series.length] }}
                     className="w-2.5 h-2.5 rounded-full mr-1.5"
                   />
                   <Text
                     style={{ color: tokens.color.text.secondary }}
-                    className="text-[10px] font-bold"
+                    className="text-[11px] font-bold"
                   >
                     {entry.label}
                   </Text>
@@ -670,7 +671,7 @@ export function ChartCard({
           {shouldNormalise && series.length > 1 ? (
             <Text
               style={{ color: tokens.color.text.disabled }}
-              className="text-[10px] font-semibold mt-2 leading-relaxed"
+              className="text-[11px] font-semibold mt-2 leading-relaxed"
             >
               Each line is scaled to its own range so the shapes can be compared. The actual
               figures are in the cards above.
@@ -687,7 +688,7 @@ export function ChartCard({
           <Text
             key={series[index].key}
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-semibold leading-relaxed"
+            className="text-[11px] font-semibold leading-relaxed"
           >
             {summary}
           </Text>
@@ -695,7 +696,7 @@ export function ChartCard({
         {hasPartialBucket ? (
           <Text
             style={{ color: tokens.color.warning.default }}
-            className="text-[10px] font-semibold leading-relaxed mt-1"
+            className="text-[11px] font-semibold leading-relaxed mt-1"
           >
             The last bar covers a period that has not finished yet, so it is lower than it will
             end up. It is drawn faded.
@@ -745,7 +746,7 @@ export function SeriesTable({
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-black uppercase tracking-widest flex-1"
+          className="text-[11px] font-bold uppercase tracking-widest flex-1"
         >
           Period
         </Text>
@@ -753,7 +754,7 @@ export function SeriesTable({
           <Text
             key={entry.key}
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest flex-1 text-right"
+            className="text-[11px] font-bold uppercase tracking-widest flex-1 text-right"
             numberOfLines={1}
           >
             {entry.label}
@@ -821,4 +822,3 @@ export function SeriesTable({
   );
 }
 
-export { SERIES_COLOURS };

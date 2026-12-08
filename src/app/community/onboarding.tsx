@@ -259,7 +259,7 @@ export default function CommunityOnboardingScreen() {
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold mt-0.5"
+                  className="text-[11px] font-bold mt-0.5"
                 >
                   {activeLocation.displayName ?? activeLocation.cityName}
                 </Text>
@@ -549,7 +549,7 @@ function StepBody({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.primary }}
-        className="text-xl font-black"
+        className="text-xl font-bold"
       >
         {title}
       </Text>
@@ -592,7 +592,7 @@ function PreferenceSwitch({
         </Text>
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold leading-relaxed mt-0.5"
+          className="text-[11px] font-semibold leading-relaxed mt-0.5"
         >
           {hint}
         </Text>

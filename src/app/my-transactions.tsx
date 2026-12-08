@@ -70,7 +70,7 @@ export default function MyTransactionsScreen() {
           * error, with a way to ask again (FARCH-007, 27 Nov 2026). */}
         {failed.length > 0 && rows.length > 0 ? (
           <View className="bg-surface-card border border-subtle rounded-2xl p-4 mt-3">
-            <Text className="text-[13px] font-black text-content-strong mb-1">
+            <Text className="text-[13px] font-bold text-content-strong mb-1">
               Some of this could not be loaded
             </Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">{failedSentence}</Text>
@@ -98,11 +98,11 @@ export default function MyTransactionsScreen() {
               key={`${row.subject}-${row.id}`}
               className="bg-surface-card border border-subtle rounded-2xl p-4 mt-3"
             >
-              <Text className="text-[10px] font-bold text-content-muted uppercase mb-1">
+              <Text className="text-[11px] font-bold text-content-muted uppercase mb-1">
                 {row.subject === 'seller' ? 'Purchase' : 'Tenancy'} · {row.status}
               </Text>
 
-              <Text className="text-[14px] font-black text-content-strong">{row.listingTitle}</Text>
+              <Text className="text-[14px] font-bold text-content-strong">{row.listingTitle}</Text>
 
               {row.counterpartyName ? (
                 <Text className="text-[11px] text-content-muted mt-0.5">
@@ -126,7 +126,7 @@ export default function MyTransactionsScreen() {
                   }
                   className="bg-primary-500 rounded-full py-2.5 mt-3 items-center"
                 >
-                  <Text className="text-white text-[12px] font-black">
+                  <Text className="text-white text-[12px] font-bold">
                     {row.subject === 'seller' ? 'Rate this purchase' : 'Rate this tenancy'}
                   </Text>
                 </TouchableOpacity>

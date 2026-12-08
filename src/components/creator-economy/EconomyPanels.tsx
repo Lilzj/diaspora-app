@@ -40,6 +40,7 @@ import type {
   PublicCreator,
 } from '@/types/creator-economy';
 import type { Money, Withdrawal } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // POINTS
@@ -86,14 +87,14 @@ export function PointsBalanceCard({
     >
       <View className="flex-row items-center justify-between mb-2">
         {/* Reward points: granted by programmes, not by contributing, which earns XP. */}
-        <Text className="text-white/75 text-[10px] font-black uppercase tracking-widest">
+        <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest">
           Reward points
         </Text>
         <SimulatedFigure />
       </View>
 
       <Text
-        className="text-white text-5xl font-black tracking-tight"
+        className="text-white text-5xl font-bold tracking-tight"
         style={{ fontVariant: ['tabular-nums'] }}
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -155,7 +156,7 @@ export function PointsBalanceCard({
           >
             <Text
               style={{ color: tokens.color.secondary[500] }}
-              className="text-[11px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               Convert to credit
             </Text>
@@ -169,7 +170,7 @@ export function PointsBalanceCard({
             onPress={onViewHistory}
             className="flex-1 rounded-full py-3 items-center border border-white/40"
           >
-            <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
               History
             </Text>
           </Pressable>
@@ -188,7 +189,7 @@ export function PointsBalanceCard({
 function PointsFigure({ label, value }: { label: string; value: number }) {
   return (
     <View className="flex-1">
-      <Text className="text-white/65 text-[9px] font-black uppercase tracking-widest mb-1">
+      <Text className="text-white/65 text-[11px] font-bold uppercase tracking-widest mb-1">
         {label}
       </Text>
       <Text className="text-white text-sm font-bold" style={{ fontVariant: ['tabular-nums'] }}>
@@ -252,7 +253,7 @@ export function RewardCard({
         <View className="flex-1">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={2}
           >
             {reward.title}
@@ -269,7 +270,7 @@ export function RewardCard({
       <View className="flex-row items-center justify-between mt-3.5">
         <Text
           style={{ color: tokens.color.primary[500], fontVariant: ['tabular-nums'] }}
-          className="text-[13px] font-black"
+          className="text-[13px] font-bold"
         >
           {formatPoints(reward.pointsCost)}
         </Text>
@@ -291,8 +292,8 @@ export function RewardCard({
             className="rounded-full px-4 py-2"
           >
             <Text
-              style={{ color: enabled ? '#FFFFFF' : tokens.color.text.disabled }}
-              className="text-[10px] font-black uppercase tracking-wider"
+              style={{ color: enabled ? fixedColours.white : tokens.color.text.disabled }}
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {isRedeeming ? 'Redeeming…' : reward.state === 'Redeemed' ? 'Redeemed' : 'Redeem'}
             </Text>
@@ -349,13 +350,13 @@ export function RevenueHeadline({
         .join(' ')}
     >
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-white/75 text-[10px] font-black uppercase tracking-widest">
+        <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest">
           Available to withdraw
         </Text>
         {isAvailableReal ? (
           <View className="flex-row items-center bg-surface-card/20 rounded-full px-2 py-0.5">
-            <Ionicons name="shield-checkmark" size={10} color="#FFFFFF" />
-            <Text className="text-white text-[9px] font-black uppercase tracking-widest ml-1">
+            <Ionicons name="shield-checkmark" size={10} color={fixedColours.white} />
+            <Text className="text-white text-[11px] font-bold uppercase tracking-widest ml-1">
               Your wallet
             </Text>
           </View>
@@ -363,7 +364,7 @@ export function RevenueHeadline({
       </View>
 
       <Text
-        className="text-white text-4xl font-black tracking-tight"
+        className="text-white text-4xl font-bold tracking-tight"
         style={{ fontVariant: ['tabular-nums'] }}
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -377,9 +378,9 @@ export function RevenueHeadline({
 
       {pending ? (
         <View className="flex-row items-center mt-3 bg-surface-card/15 rounded-2xl px-3 py-2.5">
-          <Ionicons name="hourglass-outline" size={14} color="#FFFFFF" />
+          <Ionicons name="hourglass-outline" size={14} color={fixedColours.white} />
           <View className="ml-2 flex-1">
-            <Text className="text-white/75 text-[9px] font-black uppercase tracking-widest">
+            <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest">
               Pending — not yet yours to withdraw
             </Text>
             <Text
@@ -405,7 +406,7 @@ export function RevenueHeadline({
         >
           <Text
             style={{ color: tokens.color.primary[600] }}
-            className="text-[11px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             Open wallet
           </Text>
@@ -469,7 +470,7 @@ export function RevenueBreakdown({
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold mt-0.5"
+                  className="text-[11px] font-bold mt-0.5"
                 >
                   {row.transactionCount} {row.transactionCount === 1 ? 'payment' : 'payments'} ·{' '}
                   {row.sharePercentage.toFixed(0)}%
@@ -548,13 +549,13 @@ export function EarningRow({
         <View className="flex-row items-center mt-1">
           <Text
             style={{ color: colours.fg }}
-            className="text-[10px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {presentation.label}
           </Text>
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold ml-2"
+            className="text-[11px] font-bold ml-2"
           >
             {formatRelativeTime(earning.occurredAt)}
           </Text>
@@ -563,7 +564,7 @@ export function EarningRow({
         {earning.state === 'Pending' && earning.availableAt ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-semibold mt-0.5"
+            className="text-[11px] font-semibold mt-0.5"
           >
             Clears {formatRelativeTime(earning.availableAt)}
           </Text>
@@ -579,7 +580,7 @@ export function EarningRow({
         {earning.fee && earning.fee.minorUnits > 0 ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-bold mt-0.5"
+            className="text-[11px] font-bold mt-0.5"
           >
             after {earning.fee.symbol ?? ''}
             {earning.fee.amount.toFixed(2)} fee
@@ -647,7 +648,7 @@ export function PayoutRow({ payout }: { payout: Withdrawal }) {
           <StatusBadge status={presentation} size="sm" />
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold ml-2"
+            className="text-[11px] font-bold ml-2"
           >
             {formatRelativeTime(at)}
           </Text>
@@ -656,7 +657,7 @@ export function PayoutRow({ payout }: { payout: Withdrawal }) {
         {payout.failureMessage ? (
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-semibold mt-1 leading-relaxed"
+            className="text-[11px] font-semibold mt-1 leading-relaxed"
           >
             {payout.failureMessage}
           </Text>
@@ -672,7 +673,7 @@ export function PayoutRow({ payout }: { payout: Withdrawal }) {
         {payout.fee.minorUnits > 0 ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-bold mt-0.5"
+            className="text-[11px] font-bold mt-0.5"
           >
             after {payout.fee.symbol ?? ''}
             {payout.fee.amount.toFixed(2)} fee
@@ -719,19 +720,19 @@ export function ReferralStats({ programme }: { programme: CreatorReferralProgram
           >
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               {figure.label}
             </Text>
             <Text
               style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-              className="text-2xl font-black tracking-tight mt-1"
+              className="text-2xl font-bold tracking-tight mt-1"
             >
               {figure.value.toLocaleString()}
             </Text>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-semibold mt-0.5 leading-tight"
+              className="text-[11px] font-semibold mt-0.5 leading-tight"
             >
               {figure.hint}
             </Text>
@@ -772,7 +773,7 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
         style={{ backgroundColor: colours.bg }}
         className="w-9 h-9 rounded-full items-center justify-center mr-3"
       >
-        <Text style={{ color: colours.fg }} className="text-[12px] font-black">
+        <Text style={{ color: colours.fg }} className="text-[12px] font-bold">
           {referral.inviteeLabel.charAt(0).toUpperCase()}
         </Text>
       </View>
@@ -787,14 +788,14 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
         </Text>
         <Text
           style={{ color: colours.fg }}
-          className="text-[10px] font-black uppercase tracking-wider mt-0.5"
+          className="text-[11px] font-bold uppercase tracking-wider mt-0.5"
         >
           {String(referral.state)}
         </Text>
         {referral.stateReason ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-semibold mt-0.5 leading-relaxed"
+            className="text-[11px] font-semibold mt-0.5 leading-relaxed"
           >
             {referral.stateReason}
           </Text>
@@ -805,14 +806,14 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
         {referral.rewardPoints ? (
           <Text
             style={{ color: tokens.color.success.default, fontVariant: ['tabular-nums'] }}
-            className="text-[13px] font-black"
+            className="text-[13px] font-bold"
           >
             +{referral.rewardPoints.toLocaleString()}
           </Text>
         ) : null}
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-bold mt-0.5"
+          className="text-[11px] font-bold mt-0.5"
         >
           {formatRelativeTime(referral.invitedAt)}
         </Text>
@@ -867,7 +868,7 @@ export function RecommendationCard({
           <View className="flex-1">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-black tracking-tight leading-snug"
+              className="text-[13px] font-bold tracking-tight leading-snug"
               numberOfLines={2}
             >
               {recommendation.title}
@@ -888,7 +889,7 @@ export function RecommendationCard({
         >
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-semibold leading-relaxed"
+            className="text-[11px] font-semibold leading-relaxed"
             numberOfLines={2}
           >
             {recommendation.reason}
@@ -898,7 +899,7 @@ export function RecommendationCard({
         <View className="flex-row items-center mt-3">
           <Text
             style={{ color: tokens.color.primary[500] }}
-            className="text-[11px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {recommendation.actionLabel}
           </Text>
@@ -953,7 +954,7 @@ export function CreatorDirectoryCard({
           style={{ backgroundColor: tokens.color.primary[500] }}
           className="w-11 h-11 rounded-full items-center justify-center mr-3"
         >
-          <Text className="text-white text-base font-black">
+          <Text className="text-white text-base font-bold">
             {creator.displayName.charAt(0).toUpperCase()}
           </Text>
         </View>
@@ -962,7 +963,7 @@ export function CreatorDirectoryCard({
           <View className="flex-row items-center">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black tracking-tight mr-1.5"
+              className="text-sm font-bold tracking-tight mr-1.5"
               numberOfLines={1}
             >
               {creator.displayName}
@@ -974,7 +975,7 @@ export function CreatorDirectoryCard({
 
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold mt-0.5"
+            className="text-[11px] font-bold mt-0.5"
           >
             {formatCount(creator.followers)} followers · {creator.contentPublished} published
             {creator.countryCode ? ` · ${creator.countryCode}` : ''}
@@ -1002,7 +1003,7 @@ export function CreatorDirectoryCard({
             >
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[10px] font-bold"
+                className="text-[11px] font-bold"
               >
                 {item}
               </Text>
@@ -1051,7 +1052,7 @@ export function LeaderboardRow({
         ) : (
           <Text
             style={{ color: tokens.color.text.secondary, fontVariant: ['tabular-nums'] }}
-            className="text-[13px] font-black"
+            className="text-[13px] font-bold"
           >
             {entry.rank}
           </Text>
@@ -1062,7 +1063,7 @@ export function LeaderboardRow({
         style={{ backgroundColor: tokens.color.surface.elevated }}
         className="w-8 h-8 rounded-full items-center justify-center mr-3"
       >
-        <Text style={{ color: tokens.color.text.secondary }} className="text-[12px] font-black">
+        <Text style={{ color: tokens.color.text.secondary }} className="text-[12px] font-bold">
           {entry.displayName.charAt(0).toUpperCase()}
         </Text>
       </View>
@@ -1084,7 +1085,7 @@ export function LeaderboardRow({
               style={{ backgroundColor: tokens.color.primary[500] }}
               className="rounded-full px-1.5 py-0.5 ml-1.5"
             >
-              <Text className="text-white text-[8px] font-black uppercase tracking-widest">You</Text>
+              <Text className="text-white text-[11px] font-bold uppercase tracking-widest">You</Text>
             </View>
           ) : null}
         </View>
@@ -1092,7 +1093,7 @@ export function LeaderboardRow({
 
       <Text
         style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
-        className="text-[13px] font-black"
+        className="text-[13px] font-bold"
       >
         {formatCount(entry.score)}
       </Text>
@@ -1108,7 +1109,7 @@ export function LeaderboardHeader({ leaderboard }: { leaderboard: CreatorLeaderb
     <View className="mb-3">
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black tracking-tight"
+        className="text-base font-bold tracking-tight"
         accessibilityRole="header"
       >
         {leaderboard.title}

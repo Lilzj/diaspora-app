@@ -98,7 +98,7 @@ export default function CountryPageScreen() {
         {/* The country itself; its real figures are in Official Information below. */}
         <View className="bg-surface-card px-6 pt-16 pb-6 border-b border-faint">
           <Text className="text-4xl">{countryFlagEmoji(country.code)}</Text>
-          <Text className="text-2xl font-black text-content-primary mt-2">{country.name}</Text>
+          <Text className="text-2xl font-bold text-content-primary mt-2">{country.name}</Text>
           <Text className="text-xs text-content-muted mt-1">
             Guides, local updates and people who know {country.name}.
           </Text>
@@ -141,7 +141,7 @@ export default function CountryPageScreen() {
 
               {intelligence.intelligence.statistics.urgentNoticeCount > 0 ? (
                 <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-3">
-                  <Text className="text-[10px] font-black text-error-default uppercase tracking-widest mb-1">
+                  <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mb-1">
                     {intelligence.intelligence.statistics.urgentNoticeCount} urgent{' '}
                     {intelligence.intelligence.statistics.urgentNoticeCount === 1
                       ? 'notice'
@@ -169,7 +169,7 @@ export default function CountryPageScreen() {
               {intelligence.intelligence.emergency &&
               intelligence.intelligence.emergency.contacts.length > 0 ? (
                 <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-3">
-                  <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-2">
+                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
                     Emergency numbers
                   </Text>
                   {intelligence.intelligence.emergency.guidance ? (
@@ -187,7 +187,7 @@ export default function CountryPageScreen() {
                       <Text className="text-xs font-bold text-content-secondary">
                         {contact.label}
                       </Text>
-                      <Text className="text-sm font-black text-content-primary">
+                      <Text className="text-sm font-bold text-content-primary">
                         {contact.number}
                       </Text>
                     </View>
@@ -352,7 +352,7 @@ function IntelligenceLink({ label, onPress }: { label: string; onPress: () => vo
       accessibilityLabel={label}
       className="bg-surface-card border border-faint rounded-2xl p-4 mb-2 flex-row items-center justify-between"
     >
-      <Text className="text-xs font-black text-content-secondary flex-1 mr-2">{label}</Text>
+      <Text className="text-xs font-bold text-content-secondary flex-1 mr-2">{label}</Text>
       <Text className="text-content-faint text-lg">›</Text>
     </TouchableOpacity>
   );

@@ -310,7 +310,7 @@ export default function GrantEditScreen() {
             accessibilityRole="button"
             className="bg-primary-600 rounded-2xl py-3.5 items-center mb-3"
           >
-            <Text className="text-white text-sm font-black">{save.isPending ? 'Saving…' : 'Save changes'}</Text>
+            <Text className="text-white text-sm font-bold">{save.isPending ? 'Saving…' : 'Save changes'}</Text>
           </TouchableOpacity>
         ) : (
           <>
@@ -321,7 +321,7 @@ export default function GrantEditScreen() {
               testID="grant-publish"
               className="bg-primary-600 rounded-2xl py-3.5 items-center mb-3"
             >
-              <Text className="text-white text-sm font-black">{save.isPending ? 'Posting…' : 'Post grant'}</Text>
+              <Text className="text-white text-sm font-bold">{save.isPending ? 'Posting…' : 'Post grant'}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => submit(false)}

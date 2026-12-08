@@ -203,7 +203,7 @@ export default function SwapCreateScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Offer a swap" showBack />
         <ScrollView className="flex-1 px-6 pt-6">
-          <Text className="text-lg font-black text-content-primary mb-2">Listing swaps is locked for now</Text>
+          <Text className="text-lg font-bold text-content-primary mb-2">Listing swaps is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Listing an item needs a verified Diaspora account. Once your account is verified, you can
             list straight away.
@@ -216,7 +216,7 @@ export default function SwapCreateScreen() {
 
   const inputClass =
     'border border-subtle rounded-2xl px-4 py-3.5 text-sm text-content-primary bg-surface-card';
-  const labelClass = 'text-xs font-extrabold text-content-secondary mb-2 uppercase tracking-wider';
+  const labelClass = 'text-xs font-bold text-content-secondary mb-2 uppercase tracking-wider';
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
@@ -420,27 +420,27 @@ export default function SwapCreateScreen() {
               </Text>
 
               <View className="bg-surface-card border border-subtle rounded-3xl p-5 mb-4">
-                <Text className="text-xs font-black text-primary-500 uppercase tracking-widest">Swap</Text>
-                <Text className="text-base font-extrabold text-content-primary mt-0.5">{draft.title.trim()}</Text>
+                <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">Swap</Text>
+                <Text className="text-base font-bold text-content-primary mt-0.5">{draft.title.trim()}</Text>
                 {draft.description.trim() ? (
                   <Text className="text-xs text-content-tertiary mt-2 leading-relaxed">{draft.description.trim()}</Text>
                 ) : null}
                 <View className="flex-row gap-2 mt-3 flex-wrap">
                   <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
-                    <Text className="text-[10px] font-bold text-content-tertiary">{category?.name ?? 'No category'}</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">{category?.name ?? 'No category'}</Text>
                   </View>
                   <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
-                    <Text className="text-[10px] font-bold text-content-tertiary">{draft.condition}</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">{draft.condition}</Text>
                   </View>
                   <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
-                    <Text className="text-[10px] font-bold text-content-tertiary">
+                    <Text className="text-[11px] font-bold text-content-tertiary">
                       {draft.photoMediaId ? 'Photo added' : 'No photo'}
                     </Text>
                   </View>
                 </View>
 
                 <View className="border-t border-faint pt-3 mt-3">
-                  <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-1">Wants in exchange</Text>
+                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">Wants in exchange</Text>
                   <Text className="text-sm font-bold text-content-strong">{draft.wants.trim()}</Text>
                   {draft.topUp !== 'None' && topUpAmount ? (
                     <Text className="text-xs font-bold text-content-muted mt-1">

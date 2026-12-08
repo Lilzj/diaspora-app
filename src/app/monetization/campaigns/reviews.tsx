@@ -59,7 +59,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
         style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
         className="rounded-2xl border p-4"
       >
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
           {campaign.name}
         </Text>
         <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold mt-1">
@@ -77,11 +77,11 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
       <View className="flex-row items-start justify-between">
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-sm font-black tracking-tight flex-1 pr-3"
+          className="text-sm font-bold tracking-tight flex-1 pr-3"
         >
           {campaign.name}
         </Text>
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
           {pricing.format(campaign.budget)}
         </Text>
       </View>
@@ -134,7 +134,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
           accessibilityLabel={`Approve ${campaign.name}`}
           className="py-2 active:opacity-75"
         >
-          <Text className="text-xs font-black text-primary-500">Approve</Text>
+          <Text className="text-xs font-bold text-primary-500">Approve</Text>
         </TouchableOpacity>
 
         {/* Rejecting takes a note and approving does not. The asymmetry is
@@ -160,14 +160,14 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
           accessibilityState={{ disabled: !canReject }}
           className="py-2 active:opacity-75"
         >
-          <Text className={`text-xs font-black ${canReject ? 'text-error-default' : 'text-content-muted'}`}>
+          <Text className={`text-xs font-bold ${canReject ? 'text-error-default' : 'text-content-muted'}`}>
             Reject
           </Text>
         </TouchableOpacity>
       </View>
 
       {!canReject && note.trim().length === 0 ? (
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-semibold mt-1">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-1">
           A rejection needs a reason. The advertiser is shown it, and can answer it.
         </Text>
       ) : null}

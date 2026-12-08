@@ -264,7 +264,7 @@ export default function MyListingsScreen() {
                   {/* The server's own status word — `Draft`, `Published`,
                       `Sold`. Not re-derived, because a listing the member
                       believes is live and is not is the failure that matters. */}
-                  <Text className="text-[10px] text-content-faint mt-1 uppercase tracking-wider font-bold">
+                  <Text className="text-[11px] text-content-faint mt-1 uppercase tracking-wider font-bold">
                     {item.status}
                   </Text>
                 </View>

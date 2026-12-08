@@ -132,7 +132,7 @@ export default function PlacementDetailScreen() {
           </View>
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-xl font-black text-center tracking-tight"
+            className="text-xl font-bold text-center tracking-tight"
             accessibilityRole="header"
           >
             {placement.kind}
@@ -189,7 +189,7 @@ export default function PlacementDetailScreen() {
             style={{ borderColor: tokens.color.error.default }}
             className="h-12 rounded-full border items-center justify-center mt-8"
           >
-            <Text style={{ color: tokens.color.error.default }} className="text-xs font-black uppercase tracking-wider">
+            <Text style={{ color: tokens.color.error.default }} className="text-xs font-bold uppercase tracking-wider">
               {cancel.isPending ? 'Stopping…' : 'Stop promotion'}
             </Text>
           </TouchableOpacity>

@@ -30,6 +30,7 @@ import { PaymentSheet } from './PaymentSheet';
 import { useCanTransact, useCreatePaymentIntent, useCurrencies } from '@/hooks/financial';
 import { moneyFromMajor, toRequestAmount } from '@/lib/domain/money';
 import type { MonetizationSubjectType, PaymentIntent, PaymentMethodKind } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface SubjectPaymentProps {
   /** The vertical's own type name, in B15's vocabulary. */
@@ -133,7 +134,7 @@ export function SubjectPaymentButton({
             isDisabled
               ? tokens.color.text.disabled
               : variant === 'primary'
-                ? '#FFFFFF'
+                ? fixedColours.white
                 : tokens.color.text.primary
           }
         />
@@ -142,10 +143,10 @@ export function SubjectPaymentButton({
             color: isDisabled
               ? tokens.color.text.disabled
               : variant === 'primary'
-                ? '#FFFFFF'
+                ? fixedColours.white
                 : tokens.color.text.primary,
           }}
-          className="text-xs font-black ml-2"
+          className="text-xs font-bold ml-2"
         >
           {label ?? 'Pay with Diaspora'}
         </Text>
@@ -154,14 +155,14 @@ export function SubjectPaymentButton({
       {blockedBy || !canTransact ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold text-center mt-2 leading-relaxed"
+          className="text-[11px] font-semibold text-center mt-2 leading-relaxed"
         >
           {blockedBy?.hint ?? 'Diaspora verification is needed before you can pay.'}
         </Text>
       ) : disclosure ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-medium text-center mt-2 leading-relaxed"
+          className="text-[11px] font-medium text-center mt-2 leading-relaxed"
         >
           {disclosure}
         </Text>
@@ -204,7 +205,7 @@ export function NoEscrowDisclosure({ compact = false }: { compact?: boolean }) {
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-medium text-center leading-relaxed"
+        className="text-[11px] font-medium text-center leading-relaxed"
       >
         Diaspora does not hold this money — it goes straight to the other person. Only pay
         someone you know or trust, and check their trust level first.{' '}

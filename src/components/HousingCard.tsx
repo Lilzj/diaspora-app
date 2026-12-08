@@ -10,6 +10,7 @@ import { CommunityTrustBadge } from './CommunityTrustBadge';
 // development handler no longer substitutes a stock one — so the cover slot has
 // to render the absence rather than an empty `<Image>`.
 import { ListingPhoto } from './ListingPhoto';
+import { fixedColours } from '@/design-system/tokens';
 
 interface HousingCardProps {
   /** A mapped home, or the raw row a list route sent — see `asHousingCardListing`. */
@@ -65,8 +66,8 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
       const text = parts.slice(1).join(' ');
       return (
         <View key={i} className="bg-surface-background px-2 py-0.5 rounded border border-faint mr-1.5 flex-row items-center">
-          <Text className="text-[10px] mr-1">{emoji}</Text>
-          <Text className="text-[9px] font-bold text-content-muted uppercase">{text}</Text>
+          <Text className="text-[11px] mr-1">{emoji}</Text>
+          <Text className="text-[11px] font-bold text-content-muted uppercase">{text}</Text>
         </View>
       );
     });
@@ -79,7 +80,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         activeOpacity={0.9}
         className="w-[280px] bg-surface-card rounded-2xl overflow-hidden mr-4 border border-subtle"
         style={{
-          shadowColor: '#000',
+          shadowColor: fixedColours.black,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.08,
           shadowRadius: 8,
@@ -91,7 +92,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           {/* Top Row: Save heart & category */}
           <View className="absolute top-2 left-2 right-2 flex-row justify-between items-center">
             <View className="bg-surface-card/90 backdrop-blur px-2 py-0.5 rounded border border-faint">
-              <Text className="text-[9px] font-extrabold text-content-strong uppercase">{listingType} · {propertyType}</Text>
+              <Text className="text-[11px] font-bold text-content-strong uppercase">{listingType} · {propertyType}</Text>
             </View>
             <TouchableOpacity onPress={handleSaveToggle} className="w-8 h-8 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint">
               <Text className="text-sm">{saved ? '❤️' : '🤍'}</Text>
@@ -100,7 +101,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         </View>
 
         <View className="p-3">
-          <Text className="text-base font-extrabold text-content-primary leading-snug mb-1" numberOfLines={2}>
+          <Text className="text-base font-bold text-content-primary leading-snug mb-1" numberOfLines={2}>
             {title}
           </Text>
 
@@ -115,8 +116,8 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           </View>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2">
-            <Text className="text-base font-black text-primary-500">{rentText()}</Text>
-            <Text className="text-[10px] text-content-faint font-bold uppercase">{availabilityDate}</Text>
+            <Text className="text-base font-bold text-primary-500">{rentText()}</Text>
+            <Text className="text-[11px] text-content-faint font-bold uppercase">{availabilityDate}</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -130,7 +131,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
       activeOpacity={0.9}
       className="bg-surface-card rounded-3xl border border-subtle overflow-hidden mb-4 shadow-sm"
       style={{
-        shadowColor: '#000',
+        shadowColor: fixedColours.black,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
         shadowRadius: 2,
@@ -143,10 +144,10 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         <View className="absolute top-3 left-3 right-3 flex-row justify-between items-center">
           <View className="flex-row gap-1.5">
             <View className="bg-black/50 px-2.5 py-0.5 rounded">
-              <Text className="text-[9px] font-bold text-white uppercase">{listingType}</Text>
+              <Text className="text-[11px] font-bold text-white uppercase">{listingType}</Text>
             </View>
             <View className="bg-black/50 px-2.5 py-0.5 rounded border border-white/10">
-              <Text className="text-[9px] font-bold text-white uppercase">{propertyType}</Text>
+              <Text className="text-[11px] font-bold text-white uppercase">{propertyType}</Text>
             </View>
           </View>
 
@@ -163,12 +164,12 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
       <View className="p-5">
         {/* Title & Availability Status */}
         <View className="flex-row justify-between items-start mb-3.5 gap-2">
-          <Text className="text-lg font-extrabold text-content-primary leading-snug flex-1" numberOfLines={2}>
+          <Text className="text-lg font-bold text-content-primary leading-snug flex-1" numberOfLines={2}>
             {title}
           </Text>
           {availabilityDate === 'Available Now' && (
             <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
-              <Text className="text-[8px] font-extrabold text-success-default uppercase">● Available Now</Text>
+              <Text className="text-[11px] font-bold text-success-default uppercase">● Available Now</Text>
             </View>
           )}
         </View>
@@ -212,9 +213,9 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         <View className="flex-row items-center justify-between border-t border-faint pt-4">
           <View>
             <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Rent</Text>
-            <Text className="text-xl font-black text-primary-500 mt-0.5">
+            <Text className="text-xl font-bold text-primary-500 mt-0.5">
               {rentText()}
-              {listing.billsIncluded && <Text className="text-[10px] font-bold text-success-default lowercase"> (inc. bills)</Text>}
+              {listing.billsIncluded && <Text className="text-[11px] font-bold text-success-default lowercase"> (inc. bills)</Text>}
             </Text>
           </View>
 
@@ -229,7 +230,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
               onPress={handlePress}
               className="bg-primary-500 px-4 py-2.5 rounded-xl justify-center items-center active:bg-primary-600"
             >
-              <Text className="text-white font-extrabold text-sm">View Details</Text>
+              <Text className="text-white font-bold text-sm">View Details</Text>
             </TouchableOpacity>
           </View>
         </View>

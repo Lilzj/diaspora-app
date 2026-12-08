@@ -8,6 +8,7 @@ import { AuthorExpertise } from './AuthorExpertise';
 import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { useThemeTokens } from '@/design-system';
+import { fixedColours } from '@/design-system/tokens';
 
 interface GuideCardProps {
   guide: GuideSummary;
@@ -74,7 +75,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
             backgroundColor: tokens.color.surface.card,
             borderRadius: 24,
             overflow: 'hidden',
-            shadowColor: '#000',
+            shadowColor: fixedColours.black,
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.05,
             shadowRadius: 12,
@@ -105,7 +106,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
             </TouchableOpacity>
           </View>
           <View className="p-4">
-            <Text className="font-extrabold text-content-primary text-base mb-1 leading-snug" numberOfLines={2}>
+            <Text className="font-bold text-content-primary text-base mb-1 leading-snug" numberOfLines={2}>
               {guide.title}
             </Text>
 
@@ -173,7 +174,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
           backgroundColor: tokens.color.surface.card,
           borderRadius: 20,
           padding: 16,
-          shadowColor: '#000',
+          shadowColor: fixedColours.black,
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.04,
           shadowRadius: 6,
@@ -203,7 +204,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
                 </TouchableOpacity>
               </View>
             </View>
-            <Text className="font-extrabold text-content-primary text-lg mb-1.5 leading-snug" numberOfLines={2}>
+            <Text className="font-bold text-content-primary text-lg mb-1.5 leading-snug" numberOfLines={2}>
               {guide.title}
             </Text>
             <Text className="text-sm text-content-muted mb-3" numberOfLines={2}>

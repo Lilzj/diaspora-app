@@ -19,7 +19,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { FinancialErrorView } from '@/components/financial';
 import { PromotionRow } from '@/components/monetization';
 import { usePromotions } from '@/hooks/monetization';
@@ -100,14 +100,14 @@ export default function PromotionsScreen() {
                 className="flex-row items-center rounded-full border px-3.5 py-2"
               >
                 <Text
-                  style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.primary }}
-                  className="text-xs font-black"
+                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
+                  className="text-xs font-bold"
                 >
                   {entry.label}
                 </Text>
                 {count > 0 ? (
                   <Text
-                    style={{ color: isSelected ? '#FFFFFF' : tokens.color.text.placeholder }}
+                    style={{ color: isSelected ? fixedColours.white : tokens.color.text.placeholder }}
                     className="text-xs font-bold ml-1.5"
                   >
                     {count}

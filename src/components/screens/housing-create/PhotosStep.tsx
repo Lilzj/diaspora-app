@@ -74,7 +74,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
                   accessibilityLabel={`Remove gallery photo ${index + 1}`}
                   className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/60 items-center justify-center"
                 >
-                  <Text className="text-[10px] font-black text-white">✕</Text>
+                  <Text className="text-[11px] font-bold text-white">✕</Text>
                 </TouchableOpacity>
               </View>
             ))}

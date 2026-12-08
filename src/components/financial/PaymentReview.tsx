@@ -26,6 +26,7 @@ import { AmountDisplay } from './AmountDisplay';
 import { describeMoney, formatMoney, isZero } from '@/lib/domain/money';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
 import type { Money, PaymentMethodKind } from '@/types/financial';
+import { fixedColours } from '@/design-system/tokens';
 
 // ── Line items ───────────────────────────────────────────────────────────────
 
@@ -51,7 +52,7 @@ export function ReviewRow({
       <View className="flex-1 mr-3">
         <Text
           style={{ color: emphasis ? tokens.color.text.primary : tokens.color.text.secondary }}
-          className={emphasis ? 'text-sm font-black tracking-tight' : 'text-sm font-semibold'}
+          className={emphasis ? 'text-sm font-bold tracking-tight' : 'text-sm font-semibold'}
         >
           {label}
         </Text>
@@ -140,7 +141,7 @@ export function PaymentReview({
     >
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-base font-black tracking-tight"
+        className="text-base font-bold tracking-tight"
         accessibilityRole="header"
       >
         {title}
@@ -240,15 +241,15 @@ export function PaymentConfirmButton({
       >
         {isSubmitting ? (
           <>
-            <ActivityIndicator size="small" color="#FFFFFF" />
-            <Text className="text-white text-sm font-black tracking-tight ml-2.5">
+            <ActivityIndicator size="small" color={fixedColours.white} />
+            <Text className="text-white text-sm font-bold tracking-tight ml-2.5">
               Sending…
             </Text>
           </>
         ) : (
           <Text
-            style={{ color: isDisabled ? tokens.color.text.disabled : '#FFFFFF' }}
-            className="text-sm font-black tracking-tight"
+            style={{ color: isDisabled ? tokens.color.text.disabled : fixedColours.white }}
+            className="text-sm font-bold tracking-tight"
           >
             {/*
               `formatMoney` here, not `describeMoney`. The two are deliberately

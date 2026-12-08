@@ -32,6 +32,7 @@ import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'reac
 import { Sheet } from '@/components/overlays/AppModal';
 import { useReportContent, useReportReasons } from '@/hooks/community-social';
 import type { CommunityContentType, CommunityReportReason } from '@/types/community-social';
+import { palettes } from '@/design-system/tokens';
 
 interface ReportContentSheetProps {
   visible: boolean;
@@ -109,7 +110,7 @@ export function ReportContentSheet({
 
         {isLoading ? (
           <View className="py-6 items-center">
-            <ActivityIndicator size="small" color="#6B7280" />
+            <ActivityIndicator size="small" color={palettes.neutral[500]} />
           </View>
         ) : reasonsError ? (
           <Text className="text-xs font-bold text-error-default">{reasonsError}</Text>
@@ -148,7 +149,7 @@ export function ReportContentSheet({
 
         {chosen ? (
           <View className="mt-2">
-            <Text className="text-[10px] font-black text-content-faint uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-1.5">
               {needsDescription ? 'What happened (required)' : 'Anything to add (optional)'}
             </Text>
             <TextInput
@@ -181,10 +182,10 @@ export function ReportContentSheet({
           }`}
         >
           {reporting.isPending ? (
-            <ActivityIndicator size="small" color="#6B7280" />
+            <ActivityIndicator size="small" color={palettes.neutral[500]} />
           ) : (
             <Text
-              className={`text-sm font-extrabold ${
+              className={`text-sm font-bold ${
                 chosen === null ? 'text-content-faint' : 'text-white'
               }`}
             >

@@ -72,7 +72,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
             {/* Completion checkmark overlay */}
             {isCompleted && (
               <View className="absolute top-2 left-2 bg-success-solid rounded-full w-5 h-5 items-center justify-center border border-white shadow-sm">
-                <Text className="text-[10px] text-white font-black">✓</Text>
+                <Text className="text-[11px] text-white font-bold">✓</Text>
               </View>
             )}
           </View>
@@ -80,18 +80,18 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
           {/* Text Details */}
           <View className="p-3.5 flex-1 justify-between">
             <Text
-              className="text-xs font-black text-content-primary leading-snug mb-2"
+              className="text-xs font-bold text-content-primary leading-snug mb-2"
               numberOfLines={2}
             >
               {tutorial.title}
             </Text>
 
             <View className="flex-row items-center justify-between">
-              <Text className="text-[9px] text-content-muted font-bold">
+              <Text className="text-[11px] text-content-muted font-bold">
                 ⏱️ {tutorial.readingTimeMinutes} min
               </Text>
               <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
-                <Text className={`text-[8px] font-extrabold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
+                <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
               </View>
             </View>
           </View>
@@ -128,20 +128,20 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
         {/* Top Badging row */}
         <View className="flex-row items-center gap-1.5 mb-1.5">
           {isCompleted && (
-            <Text className="text-[10px] bg-surface-muted text-success-default px-2 py-0.5 rounded font-extrabold">
+            <Text className="text-[11px] bg-surface-muted text-success-default px-2 py-0.5 rounded font-bold">
               ✓ COMPLETED
             </Text>
           )}
           <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
-            <Text className={`text-[8px] font-extrabold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
+            <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
           </View>
-          <Text className="text-[9px] text-content-faint font-semibold">
+          <Text className="text-[11px] text-content-faint font-semibold">
             · ⏱️ {tutorial.readingTimeMinutes} min read
           </Text>
         </View>
 
         {/* Title & Summary */}
-        <Text className="text-sm font-black text-content-primary leading-snug mb-1">
+        <Text className="text-sm font-bold text-content-primary leading-snug mb-1">
           {tutorial.title}
         </Text>
         <Text className="text-xs text-content-faint leading-relaxed" numberOfLines={2}>

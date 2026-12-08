@@ -1,17 +1,23 @@
 /**
- * Diaspora Platform — Design Tokens v1.0
+ * Diaspora Platform — Design Tokens
  *
- * Single source of truth for all visual decisions.
- * All components must consume values from this file — never raw hex/number literals.
+ * The single source of truth for every visual value, for both styling systems:
  *
- * Usage:
- *   import { lightTokens, darkTokens } from '@/design-system/tokens';
- *   const { tokens } = useTheme();
- *   style={{ color: tokens.color.primary[500] }}
+ *   - `useTheme()` returns `lightTokens` / `darkTokens` below;
+ *   - NativeWind classes resolve through `global.css` and `tailwind.config.js`,
+ *     whose values are *generated* from this file by `npm run tokens:sync`.
+ *     `theme-sync.test.ts` fails if either has drifted from what this file says.
+ *
+ * Change a value here, run `npm run tokens:sync`, and both systems change.
+ * Never write a hex value or a pixel size outside `src/design-system/`;
+ * `hex-literals.test.ts` and `type-scale.test.ts` hold the app to that.
+ *
+ * The brand rules these encode (owner decisions, 8 Dec 2026) are written up in
+ * `docs/design/brand-usage.md`.
  */
 
 // ---------------------------------------------------------------------------
-// COLOR PALETTE
+// COLOUR PALETTE
 // ---------------------------------------------------------------------------
 
 const primaryPalette = {
@@ -53,35 +59,6 @@ const accentPalette = {
   900: '#6B1B0C',
 } as const;
 
-// Semantic
-const success = {
-  default: '#16A34A',
-  surface: '#F0FDF4',
-  darkDefault: '#4ADE80',
-  darkSurface: '#052E16',
-} as const;
-
-const warning = {
-  default: '#D97706',
-  surface: '#FFFBEB',
-  darkDefault: '#FCD34D',
-  darkSurface: '#1C1400',
-} as const;
-
-const error = {
-  default: '#DC2626',
-  surface: '#FEF2F2',
-  darkDefault: '#F87171',
-  darkSurface: '#1F0000',
-} as const;
-
-const info = {
-  default: '#2563EB',
-  surface: '#EFF6FF',
-  darkDefault: '#60A5FA',
-  darkSurface: '#0A1628',
-} as const;
-
 // Neutrals
 const neutralLight = {
   50: '#F8F9FC',
@@ -109,31 +86,223 @@ const neutralDark = {
   900: '#F5F6FA',
 } as const;
 
-// Surface
+const white = '#FFFFFF';
+
+/**
+ * Status colours: one value per role per scheme (visual audit VI-015).
+ *
+ * `light` / `dark` are for text, icons and outlines. In light they are the 700
+ * shades, which keep small text near or above 4.5:1 on the muted surface (the
+ * 600 shades gave warning 2.9:1); dark mode lightens them. `solid` is a fill
+ * with white text on it, the same in both schemes, because white on a lightened
+ * `dark` value would not read.
+ *
+ * Warning is `#B45309`, never brand amber's neighbour `#D97706` (VI-021): the
+ * two were indistinguishable, so a warning read as a call to action. White on
+ * `#B45309` is 5.02:1; on `#D97706` it was 3.19:1.
+ *
+ * `surface` / `darkSurface` stay only so the old classes resolve; nothing
+ * should fill with them (dark-mode-fills.test.ts).
+ */
+const status = {
+  success: { light: '#15803D', dark: '#4ADE80', solid: '#16A34A', surface: '#F0FDF4', darkSurface: '#052E16' },
+  warning: { light: '#B45309', dark: '#FCD34D', solid: '#B45309', surface: '#FFFBEB', darkSurface: '#1C1400' },
+  error: { light: '#B91C1C', dark: '#F87171', solid: '#DC2626', surface: '#FEF2F2', darkSurface: '#1F0000' },
+  info: { light: '#1D4ED8', dark: '#60A5FA', solid: '#2563EB', surface: '#EFF6FF', darkSurface: '#0A1628' },
+} as const;
+
+/**
+ * Chart series, in legend order (VI-093).
+ *
+ * Neighbouring series used to share one lightness (teal, blue and violet all at
+ * L* 43–46), so in greyscale, or to a reader who cannot tell those hues apart,
+ * they merged. Each set below is spaced in lightness: at least 9 L* apart in
+ * light and 7.6 apart in dark. Every light series clears 3:1 on white, and every
+ * dark one clears 4.7:1 on the dark card. There is no amber: amber is reserved
+ * for actions (owner decision OD-2).
+ */
+const chartSeries = {
+  light: ['#0D7C66', '#172554', '#E8533A', '#4C1D95', '#9D174D'],
+  dark: ['#99F6E4', '#38BDF8', '#FDBA74', '#A78BFA', '#EC4899'],
+} as const;
+
+// ---------------------------------------------------------------------------
+// SEMANTIC COLOURS — what the class system resolves through CSS variables
+// ---------------------------------------------------------------------------
+
+/**
+ * Every colour that changes with the scheme, by role. `global.css` writes one
+ * CSS variable per entry (`--color-<role>`) and `tailwind.config.js` maps a
+ * class to each, so `text-content-primary` and `tokens.color.text.primary` are
+ * the same value by construction.
+ *
+ * The owner decisions of 8 Dec 2026 that these encode:
+ *   OD-1  `on-primary`: near-black on an amber fill (8.14:1); white was 2.32:1.
+ *   OD-2  amber only for the one primary action, the active navigation item,
+ *         brand moments and progress — so no role here is amber except `brand`.
+ *   OD-3  teal for money and points (`money`) and for selection controls:
+ *         switches, checkboxes, radios, check marks (`selection-control`).
+ *   OD-7  a selected filter chip is inverse (`selection-chip`); the active tab
+ *         is underlined (`selection-indicator`).
+ */
+export const schemeColours = {
+  light: {
+    'surface-background': neutralLight[50],
+    'surface-card': white,
+    'surface-muted': neutralLight[100],
+    'surface-elevated': white,
+    /** The deliberately inverted fill: near-black in light, near-white in dark. */
+    'surface-inverse': neutralLight[900],
+
+    'content-primary': neutralLight[900],
+    'content-strong': neutralLight[800],
+    'content-secondary': neutralLight[700],
+    'content-tertiary': neutralLight[600],
+    'content-muted': neutralLight[500],
+    'content-faint': neutralLight[400],
+    'content-inverse': white,
+    /** Brand amber used as a word: `primary[500]` is 2.32:1 on white, this is 6.29:1. */
+    'content-brand': primaryPalette[800],
+    /** Links are brand text (OD-3 keeps teal off links). */
+    'content-link': primaryPalette[800],
+    'on-primary': neutralLight[900],
+
+    faint: neutralLight[100],
+    subtle: neutralLight[200],
+    line: neutralLight[300],
+
+    success: status.success.light,
+    warning: status.warning.light,
+    error: status.error.light,
+    info: status.info.light,
+
+    /** 5.13:1 on white: readable as text, for amounts and points. */
+    money: secondaryPalette[500],
+    'selection-chip': neutralLight[900],
+    'on-selection-chip': white,
+    'selection-indicator': neutralLight[900],
+    'selection-control': secondaryPalette[500],
+    'on-selection-control': white,
+
+    /** A complete colour, not channels: its opacity differs by scheme. */
+    scrim: 'rgba(0,0,0,0.6)',
+
+    'chart-1': chartSeries.light[0],
+    'chart-2': chartSeries.light[1],
+    'chart-3': chartSeries.light[2],
+    'chart-4': chartSeries.light[3],
+    'chart-5': chartSeries.light[4],
+  },
+  dark: {
+    'surface-background': neutralDark[50],
+    'surface-card': neutralDark[200],
+    'surface-muted': neutralDark[200],
+    'surface-elevated': neutralDark[300],
+    'surface-inverse': neutralDark[900],
+
+    /*
+     * Seven distinct steps (VI-026). The ramp used to collapse: strong was
+     * secondary and faint was muted, so a heading and its subtitle, or a hint
+     * and a disabled label, rendered alike. On the dark card these run 15.6,
+     * 13.3, 11.3, 8.3, 5.3 and 3.7 to 1.
+     */
+    'content-primary': neutralDark[900],
+    'content-strong': '#E2E4EC',
+    'content-secondary': neutralDark[800],
+    'content-tertiary': neutralDark[700],
+    'content-muted': neutralDark[600],
+    'content-faint': '#6E7491',
+    'content-inverse': neutralDark[50],
+    /** 7.26:1 on the dark card: the ramp inverts against dark. */
+    'content-brand': primaryPalette[500],
+    'content-link': primaryPalette[500],
+    'on-primary': neutralLight[900],
+
+    // Three distinct line steps; `line` used to be `subtle` (VI-026).
+    faint: neutralDark[300],
+    subtle: neutralDark[400],
+    line: neutralDark[500],
+
+    success: status.success.dark,
+    warning: status.warning.dark,
+    error: status.error.dark,
+    info: status.info.dark,
+
+    /** 9.03:1 on the dark card. */
+    money: secondaryPalette[400],
+    'selection-chip': neutralDark[900],
+    'on-selection-chip': neutralDark[50],
+    'selection-indicator': neutralDark[900],
+    'selection-control': secondaryPalette[400],
+    'on-selection-control': neutralDark[50],
+
+    scrim: 'rgba(0,0,0,0.75)',
+
+    'chart-1': chartSeries.dark[0],
+    'chart-2': chartSeries.dark[1],
+    'chart-3': chartSeries.dark[2],
+    'chart-4': chartSeries.dark[3],
+    'chart-5': chartSeries.dark[4],
+  },
+} as const;
+
+export type SchemeColourRole = keyof (typeof schemeColours)['light'];
+
+/** The fixed palettes, the same in both schemes, as `tailwind.config.js` exposes them. */
+export const palettes = {
+  primary: primaryPalette,
+  secondary: secondaryPalette,
+  accent: accentPalette,
+  neutral: neutralLight,
+  neutralDark,
+} as const;
+
+export const statusColours = status;
+
+/**
+ * Colours that are the same in either scheme and belong to no palette step.
+ *
+ * `white` is for a label or icon on a solid status fill or a photo; on an
+ * amber fill use `onPrimary` (OD-1). `black` is for shadows.
+ */
+export const fixedColours = {
+  white,
+  black: '#000000',
+} as const;
+
+// Surface (for `useTheme()`; the class system reads `schemeColours`)
 const lightSurface = {
-  background: '#F8F9FC',
-  card: '#FFFFFF',
-  elevated: '#FFFFFF',
-  overlay: 'rgba(0,0,0,0.6)',
-  border: '#C8CCD8',
+  background: schemeColours.light['surface-background'],
+  card: schemeColours.light['surface-card'],
+  elevated: schemeColours.light['surface-elevated'],
+  overlay: schemeColours.light.scrim,
+  border: schemeColours.light.line,
 } as const;
 
 const darkSurface = {
-  background: '#0F1117',
-  card: '#1A1D26',
-  elevated: '#22263A',
-  overlay: 'rgba(0,0,0,0.75)',
-  border: '#2A2E40',
+  background: schemeColours.dark['surface-background'],
+  card: schemeColours.dark['surface-card'],
+  elevated: schemeColours.dark['surface-elevated'],
+  overlay: schemeColours.dark.scrim,
+  /** The dark `line` step, now distinct from `subtle` (VI-026). */
+  border: schemeColours.dark.line,
 } as const;
 
 // ---------------------------------------------------------------------------
 // TYPOGRAPHY
 // ---------------------------------------------------------------------------
 
+/**
+ * Fonts: the platform's own (owner decision OD-6, 8 Dec 2026).
+ *
+ * Inter and SpaceMono were named here and never loaded, so the app has always
+ * rendered Roboto on Android and San Francisco on iOS; naming them only misled
+ * (VI-017). There is therefore no `primary` family: leaving `fontFamily` unset
+ * is how a screen gets the system font. `mono` is the platform's monospace,
+ * picked per platform by `font-mono` in tailwind.config.js.
+ */
 export const fontFamily = {
-  primary: 'Inter',
-  fallback: 'System',
-  mono: 'SpaceMono',
+  mono: { ios: 'Menlo', android: 'monospace', default: 'monospace' },
 } as const;
 
 export const fontWeight = {
@@ -141,6 +310,8 @@ export const fontWeight = {
   medium: '500',
   semibold: '600',
   bold: '700',
+  /** Display numerals only (balances, stats); everything else stops at bold. */
+  extrabold: '800',
 } as const;
 
 export const typography = {
@@ -164,43 +335,108 @@ export const typography = {
     md: { fontSize: 13, lineHeight: 19, fontWeight: fontWeight.medium, letterSpacing: 0.2 },
     sm: { fontSize: 12, lineHeight: 18, fontWeight: fontWeight.medium, letterSpacing: 0.3 },
   },
+  /**
+   * The uppercase micro-label above a card title: 11 px is the floor, and only
+   * for this (visual audit T3). Readable text stops at 12 px.
+   */
+  eyebrow: { fontSize: 11, lineHeight: 14, fontWeight: fontWeight.bold, letterSpacing: 0.8 },
   mono: {
     md: { fontSize: 14, lineHeight: 21, fontWeight: fontWeight.regular, letterSpacing: 0 },
   },
+} as const;
+
+/**
+ * Tailwind's named text sizes, held to the token scale (owner decision OD-5).
+ *
+ * NativeWind's rem is 14 px, so `text-xs` rendered at 10.5 px, `text-sm` at
+ * 12.25 and `text-base` at 14: 85 % of the app's type was 12.25 px or smaller
+ * and no size matched a token (VI-017). The rem stays, because spacing reads it
+ * too; these sizes are now the ones Tailwind documents, which are the token
+ * sizes, with Tailwind's line heights.
+ */
+export const namedTextSizes = {
+  xs: { fontSize: typography.label.sm.fontSize, lineHeight: 16 },
+  sm: { fontSize: typography.body.sm.fontSize, lineHeight: 20 },
+  base: { fontSize: typography.heading.sm.fontSize, lineHeight: 24 },
+  lg: { fontSize: typography.heading.md.fontSize, lineHeight: 28 },
+  xl: { fontSize: typography.heading.lg.fontSize, lineHeight: 28 },
+  '2xl': { fontSize: typography.heading.xl.fontSize, lineHeight: 32 },
+  '3xl': { fontSize: typography.display.lg.fontSize, lineHeight: 36 },
+  '4xl': { fontSize: typography.display.xl.fontSize, lineHeight: 40 },
+  '5xl': { fontSize: 48, lineHeight: 48 },
+  '6xl': { fontSize: 60, lineHeight: 60 },
 } as const;
 
 // ---------------------------------------------------------------------------
 // SPACING
 // ---------------------------------------------------------------------------
 
+/**
+ * Every Tailwind spacing key on a 4 px grid (visual audit VI-018).
+ *
+ * Only some keys used to be defined; the rest fell back to NativeWind's 14 px
+ * rem, off the grid and out of order: `h-9` was 31.5 px, shorter than `h-8`,
+ * and `h-11` 38.5 px, shorter than `h-10`. Now `n` is `4n` px throughout, so
+ * `Button` lg (`h-14`) is the 56 px the design names.
+ */
 export const spacing = {
   0: 0,
+  px: 1,
+  0.5: 2,
   1: 4,
+  1.5: 6,
   2: 8,
+  2.5: 10,
   3: 12,
-  4: 16,  // Default padding
+  3.5: 14,
+  4: 16, // Default padding
   5: 20,
   6: 24,
   7: 28,
   8: 32,
+  9: 36,
   10: 40,
+  11: 44,
   12: 48,
+  14: 56,
   16: 64,
   20: 80,
+  24: 96,
+  28: 112,
+  32: 128,
+  36: 144,
+  40: 160,
+  44: 176,
+  48: 192,
+  52: 208,
+  56: 224,
+  60: 240,
+  64: 256,
+  72: 288,
+  80: 320,
+  96: 384,
 } as const;
 
 // ---------------------------------------------------------------------------
 // BORDER RADIUS
 // ---------------------------------------------------------------------------
 
+/**
+ * Cards are `lg` (16 px) and controls are pills (`full`): owner decision OD-4.
+ *
+ * `3xl` was 21 px, smaller than `2xl`; it is held at `2xl` until Wave 2's `Card`
+ * moves cards to `lg` (VI-018, VI-028). `DEFAULT` is the plain `rounded` class.
+ */
 export const radius = {
   none: 0,
   xs: 4,
+  DEFAULT: 4,
   sm: 8,
   md: 12,
-  lg: 16,   // Standard card radius
+  lg: 16, // Standard card radius
   xl: 20,
   '2xl': 24,
+  '3xl': 24,
   full: 9999,
 } as const;
 
@@ -299,6 +535,32 @@ export const motion = {
 // COMPOSED THEME OBJECTS
 // ---------------------------------------------------------------------------
 
+/** The roles `useTheme()` exposes beside the palettes, read from `schemeColours`. */
+function semanticColours(scheme: 'light' | 'dark') {
+  const c = schemeColours[scheme];
+  return {
+    /** A label or icon on an amber (`primary[500]`) fill: OD-1. */
+    onPrimary: c['on-primary'],
+    /** Amounts, balances and points: OD-3. */
+    money: c.money,
+    selection: {
+      /** A selected filter chip's fill, and its label. */
+      chip: c['selection-chip'],
+      onChip: c['on-selection-chip'],
+      /** The active tab's underline. */
+      indicator: c['selection-indicator'],
+      /** A switch's track when on, a checked box, a radio dot, a check mark. */
+      control: c['selection-control'],
+      onControl: c['on-selection-control'],
+    },
+    /** Behind a modal, a sheet or a dialog. */
+    scrim: c.scrim,
+    chart: {
+      series: [c['chart-1'], c['chart-2'], c['chart-3'], c['chart-4'], c['chart-5']],
+    },
+  };
+}
+
 export const lightTokens = {
   color: {
     primary: primaryPalette,
@@ -307,35 +569,35 @@ export const lightTokens = {
     neutral: neutralLight,
     surface: lightSurface,
     success: {
-      default: success.default,
-      surface: success.surface,
+      default: status.success.light,
+      surface: status.success.surface,
       /** Fixed: a fill with white text on it. */
-      solid: success.default,
+      solid: status.success.solid,
     },
     warning: {
-      default: warning.default,
-      surface: warning.surface,
+      default: status.warning.light,
+      surface: status.warning.surface,
       /** Fixed: a fill with white text on it. */
-      solid: warning.default,
+      solid: status.warning.solid,
     },
     error: {
-      default: error.default,
-      surface: error.surface,
+      default: status.error.light,
+      surface: status.error.surface,
       /** Fixed: a fill with white text on it. */
-      solid: error.default,
+      solid: status.error.solid,
     },
     info: {
-      default: info.default,
-      surface: info.surface,
+      default: status.info.light,
+      surface: status.info.surface,
       /** Fixed: a fill with white text on it. */
-      solid: info.default,
+      solid: status.info.solid,
     },
     text: {
-      primary: neutralLight[900],
-      secondary: neutralLight[700],
-      placeholder: neutralLight[500],
-      disabled: neutralLight[400],
-      inverse: '#FFFFFF',
+      primary: schemeColours.light['content-primary'],
+      secondary: schemeColours.light['content-secondary'],
+      placeholder: schemeColours.light['content-muted'],
+      disabled: schemeColours.light['content-faint'],
+      inverse: schemeColours.light['content-inverse'],
       /**
        * The brand amber used *as text* on a light surface.
        *
@@ -343,12 +605,14 @@ export const lightTokens = {
        * body and label text. Anything that renders the brand colour as a word
        * rather than as a fill must use this instead.
        */
-      brand: primaryPalette[800],
+      brand: schemeColours.light['content-brand'],
+      /** Links are brand text. */
+      link: schemeColours.light['content-link'],
     },
     border: {
-      default: neutralLight[300],
+      default: schemeColours.light.line,
       focused: primaryPalette[500],
-      error: error.default,
+      error: status.error.light,
     },
     /**
      * The loading-placeholder fill.
@@ -386,9 +650,10 @@ export const lightTokens = {
       activeLabel: primaryPalette[800],
       /** 4.83:1 on the navigation background — clears AA for the 12px label. */
       inactive: neutralLight[500],
-      badge: error.default,
-      onBadge: '#FFFFFF',
+      badge: status.error.light,
+      onBadge: white,
     },
+    ...semanticColours('light'),
   },
   typography,
   spacing,
@@ -408,43 +673,44 @@ export const darkTokens = {
     neutral: neutralDark,
     surface: darkSurface,
     success: {
-      default: success.darkDefault,
-      surface: success.darkSurface,
-      /** Fixed: white text on `darkDefault` would not read. */
-      solid: success.default,
+      default: status.success.dark,
+      surface: status.success.darkSurface,
+      /** Fixed: white text on the dark value would not read. */
+      solid: status.success.solid,
     },
     warning: {
-      default: warning.darkDefault,
-      surface: warning.darkSurface,
-      /** Fixed: white text on `darkDefault` would not read. */
-      solid: warning.default,
+      default: status.warning.dark,
+      surface: status.warning.darkSurface,
+      /** Fixed: white text on the dark value would not read. */
+      solid: status.warning.solid,
     },
     error: {
-      default: error.darkDefault,
-      surface: error.darkSurface,
-      /** Fixed: white text on `darkDefault` would not read. */
-      solid: error.default,
+      default: status.error.dark,
+      surface: status.error.darkSurface,
+      /** Fixed: white text on the dark value would not read. */
+      solid: status.error.solid,
     },
     info: {
-      default: info.darkDefault,
-      surface: info.darkSurface,
-      /** Fixed: white text on `darkDefault` would not read. */
-      solid: info.default,
+      default: status.info.dark,
+      surface: status.info.darkSurface,
+      /** Fixed: white text on the dark value would not read. */
+      solid: status.info.solid,
     },
     text: {
-      primary: neutralDark[900],
-      secondary: neutralDark[800],
-      placeholder: neutralDark[600],
+      primary: schemeColours.dark['content-primary'],
+      secondary: schemeColours.dark['content-secondary'],
+      placeholder: schemeColours.dark['content-muted'],
       disabled: neutralDark[500],
-      inverse: '#0F1117',
+      inverse: schemeColours.dark['content-inverse'],
       /** 7.26:1 on the dark card surface — the ramp inverts against dark. */
-      brand: primaryPalette[500],
+      brand: schemeColours.dark['content-brand'],
+      link: schemeColours.dark['content-link'],
     },
     skeleton: neutralDark[300],
     border: {
       default: darkSurface.border,
       focused: primaryPalette[400],
-      error: error.darkDefault,
+      error: status.error.dark,
     },
     navigation: {
       background: darkSurface.card,
@@ -453,9 +719,10 @@ export const darkTokens = {
       /** 7.26:1 on the dark navigation background — already clears AA. */
       activeLabel: primaryPalette[500],
       inactive: neutralDark[600],
-      badge: error.darkDefault,
-      onBadge: '#0F1117',
+      badge: status.error.dark,
+      onBadge: neutralDark[50],
     },
+    ...semanticColours('dark'),
   },
   typography,
   spacing,

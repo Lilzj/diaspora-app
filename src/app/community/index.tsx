@@ -213,13 +213,13 @@ export default function CommunityDiscoveryScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-lg font-black"
+            className="text-lg font-bold"
           >
             Communities
           </Text>
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-bold"
+            className="text-[11px] font-bold"
           >
             Find the communities you belong to, or want to know about
           </Text>
@@ -331,7 +331,7 @@ export default function CommunityDiscoveryScreen() {
                             ? tokens.color.primary[600]
                             : tokens.color.text.placeholder,
                         }}
-                        className="text-[11px] font-black uppercase tracking-wider"
+                        className="text-[11px] font-bold uppercase tracking-wider"
                       >
                         {option.label}
                       </Text>
@@ -355,7 +355,7 @@ export default function CommunityDiscoveryScreen() {
                 />
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[10px] font-bold ml-1"
+                  className="text-[11px] font-bold ml-1"
                 >
                   Not joined
                 </Text>
@@ -368,7 +368,7 @@ export default function CommunityDiscoveryScreen() {
                 <Text
                   accessibilityRole="header"
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-widest mb-2"
+                  className="text-[11px] font-bold uppercase tracking-widest mb-2"
                 >
                   Suggested for you
                 </Text>
@@ -396,7 +396,7 @@ export default function CommunityDiscoveryScreen() {
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest mb-2"
+                className="text-[11px] font-bold uppercase tracking-widest mb-2"
               >
                 {query.trim() ? 'Search results' : 'All communities'}
                 {directory.totalCount !== null ? ` · ${directory.totalCount}` : ''}
@@ -475,7 +475,7 @@ export default function CommunityDiscoveryScreen() {
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-semibold mt-0.5"
+                  className="text-[11px] font-semibold mt-0.5"
                 >
                   Put two or three side by side
                 </Text>
@@ -495,7 +495,7 @@ export default function CommunityDiscoveryScreen() {
                 <Ionicons name="flask-outline" size={13} color={tokens.color.text.placeholder} />
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-bold ml-1.5"
+                  className="text-[11px] font-bold ml-1.5"
                 >
                   What is not connected yet
                 </Text>

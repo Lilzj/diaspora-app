@@ -21,6 +21,7 @@ import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
+import { fixedColours, statusColours } from '@/design-system/tokens';
 
 interface PhotoDropZoneProps {
   /** The heading above the panel. Between the three of these, the only difference. */
@@ -101,7 +102,7 @@ export function PhotoDropZone({
               contentFit="cover"
             />
             <View className="absolute inset-0 bg-black/30 justify-center items-center">
-              <Text className="text-white font-extrabold text-xs bg-black/40 px-3 py-1.5 rounded-full">
+              <Text className="text-white font-bold text-xs bg-black/40 px-3 py-1.5 rounded-full">
                 {changeLabel}
               </Text>
             </View>
@@ -110,7 +111,7 @@ export function PhotoDropZone({
           <View className="items-center px-6">
             <Text className="text-3xl mb-1.5">{icon}</Text>
             <Text className="text-xs font-bold text-content-muted text-center">{prompt}</Text>
-            <Text className="text-[9px] text-content-faint mt-1 font-semibold text-center">
+            <Text className="text-[11px] text-content-faint mt-1 font-semibold text-center">
               {hint}
             </Text>
           </View>
@@ -118,9 +119,9 @@ export function PhotoDropZone({
 
         {busy && (
           <View className="absolute inset-0 bg-black/40 justify-center items-center">
-            <ActivityIndicator color="#FFF" />
+            <ActivityIndicator color={fixedColours.white} />
             {busyLabel ? (
-              <Text className="text-white text-[10px] font-bold mt-1 uppercase">{busyLabel}</Text>
+              <Text className="text-white text-[11px] font-bold mt-1 uppercase">{busyLabel}</Text>
             ) : null}
           </View>
         )}
@@ -131,7 +132,7 @@ export function PhotoDropZone({
           failing does not shift the rest of the step under the member's thumb. */}
       {error ? (
         <View className="flex-row items-start mt-2 mb-3">
-          <Ionicons name="alert-circle-outline" size={14} color="#DC2626" />
+          <Ionicons name="alert-circle-outline" size={14} color={statusColours.error.solid} />
           <Text className="text-[11px] font-semibold text-error-default ml-1.5 flex-1">{error}</Text>
         </View>
       ) : (

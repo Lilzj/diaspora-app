@@ -16,6 +16,7 @@ import { DropdownList } from '@/components/forms/DropdownList';
 import { useAuthStore } from '@/store/auth';
 import { resolveTown, searchTowns, type TownChoice } from '@/lib/platform/town-search';
 import { newIdempotencyKey } from '@/lib/domain/idempotency';
+import { palettes } from '@/design-system/tokens';
 
 interface TownPickerProps {
   label?: string;
@@ -115,12 +116,12 @@ export function TownPicker({
             value={term}
             onChangeText={setTerm}
             placeholder={placeholder}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={palettes.neutral[400]}
             autoFocus
             autoCapitalize="words"
             className="bg-surface-background rounded-xl px-3 py-2.5 text-sm text-content-primary mb-1"
           />
-          {isSearching || isResolving ? <ActivityIndicator color="#F59300" style={{ marginVertical: 8 }} /> : null}
+          {isSearching || isResolving ? <ActivityIndicator color={palettes.primary[500]} style={{ marginVertical: 8 }} /> : null}
           <DropdownList testID={testID ? `${testID}-list` : undefined}>
             {results.map((town) => (
               <TouchableOpacity
@@ -149,7 +150,7 @@ export function TownPicker({
           </DropdownList>
           {/* The provider's credit, which its terms require beside its results. */}
           {attribution && results.length > 0 ? (
-            <Text className="text-[10px] text-content-faint px-3 pt-1">Powered by {attribution}</Text>
+            <Text className="text-[11px] text-content-faint px-3 pt-1">Powered by {attribution}</Text>
           ) : null}
           {failed ? (
             <Text className="text-xs text-error-default px-3 py-2">

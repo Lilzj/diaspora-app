@@ -103,7 +103,7 @@ export function MembershipProgrammeCard({
           <View className="flex-row items-center">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black tracking-tight flex-1"
+              className="text-sm font-bold tracking-tight flex-1"
               numberOfLines={2}
             >
               {programme.organizationName}
@@ -128,7 +128,7 @@ export function MembershipProgrammeCard({
           <View className="flex-row items-center mt-2">
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[11px] font-black flex-1"
+              className="text-[11px] font-bold flex-1"
             >
               {priceLabel}
             </Text>
@@ -171,7 +171,7 @@ export function MembershipCard({
         <View className="flex-1 ml-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={1}
           >
             {membership.organizationName}
@@ -253,7 +253,7 @@ export function MembershipTierCard({
             <View className="flex-row items-center">
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-sm font-black tracking-tight"
+                className="text-sm font-bold tracking-tight"
               >
                 {tier.name}
               </Text>
@@ -264,7 +264,7 @@ export function MembershipTierCard({
                 >
                   <Text
                     style={{ color: tokens.color.primary[700] }}
-                    className="text-[9px] font-black uppercase tracking-widest"
+                    className="text-[11px] font-bold uppercase tracking-widest"
                   >
                     Popular
                   </Text>
@@ -286,14 +286,14 @@ export function MembershipTierCard({
             ) : (
               <Text
                 style={{ color: tokens.color.success.default }}
-                className="text-sm font-black tracking-tight"
+                className="text-sm font-bold tracking-tight"
               >
                 Free
               </Text>
             )}
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold mt-0.5"
+              className="text-[11px] font-bold mt-0.5"
             >
               {tier.billingPeriod === 'Yearly'
                 ? 'per year'
@@ -341,7 +341,7 @@ export function MembershipTierCard({
             <Ionicons name="lock-closed-outline" size={12} color={tokens.color.warning.default} />
             <Text
               style={{ color: tokens.color.warning.default }}
-              className="text-[10px] font-bold ml-1 flex-1"
+              className="text-[11px] font-bold ml-1 flex-1"
             >
               {reason}
             </Text>
@@ -388,7 +388,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
               <Ionicons name="repeat" size={10} color={tokens.color.secondary[600]} />
               <Text
                 style={{ color: tokens.color.secondary[600] }}
-                className="text-[9px] font-black uppercase tracking-widest ml-1"
+                className="text-[11px] font-bold uppercase tracking-widest ml-1"
               >
                 Series
               </Text>
@@ -402,7 +402,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
 
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={2}
           >
             {series.title}
@@ -419,7 +419,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
           {next ? (
             <Text
               style={{ color: tokens.color.primary[500] }}
-              className="text-[11px] font-black mt-1"
+              className="text-[11px] font-bold mt-1"
             >
               Next: {readableDate(next.date)} at {next.time}
             </Text>
@@ -462,13 +462,13 @@ export function OccurrenceRow({
         >
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black tracking-tight"
+            className="text-base font-bold tracking-tight"
           >
             {occurrence.date.slice(8, 10)}
           </Text>
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             {new Date(`${occurrence.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })}
           </Text>
@@ -477,7 +477,7 @@ export function OccurrenceRow({
         <View className="flex-1 ml-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className={`text-xs font-black ${occurrence.status === 'Cancelled' ? 'line-through' : ''}`}
+            className={`text-xs font-bold ${occurrence.status === 'Cancelled' ? 'line-through' : ''}`}
           >
             {occurrence.time} – {occurrence.endTime}
           </Text>
@@ -485,7 +485,7 @@ export function OccurrenceRow({
             {capacityLabel}
           </Text>
           {occurrence.originalDate ? (
-            <Text style={{ color: tokens.color.warning.default }} className="text-[10px] font-bold mt-0.5">
+            <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold mt-0.5">
               Moved from {readableDate(occurrence.originalDate)}
             </Text>
           ) : null}
@@ -550,7 +550,7 @@ export function CampaignCard({
             <Ionicons name="shield-checkmark" size={12} color={tokens.color.info.default} />
             <Text
               style={{ color: tokens.color.info.default }}
-              className="text-[9px] font-black uppercase tracking-widest ml-1"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1"
             >
               Verified
             </Text>
@@ -560,7 +560,7 @@ export function CampaignCard({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black tracking-tight"
+        className="text-sm font-bold tracking-tight"
         numberOfLines={2}
       >
         {campaign.title}
@@ -593,7 +593,7 @@ export function CampaignCard({
         <View className="flex-row items-center justify-between mt-2">
           <View className="flex-1">
             <AmountDisplay value={raised.value} size="small" accessibilityPrefix="Raised" />
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               {target.value
                 ? `of ${target.value.symbol ?? ''}${target.value.amount.toLocaleString()} · ${supporterCount.value} supporters`
                 : `${supporterCount.value} supporters`}
@@ -604,11 +604,11 @@ export function CampaignCard({
             <View className="items-end">
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-xs font-black tracking-tight"
+                className="text-xs font-bold tracking-tight"
               >
                 {daysRemaining}
               </Text>
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
                 days left
               </Text>
             </View>
@@ -666,7 +666,7 @@ export function OpportunityCard({
         <View className="flex-1 ml-3">
           <Text
             style={{ color: tokens.color.text.primary }}
-            className="text-sm font-black tracking-tight"
+            className="text-sm font-bold tracking-tight"
             numberOfLines={2}
           >
             {opportunity.title}
@@ -684,7 +684,7 @@ export function OpportunityCard({
             <Ionicons name="location-outline" size={11} color={tokens.color.text.placeholder} />
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-semibold ml-0.5 flex-1"
+              className="text-[11px] font-semibold ml-0.5 flex-1"
               numberOfLines={1}
             >
               {opportunity.location.areaName}, {opportunity.location.cityName}
@@ -706,7 +706,7 @@ export function OpportunityCard({
                     ? tokens.color.warning.default
                     : tokens.color.success.default,
                 }}
-                className="text-[9px] font-black uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
               >
                 {placesLabel}
               </Text>
@@ -754,7 +754,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
             <Ionicons name="eye-off-outline" size={11} color={tokens.color.text.placeholder} />
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-black uppercase tracking-widest ml-1"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1"
             >
               Anonymous
             </Text>
@@ -765,7 +765,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
             <Ionicons name="checkmark-circle" size={11} color={tokens.color.success.default} />
             <Text
               style={{ color: tokens.color.success.default }}
-              className="text-[9px] font-black uppercase tracking-widest ml-1"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1"
             >
               Voted
             </Text>
@@ -775,7 +775,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black tracking-tight leading-snug"
+        className="text-sm font-bold tracking-tight leading-snug"
         numberOfLines={3}
       >
         {poll.question}
@@ -823,19 +823,19 @@ export function AnnouncementCard({
         ) : null}
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-black uppercase tracking-widest flex-1"
+          className="text-[11px] font-bold uppercase tracking-widest flex-1"
           numberOfLines={1}
         >
           {announcement.scope} · {announcement.scopeName}
         </Text>
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
           {readableDate(announcement.publishedAt)}
         </Text>
       </View>
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black tracking-tight"
+        className="text-sm font-bold tracking-tight"
         numberOfLines={2}
       >
         {announcement.title}
@@ -890,7 +890,7 @@ export function RecommendationCard({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xs font-black tracking-tight"
+        className="text-xs font-bold tracking-tight"
         numberOfLines={2}
       >
         {recommendation.title}
@@ -899,7 +899,7 @@ export function RecommendationCard({
       {recommendation.subtitle ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-0.5"
+          className="text-[11px] font-bold mt-0.5"
           numberOfLines={1}
         >
           {recommendation.subtitle}
@@ -915,7 +915,7 @@ export function RecommendationCard({
         />
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-semibold ml-1 flex-1 leading-relaxed"
+          className="text-[11px] font-semibold ml-1 flex-1 leading-relaxed"
           numberOfLines={2}
         >
           {recommendation.reason}
@@ -928,7 +928,7 @@ export function RecommendationCard({
           accessibilityLabel={`Dismiss the suggestion ${recommendation.title}`}
           onPress={onDismiss}
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-black uppercase tracking-wider mt-2.5"
+          className="text-[11px] font-bold uppercase tracking-wider mt-2.5"
         >
           Not interested
         </Text>

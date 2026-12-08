@@ -41,7 +41,7 @@ export function OfficialNoticesBanner({
   return (
     <View className="px-6 mb-4" accessibilityRole="summary">
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-xs font-black text-content-muted uppercase tracking-widest">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
           📢 Official notices · {countryName}
         </Text>
         <TouchableOpacity
@@ -61,7 +61,7 @@ export function OfficialNoticesBanner({
           accessibilityLabel={notice.title}
           className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-2"
         >
-          <Text className="text-sm font-extrabold text-content-primary mb-1" numberOfLines={2}>
+          <Text className="text-sm font-bold text-content-primary mb-1" numberOfLines={2}>
             {notice.title}
           </Text>
           <Text className="text-xs text-content-muted mb-2" numberOfLines={2}>

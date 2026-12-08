@@ -102,7 +102,7 @@ export default function PaymentIntegrationScreen() {
               <>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-widest mt-4 mb-1.5"
+                  className="text-[11px] font-bold uppercase tracking-widest mt-4 mb-1.5"
                 >
                   Accepted here
                 </Text>
@@ -189,7 +189,7 @@ export default function PaymentIntegrationScreen() {
                 {method.isDefault ? (
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[9px] font-black uppercase tracking-widest mt-1"
+                    className="text-[11px] font-bold uppercase tracking-widest mt-1"
                   >
                     Default
                   </Text>
@@ -295,7 +295,7 @@ function Heading({ title }: { title: string }) {
   return (
     <Text
       style={{ color: tokens.color.text.primary }}
-      className="text-xs font-black uppercase tracking-widest mb-2.5 mt-4"
+      className="text-xs font-bold uppercase tracking-widest mb-2.5 mt-4"
       accessibilityRole="header"
     >
       {title}

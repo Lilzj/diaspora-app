@@ -314,7 +314,7 @@ export default function MapDiscoveryScreen() {
 
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {search.isFetching ? 'Searching…' : resultsInAreaLabel(results.length, totalsCount)}
       </Text>

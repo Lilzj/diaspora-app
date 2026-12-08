@@ -34,7 +34,7 @@ export function WizardProgress({ name, step, total }: WizardProgressProps) {
         >
           {name}
         </Text>
-        <Text className="text-xs font-extrabold text-primary-500">
+        <Text className="text-xs font-bold text-primary-500">
           Step {shown} of {total}
         </Text>
       </View>

@@ -232,7 +232,7 @@ export default function AreaScreen() {
                     >
                       <Text
                         style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
-                        className="text-[11px] font-black"
+                        className="text-[11px] font-bold"
                       >
                         {value} km
                       </Text>
@@ -288,7 +288,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
       >
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-black uppercase tracking-widest"
+          className="text-[11px] font-bold uppercase tracking-widest"
         >
           {`Within ${report.radiusKm} km · ${report.countryName}`}
         </Text>
@@ -313,12 +313,12 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
                 }
                 testID={`area-count-${key}`}
               >
-                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                   {known ? `${atLeast ? '≥' : ''}${count}` : '—'}
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[9px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-bold uppercase tracking-wider"
                 >
                   {label}
                 </Text>
@@ -383,7 +383,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
           >
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               Cost of living
             </Text>
@@ -409,7 +409,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
           >
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest"
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
               Safety
             </Text>
@@ -478,7 +478,7 @@ function AreaInsightsSection({
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         What members say about this area
       </Text>
@@ -497,7 +497,7 @@ function AreaInsightsSection({
             style={{ borderTopColor: tokens.color.border.default }}
             className="border-t pt-3 mt-3"
           >
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-black uppercase">
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase">
               {AREA_INSIGHT_CATEGORY_LABELS[insight.category as AreaInsightCategory] ?? insight.category}
               {insight.placeName ? ` · ${insight.placeName}` : ''}
               {typeof insight.distanceKm === 'number' ? ` · ${insight.distanceKm.toFixed(1)} km away` : ''}
@@ -506,7 +506,7 @@ function AreaInsightsSection({
               {insight.body}
             </Text>
             {insight.status !== 'Approved' && insight.isAuthor ? (
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mt-1">
+              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-1">
                 Only you can see this until a moderator has read it.
               </Text>
             ) : null}
@@ -516,7 +516,7 @@ function AreaInsightsSection({
 
       {/* ── Share one ─────────────────────────────────────────────────────── */}
       <View style={{ borderTopColor: tokens.color.border.default }} className="border-t pt-4 mt-4">
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
           Share something you know about this area
         </Text>
 
@@ -565,7 +565,7 @@ function AreaInsightsSection({
           className="border rounded-2xl px-3 py-2 mt-3 text-sm"
           testID="area-insight-body"
         />
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold mt-1 text-right">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-1 text-right">
           {`${trimmed.length}/${AREA_INSIGHT_MAX_LENGTH}`}
         </Text>
 

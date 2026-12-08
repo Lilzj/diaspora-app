@@ -231,7 +231,7 @@ export default function CommunityImpactScreen() {
                     {metric.definition ? (
                       <Text
                         style={{ color: tokens.color.text.placeholder }}
-                        className="text-[10px] font-semibold mt-1 leading-relaxed"
+                        className="text-[11px] font-semibold mt-1 leading-relaxed"
                       >
                         {metric.definition}
                       </Text>

@@ -32,7 +32,7 @@ export function LocationModal({ place }: LocationModalProps) {
         <TouchableWithoutFeedback>
           <View className="bg-surface-card rounded-t-3xl p-6 min-h-[280px] shadow-2xl w-full">
             <View className="flex-row items-center justify-between mb-5">
-              <Text className="text-lg font-black text-content-primary">Choose a town</Text>
+              <Text className="text-lg font-bold text-content-primary">Choose a town</Text>
               <TouchableOpacity onPress={() => setIsLocationModalOpen(false)}>
                 <Text className="text-primary-500 font-bold text-sm">Close</Text>
               </TouchableOpacity>

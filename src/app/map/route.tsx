@@ -260,7 +260,7 @@ export default function RoutePlanningScreen() {
               >
                 <Text
                   style={{ color: tokens.color.primary[500] }}
-                  className="text-[10px] font-black uppercase tracking-wider"
+                  className="text-[11px] font-bold uppercase tracking-wider"
                 >
                   Use my position
                 </Text>
@@ -323,7 +323,7 @@ export default function RoutePlanningScreen() {
               <>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[10px] font-black uppercase tracking-widest mb-2"
+                  className="text-[11px] font-bold uppercase tracking-widest mb-2"
                 >
                   {planner.routes.length === 1
                     ? 'Your route'
@@ -361,7 +361,7 @@ export default function RoutePlanningScreen() {
           >
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest mb-3"
+              className="text-[11px] font-bold uppercase tracking-widest mb-3"
             >
               Your journey
             </Text>
@@ -387,7 +387,7 @@ export default function RoutePlanningScreen() {
             >
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[10px] font-black uppercase tracking-widest"
+                className="text-[11px] font-bold uppercase tracking-widest"
               >
                 Step by step
               </Text>

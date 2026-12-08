@@ -24,6 +24,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useVisaAdvisory } from '@/hooks/country-intelligence';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import { backOr } from '@/lib/platform/navigation';
+import { palettes } from '@/design-system/tokens';
 
 export default function VisaAdvisoryScreen() {
   const bottomInset = useBottomInset();
@@ -40,7 +41,7 @@ export default function VisaAdvisoryScreen() {
         accessibilityRole="progressbar"
         accessibilityLabel="Loading entry rules"
       >
-        <ActivityIndicator color="#F59300" />
+        <ActivityIndicator color={palettes.primary[500]} />
       </SafeAreaView>
     );
   }
@@ -49,14 +50,14 @@ export default function VisaAdvisoryScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
         <Text className="text-4xl mb-3">🛂</Text>
-        <Text className="text-base font-black text-content-primary text-center">
+        <Text className="text-base font-bold text-content-primary text-center">
           This advisory is not available
         </Text>
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
           {error ?? 'It may have been withdrawn or replaced.'}
         </Text>
         <TouchableOpacity onPress={() => backOr()} className="mt-6 bg-surface-muted px-4 py-2.5 rounded-xl">
-          <Text className="text-xs font-black text-content-secondary uppercase">Go back</Text>
+          <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -76,17 +77,17 @@ export default function VisaAdvisoryScreen() {
                 : 'bg-surface-card border-subtle'
             }`}
           >
-            <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-1">
+            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">
               Who these rules apply to
             </Text>
-            <Text className="text-sm font-black text-content-primary">
+            <Text className="text-sm font-bold text-content-primary">
               {advisory.appliesToCountryCode
                 ? `Nationals of ${advisory.appliesToCountryCode}`
                 : 'Everybody, whatever your nationality'}
             </Text>
           </View>
 
-          <Text className="text-2xl font-black text-content-primary leading-snug mb-2">
+          <Text className="text-2xl font-bold text-content-primary leading-snug mb-2">
             {advisory.title}
           </Text>
           <Text className="text-sm font-semibold text-content-muted leading-relaxed mb-4">
@@ -103,7 +104,7 @@ export default function VisaAdvisoryScreen() {
               />
             </View>
             {!advisory.isActive ? (
-              <Text className="text-[10px] font-black text-error-default uppercase">
+              <Text className="text-[11px] font-bold text-error-default uppercase">
                 Not in force
               </Text>
             ) : null}
@@ -175,7 +176,7 @@ export default function VisaAdvisoryScreen() {
               accessibilityRole="button"
               className="bg-primary-500 rounded-2xl p-4 mb-3 items-center"
             >
-              <Text className="text-xs font-black text-white uppercase tracking-widest">
+              <Text className="text-xs font-bold text-white uppercase tracking-widest">
                 Apply on the authority’s site
               </Text>
             </TouchableOpacity>
@@ -187,7 +188,7 @@ export default function VisaAdvisoryScreen() {
               accessibilityRole="button"
               className="bg-surface-card border border-subtle rounded-2xl p-4 items-center"
             >
-              <Text className="text-xs font-black text-content-secondary uppercase tracking-widest">
+              <Text className="text-xs font-bold text-content-secondary uppercase tracking-widest">
                 Read the original notice
               </Text>
             </TouchableOpacity>
@@ -197,7 +198,7 @@ export default function VisaAdvisoryScreen() {
               client resolves them, and here it simply links. */}
           {advisory.relatedGuideIds.length > 0 ? (
             <View className="mt-5">
-              <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-2">
+              <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
                 Community guides on this
               </Text>
               {advisory.relatedGuideIds.map((guideId) => (
@@ -224,7 +225,7 @@ export default function VisaAdvisoryScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-4">
-      <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest mb-3">
+      <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-3">
         {title}
       </Text>
       {children}

@@ -72,17 +72,17 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
           {/* Header */}
           <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
             <View>
-              <Text className="text-base font-black text-content-primary tracking-tight">Advanced Content Filters</Text>
+              <Text className="text-base font-bold text-content-primary tracking-tight">Advanced Content Filters</Text>
               <Text className="text-xs text-content-muted">Filter and sort your workspace items</Text>
             </View>
             <TouchableOpacity onPress={onClose} className="bg-surface-muted p-2 rounded-full">
-              <Text className="text-xs font-black text-content-tertiary">✕</Text>
+              <Text className="text-xs font-bold text-content-tertiary">✕</Text>
             </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
             {/* Status Section */}
-            <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-2.5">Filter by Status</Text>
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Filter by Status</Text>
             <View className="flex-row flex-wrap gap-2 mb-6">
               {statuses.map((st) => {
                 const isSelected = filters.statusFilter.includes(st);
@@ -101,7 +101,7 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
             </View>
 
             {/* Date Range Section */}
-            <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-2.5">Date Range</Text>
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Date Range</Text>
             <View className="flex-row flex-wrap gap-2 mb-6">
               {dateRanges.map((range) => {
                 const isSelected = filters.dateRange === range.key;
@@ -120,7 +120,7 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
             </View>
 
             {/* Sort Option Section */}
-            <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-2.5">Sort Order</Text>
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Sort Order</Text>
             <View className="flex-row flex-wrap gap-2 mb-4">
               {sortOptions.map((sort) => {
                 const isSelected = filters.sortOption === sort.key;
@@ -142,11 +142,11 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
           {/* Fixed Actions at Bottom */}
           <View className="flex-row gap-3 pt-3 border-t border-faint mt-1">
             <TouchableOpacity onPress={resetFilters} className="flex-1 bg-surface-muted py-3 rounded-2xl items-center">
-              <Text className="text-xs font-black text-content-secondary">Reset Filters</Text>
+              <Text className="text-xs font-bold text-content-secondary">Reset Filters</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={onClose} className="flex-1 bg-primary-500 py-3 rounded-2xl items-center">
-              <Text className="text-xs font-black text-white">Apply Filters</Text>
+              <Text className="text-xs font-bold text-white">Apply Filters</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

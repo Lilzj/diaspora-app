@@ -164,7 +164,7 @@ export default function CommunityLifeScreen() {
           accessibilityLabel="Search community life"
           onPress={() => router.push('/community-life/search')}
           style={{ color: tokens.color.primary[500] }}
-          className="text-xs font-black uppercase tracking-wider mr-3"
+          className="text-xs font-bold uppercase tracking-wider mr-3"
         >
           Search
         </Text>
@@ -207,7 +207,7 @@ export default function CommunityLifeScreen() {
                   style={{ backgroundColor: tokens.color.primary[500] }}
                   className="rounded-full min-w-[20px] h-5 px-1.5 items-center justify-center"
                 >
-                  <Text className="text-white text-[10px] font-black">
+                  <Text className="text-white text-[11px] font-bold">
                     {countLabel(destination.count, destination.countAtLeast)}
                   </Text>
                 </View>
@@ -215,7 +215,7 @@ export default function CommunityLifeScreen() {
             </View>
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-xs font-black tracking-tight mt-2.5"
+              className="text-xs font-bold tracking-tight mt-2.5"
             >
               {destination.label}
             </Text>
@@ -485,7 +485,7 @@ export default function CommunityLifeScreen() {
                     <View className="flex-1 ml-3">
                       <Text
                         style={{ color: tokens.color.text.primary }}
-                        className="text-sm font-black tracking-tight"
+                        className="text-sm font-bold tracking-tight"
                         numberOfLines={1}
                       >
                         {organization.name}
@@ -544,20 +544,20 @@ function NearbyEventCard({ event }: { event: Event }) {
     >
       <Text
         style={{ color: tokens.color.primary[500] }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {event.category}
       </Text>
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xs font-black tracking-tight mt-1"
+        className="text-xs font-bold tracking-tight mt-1"
         numberOfLines={2}
       >
         {event.title}
       </Text>
       <View className="flex-row items-center mt-2">
         <Ionicons name="calendar-outline" size={11} color={tokens.color.text.placeholder} />
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[10px] font-bold ml-1">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1">
           {event.date} · {event.time}
         </Text>
       </View>
@@ -565,7 +565,7 @@ function NearbyEventCard({ event }: { event: Event }) {
         <Ionicons name="location-outline" size={11} color={tokens.color.text.placeholder} />
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold ml-1 flex-1"
+          className="text-[11px] font-bold ml-1 flex-1"
           numberOfLines={1}
         >
           {event.location.areaName}
@@ -581,12 +581,12 @@ function NeighborhoodStat({ label, value }: { label: string; value: string | num
 
   return (
     <View className="items-center flex-1">
-      <Text style={{ color: tokens.color.text.primary }} className="text-lg font-black tracking-tight">
+      <Text style={{ color: tokens.color.text.primary }} className="text-lg font-bold tracking-tight">
         {value}
       </Text>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-bold mt-0.5 text-center"
+        className="text-[11px] font-bold mt-0.5 text-center"
       >
         {label}
       </Text>

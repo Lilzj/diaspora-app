@@ -42,6 +42,7 @@ import {
   routeForRecommendation,
 } from '@/lib/api/recommendations-api';
 import type { Recommendation } from '@/types/recommendations';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface RecommendationCardProps {
   item: Recommendation;
@@ -110,7 +111,7 @@ export function RecommendationCard({
     <>
       <View className="flex-row items-start justify-between mb-2">
         <View className="bg-surface-background px-2 py-1 rounded-lg border border-faint">
-          <Text className="text-[10px] font-bold text-content-muted uppercase">{typeLabel}</Text>
+          <Text className="text-[11px] font-bold text-content-muted uppercase">{typeLabel}</Text>
         </View>
 
         {onDismiss ? (
@@ -129,7 +130,7 @@ export function RecommendationCard({
       </View>
 
       <Text
-        className="text-base font-extrabold text-content-primary leading-snug mb-1"
+        className="text-base font-bold text-content-primary leading-snug mb-1"
         numberOfLines={2}
       >
         {item.title}
@@ -154,23 +155,23 @@ export function RecommendationCard({
       <View className="flex-row flex-wrap gap-1 mb-2">
         {item.isVerified ? (
           <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-            <Text className="text-[9px] font-bold text-success-default">✓ Verified</Text>
+            <Text className="text-[11px] font-bold text-success-default">✓ Verified</Text>
           </View>
         ) : null}
         {item.isFeatured ? (
           <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-            <Text className="text-[9px] font-bold text-primary-600">★ Featured</Text>
+            <Text className="text-[11px] font-bold text-primary-600">★ Featured</Text>
           </View>
         ) : null}
         {item.categoryKey ? (
           <View className="bg-surface-background px-2 py-0.5 rounded-full border border-faint">
-            <Text className="text-[9px] font-bold text-content-muted">{item.categoryKey}</Text>
+            <Text className="text-[11px] font-bold text-content-muted">{item.categoryKey}</Text>
           </View>
         ) : null}
       </View>
 
       <View className="border-t border-faint pt-2">
-        <Text className="text-[10px] font-bold text-content-faint" numberOfLines={2}>
+        <Text className="text-[11px] font-bold text-content-faint" numberOfLines={2}>
           {item.reason.text}
         </Text>
         {!isOpenable ? (
@@ -178,7 +179,7 @@ export function RecommendationCard({
           // path, an announcement or a country, and this application has no
           // screen for any of them — a card that silently did nothing on tap
           // would read as a bug rather than as a missing feature.
-          <Text className="text-[10px] font-bold text-content-faint mt-1">
+          <Text className="text-[11px] font-bold text-content-faint mt-1">
             Not available in the app yet
           </Text>
         ) : null}
@@ -209,7 +210,7 @@ export function RecommendationCard({
       activeOpacity={0.9}
       className={className}
       style={{
-        shadowColor: '#000',
+        shadowColor: fixedColours.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.08,
         shadowRadius: 8,

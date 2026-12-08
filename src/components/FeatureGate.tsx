@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/auth';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { Button } from './Button';
 import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 interface FeatureGateProps {
   children: React.ReactNode;
@@ -90,7 +91,7 @@ export function LockedFeatureCard({ featureName, fullScreen = true }: LockedFeat
           onPress={handleStartVerification}
           className="w-full mb-4"
           style={{
-            shadowColor: '#F59300',
+            shadowColor: palettes.primary[500],
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: 0.25,
             shadowRadius: 8,
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 28,
     alignItems: 'center',
-    shadowColor: '#000000',
+    shadowColor: fixedColours.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.04,
     shadowRadius: 16,
@@ -164,13 +165,13 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     // Brand tint, not a surface — a warm badge behind the lock that reads the
     // same way against a white or a dark card.
-    backgroundColor: '#FFF3EB', // primary-50
+    backgroundColor: palettes.primary[50], // primary-50
     borderWidth: 1,
-    borderColor: '#FFE5D4', // primary-100
+    borderColor: palettes.primary[100], // primary-100
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
-    shadowColor: '#F59300',
+    shadowColor: palettes.primary[500],
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '700',
 
     textAlign: 'center',
     marginBottom: 12,
@@ -208,12 +209,12 @@ const styles = StyleSheet.create({
   footerButtonText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#F59300', // primary-500
+    color: palettes.primary[500], // primary-500
     textTransform: 'uppercase',
   },
   footerDivider: {
     fontSize: 12,
-    color: '#D1D5DB', // neutral-300
+    color: palettes.neutral[300], // neutral-300
     fontWeight: 'bold',
   },
 });

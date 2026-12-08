@@ -79,14 +79,14 @@ export default function CommunityStatisticsScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black"
+            className="text-base font-bold"
           >
             In numbers
           </Text>
           {community.data ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               {community.data.name} · {communityOriginLabel(community.data)}
@@ -129,7 +129,7 @@ export default function CommunityStatisticsScreen() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-2"
+            className="text-[11px] font-bold uppercase tracking-widest mb-2"
           >
             Period
           </Text>

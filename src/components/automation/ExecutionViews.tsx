@@ -92,7 +92,7 @@ export const RunRow = memo(function RunRow({
           {showAutomationName ? (
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-black leading-snug"
+              className="text-[13px] font-bold leading-snug"
               numberOfLines={1}
             >
               {run.automationName}
@@ -118,7 +118,7 @@ export const RunRow = memo(function RunRow({
         <RunStatusBadge status={run.status} isSimulated={run.isSimulated} compact />
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold ml-2"
+          className="text-[11px] font-bold ml-2"
         >
           {formatWhen(run.startedAt)}
         </Text>
@@ -177,7 +177,7 @@ export function DeduplicationNotice() {
         <Ionicons name="shield-checkmark-outline" size={16} color={tokens.color.info.default} />
         <Text
           style={{ color: tokens.color.info.default }}
-          className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           Already done
         </Text>
@@ -237,7 +237,7 @@ function ConditionOutcomeRow({ outcome }: { outcome: AutomationConditionOutcome 
         {outcome.evaluatedBy === 'server' ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest mt-1"
+            className="text-[11px] font-bold uppercase tracking-widest mt-1"
           >
             Checked by Diaspora
           </Text>
@@ -281,7 +281,7 @@ function ActionOutcomeRow({ outcome }: { outcome: AutomationActionOutcome }) {
         </Text>
 
         {/* The word, always — never the icon alone. §62. */}
-        <Text style={{ color }} className="text-[10px] font-black uppercase tracking-widest mt-0.5">
+        <Text style={{ color }} className="text-[11px] font-bold uppercase tracking-widest mt-0.5">
           {presentation.label}
         </Text>
 
@@ -354,7 +354,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
         <View className="flex-row items-center justify-between mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             What set it off
           </Text>
@@ -389,7 +389,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             Your conditions
           </Text>
@@ -409,7 +409,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             What it did
           </Text>
@@ -455,7 +455,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
                 style={{ backgroundColor: tokens.color.primary[500] }}
                 className="rounded-xl px-3.5 py-2 mr-2"
               >
-                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-black">
+                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-bold">
                   Fix this
                 </Text>
               </Pressable>
@@ -471,7 +471,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
                 style={{ borderColor: tokens.color.surface.border }}
                 className="rounded-xl border px-3.5 py-2"
               >
-                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-black">
+                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                   Run it again
                 </Text>
               </Pressable>
@@ -485,7 +485,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
       {run.correlationId ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold text-center"
+          className="text-[11px] font-bold text-center"
           selectable
           accessibilityLabel={`Reference for support: ${run.correlationId}`}
         >

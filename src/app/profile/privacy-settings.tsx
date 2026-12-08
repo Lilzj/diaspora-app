@@ -74,7 +74,7 @@ import { backOr } from '@/lib/platform/navigation';
 function Fact({ title, detail }: { title: string; detail: string }) {
   return (
     <View className="py-3 border-b border-faint">
-      <Text className="text-xs font-extrabold text-content-strong">{title}</Text>
+      <Text className="text-xs font-bold text-content-strong">{title}</Text>
       <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">{detail}</Text>
     </View>
   );
@@ -88,7 +88,7 @@ export default function PrivacySettingsScreen() {
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}>
 
         <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mb-5">
-          <Text className="text-sm font-black text-content-strong mb-2">
+          <Text className="text-sm font-bold text-content-strong mb-2">
             Diaspora has no visibility controls yet
           </Text>
           <Text className="text-[11px] text-content-secondary leading-relaxed">
@@ -97,7 +97,7 @@ export default function PrivacySettingsScreen() {
         </View>
 
         <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-5">
-          <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-2">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
             What other members can see today
           </Text>
 
@@ -120,7 +120,7 @@ export default function PrivacySettingsScreen() {
         </View>
 
         <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-5">
-          <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-2">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
             What you can control
           </Text>
           <Text className="text-[11px] text-content-muted leading-relaxed mb-4">
@@ -130,7 +130,7 @@ export default function PrivacySettingsScreen() {
             onPress={() => router.push('/settings/notifications')}
             className="bg-primary-500 py-3 rounded-2xl items-center justify-center"
           >
-            <Text className="text-white font-black text-xs uppercase tracking-wider">
+            <Text className="text-white font-bold text-xs uppercase tracking-wider">
               Notification settings
             </Text>
           </TouchableOpacity>
@@ -147,7 +147,7 @@ export default function PrivacySettingsScreen() {
             accessibilityLabel="Download my data"
             className="bg-surface-muted py-3 rounded-2xl items-center justify-center mt-3"
           >
-            <Text className="text-content-primary font-black text-xs uppercase tracking-wider">
+            <Text className="text-content-primary font-bold text-xs uppercase tracking-wider">
               Download my data
             </Text>
           </TouchableOpacity>
@@ -158,7 +158,7 @@ export default function PrivacySettingsScreen() {
             accessibilityLabel="Delete my account"
             className="border border-error-default py-3 rounded-2xl items-center justify-center mt-3"
           >
-            <Text className="text-error-default font-black text-xs uppercase tracking-wider">
+            <Text className="text-error-default font-bold text-xs uppercase tracking-wider">
               Delete my account
             </Text>
           </TouchableOpacity>

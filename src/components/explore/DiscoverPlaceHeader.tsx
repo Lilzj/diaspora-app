@@ -34,7 +34,7 @@ export function DiscoverPlaceHeader({
           accessibilityRole="button"
           accessibilityLabel={`Change place: ${label}`}
         >
-          <Text numberOfLines={1} className="flex-shrink text-base font-extrabold text-content-primary">
+          <Text numberOfLines={1} className="flex-shrink text-base font-bold text-content-primary">
             📍 {label}
           </Text>
           {/* The chevron is what says the place opens the location sheet. */}

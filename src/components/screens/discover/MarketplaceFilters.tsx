@@ -113,7 +113,7 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
                           isSel ? 'bg-primary-500' : 'bg-surface-background border border-subtle'
                         }`}
             >
-              <Text className={`text-[10px] font-bold ${isSel ? 'text-white' : 'text-content-secondary'}`}>
+              <Text className={`text-[11px] font-bold ${isSel ? 'text-white' : 'text-content-secondary'}`}>
                 {cond}
               </Text>
             </TouchableOpacity>

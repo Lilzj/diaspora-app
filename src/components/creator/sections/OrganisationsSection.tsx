@@ -33,7 +33,7 @@ export function OrganisationsSection() {
           ("Joshua", a stock photo, 980 followers) and organisations, and
           nothing read the choice. */}
       <View className="flex-row justify-between items-center mb-3">
-        <Text className="text-xs font-black text-content-faint uppercase tracking-widest">
+        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
           Your organisations
         </Text>
         <TouchableOpacity
@@ -42,7 +42,7 @@ export function OrganisationsSection() {
           accessibilityLabel="Create an organisation"
           className="bg-primary-500 px-3.5 py-1.5 rounded-xl"
         >
-          <Text className="text-xs font-black text-white">+ Create Org</Text>
+          <Text className="text-xs font-bold text-white">+ Create Org</Text>
         </TouchableOpacity>
       </View>
 

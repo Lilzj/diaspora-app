@@ -20,7 +20,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import {
   CertificateCard,
   CourseCard,
@@ -154,15 +154,15 @@ export default function CreatorAcademyScreen() {
                     {/* A server-named icon as its emoji — printed as-is it was a word (VI-057). */}
                     {'icon' in entry && servedIcon(entry.icon, '') ? (
                       <Text
-                        style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
+                        style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
                         className="text-[12px] mr-1.5"
                       >
                         {servedIcon(entry.icon, '')}
                       </Text>
                     ) : null}
                     <Text
-                      style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                      className="text-[11px] font-black"
+                      style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                      className="text-[11px] font-bold"
                     >
                       {entry.title}
                     </Text>

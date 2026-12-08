@@ -90,7 +90,7 @@ export default function ProtectionScreen() {
             <Ionicons name="information-circle-outline" size={18} color={tokens.color.warning.default} />
             <Text
               style={{ color: tokens.color.warning.default }}
-              className="text-[10px] font-black uppercase tracking-widest ml-1.5"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
             >
               What Diaspora does not do
             </Text>
@@ -109,7 +109,7 @@ export default function ProtectionScreen() {
 
         <Text
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black tracking-tight mt-8 mb-1"
+          className="text-base font-bold tracking-tight mt-8 mb-1"
           accessibilityRole="header"
         >
           What does protect you
@@ -131,7 +131,7 @@ export default function ProtectionScreen() {
                 <Ionicons name={item.icon as never} size={18} color={tokens.color.secondary[500]} />
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black tracking-tight ml-2.5"
+                  className="text-sm font-bold tracking-tight ml-2.5"
                 >
                   {item.title}
                 </Text>
@@ -152,7 +152,7 @@ export default function ProtectionScreen() {
                 >
                   <Text
                     style={{ color: tokens.color.primary[500] }}
-                    className="text-[11px] font-black uppercase tracking-wider"
+                    className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {item.action.label}
                   </Text>
@@ -172,7 +172,7 @@ export default function ProtectionScreen() {
           >
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-black uppercase tracking-widest mb-2"
+              className="text-[11px] font-bold uppercase tracking-widest mb-2"
             >
               Backend gap · development note
             </Text>
@@ -183,7 +183,7 @@ export default function ProtectionScreen() {
               <Text
                 key={line}
                 style={{ color: tokens.color.text.placeholder, fontFamily: 'monospace' }}
-                className="text-[10px] leading-relaxed"
+                className="text-[11px] leading-relaxed"
               >
                 · {line}
               </Text>

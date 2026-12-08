@@ -188,7 +188,7 @@ export default function OpportunityScreen() {
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-xl font-black tracking-tight"
+              className="text-xl font-bold tracking-tight"
             >
               {opportunity.title}
             </Text>
@@ -321,7 +321,7 @@ export default function OpportunityScreen() {
                                   ? tokens.color.warning.default
                                   : tokens.color.success.default,
                               }}
-                              className="text-[10px] font-black uppercase tracking-widest"
+                              className="text-[11px] font-bold uppercase tracking-widest"
                             >
                               {shift.isFull
                                 ? 'Full'
@@ -411,7 +411,7 @@ export default function OpportunityScreen() {
                 <Text
                   accessibilityRole="header"
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-black tracking-tight mb-3"
+                  className="text-sm font-bold tracking-tight mb-3"
                 >
                   Your application
                 </Text>

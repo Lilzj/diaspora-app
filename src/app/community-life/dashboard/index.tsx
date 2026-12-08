@@ -62,7 +62,7 @@ export default function OrganizationPickerScreen() {
                   <View className="flex-1 ml-3">
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-sm font-black tracking-tight"
+                      className="text-sm font-bold tracking-tight"
                       numberOfLines={1}
                     >
                       {organization.name}

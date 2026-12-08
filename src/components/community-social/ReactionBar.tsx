@@ -108,7 +108,7 @@ export function ReactionBar({
             <Text className={compact ? 'text-xs' : 'text-sm'}>{glyphFor(key)}</Text>
             {count > 0 ? (
               <Text
-                className={`ml-1 font-black ${compact ? 'text-[9px]' : 'text-[10px]'} ${
+                className={`ml-1 font-bold ${compact ? 'text-[11px]' : 'text-[11px]'} ${
                   isMine ? 'text-primary-600' : 'text-content-muted'
                 }`}
               >

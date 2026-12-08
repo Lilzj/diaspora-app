@@ -12,6 +12,7 @@ import { ReplyBubble } from './ReplyBubble';
 import { initialsOf } from '@/lib/domain/conversation-identity';
 import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 interface Props {
   message: Message;
@@ -68,15 +69,15 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
       <View className="mx-4 my-2 bg-surface-muted border border-subtle rounded-2xl p-4 items-center">
         <Text className="text-2xl mb-1">✅</Text>
         <Text className="text-sm font-bold text-success-default text-center">{message.text}</Text>
-        <Text className="text-[10px] text-success-default font-semibold mt-1">{formatMessageTime(message.createdAt)}</Text>
+        <Text className="text-[11px] text-success-default font-semibold mt-1">{formatMessageTime(message.createdAt)}</Text>
       </View>
     );
   }
 
   // A received bubble follows the scheme; it was a pale grey with dark text in
   // dark mode too (Android UAT, 3 Nov 2026). The member's own stays brand amber.
-  const bgColor = isCurrentUser ? '#F59300' : tokens.color.neutral[100];
-  const textColor = isCurrentUser ? '#FFFFFF' : tokens.color.text.primary;
+  const bgColor = isCurrentUser ? palettes.primary[500] : tokens.color.neutral[100];
+  const textColor = isCurrentUser ? fixedColours.white : tokens.color.text.primary;
   const borderRadius = isCurrentUser
     ? { borderRadius: 20, borderBottomRightRadius: 4 }
     : { borderRadius: 20, borderBottomLeftRadius: 4 };
@@ -99,7 +100,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           ) : (
             // No "?" about a real person. The screen names the author from the
             // conversation's participants; with no name there are no initials.
-            <Text className="text-[10px] font-black text-warning-default">{initialsOf(message.senderName)}</Text>
+            <Text className="text-[11px] font-bold text-warning-default">{initialsOf(message.senderName)}</Text>
           )}
         </View>
       )}
@@ -120,7 +121,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {/* DELETED */}
           {message.isDeleted && (
             <View className="px-4 py-3">
-              <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : '#9BA3B8', fontSize: 13, fontStyle: 'italic' }}>
+              <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : palettes.neutral[400], fontSize: 13, fontStyle: 'italic' }}>
                 🚫 This message was deleted
               </Text>
             </View>
@@ -148,9 +149,9 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
               <TouchableOpacity
                 onPress={() => setPlayingId(voicePlaying ? null : message.messageId)}
                 className="w-9 h-9 rounded-full items-center justify-center mr-3"
-                style={{ backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.25)' : '#F59300' }}
+                style={{ backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.25)' : palettes.primary[500] }}
               >
-                <Text style={{ color: isCurrentUser ? '#FFFFFF' : '#FFFFFF', fontSize: 16 }}>
+                <Text style={{ color: isCurrentUser ? fixedColours.white : fixedColours.white, fontSize: 16 }}>
                   {voicePlaying ? '⏸' : '▶'}
                 </Text>
               </TouchableOpacity>
@@ -162,13 +163,13 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
                       style={{
                         width: 3,
                         height: 10,
-                        backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.7)' : '#F59300',
+                        backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.primary[500],
                         borderRadius: 2,
                       }}
                     />
                   ))}
                 </View>
-                <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.8)' : '#9BA3B8', fontSize: 10, marginTop: 3 }}>
+                <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.8)' : palettes.neutral[400], fontSize: 11, marginTop: 3 }}>
                   {formatVoiceDuration(message.attachment.durationSeconds)}
                 </Text>
               </View>
@@ -186,7 +187,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
                 <Text style={{ color: textColor, fontSize: 13, fontWeight: '700' }} numberOfLines={1}>
                   {message.attachment.fileName}
                 </Text>
-                <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.7)' : '#9BA3B8', fontSize: 11 }}>
+                <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.neutral[400], fontSize: 11 }}>
                   {message.attachment.sizeBytes
                     ? `${(message.attachment.sizeBytes / 1024).toFixed(0)} KB`
                     : ''} · PDF
@@ -205,11 +206,11 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {/* Timestamp + edit + receipt */}
           <View className={`flex-row items-center px-3 pb-2 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}>
             {message.isEdited && (
-              <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : '#9BA3B8', fontSize: 10 }} className="mr-1">
+              <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : palettes.neutral[400], fontSize: 11 }} className="mr-1">
                 edited
               </Text>
             )}
-            <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.7)' : '#9BA3B8', fontSize: 11 }}>
+            <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.neutral[400], fontSize: 11 }}>
               {formatMessageTime(message.createdAt)}
             </Text>
             {isCurrentUser && (
@@ -222,10 +223,10 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
 
         {/* Sending indicator */}
         {message.delivery.status === 'sending' && (
-          <Text className="text-[10px] text-content-faint font-semibold mt-1 text-right">Sending...</Text>
+          <Text className="text-[11px] text-content-faint font-semibold mt-1 text-right">Sending...</Text>
         )}
         {message.delivery.status === 'failed' && (
-          <Text className="text-[10px] text-red-500 font-bold mt-1 text-right">⚠ Failed to send. Tap to retry.</Text>
+          <Text className="text-[11px] text-red-500 font-bold mt-1 text-right">⚠ Failed to send. Tap to retry.</Text>
         )}
       </View>
     </Pressable>

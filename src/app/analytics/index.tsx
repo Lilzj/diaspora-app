@@ -335,7 +335,7 @@ export default function AnalyticsHubScreen() {
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-black text-center"
+              className="text-[13px] font-bold text-center"
             >
               Nothing to report on yet
             </Text>

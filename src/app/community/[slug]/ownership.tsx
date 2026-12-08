@@ -37,7 +37,7 @@ import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityRoleBadge, CommunityUnavailablePanel, rolesForDisplay } from '@/components/community-directory';
 import { ListState } from '@/components/ListState';
@@ -238,7 +238,7 @@ export default function CommunityOwnershipScreen() {
           <View className="flex-1 ml-3">
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-sm font-black"
+              className="text-sm font-bold"
               numberOfLines={1}
             >
               {member.displayName ?? 'A member'}
@@ -319,7 +319,7 @@ export default function CommunityOwnershipScreen() {
                   <Text
                     accessibilityRole="header"
                     style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-black mb-2"
+                    className="text-sm font-bold mb-2"
                   >
                     {waitingOnMe.length === 1 ? 'You have been asked to take over a community' : 'You have been asked to take over these communities'}
                   </Text>
@@ -334,7 +334,7 @@ export default function CommunityOwnershipScreen() {
                       }}
                       className="rounded-2xl border p-4 mb-2"
                     >
-                      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-black">
+                      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                         {item.communityName}
                       </Text>
                       <Text
@@ -363,7 +363,7 @@ export default function CommunityOwnershipScreen() {
                           style={{ backgroundColor: tokens.color.primary[600], opacity: decide.isPending ? 0.6 : 1 }}
                           className="flex-1 rounded-xl px-4 py-2.5 items-center mr-2"
                         >
-                          <Text className="text-xs font-black" style={{ color: '#ffffff' }}>
+                          <Text className="text-xs font-bold" style={{ color: fixedColours.white }}>
                             Accept
                           </Text>
                         </TouchableOpacity>
@@ -377,7 +377,7 @@ export default function CommunityOwnershipScreen() {
                           style={{ borderColor: tokens.color.border.default }}
                           className="flex-1 rounded-xl border px-4 py-2.5 items-center"
                         >
-                          <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-black">
+                          <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
                             Decline
                           </Text>
                         </TouchableOpacity>
@@ -445,7 +445,7 @@ export default function CommunityOwnershipScreen() {
                   {members.isFetchingMore ? (
                     <ActivityIndicator color={tokens.color.primary[500]} />
                   ) : (
-                    <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+                    <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
                       Show more members
                     </Text>
                   )}
@@ -495,9 +495,9 @@ export default function CommunityOwnershipScreen() {
                     className="rounded-2xl px-4 py-3.5 mt-3 items-center"
                   >
                     {offer.isPending ? (
-                      <ActivityIndicator color="#ffffff" />
+                      <ActivityIndicator color={fixedColours.white} />
                     ) : (
-                      <Text className="text-sm font-black" style={{ color: '#ffffff' }}>
+                      <Text className="text-sm font-bold" style={{ color: fixedColours.white }}>
                         Offer it to {chosen.displayName ?? 'them'}
                       </Text>
                     )}
@@ -513,7 +513,7 @@ export default function CommunityOwnershipScreen() {
                 onPress={takeBack}
                 className="items-center py-4 mt-1"
               >
-                <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-black">
+                <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
                   Take back an offer I already made
                 </Text>
               </TouchableOpacity>

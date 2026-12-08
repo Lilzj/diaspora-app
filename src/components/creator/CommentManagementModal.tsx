@@ -86,7 +86,7 @@ export const CommentManagementModal: React.FC<CommentManagementModalProps> = ({ 
       testID="comment-management-sheet"
     >
       <View className="bg-surface-background border border-subtle rounded-2xl p-5">
-        <Text className="text-sm font-black text-content-primary mb-2">
+        <Text className="text-sm font-bold text-content-primary mb-2">
           Diaspora cannot load the comments on this item
         </Text>
 

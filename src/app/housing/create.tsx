@@ -77,7 +77,7 @@ export default function CreateHousingScreen() {
       <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="List a home" />
         <ScrollView className="flex-1 px-6 pt-6">
-          <Text className="text-lg font-black text-content-primary mb-2">Listing homes is locked for now</Text>
+          <Text className="text-lg font-bold text-content-primary mb-2">Listing homes is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Listing a home needs a verified Diaspora account. Once your account is verified, you can
             list straight away.

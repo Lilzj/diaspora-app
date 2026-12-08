@@ -34,7 +34,7 @@ export function ContactChoice({
 
   return (
     <View>
-      <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">
+      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
         How should people reach you
       </Text>
       {choices.map((choice) => {

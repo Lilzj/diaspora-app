@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeTokens } from '@/design-system';
 import { ReplyBubble } from './ReplyBubble';
 import type { ReplyReference } from '@/types/conversation';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 interface Props {
   onSend: (text: string) => void;
@@ -81,7 +82,7 @@ export function MessageComposer({
       {replyTo && (
         <View className="flex-row items-center px-4 pt-3 pb-1">
           <View className="flex-1 bg-surface-muted border border-subtle rounded-xl px-3 py-2">
-            <Text className="text-[10px] font-bold text-warning-default mb-0.5">↩ Replying to {replyTo.senderName}</Text>
+            <Text className="text-[11px] font-bold text-warning-default mb-0.5">↩ Replying to {replyTo.senderName}</Text>
             <Text className="text-xs text-content-tertiary" numberOfLines={1}>{replyTo.previewText}</Text>
           </View>
           <TouchableOpacity onPress={onClearReply} className="ml-2 p-2" activeOpacity={0.7}>
@@ -134,9 +135,9 @@ export function MessageComposer({
             onPress={handleSend}
             activeOpacity={0.85}
             className="w-10 h-10 rounded-full items-center justify-center mb-0.5"
-            style={{ backgroundColor: '#F59300' }}
+            style={{ backgroundColor: palettes.primary[500] }}
           >
-            <Text className="text-white text-base font-black">↑</Text>
+            <Text className="text-white text-base font-bold">↑</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -147,7 +148,7 @@ export function MessageComposer({
             }}
             activeOpacity={0.85}
             className="w-10 h-10 rounded-full items-center justify-center mb-0.5"
-            style={{ backgroundColor: isRecording ? '#DC2626' : '#F59300' }}
+            style={{ backgroundColor: isRecording ? statusColours.error.solid : palettes.primary[500] }}
           >
             <Text className="text-white text-base">{isRecording ? '⏹' : '🎤'}</Text>
           </TouchableOpacity>

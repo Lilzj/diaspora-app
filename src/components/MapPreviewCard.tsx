@@ -105,7 +105,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
                   }`}
                 >
                   <Text
-                    className={`text-[8px] font-black ${
+                    className={`text-[11px] font-bold ${
                       isSelected ? 'text-white' : 'text-content-strong'
                     }`}
                   >
@@ -125,7 +125,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
 
         {/* Mapped Area Label */}
         <View className="absolute top-3 left-3 bg-black/60 px-3 py-1.5 rounded-full">
-          <Text className="text-[10px] font-black text-white uppercase tracking-wider">
+          <Text className="text-[11px] font-bold text-white uppercase tracking-wider">
             📍 Radius: {radiusKm > 0 ? `${radiusKm} km` : 'City'}
           </Text>
         </View>
@@ -136,10 +136,10 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
         <View className="p-4 border-t border-faint bg-surface-card">
           <View className="flex-row justify-between items-start mb-2">
             <View className="flex-1 pr-3">
-              <Text className="text-xs font-black text-primary-500 uppercase tracking-widest">
+              <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
                 {selectedPin.category}
               </Text>
-              <Text className="text-sm font-black text-content-primary leading-snug mt-0.5" numberOfLines={1}>
+              <Text className="text-sm font-bold text-content-primary leading-snug mt-0.5" numberOfLines={1}>
                 {selectedPin.title}
               </Text>
             </View>
@@ -159,7 +159,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
               )}
             </View>
             {selectedPin.priceText && (
-              <Text className="text-base font-black text-primary-500">{selectedPin.priceText}</Text>
+              <Text className="text-base font-bold text-primary-500">{selectedPin.priceText}</Text>
             )}
           </View>
         </View>

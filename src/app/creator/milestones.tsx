@@ -14,7 +14,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import { CreatorScreen, CreatorSection, MilestoneCard } from '@/components/creator-economy';
 import { FinancialErrorInline } from '@/components/financial';
@@ -135,8 +135,8 @@ export default function CreatorMilestonesScreen() {
                     className="rounded-full border px-3.5 py-2 mr-2"
                   >
                     <Text
-                      style={{ color: isActive ? '#FFFFFF' : tokens.color.text.secondary }}
-                      className="text-[11px] font-black"
+                      style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
+                      className="text-[11px] font-bold"
                     >
                       {item === 'all' ? 'All' : item}
                     </Text>
@@ -164,7 +164,7 @@ export default function CreatorMilestonesScreen() {
           >
             <Text
               style={{ color: tokens.color.success.default }}
-              className="text-[13px] font-black"
+              className="text-[13px] font-bold"
             >
               🎁 {claimable.length} ready to claim
             </Text>
@@ -206,7 +206,7 @@ export default function CreatorMilestonesScreen() {
 
         <Text
           style={{ color: tokens.color.text.disabled }}
-          className="text-[10px] font-semibold text-center mt-2 mb-4 leading-relaxed"
+          className="text-[11px] font-semibold text-center mt-2 mb-4 leading-relaxed"
         >
           Diaspora decides when a milestone is complete. The progress figures here are its, not
           worked out on your phone.

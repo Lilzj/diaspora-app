@@ -163,7 +163,7 @@ export default function GuideVersionsScreen() {
                     accessibilityRole="button"
                     className="mt-3 self-start"
                   >
-                    <Text className="text-xs font-black text-primary-500 uppercase">
+                    <Text className="text-xs font-bold text-primary-500 uppercase">
                       {isComparing
                         ? 'Hide changes'
                         : `Compare with v${older.versionNumber}`}

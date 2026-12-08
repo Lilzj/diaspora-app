@@ -139,14 +139,14 @@ export default function CampaignUpdateScreen() {
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
-              className="text-xs font-black tracking-tight mb-2"
+              className="text-xs font-bold tracking-tight mb-2"
             >
               Preview
             </Text>
             <Card>
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-sm font-black tracking-tight"
+                className="text-sm font-bold tracking-tight"
               >
                 {title.trim() || 'Your title'}
               </Text>

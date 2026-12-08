@@ -125,11 +125,11 @@ export function CommunityPostCard({
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center flex-1 mr-2">
           <Text className="text-sm mr-1.5">{categoryGlyph(post.category)}</Text>
-          <Text className="text-[10px] font-black text-content-faint uppercase tracking-wider">
+          <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider">
             {categoryLabel(post.category)}
           </Text>
           {post.isPinned ? (
-            <Text className="text-[9px] font-black text-primary-500 ml-2">📌 PINNED</Text>
+            <Text className="text-[11px] font-bold text-primary-500 ml-2">📌 PINNED</Text>
           ) : null}
         </View>
 
@@ -138,7 +138,7 @@ export function CommunityPostCard({
             className="px-2 py-0.5 rounded-full border"
             style={{ backgroundColor: urgency.background, borderColor: urgency.border }}
           >
-            <Text className="text-[9px] font-black tracking-wider" style={{ color: urgency.text }}>
+            <Text className="text-[11px] font-bold tracking-wider" style={{ color: urgency.text }}>
               {humanise(post.urgency ?? '').toUpperCase()}
             </Text>
           </View>
@@ -147,7 +147,7 @@ export function CommunityPostCard({
 
       {post.title ? (
         <Text
-          className="text-base font-extrabold text-content-primary leading-snug mb-1"
+          className="text-base font-bold text-content-primary leading-snug mb-1"
           numberOfLines={expanded ? undefined : 2}
         >
           {post.title}
@@ -174,10 +174,10 @@ export function CommunityPostCard({
       {/* Where and when. Nothing is computed — there is no distance on this
           contract and no user position to measure one from. */}
       <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-faint">
-        <Text className="text-[10px] font-bold text-content-faint flex-1 mr-2" numberOfLines={1}>
+        <Text className="text-[11px] font-bold text-content-faint flex-1 mr-2" numberOfLines={1}>
           {post.cityName ? `📍 ${post.areaName ? `${post.areaName}, ` : ''}${post.cityName}` : ''}
         </Text>
-        <Text className="text-[10px] font-bold text-content-muted">
+        <Text className="text-[11px] font-bold text-content-muted">
           {relativeTime(post.publishedAt ?? post.createdAt)}
           {post.isEdited ? ' · edited' : ''}
         </Text>
@@ -186,7 +186,7 @@ export function CommunityPostCard({
       {/* The audience, when it is not everyone. A member who posted to
           followers should be able to see that they did. */}
       {post.visibility && post.visibility !== 'public' ? (
-        <Text className="text-[9px] font-bold text-content-faint mt-1">
+        <Text className="text-[11px] font-bold text-content-faint mt-1">
           👥 {visibilityLabel(post.visibility)} only
         </Text>
       ) : null}
@@ -194,7 +194,7 @@ export function CommunityPostCard({
       {/* The author's own copy of `reportCount`, and only theirs. Zero here for
           anybody else is "not your business", not "no reports". */}
       {viewerId !== null && post.authorId === viewerId && post.reportCount !== null && post.reportCount > 0 ? (
-        <Text className="text-[9px] font-bold text-error-default mt-1">
+        <Text className="text-[11px] font-bold text-error-default mt-1">
           {post.reportCount} {post.reportCount === 1 ? 'report' : 'reports'} on your post
         </Text>
       ) : null}
@@ -213,7 +213,7 @@ export function CommunityPostCard({
         </View>
 
         <View className="flex-row items-center">
-          <Text className="text-[10px] font-bold text-content-muted mr-3">
+          <Text className="text-[11px] font-bold text-content-muted mr-3">
             💬 {post.commentCount}
           </Text>
 
@@ -231,7 +231,7 @@ export function CommunityPostCard({
       </View>
 
       {reactions.error ?? bookmarks.error ? (
-        <Text className="text-[9px] font-bold text-error-default mt-1.5">
+        <Text className="text-[11px] font-bold text-error-default mt-1.5">
           {reactions.error ?? bookmarks.error}
         </Text>
       ) : null}

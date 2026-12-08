@@ -318,7 +318,7 @@ export default function CommunitySearchScreen() {
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.primary }}
-                className="text-sm font-black tracking-tight mb-2.5"
+                className="text-sm font-bold tracking-tight mb-2.5"
               >
                 {TYPE_FILTERS.find((filter) => filter.value === entityType)?.label ?? entityType}
               </Text>
@@ -347,7 +347,7 @@ export default function CommunitySearchScreen() {
                       <View className="flex-1 ml-3">
                         <Text
                           style={{ color: tokens.color.text.primary }}
-                          className="text-xs font-black tracking-tight"
+                          className="text-xs font-bold tracking-tight"
                           numberOfLines={2}
                         >
                           {row.title}
@@ -364,7 +364,7 @@ export default function CommunitySearchScreen() {
                         {row.locationLabel ? (
                           <Text
                             style={{ color: tokens.color.text.placeholder }}
-                            className="text-[10px] font-bold mt-0.5"
+                            className="text-[11px] font-bold mt-0.5"
                             numberOfLines={1}
                           >
                             {row.locationLabel}

@@ -55,7 +55,7 @@ export function AlertSeverityBadge({ severity }: { severity: AlertSeverity }) {
       <Ionicons name={meta.icon} size={11} color={tone.default} />
       <Text
         style={{ color: tone.default }}
-        className="text-[9px] font-black uppercase tracking-wider ml-1"
+        className="text-[11px] font-bold uppercase tracking-wider ml-1"
       >
         {meta.label}
       </Text>
@@ -81,7 +81,7 @@ export function AlertStatusBadge({ alert }: { alert: CommunityAlert }) {
     return (
       <Text
         style={{ color: tokens.color.info.default }}
-        className="text-[9px] font-black uppercase tracking-wider"
+        className="text-[11px] font-bold uppercase tracking-wider"
         accessibilityLabel="This alert has been updated since it was first published"
       >
         Updated {alert.updatedAt ? formatRelativeTime(alert.updatedAt) : ''}
@@ -93,7 +93,7 @@ export function AlertStatusBadge({ alert }: { alert: CommunityAlert }) {
     return (
       <Text
         style={{ color: tokens.color.warning.default }}
-        className="text-[9px] font-black uppercase tracking-wider"
+        className="text-[11px] font-bold uppercase tracking-wider"
         accessibilityLabel={`This alert expires in about ${Math.round(expiresInMs / 60000)} minutes`}
       >
         Expires in {Math.round(expiresInMs / 60000)} min
@@ -138,7 +138,7 @@ export function AlertCard({
       <Text
         numberOfLines={compact ? 1 : 2}
         style={{ color: tokens.color.text.primary }}
-        className="text-sm font-black leading-snug"
+        className="text-sm font-bold leading-snug"
       >
         {alert.title}
       </Text>
@@ -156,19 +156,19 @@ export function AlertCard({
       <View className="flex-row items-center flex-wrap gap-2 mt-2">
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-black uppercase tracking-wider"
+          className="text-[11px] font-bold uppercase tracking-wider"
         >
           {alertKindLabel(alert.kind)}
         </Text>
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold"
+          className="text-[11px] font-bold"
         >
           · {alert.areaName}
         </Text>
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold"
+          className="text-[11px] font-bold"
         >
           · {formatRelativeTime(alert.publishedAt)}
         </Text>
@@ -177,7 +177,7 @@ export function AlertCard({
             <Ionicons name="checkmark-circle" size={10} color={tokens.color.success.default} />
             <Text
               style={{ color: tokens.color.success.default }}
-              className="text-[10px] font-black ml-0.5"
+              className="text-[11px] font-bold ml-0.5"
             >
               {alert.confirmationCount}
             </Text>
@@ -326,7 +326,7 @@ export function AlertDetailPanel({
 
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xl font-black leading-snug"
+        className="text-xl font-bold leading-snug"
       >
         {alert.title}
       </Text>
@@ -391,7 +391,7 @@ export function AlertDetailPanel({
             className="flex-1 py-3 rounded-2xl items-center"
             testID="alert-navigate"
           >
-            <Text className="text-white text-[11px] font-black uppercase tracking-wider">
+            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
               Directions
             </Text>
           </Pressable>
@@ -498,7 +498,7 @@ export function AlertFreshnessBanner({
         size={12}
         color={tone.default}
       />
-      <Text style={{ color: tone.default }} className="text-[10px] font-bold ml-1.5 flex-1">
+      <Text style={{ color: tone.default }} className="text-[11px] font-bold ml-1.5 flex-1">
         {text}
       </Text>
     </View>

@@ -200,7 +200,7 @@ function DeviceRow({
         {isCurrentDevice ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase tracking-widest"
+            className="text-[11px] font-bold uppercase tracking-widest"
           >
             This device
           </Text>
@@ -235,7 +235,7 @@ function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
     <View className="mb-2.5 mt-5">
       <Text
         style={{ color: tokens.color.text.primary }}
-        className="text-xs font-black uppercase tracking-widest"
+        className="text-xs font-bold uppercase tracking-widest"
         accessibilityRole="header"
       >
         {title}

@@ -406,7 +406,7 @@ function WorkspaceSectionHeader({
           duplicate route and no bulk route in any module. */}
       {contentStore.coverageNote ? (
         <View className="bg-surface-muted border border-subtle rounded-2xl px-4 py-3 mb-3">
-          <Text className="text-xs font-black text-content-strong">Some lists are not shown</Text>
+          <Text className="text-xs font-bold text-content-strong">Some lists are not shown</Text>
           <Text className="text-[11px] text-content-secondary leading-relaxed mt-1">
             {contentStore.coverageNote}
           </Text>
@@ -461,7 +461,7 @@ function WorkspaceSectionHeader({
 
       {/* Cards versus timeline */}
       <View className="flex-row justify-between items-center mb-3 px-1">
-        <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest">
+        <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
           {/* Was "Showing N Published Items", and it counted drafts. Harmless
               while the list was empty for everybody; wrong the moment it filled
               from `GET /guides/mine`, which returns every guide in any state —
@@ -478,7 +478,7 @@ function WorkspaceSectionHeader({
             className={`px-2.5 py-1 rounded-lg ${viewMode === 'grid' ? 'bg-primary-500' : 'bg-transparent'}`}
           >
             <Text
-              className={`text-[9px] font-black ${
+              className={`text-[11px] font-bold ${
                 viewMode === 'grid' ? 'text-white' : 'text-content-muted'
               }`}
             >
@@ -495,7 +495,7 @@ function WorkspaceSectionHeader({
             }`}
           >
             <Text
-              className={`text-[9px] font-black ${
+              className={`text-[11px] font-bold ${
                 viewMode === 'timeline' ? 'text-white' : 'text-content-muted'
               }`}
             >
@@ -509,7 +509,7 @@ function WorkspaceSectionHeader({
       {workspaceStore.activeCategory === 'drafts' && (
         <View>
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xs font-black text-content-faint uppercase tracking-widest">
+            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
               Draft Center ({draftItems.length + draftStore.drafts.length + deviceDrafts.drafts.length})
             </Text>
             {/*
@@ -523,7 +523,7 @@ function WorkspaceSectionHeader({
               onPress={() => router.push('/guide/create')}
               className="bg-primary-500 px-3 py-1 rounded-xl"
             >
-              <Text className="text-xs font-black text-white">+ New Guide</Text>
+              <Text className="text-xs font-bold text-white">+ New Guide</Text>
             </TouchableOpacity>
           </View>
 
@@ -568,10 +568,10 @@ function WorkspaceSectionHeader({
               className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3"
               accessibilityLabel={`Unfinished ${draft.label}: ${draft.title}`}
             >
-              <Text className="text-[10px] font-black text-content-faint uppercase tracking-widest">
+              <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
                 {draft.label} · not published · on this phone
               </Text>
-              <Text className="text-base font-black text-content-primary mt-1">{draft.title}</Text>
+              <Text className="text-base font-bold text-content-primary mt-1">{draft.title}</Text>
               {draft.savedAt ? (
                 <Text className="text-xs text-content-muted mt-0.5">
                   Saved {new Date(draft.savedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
@@ -583,14 +583,14 @@ function WorkspaceSectionHeader({
                   accessibilityRole="button"
                   className="bg-primary-500 px-4 py-2 rounded-xl mr-2"
                 >
-                  <Text className="text-xs font-black text-white">Continue</Text>
+                  <Text className="text-xs font-bold text-white">Continue</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => deviceDrafts.discard(draft.kind)}
                   accessibilityRole="button"
                   className="bg-surface-muted px-4 py-2 rounded-xl"
                 >
-                  <Text className="text-xs font-black text-content-secondary">Discard</Text>
+                  <Text className="text-xs font-bold text-content-secondary">Discard</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -617,7 +617,7 @@ function WorkspaceSectionHeader({
       {/* Archive centre */}
       {workspaceStore.activeCategory === 'archived' && (
         <View>
-          <Text className="text-xs font-black text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
             Archive Center ({contentStore.archivedItems.length})
           </Text>
 
@@ -668,7 +668,7 @@ function WorkspaceSectionHeader({
                   list is read from them. An empty list is now either an empty
                   filter or an empty body of work, and `isUnavailable` is the
                   only state that means the platform could not answer. */}
-              <Text className="text-base font-black text-content-primary text-center mb-1">
+              <Text className="text-base font-bold text-content-primary text-center mb-1">
                 {contentStore.isUnavailable
                   ? 'Your content could not be loaded'
                   : workspaceStore.activeCategory === 'all'
@@ -685,7 +685,7 @@ function WorkspaceSectionHeader({
                 onPress={() => router.push('/guide/create')}
                 className="bg-primary-500 px-5 py-3 rounded-2xl shadow-lg shadow-primary-500/10"
               >
-                <Text className="text-white font-black text-xs">Publish New Content</Text>
+                <Text className="text-white font-bold text-xs">Publish New Content</Text>
               </TouchableOpacity>
             </View>
           )}

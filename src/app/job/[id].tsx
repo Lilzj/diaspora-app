@@ -424,13 +424,13 @@ export default function JobDetailScreen() {
         {/* The job at a glance. */}
         <View className="mx-4 mt-4 p-5 rounded-2xl bg-surface-card border border-subtle">
           <View className="flex-row items-center justify-between gap-3">
-            <Text className="flex-1 text-[11px] font-black uppercase tracking-widest text-content-tertiary" numberOfLines={1}>
+            <Text className="flex-1 text-[11px] font-bold uppercase tracking-widest text-content-tertiary" numberOfLines={1}>
               {[JOB_TYPE_LABELS[job.jobType] ?? job.jobType, category].filter(Boolean).join(' · ')}
             </Text>
             <StandingPill standing={standing} />
           </View>
 
-          <Text className="text-2xl font-black text-content-primary leading-tight mt-3" accessibilityRole="header">
+          <Text className="text-2xl font-bold text-content-primary leading-tight mt-3" accessibilityRole="header">
             {job.title}
           </Text>
 
@@ -440,11 +440,11 @@ export default function JobDetailScreen() {
               accessibilityRole="link"
               accessibilityLabel={`${job.employer.displayName}. Opens the employer's profile.`}
             >
-              <Text className="text-sm font-extrabold text-primary-500">{job.employer.displayName}</Text>
+              <Text className="text-sm font-bold text-primary-500">{job.employer.displayName}</Text>
             </TouchableOpacity>
             {job.employer.isVerified ? (
               <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                <Text className="text-[10px] font-black uppercase text-info-default">✓ Verified employer</Text>
+                <Text className="text-[11px] font-bold uppercase text-info-default">✓ Verified employer</Text>
               </View>
             ) : null}
           </View>
@@ -460,7 +460,7 @@ export default function JobDetailScreen() {
 
           <View className="flex-row items-center mt-2">
             <Ionicons name="cash-outline" size={16} color={tokens.color.text.secondary} />
-            <Text className="text-lg font-black text-content-primary ml-1.5 flex-1">{describeSalary(job.salary)}</Text>
+            <Text className="text-lg font-bold text-content-primary ml-1.5 flex-1">{describeSalary(job.salary)}</Text>
           </View>
 
           {schedule ? (
@@ -491,7 +491,7 @@ export default function JobDetailScreen() {
         {/* The owner's view: the employer's team, the server's answer. */}
         {onTeam ? (
           <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-            <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">Your job</Text>
+            <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your job</Text>
             <Text className="text-sm text-content-secondary mt-1">You manage this job for {job.employer.displayName}.</Text>
 
             {/* Applications only. The posting's own view and save counters read 0
@@ -539,7 +539,7 @@ export default function JobDetailScreen() {
             needs the reports behind it and a reason, which the console asks for. */}
         {staffOnly ? (
           <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-            <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary">Diaspora staff</Text>
+            <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Diaspora staff</Text>
             <Text className="text-sm text-content-secondary mt-1 leading-relaxed">
               This job is {job.employer.displayName}&apos;s. Reports about it are handled in the staff console,
               where the reports are shown and a reason is required.
@@ -749,13 +749,13 @@ export default function JobDetailScreen() {
             className="items-center py-6"
             accessibilityRole="button"
           >
-            <Text className="text-xs text-content-faint font-extrabold uppercase">Report this job</Text>
+            <Text className="text-xs text-content-faint font-bold uppercase">Report this job</Text>
           </TouchableOpacity>
         ) : null}
 
         {similarJobs.length > 0 ? (
           <View className="px-4 pb-10">
-            <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary mb-3">Similar jobs</Text>
+            <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">Similar jobs</Text>
             {similarJobs.map((item) => (
               // `JobCard` reads the wire card shape first; see its header.
               <JobCard key={item.jobId} job={item} />
@@ -799,7 +799,7 @@ const TONE_CARD: Record<JobStanding['tone'], string> = {
 function StandingPill({ standing }: { standing: JobStanding }) {
   return (
     <View className={`px-2.5 py-1 rounded-full ${TONE_PILL[standing.tone]}`}>
-      <Text className={`text-[10px] font-black uppercase tracking-wider ${TONE_TEXT[standing.tone]}`}>{standing.label}</Text>
+      <Text className={`text-[11px] font-bold uppercase tracking-wider ${TONE_TEXT[standing.tone]}`}>{standing.label}</Text>
     </View>
   );
 }
@@ -807,7 +807,7 @@ function StandingPill({ standing }: { standing: JobStanding }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
-      <Text className="text-xs font-black uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
+      <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
       {children}
     </View>
   );
@@ -833,7 +833,7 @@ function DetailLines({
     <Section title={title}>
       {shown.map((line) => (
         <View key={line.lineId} className="flex-row items-start mb-2">
-          <Text className="text-primary-500 font-extrabold mr-2.5">•</Text>
+          <Text className="text-primary-500 font-bold mr-2.5">•</Text>
           <Text className="flex-1 text-sm text-content-secondary leading-relaxed">
             {line.text}
             {markEssential ? (line.isEssential ? ' (essential)' : ' (nice to have)') : ''}
@@ -847,8 +847,8 @@ function DetailLines({
 function Figure({ value, label }: { value: number; label: string }) {
   return (
     <View>
-      <Text className="text-xl font-black text-content-primary">{value}</Text>
-      <Text className="text-[10px] font-bold uppercase tracking-wider text-content-faint mt-0.5">{label}</Text>
+      <Text className="text-xl font-bold text-content-primary">{value}</Text>
+      <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-0.5">{label}</Text>
     </View>
   );
 }

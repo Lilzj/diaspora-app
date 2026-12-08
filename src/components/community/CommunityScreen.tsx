@@ -92,7 +92,7 @@ export function CommunityHeader({
         <Text
           accessibilityRole="header"
           style={{ color: tokens.color.text.primary }}
-          className="text-base font-black tracking-tight"
+          className="text-base font-bold tracking-tight"
           numberOfLines={1}
         >
           {title}

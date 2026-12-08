@@ -15,6 +15,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { fixedColours } from '@/design-system/tokens';
 
 export interface QuickActionProps {
   icon: string;
@@ -79,7 +80,7 @@ export function QuickAction({
             style={{ backgroundColor: tokens.color.warning.solid }}
             className="absolute -top-1 -right-1 w-4 h-4 rounded-full items-center justify-center"
           >
-            <Ionicons name="flask" size={9} color="#FFFFFF" />
+            <Ionicons name="flask" size={9} color={fixedColours.white} />
           </View>
         ) : null}
       </View>
@@ -95,7 +96,7 @@ export function QuickAction({
       {detail ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold text-center mt-0.5"
+          className="text-[11px] font-semibold text-center mt-0.5"
           numberOfLines={1}
         >
           {detail}

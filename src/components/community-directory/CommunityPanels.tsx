@@ -155,7 +155,7 @@ export function CommunityStatisticsPanel({ statistics }: { statistics: Community
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-black uppercase tracking-widest mb-1"
+            className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             Not counted
           </Text>
@@ -171,7 +171,7 @@ export function CommunityStatisticsPanel({ statistics }: { statistics: Community
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[10px] font-semibold leading-relaxed"
+                className="text-[11px] font-semibold leading-relaxed"
               >
                 {metric.reason}
               </Text>
@@ -206,13 +206,13 @@ function MetricGroup({
       <Text
         accessibilityRole="header"
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-black uppercase tracking-widest"
+        className="text-[11px] font-bold uppercase tracking-widest"
       >
         {title}
       </Text>
       <Text
         style={{ color: tokens.color.text.placeholder }}
-        className="text-[10px] font-semibold leading-relaxed mt-0.5 mb-2"
+        className="text-[11px] font-semibold leading-relaxed mt-0.5 mb-2"
       >
         {subtitle}
       </Text>
@@ -237,7 +237,7 @@ function MetricGroup({
                   />
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[9px] font-bold ml-1"
+                    className="text-[11px] font-bold ml-1"
                   >
                     Moderators only
                   </Text>
@@ -280,7 +280,7 @@ export function CommunityComparisonTable({ comparison }: { comparison: Community
             <CommunityAvatar community={community} size={28} />
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[9px] font-bold text-center mt-1"
+              className="text-[11px] font-bold text-center mt-1"
               numberOfLines={2}
             >
               {community.name}
@@ -315,7 +315,7 @@ export function CommunityComparisonTable({ comparison }: { comparison: Community
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="w-[86px] text-[10px] font-bold pr-2"
+              className="w-[86px] text-[11px] font-bold pr-2"
               numberOfLines={2}
             >
               {row.label}
@@ -327,7 +327,7 @@ export function CommunityComparisonTable({ comparison }: { comparison: Community
                   <>
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-xs font-black text-center"
+                      className="text-xs font-bold text-center"
                     >
                       {formatMetric(value.value)}
                       {row.unit ?? ''}
@@ -355,7 +355,7 @@ export function CommunityComparisonTable({ comparison }: { comparison: Community
                     {value.source === 'simulated' ? (
                       <Text
                         style={{ color: tokens.color.warning.default }}
-                        className="text-[8px] font-black uppercase text-center mt-0.5"
+                        className="text-[11px] font-bold uppercase text-center mt-0.5"
                       >
                         est.
                       </Text>
@@ -364,7 +364,7 @@ export function CommunityComparisonTable({ comparison }: { comparison: Community
                 ) : (
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[10px] font-bold text-center"
+                    className="text-[11px] font-bold text-center"
                   >
                     —
                   </Text>
@@ -428,7 +428,7 @@ export function CommunityRuleCard({ rule }: { rule: CommunityRule }) {
         >
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-black"
+            className="text-[11px] font-bold"
           >
             {rule.position}
           </Text>
@@ -452,13 +452,13 @@ export function CommunityRuleCard({ rule }: { rule: CommunityRule }) {
             >
               <Text
                 style={{ color: tokens.color.warning.default }}
-                className="text-[9px] font-black uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider"
               >
                 If this is broken
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}
-                className="text-[10px] font-semibold leading-relaxed mt-0.5"
+                className="text-[11px] font-semibold leading-relaxed mt-0.5"
               >
                 {rule.consequence}
               </Text>
@@ -515,7 +515,7 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
             <Ionicons name="pin" size={11} color={tokens.color.info.default} />
             <Text
               style={{ color: tokens.color.info.default }}
-              className="text-[9px] font-black uppercase tracking-widest ml-1 mr-2"
+              className="text-[11px] font-bold uppercase tracking-widest ml-1 mr-2"
             >
               Pinned
             </Text>
@@ -523,7 +523,7 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
         ) : null}
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-bold flex-1"
+          className="text-[11px] font-bold flex-1"
           numberOfLines={1}
         >
           {attribution}
@@ -531,7 +531,7 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
         {expired ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-black uppercase"
+            className="text-[11px] font-bold uppercase"
           >
             Expired
           </Text>
@@ -597,7 +597,7 @@ export function CommunityRoleHolderCard({
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-10 h-10 rounded-xl items-center justify-center"
       >
-        <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-black">
+        <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-bold">
           {holder.displayName.slice(0, 1).toUpperCase()}
         </Text>
       </View>
@@ -616,7 +616,7 @@ export function CommunityRoleHolderCard({
 
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold mt-0.5"
+          className="text-[11px] font-bold mt-0.5"
         >
           {[holder.areaLabel, holder.languages?.join(' · ')].filter(Boolean).join(' · ')}
         </Text>
@@ -624,7 +624,7 @@ export function CommunityRoleHolderCard({
         {holder.bio ? (
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-semibold leading-relaxed mt-1"
+            className="text-[11px] font-semibold leading-relaxed mt-1"
             numberOfLines={3}
           >
             {holder.bio}
@@ -717,7 +717,7 @@ export function CommunityInitiativeCard({
         >
           <Text
             style={{ color: statusTone.color }}
-            className="text-[8px] font-black uppercase tracking-wider"
+            className="text-[11px] font-bold uppercase tracking-wider"
           >
             {initiative.status}
           </Text>
@@ -726,7 +726,7 @@ export function CommunityInitiativeCard({
         {initiative.targetDate ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[9px] font-bold"
+            className="text-[11px] font-bold"
           >
             aiming for {formatInitiativeDate(initiative.targetDate)}
           </Text>
@@ -746,7 +746,7 @@ export function CommunityInitiativeCard({
 
       <Text
         style={{ color: tokens.color.text.secondary }}
-        className="text-[10px] font-bold mt-2"
+        className="text-[11px] font-bold mt-2"
       >
         {initiativeCounts(initiative)}
         {initiative.isParticipant ? ' · you are taking part' : ''}
@@ -755,7 +755,7 @@ export function CommunityInitiativeCard({
       {organisers ? (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[9px] font-bold mt-1"
+          className="text-[11px] font-bold mt-1"
         >
           Organised by {organisers}
         </Text>
@@ -827,20 +827,20 @@ export function CommunityReportCard({
           >
             <Text
               style={{ color: statusTone.color }}
-              className="text-[8px] font-black uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
             >
               {report.status}
             </Text>
           </View>
           <Text
             style={{ color: tokens.color.text.secondary }}
-            className="text-[10px] font-black uppercase tracking-wider ml-2"
+            className="text-[11px] font-bold uppercase tracking-wider ml-2"
           >
             {report.reason}
           </Text>
         </View>
 
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[9px] font-bold">
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
           {age}
         </Text>
       </View>
@@ -849,7 +849,7 @@ export function CommunityReportCard({
         <Ionicons name="flag-outline" size={11} color={tokens.color.text.placeholder} />
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-bold ml-1"
+          className="text-[11px] font-bold ml-1"
         >
           {report.reporterCount} {report.reporterCount === 1 ? 'report' : 'reports'} · about a{' '}
           {report.contentType}
@@ -872,7 +872,7 @@ export function CommunityReportCard({
       ) : (
         <Text
           style={{ color: tokens.color.text.placeholder }}
-          className="text-[10px] font-semibold italic"
+          className="text-[11px] font-semibold italic"
         >
           No excerpt was shared with this report.
         </Text>
@@ -881,7 +881,7 @@ export function CommunityReportCard({
       {report.note ? (
         <Text
           style={{ color: tokens.color.text.secondary }}
-          className="text-[10px] font-semibold leading-relaxed mt-2"
+          className="text-[11px] font-semibold leading-relaxed mt-2"
         >
           {report.note}
         </Text>

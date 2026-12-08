@@ -74,7 +74,7 @@ import { countryByCode } from '@/lib/platform/calling-code';
 import { guideCountryOptions } from '@/lib/domain/guide-countries';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { Ionicons } from '@expo/vector-icons';
-import { useThemeTokens } from '@/design-system';
+import { palettes, useThemeTokens } from '@/design-system';
 import { useGuideCategories, usePublishNewGuide } from '@/hooks/guides';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
@@ -354,7 +354,7 @@ export default function CreateGuideScreen() {
         const url = token.replace('[IMAGE]', '').replace('[/IMAGE]', '').trim();
         return (
           <View key={index} className="rounded-xl overflow-hidden my-3 border border-faint">
-            <Text className="bg-surface-muted px-3 py-1 text-[10px] text-content-faint font-extrabold uppercase">Image Attachment</Text>
+            <Text className="bg-surface-muted px-3 py-1 text-[11px] text-content-faint font-bold uppercase">Image Attachment</Text>
             <Text className="text-xs text-content-muted p-2" numberOfLines={1}>{url}</Text>
           </View>
         );
@@ -367,7 +367,7 @@ export default function CreateGuideScreen() {
         return (
           <TouchableOpacity key={index} className="my-2 py-1 px-3 border border-subtle bg-surface-muted rounded-lg inline-flex flex-row items-center justify-between">
             <Text className="text-xs font-bold text-primary-500 underline">{label}</Text>
-            <Text className="text-[10px] text-content-faint font-semibold">{url}</Text>
+            <Text className="text-[11px] text-content-faint font-semibold">{url}</Text>
           </TouchableOpacity>
         );
       }
@@ -621,7 +621,7 @@ export default function CreateGuideScreen() {
       <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Write a guide" />
         <ScrollView className="flex-1 px-6 pt-6">
-          <Text className="text-lg font-black text-content-primary mb-2">Publishing guides is locked for now</Text>
+          <Text className="text-lg font-bold text-content-primary mb-2">Publishing guides is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Publishing a guide needs a verified Diaspora account. Once your account is verified, you
             can write and publish straight away.
@@ -676,7 +676,7 @@ export default function CreateGuideScreen() {
                   accessibilityLabel="Loading guide categories"
                   className="py-6 items-center"
                 >
-                  <ActivityIndicator color="#F59300" />
+                  <ActivityIndicator color={palettes.primary[500]} />
                 </View>
               ) : categories.length === 0 ? (
                 <View className="bg-surface-background border border-subtle rounded-2xl p-4">
@@ -745,20 +745,20 @@ export default function CreateGuideScreen() {
               {/* AI Assistant panel triggers */}
               <View className="flex-row justify-between mb-4">
                 <TouchableOpacity onPress={() => triggerAiAction('outline')} className="bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
-                  <Text className="text-[10px] font-extrabold text-content-tertiary">🪄 AI Outline</Text>
+                  <Text className="text-[11px] font-bold text-content-tertiary">🪄 AI Outline</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => triggerAiAction('improve')} className="bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
-                  <Text className="text-[10px] font-extrabold text-content-tertiary">✨ AI Improve</Text>
+                  <Text className="text-[11px] font-bold text-content-tertiary">✨ AI Improve</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => triggerAiAction('title')} className="bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
-                  <Text className="text-[10px] font-extrabold text-content-tertiary">💡 AI Titles</Text>
+                  <Text className="text-[11px] font-bold text-content-tertiary">💡 AI Titles</Text>
                 </TouchableOpacity>
               </View>
 
               {/* AI Loading State or Suggestions output */}
               {aiLoading && (
                 <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-4 flex-row items-center">
-                  <ActivityIndicator size="small" color="#F59300" className="mr-3" />
+                  <ActivityIndicator size="small" color={palettes.primary[500]} className="mr-3" />
                   <Text className="text-xs text-content-tertiary font-medium">{aiLoadingText}</Text>
                 </View>
               )}
@@ -767,7 +767,7 @@ export default function CreateGuideScreen() {
                 <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-4">
                   <Text className="text-xs text-content-secondary leading-relaxed font-semibold">{aiSuggestions}</Text>
                   <TouchableOpacity onPress={() => setAiSuggestions(null)} className="mt-2 align-self-end">
-                    <Text className="text-[10px] font-bold text-primary-500 uppercase">Dismiss</Text>
+                    <Text className="text-[11px] font-bold text-primary-500 uppercase">Dismiss</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -775,19 +775,19 @@ export default function CreateGuideScreen() {
               {/* Formatting Toolbar */}
               <View className="flex-row items-center border border-subtle bg-surface-muted rounded-t-2xl p-2.5 gap-2">
                 <TouchableOpacity onPress={() => insertTag('tip')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[10px] font-extrabold text-content-secondary">💡 Tip</Text>
+                  <Text className="text-[11px] font-bold text-content-secondary">💡 Tip</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => insertTag('warning')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[10px] font-extrabold text-content-secondary">⚠️ Warn</Text>
+                  <Text className="text-[11px] font-bold text-content-secondary">⚠️ Warn</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => insertTag('callout')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[10px] font-extrabold text-content-secondary">💬 Notice</Text>
+                  <Text className="text-[11px] font-bold text-content-secondary">💬 Notice</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => insertTag('bullet')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[10px] font-extrabold text-content-secondary">• List</Text>
+                  <Text className="text-[11px] font-bold text-content-secondary">• List</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => insertTag('link')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[10px] font-extrabold text-content-secondary">🔗 Link</Text>
+                  <Text className="text-[11px] font-bold text-content-secondary">🔗 Link</Text>
                 </TouchableOpacity>
               </View>
 
@@ -849,7 +849,7 @@ export default function CreateGuideScreen() {
               {/* Published Article View representation */}
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Article Layout Representation</Text>
               <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
-                <Text className="text-xs font-extrabold text-primary-500 uppercase tracking-wider mb-2">
+                <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider mb-2">
                   {categories.find((category) => category.key === selectedCategory)?.name ??
                     selectedCategory ??
                     'UNFILED'}{' '}

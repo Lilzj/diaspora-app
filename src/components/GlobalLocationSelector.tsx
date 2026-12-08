@@ -23,6 +23,7 @@ import { ListState } from '@/components/ListState';
 import { useThemeTokens } from '@/design-system';
 import { useSavedPlaces, useSavePlace } from '@/hooks/saved-places';
 import { DEFAULT_SAVED_LABELS } from '@/lib/location/saved-places';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 interface GlobalLocationSelectorProps {
   visible: boolean;
@@ -202,14 +203,14 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           {/* Title Row */}
           <View className="flex-row justify-between items-center mb-6">
             <View>
-              <Text className="text-2xl font-black text-content-primary tracking-tight">Location Context</Text>
+              <Text className="text-2xl font-bold text-content-primary tracking-tight">Location Context</Text>
               <Text className="text-xs font-bold text-content-faint mt-0.5">Where are you looking for services?</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
               className="p-2.5 bg-surface-muted rounded-full active:scale-95"
             >
-              <Ionicons name="close" size={20} color="#6B7280" />
+              <Ionicons name="close" size={20} color={palettes.neutral[500]} />
             </TouchableOpacity>
           </View>
 
@@ -218,15 +219,15 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
             <View className="flex-row items-center flex-1 pr-3">
               <Text className="text-2xl mr-3">{activeLocation.flag}</Text>
               <View className="flex-1">
-                <Text className="text-[10px] font-black text-primary-500 uppercase tracking-widest">Active Discovery Location</Text>
-                <Text className="text-base font-extrabold text-content-primary mt-0.5 leading-snug">
+                <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">Active Discovery Location</Text>
+                <Text className="text-base font-bold text-content-primary mt-0.5 leading-snug">
                   {locationLabel(activeLocation)}
                 </Text>
               </View>
             </View>
             <View className="bg-surface-muted px-2.5 py-1 rounded-full flex-row items-center">
               <View className="w-1.5 h-1.5 bg-success-default rounded-full mr-1.5" />
-              <Text className="text-[10px] font-extrabold text-success-default uppercase">ACTIVE</Text>
+              <Text className="text-[11px] font-bold text-success-default uppercase">ACTIVE</Text>
             </View>
           </View>
 
@@ -238,32 +239,32 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
               className="flex-1 flex-row items-center justify-center bg-primary-500 h-12 rounded-xl px-4 active:bg-primary-600"
             >
               {gpsDetecting ? (
-                <ActivityIndicator color="#FFF" size="small" />
+                <ActivityIndicator color={fixedColours.white} size="small" />
               ) : (
                 <>
-                  <Ionicons name="location" size={16} color="#FFF" className="mr-2" />
-                  <Text className="text-white font-extrabold text-sm ml-1">Use GPS Location</Text>
+                  <Ionicons name="location" size={16} color={fixedColours.white} className="mr-2" />
+                  <Text className="text-white font-bold text-sm ml-1">Use GPS Location</Text>
                 </>
               )}
             </TouchableOpacity>
 
             <View className="bg-surface-background border border-subtle h-12 rounded-xl px-4 flex-row items-center gap-3">
               <View className="flex-row items-center mr-1">
-                <Ionicons name="airplane" size={16} color={store.travelMode ? '#F59300' : '#6B7280'} />
+                <Ionicons name="airplane" size={16} color={store.travelMode ? palettes.primary[500] : palettes.neutral[500]} />
                 <Text className="text-xs font-bold text-content-primary ml-1.5">Travel Mode</Text>
               </View>
               <Switch
                 value={store.travelMode}
                 onValueChange={handleTravelToggle}
-                trackColor={{ false: '#E5E7EB', true: '#FED7AA' }}
-                thumbColor={store.travelMode ? '#F59300' : '#F3F4F6'}
+                trackColor={{ false: palettes.neutral[200], true: palettes.primary[200] }}
+                thumbColor={store.travelMode ? palettes.primary[500] : palettes.neutral[100]}
               />
             </View>
           </View>
 
           {gpsError && (
             <View className="bg-surface-muted border border-subtle p-3 rounded-xl mb-4 flex-row items-center">
-              <Ionicons name="alert-circle" size={16} color="#DC2626" />
+              <Ionicons name="alert-circle" size={16} color={statusColours.error.solid} />
               <Text className="text-xs font-bold text-error-default ml-2 flex-1">{gpsError}</Text>
               {/* Android shows its permission dialog only so many times; after
                   that, Settings is the only way to grant it. */}
@@ -277,7 +278,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                   accessibilityRole="button"
                   className="ml-2 bg-surface-card px-3 py-1.5 rounded-lg"
                 >
-                  <Text className="text-xs font-black text-error-default">Open Settings</Text>
+                  <Text className="text-xs font-bold text-error-default">Open Settings</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -285,7 +286,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
 
           {/* Search Input */}
           <View className="flex-row items-center bg-surface-muted rounded-2xl h-14 px-4 mb-4 border border-subtle/50">
-            <Ionicons name="search" size={20} color="#9CA3AF" className="mr-3" />
+            <Ionicons name="search" size={20} color={palettes.neutral[400]} className="mr-3" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -297,7 +298,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity onPress={() => setSearchQuery('')} className="p-1">
-                <Ionicons name="close-circle" size={18} color="#9CA3AF" />
+                <Ionicons name="close-circle" size={18} color={palettes.neutral[400]} />
               </TouchableOpacity>
             )}
           </View>
@@ -306,7 +307,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           <View className="flex-1">
             {loading ? (
               <View className="flex-1 justify-center items-center">
-                <ActivityIndicator color="#F59300" size="large" />
+                <ActivityIndicator color={palettes.primary[500]} size="large" />
                 <Text className="text-xs font-bold text-content-faint mt-2">Searching places...</Text>
               </View>
             ) : searchQuery.length > 0 ? (
@@ -316,7 +317,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                 keyExtractor={(item) => item.placeId}
                 ListFooterComponent={
                   attribution && searchResults.length > 0 ? (
-                    <Text className="text-[10px] text-content-faint px-2 pt-2">Powered by {attribution}</Text>
+                    <Text className="text-[11px] text-content-faint px-2 pt-2">Powered by {attribution}</Text>
                   ) : undefined
                 }
                 renderItem={({ item }) => (
@@ -326,14 +327,14 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                   >
                     <Text className="text-2xl mr-4">📍</Text>
                     <View className="flex-1">
-                      <Text className="text-sm font-extrabold text-content-primary leading-snug">
+                      <Text className="text-sm font-bold text-content-primary leading-snug">
                         {item.mainText || item.text}
                       </Text>
                       {item.secondaryText ? (
                         <Text className="text-xs text-content-muted font-semibold mt-0.5">{item.secondaryText}</Text>
                       ) : null}
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color="#D1D5DB" />
+                    <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
                   </TouchableOpacity>
                 )}
                 ListEmptyComponent={
@@ -373,7 +374,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                       has been forgotten.
                     </Text>
                     <TouchableOpacity onPress={savedPlaces.refetch} className="mt-2">
-                      <Text className="text-xs font-black text-primary-600 uppercase">Try again</Text>
+                      <Text className="text-xs font-bold text-primary-600 uppercase">Try again</Text>
                     </TouchableOpacity>
                   </View>
                 ) : null}
@@ -395,11 +396,11 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                             <Ionicons
                               name={key === 'Home' ? 'home' : key === 'Work' ? 'briefcase' : 'school'}
                               size={18}
-                              color={loc ? '#F59300' : '#9CA3AF'}
+                              color={loc ? palettes.primary[500] : palettes.neutral[400]}
                             />
                           </View>
                           <View className="flex-1">
-                            <Text className="text-sm font-extrabold text-content-primary">{key}</Text>
+                            <Text className="text-sm font-bold text-content-primary">{key}</Text>
                             <Text className="text-xs text-content-muted font-semibold mt-0.5">
                               {savedPlaces.isLoading
                                 ? 'Loading…'
@@ -419,7 +420,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                             accessibilityLabel={`Forget your saved ${key}`}
                             className="p-1 active:opacity-60"
                           >
-                            <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                            <Ionicons name="trash-outline" size={16} color={statusColours.error.solid} />
                           </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
@@ -428,7 +429,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                             accessibilityLabel={`Save where you are now as ${key}`}
                             className="bg-surface-muted border border-subtle px-3 py-1.5 rounded-lg active:bg-subtle"
                           >
-                            <Text className="text-[10px] font-black text-content-secondary uppercase">SAVE ACTIVE</Text>
+                            <Text className="text-[11px] font-bold text-content-secondary uppercase">SAVE ACTIVE</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -457,9 +458,9 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                         onPress={() => chooseSaved(item)}
                         className="flex-row items-center py-3 border-b border-faint active:opacity-75"
                       >
-                        <Ionicons name="time-outline" size={16} color="#9CA3AF" className="mr-3" />
+                        <Ionicons name="time-outline" size={16} color={palettes.neutral[400]} className="mr-3" />
                         <View className="flex-1">
-                          <Text className="text-sm font-extrabold text-content-primary">{item.neighborhood}</Text>
+                          <Text className="text-sm font-bold text-content-primary">{item.neighborhood}</Text>
                           <Text className="text-xs text-content-muted font-semibold mt-0.5">{item.cityName}</Text>
                         </View>
                         <Text className="text-lg mr-1">{item.flag}</Text>

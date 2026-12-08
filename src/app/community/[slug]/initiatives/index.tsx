@@ -84,14 +84,14 @@ export default function CommunityInitiativesRoute() {
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
-            className="text-base font-black"
+            className="text-base font-bold"
           >
             Initiatives
           </Text>
           {community.data ? (
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[10px] font-bold"
+              className="text-[11px] font-bold"
               numberOfLines={1}
             >
               {community.data.name} · {communityOriginLabel(community.data)}

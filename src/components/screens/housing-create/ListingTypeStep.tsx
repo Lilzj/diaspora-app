@@ -23,7 +23,7 @@ export function ListingTypeStep({ catalogue }: ListingTypeStepProps) {
         Choose the rental classification and specify the property layout type.
       </Text>
 
-      <Text className="text-xs font-extrabold text-content-faint uppercase tracking-widest mb-3">Listing Type</Text>
+      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Listing Type</Text>
       <View className="flex-row mb-6 bg-surface-background p-1.5 rounded-2xl border border-subtle">
         {(['Rent', 'Share'] as const).map((type) => {
           const isSel = listingType === type;

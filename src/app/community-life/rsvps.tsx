@@ -115,7 +115,7 @@ export default function MyRsvpsScreen() {
               ) : (
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-[11px] font-black uppercase tracking-widest"
+                  className="text-[11px] font-bold uppercase tracking-widest"
                 >
                   Load more
                 </Text>
@@ -189,7 +189,7 @@ function RsvpRow({ entry }: { entry: MyRsvp }) {
               ? tokens.color.warning.default
               : tokens.color.text.secondary,
           }}
-          className="text-[10px] font-black uppercase tracking-wider"
+          className="text-[11px] font-bold uppercase tracking-wider"
         >
           {describeRsvp(rsvp)}
         </Text>

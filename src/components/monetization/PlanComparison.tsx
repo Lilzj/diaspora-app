@@ -93,7 +93,7 @@ export function PlanComparisonTable({
                 >
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-xs font-black tracking-tight text-center"
+                    className="text-xs font-bold tracking-tight text-center"
                     numberOfLines={2}
                   >
                     {plan.name}
@@ -107,7 +107,7 @@ export function PlanComparisonTable({
                   {isCurrent ? (
                     <Text
                       style={{ color: tokens.color.primary[600] }}
-                      className="text-[9px] font-black uppercase tracking-widest mt-1"
+                      className="text-[11px] font-bold uppercase tracking-widest mt-1"
                     >
                       Current
                     </Text>
@@ -154,7 +154,7 @@ export function PlanComparisonTable({
                     ) : value ? (
                       <Text
                         style={{ color: tokens.color.text.primary }}
-                        className="text-[11px] font-black text-center"
+                        className="text-[11px] font-bold text-center"
                         numberOfLines={1}
                       >
                         {describeEntitlementValue(value)}
@@ -184,7 +184,7 @@ export function PlanComparisonTable({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           className="flex-row items-center justify-center py-3 mt-1"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-black">
+          <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
             {showShared ? 'Hide' : `Show ${shared.length} more`} every plan includes
           </Text>
           <Ionicons

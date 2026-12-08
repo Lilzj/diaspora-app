@@ -183,7 +183,7 @@ export function usePostsTab({
           <Card style={{ marginBottom: 12 }}>
             <Text
               style={{ color: tokens.color.text.placeholder }}
-              className="text-[9px] font-black uppercase tracking-widest mb-2"
+              className="text-[11px] font-bold uppercase tracking-widest mb-2"
             >
               Posting as {organizationName}
             </Text>
@@ -279,7 +279,7 @@ export function usePostsTab({
         {announcements.length > 0 && canPublish ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[10px] font-medium leading-relaxed mt-2 px-1"
+            className="text-[11px] font-medium leading-relaxed mt-2 px-1"
           >
             Editing and deleting a published post are not available yet — the organisation service
             exposes publishing and listing only.
