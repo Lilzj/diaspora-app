@@ -15,9 +15,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 
+import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { useMyOrganizations } from '@/hooks/community-life';
 import type { MyProgrammeOrganization } from '@/lib/api/community-programme-api';
 
@@ -79,26 +81,14 @@ export const OrganizationSwitcher: React.FC = () => {
 
   return (
     <View className="mb-6">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mb-4">
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.key;
-          return (
-            <TouchableOpacity
-              key={tab.key}
-              onPress={() => setActiveTab(tab.key)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isActive }}
-              className={`px-4 py-2 rounded-full mr-2 ${
-                isActive ? 'bg-primary-500' : 'bg-surface-card border border-subtle'
-              }`}
-            >
-              <Text className={`text-xs font-bold ${isActive ? 'text-white' : 'text-content-secondary'}`}>
-                {tab.label} {countFor(tab.key)}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      <FilterChips
+        options={TABS.map((tab) => ({ value: tab.key, label: tab.label, count: countFor(tab.key) }))}
+        value={activeTab}
+        onChange={setActiveTab}
+        size="sm"
+        accessibilityLabel="Filter by your role"
+        className="mb-4"
+      />
 
       {filtered.map((org: MyProgrammeOrganization) => (
         <View
@@ -113,16 +103,12 @@ export const OrganizationSwitcher: React.FC = () => {
               <Text className="text-xs font-semibold text-content-muted mt-0.5">Your role: {org.role}</Text>
             </View>
           </View>
-          <TouchableOpacity
-            onPress={() => router.push(`/community-life/org/${encodeURIComponent(org.organizationId)}` as never)}
-            accessibilityRole="button"
+          <Button
+            label={tabOf(org.role) === 'member' ? 'Open organisation' : 'Manage organisation'}
             accessibilityLabel={`Open ${org.name}`}
-            className="bg-primary-500 rounded-full py-3 items-center mt-3"
-          >
-            <Text className="text-xs font-bold text-white">
-              {tabOf(org.role) === 'member' ? 'Open organisation' : 'Manage organisation'}
-            </Text>
-          </TouchableOpacity>
+            onPress={() => router.push(`/community-life/org/${encodeURIComponent(org.organizationId)}` as never)}
+            className="mt-3"
+          />
         </View>
       ))}
     </View>

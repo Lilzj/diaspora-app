@@ -21,12 +21,13 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Chip as SelectableChip } from '@/components/Chip';
+import type { IconName } from '@/components/Icon';
 import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/entitlements';
 import { pricePerMonth } from '@/lib/domain/pricing';
 import { PriceTag } from './PriceTag';
 import type { PlanView } from '@/types/monetization';
-import { fixedColours } from '@/design-system/tokens';
 
 export interface PlanCardProps {
   view: PlanView;
@@ -99,8 +100,8 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
       accessibilityLabel={spoken}
       style={{
         backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
+        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
+        borderWidth: 2,
       }}
       className="rounded-3xl p-5"
     >
@@ -245,40 +246,20 @@ export function AudiencePicker({
   selected: string | null;
   onSelect: (key: string) => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <View accessibilityRole="radiogroup" className="flex-row flex-wrap" style={{ gap: 8 }}>
-      {audiences.map((audience) => {
-        const isSelected = selected === audience.key;
-        return (
-          <TouchableOpacity
-            key={audience.key}
-            onPress={() => onSelect(audience.key)}
-            activeOpacity={0.8}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
-            accessibilityLabel={`${audience.title}. ${audience.subtitle}`}
-            style={{
-              backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-            }}
-            className="flex-row items-center rounded-full border px-3.5 py-2"
-          >
-            <Ionicons
-              name={audience.icon as never}
-              size={14}
-              color={isSelected ? fixedColours.white : tokens.color.text.secondary}
-            />
-            <Text
-              style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
-              className="text-xs font-bold ml-1.5"
-            >
-              {audience.title}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+      {audiences.map((audience) => (
+        <SelectableChip
+          key={audience.key}
+          label={audience.title}
+          icon={audience.icon as IconName}
+          selected={selected === audience.key}
+          onPress={() => onSelect(audience.key)}
+          size="sm"
+          accessibilityRole="radio"
+          accessibilityLabel={`${audience.title}. ${audience.subtitle}`}
+        />
+      ))}
     </View>
   );
 }

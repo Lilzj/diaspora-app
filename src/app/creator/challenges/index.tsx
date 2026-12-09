@@ -9,10 +9,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { ChallengeCard, CreatorCardSkeleton, CreatorScreen } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
 import { useCreatorAccess, useCreatorChallenges } from '@/hooks/creator-economy';
@@ -88,33 +89,13 @@ export default function CreatorChallengesScreen() {
           }}
           className="border-b px-5 py-3"
         >
-          <View
-            style={{ backgroundColor: tokens.color.surface.background }}
-            className="flex-row rounded-2xl p-1"
-            accessibilityRole="tablist"
-          >
-            {GROUPS.map((item) => {
-              const isActive = group === item.key;
-              return (
-                <Pressable
-                  key={item.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`${item.label} challenges`}
-                  onPress={() => setGroup(item.key)}
-                  style={{ backgroundColor: isActive ? tokens.color.primary[500] : 'transparent' }}
-                  className="flex-1 rounded-xl py-2.5 items-center"
-                >
-                  <Text
-                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <SegmentedControl
+            segments={GROUPS.map((item) => ({ value: item.key, label: item.label }))}
+            value={group}
+            onChange={setGroup}
+            size="sm"
+            accessibilityLabel="Challenges"
+          />
         </View>
       }
     >

@@ -26,13 +26,13 @@ export function EventsTabBar({ tabs }: EventsTabBarProps) {
             key={tab.key}
             onPress={() => setActiveTab(tab.key)}
             className={`flex-row items-center py-3.5 px-3 border-b-2 ${
-                isActive ? 'border-primary-500' : 'border-transparent'
+                isActive ? 'border-selection-indicator' : 'border-transparent'
               }`}
           >
             <Text className="text-sm mr-1.5">{tab.icon}</Text>
             <Text
               className={`text-xs font-bold ${
-                  isActive ? 'text-primary-500' : 'text-content-muted'
+                  isActive ? 'text-content-primary' : 'text-content-muted'
                 }`}
             >
               {tab.label}

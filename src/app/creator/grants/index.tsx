@@ -14,8 +14,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Chip } from '@/components/Chip';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import {
   CreatorCardSkeleton,
   CreatorScreen,
@@ -117,45 +119,21 @@ export default function CommunityGrantsScreen() {
           }}
           className="border-b px-5 py-3"
         >
-          <View
-            style={{ backgroundColor: tokens.color.surface.background }}
-            className="flex-row rounded-2xl p-1"
-            accessibilityRole="tablist"
-          >
-            {(
-              [
-                { key: 'open', label: 'Open' },
-                {
-                  key: 'mine',
-                  label: applications.applications.length
-                    ? `Mine (${applications.applications.length})`
-                    : 'Mine',
-                },
-              ] as { key: Tab; label: string }[]
-            ).map((item) => {
-              const isActive = tab === item.key;
-              return (
-                <Pressable
-                  key={item.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={
-                    item.key === 'open' ? 'Open grants' : 'Your grant applications'
-                  }
-                  onPress={() => setTab(item.key)}
-                  style={{ backgroundColor: isActive ? tokens.color.primary[500] : 'transparent' }}
-                  className="flex-1 rounded-xl py-2.5 items-center"
-                >
-                  <Text
-                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <SegmentedControl
+            segments={[
+              { value: 'open', label: 'Open' },
+              {
+                value: 'mine',
+                label: applications.applications.length
+                  ? `Mine (${applications.applications.length})`
+                  : 'Mine',
+              },
+            ]}
+            value={tab}
+            onChange={setTab}
+            size="sm"
+            accessibilityLabel="Grants"
+          />
         </View>
       }
     >
@@ -196,34 +174,17 @@ export default function CommunityGrantsScreen() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ paddingRight: 16, paddingBottom: 14 }}
               >
-                {categories.map((item) => {
-                  const isActive = category === item;
-                  return (
-                    <Pressable
-                      key={item}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isActive }}
-                      accessibilityLabel={item === 'all' ? 'All categories' : `${grantCategoryLabel(item)} grants`}
-                      onPress={() => setCategory(item)}
-                      style={{
-                        backgroundColor: isActive
-                          ? tokens.color.primary[500]
-                          : tokens.color.surface.card,
-                        borderColor: isActive
-                          ? tokens.color.primary[500]
-                          : tokens.color.border.default,
-                      }}
-                      className="rounded-full border px-3.5 py-2 mr-2"
-                    >
-                      <Text
-                        style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                        className="text-[11px] font-bold"
-                      >
-                        {item === 'all' ? 'All' : grantCategoryLabel(item)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                {categories.map((item) => (
+                  <Chip
+                    key={item}
+                    label={item === 'all' ? 'All' : grantCategoryLabel(item)}
+                    selected={category === item}
+                    accessibilityLabel={item === 'all' ? 'All categories' : `${grantCategoryLabel(item)} grants`}
+                    onPress={() => setCategory(item)}
+                    size="sm"
+                    className="mr-2"
+                  />
+                ))}
               </ScrollView>
             ) : null}
 

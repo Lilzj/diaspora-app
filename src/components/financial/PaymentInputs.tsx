@@ -18,12 +18,13 @@
 
 import React, { useMemo } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { fontWeight as weight, useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
+import type { IconName } from '@/components/Icon';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
 import { amountPlaceholder, formatMoney, parseAmountInput, resolveCurrency } from '@/lib/domain/money';
 import type { CurrencyFact, Money, PaymentMethodKind, Wallet } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 // ── Amount field ─────────────────────────────────────────────────────────────
 
@@ -262,54 +263,26 @@ export function MethodPicker({
               : hint;
 
         return (
-          <TouchableOpacity
+          <ChoiceCard
             key={method}
+            title={label}
+            icon={icon as IconName}
+            selected={isSelected}
             onPress={() => !disabled && onSelect(method)}
-            activeOpacity={disabled ? 1 : 0.7}
             disabled={disabled}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected, disabled }}
             accessibilityLabel={`${label}${detail ? `. ${detail}` : ''}`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              borderWidth: isSelected ? 2 : 1,
-              opacity: disabled ? 0.5 : 1,
-            }}
-            className="flex-row items-center rounded-2xl px-4 py-3.5"
           >
-            <Ionicons
-              name={icon as never}
-              size={20}
-              color={isSelected ? tokens.color.primary[500] : tokens.color.text.secondary}
-            />
-
-            <View className="flex-1 ml-3">
-              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-                {label}
+            {detail ? (
+              <Text
+                style={{
+                  color: walletShort || walletFrozen ? tokens.color.error.default : tokens.color.text.placeholder,
+                }}
+                className="text-[11px] font-semibold mt-0.5"
+              >
+                {detail}
               </Text>
-              {detail ? (
-                <Text
-                  style={{
-                    color: walletShort || walletFrozen ? tokens.color.error.default : tokens.color.text.placeholder,
-                  }}
-                  className="text-[11px] font-semibold mt-0.5"
-                >
-                  {detail}
-                </Text>
-              ) : null}
-            </View>
-
-            <View
-              style={{
-                borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                backgroundColor: isSelected ? tokens.color.primary[500] : 'transparent',
-              }}
-              className="w-5 h-5 rounded-full border-2 items-center justify-center"
-            >
-              {isSelected ? <Ionicons name="checkmark" size={12} color={fixedColours.white} /> : null}
-            </View>
-          </TouchableOpacity>
+            ) : null}
+          </ChoiceCard>
         );
       })}
     </View>
@@ -368,22 +341,15 @@ export function PromotionField({
           />
         </View>
 
-        <TouchableOpacity
+        <Button
+          label="Apply"
+          fullWidth={false}
           onPress={onApply}
-          disabled={value.trim().length === 0 || isApplying}
-          activeOpacity={0.8}
-          accessibilityRole="button"
+          disabled={value.trim().length === 0}
+          isLoading={isApplying}
+          loadingLabel="Checking"
           accessibilityLabel="Apply promotion code"
-          accessibilityState={{ disabled: value.trim().length === 0 || isApplying }}
-          style={{
-            backgroundColor: value.trim().length === 0 ? tokens.color.neutral[200] : tokens.color.primary[500],
-          }}
-          className="rounded-2xl px-5 items-center justify-center"
-        >
-          <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-            {isApplying ? 'Checking' : 'Apply'}
-          </Text>
-        </TouchableOpacity>
+        />
       </View>
 
       {result ? (

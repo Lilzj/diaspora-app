@@ -30,10 +30,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import type { AutomationOwnerKind } from '@/types/automation';
 
 /** How each scope reads, and what it means. One place, so screens agree. */
@@ -99,8 +100,6 @@ export interface ScopePickerProps {
 }
 
 export function ScopePicker({ scopes, selected, onSelect, compact = false }: ScopePickerProps) {
-  const { tokens } = useTheme();
-
   // One scope is not a choice. Rendering a picker with a single option teaches
   // somebody that a control does something when it does not.
   if (scopes.length <= 1) return null;
@@ -117,36 +116,19 @@ export function ScopePicker({ scopes, selected, onSelect, compact = false }: Sco
       >
         {scopes.map((scope) => {
           const presentation = SCOPE_PRESENTATION[scope];
-          const isSelected = selected === scope;
 
           return (
-            <Pressable
+            <Chip
               key={scope}
+              label={presentation.label}
+              icon={presentation.icon}
+              size="sm"
+              selected={selected === scope}
               accessibilityRole="radio"
-              accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={presentation.label}
               accessibilityHint={presentation.description}
               onPress={() => onSelect(scope)}
-              style={{
-                backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.border,
-              }}
-              className="flex-row items-center rounded-full border px-3.5 py-2 mr-2 h-9"
-            >
-              <Ionicons
-                name={presentation.icon}
-                size={13}
-                color={isSelected ? tokens.color.text.inverse : tokens.color.text.secondary}
-              />
-              <Text
-                style={{
-                  color: isSelected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                }}
-                className="text-[11px] font-bold ml-1.5"
-              >
-                {presentation.label}
-              </Text>
-            </Pressable>
+              className="mr-2"
+            />
           );
         })}
       </ScrollView>
@@ -161,53 +143,19 @@ export function ScopePicker({ scopes, selected, onSelect, compact = false }: Sco
     >
       {scopes.map((scope) => {
         const presentation = SCOPE_PRESENTATION[scope];
-        const isSelected = selected === scope;
 
         return (
-          <Pressable
+          <ChoiceCard
             key={scope}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
+            title={presentation.label}
+            description={presentation.description}
+            icon={presentation.icon}
+            selected={selected === scope}
+            onPress={() => onSelect(scope)}
             accessibilityLabel={presentation.label}
             accessibilityHint={presentation.description}
-            onPress={() => onSelect(scope)}
-            style={{
-              backgroundColor: isSelected
-                ? `${tokens.color.primary[500]}12`
-                : tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.border,
-            }}
-            className="rounded-2xl border p-3.5 mb-2 flex-row items-center"
-          >
-            {/* The glyph carries selection for anybody who cannot distinguish
-                the border colour. §62. */}
-            <Ionicons
-              name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-              size={18}
-              color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
-            />
-
-            <View className="flex-1 ml-2.5">
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-bold"
-              >
-                {presentation.label}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-medium mt-0.5"
-              >
-                {presentation.description}
-              </Text>
-            </View>
-
-            <Ionicons
-              name={presentation.icon}
-              size={18}
-              color={tokens.color.text.placeholder}
-            />
-          </Pressable>
+            className="mb-2"
+          />
         );
       })}
     </View>

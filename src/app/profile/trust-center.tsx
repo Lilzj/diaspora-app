@@ -32,6 +32,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
+import { Tabs } from '@/components/Tabs';
 import { useFeatureRequirements, useMyVerifications, useTrustProfile, useTrustTimeline } from '@/hooks/trust';
 import { useEmailIdentity } from '@/hooks/integrations';
 import {
@@ -263,24 +264,16 @@ export default function TrustCenterScreen() {
         </View>
 
         {/* Tab Selector */}
-        <View className="flex-row bg-surface-card border-b border-faint">
-          {([
-            { id: 'overview', label: 'Verifications' },
-            { id: 'unlocks', label: 'Feature Gates' },
-            { id: 'journey', label: 'Trust Journey' },
-          ] as const).map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <TouchableOpacity
-                key={tab.id}
-                onPress={() => setActiveTab(tab.id)}
-                className={`flex-1 items-center py-4 border-b-2 ${active ? 'border-primary-500' : 'border-transparent'}`}
-              >
-                <Text className={`text-xs font-bold ${active ? 'text-primary-500' : 'text-content-muted'}`}>{tab.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <Tabs
+          tabs={[
+            { value: 'overview', label: 'Verifications' },
+            { value: 'unlocks', label: 'Feature Gates' },
+            { value: 'journey', label: 'Trust Journey' },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+          className="bg-surface-card"
+        />
 
         <View className="p-6">
           

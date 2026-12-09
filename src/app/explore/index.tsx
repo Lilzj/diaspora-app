@@ -8,6 +8,7 @@ import { useExploreStore } from '@/store/explore';
 import { FEATURE_TOURS } from '@/config/featureRegistry';
 import { WelcomeModal } from '@/components/explore/WelcomeModal';
 import { useLaunchTour } from '@/components/explore/useLaunchTour';
+import { Button } from '@/components/Button';
 import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -201,14 +202,13 @@ export default function ExploreDashboardScreen() {
               walkthroughs above are the guided help that does exist, and the Knowledge Hub holds the
               guides members have written.
             </Text>
-            <TouchableOpacity
+            <Button
+              label="Open Knowledge Hub"
+              size="sm"
+              fullWidth={false}
               onPress={() => router.push('/(tabs)/knowledge')}
-              className="self-start mt-3 bg-primary-500 px-4 py-2 rounded-xl"
-              accessibilityRole="button"
-              accessibilityLabel="Open the Knowledge Hub"
-            >
-              <Text className="text-[11px] font-bold text-white">Open Knowledge Hub</Text>
-            </TouchableOpacity>
+              className="self-start mt-3"
+            />
           </View>
 
           <View className="bg-surface-background border border-subtle rounded-2xl p-4">

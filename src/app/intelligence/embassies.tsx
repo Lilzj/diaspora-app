@@ -25,6 +25,7 @@ import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { FilterChips } from '@/components/Chip';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -76,21 +77,21 @@ export default function EmbassyDirectoryScreen() {
         </View>
 
         {country ? (
-          <View className="flex-row">
-            {/* The two questions, side by side and named. This is the control
-                that stops a single `country` filter from silently answering the
-                wrong one. */}
-            <LensChip
-              label={`Serving ${country} nationals`}
-              isSelected={lens === 'serving'}
-              onPress={() => setLens('serving')}
-            />
-            <LensChip
-              label={`Located in ${country}`}
-              isSelected={lens === 'locatedIn'}
-              onPress={() => setLens('locatedIn')}
-            />
-          </View>
+          // The two questions, side by side and named. This is the control
+          // that stops a single `country` filter from silently answering the
+          // wrong one.
+          <FilterChips
+            options={[
+              { value: 'serving', label: `Serving ${country} nationals` },
+              { value: 'locatedIn', label: `Located in ${country}` },
+            ]}
+            value={lens}
+            onChange={setLens}
+            size="sm"
+            scroll={false}
+            accessibilityLabel="Which missions to show"
+            className="mb-1"
+          />
         ) : (
           <Text className="text-[11px] text-content-faint font-semibold pb-1">
             Every mission in the directory. Open a country page to narrow it.
@@ -139,33 +140,6 @@ export default function EmbassyDirectoryScreen() {
         />
       </ListState>
     </SafeAreaView>
-  );
-}
-
-function LensChip({
-  label,
-  isSelected,
-  onPress,
-}: {
-  label: string;
-  isSelected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: isSelected }}
-      className={`px-3 py-1.5 rounded-full border mr-2 mb-1 ${
-        isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-      }`}
-    >
-      <Text
-        className={`text-[11px] font-bold ${isSelected ? 'text-white' : 'text-content-tertiary'}`}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
   );
 }
 

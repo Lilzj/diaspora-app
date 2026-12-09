@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Button } from '@/components/Button';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { Input } from '@/components/Input';
 import { AddressSearchField } from '@/components/maps/AddressSearchField';
@@ -145,16 +146,16 @@ export function LocationStep({ account, location }: LocationStepProps) {
       {/* The way back after a refusal. Android will not ask twice, so
           without this the sentence above was a dead end. */}
       {pinProblem && pinOffersSettings && !coordinates ? (
-        <TouchableOpacity
+        <Button
+          label="Open Settings"
+          size="sm"
+          fullWidth={false}
+          className="mt-3 self-start"
+          accessibilityLabel="Open Settings to turn on location for Diaspora"
           onPress={() => {
             void resolveLocationPermissionProvider().openSettings();
           }}
-          accessibilityRole="button"
-          accessibilityLabel="Open Settings to turn on location for Diaspora"
-          className="mt-3 self-start px-4 py-2 rounded-2xl bg-primary-500"
-        >
-          <Text className="text-xs font-bold text-white">Open Settings</Text>
-        </TouchableOpacity>
+        />
       ) : null}
     </View>
   );

@@ -26,14 +26,16 @@
 // single most common accessibility failure in a custom picker.
 //
 // **Selection is never indicated by colour alone.** Every selected option
-// carries a check glyph as well as a fill, and its accessibility state says
-// `selected`.
+// carries a check glyph as well as a fill or a border, and its accessibility
+// state says `checked`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { memo, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Chip, FilterChips } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { allCountries } from '@/lib/reference/countries';
 import {
   resolvePartSupport,
@@ -88,70 +90,29 @@ const OptionRow = memo(function OptionRow({
   const { tokens } = useTheme();
 
   return (
-    <Pressable
-      accessible
-      accessibilityRole={role}
-      accessibilityState={{ selected, checked: selected, disabled }}
+    <ChoiceCard
+      title={label}
+      description={description ?? undefined}
+      selected={selected}
+      onPress={onPress}
+      multiple={role === 'checkbox'}
+      disabled={disabled}
       accessibilityLabel={label}
       accessibilityHint={disabled ? (disabledReason ?? 'Not available') : (description ?? undefined)}
-      disabled={disabled}
-      onPress={onPress}
-      style={{
-        backgroundColor: selected ? `${tokens.color.primary[500]}12` : tokens.color.surface.card,
-        borderColor: selected ? tokens.color.primary[500] : tokens.color.surface.border,
-        opacity: disabled ? 0.5 : 1,
-      }}
-      className="rounded-2xl border p-3.5 mb-2"
+      className="mb-2"
       testID={testID}
     >
-      <View className="flex-row items-start">
-        {/* The glyph, not the fill, is what carries selection for anybody who
-            cannot distinguish the border colour. §62. */}
-        <Ionicons
-          name={
-            selected
-              ? role === 'checkbox'
-                ? 'checkbox'
-                : 'radio-button-on'
-              : role === 'checkbox'
-                ? 'square-outline'
-                : 'radio-button-off'
-          }
-          size={18}
-          color={selected ? tokens.color.primary[500] : tokens.color.text.placeholder}
-          style={{ marginTop: 1 }}
-        />
+      {disabled && disabledReason ? (
+        <Text
+          style={{ color: tokens.color.warning.default }}
+          className="text-[11px] font-bold mt-1.5"
+        >
+          {disabledReason}
+        </Text>
+      ) : null}
 
-        <View className="flex-1 ml-2.5">
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[13px] font-bold leading-snug"
-          >
-            {label}
-          </Text>
-
-          {description ? (
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-medium mt-1 leading-relaxed"
-            >
-              {description}
-            </Text>
-          ) : null}
-
-          {disabled && disabledReason ? (
-            <Text
-              style={{ color: tokens.color.warning.default }}
-              className="text-[11px] font-bold mt-1.5"
-            >
-              {disabledReason}
-            </Text>
-          ) : null}
-        </View>
-
-        {trailing ? <View className="ml-2">{trailing}</View> : null}
-      </View>
-    </Pressable>
+      {trailing ? <View className="mt-2 self-start">{trailing}</View> : null}
+    </ChoiceCard>
   );
 });
 
@@ -294,41 +255,20 @@ export function ConditionEditor({
       </View>
 
       {definition.operators.length > 1 ? (
-        <View
-          accessibilityRole="radiogroup"
+        <FilterChips
+          options={definition.operators.map((operator) => ({
+            value: operator,
+            label: OPERATOR_LABELS[operator] ?? operator,
+          }))}
+          value={condition.operator}
+          onChange={(operator) =>
+            onChange({ ...condition, operator, value: valueForOperator(condition.value, operator) })
+          }
+          size="sm"
+          scroll={false}
           accessibilityLabel={`How to compare ${definition.label}`}
-          className="flex-row flex-wrap mb-2"
-        >
-          {definition.operators.map((operator) => {
-            const selected = condition.operator === operator;
-            return (
-              <Pressable
-                key={operator}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={OPERATOR_LABELS[operator] ?? operator}
-                onPress={() =>
-                  onChange({ ...condition, operator, value: valueForOperator(condition.value, operator) })
-                }
-                style={{
-                  backgroundColor: selected
-                    ? tokens.color.primary[500]
-                    : tokens.color.surface.background,
-                }}
-                className="rounded-full px-3 py-1.5 mr-1.5 mb-1.5"
-              >
-                <Text
-                  style={{
-                    color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                  }}
-                  className="text-[11px] font-bold"
-                >
-                  {OPERATOR_LABELS[operator] ?? operator}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          className="mb-2"
+        />
       ) : (
         <Text
           style={{ color: tokens.color.text.secondary }}
@@ -412,11 +352,13 @@ function ConditionValueEditor({
         {definition.choices.map((choice) => {
           const selected = selectedValues.includes(choice.value);
           return (
-            <Pressable
+            <Chip
               key={choice.value}
+              label={choice.label}
+              icon={selected ? 'checkmark' : undefined}
+              size="sm"
+              selected={selected}
               accessibilityRole={multiple ? 'checkbox' : 'radio'}
-              accessibilityState={{ selected, checked: selected }}
-              accessibilityLabel={choice.label}
               onPress={() => {
                 if (!multiple) {
                   onChange(choice.value);
@@ -427,30 +369,8 @@ function ConditionValueEditor({
                   : [...selectedValues, choice.value];
                 onChange(next);
               }}
-              style={{
-                backgroundColor: selected
-                  ? tokens.color.primary[500]
-                  : tokens.color.surface.background,
-              }}
-              className="rounded-full px-3 py-1.5 mr-1.5 mb-1.5 flex-row items-center"
-            >
-              {selected ? (
-                <Ionicons
-                  name="checkmark"
-                  size={12}
-                  color={tokens.color.text.inverse}
-                  style={{ marginRight: 4 }}
-                />
-              ) : null}
-              <Text
-                style={{
-                  color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                }}
-                className="text-[11px] font-bold"
-              >
-                {choice.label}
-              </Text>
-            </Pressable>
+              className="mr-1.5 mb-1.5"
+            />
           );
         })}
       </View>
@@ -812,39 +732,15 @@ export function ScheduleEditor({
 
   return (
     <View testID="automation-schedule-editor">
-      <View
-        accessibilityRole="radiogroup"
+      <FilterChips
+        options={FREQUENCIES}
+        value={schedule.frequency}
+        onChange={(frequency) => onChange({ ...schedule, frequency })}
+        size="sm"
+        scroll={false}
         accessibilityLabel="How often"
-        className="flex-row flex-wrap mb-3"
-      >
-        {FREQUENCIES.map((frequency) => {
-          const selected = schedule.frequency === frequency.value;
-          return (
-            <Pressable
-              key={frequency.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={frequency.label}
-              onPress={() => onChange({ ...schedule, frequency: frequency.value })}
-              style={{
-                backgroundColor: selected
-                  ? tokens.color.primary[500]
-                  : tokens.color.surface.background,
-              }}
-              className="rounded-full px-3.5 py-2 mr-1.5 mb-1.5"
-            >
-              <Text
-                style={{
-                  color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                }}
-                className="text-[11px] font-bold"
-              >
-                {frequency.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+        className="mb-3"
+      />
 
       {schedule.frequency === 'weekly' ? (
         <View
@@ -854,10 +750,12 @@ export function ScheduleEditor({
           {DAY_SHORT.map((day, index) => {
             const selected = schedule.daysOfWeek.includes(index);
             return (
-              <Pressable
+              <Chip
                 key={day}
+                label={day}
+                size="sm"
+                selected={selected}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: selected }}
                 accessibilityLabel={DAY_FULL[index]}
                 onPress={() =>
                   onChange({
@@ -867,22 +765,8 @@ export function ScheduleEditor({
                       : [...schedule.daysOfWeek, index].sort((a, b) => a - b),
                   })
                 }
-                style={{
-                  backgroundColor: selected
-                    ? tokens.color.primary[500]
-                    : tokens.color.surface.background,
-                }}
-                className="rounded-full w-11 h-11 items-center justify-center mr-1.5 mb-1.5"
-              >
-                <Text
-                  style={{
-                    color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                  }}
-                  className="text-[11px] font-bold"
-                >
-                  {day}
-                </Text>
-              </Pressable>
+                className="mr-1.5 mb-1.5"
+              />
             );
           })}
         </View>

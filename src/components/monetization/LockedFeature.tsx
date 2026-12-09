@@ -23,11 +23,11 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { usePricing } from '@/providers/pricing-provider';
 import { canStartTrial, describeEntitlement } from '@/lib/domain/entitlements';
 import { GATED_FEATURES, type EntitlementDecision, type GatedFeature } from '@/types/monetization';
 import type { Subscription } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 export interface LockedFeatureProps {
   decision: EntitlementDecision;
@@ -209,23 +209,17 @@ export function LockedFeature({
 
         {decision.isUpgradePath && plan ? (
           <>
-            <TouchableOpacity
+            <Button
+              label={trial ? `Start ${plan.trialDays}-day free trial` : `Get ${plan.name}`}
+              className="mt-4"
               onPress={onUpgrade}
-              activeOpacity={0.85}
-              accessibilityRole="button"
               accessibilityLabel={
                 trial
                   ? `Start the ${plan.trialDays} day free trial of ${plan.name}`
                   : `See ${plan.name} and subscribe`
               }
               accessibilityHint="Opens the plan so you can review it before paying."
-              style={{ backgroundColor: tokens.color.primary[500] }}
-              className="h-13 rounded-full items-center justify-center mt-4 py-3.5"
-            >
-              <Text style={{ color: fixedColours.white }} className="text-sm font-bold tracking-tight">
-                {trial ? `Start ${plan.trialDays}-day free trial` : `Get ${plan.name}`}
-              </Text>
-            </TouchableOpacity>
+            />
 
             {onLearnMore ? (
               <TouchableOpacity

@@ -38,7 +38,6 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Modal,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -47,7 +46,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
+import { Toggle } from '@/components/Toggle';
 import type {
   CommunityDirectoryEntry,
   CommunityId,
@@ -355,15 +358,13 @@ export function CommunitySelectorSheet({
                         between them.
                       </Text>
                     </View>
-                    <Switch
-                      accessible
-                      accessibilityRole="switch"
-                      accessibilityLabel="Look across several communities"
+                    <Toggle
                       value={context.mode === 'CROSS_COMMUNITY'}
                       onValueChange={(next) => {
                         if (next) store.enableCrossCommunity(context.myCommunityIds);
                         else store.setMode('SELECTED_COMMUNITY');
                       }}
+                      accessibilityLabel="Look across several communities"
                       testID="cross-community-switch"
                     />
                   </View>
@@ -467,22 +468,13 @@ export function CommunitySelectorSheet({
             }
             ListFooterComponent={
               multiSelect ? (
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
+                <Button
+                  label={`Done (${selected.size})`}
                   accessibilityLabel={`Done. ${selected.size} ${selected.size === 1 ? 'community' : 'communities'} selected.`}
                   onPress={onClose}
-                  style={{ backgroundColor: tokens.color.primary[500] }}
-                  className="rounded-2xl py-3 items-center mt-4"
+                  className="mt-4"
                   testID="community-selector-done"
-                >
-                  <Text
-                    style={{ color: tokens.color.text.inverse }}
-                    className="text-sm font-bold"
-                  >
-                    Done ({selected.size})
-                  </Text>
-                </TouchableOpacity>
+                />
               ) : undefined
             }
           />
@@ -536,16 +528,16 @@ function ModeRow({
       onPress={onPress}
       activeOpacity={0.7}
       style={{
-        backgroundColor: isActive ? tokens.color.neutral[100] : tokens.color.surface.card,
-        borderColor: isActive ? tokens.color.primary[400] : tokens.color.border.default,
+        backgroundColor: tokens.color.surface.card,
+        borderColor: isActive ? tokens.color.selection.indicator : tokens.color.border.default,
       }}
-      className="flex-row items-center rounded-2xl border p-3 mb-2"
+      className="flex-row items-center rounded-2xl border-2 p-3 mb-2"
       testID={`community-mode-row-${mode}`}
     >
       <Ionicons
         name={icon}
         size={18}
-        color={isActive ? tokens.color.primary[600] : tokens.color.text.secondary}
+        color={isActive ? tokens.color.text.primary : tokens.color.text.secondary}
       />
       <Text
         style={{ color: tokens.color.text.primary }}
@@ -553,9 +545,7 @@ function ModeRow({
       >
         {label}
       </Text>
-      {isActive ? (
-        <Ionicons name="checkmark-circle" size={18} color={tokens.color.primary[500]} />
-      ) : null}
+      {isActive ? <Icon name="checkmark" size="sm" tone="selection-control" /> : null}
     </TouchableOpacity>
   );
 }
@@ -650,30 +640,15 @@ export function CommunityFilterBar({
         keyExtractor={(chip) => chip.key}
         contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: compact ? 6 : 8 }}
         renderItem={({ item }) => (
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityState={{ selected: item.isActive }}
-            accessibilityLabel={`Filter by ${item.label}${item.isActive ? ', currently applied' : ''}`}
+          <Chip
+            label={item.label}
+            selected={item.isActive}
             onPress={item.onPress}
-            activeOpacity={0.7}
-            style={{
-              backgroundColor: item.isActive ? tokens.color.primary[500] : tokens.color.neutral[100],
-              borderColor: item.isActive ? tokens.color.primary[500] : tokens.color.border.default,
-            }}
-            className="flex-row items-center rounded-full border px-3 py-1.5 mr-2"
+            size="sm"
+            accessibilityLabel={`Filter by ${item.label}${item.isActive ? ', currently applied' : ''}`}
+            className="mr-2"
             testID={`community-filter-chip-${item.key}`}
-          >
-            <Text
-              style={{
-                color: item.isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
-              }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {item.label}
-            </Text>
-          </TouchableOpacity>
+          />
         )}
         ListFooterComponent={
           <TouchableOpacity

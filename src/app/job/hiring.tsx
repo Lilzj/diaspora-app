@@ -38,6 +38,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -295,22 +296,12 @@ export default function HiringWorkspaceScreen() {
               <Text className="text-sm font-bold uppercase tracking-widest text-content-strong">
                 Applicants
               </Text>
-              <TouchableOpacity
+              <Chip
+                label="Not opened"
+                size="sm"
+                selected={unviewedOnly}
                 onPress={() => setUnviewedOnly((value) => !value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: unviewedOnly }}
-                className={`px-3 py-1.5 rounded-full border ${
-                  unviewedOnly ? 'bg-primary-500 border-primary-500' : 'border-line'
-                }`}
-              >
-                <Text
-                  className={`text-[11px] font-bold ${
-                    unviewedOnly ? 'text-white' : 'text-content-tertiary'
-                  }`}
-                >
-                  Not opened
-                </Text>
-              </TouchableOpacity>
+              />
             </View>
 
             {/* A failed refresh keeps the rows on screen, with the reason beside them. */}

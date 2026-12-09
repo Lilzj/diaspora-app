@@ -17,10 +17,10 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.8}
-      className={`rounded-3xl p-4 border transition-all ${
+      className={`rounded-3xl p-4 border-2 transition-all ${
         isSelected
-          ? 'bg-surface-card border-primary-500 shadow-lg shadow-neutral-200'
-          : 'bg-surface-card border-subtle shadow-sm'
+          ? 'bg-surface-card border-selection-indicator shadow-lg shadow-neutral-200'
+          : 'bg-surface-card border-line shadow-sm'
       }`}
       style={{
         flex: 1,

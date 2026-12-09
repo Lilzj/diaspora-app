@@ -68,6 +68,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { backOr } from '@/lib/platform/navigation';
 
 /** One plain statement of fact about what is visible today. */
@@ -126,14 +127,7 @@ export default function PrivacySettingsScreen() {
           <Text className="text-[11px] text-content-muted leading-relaxed mb-4">
             These three are real and reach the server. Everything above is a description of current behaviour, not a setting.
           </Text>
-          <TouchableOpacity
-            onPress={() => router.push('/settings/notifications')}
-            className="bg-primary-500 py-3 rounded-2xl items-center justify-center"
-          >
-            <Text className="text-white font-bold text-xs uppercase tracking-wider">
-              Notification settings
-            </Text>
-          </TouchableOpacity>
+          <Button label="Notification settings" onPress={() => router.push('/settings/notifications')} />
 
           {/*
             The two subject rights, on the screen a member reaches by looking for "privacy".

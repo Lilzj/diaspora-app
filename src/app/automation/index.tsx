@@ -38,6 +38,9 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
+import { Button } from '@/components/Button';
+import { Chip, FilterChips } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import {
@@ -264,24 +267,13 @@ export default function AutomationCenterScreen() {
             </View>
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Create an automation"
-            accessibilityState={{ disabled: quota.isAtLimit }}
+          <Button
+            label="Create an automation"
+            icon="add"
+            size="lg"
             disabled={quota.isAtLimit}
             onPress={() => router.push('/automation/templates' as never)}
-            style={{
-              backgroundColor: quota.isAtLimit
-                ? tokens.color.text.disabled
-                : tokens.color.primary[500],
-            }}
-            className="rounded-2xl py-4 items-center flex-row justify-center"
-          >
-            <Ionicons name="add" size={18} color={tokens.color.text.inverse} />
-            <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold ml-1.5">
-              Create an automation
-            </Text>
-          </Pressable>
+          />
         </FloatingFooter>
       ) : null}
     </SafeAreaView>
@@ -360,8 +352,6 @@ function TabBar({
   tab: AutomationFilterTab;
   onChange: (tab: AutomationFilterTab) => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <ScrollView
       horizontal
@@ -369,30 +359,17 @@ function TabBar({
       className="mb-3"
       accessibilityRole="tablist"
     >
-      {TABS.map((entry) => {
-        const selected = tab === entry.value;
-        return (
-          <Pressable
-            key={entry.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            accessibilityLabel={entry.label}
-            onPress={() => onChange(entry.value)}
-            style={{
-              backgroundColor: selected ? tokens.color.primary[500] : tokens.color.surface.card,
-              borderColor: selected ? tokens.color.primary[500] : tokens.color.surface.border,
-            }}
-            className="rounded-full border px-3.5 py-2 mr-2"
-          >
-            <Text
-              style={{ color: selected ? tokens.color.text.inverse : tokens.color.text.secondary }}
-              className="text-[11px] font-bold"
-            >
-              {entry.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {TABS.map((entry) => (
+        <Chip
+          key={entry.value}
+          label={entry.label}
+          size="sm"
+          selected={tab === entry.value}
+          accessibilityRole="tab"
+          onPress={() => onChange(entry.value)}
+          className="mr-2"
+        />
+      ))}
     </ScrollView>
   );
 }
@@ -432,30 +409,22 @@ function EmptyForTab({
 }
 
 function BrowseTemplatesCard() {
-  const { tokens } = useTheme();
-
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Browse ready-made automations"
       accessibilityHint="Opens a list of automations you can set up in a few taps"
       onPress={() => router.push('/automation/templates' as never)}
-      style={{ backgroundColor: tokens.color.primary[500] }}
-      className="rounded-2xl p-4 mt-4 flex-row items-center"
+      className="bg-surface-card border border-line rounded-lg p-4 mt-4 flex-row items-center"
     >
-      <Ionicons name="albums-outline" size={20} color={tokens.color.text.inverse} />
+      <Icon name="albums-outline" size="sm" tone="secondary" />
       <View className="flex-1 ml-3">
-        <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
-          Browse ready-made ones
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.inverse, opacity: 0.85 }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
+        <Text className="text-sm font-bold text-content-primary">Browse ready-made ones</Text>
+        <Text className="text-[11px] font-semibold text-content-secondary mt-0.5">
           Set one up in a few taps
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.inverse} />
+      <Icon name="chevron-forward" size="sm" tone="muted" />
     </Pressable>
   );
 }
@@ -487,38 +456,16 @@ function OrganizationScopeRow({ selectedId }: { selectedId: string }) {
   }
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      accessibilityRole="radiogroup"
+    <FilterChips
+      options={organizations.map((organization) => ({
+        value: organization.organizationId,
+        label: organization.name,
+      }))}
+      value={selectedId}
+      onChange={setOrganizationId}
+      size="sm"
       accessibilityLabel="Which organisation these automations are for"
       className="mt-2"
-    >
-      {organizations.map((organization) => {
-        const selected = organization.organizationId === selectedId;
-
-        return (
-          <Pressable
-            key={organization.organizationId}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            accessibilityLabel={organization.name}
-            onPress={() => setOrganizationId(organization.organizationId)}
-            style={{
-              backgroundColor: selected ? tokens.color.primary[500] : tokens.color.surface.card,
-              borderColor: selected ? tokens.color.primary[500] : tokens.color.surface.border,
-            }}
-            className="rounded-full border px-3 py-1.5 mr-2"
-          >
-            <Text
-              style={{ color: selected ? tokens.color.text.inverse : tokens.color.text.secondary }}
-              className="text-[11px] font-bold"
-            >
-              {organization.name}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+    />
   );
 }

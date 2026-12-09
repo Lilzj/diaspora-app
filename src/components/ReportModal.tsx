@@ -97,10 +97,11 @@
 
 import React, { useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
 import { useThemeTokens } from '@/design-system';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { communityErrorMessage, reportContent } from '@/lib/api/community-social-api';
 import type { CommunityContentType } from '@/types/community-social';
 
@@ -414,43 +415,17 @@ export function ReportModal({ visible, onClose, contentType, contentId, onSubmit
       </Text>
 
       <View accessibilityRole="radiogroup" className="mb-1" style={{ gap: 8 }}>
-        {categories.map((cat) => {
-          const isSelected = selectedCategory === cat.key;
-          return (
-            <TouchableOpacity
-              key={cat.key}
-              onPress={() => {
-                setSelectedCategory(cat.key);
-                setErrors((e) => ({ ...e, category: undefined }));
-              }}
-              activeOpacity={0.7}
-              // These behave as radios but announced as plain views, so a
-              // screen reader gave no way to tell which one was chosen.
-              accessibilityRole="radio"
-              accessibilityLabel={cat.label}
-              accessibilityState={{ checked: isSelected, selected: isSelected }}
-              style={{ minHeight: 44 }}
-              className={`p-3 rounded-xl border flex-row items-center ${
-                isSelected ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'
-              }`}
-            >
-              <View
-                className={`w-4 h-4 rounded-full border items-center justify-center mr-3 ${
-                  isSelected ? 'border-primary-500 bg-primary-500' : 'border-line'
-                }`}
-              >
-                {isSelected && <View className="w-1.5 h-1.5 rounded-full bg-surface-card" />}
-              </View>
-              <Text
-                className={`text-xs font-semibold flex-1 ${
-                  isSelected ? 'text-primary-600' : 'text-content-secondary'
-                }`}
-              >
-                {cat.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        {categories.map((cat) => (
+          <ChoiceCard
+            key={cat.key}
+            title={cat.label}
+            selected={selectedCategory === cat.key}
+            onPress={() => {
+              setSelectedCategory(cat.key);
+              setErrors((e) => ({ ...e, category: undefined }));
+            }}
+          />
+        ))}
       </View>
       {!!errors.category && (
         <Text

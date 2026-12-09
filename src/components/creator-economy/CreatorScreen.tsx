@@ -40,6 +40,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { AccessGate, FinancialErrorView } from '@/components/financial';
 import { ListState } from '@/components/ListState';
 import type { CreatorRefusal } from '@/lib/domain/creator-access';
@@ -348,17 +349,13 @@ function CreatorRefusalView({ refusal }: { refusal: CreatorRefusal }) {
       </Text>
 
       {refusal.action === 'appeal' ? (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label="Open appeals"
           accessibilityLabel="Open your appeals"
           onPress={() => router.push('/profile/appeals')}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="rounded-full px-5 py-3 mt-6"
-        >
-          <Text className="text-white text-xs font-bold uppercase tracking-wider">
-            Open appeals
-          </Text>
-        </Pressable>
+          fullWidth={false}
+          className="mt-6"
+        />
       ) : null}
     </View>
   );

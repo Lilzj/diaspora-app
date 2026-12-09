@@ -35,6 +35,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import type {
   Community,
   CommunityAssociation,
@@ -592,10 +593,10 @@ export function CommunityRow({
       disabled={!onPress}
       activeOpacity={0.7}
       style={{
-        backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[400] : tokens.color.border.default,
+        backgroundColor: tokens.color.surface.card,
+        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
       }}
-      className="flex-row items-center rounded-2xl border p-3 mb-2"
+      className="flex-row items-center rounded-2xl border-2 p-3 mb-2"
       testID={`community-row-${community.slug}`}
     >
       <CommunityAvatar community={community} size={42} showStatusDot />
@@ -609,7 +610,7 @@ export function CommunityRow({
           >
             {community.name}
           </Text>
-          {isPrimary ? <Ionicons name="star" size={12} color={tokens.color.primary[500]} /> : null}
+          {isPrimary ? <Ionicons name="star" size={12} color={tokens.color.text.primary} /> : null}
         </View>
 
         <Text
@@ -651,7 +652,7 @@ export function CommunityRow({
 
       {trailing ?? (
         isSelected ? (
-          <Ionicons name="checkmark-circle" size={20} color={tokens.color.primary[500]} />
+          <Icon name="checkmark" size="sm" tone="selection-control" />
         ) : onPress ? (
           <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
         ) : null

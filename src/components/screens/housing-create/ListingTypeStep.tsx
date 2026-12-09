@@ -35,7 +35,7 @@ export function ListingTypeStep({ catalogue }: ListingTypeStepProps) {
                         isSel ? 'bg-surface-card shadow-sm' : 'bg-transparent'
                       }`}
             >
-              <Text className={`text-xs font-bold ${isSel ? 'text-primary-500' : 'text-content-muted'}`}>
+              <Text className={`text-xs font-bold ${isSel ? 'text-content-primary' : 'text-content-muted'}`}>
                 {type === 'Rent' ? 'Entire Place for Rent' : 'Shared Room / Flatmate Search'}
               </Text>
             </TouchableOpacity>

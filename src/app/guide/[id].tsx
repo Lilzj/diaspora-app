@@ -69,9 +69,12 @@ import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { Avatar } from '@/components/Avatar';
+import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
-import { fixedColours, palettes, useThemeTokens } from '@/design-system';
+import { fixedColours, palettes, schemeColours, useThemeTokens } from '@/design-system';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -355,17 +358,8 @@ export default function GuideReaderScreen() {
             : (error ?? 'Check your connection and try again.')}
         </Text>
         <View className="flex-row mt-6 gap-3">
-          {!isNotFound ? (
-            <TouchableOpacity onPress={refresh} className="bg-primary-500 px-4 py-2.5 rounded-xl">
-              <Text className="text-xs font-bold text-white uppercase">Try again</Text>
-            </TouchableOpacity>
-          ) : null}
-          <TouchableOpacity
-            onPress={() => backOr()}
-            className="bg-surface-muted px-4 py-2.5 rounded-xl"
-          >
-            <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
-          </TouchableOpacity>
+          {!isNotFound ? <Button label="Try again" size="sm" fullWidth={false} onPress={refresh} /> : null}
+          <Button label="Go back" variant="neutral" size="sm" fullWidth={false} onPress={() => backOr()} />
         </View>
       </SafeAreaView>
     );
@@ -429,12 +423,16 @@ export default function GuideReaderScreen() {
         </View>
         
         <View className="flex-row items-center gap-2">
-          {/* Toggle Reading Mode */}
+          {/* On, the selected-chip fill, never amber (OD-7). Not an `IconButton`: the reader's
+              `vars` reach classes but not an icon's colour prop, so the colour is chosen here. */}
           <TouchableOpacity
             onPress={() => setIsReadingMode(!isReadingMode)}
-            className={`w-9 h-9 rounded-full items-center justify-center ${isReadingMode ? 'bg-primary-500' : 'bg-surface-muted'}`}
+            accessibilityRole="button"
+            accessibilityLabel="Reading mode"
+            accessibilityState={{ selected: isReadingMode }}
+            className={`w-9 h-9 rounded-full items-center justify-center ${isReadingMode ? 'bg-selection-chip' : 'bg-surface-muted'}`}
           >
-            <Text className="text-xs">📖</Text>
+            <Icon name="book-outline" size="xs" color={isReadingMode ? schemeColours[readingTheme === 'dark' ? 'dark' : 'light']['on-selection-chip'] : tokens.color.text.secondary} />
           </TouchableOpacity>
           
           <TouchableOpacity
@@ -471,7 +469,7 @@ export default function GuideReaderScreen() {
 
       {/* Sticky Reading Mode Panel Adjustments */}
       {isReadingMode && (
-        <View className={`border-b border-subtle px-6 py-2.5 flex-row items-center justify-between bg-surface-muted ${
+        <View className={`border-b border-subtle px-6 py-2.5 flex-row flex-wrap items-center justify-between gap-y-2 bg-surface-muted ${
           readingTheme === 'dark' ? 'bg-neutral-800 border-neutral-800' : ''
         }`}>
           <View className="flex-row items-center gap-1">
@@ -488,19 +486,18 @@ export default function GuideReaderScreen() {
           </View>
           <View className="flex-row items-center gap-1.5">
             <Text className="text-xs font-bold text-content-muted mr-1">Theme:</Text>
-            {(['light', 'sepia', 'dark'] as const).map((th) => (
-              <TouchableOpacity
-                key={th}
-                onPress={() => setReadingTheme(th)}
-                className={`px-2.5 py-1 rounded capitalize border ${
-                  readingTheme === th ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-line'
-                }`}
-              >
-                <Text className={`text-[11px] font-bold ${readingTheme === th ? 'text-white' : 'text-content-secondary'}`}>
-                  {th}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            <FilterChips
+              options={[
+                { value: 'light', label: 'Light' },
+                { value: 'sepia', label: 'Sepia' },
+                { value: 'dark', label: 'Dark' },
+              ]}
+              value={readingTheme}
+              onChange={setReadingTheme}
+              size="sm"
+              scroll={false}
+              accessibilityLabel="Reading theme"
+            />
           </View>
         </View>
       )}
@@ -545,12 +542,14 @@ export default function GuideReaderScreen() {
                   📖 Resume from {Math.round((resumeFrom.current ?? 0) * 100)}% through?
                 </Text>
                 <View className="flex-row">
-                  <TouchableOpacity onPress={resumeReading} className="bg-primary-500 px-3 py-1.5 rounded-lg mr-2">
-                    <Text className="text-[11px] font-bold text-white">Resume</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowResumeBanner(false)} className="bg-surface-card border border-subtle px-3 py-1.5 rounded-lg">
-                    <Text className="text-[11px] font-bold text-content-tertiary">Dismiss</Text>
-                  </TouchableOpacity>
+                  <Button label="Resume" size="sm" fullWidth={false} onPress={resumeReading} className="mr-2" />
+                  <Button
+                    label="Dismiss"
+                    variant="outline"
+                    size="sm"
+                    fullWidth={false}
+                    onPress={() => setShowResumeBanner(false)}
+                  />
                 </View>
               </View>
             )}
@@ -767,7 +766,7 @@ export default function GuideReaderScreen() {
                     }`}
                   >
                     <Text className="text-base">{isHelpfulActive ? '❤️' : '👍'}</Text>
-                    <Text className={`text-xs font-bold ${isHelpfulActive ? 'text-primary-500' : 'text-content-secondary'}`}>
+                    <Text className={`text-xs font-bold ${isHelpfulActive ? 'text-content-primary' : 'text-content-secondary'}`}>
                       {vote.isPending ? 'Sending…' : isHelpfulActive ? 'Marked Helpful' : 'Mark Helpful'}
                     </Text>
                   </TouchableOpacity>

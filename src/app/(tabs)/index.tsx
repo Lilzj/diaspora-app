@@ -35,6 +35,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ScrollView, View, Text, TextInput, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 import { SectionHeader } from '@/components/SectionHeader';
 import { seeAllDestination } from '@/lib/platform/see-all-routes';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -342,14 +343,7 @@ export default function HomeScreen() {
               {isReadingSearch ? (
                 <ActivityIndicator className="px-3" />
               ) : searchText.trim() ? (
-                <TouchableOpacity
-                  onPress={submitSearch}
-                  accessibilityRole="button"
-                  accessibilityLabel="Search"
-                  className="h-10 px-4 rounded-xl bg-primary-500 items-center justify-center"
-                >
-                  <Text className="text-sm font-bold text-white">Search</Text>
-                </TouchableOpacity>
+                <Button label="Search" size="sm" fullWidth={false} onPress={submitSearch} />
               ) : null}
             </View>
           </TourSpotlight>

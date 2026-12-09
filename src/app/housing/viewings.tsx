@@ -315,19 +315,15 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
       {moves.length > 0 && (
         <View className="flex-row flex-wrap gap-2 mt-3">
           {moves.map((move) => (
-            <TouchableOpacity
+            <Button
               key={move}
-              onPress={() => onMove(move)}
+              label={viewingMoveLabel(move, side)}
+              variant={move === 'schedule' ? 'primary' : 'outline'}
+              size="sm"
+              fullWidth={false}
               disabled={isBusy}
-              accessibilityRole="button"
-              className={`px-3.5 py-2 rounded-xl border ${
-                move === 'schedule' ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'
-              }`}
-            >
-              <Text className={`text-xs font-bold ${move === 'schedule' ? 'text-white' : 'text-content-secondary'}`}>
-                {viewingMoveLabel(move, side)}
-              </Text>
-            </TouchableOpacity>
+              onPress={() => onMove(move)}
+            />
           ))}
         </View>
       )}

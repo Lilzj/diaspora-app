@@ -22,6 +22,7 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
+import { Chip } from '@/components/Chip';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -148,31 +149,17 @@ export default function StatementScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
           accessibilityRole="tablist"
         >
-          {ENTRY_FILTERS.map((option) => {
-            const isSelected = entryType === option.key;
-            return (
-              <TouchableOpacity
-                key={option.label}
-                onPress={() => setEntryType(option.key)}
-                activeOpacity={0.7}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${option.label} entries`}
-                style={{
-                  backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                  borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                }}
-                className="rounded-full border px-4 py-2"
-              >
-                <Text
-                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
-                  className="text-xs font-bold"
-                >
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {ENTRY_FILTERS.map((option) => (
+            <Chip
+              key={option.label}
+              label={option.label}
+              selected={entryType === option.key}
+              onPress={() => setEntryType(option.key)}
+              size="sm"
+              accessibilityRole="tab"
+              accessibilityLabel={`${option.label} entries`}
+            />
+          ))}
         </ScrollView>
       </View>
 

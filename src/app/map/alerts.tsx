@@ -40,6 +40,7 @@ import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import {
@@ -298,17 +299,13 @@ export default function CommunityAlertsScreen() {
               >
                 Alerts are about a place. Choose yours to see what members nearby have reported.
               </Text>
-              <Pressable
+              <Button
+                label="Choose a place"
+                size="sm"
+                fullWidth={false}
+                className="mt-4"
                 onPress={() => setChoosingPlace(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Choose a place"
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="mt-4 px-5 py-2.5 rounded-xl"
-              >
-                <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                  Choose a place
-                </Text>
-              </Pressable>
+              />
             </View>
           ) : (
             <ListState
@@ -342,17 +339,14 @@ export default function CommunityAlertsScreen() {
 
                     {selected?.id === alert.id ? (
                       <View className="flex-row gap-2 mt-2">
-                        <Pressable
-                          onPress={() => handleOpen(alert)}
-                          accessibilityRole="button"
+                        <Button
+                          label="Read"
+                          size="sm"
+                          fullWidth={false}
+                          className="flex-1"
                           accessibilityLabel={`Read the full alert: ${alert.title}`}
-                          style={{ backgroundColor: tokens.color.primary[500] }}
-                          className="flex-1 py-2.5 rounded-xl items-center"
-                        >
-                          <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-                            Read
-                          </Text>
-                        </Pressable>
+                          onPress={() => handleOpen(alert)}
+                        />
 
                         <Pressable
                           onPress={() =>

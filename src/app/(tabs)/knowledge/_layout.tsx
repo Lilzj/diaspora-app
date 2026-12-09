@@ -4,7 +4,11 @@ import { Slot, usePathname, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useKnowledgeSearchStore } from '@/store/knowledge-search';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { FeatureGate } from '@/components/FeatureGate';
+import { Icon } from '@/components/Icon';
+import { Tabs } from '@/components/Tabs';
 import { useThemeTokens } from '@/design-system';
 import { useGuideCategories } from '@/hooks/guides';
 import {
@@ -88,6 +92,9 @@ export default function KnowledgeLayout() {
     { name: 'Updates', path: '/knowledge/updates', icon: '📢' },
     { name: 'Contributors', path: '/knowledge/contributors', icon: '⭐' },
   ];
+  const activeTab = tabs.find(
+    (tab) => pathname.startsWith(tab.path) || (pathname === '/knowledge' && tab.name === 'Guides')
+  );
 
   return (
     <FeatureGate featureName="Knowledge Hub">
@@ -123,17 +130,13 @@ export default function KnowledgeLayout() {
         {/* Filter Chips Horizontal Rows */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">
           {/* Country Selector Filter Chip */}
-          <TouchableOpacity
+          <Chip
+            label={`📍 ${selectedCountry ? selectedCountry : 'All Countries'} ▾`}
+            size="sm"
+            selected={Boolean(selectedCountry)}
             onPress={() => setCountryPickerOpen(true)}
-            className={`flex-row items-center px-3 py-1.5 rounded-full border mr-2 ${
-              selectedCountry ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'
-            }`}
-          >
-            <Text className="text-[11px] font-bold text-content-secondary">
-              📍 {selectedCountry ? selectedCountry : 'All Countries'}
-            </Text>
-            <Text className="text-[11px] text-content-faint ml-1">▾</Text>
-          </TouchableOpacity>
+            className="mr-2"
+          />
 
           {/* Sort selection Chips */}
           {([
@@ -161,60 +164,35 @@ export default function KnowledgeLayout() {
 
         {/* Category Scroll Row */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mt-2 py-1">
-          <TouchableOpacity
+          <Chip
+            label="All Categories"
+            size="sm"
+            selected={selectedCategory === null}
             onPress={() => setSelectedCategory(null, null)}
-            className={`px-3 py-1.5 rounded-full border mr-2 ${
-              selectedCategory === null ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-            }`}
-          >
-            <Text className={`text-[11px] font-bold ${selectedCategory === null ? 'text-white' : 'text-content-tertiary'}`}>
-              All Categories
-            </Text>
-          </TouchableOpacity>
-          {guideCategories.map((cat) => {
-            const isSelected = selectedCategory === cat.name;
-            return (
-              <TouchableOpacity
-                key={cat.categoryId}
-                // Both spellings. The key is what the server filters on; the
-                // label is what the fixture-backed Contributors tab compares.
-                onPress={() => setSelectedCategory(cat.name, cat.key)}
-                className={`flex-row items-center px-3 py-1.5 rounded-full border mr-2 ${
-                  isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-                }`}
-              >
-                <Text className={`text-[11px] font-bold ${isSelected ? 'text-white' : 'text-content-tertiary'}`}>
-                  {cat.name}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+            className="mr-2"
+          />
+          {guideCategories.map((cat) => (
+            <Chip
+              key={cat.categoryId}
+              label={cat.name}
+              size="sm"
+              selected={selectedCategory === cat.name}
+              // Both spellings. The key is what the server filters on; the
+              // label is what the fixture-backed Contributors tab compares.
+              onPress={() => setSelectedCategory(cat.name, cat.key)}
+              className="mr-2"
+            />
+          ))}
         </ScrollView>
       </View>
 
       {/* Top Tab Switch Bar */}
-      <View className="flex-row border-b border-faint bg-surface-card">
-        {tabs.map((tab) => {
-          const isActive = pathname.startsWith(tab.path) || (pathname === '/knowledge' && tab.name === 'Guides');
-          return (
-            <TouchableOpacity
-              key={tab.name}
-              onPress={() => router.push(tab.path as never)}
-              className={`flex-1 items-center justify-center py-3 border-b-2 ${
-                isActive ? 'border-primary-500' : 'border-transparent'
-              }`}
-            >
-              <Text
-                className={`text-sm font-bold ${
-                  isActive ? 'text-primary-500' : 'text-content-muted'
-                }`}
-              >
-                {tab.icon} {tab.name}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <Tabs
+        tabs={tabs.map((tab) => ({ value: tab.path, label: `${tab.icon} ${tab.name}` }))}
+        value={activeTab?.path ?? ''}
+        onChange={(path) => router.push(path as never)}
+        className="bg-surface-card"
+      />
 
       {/* Content slot */}
       <View className="flex-1 bg-surface-background">
@@ -246,7 +224,7 @@ export default function KnowledgeLayout() {
               className="py-3.5 border-b border-faint flex-row justify-between items-center"
             >
               <Text className="text-sm font-bold text-content-secondary">🌍 All Countries</Text>
-              {selectedCountry === null && <Text className="text-primary-500 font-bold">✓</Text>}
+              {selectedCountry === null && <Icon name="checkmark" size="sm" tone="selection-control" />}
             </TouchableOpacity>
             {/*
               Scrollable, because this list is now however many countries the
@@ -271,14 +249,13 @@ export default function KnowledgeLayout() {
                     and guessing one from a name is how a filter comes to look like it works and
                     does not.
                   </Text>
-                  <TouchableOpacity
+                  <Button
+                    label="Try again"
+                    size="sm"
+                    fullWidth={false}
                     onPress={() => void countries.refetch()}
-                    className="bg-primary-500 px-5 py-2.5 rounded-xl mt-4"
-                    accessibilityRole="button"
-                    accessibilityLabel="Try again"
-                  >
-                    <Text className="text-white font-bold text-xs">Try again</Text>
-                  </TouchableOpacity>
+                    className="mt-4"
+                  />
                 </View>
               )}
 
@@ -313,7 +290,7 @@ export default function KnowledgeLayout() {
                     {countryFlagEmoji(c.countryCode)} {c.displayName}
                   </Text>
                   {selectedCountry === c.displayName && (
-                    <Text className="text-primary-500 font-bold">✓</Text>
+                    <Icon name="checkmark" size="sm" tone="selection-control" />
                   )}
                 </TouchableOpacity>
               ))}

@@ -4,6 +4,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 
 // B15 — `GET /donations/causes` replaces this screen's `MOCK_CAUSES`.
@@ -16,6 +18,12 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import { palettes, useThemeTokens } from '@/design-system';
 
 const SUPPORT_TYPES = ['Monetary', 'Goods / Items', 'Volunteer Service', 'Professional Skills', 'Food & Supplies'];
+
+const ALL_CAUSES = 'all';
+const FILTER_OPTIONS = [
+  { value: ALL_CAUSES, label: 'All causes' },
+  ...SUPPORT_TYPES.map((type) => ({ value: type, label: type })),
+];
 
 /**
  * B15 serves this screen now.
@@ -219,16 +227,17 @@ export default function DonationCausesScreen() {
         title="Charitable Causes"
         showBack
         rightAction={
-          <TouchableOpacity
+          // "Post a Cause" described a submission this screen could not make.
+          // "Raise a cause" describes what the sheet behind it now does:
+          // explains where causes come from, and opens the campaign flow that
+          // creates one.
+          <Button
+            label="Raise a cause"
+            icon="add"
+            size="sm"
+            fullWidth={false}
             onPress={() => setPostCauseVisible(true)}
-            className="bg-primary-500 px-3 py-1.5 rounded-xl"
-          >
-            {/* "Post a Cause" described a submission this screen could not
-                make. "Raise a cause" describes what the sheet behind it now
-                does: explains where causes come from, and opens the campaign
-                flow that creates one. */}
-            <Text className="text-xs font-bold text-white">+ Raise a Cause</Text>
-          </TouchableOpacity>
+          />
         }
       />
 
@@ -252,28 +261,15 @@ export default function DonationCausesScreen() {
       </View>
 
       {/* Filter chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
+      <FilterChips
+        options={FILTER_OPTIONS}
+        value={activeFilter ?? ALL_CAUSES}
+        onChange={(value) => setActiveFilter(value === ALL_CAUSES || value === activeFilter ? null : value)}
+        size="sm"
+        accessibilityLabel="Filter causes by support type"
         className="py-2.5 flex-grow-0"
-      >
-        <TouchableOpacity
-          onPress={() => setActiveFilter(null)}
-          className={`px-4 py-2 rounded-full border ${!activeFilter ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'}`}
-        >
-          <Text className={`text-xs font-bold ${!activeFilter ? 'text-white' : 'text-content-tertiary'}`}>All Causes</Text>
-        </TouchableOpacity>
-        {SUPPORT_TYPES.map((type) => (
-          <TouchableOpacity
-            key={type}
-            onPress={() => setActiveFilter(activeFilter === type ? null : type)}
-            className={`px-4 py-2 rounded-full border ${activeFilter === type ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'}`}
-          >
-            <Text className={`text-xs font-bold ${activeFilter === type ? 'text-white' : 'text-content-tertiary'}`}>{type}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+        contentContainerStyle={{ paddingHorizontal: 16, alignItems: 'center' }}
+      />
 
       {/* Causes list */}
       <ScrollEndScrollView
@@ -360,14 +356,13 @@ export default function DonationCausesScreen() {
               {/* Action buttons */}
               <View className="flex-row gap-2">
                 {cause.messageableUserId ? (
-                <TouchableOpacity
+                <Button
+                  label="Message"
+                  icon="chatbubble-outline"
+                  fullWidth={false}
+                  className="flex-1"
                   onPress={(e) => { e.stopPropagation(); void handleMessage(cause); }}
-                  className="flex-1 py-3 rounded-2xl items-center justify-center"
-                  style={{ backgroundColor: palettes.primary[500] }}
-                  activeOpacity={0.8}
-                >
-                  <Text className="text-white font-bold text-xs">💬 Message</Text>
-                </TouchableOpacity>
+                />
                 ) : null}
                 {cause.contactPhone ? (
                   <TouchableOpacity
@@ -435,16 +430,13 @@ export default function DonationCausesScreen() {
                 receives it. It is created as a draft — nothing is public and nothing can be given
                 until it has been reviewed.
               </Text>
-              <TouchableOpacity
+              <Button
+                label="Start a campaign"
+                icon="heart-outline"
+                size="lg"
                 onPress={handleStartCampaign}
-                className="py-4 rounded-2xl items-center justify-center bg-primary-500"
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel="Start a campaign"
                 accessibilityHint="Opens the campaign form. Your campaign is created as a draft for review."
-              >
-                <Text className="font-bold text-sm text-white">🤝 Start a campaign</Text>
-              </TouchableOpacity>
+              />
             </View>
 
             {/*
@@ -572,14 +564,12 @@ export default function DonationCausesScreen() {
                 )}
 
                 {selectedCause.messageableUserId ? (
-                <TouchableOpacity
+                <Button
+                  label="Message organizer"
+                  icon="chatbubble-outline"
+                  size="lg"
                   onPress={() => handleMessage(selectedCause)}
-                  className="w-full py-4 rounded-2xl items-center justify-center"
-                  style={{ backgroundColor: palettes.primary[500] }}
-                  activeOpacity={0.8}
-                >
-                  <Text className="text-white font-bold text-sm">💬 Message Organizer</Text>
-                </TouchableOpacity>
+                />
                 ) : null}
                 {selectedCause.contactPhone ? (
                   <TouchableOpacity

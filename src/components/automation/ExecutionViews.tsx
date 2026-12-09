@@ -38,6 +38,7 @@ import React, { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { FAILURE_RECOVERY } from '@/lib/automation/errors';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -448,17 +449,13 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
 
           <View className="flex-row mt-3">
             {recovery?.route && onNavigate ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Fix this"
+              <Button
+                label="Fix this"
+                size="sm"
+                fullWidth={false}
                 onPress={() => onNavigate(recovery.route!)}
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="rounded-xl px-3.5 py-2 mr-2"
-              >
-                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-bold">
-                  Fix this
-                </Text>
-              </Pressable>
+                className="mr-2"
+              />
             ) : null}
 
             {/* §77: no retry for a platform gap. Pressing it would fail

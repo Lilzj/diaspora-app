@@ -24,6 +24,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -538,18 +539,12 @@ function NoWalletYet() {
         nothing to set up.
       </Text>
 
-      <TouchableOpacity
+      <Button
+        label="Start verification"
+        fullWidth={false}
+        className="mt-5"
         onPress={() => router.push('/verification/diaspora')}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel="Start verification"
-        style={{ backgroundColor: tokens.color.primary[500] }}
-        className="h-11 px-6 rounded-full items-center justify-center mt-5"
-      >
-        <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-          Start verification
-        </Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }

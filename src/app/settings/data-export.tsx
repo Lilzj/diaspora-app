@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { exportMyData, type PersonalDataExport } from '@/lib/api/privacy-api';
 
@@ -88,13 +89,7 @@ export default function DataExportScreen() {
             <Text className="text-content-muted text-sm mb-3">
               Nothing was changed. Try again in a moment.
             </Text>
-            <Pressable
-              onPress={load}
-              accessibilityRole="button"
-              className="bg-primary-500 rounded-xl py-3 items-center"
-            >
-              <Text className="text-white font-semibold">Try again</Text>
-            </Pressable>
+            <Button label="Try again" onPress={load} />
           </View>
         )}
 
@@ -139,14 +134,13 @@ export default function DataExportScreen() {
               </View>
             )}
 
-            <Pressable
+            <Button
+              label="Share my data"
+              size="lg"
+              className="mt-6"
               onPress={onShare}
-              accessibilityRole="button"
               accessibilityLabel="Share your data export"
-              className="bg-primary-500 rounded-xl py-4 items-center mt-6"
-            >
-              <Text className="text-white font-semibold">Share my data</Text>
-            </Pressable>
+            />
 
             {shared && (
               <Text className="text-content-faint text-xs text-center mt-3">

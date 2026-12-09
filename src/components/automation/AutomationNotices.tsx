@@ -41,6 +41,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -414,20 +415,7 @@ export function AutomationErrorNotice({
       {(onRetry && blame !== 'platform') || (onAction && actionLabel) ? (
         <View className="flex-row mt-3">
           {onAction && actionLabel ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={actionLabel}
-              onPress={onAction}
-              style={{ backgroundColor: tokens.color.primary[500] }}
-              className="rounded-xl px-3.5 py-2 mr-2"
-            >
-              <Text
-                style={{ color: tokens.color.text.inverse }}
-                className="text-xs font-bold"
-              >
-                {actionLabel}
-              </Text>
-            </Pressable>
+            <Button label={actionLabel} size="sm" fullWidth={false} onPress={onAction} className="mr-2" />
           ) : null}
 
           {onRetry && blame !== 'platform' ? (

@@ -1,10 +1,9 @@
 /**
- * FloatingNewMessageBadge — "↓ 2 New Messages" indicator when scrolled up
+ * FloatingNewMessageBadge — "2 new messages" indicator when scrolled up
  */
 
 import React from 'react';
-import { TouchableOpacity, Text, Animated } from 'react-native';
-import { fixedColours, palettes } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
 
 interface Props {
   count: number;
@@ -15,29 +14,13 @@ export function FloatingNewMessageBadge({ count, onPress }: Props) {
   if (count <= 0) return null;
 
   return (
-    <TouchableOpacity
+    <Button
+      label={`${count} new ${count === 1 ? 'message' : 'messages'}`}
+      icon="arrow-down"
+      size="sm"
+      fullWidth={false}
+      className="absolute bottom-20 self-center shadow-md"
       onPress={onPress}
-      activeOpacity={0.85}
-      style={{
-        position: 'absolute',
-        bottom: 80,
-        alignSelf: 'center',
-        backgroundColor: palettes.primary[500],
-        borderRadius: 20,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        flexDirection: 'row',
-        alignItems: 'center',
-        shadowColor: fixedColours.black,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 8,
-        elevation: 6,
-      }}
-    >
-      <Text className="text-white font-bold text-sm">
-        ↓ {count} New {count === 1 ? 'Message' : 'Messages'}
-      </Text>
-    </TouchableOpacity>
+    />
   );
 }

@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
 import {
   ChallengeTaskRow,
   CreatorCard,
@@ -122,31 +123,34 @@ export default function ChallengeDetailScreen() {
       footer={
         canJoin || canClaim ? (
           <>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                canClaim
-                  ? `Claim ${challenge?.reward?.label ?? 'your reward'}`
-                  : `Join ${challenge?.title}`
-              }
-              accessibilityState={{
-                busy: actions.join.isPending || actions.claim.isPending,
-              }}
-              disabled={actions.join.isPending || actions.claim.isPending}
-              onPress={canClaim ? claim : join}
-              style={{
-                backgroundColor: canClaim ? tokens.color.success.default : tokens.color.primary[500],
-              }}
-              className="rounded-full py-4 items-center"
-            >
-              <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                {actions.join.isPending || actions.claim.isPending
-                  ? 'Just a moment…'
-                  : canClaim
-                    ? 'Claim your reward'
-                    : 'Join this challenge'}
-              </Text>
-            </Pressable>
+            {canClaim ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Claim ${challenge?.reward?.label ?? 'your reward'}`}
+                accessibilityState={{
+                  busy: actions.join.isPending || actions.claim.isPending,
+                }}
+                disabled={actions.join.isPending || actions.claim.isPending}
+                onPress={claim}
+                style={{ backgroundColor: tokens.color.success.default }}
+                className="rounded-full py-4 items-center"
+              >
+                <Text className="text-white text-xs font-bold uppercase tracking-wider">
+                  {actions.join.isPending || actions.claim.isPending
+                    ? 'Just a moment…'
+                    : 'Claim your reward'}
+                </Text>
+              </Pressable>
+            ) : (
+              <Button
+                label="Join this challenge"
+                accessibilityLabel={`Join ${challenge?.title}`}
+                isLoading={actions.join.isPending || actions.claim.isPending}
+                loadingLabel="Just a moment…"
+                onPress={join}
+                size="lg"
+              />
+            )}
 
             {actions.join.isError || actions.claim.isError ? (
               <View className="mt-2.5">

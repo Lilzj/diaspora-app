@@ -30,6 +30,7 @@ import { KeyboardAvoidingView, Linking, ScrollView, Text, TouchableOpacity, View
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -313,18 +314,11 @@ export default function AddMoneyScreen() {
 
           <View className="mt-8" style={{ gap: 10 }}>
             {status.needsReconciliation && isSafeChallengeUrl(challengeUrl) ? (
-              <TouchableOpacity
+              <Button
+                label="Open payment page"
                 onPress={() => Linking.openURL(challengeUrl)}
-                activeOpacity={0.8}
-                accessibilityRole="button"
                 accessibilityLabel="Open the payment page again"
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="h-12 rounded-full items-center justify-center"
-              >
-                <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                  Open payment page
-                </Text>
-              </TouchableOpacity>
+              />
             ) : null}
 
             {status.needsReconciliation ? (

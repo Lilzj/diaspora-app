@@ -13,13 +13,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { fixedColours, useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
+import { useTheme } from '@/design-system';
 import { FinancialErrorView } from '@/components/financial';
 import { PromotionRow } from '@/components/monetization';
 import { usePromotions } from '@/hooks/monetization';
@@ -82,38 +83,19 @@ export default function PromotionsScreen() {
           contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 12, gap: 8 }}
         >
           {FILTERS.map((entry) => {
-            const isSelected = filter === entry.key;
             const count = counts[entry.key];
 
             return (
-              <TouchableOpacity
+              <Chip
                 key={entry.key}
+                label={entry.label}
+                count={count > 0 ? count : undefined}
+                selected={filter === entry.key}
                 onPress={() => setFilter(entry.key)}
-                activeOpacity={0.8}
+                size="sm"
                 accessibilityRole="tab"
-                accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={`${entry.label}, ${count} ${count === 1 ? 'promotion' : 'promotions'}`}
-                style={{
-                  backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                  borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                }}
-                className="flex-row items-center rounded-full border px-3.5 py-2"
-              >
-                <Text
-                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
-                  className="text-xs font-bold"
-                >
-                  {entry.label}
-                </Text>
-                {count > 0 ? (
-                  <Text
-                    style={{ color: isSelected ? fixedColours.white : tokens.color.text.placeholder }}
-                    className="text-xs font-bold ml-1.5"
-                  >
-                    {count}
-                  </Text>
-                ) : null}
-              </TouchableOpacity>
+              />
             );
           })}
         </ScrollView>

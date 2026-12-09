@@ -51,6 +51,7 @@ import { MemberTrustLine } from '@/components/safety/MemberTrustLine';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { ContactActionRow } from '@/components/ContactActionRow';
 import { Button } from '@/components/Button';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 
@@ -397,13 +398,12 @@ export default function ListingDetailScreen() {
           Diaspora could not be reached just now, so we cannot say whether this item is still
           listed. Check your connection and try again.
         </Text>
-        <TouchableOpacity
+        <Button
+          label="Try again"
+          fullWidth={false}
+          className="mt-6"
           onPress={() => setAttempt((count) => count + 1)}
-          accessibilityRole="button"
-          className="bg-primary-500 px-6 py-3 rounded-xl mt-6"
-        >
-          <Text className="text-white font-bold text-xs">Try again</Text>
-        </TouchableOpacity>
+        />
         <TouchableOpacity
           onPress={() => backOr()}
           accessibilityRole="button"
@@ -425,9 +425,7 @@ export default function ListingDetailScreen() {
         <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed">
           It may have been sold or taken down by its seller.
         </Text>
-        <TouchableOpacity onPress={() => backOr()} className="bg-primary-500 px-6 py-3 rounded-xl mt-6">
-          <Text className="text-white font-bold text-xs">Back to Discover</Text>
-        </TouchableOpacity>
+        <Button label="Back to Discover" fullWidth={false} className="mt-6" onPress={() => backOr()} />
       </SafeAreaView>
     );
   }
@@ -827,29 +825,19 @@ export default function ListingDetailScreen() {
           </View>
 
           {/* Ecosystem Segment Tabs */}
-          <View className="flex-row bg-surface-muted p-1 rounded-2xl mb-4 border border-subtle">
-            {([
-              { key: 'Updates', label: '📢 Updates', count: nearbyUpdates.length },
-              { key: 'Jobs', label: '💼 Jobs', count: nearbyJobs.length },
-              { key: 'Housing', label: '🏠 Housing', count: nearbyHousing.length },
-              { key: 'Services', label: '📍 Services', count: nearbyProviders.length },
-            ] as const).map((tab) => {
-              const isActive = activeEcosystemTab === tab.key;
-              return (
-                <TouchableOpacity
-                  key={tab.key}
-                  onPress={() => setActiveEcosystemTab(tab.key)}
-                  className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
-                    isActive ? 'bg-surface-card shadow-sm' : 'bg-transparent'
-                  }`}
-                >
-                  <Text className={`text-[11px] font-bold ${isActive ? 'text-primary-500' : 'text-content-tertiary'}`}>
-                    {tab.label} ({tab.count})
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <SegmentedControl
+            segments={[
+              { value: 'Updates', label: `Updates (${nearbyUpdates.length})` },
+              { value: 'Jobs', label: `Jobs (${nearbyJobs.length})` },
+              { value: 'Housing', label: `Housing (${nearbyHousing.length})` },
+              { value: 'Services', label: `Services (${nearbyProviders.length})` },
+            ]}
+            value={activeEcosystemTab}
+            onChange={setActiveEcosystemTab}
+            size="sm"
+            accessibilityLabel="Nearby"
+            className="mb-4"
+          />
 
           {/* Ecosystem Content */}
           <View className="min-h-[100px]">

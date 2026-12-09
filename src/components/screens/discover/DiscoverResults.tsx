@@ -6,8 +6,9 @@
 // split around one virtualised list on 27 Nov 2026 (FARCH-004).
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 import { JobCardSkeleton } from '@/components/Skeleton';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { LockedFeatureCard, useCommunityAccess } from '@/components/FeatureGate';
@@ -81,12 +82,13 @@ function CommunityLifeIntro() {
       <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed max-w-[280px] mb-6">
         Discover local events, follow trusted organizations, access shared community calendars, and build belonging near you.
       </Text>
-      <TouchableOpacity
+      <Button
+        label="Enter Community Life hub"
+        icon="arrow-forward"
+        iconPosition="trailing"
+        fullWidth={false}
         onPress={() => router.push('/community-life')}
-        className="bg-primary-500 px-8 py-3.5 rounded-full shadow-lg shadow-primary-500/20"
-      >
-        <Text className="text-white font-bold text-sm">Enter Community Life Hub →</Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }

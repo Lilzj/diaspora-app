@@ -185,7 +185,7 @@ export default function SavedReportsScreen() {
                     name={report.isFavorite ? 'star' : 'star-outline'}
                     size={17}
                     color={
-                      report.isFavorite ? tokens.color.primary[500] : tokens.color.text.placeholder
+                      report.isFavorite ? tokens.color.text.primary : tokens.color.text.placeholder
                     }
                   />
                 </Pressable>

@@ -26,6 +26,9 @@ import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
+import { Chip, FilterChips } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
+import type { IconName } from '@/components/Icon';
 import { AmountInput, useParsedAmount } from '@/components/financial';
 import { fromMinorUnits } from '@/lib/domain/money';
 import type { CurrencyFact, MonetizationProduct, Money } from '@/types/financial';
@@ -105,58 +108,21 @@ export function ObjectiveSelector({
 
   return (
     <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
-      {OBJECTIVES.map((objective) => {
-        const isSelected = selected === objective.value;
-
-        return (
-          <TouchableOpacity
-            key={objective.value}
-            onPress={() => onSelect(objective.value)}
-            activeOpacity={0.8}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
-            accessibilityLabel={`${objective.label}. ${objective.description} Measured by ${objective.leadMetric.toLowerCase()}.`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              borderWidth: isSelected ? 2 : 1,
-            }}
-            className="flex-row items-center rounded-2xl p-4"
-          >
-            <View
-              style={{ backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.neutral[100] }}
-              className="w-10 h-10 rounded-xl items-center justify-center mr-3"
-            >
-              <Ionicons
-                name={objective.icon as never}
-                size={20}
-                color={isSelected ? tokens.color.primary[600] : tokens.color.text.secondary}
-              />
-            </View>
-
-            <View className="flex-1 mr-2">
-              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-                {objective.label}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-xs font-medium leading-relaxed mt-0.5"
-              >
-                {objective.description}
-              </Text>
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider mt-1.5">
-                Measured by {objective.leadMetric}
-              </Text>
-            </View>
-
-            <Ionicons
-              name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-              size={20}
-              color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
-            />
-          </TouchableOpacity>
-        );
-      })}
+      {OBJECTIVES.map((objective) => (
+        <ChoiceCard
+          key={objective.value}
+          title={objective.label}
+          description={objective.description}
+          icon={objective.icon as IconName}
+          selected={selected === objective.value}
+          onPress={() => onSelect(objective.value)}
+          accessibilityLabel={`${objective.label}. ${objective.description} Measured by ${objective.leadMetric.toLowerCase()}.`}
+        >
+          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider mt-1.5">
+            Measured by {objective.leadMetric}
+          </Text>
+        </ChoiceCard>
+      ))}
     </View>
   );
 }
@@ -187,54 +153,20 @@ export function PlacementSelector({
   selected: CampaignPlacementSurface[];
   onToggle: (placement: CampaignPlacementSurface) => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <View style={{ gap: 8 }}>
-      {PLACEMENTS.map((placement) => {
-        const isSelected = selected.includes(placement.value);
-
-        return (
-          <TouchableOpacity
-            key={placement.value}
-            onPress={() => onToggle(placement.value)}
-            activeOpacity={0.8}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: isSelected }}
-            accessibilityLabel={`${placement.label}. ${placement.where}`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              borderWidth: isSelected ? 2 : 1,
-            }}
-            className="flex-row items-center rounded-2xl px-4 py-3.5"
-          >
-            <Ionicons
-              name={isSelected ? 'checkbox' : 'square-outline'}
-              size={20}
-              color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
-              style={{ marginRight: 12 }}
-            />
-            <Ionicons
-              name={placement.icon as never}
-              size={17}
-              color={tokens.color.text.secondary}
-              style={{ marginRight: 10 }}
-            />
-            <View className="flex-1">
-              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
-                {placement.label}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-medium leading-relaxed mt-0.5"
-              >
-                {placement.where}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        );
-      })}
+      {PLACEMENTS.map((placement) => (
+        <ChoiceCard
+          key={placement.value}
+          multiple
+          title={placement.label}
+          description={placement.where}
+          icon={placement.icon as IconName}
+          selected={selected.includes(placement.value)}
+          onPress={() => onToggle(placement.value)}
+          accessibilityLabel={`${placement.label}. ${placement.where}`}
+        />
+      ))}
     </View>
   );
 }
@@ -483,29 +415,16 @@ function Dimension({
           const isSelected = selected.includes(option.value);
 
           return (
-            <TouchableOpacity
+            <Chip
               key={option.value}
+              label={option.label}
+              icon={isSelected ? 'checkmark' : undefined}
+              selected={isSelected}
               onPress={() => onToggle(option.value)}
-              activeOpacity={0.8}
+              size="sm"
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: isSelected }}
               accessibilityLabel={`${option.label}${option.group ? `, ${option.group}` : ''}`}
-              style={{
-                backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-full border px-3 py-1.5"
-            >
-              {isSelected ? (
-                <Ionicons name="checkmark" size={12} color={fixedColours.white} style={{ marginRight: 4 }} />
-              ) : null}
-              <Text
-                style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
-                className="text-xs font-bold"
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
+            />
           );
         })}
       </View>
@@ -639,35 +558,21 @@ export function BudgetForm({
         </Text>
 
         <View className="flex-row" style={{ gap: 8 }}>
-          {(['Total', 'Daily'] as const).map((kind) => {
-            const isSelected = budgetKind === kind;
-            return (
-              <TouchableOpacity
-                key={kind}
-                onPress={() => onBudgetKindChange(kind)}
-                activeOpacity={0.8}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={
-                  kind === 'Total'
-                    ? 'A total budget, spread over the whole run'
-                    : 'A daily budget, spent each day it runs'
-                }
-                style={{
-                  backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                  borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                }}
-                className="flex-1 rounded-2xl border px-4 py-3 items-center"
-              >
-                <Text
-                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
-                  className="text-sm font-bold"
-                >
-                  {kind === 'Total' ? 'Total' : 'Per day'}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {(['Total', 'Daily'] as const).map((kind) => (
+            <Chip
+              key={kind}
+              label={kind === 'Total' ? 'Total' : 'Per day'}
+              selected={budgetKind === kind}
+              onPress={() => onBudgetKindChange(kind)}
+              accessibilityRole="radio"
+              accessibilityLabel={
+                kind === 'Total'
+                  ? 'A total budget, spread over the whole run'
+                  : 'A daily budget, spent each day it runs'
+              }
+              className="flex-1 justify-center"
+            />
+          ))}
         </View>
       </View>
 
@@ -690,33 +595,14 @@ export function BudgetForm({
           How long it runs
         </Text>
 
-        <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-          {[7, 14, 30, 60].map((days) => {
-            const isSelected = durationDays === days;
-            return (
-              <TouchableOpacity
-                key={days}
-                onPress={() => onDurationChange(days)}
-                activeOpacity={0.8}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${days} days`}
-                style={{
-                  backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                  borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                }}
-                className="rounded-full border px-4 py-2"
-              >
-                <Text
-                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
-                  className="text-xs font-bold"
-                >
-                  {days} days
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <FilterChips
+          options={[7, 14, 30, 60].map((days) => ({ value: String(days), label: `${days} days` }))}
+          value={String(durationDays)}
+          onChange={(days) => onDurationChange(Number(days))}
+          size="sm"
+          scroll={false}
+          accessibilityLabel="How long it runs"
+        />
       </View>
 
       {/* What it works out at, so a daily budget's real cost is visible before
@@ -919,8 +805,8 @@ export function CampaignTierSelector({
             } ${product.description}`}
             style={{
               backgroundColor: tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              borderWidth: isSelected ? 2 : 1,
+              borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
+              borderWidth: 2,
             }}
             className="rounded-2xl p-4 active:opacity-80"
           >

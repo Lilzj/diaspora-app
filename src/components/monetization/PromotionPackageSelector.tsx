@@ -22,6 +22,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { usePricing } from '@/providers/pricing-provider';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PriceTag } from './PriceTag';
@@ -115,8 +116,8 @@ function PackageCard({
       accessibilityLabel={spoken}
       style={{
         backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
+        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
+        borderWidth: 2,
         opacity: pkg.hasAvailableOption ? 1 : 0.6,
       }}
       className="rounded-2xl p-4"
@@ -126,11 +127,7 @@ function PackageCard({
           style={{ backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.neutral[100] }}
           className="w-10 h-10 rounded-xl items-center justify-center mr-3"
         >
-          <Ionicons
-            name={kind.icon as never}
-            size={20}
-            color={isSelected ? tokens.color.primary[600] : tokens.color.text.secondary}
-          />
+          <Ionicons name={kind.icon as never} size={20} color={tokens.color.text.secondary} />
         </View>
 
         <View className="flex-1 mr-3">
@@ -236,19 +233,19 @@ export function PromotionDurationSelector({
             accessibilityState={{ selected: isSelected, disabled: !option.isAvailable }}
             accessibilityLabel={spoken}
             style={{
-              backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              borderWidth: isSelected ? 2 : 1,
+              backgroundColor: tokens.color.surface.card,
+              borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
+              borderWidth: 2,
               opacity: option.isAvailable ? 1 : 0.6,
             }}
             className="rounded-2xl px-4 py-3.5"
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-3">
-                <Ionicons
+                <Icon
                   name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                  size={20}
-                  color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
+                  size="sm"
+                  tone={isSelected ? 'selection-control' : 'muted'}
                   style={{ marginRight: 10 }}
                 />
                 <View className="flex-1">

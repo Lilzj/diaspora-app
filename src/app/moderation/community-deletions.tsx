@@ -34,7 +34,8 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -272,27 +273,17 @@ export default function CommunityDeletionReviewScreen() {
                       ) : null}
 
                       <View className="flex-row mt-3">
-                        <TouchableOpacity
-                          accessible
-                          accessibilityRole="button"
+                        <Button
+                          label="Send the decision"
+                          size="sm"
+                          fullWidth={false}
+                          className="flex-1 mr-2"
                           accessibilityLabel={`Send the decision not to close ${item.communityName}`}
                           testID={`deletion-refuse-send-${item.id}`}
                           disabled={decide.isPending}
+                          isLoading={decide.isPending}
                           onPress={() => refuse(item)}
-                          style={{
-                            backgroundColor: tokens.color.primary[600],
-                            opacity: decide.isPending ? 0.6 : 1,
-                          }}
-                          className="flex-1 rounded-xl px-4 py-2.5 items-center mr-2"
-                        >
-                          {decide.isPending ? (
-                            <ActivityIndicator color={fixedColours.white} />
-                          ) : (
-                            <Text className="text-xs font-bold" style={{ color: fixedColours.white }}>
-                              Send the decision
-                            </Text>
-                          )}
-                        </TouchableOpacity>
+                        />
 
                         <TouchableOpacity
                           accessible
@@ -336,9 +327,11 @@ export default function CommunityDeletionReviewScreen() {
                         </Text>
                       </TouchableOpacity>
 
-                      <TouchableOpacity
-                        accessible
-                        accessibilityRole="button"
+                      <Button
+                        label="Keep it open"
+                        size="sm"
+                        fullWidth={false}
+                        className="flex-1"
                         accessibilityLabel={`Decide not to close ${item.communityName}`}
                         testID={`deletion-refuse-${item.id}`}
                         disabled={decide.isPending}
@@ -347,13 +340,7 @@ export default function CommunityDeletionReviewScreen() {
                           setRefusalReason('');
                           setShowReasonError(false);
                         }}
-                        style={{ backgroundColor: tokens.color.primary[600] }}
-                        className="flex-1 rounded-xl px-4 py-2.5 items-center"
-                      >
-                        <Text className="text-xs font-bold" style={{ color: fixedColours.white }}>
-                          Keep it open
-                        </Text>
-                      </TouchableOpacity>
+                      />
                     </View>
                   )}
                 </View>

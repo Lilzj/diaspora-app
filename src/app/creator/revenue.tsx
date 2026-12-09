@@ -31,8 +31,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import {
   CreatorCard,
   CreatorScreen,
@@ -331,17 +333,14 @@ export default function CreatorRevenueScreen() {
                 You do not have a wallet yet. One is created when your Diaspora verification is
                 approved.
               </Text>
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label="Verify"
                 accessibilityLabel="Open the Trust Centre to verify"
                 onPress={() => router.push('/profile/trust-center')}
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="self-start rounded-full px-4 py-2.5 mt-3"
-              >
-                <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-                  Verify
-                </Text>
-              </Pressable>
+                size="sm"
+                fullWidth={false}
+                className="self-start mt-3"
+              />
             </CreatorCard>
           )}
         </View>
@@ -531,27 +530,15 @@ function FilterChip({
   isActive: boolean;
   onPress: () => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: isActive }}
+    <Chip
+      label={label}
+      selected={isActive}
       accessibilityLabel={`Filter by ${label}`}
       onPress={onPress}
-      style={{
-        backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-        borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-      }}
-      className="rounded-full border px-3 py-1.5 mr-2"
-    >
-      <Text
-        style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-        className="text-[11px] font-bold"
-      >
-        {label}
-      </Text>
-    </Pressable>
+      size="sm"
+      className="mr-2"
+    />
   );
 }
 

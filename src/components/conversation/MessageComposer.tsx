@@ -7,9 +7,9 @@ import React, { useState, useRef, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Platform, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeTokens } from '@/design-system';
+import { IconButton } from '@/components/IconButton';
 import { ReplyBubble } from './ReplyBubble';
 import type { ReplyReference } from '@/types/conversation';
-import { palettes, statusColours } from '@/design-system/tokens';
 
 interface Props {
   onSend: (text: string) => void;
@@ -131,27 +131,28 @@ export function MessageComposer({
 
         {/* Send or voice */}
         {canSend ? (
-          <TouchableOpacity
+          <IconButton
+            icon="arrow-up"
+            label="Send message"
+            variant="primary"
+            size="md"
+            className="mb-0.5"
             onPress={handleSend}
-            activeOpacity={0.85}
-            className="w-10 h-10 rounded-full items-center justify-center mb-0.5"
-            style={{ backgroundColor: palettes.primary[500] }}
-          >
-            <Text className="text-white text-base font-bold">↑</Text>
-          </TouchableOpacity>
+          />
         ) : (
-          <TouchableOpacity
+          <IconButton
+            icon={isRecording ? 'stop' : 'mic'}
+            label="Hold to record a voice message"
+            variant="primary"
+            size="md"
+            selected={isRecording}
+            className="mb-0.5"
             onPressIn={() => setIsRecording(true)}
             onPressOut={() => {
               setIsRecording(false);
               // Mock: show toast that recording is demo-only
             }}
-            activeOpacity={0.85}
-            className="w-10 h-10 rounded-full items-center justify-center mb-0.5"
-            style={{ backgroundColor: isRecording ? statusColours.error.solid : palettes.primary[500] }}
-          >
-            <Text className="text-white text-base">{isRecording ? '⏹' : '🎤'}</Text>
-          </TouchableOpacity>
+          />
         )}
       </View>
 

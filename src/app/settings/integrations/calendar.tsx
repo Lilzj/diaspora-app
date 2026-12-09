@@ -17,10 +17,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ActivityIndicator, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
 import { useCalendarSettings, useWritableCalendars } from '@/hooks/integrations';
 import {
@@ -246,7 +247,7 @@ function Row({
           </Text>
         ) : null}
       </View>
-      <Switch
+      <Toggle
         value={value}
         onValueChange={onChange}
         accessibilityLabel={title}

@@ -20,12 +20,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { CreatorCardSkeleton, CreatorDirectoryCard, CreatorScreen } from '@/components/creator-economy';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { useCreatorDirectory } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
@@ -144,58 +146,27 @@ export default function CreatorDiscoverScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingRight: 16 }}
           >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: verifiedOnly }}
+            <Chip
+              label="Verified"
+              icon="checkmark-circle"
+              size="sm"
               accessibilityLabel="Show verified creators only"
+              selected={verifiedOnly}
               onPress={() => setVerifiedOnly((current) => !current)}
-              style={{
-                backgroundColor: verifiedOnly
-                  ? tokens.color.primary[500]
-                  : tokens.color.surface.background,
-                borderColor: verifiedOnly ? tokens.color.primary[500] : tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-full border px-3.5 py-2 mr-2"
-            >
-              <Ionicons
-                name="checkmark-circle"
-                size={12}
-                color={verifiedOnly ? fixedColours.white : tokens.color.text.secondary}
-              />
-              <Text
-                style={{ color: verifiedOnly ? fixedColours.white : tokens.color.text.secondary }}
-                className="text-[11px] font-bold ml-1"
-              >
-                Verified
-              </Text>
-            </Pressable>
+              className="mr-2"
+            />
 
-            {CATEGORIES.map((item) => {
-              const isActive = category === item.key;
-              return (
-                <Pressable
-                  key={item.key}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`${item.label} creators`}
-                  onPress={() => setCategory(item.key)}
-                  style={{
-                    backgroundColor: isActive
-                      ? tokens.color.primary[500]
-                      : tokens.color.surface.background,
-                    borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-                  }}
-                  className="rounded-full border px-3.5 py-2 mr-2"
-                >
-                  <Text
-                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {CATEGORIES.map((item) => (
+              <Chip
+                key={item.key}
+                label={item.label}
+                size="sm"
+                accessibilityLabel={`${item.label} creators`}
+                selected={category === item.key}
+                onPress={() => setCategory(item.key)}
+                className="mr-2"
+              />
+            ))}
           </ScrollView>
         </View>
       }
@@ -235,25 +206,15 @@ export default function CreatorDiscoverScreen() {
         ListFooterComponent: (
           <View className="px-5">
             {directory.hasNextPage && creators.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label="Load more"
+                variant="ghost"
+                size="sm"
                 accessibilityLabel="Load more creators"
-                accessibilityState={{ busy: directory.isFetchingNextPage }}
-                disabled={directory.isFetchingNextPage}
+                isLoading={directory.isFetchingNextPage}
                 onPress={() => directory.fetchNextPage()}
-                className="py-4 items-center"
-              >
-                {directory.isFetchingNextPage ? (
-                  <ActivityIndicator size="small" color={tokens.color.primary[500]} />
-                ) : (
-                  <Text
-                    style={{ color: tokens.color.primary[500] }}
-                    className="text-[11px] font-bold uppercase tracking-wider"
-                  >
-                    Load more
-                  </Text>
-                )}
-              </Pressable>
+                className="my-1"
+              />
             ) : null}
 
             <Text

@@ -38,7 +38,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ActivityIndicator, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -46,6 +46,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
+import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
 import { useNotificationPreferences } from '@/hooks/integrations';
 import { fetchNotificationCategories, notificationKeys } from '@/lib/api/notifications-api';
@@ -294,13 +295,12 @@ function ToggleRow({
           </Text>
         ) : null}
       </View>
-      <Switch
+      <Toggle
         value={value}
         onValueChange={onChange}
         disabled={disabled}
         accessibilityLabel={title}
         accessibilityHint={disabledReason ?? subtitle}
-        accessibilityState={{ disabled }}
       />
     </View>
   );

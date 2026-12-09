@@ -3,7 +3,8 @@
 How Diaspora's colours, type and shapes are used. The values live in
 `src/design-system/tokens.ts`. Every class below is generated from that file, and the
 tests named at the end enforce these rules. The owner settled seven decisions on
-8 Dec 2026 (OD-1 to OD-7, end of this page); this page writes them out.
+8 Dec 2026 (OD-1 to OD-7) and an eighth on 9 Dec (OD-8), listed at the end of this page;
+this page writes them out.
 
 ## Colour roles
 
@@ -68,6 +69,22 @@ tests named at the end enforce these rules. The owner settled seven decisions on
   `rounded-full` (OD-4).
 - **Spacing** is a 4 px grid: `n` is `4n` px for every key, so `h-14` is 56 px, the large
   button.
+- **The screen gutter is 20 px** (OD-8): the left and right margin of every screen's content.
+
+## Components
+
+Each of these decides its look once; screens pass content and state, not colours.
+
+| Component | For | Rules it carries |
+|---|---|---|
+| `Button` | Every action with a word on it. | Variants `primary` (amber, near-black label), `outline`, `ghost` (a text action in link colour), `danger`, `neutral`. Sizes 40, 48 and 56 px. Sentence case, semibold. One disabled look for every variant: a muted fill and a label that still reads. |
+| `IconButton` | An action that is only an icon: a header action, close, send, the floating "+". | Round; a required label for screen readers; `primary` only for the one primary action. A toggle that is on takes the selected-chip fill. |
+| `Icon` | Every icon. | Ionicons at 16, 20, 24, 32 or 48 px, in a colour role (`tone`). Hidden from screen readers unless it is labelled. |
+| `Chip`, `FilterChips` | Filters and quick choices. | A pill; inverse when selected. |
+| `SegmentedControl` | Two to four views of one thing (Map, Both, List). | A raised neutral segment on a muted track. |
+| `Tabs` | The views of a screen. | The active tab underlined; its label the strongest text. |
+| `ChoiceCard` | An option drawn as a card. | Neutral card, a two-pixel selection border and a teal radio or check when chosen. |
+| `Toggle` | Every on/off switch. | Teal when on. |
 
 ## How it is held
 
@@ -79,8 +96,9 @@ tests named at the end enforce these rules. The owner settled seven decisions on
 | `palette-classes.test.ts` | A class names a palette step that does not exist. |
 | `dark-mode-fills.test.ts` | A fill cannot follow the scheme. |
 | `text-colour-on-containers.test.ts` | A text colour is set on a View, which React Native never passes to its Text. |
+| `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection). The few exceptions are listed, each with the PR that removes it. |
 
-## Owner decisions, 8 Dec 2026
+## Owner decisions, 8 and 9 Dec 2026
 
 | # | Decision |
 |---|---|
@@ -91,3 +109,4 @@ tests named at the end enforce these rules. The owner settled seven decisions on
 | OD-5 | Keep the 14 px rem; Tailwind's text sizes come from the typography tokens. |
 | OD-6 | The system font; Inter removed from the tokens. |
 | OD-7 | Selected filter chip inverse; active tab underlined. |
+| OD-8 | A 20 px screen gutter (set 9 Dec 2026). |

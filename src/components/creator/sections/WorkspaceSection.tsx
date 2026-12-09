@@ -6,16 +6,6 @@
 // same modals, same stores. This file exists so `/creator` can render the
 // section without the 619-line screen it used to live inside.
 //
-// ── The one thing that did change ────────────────────────────────────────────
-//
-// The active category chip was `bg-surface-inverse` with `text-content-inverse`
-// — the app's near-black, which is for inverted surfaces rather than selection.
-// It is `primary-500` now, like every other selected chip in the app, and like
-// the organisation role filters and the "Publishing as" pill that carried the
-// same near-black for the same reason.
-//
-// Nothing else was touched. The design is the one that shipped.
-//
 // ── What did not change, and is worth naming ─────────────────────────────────
 //
 // This section reads five zustand stores directly. Four of them are still local
@@ -51,6 +41,9 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useAuthStore } from '@/store/auth';
 
 import type { ScreenList } from '@/components/layout/screen-list';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { ArchiveCard } from '@/components/creator/ArchiveCard';
 import { BulkActionToolbar } from '@/components/creator/BulkActionToolbar';
 import { CommentManagementModal } from '@/components/creator/CommentManagementModal';
@@ -437,24 +430,17 @@ function WorkspaceSectionHeader({
           { key: 'updates', label: `Updates (${counts.updates})` },
           { key: 'drafts', label: `Drafts (${counts.drafts})` },
           { key: 'archived', label: `Archived (${counts.archived})` },
-        ].map((cat) => {
-          const isActive = workspaceStore.activeCategory === cat.key;
-          return (
-            <TouchableOpacity
-              key={cat.key}
-              onPress={() => workspaceStore.setActiveCategory(cat.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isActive }}
-              className={`px-3 py-1.5 rounded-xl border mr-2 ${
-                isActive ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'
-              }`}
-            >
-              <Text className={`text-xs font-bold ${isActive ? 'text-white' : 'text-content-secondary'}`}>
-                {cat.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        ].map((cat) => (
+          <Chip
+            key={cat.key}
+            label={cat.label}
+            selected={workspaceStore.activeCategory === cat.key}
+            onPress={() => workspaceStore.setActiveCategory(cat.key)}
+            accessibilityRole="tab"
+            size="sm"
+            className="mr-2"
+          />
+        ))}
       </ScrollView>
 
       <CreatorSearchBar onOpenFilterModal={() => setIsFilterModalOpen(true)} />
@@ -470,39 +456,16 @@ function WorkspaceSectionHeader({
           {filteredContentItems.length === 1 ? 'item' : 'items'}
         </Text>
 
-        <View className="flex-row bg-surface-card border border-subtle rounded-xl p-0.5">
-          <TouchableOpacity
-            onPress={() => setViewMode('grid')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: viewMode === 'grid' }}
-            className={`px-2.5 py-1 rounded-lg ${viewMode === 'grid' ? 'bg-primary-500' : 'bg-transparent'}`}
-          >
-            <Text
-              className={`text-[11px] font-bold ${
-                viewMode === 'grid' ? 'text-white' : 'text-content-muted'
-              }`}
-            >
-              Cards View
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setViewMode('timeline')}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: viewMode === 'timeline' }}
-            className={`px-2.5 py-1 rounded-lg ${
-              viewMode === 'timeline' ? 'bg-primary-500' : 'bg-transparent'
-            }`}
-          >
-            <Text
-              className={`text-[11px] font-bold ${
-                viewMode === 'timeline' ? 'text-white' : 'text-content-muted'
-              }`}
-            >
-              Timeline Log
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <SegmentedControl
+          segments={[
+            { value: 'grid', label: 'Cards View' },
+            { value: 'timeline', label: 'Timeline Log' },
+          ]}
+          value={viewMode}
+          onChange={setViewMode}
+          size="sm"
+          className="flex-1 ml-3 max-w-56"
+        />
       </View>
 
       {/* Draft centre */}
@@ -519,12 +482,13 @@ function WorkspaceSectionHeader({
               could not keep it. There is no drafts route to create against, so
               this opens the guide editor, which does reach a server.
             */}
-            <TouchableOpacity
+            <Button
+              label="New guide"
+              icon="add"
               onPress={() => router.push('/guide/create')}
-              className="bg-primary-500 px-3 py-1 rounded-xl"
-            >
-              <Text className="text-xs font-bold text-white">+ New Guide</Text>
-            </TouchableOpacity>
+              size="sm"
+              fullWidth={false}
+            />
           </View>
 
           {/* Real drafts, read from the same fan-out as everything else.
@@ -578,20 +542,20 @@ function WorkspaceSectionHeader({
                 </Text>
               ) : null}
               <View className="flex-row mt-3">
-                <TouchableOpacity
+                <Button
+                  label="Continue"
                   onPress={() => router.push(draft.route as never)}
-                  accessibilityRole="button"
-                  className="bg-primary-500 px-4 py-2 rounded-xl mr-2"
-                >
-                  <Text className="text-xs font-bold text-white">Continue</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
+                  size="sm"
+                  fullWidth={false}
+                  className="mr-2"
+                />
+                <Button
+                  variant="neutral"
+                  label="Discard"
                   onPress={() => deviceDrafts.discard(draft.kind)}
-                  accessibilityRole="button"
-                  className="bg-surface-muted px-4 py-2 rounded-xl"
-                >
-                  <Text className="text-xs font-bold text-content-secondary">Discard</Text>
-                </TouchableOpacity>
+                  size="sm"
+                  fullWidth={false}
+                />
               </View>
             </View>
           ))}
@@ -681,12 +645,11 @@ function WorkspaceSectionHeader({
                   : 'Guides, marketplace items, housing listings and events you publish all appear here.'}
               </Text>
 
-              <TouchableOpacity
+              <Button
+                label="Publish new content"
                 onPress={() => router.push('/guide/create')}
-                className="bg-primary-500 px-5 py-3 rounded-2xl shadow-lg shadow-primary-500/10"
-              >
-                <Text className="text-white font-bold text-xs">Publish New Content</Text>
-              </TouchableOpacity>
+                fullWidth={false}
+              />
             </View>
           )}
         </View>

@@ -30,6 +30,8 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { SearchBar } from '@/components/SearchBar';
+import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import type {
   CommunityDirectoryEntry,
   CommunityDiscoverySort,
@@ -120,8 +122,6 @@ function TypeChips({
   selected: CommunityType | 'All';
   onSelect: (type: CommunityType | 'All') => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <FlatList
       horizontal
@@ -129,32 +129,16 @@ function TypeChips({
       data={TYPE_FILTERS}
       keyExtractor={(item) => item}
       className="mb-2"
-      renderItem={({ item }) => {
-        const isActive = selected === item;
-        return (
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={`Show ${item === 'All' ? 'all kinds of community' : communityTypeLabel(item)}`}
-            onPress={() => onSelect(item)}
-            activeOpacity={0.7}
-            style={{
-              backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.neutral[100],
-            }}
-            className="rounded-full px-3 py-1.5 mr-2"
-          >
-            <Text
-              style={{
-                color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
-              }}
-              className="text-[11px] font-bold"
-            >
-              {item === 'All' ? 'All kinds' : communityTypeLabel(item)}
-            </Text>
-          </TouchableOpacity>
-        );
-      }}
+      renderItem={({ item }) => (
+        <Chip
+          label={item === 'All' ? 'All kinds' : communityTypeLabel(item)}
+          selected={selected === item}
+          onPress={() => onSelect(item)}
+          size="sm"
+          accessibilityLabel={`Show ${item === 'All' ? 'all kinds of community' : communityTypeLabel(item)}`}
+          className="mr-2"
+        />
+      )}
     />
   );
 }
@@ -328,7 +312,7 @@ export default function CommunityDiscoveryScreen() {
                       <Text
                         style={{
                           color: isActive
-                            ? tokens.color.primary[600]
+                            ? tokens.color.text.primary
                             : tokens.color.text.placeholder,
                         }}
                         className="text-[11px] font-bold uppercase tracking-wider"
@@ -348,10 +332,10 @@ export default function CommunityDiscoveryScreen() {
                 onPress={() => setOnlyUnjoined((prev) => !prev)}
                 className="flex-row items-center"
               >
-                <Ionicons
+                <Icon
                   name={onlyUnjoined ? 'checkbox' : 'square-outline'}
-                  size={15}
-                  color={onlyUnjoined ? tokens.color.primary[500] : tokens.color.text.placeholder}
+                  size="xs"
+                  tone={onlyUnjoined ? 'selection-control' : 'muted'}
                 />
                 <Text
                   style={{ color: tokens.color.text.secondary }}

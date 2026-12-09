@@ -22,6 +22,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { BACKEND_GAPS, type BackendGapId } from '@/config/financial-gaps';
 
@@ -114,20 +115,7 @@ export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
         <View className="mb-6" />
       )}
 
-      {resolved ? (
-        <TouchableOpacity
-          onPress={resolved.onPress}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel={resolved.label}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="h-12 px-8 rounded-full items-center justify-center"
-        >
-          <Text className="text-white text-xs font-bold uppercase tracking-wider">
-            {resolved.label}
-          </Text>
-        </TouchableOpacity>
-      ) : null}
+      {resolved ? <Button label={resolved.label} fullWidth={false} onPress={resolved.onPress} /> : null}
     </View>
   );
 }

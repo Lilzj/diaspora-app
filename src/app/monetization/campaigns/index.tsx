@@ -19,13 +19,14 @@
 
 import React, { useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { fixedColours, useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { useTheme } from '@/design-system';
 import { FinancialErrorInline } from '@/components/financial';
 import {
   CampaignRow,
@@ -187,27 +188,20 @@ export default function CampaignsScreen() {
         </TouchableOpacity>
 
         {/* Create. The primary action on an advertising dashboard. */}
-        <TouchableOpacity
+        <Button
+          label="Create a campaign"
+          icon="add"
+          size="lg"
+          className="mt-5"
           onPress={() => router.push('/monetization/campaigns/create')}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel="Create a campaign"
           accessibilityHint="Opens the campaign builder."
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="flex-row items-center justify-center rounded-full h-14 mt-5"
-        >
-          <Ionicons name="add" size={20} color={fixedColours.white} />
-          <Text style={{ color: fixedColours.white }} className="text-sm font-bold tracking-tight ml-1.5">
-            Create a campaign
-          </Text>
-        </TouchableOpacity>
+        />
 
         <View className="mt-8">
           <MonetizationSection title="Your campaigns">
             {campaigns.length > 0 ? (
               <View className="flex-row flex-wrap mb-3" style={{ gap: 8 }}>
                 {BUCKETS.map((entry) => {
-                  const isSelected = bucket === entry.key;
                   const count =
                     entry.statuses.length === 0
                       ? campaigns.length
@@ -215,34 +209,16 @@ export default function CampaignsScreen() {
                           .length;
 
                   return (
-                    <TouchableOpacity
+                    <Chip
                       key={entry.key}
+                      label={entry.label}
+                      count={count > 0 ? count : undefined}
+                      selected={bucket === entry.key}
                       onPress={() => setBucket(entry.key)}
-                      activeOpacity={0.8}
+                      size="sm"
                       accessibilityRole="tab"
-                      accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`${entry.label}, ${count} ${count === 1 ? 'campaign' : 'campaigns'}`}
-                      style={{
-                        backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                      }}
-                      className="flex-row items-center rounded-full border px-3.5 py-2"
-                    >
-                      <Text
-                        style={{ color: isSelected ? fixedColours.white : tokens.color.text.primary }}
-                        className="text-xs font-bold"
-                      >
-                        {entry.label}
-                      </Text>
-                      {count > 0 ? (
-                        <Text
-                          style={{ color: isSelected ? fixedColours.white : tokens.color.text.placeholder }}
-                          className="text-xs font-bold ml-1.5"
-                        >
-                          {count}
-                        </Text>
-                      ) : null}
-                    </TouchableOpacity>
+                    />
                   );
                 })}
               </View>

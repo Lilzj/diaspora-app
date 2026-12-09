@@ -30,10 +30,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
 import { useEvents } from '@/hooks/community-life';
 import { conditionDefinition } from '@/lib/automation/conditions';
 import { useTriggerContext } from '@/hooks/automation';
@@ -118,27 +119,15 @@ export function TestSubjectPicker({
           const isSelected = option.id === subjectId;
 
           return (
-            <Pressable
+            <Chip
               key={option.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
+              label={option.title}
+              size="sm"
+              selected={isSelected}
               accessibilityLabel={`Test against ${option.title}`}
               onPress={() => onChange(isSelected ? null : option.id)}
-              className="mx-1 rounded-full px-3 py-2"
-              style={{
-                backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderWidth: 1,
-                borderColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.border,
-              }}
-            >
-              <Text
-                className="text-xs font-medium"
-                numberOfLines={1}
-                style={{ color: isSelected ? tokens.color.text.inverse : tokens.color.text.primary }}
-              >
-                {option.title}
-              </Text>
-            </Pressable>
+              className="mx-1"
+            />
           );
         })}
       </ScrollView>

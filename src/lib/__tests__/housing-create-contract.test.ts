@@ -240,7 +240,7 @@ describe('the housing create payload', () => {
   it('offers Open Settings after location is refused', () => {
     expect(SOURCE).toContain("(state.status === 'deniedPermanently' || state.status === 'denied') && state.canOpenSettings");
     expect(SOURCE).toContain('resolveLocationPermissionProvider().openSettings()');
-    expect(SOURCE).toContain('Open Settings</Text>');
+    expect(SOURCE).toContain('label="Open Settings"');
   });
 });
 

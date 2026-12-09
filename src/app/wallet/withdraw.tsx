@@ -28,12 +28,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -342,16 +343,12 @@ export default function WithdrawScreen() {
             <ReviewRow label="Arriving" value={withdrawal.net} emphasis />
           </View>
 
-          <TouchableOpacity
+          <Button
+            label="Back to wallet"
+            className="mt-8"
             onPress={() => router.replace('/wallet')}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             accessibilityLabel="Back to your wallet"
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="h-12 rounded-full items-center justify-center mt-8"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">Back to wallet</Text>
-          </TouchableOpacity>
+          />
         </ScrollView>
       </SafeAreaView>
     );
@@ -548,42 +545,23 @@ function DestinationRow({
   const { tokens } = useTheme();
 
   return (
-    <TouchableOpacity
+    <ChoiceCard
+      title={destination.label}
+      icon={destination.kind === 'MobileMoney' ? 'phone-portrait-outline' : 'business-outline'}
+      selected={isSelected}
       onPress={onSelect}
-      activeOpacity={0.7}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
       accessibilityLabel={`${destination.label}. ${destination.isVerified ? 'Verified' : 'Not verified yet'}.`}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
-        opacity: destination.isVerified ? 1 : 0.6,
-      }}
-      className="flex-row items-center rounded-2xl px-4 py-3.5"
+      className={destination.isVerified ? undefined : 'opacity-60'}
     >
-      <Ionicons
-        name={destination.kind === 'MobileMoney' ? 'phone-portrait-outline' : 'business-outline'}
-        size={19}
-        color={isSelected ? tokens.color.primary[500] : tokens.color.text.secondary}
-      />
-
-      <View className="flex-1 ml-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-          {destination.label}
-        </Text>
-        <Text
-          style={{
-            color: destination.isVerified ? tokens.color.text.placeholder : tokens.color.warning.default,
-          }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {destination.currency}
-          {destination.isVerified ? '' : ' · not verified yet'}
-        </Text>
-      </View>
-
-      {isSelected ? <Ionicons name="checkmark-circle" size={19} color={tokens.color.primary[500]} /> : null}
-    </TouchableOpacity>
+      <Text
+        style={{
+          color: destination.isVerified ? tokens.color.text.placeholder : tokens.color.warning.default,
+        }}
+        className="text-[11px] font-semibold mt-0.5"
+      >
+        {destination.currency}
+        {destination.isVerified ? '' : ' · not verified yet'}
+      </Text>
+    </ChoiceCard>
   );
 }

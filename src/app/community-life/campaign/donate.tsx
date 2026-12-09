@@ -21,11 +21,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Switch, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { Linking } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import {
   Card,
   CommunityScreen,
@@ -38,6 +38,8 @@ import {
   Section,
 } from '@/components/community';
 import { AmountDisplay, FinancialErrorInline } from '@/components/financial';
+import { Chip } from '@/components/Chip';
+import { Toggle } from '@/components/Toggle';
 import {
   useCampaign,
   useCommunityAccess,
@@ -341,32 +343,19 @@ export default function DonateScreen() {
             accessibilityRole="radiogroup"
             accessibilityLabel="Donation amount"
           >
-            {PRESETS.map((value) => {
-              const isSelected = preset === value;
-              return (
-                <Text
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: isSelected }}
-                  accessibilityLabel={`${symbol}${value}`}
-                  onPress={() => {
-                    setPreset(value);
-                    setCustomAmount('');
-                  }}
-                  style={{
-                    backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                    borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                    color: isSelected ? fixedColours.white : tokens.color.text.primary,
-                    minWidth: 76,
-                    lineHeight: 46,
-                  }}
-                  className="rounded-2xl border text-center text-sm font-bold mr-2.5 mb-2.5 px-3 overflow-hidden"
-                >
-                  {symbol}
-                  {value}
-                </Text>
-              );
-            })}
+            {PRESETS.map((value) => (
+              <Chip
+                key={value}
+                label={`${symbol}${value}`}
+                selected={preset === value}
+                onPress={() => {
+                  setPreset(value);
+                  setCustomAmount('');
+                }}
+                accessibilityRole="radio"
+                className="mr-2.5 mb-2.5"
+              />
+            ))}
           </View>
 
           <Text
@@ -420,15 +409,11 @@ export default function DonateScreen() {
                       you are, so this donation will not show in your giving history either.
                     </Text>
                   </View>
-                  <Switch
-                    accessibilityLabel="Give anonymously"
-                    accessibilityHint="Your name is hidden and Diaspora keeps no record of who gave"
+                  <Toggle
                     value={isAnonymous}
                     onValueChange={setIsAnonymous}
-                    trackColor={{
-                      false: tokens.color.surface.elevated,
-                      true: tokens.color.primary[500],
-                    }}
+                    accessibilityLabel="Give anonymously"
+                    accessibilityHint="Your name is hidden and Diaspora keeps no record of who gave"
                   />
                 </View>
 
@@ -462,20 +447,16 @@ export default function DonateScreen() {
                         : 'Diaspora will take this amount every month until you stop it. You can stop it at any time from your wallet.'}
                     </Text>
                   </View>
-                  <Switch
+                  <Toggle
+                    value={isRecurring && !isAnonymous}
+                    onValueChange={setIsRecurring}
+                    disabled={isAnonymous}
                     accessibilityLabel="Give this every month"
                     accessibilityHint={
                       isAnonymous
                         ? 'Unavailable while you are giving anonymously.'
                         : 'Sets up a monthly gift you can stop at any time.'
                     }
-                    disabled={isAnonymous}
-                    value={isRecurring && !isAnonymous}
-                    onValueChange={setIsRecurring}
-                    trackColor={{
-                      false: tokens.color.surface.elevated,
-                      true: tokens.color.primary[500],
-                    }}
                   />
                 </View>
               </Card>

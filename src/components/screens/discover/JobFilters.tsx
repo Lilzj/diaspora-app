@@ -2,10 +2,13 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { FilterChips } from '@/components/Chip';
 import { JOB_TYPE_CHOICES } from '@/lib/platform/discover-filters';
 import type { DiscoverFilters } from '@/components/screens/discover/useDiscoverFilters';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+
+const JOB_TYPE_OPTIONS = JOB_TYPE_CHOICES.map((type) => ({ value: type, label: type }));
 
 interface JobFiltersProps {
   filters: DiscoverFilters;
@@ -20,24 +23,14 @@ export function JobFilters({ filters, search }: JobFiltersProps) {
     <View>
       {/* Employment Type */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Employment Type</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mb-5">
-        {JOB_TYPE_CHOICES.map((type) => {
-          const isSel = selectedJobType === type;
-          return (
-            <TouchableOpacity
-              key={type}
-              onPress={() => setSelectedJobType(isSel ? null : type)}
-              className={`px-4 py-2.5 rounded-full mr-2.5 ${
-                          isSel ? 'bg-primary-500' : 'bg-surface-background border border-subtle'
-                        }`}
-            >
-              <Text className={`text-xs font-bold ${isSel ? 'text-white' : 'text-content-secondary'}`}>
-                {type}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      <FilterChips
+        options={JOB_TYPE_OPTIONS}
+        value={selectedJobType}
+        onChange={(type) => setSelectedJobType(type === selectedJobType ? null : type)}
+        size="sm"
+        accessibilityLabel="Employment type"
+        className="mb-5"
+      />
 
       {/* No "Accommodation / Meals / Transport included" here any more.
           The job search filters on none of them, the browse row does

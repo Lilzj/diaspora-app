@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+
+import { ChoiceCard } from '@/components/ChoiceCard';
 
 interface ContactChoiceProps {
   /** True when members may also see the contact details; false for in-app messages only. */
@@ -37,26 +39,16 @@ export function ContactChoice({
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
         How should people reach you
       </Text>
-      {choices.map((choice) => {
-        const isSel = shareDetails === choice.share;
-        return (
-          <TouchableOpacity
-            key={choice.label}
-            onPress={() => onChange(choice.share)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSel }}
-            className={`px-4 py-3.5 rounded-xl border mb-2.5 ${
-              isSel ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'
-            }`}
-          >
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold text-content-strong flex-1 pr-3">{choice.label}</Text>
-              <Text className="text-xs">{isSel ? '🟢' : '⚪'}</Text>
-            </View>
-            <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">{choice.detail}</Text>
-          </TouchableOpacity>
-        );
-      })}
+      {choices.map((choice) => (
+        <ChoiceCard
+          key={choice.label}
+          title={choice.label}
+          description={choice.detail}
+          selected={shareDetails === choice.share}
+          onPress={() => onChange(choice.share)}
+          className="mb-2.5"
+        />
+      ))}
     </View>
   );
 }

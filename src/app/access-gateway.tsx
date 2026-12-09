@@ -420,18 +420,14 @@ export default function AccessGatewayScreen() {
                     </TouchableOpacity>
 
                     <View className="flex-row gap-2">
-                      <TouchableOpacity 
-                        onPress={() => setShowAppealForm(false)} 
-                        className="flex-1 bg-surface-muted py-3 rounded-2xl items-center border border-subtle"
-                      >
-                        <Text className="text-xs font-bold text-content-tertiary">Cancel</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity 
-                        onPress={handleAppealSubmit} 
-                        className="flex-1 bg-primary-500 py-3 rounded-2xl items-center"
-                      >
-                        <Text className="text-xs font-bold text-white">Send Appeal</Text>
-                      </TouchableOpacity>
+                      <Button
+                        label="Cancel"
+                        variant="neutral"
+                        onPress={() => setShowAppealForm(false)}
+                        className="flex-1"
+                        fullWidth={false}
+                      />
+                      <Button label="Send appeal" onPress={handleAppealSubmit} className="flex-1" fullWidth={false} />
                     </View>
                   </View>
                 )}
@@ -557,20 +553,21 @@ export default function AccessGatewayScreen() {
                   />
 
                   <View className="flex-row gap-2">
-                    <TouchableOpacity
+                    <Button
+                      label="Cancel"
+                      variant="neutral"
                       onPress={() => setShowAppealForm(false)}
-                      className="flex-1 bg-surface-muted py-3 rounded-2xl items-center border border-subtle"
-                    >
-                      <Text className="text-xs font-bold text-content-tertiary">Cancel</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
+                      className="flex-1"
+                      fullWidth={false}
+                    />
+                    <Button
+                      label="Send appeal"
+                      isLoading={isSubmittingAppeal}
+                      loadingLabel="Sending…"
                       onPress={() => void handleSuspensionAppealSubmit()}
-                      disabled={isSubmittingAppeal}
-                      accessibilityState={{ disabled: isSubmittingAppeal }}
-                      className="flex-1 bg-primary-500 py-3 rounded-2xl items-center"
-                    >
-                      <Text className="text-xs font-bold text-white">{isSubmittingAppeal ? 'Sending…' : 'Send appeal'}</Text>
-                    </TouchableOpacity>
+                      className="flex-1"
+                      fullWidth={false}
+                    />
                   </View>
                 </View>
               )}

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 import { useThemeTokens } from '@/design-system';
+import { IconButton } from '@/components/IconButton';
 
 interface CreatorSearchBarProps {
   onOpenFilterModal: () => void;
@@ -38,14 +39,13 @@ export const CreatorSearchBar: React.FC<CreatorSearchBarProps> = ({ onOpenFilter
       </TouchableOpacity>
 
       {/* Multi select toggle */}
-      <TouchableOpacity
+      <IconButton
+        icon="checkbox-outline"
+        label="Select several items"
+        variant="outline"
+        selected={isMultiSelectMode}
         onPress={toggleMultiSelectMode}
-        className={`p-3 rounded-2xl border shadow-sm items-center justify-center ${
-          isMultiSelectMode ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'
-        }`}
-      >
-        <Text className={`text-xs ${isMultiSelectMode ? 'text-white' : 'text-content-secondary'}`}>☑️</Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 };

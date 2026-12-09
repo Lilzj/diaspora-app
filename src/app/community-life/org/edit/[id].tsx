@@ -31,6 +31,7 @@ import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { EmptyState } from '@/components/EmptyState';
 import { Input } from '@/components/Input';
@@ -411,7 +412,7 @@ function PhotoGrid({
           <ActivityIndicator color={palettes.primary[500]} />
         ) : (
           <>
-            <Ionicons name="add" size={24} color={palettes.primary[500]} />
+            <Icon name="add" size="md" tone="secondary" />
             <Text className="text-[11px] font-bold text-content-secondary mt-1">Add photo</Text>
           </>
         )}

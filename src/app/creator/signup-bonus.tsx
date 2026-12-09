@@ -24,6 +24,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import {
   CreatorCard,
   CreatorScreen,
@@ -83,19 +84,14 @@ export default function SignupBonusScreen() {
       footer={
         canAccept ? (
           <>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label="Accept bonus"
               accessibilityLabel={`Accept your welcome bonus of ${formatPoints(bonus?.points ?? 0)}`}
-              accessibilityState={{ busy: acknowledge.isPending }}
-              disabled={acknowledge.isPending}
+              isLoading={acknowledge.isPending}
+              loadingLabel="Just a moment…"
               onPress={accept}
-              style={{ backgroundColor: tokens.color.primary[500] }}
-              className="rounded-full py-4 items-center"
-            >
-              <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                {acknowledge.isPending ? 'Just a moment…' : 'Accept bonus'}
-              </Text>
-            </Pressable>
+              size="lg"
+            />
 
             {acknowledge.isError ? (
               <View className="mt-2.5">

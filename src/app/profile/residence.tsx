@@ -26,6 +26,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ListState } from '@/components/ListState';
 import { useNotification } from '@/providers/notification-provider';
@@ -336,16 +338,14 @@ export default function ResidenceScreen() {
 
           {mode === 'idle' && (
             <View className="gap-3">
-              <TouchableOpacity
+              <Button
+                label="I have moved country"
+                size="lg"
                 onPress={() => {
                   setMode('moving');
                   setLeavingCode(openResidences[0]?.countryCode ?? null);
                 }}
-                className="bg-primary-500 rounded-2xl py-4 items-center"
-                accessibilityRole="button"
-              >
-                <Text className="text-sm font-bold text-white">I have moved country</Text>
-              </TouchableOpacity>
+              />
 
               <TouchableOpacity
                 onPress={() => {
@@ -380,22 +380,16 @@ export default function ResidenceScreen() {
               {mode === 'moving' && openResidences.length > 0 && (
                 <View className="gap-2">
                   <Text className="text-xs font-bold text-content-secondary">Moving from</Text>
-                  <View className="flex-row flex-wrap gap-2">
+                  <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
                     {openResidences.map((residence) => (
-                      <TouchableOpacity
+                      <Chip
                         key={residence.countryCode}
+                        label={`${residence.flag} ${residence.countryName}`}
+                        size="sm"
+                        selected={leavingCode === residence.countryCode}
                         onPress={() => setLeavingCode(residence.countryCode)}
-                        className={`px-3 py-2 rounded-xl border ${
-                          leavingCode === residence.countryCode
-                            ? 'border-primary-500 bg-surface-muted'
-                            : 'border-subtle'
-                        }`}
-                        accessibilityRole="button"
-                      >
-                        <Text className="text-xs font-bold text-content-primary">
-                          {residence.flag} {residence.countryName}
-                        </Text>
-                      </TouchableOpacity>
+                        accessibilityRole="radio"
+                      />
                     ))}
                   </View>
                 </View>
@@ -414,25 +408,19 @@ export default function ResidenceScreen() {
                   {mode === 'moving' ? 'Moving to' : 'Country'}
                 </Text>
 
-                <View className="flex-row flex-wrap gap-2">
+                <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
                   {countryMatches.map((country) => (
-                    <TouchableOpacity
+                    <Chip
                       key={country.code}
+                      label={`${country.flag} ${country.name}`}
+                      size="sm"
+                      selected={arrivingCode === country.code}
                       onPress={() => {
                         setArrivingCode(country.code);
                         setCountryQuery(country.name);
                       }}
-                      className={`px-3 py-2 rounded-xl border ${
-                        arrivingCode === country.code
-                          ? 'border-primary-500 bg-surface-muted'
-                          : 'border-subtle'
-                      }`}
-                      accessibilityRole="button"
-                    >
-                      <Text className="text-xs font-bold text-content-primary">
-                        {country.flag} {country.name}
-                      </Text>
-                    </TouchableOpacity>
+                      accessibilityRole="radio"
+                    />
                   ))}
                 </View>
               </View>
@@ -459,18 +447,15 @@ export default function ResidenceScreen() {
                   <Text className="text-sm font-bold text-content-secondary">Cancel</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity
+                <Button
+                  label="Save"
+                  isLoading={editor.isPending}
+                  loadingLabel="Saving…"
+                  size="lg"
+                  fullWidth={false}
+                  className="flex-1"
                   onPress={mode === 'leaving' ? handleLeave : handleMove}
-                  disabled={editor.isPending}
-                  className={`flex-1 rounded-2xl py-4 items-center ${
-                    editor.isPending ? 'bg-primary-300' : 'bg-primary-500'
-                  }`}
-                  accessibilityRole="button"
-                >
-                  <Text className="text-sm font-bold text-white">
-                    {editor.isPending ? 'Saving…' : 'Save'}
-                  </Text>
-                </TouchableOpacity>
+                />
               </View>
             </View>
           )}

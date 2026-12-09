@@ -221,7 +221,6 @@ export default function PaymentDetailScreen() {
             <Button
               label="Share receipt"
               variant="outline"
-              emphasis="compact"
               icon="download-outline"
               isLoading={isSharing}
               loadingLabel="Preparing…"

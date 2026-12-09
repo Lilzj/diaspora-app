@@ -30,12 +30,12 @@ import { useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 import { useMediaAsset } from '@/hooks/media';
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { AmountDisplay } from '@/components/financial';
 import type { StateDescriptor, StateTone } from '@/lib/domain/community-state';
 import type { Money } from '@/types/financial';
 import type { Sourced } from '@/types/community-advanced';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
-import { fixedColours } from '@/design-system/tokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Media
@@ -549,7 +549,6 @@ export function PrimaryButton({
       disabled={disabled}
       isLoading={busy}
       variant={tone}
-      emphasis="compact"
       fullWidth={false}
       icon={icon as React.ComponentProps<typeof Button>['icon']}
       accessibilityHint={accessibilityHint}
@@ -574,7 +573,6 @@ export function SecondaryButton({
       onPress={onPress}
       disabled={disabled}
       variant="outline"
-      emphasis="compact"
       fullWidth={false}
       icon={icon as React.ComponentProps<typeof Button>['icon']}
     />
@@ -698,39 +696,14 @@ export function ChipRow<T extends string>({
   onChange: (value: T) => void;
   accessibilityLabel: string;
 }) {
-  const { tokens } = useTheme();
-
   return (
-    <View
-      className="flex-row flex-wrap"
-      accessibilityRole="radiogroup"
+    <FilterChips
+      options={options}
+      value={value}
+      onChange={onChange}
+      size="sm"
+      scroll={false}
       accessibilityLabel={accessibilityLabel}
-    >
-      {options.map((option) => {
-        const isSelected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected, checked: isSelected }}
-            accessibilityLabel={option.label}
-            onPress={() => onChange(option.value)}
-            style={{
-              backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-              minHeight: 36,
-            }}
-            className="rounded-full border px-3.5 py-2 mr-2 mb-2 justify-center"
-          >
-            <Text
-              style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
-              className="text-[11px] font-bold"
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    />
   );
 }

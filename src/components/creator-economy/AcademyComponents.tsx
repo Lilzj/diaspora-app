@@ -23,6 +23,8 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { servedIcon } from '@/lib/platform/served-icon';
 import { clampPercentage } from '@/lib/domain/creator-economy';
 import { CreatorCard, useToneColours } from './CreatorPrimitives';
@@ -122,7 +124,7 @@ export function CourseCard({
             <Ionicons
               name={course.isSaved ? 'bookmark' : 'bookmark-outline'}
               size={18}
-              color={course.isSaved ? tokens.color.primary[500] : tokens.color.text.placeholder}
+              color={course.isSaved ? tokens.color.text.primary : tokens.color.text.placeholder}
             />
           </Pressable>
         ) : null}
@@ -632,19 +634,17 @@ export function QuizView({
                         ? isRight
                           ? tokens.color.success.default
                           : tokens.color.error.default
-                        : tokens.color.primary[500]
+                        : tokens.color.selection.indicator
                       : tokens.color.border.default,
                   }}
                   className="rounded-2xl border p-3.5 mb-2 flex-row items-center"
                 >
-                  <View
-                    style={{
-                      borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                      backgroundColor: isSelected ? tokens.color.primary[500] : 'transparent',
-                    }}
-                    className="w-4 h-4 rounded-full border-2 items-center justify-center mr-3"
-                  >
-                    {isSelected ? <View className="w-1.5 h-1.5 rounded-full bg-surface-card" /> : null}
+                  <View className="mr-3">
+                    <Icon
+                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+                      size="xs"
+                      tone={isSelected ? 'selection-control' : 'muted'}
+                    />
                   </View>
 
                   <Text
@@ -684,39 +684,22 @@ export function QuizView({
 
       {result ? (
         result.canRetry ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Try the quiz again"
-            onPress={retry}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="rounded-full py-4 items-center"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">Try again</Text>
-          </Pressable>
+          <Button label="Try again" accessibilityLabel="Try the quiz again" onPress={retry} size="lg" />
         ) : null
       ) : (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={`Submit (${answered}/${quiz.questions.length})`}
           accessibilityLabel={
             isComplete
               ? 'Submit your answers'
               : `Answer all ${quiz.questions.length} questions before submitting. ${answered} answered so far.`
           }
-          accessibilityState={{ disabled: !isComplete || isSubmitting, busy: isSubmitting }}
-          disabled={!isComplete || isSubmitting}
+          disabled={!isComplete}
+          isLoading={isSubmitting}
+          loadingLabel="Checking…"
           onPress={submit}
-          style={{
-            backgroundColor: isComplete ? tokens.color.primary[500] : tokens.color.neutral[200],
-          }}
-          className="rounded-full py-4 items-center"
-        >
-          <Text
-            style={{ color: isComplete ? fixedColours.white : tokens.color.text.disabled }}
-            className="text-xs font-bold uppercase tracking-wider"
-          >
-            {isSubmitting ? 'Checking…' : `Submit (${answered}/${quiz.questions.length})`}
-          </Text>
-        </Pressable>
+          size="lg"
+        />
       )}
     </View>
   );

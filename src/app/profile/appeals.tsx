@@ -20,12 +20,13 @@
 //   * One open appeal per target. A second is a 409.
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { useMyAppeals, useSubmitAppeal } from '@/hooks/trust';
 import { APPEAL_REASON_MIN_LENGTH, appealTrackerIndex } from '@/lib/api/trust-api';
@@ -196,12 +197,12 @@ export default function AppealsScreen() {
         
         <View className="mb-6 flex-row justify-between items-center">
           <Text className="text-sm font-bold text-content-muted">Governance Appeals</Text>
-          <TouchableOpacity
+          <Button
+            label={showSubmitForm ? 'Hide Form' : 'File New Appeal'}
+            size="sm"
+            fullWidth={false}
             onPress={() => setShowSubmitForm(!showSubmitForm)}
-            className="bg-primary-500 px-4 py-2 rounded-xl"
-          >
-            <Text className="text-xs font-bold text-white">{showSubmitForm ? 'Hide Form' : 'File New Appeal'}</Text>
-          </TouchableOpacity>
+          />
         </View>
 
         {/* Appeal Form */}
@@ -210,24 +211,22 @@ export default function AppealsScreen() {
             <Text className="text-base font-bold text-content-primary mb-4">File Governance Appeal</Text>
 
             <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
-            <View className="flex-row gap-2 mb-4 flex-wrap">
-              {[
-                { id: 'Verification' as const, label: 'Residency Verification' },
-                { id: 'Content' as const, label: 'Content Removal' },
-                { id: 'Suspension' as const, label: 'Suspension' },
-                { id: 'Publishing' as const, label: 'Publishing Restrict' },
-                { id: 'RewardHold' as const, label: 'Points Hold' },
-                { id: 'Money' as const, label: 'Wallet Frozen' },
-              ].map((opt) => (
-                <TouchableOpacity
-                  key={opt.id}
-                  onPress={() => setAppealType(opt.id)}
-                  className={`px-3 py-2 rounded-xl border ${appealType === opt.id ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'}`}
-                >
-                  <Text className={`text-[11px] font-bold ${appealType === opt.id ? 'text-primary-500' : 'text-content-tertiary'}`}>{opt.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <FilterChips
+              options={[
+                { value: 'Verification' as const, label: 'Residency Verification' },
+                { value: 'Content' as const, label: 'Content Removal' },
+                { value: 'Suspension' as const, label: 'Suspension' },
+                { value: 'Publishing' as const, label: 'Publishing Restrict' },
+                { value: 'RewardHold' as const, label: 'Points Hold' },
+                { value: 'Money' as const, label: 'Wallet Frozen' },
+              ]}
+              value={appealType}
+              onChange={setAppealType}
+              size="sm"
+              scroll={false}
+              accessibilityLabel="Appeal type"
+              className="mb-4"
+            />
 
             {isHoldReview ? (
               <Text className="text-xs text-content-muted font-semibold mb-4">

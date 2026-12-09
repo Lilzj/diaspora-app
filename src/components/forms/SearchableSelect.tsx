@@ -15,6 +15,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { DropdownList } from '@/components/forms/DropdownList';
+import { Icon } from '@/components/Icon';
 import { palettes } from '@/design-system/tokens';
 
 export interface SelectOption {
@@ -134,18 +135,17 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
                       onPress={() => pick(option.key)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isOn }}
-                      // Marked by its border as well as its text: in dark mode the
-                      // muted and card surfaces are the same colour.
-                      className={`flex-row items-center px-3 py-3 rounded-xl border ${isOn ? 'bg-surface-muted border-primary-500' : 'border-transparent'}`}
+                      // Marked by its border as well as its text and check.
+                      className={`flex-row items-center px-3 py-3 rounded-xl border-2 ${isOn ? 'border-selection-indicator' : 'border-transparent'}`}
                     >
                       <View className="flex-1">
-                        <Text className={`text-sm ${isOn ? 'font-bold text-primary-600' : 'font-semibold text-content-secondary'}`}>
+                        <Text className={`text-sm ${isOn ? 'font-bold text-content-primary' : 'font-semibold text-content-secondary'}`}>
                           {option.icon ? `${option.icon} ` : ''}
                           {option.label}
                         </Text>
                         {option.hint ? <Text className="text-[11px] text-content-muted">{option.hint}</Text> : null}
                       </View>
-                      {isOn ? <Text className="text-primary-600 font-bold">✓</Text> : null}
+                      {isOn ? <Icon name="checkmark" size="sm" tone="selection-control" /> : null}
                     </TouchableOpacity>
                   );
                 })}

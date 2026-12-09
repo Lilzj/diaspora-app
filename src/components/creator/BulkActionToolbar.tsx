@@ -25,6 +25,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
+import { Button } from '@/components/Button';
 import { BulkActionType } from '@/types/creator';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 
@@ -65,7 +66,7 @@ export const BulkActionToolbar: React.FC = () => {
         <Text className="text-xs font-bold text-content-inverse">Selected</Text>
       </View>
 
-      <View className="flex-row gap-1.5 flex-wrap justify-end flex-1">
+      <View className="flex-row gap-1.5 flex-wrap items-center justify-end flex-1">
         <TouchableOpacity
           onPress={() => handleAction('archive', 'Archive')}
           className="bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
@@ -80,12 +81,13 @@ export const BulkActionToolbar: React.FC = () => {
           <Text className="text-[11px] font-bold text-subtle">⏸️ Pause</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <Button
+          label="Renew"
+          icon="rocket-outline"
           onPress={() => handleAction('renew', 'Renew')}
-          className="bg-primary-500 px-2.5 py-1.5 rounded-xl"
-        >
-          <Text className="text-[11px] font-bold text-content-inverse">🚀 Renew</Text>
-        </TouchableOpacity>
+          size="sm"
+          fullWidth={false}
+        />
 
         <TouchableOpacity
           onPress={() => handleAction('delete', 'Delete')}

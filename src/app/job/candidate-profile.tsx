@@ -26,11 +26,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -295,27 +297,17 @@ export default function CandidateProfileScreen() {
               here.
             </Text>
 
-            {VISIBILITIES.map((option) => {
-              const selected = profile?.visibility === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected, disabled: isSaving }}
-                  disabled={isSaving}
-                  onPress={() => onVisibility(option.value)}
-                  className={`p-4 rounded-xl border mb-2 ${
-                    selected ? 'border-primary-500 bg-surface-card' : 'border-subtle bg-surface-card'
-                  }`}
-                >
-                  <Text className="text-sm font-bold text-content-primary">
-                    {option.label}
-                    {selected ? '  ✓' : ''}
-                  </Text>
-                  <Text className="text-xs text-content-muted mt-0.5">{option.detail}</Text>
-                </TouchableOpacity>
-              );
-            })}
+            {VISIBILITIES.map((option) => (
+              <ChoiceCard
+                key={option.value}
+                title={option.label}
+                description={option.detail}
+                selected={profile?.visibility === option.value}
+                disabled={isSaving}
+                onPress={() => onVisibility(option.value)}
+                className="mb-2"
+              />
+            ))}
           </View>
         ) : null}
       </ScrollView>
@@ -370,27 +362,5 @@ function ChipRow<T extends string>({
   selected: T;
   onSelect: (value: T) => void;
 }) {
-  return (
-    <View className="flex-row flex-wrap gap-2">
-      {options.map((option) => (
-        <TouchableOpacity
-          key={option.value}
-          accessibilityRole="button"
-          accessibilityState={{ selected: selected === option.value }}
-          onPress={() => onSelect(option.value)}
-          className={`px-3.5 py-2 rounded-full border ${
-            selected === option.value ? 'bg-primary-500 border-primary-500' : 'border-line'
-          }`}
-        >
-          <Text
-            className={`text-xs font-bold ${
-              selected === option.value ? 'text-white' : 'text-content-tertiary'
-            }`}
-          >
-            {option.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
+  return <FilterChips options={options} value={selected} onChange={onSelect} size="sm" scroll={false} />;
 }

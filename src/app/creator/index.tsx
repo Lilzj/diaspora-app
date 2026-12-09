@@ -83,6 +83,7 @@ import {
   StatTile,
 } from '@/components/creator-economy';
 import { FinancialErrorView } from '@/components/financial';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { BadgeShelf, BadgeSheet } from '@/components/creator/BadgeShelf';
 import { ContentHealthBadge } from '@/components/creator/ContentHealthBadge';
@@ -326,12 +327,12 @@ export default function CreatorStudioScreen() {
                 accessibilityState={{ selected: isActive }}
                 accessibilityLabel={entry.label.replace(/^\S+\s/, '')}
                 style={{
-                  borderBottomColor: isActive ? tokens.color.primary[500] : 'transparent',
+                  borderBottomColor: isActive ? tokens.color.selection.indicator : 'transparent',
                 }}
                 className="flex-1 items-center py-3 border-b-2"
               >
                 <Text
-                  style={{ color: isActive ? tokens.color.text.brand : tokens.color.text.placeholder }}
+                  style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
                   className="text-[11px] font-bold"
                   numberOfLines={1}
                 >
@@ -498,14 +499,14 @@ export default function CreatorStudioScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${revenueSummary.available.currency} ${revenueSummary.available.amount.toFixed(2)} available to withdraw. Open your revenue.`}
                     onPress={() => router.push('/creator/revenue')}
-                    style={{ backgroundColor: tokens.color.primary[500] }}
-                    className="rounded-2xl p-4"
+                    className="bg-surface-card border border-line rounded-lg p-4"
                   >
-                    <Text className="text-white/70 text-[11px] font-bold uppercase tracking-widest">
-                      Available
-                    </Text>
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-content-secondary text-[11px] font-bold uppercase tracking-widest">Available</Text>
+                      <Icon name="chevron-forward" size="sm" tone="muted" />
+                    </View>
                     <Text
-                      className="text-white text-2xl font-bold tracking-tight mt-1"
+                      className="text-money text-2xl font-bold tracking-tight mt-1"
                       style={{ fontVariant: ['tabular-nums'] }}
                       numberOfLines={1}
                       adjustsFontSizeToFit
@@ -514,9 +515,7 @@ export default function CreatorStudioScreen() {
                       {formatMoney(revenueSummary.available)}
                     </Text>
                     {revenueSummary.pending.minorUnits > 0 ? (
-                      <Text className="text-white/70 text-[11px] font-bold mt-0.5">
-                        {formatMoney(revenueSummary.pending)} pending
-                      </Text>
+                      <Text className="text-content-secondary text-[11px] font-bold mt-0.5">{formatMoney(revenueSummary.pending)} pending</Text>
                     ) : null}
                   </Pressable>
                 </View>

@@ -70,11 +70,15 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
           key={`day-${day}`}
           onPress={() => handleDaySelect(day)}
           style={{ width: '14.28%', height: 40 }}
+          accessibilityRole="button"
+          accessibilityLabel={dateStr}
+          accessibilityState={{ selected: isSelected }}
+          // The chosen day takes the selected-chip fill, never amber (OD-7).
           className={`items-center justify-center rounded-full ${
-            isSelected ? 'bg-primary-500' : 'active:bg-surface-muted'
+            isSelected ? 'bg-selection-chip' : 'active:bg-surface-muted'
           }`}
         >
-          <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-strong'}`}>
+          <Text className={`text-xs font-bold ${isSelected ? 'text-selection-on-chip' : 'text-content-strong'}`}>
             {day}
           </Text>
         </TouchableOpacity>

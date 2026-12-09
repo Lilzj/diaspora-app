@@ -23,10 +23,11 @@
 
 import { conversionReasonText } from '@/lib/platform/reward-conversion-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import {
   CreatorCard,
   CreatorCardSkeleton,
@@ -183,47 +184,20 @@ export default function CreatorRewardsScreen() {
         ) : null}
 
         {/* ── Tabs ─────────────────────────────────────────────────────── */}
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
+        <SegmentedControl
+          segments={[
+            { value: 'spend', label: 'Spend' },
+            { value: 'earn', label: 'How to earn' },
+            { value: 'history', label: 'Redeemed' },
+          ]}
+          value={tab}
+          onChange={(next) => {
+            setTab(next);
+            if (next === 'earn') trackCreatorEvent('creator.points.rules_viewed');
           }}
-          className="flex-row rounded-2xl border p-1 mt-5 mb-5"
-          accessibilityRole="tablist"
-        >
-          {(
-            [
-              { key: 'spend', label: 'Spend' },
-              { key: 'earn', label: 'How to earn' },
-              { key: 'history', label: 'Redeemed' },
-            ] as { key: Tab; label: string }[]
-          ).map((item) => {
-            const isActive = tab === item.key;
-            return (
-              <Pressable
-                key={item.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                accessibilityLabel={item.label}
-                onPress={() => {
-                  setTab(item.key);
-                  if (item.key === 'earn') trackCreatorEvent('creator.points.rules_viewed');
-                }}
-                style={{
-                  backgroundColor: isActive ? tokens.color.primary[500] : 'transparent',
-                }}
-                className="flex-1 rounded-xl py-2.5 items-center"
-              >
-                <Text
-                  style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                  className="text-[11px] font-bold"
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          size="sm"
+          className="mt-5 mb-5"
+        />
 
         {/* ── Spend ────────────────────────────────────────────────────── */}
         {tab === 'spend' ? (

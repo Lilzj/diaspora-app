@@ -21,8 +21,11 @@ import { useNotification } from '@/providers/notification-provider';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import {
   CreatorCard,
   CreatorScreen,
@@ -215,25 +218,20 @@ export default function GrantDetailScreen() {
         isApplying && form ? (
           <>
             <View className="flex-row">
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                variant="outline"
+                label="Save draft"
                 accessibilityLabel="Save this application as a draft"
-                accessibilityState={{ busy: actions.saveDraft.isPending }}
-                disabled={actions.saveDraft.isPending}
+                isLoading={actions.saveDraft.isPending}
+                loadingLabel="Saving…"
                 onPress={saveDraft}
-                style={{ borderColor: tokens.color.border.default }}
-                className="flex-1 rounded-full border py-4 items-center mr-2"
-              >
-                <Text
-                  style={{ color: tokens.color.text.secondary }}
-                  className="text-xs font-bold uppercase tracking-wider"
-                >
-                  {actions.saveDraft.isPending ? 'Saving…' : 'Save draft'}
-                </Text>
-              </Pressable>
+                size="lg"
+                fullWidth={false}
+                className="flex-1 mr-2"
+              />
 
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label="Submit"
                 accessibilityLabel={
                   canSubmit
                     ? 'Submit your grant application'
@@ -241,21 +239,14 @@ export default function GrantDetailScreen() {
                       ? `Still to answer: ${missing.join(', ')}`
                       : 'Accept every declaration before submitting'
                 }
-                accessibilityState={{ disabled: !canSubmit, busy: actions.submit.isPending }}
                 disabled={!canSubmit}
+                isLoading={actions.submit.isPending}
+                loadingLabel="Submitting…"
                 onPress={submit}
-                style={{
-                  backgroundColor: canSubmit ? tokens.color.primary[500] : tokens.color.neutral[200],
-                }}
-                className="flex-1 rounded-full py-4 items-center"
-              >
-                <Text
-                  style={{ color: canSubmit ? fixedColours.white : tokens.color.text.disabled }}
-                  className="text-xs font-bold uppercase tracking-wider"
-                >
-                  {actions.submit.isPending ? 'Submitting…' : 'Submit'}
-                </Text>
-              </Pressable>
+                size="lg"
+                fullWidth={false}
+                className="flex-1"
+              />
             </View>
 
             {actions.submit.isError ? (
@@ -265,15 +256,12 @@ export default function GrantDetailScreen() {
             ) : null}
           </>
         ) : canApply ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label="Apply"
             accessibilityLabel={`Apply for ${grant?.title}`}
             onPress={startApplication}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="rounded-full py-4 items-center"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">Apply</Text>
-          </Pressable>
+            size="lg"
+          />
         ) : undefined
       }
     >
@@ -500,53 +488,28 @@ export default function GrantDetailScreen() {
               </CreatorSection>
 
               <CreatorSection title="Declarations">
-                <CreatorCard padded={false}>
-                  {form.declarations.map((declaration, index) => {
-                    const key = declaration.key;
-                    const isTicked = accepted.has(key);
+                {form.declarations.map((declaration) => {
+                  const key = declaration.key;
 
-                    return (
-                      <Pressable
-                        key={key}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: isTicked }}
-                        accessibilityLabel={`Accept: ${declaration.text}`}
-                        onPress={() =>
-                          setAccepted((current) => {
-                            const next = new Set(current);
-                            if (next.has(key)) next.delete(key);
-                            else next.add(key);
-                            return next;
-                          })
-                        }
-                        style={{
-                          borderBottomColor: tokens.color.border.default,
-                          borderBottomWidth: index === form.declarations.length - 1 ? 0 : 1,
-                        }}
-                        className="flex-row items-start px-4 py-3.5"
-                      >
-                        <View
-                          style={{
-                            borderColor: isTicked
-                              ? tokens.color.primary[500]
-                              : tokens.color.border.default,
-                            backgroundColor: isTicked ? tokens.color.primary[500] : 'transparent',
-                          }}
-                          className="w-5 h-5 rounded-md border-2 items-center justify-center mr-3 mt-0.5"
-                        >
-                          {isTicked ? <Ionicons name="checkmark" size={13} color={fixedColours.white} /> : null}
-                        </View>
-
-                        <Text
-                          style={{ color: tokens.color.text.primary }}
-                          className="text-[12px] font-semibold flex-1 leading-relaxed"
-                        >
-                          {declaration.text}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </CreatorCard>
+                  return (
+                    <ChoiceCard
+                      key={key}
+                      multiple
+                      title={declaration.text}
+                      selected={accepted.has(key)}
+                      accessibilityLabel={`Accept: ${declaration.text}`}
+                      onPress={() =>
+                        setAccepted((current) => {
+                          const next = new Set(current);
+                          if (next.has(key)) next.delete(key);
+                          else next.add(key);
+                          return next;
+                        })
+                      }
+                      className="mb-3"
+                    />
+                  );
+                })}
               </CreatorSection>
 
               {missing.length > 0 ? (
@@ -615,32 +578,15 @@ function FormField({
       ) : null}
 
       {field.kind === 'select' && field.options ? (
-        <View className="flex-row flex-wrap">
-          {field.options.map((option) => {
-            const isActive = value === option.value;
-            return (
-              <Pressable
-                key={option.value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isActive }}
-                accessibilityLabel={`${field.label}: ${option.label}`}
-                onPress={() => onChange(option.value)}
-                style={{
-                  backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-                  borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-                }}
-                className="rounded-full border px-3.5 py-2 mr-2 mb-2"
-              >
-                <Text
-                  style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                  className="text-[11px] font-bold"
-                >
-                  {option.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <FilterChips
+          options={field.options}
+          value={value}
+          onChange={onChange}
+          size="sm"
+          scroll={false}
+          accessibilityLabel={field.label}
+          className="mb-2"
+        />
       ) : (
         <TextInput
           accessibilityLabel={field.label}

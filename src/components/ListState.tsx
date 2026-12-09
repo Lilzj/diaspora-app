@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import { palettes } from '@/design-system/tokens';
 
@@ -70,15 +71,7 @@ export function ListEmpty({ icon = 'albums-outline', title, message, action, tes
         ) : null}
       </View>
       {action ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-          onPress={action.onPress}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="rounded-full px-5 py-3 mt-5"
-        >
-          <Text className="text-white text-xs font-bold">{action.label}</Text>
-        </Pressable>
+        <Button label={action.label} fullWidth={false} className="mt-5" onPress={action.onPress} />
       ) : null}
     </View>
   );
@@ -143,15 +136,7 @@ export function ListError({
         </Pressable>
       ) : null}
       {action ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-          onPress={action.onPress}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="rounded-full px-5 py-3 mt-3"
-        >
-          <Text className="text-white text-xs font-bold">{action.label}</Text>
-        </Pressable>
+        <Button label={action.label} fullWidth={false} className="mt-3" onPress={action.onPress} />
       ) : null}
     </View>
   );

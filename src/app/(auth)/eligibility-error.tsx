@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, BackHandler, Platform } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { allCountries } from '@/lib/reference/countries';
 import { detectCountry, setSimulatedCountry } from '@/lib/location/detect-country';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -211,26 +212,21 @@ export default function EligibilityErrorScreen() {
                 <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">
                   Force GPS Coordinates (Testing Only)
                 </Text>
-                <View className="flex-row flex-wrap gap-2">
+                <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
                   {[
                     { name: 'United Kingdom', code: 'GB', flag: '🇬🇧' },
                     { name: 'Mauritius', code: 'MU', flag: '🇲🇺' },
                     { name: 'Canada', code: 'CA', flag: '🇨🇦' },
                     { name: 'Nigeria', code: 'NG', flag: '🇳🇬' },
                   ].map((c) => (
-                    <TouchableOpacity
+                    <Chip
                       key={c.code}
+                      label={`${c.flag} ${c.code}`}
+                      size="sm"
+                      selected={detectedLoc === c.name}
                       onPress={() => handleDevOverride(c.name, c.code, c.flag)}
-                      className={`px-3 py-2 rounded-lg border ${
-                        detectedLoc === c.name
-                          ? 'bg-surface-muted border-primary-500'
-                          : 'bg-surface-card border-subtle'
-                      }`}
-                    >
-                      <Text className="text-xs font-bold text-content-secondary">
-                        {c.flag} {c.code}
-                      </Text>
-                    </TouchableOpacity>
+                      accessibilityRole="radio"
+                    />
                   ))}
                 </View>
                 <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">

@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { Button } from '@/components/Button';
 import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -92,23 +93,20 @@ export default function TutorialReaderScreen() {
         </Text>
 
         <View className="flex-row gap-2.5 mt-6">
-          <TouchableOpacity
-            onPress={() => router.push('/explore')}
-            className="bg-primary-500 px-5 py-3 rounded-2xl"
-            accessibilityRole="button"
+          <Button
+            label="Explore"
             accessibilityLabel="Open Explore"
-          >
-            <Text className="text-white font-bold text-xs">Explore</Text>
-          </TouchableOpacity>
+            fullWidth={false}
+            onPress={() => router.push('/explore')}
+          />
 
-          <TouchableOpacity
-            onPress={() => router.push('/(tabs)/knowledge')}
-            className="bg-surface-card border border-subtle px-5 py-3 rounded-2xl"
-            accessibilityRole="button"
+          <Button
+            label="Knowledge Hub"
             accessibilityLabel="Open the Knowledge Hub"
-          >
-            <Text className="text-content-secondary font-bold text-xs">Knowledge Hub</Text>
-          </TouchableOpacity>
+            variant="outline"
+            fullWidth={false}
+            onPress={() => router.push('/(tabs)/knowledge')}
+          />
         </View>
       </View>
     </SafeAreaView>

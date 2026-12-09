@@ -29,6 +29,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
 import type {
   CommunityComparison,
   CommunityInitiative,
@@ -72,8 +73,6 @@ export function StatisticsPeriodSelector({
   value: StatisticsPeriod;
   onChange: (period: StatisticsPeriod) => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <View
       accessibilityRole="radiogroup"
@@ -81,34 +80,18 @@ export function StatisticsPeriodSelector({
       className="flex-row flex-wrap"
       testID="statistics-period-selector"
     >
-      {STATISTICS_PERIODS.map((period) => {
-        const isActive = period.value === value;
-
-        return (
-          <TouchableOpacity
-            key={period.value}
-            accessible
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isActive, checked: isActive }}
-            accessibilityLabel={`Show figures for the last ${period.label}`}
-            onPress={() => onChange(period.value)}
-            activeOpacity={0.7}
-            style={{
-              backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.neutral[100],
-            }}
-            className="rounded-full px-3 py-1.5 mr-2 mb-2"
-          >
-            <Text
-              style={{
-                color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
-              }}
-              className="text-[11px] font-bold"
-            >
-              {period.label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+      {STATISTICS_PERIODS.map((period) => (
+        <Chip
+          key={period.value}
+          label={period.label}
+          selected={period.value === value}
+          onPress={() => onChange(period.value)}
+          size="sm"
+          accessibilityRole="radio"
+          accessibilityLabel={`Show figures for the last ${period.label}`}
+          className="mr-2 mb-2"
+        />
+      ))}
     </View>
   );
 }

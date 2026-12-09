@@ -24,6 +24,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import type { AccessRefusal } from '@/lib/domain/financial-access';
 
 const ICONS: Record<string, string> = {
@@ -140,18 +141,7 @@ export function AccessGate({
         {refusal.message}
       </Text>
 
-      {action ? (
-        <TouchableOpacity
-          onPress={action.onPress}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="h-12 px-8 rounded-full items-center justify-center"
-        >
-          <Text className="text-white text-xs font-bold uppercase tracking-wider">{action.label}</Text>
-        </TouchableOpacity>
-      ) : null}
+      {action ? <Button label={action.label} fullWidth={false} onPress={action.onPress} /> : null}
     </View>
   );
 }

@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { toDateString } from '@/utils/calendar-date';
 import { ListState } from '@/components/ListState';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
 import type { EventsCalendar } from '@/components/screens/community-life-events/useEventsCalendar';
 import type {
@@ -88,23 +89,17 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
         </View>
 
         {/* View toggles */}
-        <View className="flex-row bg-surface-card border border-subtle rounded-xl p-1">
-          {(['month', 'week', 'agenda'] as const).map((mode) => (
-            <TouchableOpacity
-              key={mode}
-              onPress={() => setCalendarView(mode)}
-              className={`px-2.5 py-1 rounded-lg ${
-                        calendarView === mode ? 'bg-primary-500' : 'transparent'
-                      }`}
-            >
-              <Text className={`text-[11px] font-bold uppercase ${
-                        calendarView === mode ? 'text-white' : 'text-content-muted'
-                      }`}>
-                {mode}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <SegmentedControl
+          segments={[
+            { value: 'month', label: 'Month' },
+            { value: 'week', label: 'Week' },
+            { value: 'agenda', label: 'Agenda' },
+          ]}
+          value={calendarView}
+          onChange={setCalendarView}
+          size="sm"
+          accessibilityLabel="Calendar view"
+        />
       </View>
 
       {/* Calendar Grid rendering */}
@@ -140,18 +135,24 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
                 <TouchableOpacity
                   key={idx}
                   onPress={() => setSelectedDateStr(dateString)}
+                  accessibilityRole="button"
+                  accessibilityLabel={hasEvents ? `${dateString}, has events` : dateString}
+                  accessibilityState={{ selected: isSelected }}
+                  // The chosen day is the selected-chip fill and today is a muted
+                  // square; neither is amber (OD-7). Amber text for today was
+                  // 2.32:1.
                   className={`w-[14.28%] aspect-square items-center justify-center rounded-xl p-1 relative ${
-                            isSelected ? 'bg-primary-500' : isToday ? 'bg-surface-muted' : 'transparent'
+                            isSelected ? 'bg-selection-chip' : isToday ? 'bg-surface-muted' : 'transparent'
                           }`}
                 >
                   <Text className={`text-xs font-bold ${
-                            isSelected ? 'text-white' : isToday ? 'text-primary-500' : 'text-content-strong'
+                            isSelected ? 'text-selection-on-chip' : isToday ? 'text-content-primary' : 'text-content-strong'
                           }`}>
                     {dayNum}
                   </Text>
                   {hasEvents && (
                     <View className={`w-1 h-1 rounded-full absolute bottom-1 ${
-                              isSelected ? 'bg-surface-card' : 'bg-primary-500'
+                              isSelected ? 'bg-selection-on-chip' : 'bg-content-muted'
                             }`} />
                   )}
                 </TouchableOpacity>
@@ -188,9 +189,11 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
               className="bg-surface-card border border-subtle p-4 rounded-2xl flex-row items-center mb-3 shadow-sm"
               disabled={item.type !== 'Event'}
             >
+              {/* The entry's own colour when the calendar sends one; otherwise a
+                  neutral mark. Every stripe used to fall back to brand amber. */}
               <View
-                className="w-3 h-10 rounded-full mr-3"
-                style={{ backgroundColor: item.color || palettes.primary[500] }}
+                className="w-3 h-10 rounded-full mr-3 bg-line"
+                style={item.color ? { backgroundColor: item.color } : undefined}
               />
               <View className="flex-1">
                 <Text className="text-[11px] font-bold uppercase text-content-muted">

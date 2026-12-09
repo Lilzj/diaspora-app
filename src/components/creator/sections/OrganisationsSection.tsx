@@ -2,7 +2,7 @@
 // Organisations — the organisations you hold a role in
 //
 // Lifted out of `/profile/creator-dashboard` unchanged: the same heading, the
-// same "+ Create Org" button, the same `OrganizationSwitcher` with its role
+// same "Create org" button, the same `OrganizationSwitcher` with its role
 // filters and cards, and the same management sheet behind Manage.
 //
 // ── What moved here rather than staying in the header ────────────────────────
@@ -20,9 +20,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 
+import { Button } from '@/components/Button';
 import { OrganizationSwitcher } from '@/components/creator/OrganizationSwitcher';
 
 export function OrganisationsSection() {
@@ -36,14 +37,14 @@ export function OrganisationsSection() {
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
           Your organisations
         </Text>
-        <TouchableOpacity
-          onPress={() => router.push('/community-life/org/create')}
-          accessibilityRole="button"
+        <Button
+          label="Create org"
+          icon="add"
           accessibilityLabel="Create an organisation"
-          className="bg-primary-500 px-3.5 py-1.5 rounded-xl"
-        >
-          <Text className="text-xs font-bold text-white">+ Create Org</Text>
-        </TouchableOpacity>
+          onPress={() => router.push('/community-life/org/create')}
+          size="sm"
+          fullWidth={false}
+        />
       </View>
 
       {/* Real organisations, managed on their own pages (20 Oct 2026). */}

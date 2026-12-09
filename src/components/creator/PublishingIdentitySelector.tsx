@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Modal, Image, ScrollView } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotification } from '@/providers/notification-provider';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { usePublishingIdentityStore } from '@/store/publishing-identity';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 
@@ -119,8 +120,8 @@ export const PublishingIdentitySelector: React.FC = () => {
                   <TouchableOpacity
                     key={identity.id}
                     onPress={() => handleSelectIdentity(identity)}
-                    className={`flex-row items-center p-3.5 mb-2.5 rounded-2xl border ${
-                      isSelected ? 'border-primary-500 bg-surface-muted' : 'border-subtle bg-surface-card'
+                    className={`flex-row items-center p-3.5 mb-2.5 rounded-2xl border-2 bg-surface-card ${
+                      isSelected ? 'border-selection-indicator' : 'border-line'
                     }`}
                   >
                     <Image source={{ uri: identity.avatar }} className="w-10 h-10 rounded-full mr-3 bg-surface-muted" />
@@ -136,7 +137,7 @@ export const PublishingIdentitySelector: React.FC = () => {
                         </Text>
                       )}
                     </View>
-                    {isSelected && <Text className="text-primary-500 font-bold text-lg">✓</Text>}
+                    {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
                   </TouchableOpacity>
                 );
               })}

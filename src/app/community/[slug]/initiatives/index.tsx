@@ -34,6 +34,7 @@ import { CommunityAvatar, communityOriginLabel } from '@/components/community-di
 import { CommunityInitiativeCard } from '@/components/community-directory/CommunityPanels';
 import { CommunityUnavailablePanel } from '@/components/community-directory/CommunityStatePanels';
 import { ListState } from '@/components/ListState';
+import { Chip } from '@/components/Chip';
 import type { CommunityInitiativeStatus } from '@/types/community-directory';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -131,31 +132,18 @@ export default function CommunityInitiativesRoute() {
           accessibilityLabel="Show initiatives by status"
           className="flex-row flex-wrap mb-3"
         >
-          {FILTERS.map((filter) => {
-            const selected = filter.value === status;
-            return (
-              <TouchableOpacity
-                key={filter.label}
-                accessible
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`Show ${filter.label.toLowerCase()} initiatives`}
-                onPress={() => setStatus(filter.value)}
-                activeOpacity={0.7}
-                style={{
-                  backgroundColor: selected ? tokens.color.primary[500] : tokens.color.neutral[100],
-                }}
-                className="rounded-full px-3 py-1.5 mr-2 mb-2"
-              >
-                <Text
-                  style={{ color: selected ? tokens.color.text.inverse : tokens.color.text.secondary }}
-                  className="text-[11px] font-bold"
-                >
-                  {filter.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {FILTERS.map((filter) => (
+            <Chip
+              key={filter.label}
+              label={filter.label}
+              selected={filter.value === status}
+              onPress={() => setStatus(filter.value)}
+              size="sm"
+              accessibilityRole="tab"
+              accessibilityLabel={`Show ${filter.label.toLowerCase()} initiatives`}
+              className="mr-2 mb-2"
+            />
+          ))}
         </View>
 
         {/* Through the shared list state (FARCH-007, 27 Nov 2026). The community's

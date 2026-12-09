@@ -18,12 +18,13 @@
 
 import React, { useEffect, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import {
   Card,
   ChipRow,
@@ -309,22 +310,13 @@ export default function SeriesDetailScreen() {
                   Every date is generated and saved, and none of them are discoverable yet.
                 </Text>
 
-                <TouchableOpacity
-                  accessibilityRole="button"
+                <Button
+                  label="Publish series"
                   accessibilityLabel="Publish this series"
-                  accessibilityState={{ busy: isPublishing }}
-                  disabled={isPublishing}
+                  isLoading={isPublishing}
                   onPress={handlePublish}
-                  className="bg-primary-500 rounded-full py-3 items-center mt-4"
-                >
-                  {isPublishing ? (
-                    <ActivityIndicator size="small" color={fixedColours.white} />
-                  ) : (
-                    <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
-                      Publish series
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                  className="mt-4"
+                />
               </View>
             ) : null}
 

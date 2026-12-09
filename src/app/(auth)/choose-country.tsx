@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { SearchBar } from '@/components/SearchBar';
 import { allCountries } from '@/lib/reference/countries';
 import { detectCountry, type CountryDetection } from '@/lib/location/detect-country';
@@ -183,19 +184,15 @@ export default function ChooseCountryScreen() {
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => setSelected(item.code)}
-            className={`flex-row items-center py-4 px-4 rounded-xl mb-2 ${
-              selected === item.code ? 'bg-surface-muted border-2 border-primary-500' : 'bg-surface-background'
+            className={`flex-row items-center py-4 px-4 rounded-xl mb-2 border-2 bg-surface-card ${
+              selected === item.code ? 'border-selection-indicator' : 'border-line'
             }`}
           >
             <Text className="text-2xl mr-3">{item.flag}</Text>
             <View className="flex-1">
               <Text className="text-base text-content-primary font-medium">{item.name}</Text>
             </View>
-            {selected === item.code && (
-              <View className="flex-row items-center">
-                <Text className="text-primary-500 text-xl">✓</Text>
-              </View>
-            )}
+            {selected === item.code && <Icon name="checkmark" size="sm" tone="selection-control" />}
           </TouchableOpacity>
         )}
       />

@@ -34,6 +34,10 @@ import { backOr } from '@/lib/platform/navigation';
 import { useCommunityContext } from '@/hooks/communities';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
+import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
+import { Toggle } from '@/components/Toggle';
 import {
   eventCommunityRefusal,
   isEventCommunityForbidden,
@@ -799,32 +803,23 @@ export default function CreateEventScreen() {
                       Creates a series. Every occurrence is generated for you.
                     </Text>
                   </View>
-                  <TouchableOpacity
-                    onPress={() => updateField('isRecurring', !formData.isRecurring)}
-                    className={`w-10 h-6 rounded-full p-0.5 justify-center ${
-                      formData.isRecurring ? 'bg-primary-500 items-end' : 'bg-line items-start'
-                    }`}
-                  >
-                    <View className="w-5 h-5 bg-surface-card rounded-full shadow-sm" />
-                  </TouchableOpacity>
+                  <Toggle
+                    value={Boolean(formData.isRecurring)}
+                    onValueChange={(next) => updateField('isRecurring', next)}
+                    accessibilityLabel="Repeats"
+                  />
                 </View>
 
                 {formData.isRecurring && (
-                  <View className="border-t border-subtle mt-3 pt-3 flex-row gap-2">
-                    {['Weekly', 'Monthly', 'Annual'].map(p => (
-                      <TouchableOpacity
-                        key={p}
-                        onPress={() => updateField('recurrencePattern', p)}
-                        className={`px-3 py-1.5 rounded-xl border ${
-                          formData.recurrencePattern === p ? 'bg-surface-muted border-primary-300' : 'bg-surface-muted border-subtle'
-                        }`}
-                      >
-                        <Text className={`text-[11px] font-bold ${
-                          formData.recurrencePattern === p ? 'text-primary-500' : 'text-content-muted'
-                        }`}>{p}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <FilterChips
+                    options={['Weekly', 'Monthly', 'Annual'].map((p) => ({ value: p, label: p }))}
+                    value={formData.recurrencePattern ?? null}
+                    onChange={(p) => updateField('recurrencePattern', p)}
+                    size="sm"
+                    scroll={false}
+                    accessibilityLabel="How often it repeats"
+                    className="border-t border-subtle mt-3 pt-3"
+                  />
                 )}
               </View>
             </View>
@@ -928,8 +923,10 @@ export default function CreateEventScreen() {
                     ) : null}
 
                     <View className="flex-row gap-2 mt-3">
-                      <TouchableOpacity
-                        accessibilityRole="button"
+                      <Button
+                        label="Save"
+                        size="sm"
+                        fullWidth={false}
                         onPress={() => {
                           const zone = (zoneDraft ?? '').trim();
 
@@ -948,12 +945,7 @@ export default function CreateEventScreen() {
                           updateField('timezone', zone);
                           setZoneDraft(null);
                         }}
-                        className="bg-primary-500 rounded-full px-5 py-2.5"
-                      >
-                        <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
-                          Save
-                        </Text>
-                      </TouchableOpacity>
+                      />
 
                       <TouchableOpacity
                         accessibilityRole="button"
@@ -1024,24 +1016,16 @@ export default function CreateEventScreen() {
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
                   Is there anything to pay at the door?
                 </Text>
-                <TouchableOpacity
-                  onPress={() => updateField('isFree', !formData.isFree)}
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: !formData.isFree }}
-                  accessibilityLabel="Charge on the door"
-                  className="bg-surface-background border border-subtle rounded-xl p-4 flex-row items-center justify-between"
-                >
+                <View className="bg-surface-background border border-subtle rounded-xl p-4 flex-row items-center justify-between">
                   <Text className="text-xs font-bold text-content-strong">
                     {formData.isFree ? 'Free entry' : 'Pay on the door'}
                   </Text>
-                  <View
-                    className={`w-12 h-6 rounded-full p-1 justify-center ${
-                      !formData.isFree ? 'bg-primary-500 items-end' : 'bg-line items-start'
-                    }`}
-                  >
-                    <View className="w-4 h-4 rounded-full bg-white" />
-                  </View>
-                </TouchableOpacity>
+                  <Toggle
+                    value={!formData.isFree}
+                    onValueChange={(charge) => updateField('isFree', !charge)}
+                    accessibilityLabel="Charge on the door"
+                  />
+                </View>
                 <Text className="text-[11px] text-content-faint font-medium mt-1.5 leading-relaxed">
                   Diaspora does not handle event payments, so an amount cannot be listed here —
                   put the price in the description and collect it yourself.
@@ -1094,28 +1078,15 @@ export default function CreateEventScreen() {
                     <Text className="text-xs text-content-muted font-semibold mb-2">
                       Optional. It will be listed in that community’s events, hosted by you. This can only be chosen now, not later.
                     </Text>
-                    {[{ id: null as string | null, name: 'Don’t post in a community' }, ...postable].map((option) => {
-                      const selected = (postCommunity?.id ?? null) === option.id;
-                      return (
-                        <TouchableOpacity
-                          key={option.id ?? 'none'}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected }}
-                          accessibilityLabel={option.name}
-                          onPress={() => setPostCommunityId(option.id)}
-                          className={`flex-row items-center py-2.5 px-3 rounded-xl mb-1.5 border ${selected ? 'border-primary-500 bg-surface-muted' : 'border-subtle'}`}
-                        >
-                          <Ionicons
-                            name={selected ? 'radio-button-on' : 'radio-button-off'}
-                            size={18}
-                            color={selected ? tokens.color.primary[500] : tokens.color.text.placeholder}
-                          />
-                          <Text className="text-sm font-bold text-content-primary ml-2 flex-1" numberOfLines={1}>
-                            {option.name}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
+                    {[{ id: null as string | null, name: 'Don’t post in a community' }, ...postable].map((option) => (
+                      <ChoiceCard
+                        key={option.id ?? 'none'}
+                        title={option.name}
+                        selected={(postCommunity?.id ?? null) === option.id}
+                        onPress={() => setPostCommunityId(option.id)}
+                        className="mb-2"
+                      />
+                    ))}
                   </View>
                 )}
               </View>

@@ -18,11 +18,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 
 import { arePollResultsHidden, isPollOpen } from '@/lib/api/community-social-api';
 import type { PollResponse } from '@/types/community-social';
-import { fixedColours } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
 
 interface PollBlockProps {
   poll: PollResponse;
@@ -110,7 +110,7 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
             <View className="flex-row items-center justify-between">
               <Text
                 className={`text-xs font-bold flex-1 mr-3 ${
-                  highlighted ? 'text-primary-600' : 'text-content-secondary'
+                  highlighted ? 'text-content-primary' : 'text-content-secondary'
                 }`}
               >
                 {highlighted ? '● ' : '○ '}
@@ -139,29 +139,15 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
       })}
 
       {poll.allowsMultiple && canVote ? (
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
+        <Button
+          label="Submit"
           accessibilityLabel="Submit your choices"
-          accessibilityState={{ disabled: pending.length === 0 || isVoting }}
+          size="sm"
+          className="mt-1"
           disabled={pending.length === 0 || isVoting}
+          isLoading={isVoting}
           onPress={() => onVote?.(pending)}
-          className={`mt-1 py-2.5 rounded-xl items-center ${
-            pending.length === 0 || isVoting ? 'bg-surface-muted' : 'bg-primary-500'
-          }`}
-        >
-          {isVoting ? (
-            <ActivityIndicator size="small" color={fixedColours.white} />
-          ) : (
-            <Text
-              className={`text-xs font-bold ${
-                pending.length === 0 ? 'text-content-faint' : 'text-white'
-              }`}
-            >
-              Submit
-            </Text>
-          )}
-        </TouchableOpacity>
+        />
       ) : null}
 
       {/* The total, or the reason there is not one. `totalVotes === null` is

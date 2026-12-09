@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet, Pressable } from 'react-native';
 import { useExploreStore } from '@/store/explore';
 import { palettes } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
 
 interface WelcomeModalProps {
   visible: boolean;
@@ -90,12 +91,12 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
           {/* Actions Button Stack */}
           <View className="flex-col gap-2.5">
             {/* Start Tour */}
-            <TouchableOpacity
+            <Button
+              label="Start guided tour"
+              icon="arrow-forward"
+              iconPosition="trailing"
               onPress={handleStart}
-              className="bg-primary-500 w-full py-3.5 rounded-2xl shadow-lg shadow-primary-500/20 items-center justify-center"
-            >
-              <Text className="text-white text-xs font-bold">Start Guided Tour →</Text>
-            </TouchableOpacity>
+            />
 
             <View className="flex-row gap-2">
               {/* Remind Me Later */}

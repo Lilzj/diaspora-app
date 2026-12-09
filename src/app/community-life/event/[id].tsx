@@ -42,13 +42,15 @@ import type { Event, RSVPStatus } from '@/types/community-life';
 // Frontend Phase 18 — §12's reminder, as a contextual entry point rather than
 // a second automation surface. See the comment at the call site.
 import { EventReminderButton } from '@/components/automation';
-import { fixedColours, palettes, statusColours, useTheme } from '@/design-system';
+import { palettes, statusColours, useTheme } from '@/design-system';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { deleteEvent, fetchEvent } from '@/lib/api/community-life-api';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { EventCommunityLink } from '@/components/EventCommunityLink';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -504,18 +506,14 @@ export default function EventDetailScreen() {
         </Text>
 
         {unreachable ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="Try again"
-            onPress={refresh}
-            className="bg-primary-500 px-6 py-3 rounded-full mt-6"
-          >
-            <Text className="text-white font-bold text-xs">Try again</Text>
-          </TouchableOpacity>
+          <Button label="Try again" onPress={refresh} fullWidth={false} className="mt-6" />
         ) : (
-          <TouchableOpacity onPress={() => backOr('/community-life/events')} className="bg-primary-500 px-6 py-3 rounded-full mt-6">
-            <Text className="text-white font-bold text-xs">Back to Events</Text>
-          </TouchableOpacity>
+          <Button
+            label="Back to events"
+            onPress={() => backOr('/community-life/events')}
+            fullWidth={false}
+            className="mt-6"
+          />
         )}
       </SafeAreaView>
     );
@@ -751,22 +749,13 @@ export default function EventDetailScreen() {
               they are coming.
             </Text>
 
-            <TouchableOpacity
-              accessibilityRole="button"
+            <Button
+              label="Publish event"
               accessibilityLabel="Publish this event"
-              accessibilityState={{ busy: publish.isPending }}
-              disabled={publish.isPending}
+              isLoading={publish.isPending}
               onPress={handlePublish}
-              className="bg-primary-500 rounded-full py-3 items-center mt-4"
-            >
-              {publish.isPending ? (
-                <ActivityIndicator size="small" color={fixedColours.white} />
-              ) : (
-                <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
-                  Publish event
-                </Text>
-              )}
-            </TouchableOpacity>
+              className="mt-4"
+            />
           </View>
         ) : null}
 
@@ -857,18 +846,17 @@ export default function EventDetailScreen() {
               ) : null}
 
               <View className="flex-row gap-2 mt-2">
-                <TouchableOpacity
-                  accessibilityRole="button"
+                <Button
+                  label="Save"
                   accessibilityLabel="Save the number of places"
-                  accessibilityState={{ busy: setCapacity.isPending }}
+                  size="sm"
+                  fullWidth={false}
+                  className="flex-1"
                   disabled={setCapacity.isPending || capacityProblem !== null}
+                  isLoading={setCapacity.isPending}
+                  loadingLabel="Save"
                   onPress={handleCapacitySave}
-                  className="flex-1 bg-primary-500 rounded-full py-2.5 items-center"
-                >
-                  <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-                    Save
-                  </Text>
-                </TouchableOpacity>
+                />
 
                 <TouchableOpacity
                   accessibilityRole="button"
@@ -905,32 +893,16 @@ export default function EventDetailScreen() {
               // nothing while looking exactly like the other two.
               { status: 'Going' as const, label: 'Going', icon: 'checkmark-circle' as const },
               { status: 'Interested' as const, label: 'Interested', icon: 'star' as const }
-            ].map((option) => {
-              const isSelected = rsvpStatus === option.status;
-              return (
-                <TouchableOpacity
-                  key={option.status}
-                  onPress={() => handleRsvpChange(option.status)}
-                  className={`flex-1 flex-row items-center justify-center py-3 rounded-2xl border ${
-                    isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'
-                  }`}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name={option.icon}
-                    size={14}
-                    color={isSelected ? fixedColours.white : tokens.color.text.secondary}
-                    className="mr-1.5"
-                  />
-                  <Text
-                    className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-secondary'}`}
-                    numberOfLines={1}
-                  >
-                    {rsvpActionLabel(option.status, rsvpStatus, event.capacity)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+            ].map((option) => (
+              <Chip
+                key={option.status}
+                label={rsvpActionLabel(option.status, rsvpStatus, event.capacity)}
+                icon={option.icon}
+                selected={rsvpStatus === option.status}
+                onPress={() => handleRsvpChange(option.status)}
+                className="flex-1 justify-center"
+              />
+            ))}
           </View>
 
           {/*
@@ -1240,13 +1212,13 @@ export default function EventDetailScreen() {
             <Text className="text-xs font-bold text-content-secondary">📞 Direct Call</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
+        <Button
+          label="Message organizer"
+          icon="chatbubble-outline"
           onPress={handleMessage}
-          className="flex-row items-center justify-center py-3.5 rounded-2xl active:opacity-90"
-          style={{ flex: 2, backgroundColor: palettes.primary[500] }}
-        >
-          <Text className="text-white font-bold text-xs">💬 Message Organizer</Text>
-        </TouchableOpacity>
+          fullWidth={false}
+          className="flex-[2]"
+        />
         {event?.contact?.website && (
           <TouchableOpacity
             onPress={handleWebsite}

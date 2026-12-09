@@ -27,9 +27,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import type { CommunityPoll, PollOption, PollResult } from '@/types/community-advanced';
 import { ProgressBar } from './CommunityPrimitives';
 
@@ -56,62 +57,17 @@ export function PollOptionControl({
   index: number;
   total: number;
 }) {
-  const { tokens } = useTheme();
-
   return (
-    <Pressable
-      accessibilityRole={isMultiple ? 'checkbox' : 'radio'}
-      accessibilityState={{ checked: isSelected, disabled: isDisabled }}
-      accessibilityLabel={`${option.label}${option.description ? `. ${option.description}` : ''}`}
-      accessibilityHint={isDisabled ? disabledHint : `Option ${index + 1} of ${total}`}
+    <ChoiceCard
+      title={option.label}
+      description={option.description ?? undefined}
+      selected={isSelected}
+      multiple={isMultiple}
       disabled={isDisabled}
       onPress={onToggle}
-      style={({ pressed }) => ({
-        backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
-        opacity: isDisabled ? tokens.opacity.disabled : pressed ? 0.8 : 1,
-        minHeight: 56,
-      })}
-      className="rounded-2xl px-4 py-3.5 mb-2.5 flex-row items-center"
-    >
-      {/*
-        The control glyph. A filled circle for a chosen radio and a ticked box
-        for a chosen checkbox — the *shape* differs, so the difference between
-        "one of these" and "any of these" survives for somebody who cannot see
-        the accent colour.
-      */}
-      <Ionicons
-        name={
-          isMultiple
-            ? isSelected
-              ? 'checkbox'
-              : 'square-outline'
-            : isSelected
-              ? 'radio-button-on'
-              : 'radio-button-off'
-        }
-        size={22}
-        color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
-      />
-
-      <View className="flex-1 ml-3">
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-sm font-bold leading-snug"
-        >
-          {option.label}
-        </Text>
-        {option.description ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-semibold mt-0.5 leading-relaxed"
-          >
-            {option.description}
-          </Text>
-        ) : null}
-      </View>
-    </Pressable>
+      accessibilityHint={isDisabled ? disabledHint : `Option ${index + 1} of ${total}`}
+      className="mb-2.5"
+    />
   );
 }
 

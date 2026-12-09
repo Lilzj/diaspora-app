@@ -34,8 +34,9 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Polyline } from 'react-native-svg';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Chip } from '@/components/Chip';
 import {
   CreatorCard,
   CreatorScreen,
@@ -424,30 +425,17 @@ export default function CreatorAnalyticsScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingRight: 16, paddingBottom: 12 }}
           >
-            {CONTENT_FILTERS.map((filter) => {
-              const isActive = contentType === filter.value;
-              return (
-                <Pressable
-                  key={filter.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={filter.value === 'all' ? 'All content types' : `${filter.label} only`}
-                  onPress={() => setContentType(filter.value)}
-                  style={{
-                    backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-                    borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-                  }}
-                  className="rounded-full border px-3 py-1.5 mr-2"
-                >
-                  <Text
-                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {filter.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {CONTENT_FILTERS.map((filter) => (
+              <Chip
+                key={filter.value}
+                label={filter.label}
+                selected={contentType === filter.value}
+                accessibilityLabel={filter.value === 'all' ? 'All content types' : `${filter.label} only`}
+                onPress={() => setContentType(filter.value)}
+                size="sm"
+                className="mr-2"
+              />
+            ))}
           </ScrollView>
         </CreatorSection>
       </View>

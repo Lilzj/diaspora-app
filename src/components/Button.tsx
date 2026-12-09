@@ -1,23 +1,32 @@
 import React from 'react';
 import { Pressable, Text, ActivityIndicator, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { tv, type VariantProps } from 'tailwind-variants';
-import { useThemeTokens, type Tokens } from '@/design-system';
-import { fixedColours } from '@/design-system/tokens';
+import { fixedColours, useSchemeColours } from '@/design-system';
+import { Icon, type IconName } from './Icon';
 
 /**
  * The application's call-to-action primitive.
  *
- * Three separate implementations of this existed — this one, plus a
- * `PrimaryButton`/`SecondaryButton` pair in both `community/CommunityPrimitives`
- * and `maps/MapPrimitives`. A primary CTA was 16px sentence case on a form and
- * 12px uppercase on a card, and only two of the three told a screen reader they
- * were buttons at all.
+ * Every action that looks like a button is this. The visual audit counted 214
+ * hand-rolled filled touchables beside 148 of these (VI-022). Between them
+ * they had five ways to present a primary action, three disabled treatments
+ * (VI-068), and labels from 10.5 px uppercase to 16 px sentence case.
  *
- * Both label languages were deliberate, so both survive as the `emphasis`
- * variant rather than being flattened into one. Everything else — height,
- * radius, disabled treatment, busy treatment, accessibility — is decided once,
- * here.
+ * What is decided here, once:
+ *
+ * - **The label on amber is near-black** (`text-on-primary`, 8.14:1). White was
+ *   2.32:1 (OD-1, VI-004).
+ * - **One disabled treatment** for every variant: a muted fill and a quiet
+ *   label that still reads (about 4:1 in both schemes). The old pale grey with a
+ *   faint label was 2.04:1 and nearly vanished (VI-008).
+ * - **One label language:** sentence case, semibold. The dense uppercase
+ *   `compact` label is gone. A small action is `size="sm"`, and an action that
+ *   should not fill its row is `fullWidth={false}`.
+ * - **A text action is brand text** (`text-content-link`), never amber, which
+ *   is 2.32:1 as a word (VI-005).
+ *
+ * Layout goes in `className` (`flex-1`, `mt-4`), not `style`; see
+ * `button-row-width.test.ts`.
  */
 
 const button = tv({
@@ -26,7 +35,7 @@ const button = tv({
     variant: {
       primary: 'bg-primary-500 active:bg-primary-600',
       outline: 'bg-transparent border-[1.5px] border-line active:bg-surface-muted',
-      ghost: 'bg-transparent active:opacity-70',
+      ghost: 'bg-transparent active:bg-surface-muted',
       danger: 'bg-error-solid active:opacity-90',
       neutral: 'bg-surface-muted active:bg-subtle',
     },
@@ -39,12 +48,11 @@ const button = tv({
       true: 'w-full',
     },
     disabled: {
-      true: 'opacity-60',
+      true: '',
     },
   },
   compoundVariants: [
-    { variant: 'primary', disabled: true, className: 'bg-subtle' },
-    { variant: 'danger', disabled: true, className: 'bg-subtle' },
+    { variant: ['primary', 'danger', 'neutral'], disabled: true, className: 'bg-subtle' },
     { variant: 'outline', disabled: true, className: 'border-subtle' },
   ],
   defaultVariants: {
@@ -57,12 +65,12 @@ const button = tv({
 });
 
 const text = tv({
-  base: '',
+  base: 'font-semibold',
   variants: {
     variant: {
-      primary: 'text-white',
+      primary: 'text-on-primary',
       outline: 'text-content-primary',
-      ghost: 'text-primary-500',
+      ghost: 'text-content-link',
       danger: 'text-white',
       neutral: 'text-content-primary',
     },
@@ -71,31 +79,18 @@ const text = tv({
       default: 'text-base',
       lg: 'text-lg',
     },
-    emphasis: {
-      /** Sentence case, the weight of a form submit. */
-      default: 'font-semibold',
-      /** The dense uppercase micro-label used on cards and map overlays. */
-      compact: 'text-xs font-bold uppercase tracking-wider',
-    },
     disabled: {
-      true: 'text-content-faint',
+      true: 'text-content-muted',
     },
   },
-  compoundVariants: [
-    { variant: 'primary', disabled: true, className: 'text-content-faint' },
-    { variant: 'danger', disabled: true, className: 'text-content-faint' },
-    { variant: 'outline', disabled: true, className: 'text-content-faint' },
-    { variant: 'ghost', disabled: true, className: 'text-content-faint' },
-    { variant: 'neutral', disabled: true, className: 'text-content-faint' },
-  ],
   defaultVariants: {
     variant: 'primary',
     size: 'default',
-    emphasis: 'default',
   },
 });
 
 type ButtonVariants = VariantProps<typeof button>;
+export type ButtonVariant = NonNullable<ButtonVariants['variant']>;
 
 interface ButtonProps
   extends Omit<React.ComponentProps<typeof Pressable>, 'disabled' | 'children'>,
@@ -104,34 +99,30 @@ interface ButtonProps
   isLoading?: boolean;
   /** Label shown while `isLoading`. Omit to show a spinner instead. */
   loadingLabel?: string;
-  emphasis?: 'default' | 'compact';
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   iconPosition?: 'leading' | 'trailing';
   accessibilityHint?: string;
 }
 
-/**
- * Tint for the spinner and icon, matched to the variant's own foreground.
- *
- * Takes the active tokens rather than reading the light set directly: the
- * label beside the icon is a class and follows the colour scheme, so a pinned
- * icon left the two halves of the same button in different palettes.
- *
- * `#FFFFFF` stays literal for the filled variants — it sits on brand amber or
- * error red, which do not change with the scheme.
- */
-const foregroundFor = (tokens: Tokens, variant: ButtonProps['variant'], disabled: boolean) => {
-  if (disabled) return tokens.color.neutral[400];
+/** The label's colour, for the icon and the spinner beside it. */
+function foregroundOf(
+  colours: ReturnType<typeof useSchemeColours>,
+  variant: ButtonVariant,
+  isDisabled: boolean,
+): string {
+  if (isDisabled) return colours['content-muted'];
   switch (variant) {
-    case 'outline':
-    case 'neutral':
-      return tokens.color.neutral[900];
+    case 'primary':
+      return colours['on-primary'];
     case 'ghost':
-      return tokens.color.primary[500];
-    default:
+      return colours['content-link'];
+    case 'danger':
+      // The danger fill is the same in both schemes, and so is its label.
       return fixedColours.white;
+    default:
+      return colours['content-primary'];
   }
-};
+}
 
 export function Button({
   label,
@@ -141,7 +132,6 @@ export function Button({
   disabled,
   isLoading,
   loadingLabel,
-  emphasis,
   icon,
   iconPosition = 'leading',
   accessibilityHint,
@@ -150,10 +140,10 @@ export function Button({
   style,
   ...props
 }: ButtonProps) {
-  const tokens = useThemeTokens();
-  const isDisabled = disabled || isLoading;
-  const foreground = foregroundFor(tokens, variant, Boolean(isDisabled));
-  const iconNode = icon ? <Ionicons name={icon} size={16} color={foreground} /> : null;
+  const colours = useSchemeColours();
+  const isDisabled = Boolean(disabled || isLoading);
+  const foreground = foregroundOf(colours, variant ?? 'primary', isDisabled);
+  const iconNode = icon ? <Icon name={icon} size={size === 'sm' ? 'xs' : 'sm'} color={foreground} /> : null;
 
   return (
     <Pressable
@@ -164,7 +154,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: Boolean(isDisabled), busy: Boolean(isLoading) }}
+      accessibilityState={{ disabled: isDisabled, busy: Boolean(isLoading) }}
       style={({ pressed }) => [
         pressed && !isDisabled && { opacity: 0.8 },
         typeof style === 'function' ? style({ pressed }) : style,
@@ -177,7 +167,7 @@ export function Button({
         <View className="flex-row items-center justify-center" style={{ gap: 6 }}>
           {iconPosition === 'leading' ? iconNode : null}
           <Text
-            className={text({ variant, size, emphasis, disabled: isDisabled })}
+            className={text({ variant, size, disabled: isDisabled })}
             style={{ includeFontPadding: false, textAlignVertical: 'center' }}
             numberOfLines={1}
           >

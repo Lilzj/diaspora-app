@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { SettingsItem, SettingsGroup } from '@/components/SettingsItem';
 import { ContactSheet, type ContactKind } from '@/components/settings/ContactSheet';
 import { router } from 'expo-router';
@@ -21,19 +22,18 @@ export default function HelpSettingsScreen() {
         {/* Explore Diaspora Hub Entry Point */}
         <TouchableOpacity
           onPress={() => router.push('/explore')}
-          className="bg-primary-500 rounded-3xl p-5 mb-5 shadow-lg shadow-primary-500/10 flex-row items-center justify-between"
+          className="bg-surface-card border border-line rounded-lg p-4 mb-5 flex-row items-center"
         >
-          <View className="flex-1 mr-3">
-            <Text className="text-white text-sm font-bold mb-1">
-              Explore Diaspora Hub 🚀
+          <Icon name="rocket-outline" size="sm" tone="secondary" />
+          <View className="flex-1 mx-3">
+            <Text className="text-content-primary text-sm font-bold mb-1">
+              Explore Diaspora Hub
             </Text>
-            <Text className="text-white/80 text-[11px] leading-relaxed">
+            <Text className="text-content-secondary text-[11px] leading-relaxed">
               Interactive guides, safety academies, release notes, and guided tours of all features.
             </Text>
           </View>
-          <View className="bg-surface-card/20 w-8 h-8 rounded-full items-center justify-center">
-            <Text className="text-white text-xs font-bold">→</Text>
-          </View>
+          <Icon name="chevron-forward" size="sm" tone="muted" />
         </TouchableOpacity>
 
         <SettingsGroup>

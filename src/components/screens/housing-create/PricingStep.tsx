@@ -2,7 +2,8 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import { Chip, FilterChips } from '@/components/Chip';
 import { Input } from '@/components/Input';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { CurrencyNote } from '@/components/CurrencyNote';
@@ -12,6 +13,8 @@ import type {
 } from '@/components/screens/housing-create/useAvailabilityCalendar';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
+
+const AVAILABILITY_CHIPS = AVAILABILITY_OPTIONS.map((opt) => ({ value: opt, label: opt }));
 
 interface PricingStepProps {
   calendar: AvailabilityCalendar;
@@ -60,62 +63,50 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
           { label: '🌐 Internet Included', value: internetIncluded, setter: setInternetIncluded },
           { label: '🚗 Parking Included', value: parkingAvailable, setter: setParkingAvailable },
         ].map((perk, i) => (
-          <TouchableOpacity
+          <Chip
             key={i}
+            label={perk.label}
+            size="sm"
+            selected={perk.value}
             onPress={() => perk.setter(!perk.value)}
-            className={`px-4 py-2.5 rounded-2xl flex-row items-center border ${
-                      perk.value ? 'bg-surface-muted border-primary-300' : 'bg-surface-background border-subtle'
-                    }`}
-          >
-            <Text className={`text-xs font-bold ${perk.value ? 'text-primary-600' : 'text-content-secondary'}`}>
-              {perk.label}
-            </Text>
-          </TouchableOpacity>
+            accessibilityRole="checkbox"
+          />
         ))}
       </View>
 
       {/* Lease */}
       <Text className="text-xs font-bold text-content-secondary mb-2">Lease Length</Text>
-      <View className="flex-row flex-wrap gap-2.5 mb-6">
-        {leaseOptions.map((opt) => (
-          <TouchableOpacity
-            key={opt.key}
-            onPress={() => setLeaseDuration(opt.key)}
-            className={`px-4 py-3 rounded-xl border items-center ${
-                      leaseDuration === opt.key ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'
-                    }`}
-          >
-            <Text className="text-xs font-bold text-content-primary">{opt.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <FilterChips
+        options={leaseOptions.map((opt) => ({ value: opt.key, label: opt.label }))}
+        value={leaseDuration}
+        onChange={setLeaseDuration}
+        size="sm"
+        scroll={false}
+        accessibilityLabel="Lease length"
+        className="mb-6"
+      />
 
-      {/* Move-in */}
+      {/* Move-in. A date that is none of the presets came from the calendar. */}
       <Text className="text-xs font-bold text-content-secondary mb-2">Availability Date</Text>
-      <View className="flex-row flex-wrap gap-2 mb-3">
-        {AVAILABILITY_OPTIONS.map((opt) => {
-          const isPresetActive = opt !== 'Custom Date' 
-            ? availabilityDate === opt
-            : !['Available Now', 'Available This Week', 'Available Next Month'].includes(availabilityDate);
-          return (
-            <TouchableOpacity
-              key={opt}
-              onPress={() => {
-                if (opt === 'Custom Date') {
-                  setCalendarVisible(true);
-                } else {
-                  setAvailabilityDate(opt);
-                }
-              }}
-              className={`px-3 py-2 rounded-xl border ${
-                        isPresetActive ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'
-                      }`}
-            >
-              <Text className="text-xs font-bold text-content-primary">{opt}</Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <FilterChips
+        options={AVAILABILITY_CHIPS}
+        value={
+          ['Available Now', 'Available This Week', 'Available Next Month'].includes(availabilityDate)
+            ? availabilityDate
+            : 'Custom Date'
+        }
+        onChange={(opt) => {
+          if (opt === 'Custom Date') {
+            setCalendarVisible(true);
+          } else {
+            setAvailabilityDate(opt);
+          }
+        }}
+        size="sm"
+        scroll={false}
+        accessibilityLabel="Availability date"
+        className="mb-3"
+      />
 
       {!['Available Now', 'Available This Week', 'Available Next Month'].includes(availabilityDate) && (
         <DatePickerInput

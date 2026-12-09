@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { UnifiedContentItem } from '@/types/creator';
+import { Icon } from '@/components/Icon';
 import { StatusBadge } from './StatusBadge';
 import { ContentTypeChip } from './ContentTypeChip';
 import { ContentHealthBadge } from './ContentHealthBadge';
@@ -37,8 +38,12 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           onCardPress ? onCardPress(item) : onOpenQuickActions(item);
         }
       }}
-      className={`bg-surface-card border rounded-3xl p-4 mb-3 shadow-sm ${
-        isSelected ? 'border-primary-500 bg-surface-muted' : 'border-subtle'
+      className={`bg-surface-card rounded-3xl p-4 mb-3 shadow-sm ${
+        isSelected
+          ? 'border-2 border-selection-indicator'
+          : isMultiSelectMode
+            ? 'border-2 border-line'
+            : 'border border-subtle'
       }`}
     >
       <View className="flex-row items-start">
@@ -46,11 +51,15 @@ export const ContentCard: React.FC<ContentCardProps> = ({
         {isMultiSelectMode && (
           <TouchableOpacity
             onPress={() => onToggleSelect?.(item.id)}
-            className={`w-6 h-6 rounded-lg mr-3 items-center justify-center border ${
-              isSelected ? 'bg-primary-500 border-primary-500' : 'border-line bg-surface-card'
-            }`}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: isSelected }}
+            accessibilityLabel={`Select ${item.title}`}
+            className="mr-3"
           >
-            {isSelected && <Text className="text-white text-xs font-bold">✓</Text>}
+            <Icon
+              name={isSelected ? 'checkbox' : 'square-outline'}
+              tone={isSelected ? 'selection-control' : 'muted'}
+            />
           </TouchableOpacity>
         )}
 

@@ -25,6 +25,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { formatRelativeTime } from '@/utils/format';
 import { alertKindLabel } from '@/lib/maps/markers';
 import type { AlertArea, AlertSeverity, CommunityAlert } from '@/types/maps';
@@ -383,18 +384,14 @@ export function AlertDetailPanel({
 
       <View className="flex-row gap-2 mt-5">
         {onNavigate ? (
-          <Pressable
-            onPress={onNavigate}
-            accessibilityRole="button"
+          <Button
+            label="Directions"
+            fullWidth={false}
+            className="flex-1"
             accessibilityLabel="Get directions to this location"
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="flex-1 py-3 rounded-2xl items-center"
             testID="alert-navigate"
-          >
-            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-              Directions
-            </Text>
-          </Pressable>
+            onPress={onNavigate}
+          />
         ) : null}
 
         {onShare && alert.isShareable ? (

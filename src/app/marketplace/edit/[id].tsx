@@ -28,7 +28,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -40,7 +39,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { Input } from '@/components/Input';
+import { Toggle } from '@/components/Toggle';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
 import { usePhotoUpload } from '@/hooks/photo-upload';
 import { CurrencyNote } from '@/components/CurrencyNote';
@@ -127,7 +128,7 @@ function photosOf(listing: MarketplaceListingForEdit): string[] {
   return ids;
 }
 
-function Toggle({
+function ToggleRow({
   label,
   value,
   onChange,
@@ -139,7 +140,7 @@ function Toggle({
   return (
     <View className="flex-row items-center justify-between py-2.5">
       <Text className="text-sm font-semibold text-content-strong flex-1 mr-3">{label}</Text>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
+      <Toggle value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 }
@@ -421,26 +422,15 @@ export default function EditMarketplaceListingScreen() {
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3 mt-2">
             Condition
           </Text>
-          <View className="flex-row flex-wrap gap-2 mb-6">
-            {CONDITIONS.map((option) => {
-              const selected = form.condition === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  onPress={() => set('condition', option.value)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  className={`px-3.5 py-2 rounded-full border ${
-                    selected ? 'bg-surface-muted border-primary-500' : 'bg-surface-card border-subtle'
-                  }`}
-                >
-                  <Text className={`text-xs font-bold ${selected ? 'text-primary-600' : 'text-content-secondary'}`}>
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <FilterChips
+            options={CONDITIONS}
+            value={form.condition}
+            onChange={(value) => set('condition', value)}
+            size="sm"
+            scroll={false}
+            accessibilityLabel="Condition"
+            className="mb-6"
+          />
 
           {isGiveaway ? (
             <Text className="text-sm text-content-muted mb-6">
@@ -456,7 +446,7 @@ export default function EditMarketplaceListingScreen() {
                 onChangeText={(value) => set('price', value)}
                 keyboardType="decimal-pad"
               />
-              <Toggle
+              <ToggleRow
                 label="Open to offers"
                 value={form.isNegotiable}
                 onChange={(value) => set('isNegotiable', value)}
@@ -478,9 +468,9 @@ export default function EditMarketplaceListingScreen() {
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1">
                 How the buyer gets it
               </Text>
-              <Toggle label="Collection in person" value={form.offersPickup} onChange={(value) => set('offersPickup', value)} />
-              <Toggle label="Local delivery" value={form.offersDelivery} onChange={(value) => set('offersDelivery', value)} />
-              <Toggle label="Shipping" value={form.offersShipping} onChange={(value) => set('offersShipping', value)} />
+              <ToggleRow label="Collection in person" value={form.offersPickup} onChange={(value) => set('offersPickup', value)} />
+              <ToggleRow label="Local delivery" value={form.offersDelivery} onChange={(value) => set('offersDelivery', value)} />
+              <ToggleRow label="Shipping" value={form.offersShipping} onChange={(value) => set('offersShipping', value)} />
             </View>
           )}
 

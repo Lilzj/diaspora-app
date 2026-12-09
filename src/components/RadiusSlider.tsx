@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeTokens } from '@/design-system';
 import { palettes } from '@/design-system/tokens';
+import { Icon } from '@/components/Icon';
 
 interface RadiusSliderProps {
   value: number; // in kilometers. -1 = City, -2 = Country
@@ -102,10 +103,10 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
                         isActive ? 'bg-surface-muted' : 'active:bg-surface-background'
                       }`}
                     >
-                      <Text className={`text-xs ${isActive ? 'text-primary-500 font-bold' : 'text-content-secondary font-bold'}`}>
+                      <Text className={`text-xs font-bold ${isActive ? 'text-content-primary' : 'text-content-secondary'}`}>
                         {opt.label}
                       </Text>
-                      {isActive && <Ionicons name="checkmark-circle" size={18} color={palettes.primary[500]} />}
+                      {isActive && <Icon name="checkmark" size="sm" tone="selection-control" />}
                     </TouchableOpacity>
                   );
                 })}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Modal, Platform, FlatList, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { palettes } from '@/design-system/tokens';
+import { Chip } from '@/components/Chip';
 
 interface DatePickerInputProps {
   label: string;
@@ -107,12 +108,13 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
           disabled={outOfRange}
           accessibilityState={{ disabled: outOfRange, selected: Boolean(isSelected) }}
           style={{ width: '14.28%', height: 36 }}
+          // The chosen day takes the selected-chip fill, never amber (OD-7).
           className={`items-center justify-center rounded-full ${
-            isSelected ? 'bg-primary-500' : 'active:bg-surface-muted'
+            isSelected ? 'bg-selection-chip' : 'active:bg-surface-muted'
           }`}
         >
           <Text className={`text-xs font-bold ${
-            isSelected ? 'text-white' : outOfRange ? 'text-content-faint opacity-40' : 'text-content-primary'
+            isSelected ? 'text-selection-on-chip' : outOfRange ? 'text-content-faint opacity-40' : 'text-content-primary'
           }`}>
             {day}
           </Text>
@@ -163,7 +165,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                   }}
                   className="flex-row items-center"
                 >
-                  <Text className={`text-sm font-bold ${showMonthPicker ? 'text-primary-500' : 'text-content-primary'}`}>
+                  <Text className="text-sm font-bold text-content-primary">
                     {MONTHS[currentMonth].substring(0, 3)}
                   </Text>
                   <Text className="text-[11px] text-content-faint ml-1">▼</Text>
@@ -176,7 +178,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                   }}
                   className="flex-row items-center"
                 >
-                  <Text className={`text-sm font-bold ${showYearPicker ? 'text-primary-500' : 'text-content-primary'}`}>
+                  <Text className="text-sm font-bold text-content-primary">
                     {currentYear}
                   </Text>
                   <Text className="text-[11px] text-content-faint ml-1">▼</Text>
@@ -191,26 +193,20 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
             {/* View A: Month Grid Picker */}
             {showMonthPicker && (
               <View className="flex-row flex-wrap gap-2.5 justify-center py-2" style={{ height: 216 }}>
-                {MONTHS.map((m, idx) => {
-                  const isSelected = currentMonth === idx;
-                  return (
-                    <TouchableOpacity
-                      key={m}
-                      onPress={() => {
-                        setCurrentMonth(idx);
-                        setShowMonthPicker(false);
-                      }}
-                      style={{ width: '28%', height: 42 }}
-                      className={`items-center justify-center rounded-xl border ${
-                        isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-                      }`}
-                    >
-                      <Text className={`text-[11px] font-bold ${isSelected ? 'text-white' : 'text-content-secondary'}`}>
-                        {m.substring(0, 3)}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                {MONTHS.map((m, idx) => (
+                  <Chip
+                    key={m}
+                    label={m.substring(0, 3)}
+                    size="sm"
+                    selected={currentMonth === idx}
+                    accessibilityLabel={m}
+                    className="w-[28%] justify-center"
+                    onPress={() => {
+                      setCurrentMonth(idx);
+                      setShowMonthPicker(false);
+                    }}
+                  />
+                ))}
               </View>
             )}
 
@@ -235,7 +231,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
                           isSelected ? 'bg-surface-muted' : 'active:bg-surface-background'
                         }`}
                       >
-                        <Text className={`text-sm ${isSelected ? 'font-bold text-primary-500' : 'font-bold text-content-secondary'}`}>
+                        <Text className={`text-sm font-bold ${isSelected ? 'text-content-primary' : 'text-content-secondary'}`}>
                           {item}
                         </Text>
                       </TouchableOpacity>

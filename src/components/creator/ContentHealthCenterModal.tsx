@@ -5,6 +5,7 @@ import { useContentManagementStore } from '@/store/content-management';
 import { UnifiedContentItem } from '@/types/creator';
 import Svg, { Circle } from 'react-native-svg';
 import { palettes } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
 
 interface ContentHealthCenterModalProps {
   visible: boolean;
@@ -153,15 +154,18 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
                     {rec.description ? (
                       <Text className="text-[11px] text-content-tertiary leading-relaxed mb-2">{rec.description}</Text>
                     ) : null}
-                    <TouchableOpacity
+                    <Button
+                      label={rec.actionText}
+                      icon="arrow-forward"
+                      iconPosition="trailing"
                       onPress={() => {
                         onClose();
                         onSelectAction(item, rec.actionType);
                       }}
-                      className="bg-primary-500 px-3 py-1.5 rounded-lg self-start"
-                    >
-                      <Text className="text-[11px] font-bold text-white">{rec.actionText} →</Text>
-                    </TouchableOpacity>
+                      size="sm"
+                      fullWidth={false}
+                      className="self-start"
+                    />
                   </View>
                 ))}
               </View>

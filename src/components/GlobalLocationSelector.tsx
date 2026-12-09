@@ -7,11 +7,12 @@ import {
   TextInput,
   FlatList,
   ActivityIndicator,
-  Switch,
   ScrollView,
   Pressable,
   StyleSheet,
 } from 'react-native';
+import { Button } from '@/components/Button';
+import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocationStore, PlatformLocation, getActiveLocation, locationLabel } from '@/store/location';
@@ -23,7 +24,7 @@ import { ListState } from '@/components/ListState';
 import { useThemeTokens } from '@/design-system';
 import { useSavedPlaces, useSavePlace } from '@/hooks/saved-places';
 import { DEFAULT_SAVED_LABELS } from '@/lib/location/saved-places';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 interface GlobalLocationSelectorProps {
   visible: boolean;
@@ -233,31 +234,25 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
 
           {/* Auto-detect & Travel Mode actions */}
           <View className="flex-row items-center justify-between mb-5 gap-3">
-            <TouchableOpacity
-              onPress={handleGPSDetect}
+            <Button
+              label="Use GPS location"
+              icon="location"
+              fullWidth={false}
+              className="flex-1"
+              isLoading={gpsDetecting}
               disabled={gpsDetecting}
-              className="flex-1 flex-row items-center justify-center bg-primary-500 h-12 rounded-xl px-4 active:bg-primary-600"
-            >
-              {gpsDetecting ? (
-                <ActivityIndicator color={fixedColours.white} size="small" />
-              ) : (
-                <>
-                  <Ionicons name="location" size={16} color={fixedColours.white} className="mr-2" />
-                  <Text className="text-white font-bold text-sm ml-1">Use GPS Location</Text>
-                </>
-              )}
-            </TouchableOpacity>
+              onPress={handleGPSDetect}
+            />
 
             <View className="bg-surface-background border border-subtle h-12 rounded-xl px-4 flex-row items-center gap-3">
               <View className="flex-row items-center mr-1">
                 <Ionicons name="airplane" size={16} color={store.travelMode ? palettes.primary[500] : palettes.neutral[500]} />
                 <Text className="text-xs font-bold text-content-primary ml-1.5">Travel Mode</Text>
               </View>
-              <Switch
+              <Toggle
                 value={store.travelMode}
                 onValueChange={handleTravelToggle}
-                trackColor={{ false: palettes.neutral[200], true: palettes.primary[200] }}
-                thumbColor={store.travelMode ? palettes.primary[500] : palettes.neutral[100]}
+                accessibilityLabel="Travel Mode"
               />
             </View>
           </View>
@@ -396,7 +391,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                             <Ionicons
                               name={key === 'Home' ? 'home' : key === 'Work' ? 'briefcase' : 'school'}
                               size={18}
-                              color={loc ? palettes.primary[500] : palettes.neutral[400]}
+                              color={loc ? tokens.color.text.primary : palettes.neutral[400]}
                             />
                           </View>
                           <View className="flex-1">

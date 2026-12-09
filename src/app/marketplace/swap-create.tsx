@@ -12,11 +12,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView } from 'react-native';
+import { View, Text, ScrollView, TextInput, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
@@ -290,21 +292,14 @@ export default function SwapCreateScreen() {
 
               <View className="mb-4">
                 <Text className={labelClass}>Condition</Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {CONDITIONS.map((condition) => (
-                    <TouchableOpacity
-                      key={condition}
-                      onPress={() => update({ condition })}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: draft.condition === condition }}
-                      className={`px-3 py-1.5 rounded-xl border ${draft.condition === condition ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'}`}
-                    >
-                      <Text className={`text-xs font-bold ${draft.condition === condition ? 'text-white' : 'text-content-tertiary'}`}>
-                        {condition}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                <FilterChips
+                  options={CONDITIONS.map((condition) => ({ value: condition, label: condition }))}
+                  value={draft.condition}
+                  onChange={(condition) => update({ condition })}
+                  size="sm"
+                  scroll={false}
+                  accessibilityLabel="Condition"
+                />
               </View>
 
               <View className="mb-4">
@@ -345,21 +340,14 @@ export default function SwapCreateScreen() {
 
               <View className="mb-4">
                 <Text className={labelClass}>Money on top</Text>
-                <View className="flex-row gap-2 mb-3">
-                  {TOP_UPS.map((option) => (
-                    <TouchableOpacity
-                      key={option.value}
-                      onPress={() => update({ topUp: option.value })}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: draft.topUp === option.value }}
-                      className={`flex-1 py-2.5 rounded-xl border items-center ${draft.topUp === option.value ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'}`}
-                    >
-                      <Text className={`text-xs font-bold ${draft.topUp === option.value ? 'text-white' : 'text-content-tertiary'}`}>
-                        {option.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                <SegmentedControl
+                  segments={TOP_UPS}
+                  value={draft.topUp}
+                  onChange={(topUp) => update({ topUp })}
+                  size="sm"
+                  accessibilityLabel="Money on top"
+                  className="mb-3"
+                />
 
                 {draft.topUp !== 'None' && (
                   <View>

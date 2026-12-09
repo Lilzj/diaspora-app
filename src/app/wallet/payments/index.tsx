@@ -19,6 +19,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
+import { Chip } from '@/components/Chip';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -35,7 +36,6 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { PaymentIntent } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 const FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'All' },
@@ -95,31 +95,17 @@ export default function PaymentHistoryScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
           accessibilityRole="tablist"
         >
-          {FILTERS.map((option) => {
-            const isSelected = status === option.key;
-            return (
-              <TouchableOpacity
-                key={option.label}
-                onPress={() => setStatus(option.key)}
-                activeOpacity={0.7}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${option.label} payments`}
-                style={{
-                  backgroundColor: isSelected ? tokens.color.primary[500] : tokens.color.surface.card,
-                  borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                }}
-                className="rounded-full border px-4 py-2"
-              >
-                <Text
-                  style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
-                  className="text-xs font-bold"
-                >
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {FILTERS.map((option) => (
+            <Chip
+              key={option.label}
+              label={option.label}
+              selected={status === option.key}
+              onPress={() => setStatus(option.key)}
+              size="sm"
+              accessibilityRole="tab"
+              accessibilityLabel={`${option.label} payments`}
+            />
+          ))}
         </ScrollView>
       </View>
 

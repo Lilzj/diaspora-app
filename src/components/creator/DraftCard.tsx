@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
+import { Button } from '@/components/Button';
 import { CreatorDraft } from '@/types/creator';
 import { useCreatorDraftStore } from '@/store/creator-draft';
 import { ContentTypeChip } from './ContentTypeChip';
@@ -102,9 +103,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
             className="flex-1 bg-surface-background border border-primary-500 rounded-xl px-3 py-1.5 text-xs font-bold text-content-primary"
             autoFocus
           />
-          <TouchableOpacity onPress={handleSaveRename} className="bg-primary-500 px-3 py-1.5 rounded-xl">
-            <Text className="text-xs font-bold text-white">Save</Text>
-          </TouchableOpacity>
+          <Button label="Save" onPress={handleSaveRename} size="sm" fullWidth={false} />
         </View>
       ) : (
         <TouchableOpacity onPress={() => setIsEditingTitle(true)}>
@@ -131,9 +130,14 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
 
       {/* Actions */}
       <View className="flex-row justify-between items-center pt-2.5 border-t border-faint">
-        <TouchableOpacity onPress={handleResume} className="bg-primary-500 px-3.5 py-1.5 rounded-xl">
-          <Text className="text-xs font-bold text-white">Continue Draft →</Text>
-        </TouchableOpacity>
+        <Button
+          label="Continue draft"
+          icon="arrow-forward"
+          iconPosition="trailing"
+          onPress={handleResume}
+          size="sm"
+          fullWidth={false}
+        />
 
         <View className="flex-row gap-1.5">
           <TouchableOpacity onPress={handleDuplicate} className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl">

@@ -30,14 +30,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityRoleBadge, CommunityUnavailablePanel, rolesForDisplay } from '@/components/community-directory';
 import { ListState } from '@/components/ListState';
@@ -214,47 +215,25 @@ export default function CommunityOwnershipScreen() {
       const isChosen = chosen?.userId === member.userId;
 
       return (
-        <TouchableOpacity
-          accessible
-          accessibilityRole="radio"
-          accessibilityState={{ selected: isChosen }}
+        <ChoiceCard
+          title={member.displayName ?? 'A member'}
+          selected={isChosen}
+          onPress={() => setChosen(isChosen ? null : member)}
           accessibilityLabel={`Offer the community to ${member.displayName ?? 'this member'}`}
           testID={`ownership-candidate-${member.userId}`}
-          onPress={() => setChosen(isChosen ? null : member)}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: isChosen
-              ? tokens.color.primary[500]
-              : tokens.color.surface.border,
-          }}
-          className="flex-row items-center rounded-xl border px-3 py-3 mb-2"
+          className="mb-2"
         >
-          <Ionicons
-            name={isChosen ? 'radio-button-on' : 'radio-button-off'}
-            size={18}
-            color={isChosen ? tokens.color.primary[600] : tokens.color.text.placeholder}
-          />
-
-          <View className="flex-1 ml-3">
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-sm font-bold"
-              numberOfLines={1}
-            >
-              {member.displayName ?? 'A member'}
-            </Text>
-            <View className="flex-row flex-wrap mt-1">
-              {rolesForDisplay(member.roles).map((role) => (
-                <View key={role} className="mr-1.5">
-                  <CommunityRoleBadge role={role} size="xs" />
-                </View>
-              ))}
-            </View>
+          <View className="flex-row flex-wrap mt-1">
+            {rolesForDisplay(member.roles).map((role) => (
+              <View key={role} className="mr-1.5">
+                <CommunityRoleBadge role={role} size="xs" />
+              </View>
+            ))}
           </View>
-        </TouchableOpacity>
+        </ChoiceCard>
       );
     },
-    [chosen, tokens]
+    [chosen]
   );
 
   // The candidates as rows, once they have been read and there are some to offer.
@@ -354,19 +333,15 @@ export default function CommunityOwnershipScreen() {
                       ) : null}
 
                       <View className="flex-row mt-3">
-                        <TouchableOpacity
-                          accessible
-                          accessibilityRole="button"
+                        <Button
+                          label="Accept"
                           accessibilityLabel={`Accept ${item.communityName}`}
                           disabled={decide.isPending}
                           onPress={() => answer(item, true)}
-                          style={{ backgroundColor: tokens.color.primary[600], opacity: decide.isPending ? 0.6 : 1 }}
-                          className="flex-1 rounded-xl px-4 py-2.5 items-center mr-2"
-                        >
-                          <Text className="text-xs font-bold" style={{ color: fixedColours.white }}>
-                            Accept
-                          </Text>
-                        </TouchableOpacity>
+                          size="sm"
+                          fullWidth={false}
+                          className="flex-1 mr-2"
+                        />
 
                         <TouchableOpacity
                           accessible
@@ -436,20 +411,13 @@ export default function CommunityOwnershipScreen() {
           candidateRows.length > 0 ? (
             <>
               {members.hasMore ? (
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
+                <Button
+                  label="Show more members"
+                  variant="ghost"
+                  size="sm"
+                  isLoading={members.isFetchingMore}
                   onPress={members.loadMore}
-                  className="items-center py-3"
-                >
-                  {members.isFetchingMore ? (
-                    <ActivityIndicator color={tokens.color.primary[500]} />
-                  ) : (
-                    <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
-                      Show more members
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                />
               ) : null}
 
               {chosen ? (
@@ -481,27 +449,14 @@ export default function CommunityOwnershipScreen() {
                     className="rounded-2xl border px-3 py-3 text-sm font-semibold"
                   />
 
-                  <TouchableOpacity
-                    accessible
-                    accessibilityRole="button"
+                  <Button
+                    label={`Offer it to ${chosen.displayName ?? 'them'}`}
                     accessibilityLabel="Send the offer"
                     testID="ownership-offer-submit"
-                    disabled={offer.isPending}
+                    isLoading={offer.isPending}
                     onPress={send}
-                    style={{
-                      backgroundColor: tokens.color.primary[600],
-                      opacity: offer.isPending ? 0.6 : 1,
-                    }}
-                    className="rounded-2xl px-4 py-3.5 mt-3 items-center"
-                  >
-                    {offer.isPending ? (
-                      <ActivityIndicator color={fixedColours.white} />
-                    ) : (
-                      <Text className="text-sm font-bold" style={{ color: fixedColours.white }}>
-                        Offer it to {chosen.displayName ?? 'them'}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
+                    className="mt-3"
+                  />
                 </View>
               ) : null}
 

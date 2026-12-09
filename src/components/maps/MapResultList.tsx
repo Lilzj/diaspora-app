@@ -31,6 +31,7 @@ import { Pressable, Text, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { formatDistance } from '@/utils/geo';
 import { toKm } from '@/lib/maps/geo';
 import type { MapSearchResult, MapMarker } from '@/types/maps';
@@ -138,9 +139,9 @@ function MapResultRow({
       accessibilityHint="Activate to focus this on the map. Press and hold to open it."
       style={{
         backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
+        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
       }}
-      className="mx-4 mb-2 p-3.5 rounded-2xl border flex-row items-center"
+      className="mx-4 mb-2 p-3.5 rounded-2xl border-2 flex-row items-center"
       testID={`map-result-${marker.id}`}
     >
       <View
@@ -309,18 +310,14 @@ export function MarkerCallout({
       </View>
 
       <View className="flex-row gap-2 mt-3.5">
-        <Pressable
-          onPress={() => onOpen(result)}
-          accessibilityRole="button"
+        <Button
+          label="View details"
+          fullWidth={false}
+          className="flex-1"
           accessibilityLabel={`Open ${marker.title}`}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="flex-1 py-3 rounded-2xl items-center"
           testID="marker-callout-open"
-        >
-          <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-            View details
-          </Text>
-        </Pressable>
+          onPress={() => onOpen(result)}
+        />
 
         {onNavigate ? (
           <Pressable
@@ -429,17 +426,13 @@ export function MapEmptyState({
         ) : null}
 
         {onWiden ? (
-          <Pressable
-            onPress={onWiden}
-            accessibilityRole="button"
+          <Button
+            label="Search wider"
+            size="sm"
+            fullWidth={false}
             accessibilityLabel="Zoom out to search a wider area"
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="px-4 py-2.5 rounded-xl"
-          >
-            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-              Search wider
-            </Text>
-          </Pressable>
+            onPress={onWiden}
+          />
         ) : null}
       </View>
     </View>

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useGuidesByAuthor } from '@/hooks/guides';
 import { ContributorHeader } from '@/components/knowledge/ContributorHeader';
@@ -174,14 +175,13 @@ export default function ContributorProfileScreen() {
             reputation or their history. The only thing that can be looked up is the set of guides
             written by an account, and this link does not carry a valid account id.
           </Text>
-          <TouchableOpacity
-            onPress={() => router.push('/(tabs)/knowledge')}
-            className="bg-primary-500 px-6 py-3 rounded-2xl mt-6"
-            accessibilityRole="button"
+          <Button
+            label="Browse the Knowledge Hub"
             accessibilityLabel="Open the Knowledge Hub"
-          >
-            <Text className="text-white font-bold text-xs">Browse the Knowledge Hub</Text>
-          </TouchableOpacity>
+            fullWidth={false}
+            onPress={() => router.push('/(tabs)/knowledge')}
+            className="mt-6"
+          />
         </View>
       ) : (
         <ScrollEndFlashList
@@ -237,14 +237,13 @@ export default function ContributorProfileScreen() {
                         <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed">
                           {authored.error}
                         </Text>
-                        <TouchableOpacity
+                        <Button
+                          label="Try again"
+                          size="sm"
+                          fullWidth={false}
                           onPress={authored.refresh}
-                          className="bg-primary-500 px-5 py-2.5 rounded-xl mt-4"
-                          accessibilityRole="button"
-                          accessibilityLabel="Try again"
-                        >
-                          <Text className="text-white font-bold text-xs">Try again</Text>
-                        </TouchableOpacity>
+                          className="mt-4"
+                        />
                       </View>
                     ) : null
                   }

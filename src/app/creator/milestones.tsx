@@ -13,8 +13,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { fixedColours, useTheme } from '@/design-system';
+import { ScrollView, Text, View } from 'react-native';
+import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
 import { useAuthStore } from '@/store/auth';
 import { CreatorScreen, CreatorSection, MilestoneCard } from '@/components/creator-economy';
 import { FinancialErrorInline } from '@/components/financial';
@@ -117,32 +118,17 @@ export default function CreatorMilestonesScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingRight: 16 }}
             >
-              {categories.map((item) => {
-                const isActive = category === item;
-                return (
-                  <Pressable
-                    key={item}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={item === 'all' ? 'All milestones' : `${item} milestones`}
-                    onPress={() => setCategory(item)}
-                    style={{
-                      backgroundColor: isActive
-                        ? tokens.color.primary[500]
-                        : tokens.color.surface.background,
-                      borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-                    }}
-                    className="rounded-full border px-3.5 py-2 mr-2"
-                  >
-                    <Text
-                      style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                      className="text-[11px] font-bold"
-                    >
-                      {item === 'all' ? 'All' : item}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {categories.map((item) => (
+                <Chip
+                  key={item}
+                  label={item === 'all' ? 'All' : item}
+                  size="sm"
+                  accessibilityLabel={item === 'all' ? 'All milestones' : `${item} milestones`}
+                  selected={category === item}
+                  onPress={() => setCategory(item)}
+                  className="mr-2"
+                />
+              ))}
             </ScrollView>
           </View>
         ) : undefined

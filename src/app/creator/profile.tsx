@@ -29,8 +29,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
 import { BadgeShelf, BadgeSheet } from '@/components/creator/BadgeShelf';
 import { MyReputationPanel } from '@/components/creator/ReputationPanel';
 import { useNotification } from '@/providers/notification-provider';
@@ -243,19 +244,14 @@ export default function CreatorProfileScreen() {
       }}
       footer={
         isDirty ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label="Save changes"
             accessibilityLabel="Save your creator profile"
-            accessibilityState={{ busy: update.isPending }}
-            disabled={update.isPending}
+            isLoading={update.isPending}
+            loadingLabel="Saving…"
             onPress={save}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="rounded-full py-4 items-center"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">
-              {update.isPending ? 'Saving…' : 'Save changes'}
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         ) : undefined
       }
     >
@@ -270,15 +266,14 @@ export default function CreatorProfileScreen() {
                 accessibilityHint="Take a photo, or choose one from your phone"
                 onPress={onChangePhoto}
                 disabled={imageBusy !== null}
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="w-14 h-14 rounded-full items-center justify-center mr-3.5 overflow-hidden"
+                className="w-14 h-14 rounded-full bg-surface-muted items-center justify-center mr-3.5 overflow-hidden"
               >
                 {imageBusy === 'avatar' ? (
-                  <ActivityIndicator color={fixedColours.white} />
+                  <ActivityIndicator color={tokens.color.text.secondary} />
                 ) : freshAvatar ?? profile.avatarUrl ? (
                   <Image source={{ uri: (freshAvatar ?? profile.avatarUrl) as string }} style={{ width: 56, height: 56 }} contentFit="cover" />
                 ) : (
-                  <Text className="text-white text-xl font-bold">
+                  <Text className="text-content-primary text-xl font-bold">
                     {(displayName || profile.displayName).charAt(0).toUpperCase()}
                   </Text>
                 )}

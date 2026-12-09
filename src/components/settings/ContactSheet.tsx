@@ -22,13 +22,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
-import { fixedColours } from '@/design-system/tokens';
 
 export type ContactKind = 'contact' | 'report';
 
@@ -134,32 +134,15 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
         What is it about?
       </Text>
 
-      <View className="flex-row flex-wrap mb-4">
-        {config.categories.map((option) => {
-          const isActive = category === option;
-          return (
-            <Pressable
-              key={option}
-              onPress={() => setCategory(option)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: isActive }}
-              accessibilityLabel={option}
-              style={{
-                backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.background,
-                borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-              }}
-              className="rounded-xl border px-3 py-2 mr-2 mb-2"
-            >
-              <Text
-                style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                className="text-[11.5px] font-bold"
-              >
-                {option}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <FilterChips
+        options={config.categories.map((option) => ({ value: option, label: option }))}
+        value={category}
+        onChange={setCategory}
+        size="sm"
+        scroll={false}
+        accessibilityLabel="What is it about?"
+        className="mb-4"
+      />
 
       <Text
         style={{ color: tokens.color.text.placeholder }}

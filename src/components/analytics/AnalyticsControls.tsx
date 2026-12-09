@@ -34,7 +34,9 @@ import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
+import { Icon } from '@/components/Icon';
 import {
   COMPARISON_LABELS,
   GRANULARITY_LABELS,
@@ -225,20 +227,13 @@ function CustomRangeSheet({
             </View>
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label="Apply"
             accessibilityLabel="Apply this period"
-            accessibilityState={{ disabled: Boolean(problem) }}
             disabled={Boolean(problem)}
             onPress={() => onApply(from, to)}
-            style={{
-              backgroundColor: tokens.color.primary[500],
-              opacity: problem ? tokens.opacity.disabled : 1,
-            }}
-            className="rounded-full py-3.5 items-center mt-5"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">Apply</Text>
-          </Pressable>
+            className="mt-5"
+          />
         </Pressable>
       </Pressable>
     </Modal>
@@ -359,13 +354,13 @@ export function AnalyticsFilterBar({
               }
               onPress={() => setOpen(definition)}
               style={{
-                backgroundColor: isActive ? tokens.color.neutral[100] : tokens.color.surface.card,
-                borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
+                backgroundColor: isActive ? tokens.color.selection.chip : tokens.color.surface.card,
+                borderColor: isActive ? tokens.color.selection.chip : tokens.color.border.default,
               }}
               className="flex-row items-center rounded-full border px-3 py-1.5 mr-2"
             >
               <Text
-                style={{ color: isActive ? tokens.color.primary[600] : tokens.color.text.secondary }}
+                style={{ color: isActive ? tokens.color.selection.onChip : tokens.color.text.secondary }}
                 className="text-[11px] font-bold"
                 numberOfLines={1}
               >
@@ -374,7 +369,7 @@ export function AnalyticsFilterBar({
               <Ionicons
                 name="chevron-down"
                 size={11}
-                color={isActive ? tokens.color.primary[600] : tokens.color.text.placeholder}
+                color={isActive ? tokens.color.selection.onChip : tokens.color.text.placeholder}
                 style={{ marginLeft: 4 }}
               />
             </Pressable>
@@ -501,10 +496,10 @@ function FilterValueSheet({
                   style={{ borderBottomColor: tokens.color.border.default }}
                   className="flex-row items-center border-b py-3"
                 >
-                  <Ionicons
+                  <Icon
                     name={isSelected ? 'checkbox' : 'square-outline'}
-                    size={18}
-                    color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
+                    size="sm"
+                    tone={isSelected ? 'selection-control' : 'muted'}
                   />
                   <Text
                     style={{ color: tokens.color.text.primary }}
@@ -542,15 +537,13 @@ function FilterValueSheet({
               </Text>
             </Pressable>
 
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label="Apply"
               accessibilityLabel="Apply this filter"
               onPress={() => onApply(draft)}
-              style={{ backgroundColor: tokens.color.primary[500] }}
-              className="flex-1 rounded-full py-3 items-center"
-            >
-              <Text className="text-white text-xs font-bold uppercase tracking-wider">Apply</Text>
-            </Pressable>
+              className="flex-1"
+              fullWidth={false}
+            />
           </View>
         </Pressable>
       </Pressable>
@@ -721,17 +714,12 @@ export function ExportSheet({
               </Text>
 
               {job.downloadUrl && onDownload ? (
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  label="Download"
                   accessibilityLabel="Download the export"
                   onPress={() => onDownload(job.downloadUrl!)}
-                  style={{ backgroundColor: tokens.color.primary[500] }}
-                  className="rounded-full py-3 items-center mt-3"
-                >
-                  <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                    Download
-                  </Text>
-                </Pressable>
+                  className="mt-3"
+                />
               ) : null}
             </View>
           ) : isWorking ? (

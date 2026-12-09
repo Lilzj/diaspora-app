@@ -23,6 +23,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { fixedColours, useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import {
   CreatorScreen,
   LessonViewer,
@@ -141,49 +142,45 @@ export default function LessonViewerScreen() {
       footer={
         lesson && !isQuiz ? (
           <>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                isDone
-                  ? nextLesson
-                    ? 'Go to the next lesson'
-                    : 'Back to the course'
-                  : nextLesson
+            {isDone ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={nextLesson ? 'Go to the next lesson' : 'Back to the course'}
+                accessibilityState={{ busy: actions.completeLesson.isPending }}
+                disabled={actions.completeLesson.isPending}
+                onPress={() =>
+                  nextLesson
+                    ? router.replace(
+                        `/creator/academy/lesson/${nextLesson.lessonId}` as never
+                      )
+                    : backOr()
+                }
+                style={{ backgroundColor: tokens.color.success.default }}
+                className="rounded-full py-4 items-center flex-row justify-center"
+              >
+                <Ionicons name="checkmark" size={16} color={fixedColours.white} style={{ marginRight: 6 }} />
+                <Text className="text-white text-xs font-bold uppercase tracking-wider">
+                  {actions.completeLesson.isPending
+                    ? 'Saving…'
+                    : nextLesson
+                      ? 'Next lesson'
+                      : 'Back to the course'}
+                </Text>
+              </Pressable>
+            ) : (
+              <Button
+                label={nextLesson ? 'Done — next lesson' : 'Mark done'}
+                accessibilityLabel={
+                  nextLesson
                     ? 'Mark this lesson done and go to the next one'
                     : 'Mark this lesson done'
-              }
-              accessibilityState={{ busy: actions.completeLesson.isPending }}
-              disabled={actions.completeLesson.isPending}
-              onPress={
-                isDone
-                  ? () =>
-                      nextLesson
-                        ? router.replace(
-                            `/creator/academy/lesson/${nextLesson.lessonId}` as never
-                          )
-                        : backOr()
-                  : complete
-              }
-              style={{
-                backgroundColor: isDone ? tokens.color.success.default : tokens.color.primary[500],
-              }}
-              className="rounded-full py-4 items-center flex-row justify-center"
-            >
-              {isDone ? (
-                <Ionicons name="checkmark" size={16} color={fixedColours.white} style={{ marginRight: 6 }} />
-              ) : null}
-              <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                {actions.completeLesson.isPending
-                  ? 'Saving…'
-                  : isDone
-                    ? nextLesson
-                      ? 'Next lesson'
-                      : 'Back to the course'
-                    : nextLesson
-                      ? 'Done — next lesson'
-                      : 'Mark done'}
-              </Text>
-            </Pressable>
+                }
+                isLoading={actions.completeLesson.isPending}
+                loadingLabel="Saving…"
+                onPress={complete}
+                size="lg"
+              />
+            )}
 
             {actions.completeLesson.isError ? (
               <View className="mt-2.5">

@@ -31,6 +31,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
@@ -286,20 +287,13 @@ export default function CommunityMembersScreen() {
           }
           ListFooterComponent={
             membersShown && members.hasMore ? (
-              <TouchableOpacity
-                accessible
-                accessibilityRole="button"
+              <Button
+                label="Show more members"
+                variant="ghost"
+                size="sm"
+                isLoading={members.isFetchingMore}
                 onPress={members.loadMore}
-                className="items-center py-3"
-              >
-                {members.isFetchingMore ? (
-                  <ActivityIndicator color={tokens.color.primary[500]} />
-                ) : (
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
-                    Show more members
-                  </Text>
-                )}
-              </TouchableOpacity>
+              />
             ) : null
           }
         />

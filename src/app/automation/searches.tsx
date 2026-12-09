@@ -27,11 +27,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 
+import { Chip } from '@/components/Chip';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { useTheme } from '@/design-system';
@@ -96,32 +97,17 @@ export default function SavedSearchesScreen() {
         className="px-4 pt-2 pb-1"
         accessibilityRole="tablist"
       >
-        {SUBJECTS.map((entry) => {
-          const selected = subject === entry.value;
-          return (
-            <Pressable
-              key={entry.label}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={entry.label}
-              onPress={() => setSubject(entry.value)}
-              style={{
-                backgroundColor: selected ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderColor: selected ? tokens.color.primary[500] : tokens.color.surface.border,
-              }}
-              className="rounded-full border px-3.5 py-2 mr-2 h-9 justify-center"
-            >
-              <Text
-                style={{
-                  color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                }}
-                className="text-[11px] font-bold"
-              >
-                {entry.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {SUBJECTS.map((entry) => (
+          <Chip
+            key={entry.label}
+            label={entry.label}
+            size="sm"
+            selected={subject === entry.value}
+            accessibilityRole="tab"
+            onPress={() => setSubject(entry.value)}
+            className="mr-2"
+          />
+        ))}
       </ScrollView>
 
       <ScrollEndScrollView className="flex-1 px-4 pt-2" contentContainerStyle={{ paddingBottom: bottomInset }}>

@@ -18,6 +18,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import {
   CourseProgressBar,
   CreatorCard,
@@ -133,28 +134,23 @@ export default function CourseDetailScreen() {
             <Ionicons
               name={course.isSaved ? 'bookmark' : 'bookmark-outline'}
               size={20}
-              color={course.isSaved ? tokens.color.primary[500] : tokens.color.text.primary}
+              color={tokens.color.text.primary}
             />
           </Pressable>
         ) : undefined
       }
       footer={
         course && lessons.length > 0 && !isComplete ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={course.progress?.state === 'InProgress' ? 'Continue' : 'Start'}
             accessibilityLabel={
               course.progress?.state === 'InProgress'
                 ? 'Continue this course'
                 : 'Start this course'
             }
             onPress={startOrContinue}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="rounded-full py-4 items-center"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">
-              {course.progress?.state === 'InProgress' ? 'Continue' : 'Start'}
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         ) : undefined
       }
     >

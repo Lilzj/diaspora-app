@@ -5,6 +5,7 @@ import { useSavedStore } from '@/store/saved';
 import type { HousingListing } from '@/types/housing';
 import { asHousingCardListing, describeRent, type HousingCardWire } from '@/lib/platform/housing-cards';
 import { placeOf } from '@/lib/platform/listing-place';
+import { Button } from './Button';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 // Remediation Wave E. A listing may now genuinely have no photograph — the
 // development handler no longer substitutes a stock one — so the cover slot has
@@ -226,12 +227,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             >
               <Text className="text-sm">↗️</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handlePress}
-              className="bg-primary-500 px-4 py-2.5 rounded-xl justify-center items-center active:bg-primary-600"
-            >
-              <Text className="text-white font-bold text-sm">View Details</Text>
-            </TouchableOpacity>
+            <Button label="View details" size="sm" fullWidth={false} onPress={handlePress} />
           </View>
         </View>
       </View>

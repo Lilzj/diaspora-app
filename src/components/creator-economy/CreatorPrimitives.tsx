@@ -22,6 +22,7 @@ import React from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 import {
   clampPercentage,
@@ -382,17 +383,14 @@ function RequirementRow({
         ) : null}
 
         {hasAction ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={requirement.actionLabel ?? 'Open'}
             accessibilityLabel={`${requirement.actionLabel ?? 'Open'}: ${requirement.label}`}
             onPress={() => onAction?.(requirement)}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="self-start rounded-full px-3 py-1.5 mt-2"
-          >
-            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-              {requirement.actionLabel ?? 'Open'}
-            </Text>
-          </Pressable>
+            size="sm"
+            fullWidth={false}
+            className="self-start mt-2"
+          />
         ) : null}
       </View>
     </View>

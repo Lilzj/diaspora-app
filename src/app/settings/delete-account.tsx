@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useAuthStore } from '@/store/auth';
 import {
@@ -130,13 +131,7 @@ export default function DeleteAccountScreen() {
             </View>
           )}
 
-          <Pressable
-            onPress={onFinish}
-            accessibilityRole="button"
-            className="bg-primary-500 rounded-xl py-4 items-center mt-6"
-          >
-            <Text className="text-white font-semibold">Done</Text>
-          </Pressable>
+          <Button label="Done" size="lg" className="mt-6" onPress={onFinish} />
         </ScrollEndScrollView>
       </SafeAreaView>
     );

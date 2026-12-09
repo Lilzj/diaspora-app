@@ -19,6 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 
+import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useVisaAdvisory } from '@/hooks/country-intelligence';
@@ -171,15 +172,11 @@ export default function VisaAdvisoryScreen() {
           </Section>
 
           {advisory.applicationUrl ? (
-            <TouchableOpacity
+            <Button
+              label="Apply on the authority’s site"
               onPress={() => void Linking.openURL(advisory.applicationUrl as string)}
-              accessibilityRole="button"
-              className="bg-primary-500 rounded-2xl p-4 mb-3 items-center"
-            >
-              <Text className="text-xs font-bold text-white uppercase tracking-widest">
-                Apply on the authority’s site
-              </Text>
-            </TouchableOpacity>
+              className="mb-3"
+            />
           ) : null}
 
           {advisory.sourceUrl ? (

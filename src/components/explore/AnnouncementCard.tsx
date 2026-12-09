@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { ReleaseAnnouncement } from '@/types/explore';
 import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 
 interface AnnouncementCardProps {
   announcement: ReleaseAnnouncement;
@@ -106,14 +107,14 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
 
       {/* Action Buttons */}
       <View className="flex-row items-center gap-2">
-        <TouchableOpacity
+        <Button
+          label="Explore new features now"
+          icon="arrow-forward"
+          iconPosition="trailing"
           onPress={handleAction}
-          className="bg-primary-500 px-5 py-3 rounded-2xl flex-1 items-center justify-center shadow-lg shadow-primary-500/10"
-        >
-          <Text className="text-white text-xs font-bold">
-            Explore new features now →
-          </Text>
-        </TouchableOpacity>
+          className="flex-1"
+          fullWidth={false}
+        />
         
         <TouchableOpacity
           onPress={() => router.push('/explore/release-notes')}

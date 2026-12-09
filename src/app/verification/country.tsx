@@ -29,10 +29,11 @@
 //     invented a filename. The route needs a storage key.
 
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -48,7 +49,6 @@ import type { WireVerificationDocumentType } from '@/types/trust';
 import { allCountries } from '@/lib/reference/countries';
 import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
-import { fixedColours } from '@/design-system/tokens';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -196,13 +196,12 @@ export default function CountryVerificationScreen() {
             ? 'Nothing more to do here.'
             : `You sent it on ${new Date(current.submittedAt).toLocaleDateString()}. We will tell you as soon as it is decided.`}
         </Text>
-        <TouchableOpacity
+        <Button
+          label="Back"
+          fullWidth={false}
           onPress={() => backOr('/profile/trust-center')}
-          accessibilityRole="button"
-          className="mt-6 bg-primary-500 px-6 py-3 rounded-full"
-        >
-          <Text className="text-sm font-bold text-white">Back</Text>
-        </TouchableOpacity>
+          className="mt-6"
+        />
       </SafeAreaView>
     );
   }
@@ -352,17 +351,13 @@ export default function CountryVerificationScreen() {
         )}
 
         {/* Submit */}
-        <TouchableOpacity
+        <Button
+          label="Submit for verification"
+          size="lg"
+          isLoading={isPending}
           onPress={() => void handleSubmit()}
-          disabled={isPending}
-          className={`rounded-2xl py-4 items-center justify-center shadow-lg shadow-primary-500/10 mb-8 ${isPending ? 'bg-primary-300' : 'bg-primary-500'}`}
-        >
-          {isPending ? (
-            <ActivityIndicator color={fixedColours.white} />
-          ) : (
-            <Text className="text-white font-bold text-sm">Submit For Verification</Text>
-          )}
-        </TouchableOpacity>
+          className="mb-8"
+        />
 
         {/* Trust compliance guidelines / privacy policies */}
         <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-10">
