@@ -196,23 +196,18 @@ export default function ResetPasswordScreen() {
               <View className="flex-1" />
             )}
 
-            <TouchableOpacity
+            <Button
               testID="resend-code"
+              variant="ghost"
+              size="sm"
+              fullWidth={false}
+              label="Send a new code"
+              isLoading={isResending}
+              loadingLabel="Sending…"
               onPress={handleResend}
-              disabled={isResending || !email.trim().includes('@')}
-              accessibilityRole="button"
+              disabled={!email.trim().includes('@')}
               accessibilityLabel="Send a new recovery code"
-              accessibilityState={{ disabled: isResending || !email.trim().includes('@') }}
-              className="py-2 active:opacity-75"
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  email.trim().includes('@') ? 'text-primary-500' : 'text-content-muted'
-                }`}
-              >
-                {isResending ? 'Sending…' : 'Send a new code'}
-              </Text>
-            </TouchableOpacity>
+            />
           </View>
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">

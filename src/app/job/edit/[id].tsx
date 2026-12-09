@@ -21,6 +21,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -345,23 +346,5 @@ function Chips<T extends string>({
   selected: T;
   onSelect: (value: T) => void;
 }) {
-  return (
-    <View className="flex-row flex-wrap gap-2">
-      {options.map((option) => (
-        <TouchableOpacity
-          key={option.value}
-          accessibilityRole="button"
-          accessibilityState={{ selected: selected === option.value }}
-          onPress={() => onSelect(option.value)}
-          className={`px-3.5 py-2 rounded-full border ${
-            selected === option.value ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-          }`}
-        >
-          <Text className={`text-xs font-bold ${selected === option.value ? 'text-white' : 'text-content-secondary'}`}>
-            {option.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
+  return <FilterChips options={options} value={selected} onChange={onSelect} size="sm" scroll={false} />;
 }

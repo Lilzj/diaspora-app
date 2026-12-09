@@ -14,8 +14,8 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
+import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { supportedLanguages } from '@/lib/reference/languages';
@@ -74,9 +74,7 @@ export function LanguageSheet({ visible, onClose, selected, onSelect }: Language
                 {language.name}
               </Text>
 
-              {isSelected ? (
-                <Ionicons name="checkmark" size={20} color={tokens.color.primary[500]} />
-              ) : null}
+              {isSelected ? <Icon name="checkmark" size="sm" tone="selection-control" /> : null}
             </Pressable>
           );
         })}

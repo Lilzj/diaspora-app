@@ -17,14 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,6 +37,7 @@ import {
 import { CommunityUnavailablePanel } from '@/components/community-directory/CommunityStatePanels';
 import { governanceWriteError } from '@/components/community-directory/CommunityGovernanceEditor';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
 import type { CommunityInitiative, CommunityInitiativeUpdate } from '@/types/community-directory';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -271,28 +265,17 @@ export default function CommunityInitiativeRoute() {
                   </Text>
                 </TouchableOpacity>
               ) : item.canJoin ? (
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel="Take part"
-                  accessibilityState={{ disabled: join.isPending, busy: join.isPending }}
-                  disabled={join.isPending}
+                <Button
+                  label="Take part"
+                  size="sm"
+                  fullWidth={false}
+                  className="flex-1 mr-2"
+                  isLoading={join.isPending}
                   onPress={() => {
                     leave.reset();
                     join.mutate(item.id);
                   }}
-                  activeOpacity={0.85}
-                  style={{ backgroundColor: tokens.color.primary[500] }}
-                  className="flex-1 rounded-xl py-2.5 items-center mr-2"
-                >
-                  {join.isPending ? (
-                    <ActivityIndicator size="small" color={tokens.color.text.inverse} />
-                  ) : (
-                    <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-bold">
-                      Take part
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                />
               ) : null}
 
               {item.canEdit ? (
@@ -386,31 +369,13 @@ export default function CommunityInitiativeRoute() {
                   </Text>
                 ) : null}
 
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel="Post update"
-                  accessibilityState={{
-                    disabled: stillNeeded.length > 0 || postUpdate.isPending,
-                    busy: postUpdate.isPending,
-                  }}
+                <Button
+                  label="Post update"
+                  size="sm"
                   disabled={stillNeeded.length > 0 || postUpdate.isPending}
+                  isLoading={postUpdate.isPending}
                   onPress={() => void submitUpdate()}
-                  activeOpacity={0.85}
-                  style={{
-                    backgroundColor: tokens.color.primary[500],
-                    opacity: stillNeeded.length > 0 || postUpdate.isPending ? 0.5 : 1,
-                  }}
-                  className="rounded-xl py-2.5 items-center"
-                >
-                  {postUpdate.isPending ? (
-                    <ActivityIndicator size="small" color={tokens.color.text.inverse} />
-                  ) : (
-                    <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-bold">
-                      Post update
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                />
               </View>
             ) : null}
 

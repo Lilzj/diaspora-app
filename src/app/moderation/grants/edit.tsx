@@ -8,13 +8,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { ListError, type ListMessage } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { Toggle } from '@/components/Toggle';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
@@ -262,34 +265,27 @@ export default function GrantEditScreen() {
         />
 
         <Text className="text-xs font-bold text-content-primary mb-2">Who may apply</Text>
-        <View className="flex-row flex-wrap mb-3">
-          {GRANT_STATUS_THRESHOLDS.map((option) => {
-            const isOn = form.minimumStatus === option.value;
-            return (
-              <TouchableOpacity
-                key={option.value}
-                onPress={() => set('minimumStatus', option.value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isOn }}
-                className={`border rounded-full px-3 py-1.5 mr-2 mb-2 ${
-                  isOn ? 'bg-surface-muted border-primary-500' : 'border-subtle'
-                }`}
-              >
-                <Text className={`text-[11px] font-bold ${isOn ? 'text-primary-600' : 'text-content-secondary'}`}>
-                  {option.value === 'NotACreator' ? option.label : `${option.label} or above`}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <FilterChips
+          options={GRANT_STATUS_THRESHOLDS.map((option) => ({
+            value: option.value,
+            label: option.value === 'NotACreator' ? option.label : `${option.label} or above`,
+          }))}
+          value={form.minimumStatus}
+          onChange={(value) => set('minimumStatus', value)}
+          size="sm"
+          scroll={false}
+          accessibilityLabel="Who may apply"
+          className="mb-5"
+        />
 
         <View className="flex-row items-center justify-between bg-surface-card border border-subtle rounded-xl px-3.5 py-3 mb-5">
           <Text className="text-xs font-bold text-content-primary flex-1 mr-3">
             Only creators who passed creator verification
           </Text>
-          <Switch
+          <Toggle
             value={form.requiresVerifiedCreator}
             onValueChange={(value) => set('requiresVerifiedCreator', value)}
+            accessibilityLabel="Only creators who passed creator verification"
           />
         </View>
 
@@ -304,25 +300,25 @@ export default function GrantEditScreen() {
         ) : null}
 
         {existing ? (
-          <TouchableOpacity
-            onPress={() => submit(existing.isPublished)}
+          <Button
+            label="Save changes"
+            isLoading={save.isPending}
+            loadingLabel="Saving…"
             disabled={save.isPending}
-            accessibilityRole="button"
-            className="bg-primary-600 rounded-2xl py-3.5 items-center mb-3"
-          >
-            <Text className="text-white text-sm font-bold">{save.isPending ? 'Saving…' : 'Save changes'}</Text>
-          </TouchableOpacity>
+            className="mb-3"
+            onPress={() => submit(existing.isPublished)}
+          />
         ) : (
           <>
-            <TouchableOpacity
-              onPress={() => submit(true)}
+            <Button
+              label="Post grant"
+              isLoading={save.isPending}
+              loadingLabel="Posting…"
               disabled={save.isPending}
-              accessibilityRole="button"
               testID="grant-publish"
-              className="bg-primary-600 rounded-2xl py-3.5 items-center mb-3"
-            >
-              <Text className="text-white text-sm font-bold">{save.isPending ? 'Posting…' : 'Post grant'}</Text>
-            </TouchableOpacity>
+              className="mb-3"
+              onPress={() => submit(true)}
+            />
             <TouchableOpacity
               onPress={() => submit(false)}
               disabled={save.isPending}

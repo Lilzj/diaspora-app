@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Share, type GestureResponderEvent } from 
 import { router } from 'expo-router';
 import { useSavedStore } from '@/store/saved';
 import type { JobCardResponse } from '@/types/jobs-hiring';
+import { Button } from './Button';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { placeOf } from '@/lib/platform/listing-place';
 import { JOB_TYPE_LABELS, describeSalary, describeSchedule, lastOpenDay, placesLeftLabel } from '@/lib/api/job-detail-api';
@@ -314,19 +315,18 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
           </TouchableOpacity>
           {/* "Quick Apply" promised a one-tap application this card cannot
               make. It opens the posting, where the wired apply lives. */}
-          <TouchableOpacity
+          <Button
+            label={actionLabel}
+            size="sm"
+            fullWidth={false}
             onPress={handleQuickApply}
-            className="bg-primary-500 px-4 py-2.5 rounded-xl justify-center items-center active:bg-primary-600"
-            accessibilityRole="button"
             accessibilityLabel={
               job.canManage ? `Manage ${title}` : isSimple ? `Say you are interested in ${title}` : `Apply for ${title}`
             }
             accessibilityHint={
               job.canManage ? 'Opens your posting and its applicants' : 'Opens the job posting, where you can send your application'
             }
-          >
-            <Text className="text-white font-bold text-sm">{actionLabel}</Text>
-          </TouchableOpacity>
+          />
         </View>
       </View>
     </TouchableOpacity>

@@ -31,6 +31,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
 import { useTheme } from '@/design-system';
 import {
@@ -374,44 +375,15 @@ export default function AutomationDetailScreen() {
           </Text>
         </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={automation.status === 'ACTIVE' ? 'Pause' : 'Turn on'}
           accessibilityLabel={automation.status === 'ACTIVE' ? 'Pause this automation' : 'Turn this automation on'}
-          accessibilityState={{ disabled: mutations.setStatus.isPending }}
-          disabled={mutations.setStatus.isPending}
+          variant={automation.status === 'ACTIVE' ? 'outline' : 'primary'}
+          isLoading={mutations.setStatus.isPending}
           onPress={automation.status === 'ACTIVE' ? handlePause : handleResume}
-          style={{
-            backgroundColor:
-              automation.status === 'ACTIVE'
-                ? tokens.color.surface.background
-                : tokens.color.primary[500],
-            borderColor: tokens.color.surface.border,
-          }}
-          className="flex-1 rounded-2xl border py-3.5 items-center justify-center"
-        >
-          {mutations.setStatus.isPending ? (
-            <ActivityIndicator
-              size="small"
-              color={
-                automation.status === 'ACTIVE'
-                  ? tokens.color.text.primary
-                  : tokens.color.text.inverse
-              }
-            />
-          ) : (
-            <Text
-              style={{
-                color:
-                  automation.status === 'ACTIVE'
-                    ? tokens.color.text.primary
-                    : tokens.color.text.inverse,
-              }}
-              className="text-sm font-bold"
-            >
-              {automation.status === 'ACTIVE' ? 'Pause' : 'Turn on'}
-            </Text>
-          )}
-        </Pressable>
+          fullWidth={false}
+          className="flex-1"
+        />
       </View>
     </SafeAreaView>
   );

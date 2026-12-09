@@ -34,11 +34,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -223,29 +224,15 @@ export default function RegisterEmployerScreen() {
           ) : null}
 
           <Text className="text-sm font-medium text-content-muted mb-2">What kind of employer</Text>
-          <View className="flex-row flex-wrap gap-2 mb-1">
-            {ORGANIZATION_TYPES.map((option) => (
-              <TouchableOpacity
-                key={option.value}
-                accessibilityRole="button"
-                accessibilityState={{ selected: organizationType === option.value }}
-                onPress={() => setOrganizationType(option.value)}
-                className={`px-3.5 py-2 rounded-full border ${
-                  organizationType === option.value
-                    ? 'bg-primary-500 border-primary-500'
-                    : 'border-line'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-bold ${
-                    organizationType === option.value ? 'text-white' : 'text-content-tertiary'
-                  }`}
-                >
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <FilterChips
+            options={ORGANIZATION_TYPES}
+            value={organizationType}
+            onChange={setOrganizationType}
+            size="sm"
+            scroll={false}
+            accessibilityLabel="What kind of employer"
+            className="mb-1"
+          />
           {organizationType === 'RecruitmentAgency' || organizationType === 'StaffingFirm' ? (
             <Text className="text-[11px] text-content-faint mb-4 leading-relaxed">
               Your roles will be marked as agency listings. Candidates are entitled to know they
@@ -256,29 +243,15 @@ export default function RegisterEmployerScreen() {
           )}
 
           <Text className="text-sm font-medium text-content-muted mb-2">People (optional)</Text>
-          <View className="flex-row flex-wrap gap-2 mb-5">
-            {COMPANY_SIZES.map((option) => (
-              <TouchableOpacity
-                key={option.value}
-                accessibilityRole="button"
-                accessibilityState={{ selected: companySize === option.value }}
-                onPress={() =>
-                  setCompanySize((current) => (current === option.value ? null : option.value))
-                }
-                className={`px-3.5 py-2 rounded-full border ${
-                  companySize === option.value ? 'bg-primary-500 border-primary-500' : 'border-line'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-bold ${
-                    companySize === option.value ? 'text-white' : 'text-content-tertiary'
-                  }`}
-                >
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <FilterChips
+            options={COMPANY_SIZES}
+            value={companySize}
+            onChange={(chosen) => setCompanySize((current) => (current === chosen ? null : chosen))}
+            size="sm"
+            scroll={false}
+            accessibilityLabel="People (optional)"
+            className="mb-5"
+          />
 
           <Input
             label="About the organisation (optional)"

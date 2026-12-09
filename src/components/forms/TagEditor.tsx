@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { useThemeTokens } from '@/design-system';
 
 interface TagEditorProps {
@@ -81,15 +82,15 @@ export function TagEditor({ label, values, onChange, placeholder, max, maxLength
             className="flex-1 border border-subtle rounded-xl px-3 py-2.5 text-sm bg-surface-background"
             style={{ color: tokens.color.text.primary }}
           />
-          <TouchableOpacity
-            onPress={add}
-            disabled={!draft.trim()}
-            accessibilityRole="button"
+          <Button
+            label="Add"
+            size="sm"
+            fullWidth={false}
+            className="ml-2"
             accessibilityLabel={`Add to ${label}`}
-            className={`ml-2 px-4 py-2.5 rounded-xl ${draft.trim() ? 'bg-primary-500' : 'bg-surface-muted'}`}
-          >
-            <Text className={`text-xs font-bold ${draft.trim() ? 'text-white' : 'text-content-faint'}`}>Add</Text>
-          </TouchableOpacity>
+            disabled={!draft.trim()}
+            onPress={add}
+          />
         </View>
       )}
     </View>

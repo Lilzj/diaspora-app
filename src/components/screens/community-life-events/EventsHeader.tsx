@@ -8,7 +8,8 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { backOr } from '@/lib/platform/navigation';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
-import { fixedColours, palettes } from '@/design-system/tokens';
+import { IconButton } from '@/components/IconButton';
+import { palettes } from '@/design-system/tokens';
 
 interface EventsHeaderProps {
   place: EventsPlace;
@@ -52,13 +53,14 @@ export function EventsHeader({ place }: EventsHeaderProps) {
         observed rather than chosen.
       */}
       <View className="flex-row items-center gap-2">
-        <TouchableOpacity
+        <IconButton
+          icon="add"
+          label="Create"
+          variant="primary"
+          size="md"
+          className="shadow-md"
           onPress={() => router.push('/create')}
-          className="bg-primary-500 p-2.5 rounded-full items-center justify-center shadow-md"
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add" size={22} color={fixedColours.white} />
-        </TouchableOpacity>
+        />
       </View>
     </View>
   );

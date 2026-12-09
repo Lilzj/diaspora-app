@@ -18,7 +18,8 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
 import { CreatorCard, CreatorScreen, LeaderboardHeader, LeaderboardRow } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
 import { useCreatorLeaderboard } from '@/hooks/creator-economy';
@@ -84,32 +85,17 @@ export default function CreatorLeaderboardScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingRight: 16, paddingBottom: 8 }}
           >
-            {SCOPES.map((item) => {
-              const isActive = scope === item.key;
-              return (
-                <Pressable
-                  key={item.key}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`${item.label} leaderboard`}
-                  onPress={() => setScope(item.key)}
-                  style={{
-                    backgroundColor: isActive
-                      ? tokens.color.primary[500]
-                      : tokens.color.surface.background,
-                    borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-                  }}
-                  className="rounded-full border px-3.5 py-2 mr-2"
-                >
-                  <Text
-                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {SCOPES.map((item) => (
+              <Chip
+                key={item.key}
+                label={item.label}
+                size="sm"
+                accessibilityLabel={`${item.label} leaderboard`}
+                selected={scope === item.key}
+                onPress={() => setScope(item.key)}
+                className="mr-2"
+              />
+            ))}
           </ScrollView>
 
           <View className="flex-row">
@@ -126,15 +112,16 @@ export default function CreatorLeaderboardScreen() {
                 >
                   <Text
                     style={{
-                      color: isActive ? tokens.color.primary[500] : tokens.color.text.placeholder,
+                      color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
                     }}
                     className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {item.label}
                   </Text>
+                  {/* The active period is underlined in the selection colour, never amber (OD-7). */}
                   {isActive ? (
                     <View
-                      style={{ backgroundColor: tokens.color.primary[500] }}
+                      style={{ backgroundColor: tokens.color.selection.indicator }}
                       className="h-0.5 rounded-full mt-1"
                     />
                   ) : null}

@@ -11,7 +11,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Switch, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
@@ -39,6 +39,7 @@ import type { BeneficiaryType } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { backOr } from '@/lib/platform/navigation';
 import { CurrencyNote } from '@/components/CurrencyNote';
+import { Toggle } from '@/components/Toggle';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 
 const CATEGORIES: { value: CampaignCategory; label: string }[] = [
@@ -418,15 +419,11 @@ export default function CreateCampaignScreen() {
               }}
             >
               <View className="flex-row items-start">
-                <Switch
-                  accessibilityLabel="I accept the fundraising terms"
-                  accessibilityHint="Required before a campaign can be submitted"
+                <Toggle
                   value={acceptedTerms}
                   onValueChange={setAcceptedTerms}
-                  trackColor={{
-                    false: tokens.color.surface.elevated,
-                    true: tokens.color.primary[500],
-                  }}
+                  accessibilityLabel="I accept the fundraising terms"
+                  accessibilityHint="Required before a campaign can be submitted"
                 />
                 <Text
                   style={{ color: tokens.color.text.secondary }}

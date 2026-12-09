@@ -45,6 +45,12 @@ function screens(dir: string, acc: string[] = []): string[] {
 
 const indentOf = (line: string): number => line.length - line.trimStart().length;
 const OPENS_TAG = /^\s*<[A-Za-z]/;
+/**
+ * The `>` that ends an opening tag. Not the one in `=>`: reading to that stopped
+ * at the first arrow function, so `onPress={() => …}` hid a `fullWidth` written
+ * after it and reported a button that declares its width.
+ */
+const ENDS_TAG = /(?<!=)>/;
 
 /** Whether this button element says how wide it is. */
 function declaresWidth(element: string): boolean {
@@ -77,14 +83,18 @@ function offences(source: string, file: string): Offence[] {
 
     const buttonIndent = indentOf(lines[i]);
 
-    // The element that encloses it.
+    // The element that encloses it. A shallower line that is not a tag (`{cond ? (`,
+    // `<>`) encloses the button too, so the parent is shallower still: without this,
+    // a row *beside* the conditional was taken for the button's parent.
     let parentIndex = -1;
+    let depth = buttonIndent;
     for (let j = i - 1; j >= 0; j -= 1) {
-      if (!lines[j].trim()) continue;
-      if (indentOf(lines[j]) < buttonIndent && OPENS_TAG.test(lines[j])) {
+      if (!lines[j].trim() || indentOf(lines[j]) >= depth) continue;
+      if (OPENS_TAG.test(lines[j])) {
         parentIndex = j;
         break;
       }
+      depth = indentOf(lines[j]);
     }
 
     if (parentIndex < 0) continue;
@@ -93,7 +103,7 @@ function offences(source: string, file: string): Offence[] {
     let parent = '';
     for (let j = parentIndex; j < lines.length; j += 1) {
       parent += `${lines[j]} `;
-      if (lines[j].includes('>')) break;
+      if (ENDS_TAG.test(lines[j])) break;
     }
 
     const isRow =
@@ -120,7 +130,7 @@ function offences(source: string, file: string): Offence[] {
     let element = '';
     for (let j = i; j < lines.length; j += 1) {
       element += `${lines[j]} `;
-      if (lines[j].includes('/>') || lines[j].includes('>')) break;
+      if (ENDS_TAG.test(lines[j])) break;
     }
 
     if (!declaresWidth(element)) {
@@ -163,5 +173,37 @@ describe('a button that shares a row', () => {
     // And the two ways of saying it: hug the label, or share the row.
     expect(offences(shipped.replace('label="Open"', 'label="Open" fullWidth={false}'), 'x.tsx')).toEqual([]);
     expect(offences(shipped.replace('label="Open"', 'label="Open" className="flex-1"'), 'x.tsx')).toEqual([]);
+  });
+
+  it('reads past an arrow function to the width', () => {
+    const row = [
+      '<View className="flex-row">',
+      '  <Text>Draft</Text>',
+      '  <Button',
+      '    label="Save"',
+      '    onPress={() => save(true)}',
+      '    fullWidth={false}',
+      '  />',
+      '</View>',
+    ].join('\n');
+
+    expect(offences(row, 'x.tsx')).toEqual([]);
+    expect(offences(row.replace('    fullWidth={false}\n', ''), 'x.tsx')).toHaveLength(1);
+  });
+
+  it('takes the parent from what encloses the button, not from a row beside a conditional', () => {
+    const column = [
+      '<View className="px-5">',
+      '  <View className="flex-row items-center">',
+      '    <Text>Open to all</Text>',
+      '    <Toggle value={open} onValueChange={setOpen} accessibilityLabel="Open to all" />',
+      '  </View>',
+      '  {existing ? (',
+      '    <Button label="Save changes" onPress={save} />',
+      '  ) : null}',
+      '</View>',
+    ].join('\n');
+
+    expect(offences(column, 'x.tsx')).toEqual([]);
   });
 });

@@ -15,13 +15,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
+import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -40,7 +42,6 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { useLocationStore } from '@/store/location';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import type { DonationCause, PaymentIntent, PaymentMethodKind } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 const SUGGESTED = [5, 10, 25, 50];
 
@@ -276,12 +277,11 @@ export default function DonateScreen() {
                 </Text>
               </View>
 
-              <Switch
+              <Toggle
                 value={isAnonymous}
                 onValueChange={setAnonymous}
                 accessibilityLabel="Give anonymously"
                 accessibilityHint="Diaspora will store no record of who gave"
-                trackColor={{ false: tokens.color.neutral[300], true: tokens.color.primary[500] }}
               />
             </View>
 
@@ -315,25 +315,13 @@ export default function DonateScreen() {
             </Text>
           ) : null}
 
-          <TouchableOpacity
+          <Button
+            label="Review"
+            size="lg"
             onPress={() => setSheetOpen(true)}
             disabled={!canContinue}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             accessibilityLabel="Review your donation"
-            accessibilityState={{ disabled: !canContinue }}
-            style={{
-              backgroundColor: canContinue ? tokens.color.primary[500] : tokens.color.neutral[200],
-            }}
-            className="h-14 rounded-full items-center justify-center"
-          >
-            <Text
-              style={{ color: canContinue ? fixedColours.white : tokens.color.text.disabled }}
-              className="text-sm font-bold tracking-tight"
-            >
-              Review
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
       ) : null}
 
@@ -380,8 +368,8 @@ function CauseCard({
       accessibilityLabel={`${cause.title}. Organised by ${cause.organizerName}. ${cause.urgency} urgency. ${cause.supporterCount} supporters.`}
       style={{
         backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
+        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
+        borderWidth: 2,
       }}
       className="rounded-2xl p-4"
     >

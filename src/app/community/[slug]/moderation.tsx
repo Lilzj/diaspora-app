@@ -49,6 +49,8 @@ import { ListState } from '@/components/ListState';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import type {
   CommunityModerationDecision,
   CommunityReport,
@@ -255,35 +257,18 @@ export default function CommunityModerationScreen() {
               className="mb-4"
               accessibilityRole="tablist"
             >
-              {STATUS_TABS.map((tab) => {
-                const isActive = status === tab;
-                return (
-                  <TouchableOpacity
-                    key={tab}
-                    accessible
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={`Show ${tab === 'All' ? 'all reports' : `${tab} reports`}`}
-                    onPress={() => setStatus(tab)}
-                    activeOpacity={0.7}
-                    style={{
-                      backgroundColor: isActive
-                        ? tokens.color.primary[500]
-                        : tokens.color.neutral[100],
-                    }}
-                    className="rounded-full px-3 py-1.5 mr-2"
-                  >
-                    <Text
-                      style={{
-                        color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
-                      }}
-                      className="text-[11px] font-bold"
-                    >
-                      {tab}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+              {STATUS_TABS.map((tab) => (
+                <Chip
+                  key={tab}
+                  label={tab}
+                  size="sm"
+                  accessibilityRole="tab"
+                  accessibilityLabel={`Show ${tab === 'All' ? 'all reports' : `${tab} reports`}`}
+                  selected={status === tab}
+                  onPress={() => setStatus(tab)}
+                  className="mr-2"
+                />
+              ))}
             </ScrollView>
           }
           ListEmptyComponent={
@@ -311,25 +296,14 @@ export default function CommunityModerationScreen() {
           ListFooterComponent={
             <>
               {reports.hasMore ? (
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel="Show more reports"
-                  accessibilityState={{ busy: reports.isLoadingMore, disabled: reports.isLoadingMore }}
-                  disabled={reports.isLoadingMore}
+                <Button
+                  label="Show more reports"
+                  variant="ghost"
+                  size="sm"
+                  isLoading={reports.isLoadingMore}
                   onPress={reports.loadMore}
-                  activeOpacity={0.8}
-                  style={{ borderColor: tokens.color.border.default }}
-                  className="items-center rounded-2xl border py-2.5 mt-1"
-                >
-                  {reports.isLoadingMore ? (
-                    <ActivityIndicator size="small" color={tokens.color.text.secondary} />
-                  ) : (
-                    <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
-                      Show more reports
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                  className="mt-1"
+                />
               ) : null}
 
               {decideError ? (

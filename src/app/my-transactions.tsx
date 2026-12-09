@@ -24,9 +24,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -116,7 +117,10 @@ export default function MyTransactionsScreen() {
                 * button that is then refused. A signed lease is deliberately not
                 * enough: it is a promise, not a tenancy. */}
               {row.isRateable && row.counterpartyId ? (
-                <TouchableOpacity
+                <Button
+                  label={row.subject === 'seller' ? 'Rate this purchase' : 'Rate this tenancy'}
+                  size="sm"
+                  className="mt-3"
                   onPress={() =>
                     router.push(
                       `/write-review?subject=${row.subject}&subjectId=${encodeURIComponent(
@@ -124,12 +128,7 @@ export default function MyTransactionsScreen() {
                       )}&reservationId=${encodeURIComponent(row.id)}` as never,
                     )
                   }
-                  className="bg-primary-500 rounded-full py-2.5 mt-3 items-center"
-                >
-                  <Text className="text-white text-[12px] font-bold">
-                    {row.subject === 'seller' ? 'Rate this purchase' : 'Rate this tenancy'}
-                  </Text>
-                </TouchableOpacity>
+                />
               ) : null}
             </View>
           ))}

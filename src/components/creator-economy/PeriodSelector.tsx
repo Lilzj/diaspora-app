@@ -21,7 +21,8 @@ import { useTheme } from '@/design-system';
 import { PERIOD_LABELS, isRangeQueryable } from '@/lib/domain/creator-economy';
 import { ANALYTICS_PERIODS, type AnalyticsPeriod, type AnalyticsRange } from '@/types/creator-economy';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fixedColours } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 
 export function PeriodSelector({
   range,
@@ -31,7 +32,6 @@ export function PeriodSelector({
   onChange: (next: AnalyticsRange) => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { tokens } = useTheme();
   const [isCustomOpen, setCustomOpen] = useState(false);
 
   const select = useCallback(
@@ -63,29 +63,20 @@ export function PeriodSelector({
           const label = period === 'custom' ? customLabel : PERIOD_LABELS[period];
 
           return (
-            <Pressable
+            <Chip
               key={period}
+              label={label}
+              selected={isActive}
               accessibilityRole="tab"
-              accessibilityState={{ selected: isActive }}
               accessibilityLabel={
                 period === 'custom' && isActive
                   ? `Custom period, ${customLabel}. Change it.`
                   : `Show ${PERIOD_LABELS[period].toLowerCase()}`
               }
               onPress={() => select(period)}
-              style={{
-                backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-              }}
-              className="rounded-full border px-3.5 py-2 mr-2"
-            >
-              <Text
-                style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                className="text-[11px] font-bold"
-              >
-                {label}
-              </Text>
-            </Pressable>
+              size="sm"
+              className="mr-2"
+            />
           );
         })}
       </ScrollView>
@@ -176,26 +167,16 @@ function CustomRangeSheet({
           <View className="h-3" />
           <DateField label="To" value={to} onChange={setTo} />
 
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label="Apply"
             accessibilityLabel={
               canApply ? `Show ${from} to ${to}` : 'Enter both dates to apply a custom period'
             }
-            accessibilityState={{ disabled: !canApply }}
             disabled={!canApply}
             onPress={() => onApply(candidate)}
-            style={{
-              backgroundColor: canApply ? tokens.color.primary[500] : tokens.color.neutral[200],
-            }}
-            className="rounded-full py-4 items-center mt-6"
-          >
-            <Text
-              style={{ color: canApply ? fixedColours.white : tokens.color.text.disabled }}
-              className="text-xs font-bold uppercase tracking-wider"
-            >
-              Apply
-            </Text>
-          </Pressable>
+            size="lg"
+            className="mt-6"
+          />
         </Pressable>
       </Pressable>
     </Modal>

@@ -5,8 +5,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
+import { Button } from '@/components/Button';
 import type { ConversationRequest } from '@/types/conversation';
-import { fixedColours, palettes } from '@/design-system/tokens';
+import { fixedColours } from '@/design-system/tokens';
 
 interface Props {
   request: ConversationRequest;
@@ -89,14 +90,14 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
         >
           <Text className="text-xs font-bold text-content-tertiary">Decline</Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <Button
+          label="Accept"
+          icon="checkmark"
+          size="sm"
+          fullWidth={false}
+          className="flex-[2] m-1"
           onPress={onAccept}
-          activeOpacity={0.7}
-          className="flex-2 py-3.5 items-center"
-          style={{ flex: 2, backgroundColor: palettes.primary[500] }}
-        >
-          <Text className="text-xs font-bold text-white">✓ Accept</Text>
-        </TouchableOpacity>
+        />
       </View>
     </View>
   );

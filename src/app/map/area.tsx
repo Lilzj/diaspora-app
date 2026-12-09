@@ -30,6 +30,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { AddressSearchField } from '@/components/maps/AddressSearchField';
@@ -75,6 +76,12 @@ const COUNT_ROWS: readonly { key: string; label: string; noun: string }[] = [
   { key: 'events', label: 'Events', noun: 'events' },
   { key: 'updates', label: 'Updates', noun: 'community updates' },
 ];
+
+/** The topics a member files an insight under, as chips. */
+const TOPIC_OPTIONS: FilterOption<AreaInsightCategory>[] = AREA_INSIGHT_CATEGORIES.map((value) => ({
+  value,
+  label: AREA_INSIGHT_CATEGORY_LABELS[value],
+}));
 
 function parseRadius(value: string | undefined): number {
   const parsed = Number(value);
@@ -520,30 +527,15 @@ function AreaInsightsSection({
           Share something you know about this area
         </Text>
 
-        <View className="flex-row flex-wrap gap-1.5 mt-2" accessibilityRole="radiogroup" accessibilityLabel="Topic">
-          {AREA_INSIGHT_CATEGORIES.map((value) => {
-            const isActive = value === category;
-            return (
-              <Pressable
-                key={value}
-                onPress={() => setCategory(value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isActive }}
-                style={{
-                  backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.neutral[100],
-                }}
-                className="px-2.5 py-1.5 rounded-full"
-              >
-                <Text
-                  style={{ color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary }}
-                  className="text-[11px] font-bold"
-                >
-                  {AREA_INSIGHT_CATEGORY_LABELS[value]}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <FilterChips
+          options={TOPIC_OPTIONS}
+          value={category}
+          onChange={setCategory}
+          size="sm"
+          scroll={false}
+          accessibilityLabel="Topic"
+          className="mt-2"
+        />
 
         <TextInput
           value={body}

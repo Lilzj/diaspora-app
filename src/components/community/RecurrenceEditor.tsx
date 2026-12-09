@@ -24,7 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import type {
   RecurrenceEndKind,
@@ -33,7 +33,7 @@ import type {
   Weekday,
 } from '@/types/community-advanced';
 import { ChipRow } from './CommunityPrimitives';
-import { fixedColours } from '@/design-system/tokens';
+import { Chip } from '@/components/Chip';
 
 const FREQUENCIES: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'Daily', label: 'Daily' },
@@ -199,11 +199,12 @@ export function RecurrenceEditor({
             {WEEKDAYS.map((day) => {
               const isSelected = rule.byWeekday.includes(day.value);
               return (
-                <Pressable
+                <Chip
                   key={day.value}
+                  label={day.short}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isSelected }}
                   accessibilityLabel={day.long}
+                  selected={isSelected}
                   onPress={() =>
                     onChange({
                       ...rule,
@@ -212,25 +213,8 @@ export function RecurrenceEditor({
                         : [...rule.byWeekday, day.value],
                     })
                   }
-                  style={{
-                    backgroundColor: isSelected
-                      ? tokens.color.primary[500]
-                      : tokens.color.surface.card,
-                    borderColor: isSelected
-                      ? tokens.color.primary[500]
-                      : tokens.color.border.default,
-                    width: 42,
-                    height: 42,
-                  }}
-                  className="rounded-full border items-center justify-center mr-1.5"
-                >
-                  <Text
-                    style={{ color: isSelected ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-xs font-bold"
-                  >
-                    {day.short}
-                  </Text>
-                </Pressable>
+                  className="w-10 px-0 justify-center mr-1.5"
+                />
               );
             })}
           </View>

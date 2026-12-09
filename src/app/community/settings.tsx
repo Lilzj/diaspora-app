@@ -31,7 +31,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -57,6 +57,9 @@ import {
   MultiCommunityGapNotice,
 } from '@/components/community-directory';
 import { backOr } from '@/lib/platform/navigation';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Toggle } from '@/components/Toggle';
 
 /**
  * The categories this overlay applies to.
@@ -182,19 +185,11 @@ export default function CommunitySettingsScreen() {
                 You have not chosen any communities yet. You do not have to — everything is
                 browsable without one.
               </Text>
-              <TouchableOpacity
-                accessible
-                accessibilityRole="button"
-                accessibilityLabel="Choose communities"
+              <Button
+                label="Choose communities"
                 onPress={() => router.push('/community/onboarding')}
-                activeOpacity={0.85}
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="rounded-2xl py-2.5 items-center"
-              >
-                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-bold">
-                  Choose communities
-                </Text>
-              </TouchableOpacity>
+                size="sm"
+              />
             </View>
           ) : (
             <>
@@ -294,37 +289,21 @@ export default function CommunitySettingsScreen() {
               accessibilityLabel="Who sees communities I join from now on"
               className="flex-row flex-wrap"
             >
-              {MEMBERSHIP_VISIBILITIES.map((option) => {
-                const isActive = draft.defaultMembershipVisibility === option.value;
-
-                return (
-                  <TouchableOpacity
-                    key={option.value}
-                    accessible
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isActive, checked: isActive }}
-                    accessibilityLabel={`${option.label}. ${option.hint}.`}
-                    onPress={() => {
-                      setDirty(true);
-                      setDraft((prev) => ({ ...prev, defaultMembershipVisibility: option.value }));
-                    }}
-                    activeOpacity={0.7}
-                    style={{
-                      backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.neutral[100],
-                    }}
-                    className="rounded-full px-2.5 py-1 mr-1.5 mb-1.5"
-                  >
-                    <Text
-                      style={{
-                        color: isActive ? tokens.color.text.inverse : tokens.color.text.secondary,
-                      }}
-                      className="text-[11px] font-bold"
-                    >
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+              {MEMBERSHIP_VISIBILITIES.map((option) => (
+                <Chip
+                  key={option.value}
+                  label={option.label}
+                  selected={draft.defaultMembershipVisibility === option.value}
+                  onPress={() => {
+                    setDirty(true);
+                    setDraft((prev) => ({ ...prev, defaultMembershipVisibility: option.value }));
+                  }}
+                  size="sm"
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${option.label}. ${option.hint}.`}
+                  className="mr-1.5 mb-1.5"
+                />
+              ))}
             </View>
           </View>
 
@@ -390,38 +369,18 @@ export default function CommunitySettingsScreen() {
                   accessibilityLabel={`Which communities ${category.label} notifications cover`}
                   className="flex-row flex-wrap"
                 >
-                  {SCOPES.map((scope) => {
-                    const isActive = current === scope.value;
-
-                    return (
-                      <TouchableOpacity
-                        key={scope.value}
-                        accessible
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: isActive, checked: isActive }}
-                        accessibilityLabel={`${category.label}: ${scope.label}. ${scope.hint}.`}
-                        onPress={() => setScope(category.key, scope.value)}
-                        activeOpacity={0.7}
-                        style={{
-                          backgroundColor: isActive
-                            ? tokens.color.primary[500]
-                            : tokens.color.neutral[100],
-                        }}
-                        className="rounded-full px-2.5 py-1 mr-1.5 mb-1.5"
-                      >
-                        <Text
-                          style={{
-                            color: isActive
-                              ? tokens.color.text.inverse
-                              : tokens.color.text.secondary,
-                          }}
-                          className="text-[11px] font-bold"
-                        >
-                          {scope.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
+                  {SCOPES.map((scope) => (
+                    <Chip
+                      key={scope.value}
+                      label={scope.label}
+                      selected={current === scope.value}
+                      onPress={() => setScope(category.key, scope.value)}
+                      size="sm"
+                      accessibilityRole="radio"
+                      accessibilityLabel={`${category.label}: ${scope.label}. ${scope.hint}.`}
+                      className="mr-1.5 mb-1.5"
+                    />
+                  ))}
                 </View>
 
                 {/* §40's "primary only" with no primary would mean "nothing", and
@@ -469,36 +428,18 @@ export default function CommunitySettingsScreen() {
       {/* Save */}
       {dirty ? (
         <View style={{ borderColor: tokens.color.border.default }} className="px-4 py-3 border-t">
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
+          <Button
+            label="Save"
             accessibilityLabel="Save community settings"
-            accessibilityState={{
-              busy: save.isPending,
-              disabled: save.isPending || !preferences.isSuccess || preferences.isPlaceholderData,
-            }}
             disabled={save.isPending || !preferences.isSuccess || preferences.isPlaceholderData}
+            isLoading={save.isPending}
             onPress={() =>
               save.mutate(draft, {
                 onSuccess: () => setDirty(false),
               })
             }
-            activeOpacity={0.85}
-            style={{
-              backgroundColor: tokens.color.primary[500],
-              opacity: save.isPending || !preferences.isSuccess || preferences.isPlaceholderData ? 0.6 : 1,
-            }}
-            className="rounded-2xl py-3.5 items-center"
             testID="community-settings-save"
-          >
-            {save.isPending ? (
-              <ActivityIndicator color={tokens.color.text.inverse} />
-            ) : (
-              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
-                Save
-              </Text>
-            )}
-          </TouchableOpacity>
+          />
 
           {save.isError ? (
             <Text
@@ -587,13 +528,11 @@ function PrivacySwitch({
           {hint}
         </Text>
       </View>
-      <Switch
-        accessible
-        accessibilityRole="switch"
-        accessibilityLabel={label}
-        accessibilityHint={hint}
+      <Toggle
         value={value}
         onValueChange={onChange}
+        accessibilityLabel={label}
+        accessibilityHint={hint}
       />
     </View>
   );

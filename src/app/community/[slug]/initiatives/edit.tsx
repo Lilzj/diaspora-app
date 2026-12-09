@@ -24,14 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -43,6 +36,8 @@ import {
   useCommunityInitiativeMutations,
 } from '@/hooks/communities';
 import { canPerform } from '@/lib/community/access';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { CommunityUnavailablePanel } from '@/components/community-directory/CommunityStatePanels';
 import { governanceWriteError } from '@/components/community-directory/CommunityGovernanceEditor';
@@ -277,31 +272,18 @@ export default function CommunityInitiativeEditRoute() {
                   Status
                 </Text>
                 <View accessibilityRole="radiogroup" className="flex-row flex-wrap mb-3">
-                  {statusChoices.map((choice) => {
-                    const selected = choice === status;
-                    return (
-                      <TouchableOpacity
-                        key={choice}
-                        accessible
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected, checked: selected }}
-                        accessibilityLabel={`Status ${choice}`}
-                        onPress={() => setStatus(choice)}
-                        activeOpacity={0.7}
-                        style={{
-                          backgroundColor: selected ? tokens.color.primary[500] : tokens.color.neutral[100],
-                        }}
-                        className="rounded-full px-3 py-1.5 mr-2 mb-2"
-                      >
-                        <Text
-                          style={{ color: selected ? tokens.color.text.inverse : tokens.color.text.secondary }}
-                          className="text-[11px] font-bold"
-                        >
-                          {choice}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
+                  {statusChoices.map((choice) => (
+                    <Chip
+                      key={choice}
+                      label={choice}
+                      selected={choice === status}
+                      onPress={() => setStatus(choice)}
+                      size="sm"
+                      accessibilityRole="radio"
+                      accessibilityLabel={`Status ${choice}`}
+                      className="mr-2 mb-2"
+                    />
+                  ))}
                 </View>
                 {isEditing && (status === 'Completed' || status === 'Cancelled') && status !== original?.status ? (
                   <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mb-3">
@@ -337,31 +319,12 @@ export default function CommunityInitiativeEditRoute() {
               </Text>
             ) : null}
 
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel={isEditing ? 'Save changes' : 'Start initiative'}
-              accessibilityState={{
-                disabled: stillNeeded.length > 0 || nothingChanged || pending,
-                busy: pending,
-              }}
+            <Button
+              label={isEditing ? 'Save changes' : 'Start initiative'}
               disabled={stillNeeded.length > 0 || nothingChanged || pending}
+              isLoading={pending}
               onPress={() => void save()}
-              activeOpacity={0.85}
-              style={{
-                backgroundColor: tokens.color.primary[500],
-                opacity: stillNeeded.length > 0 || nothingChanged || pending ? 0.5 : 1,
-              }}
-              className="rounded-xl py-3 items-center"
-            >
-              {pending ? (
-                <ActivityIndicator size="small" color={tokens.color.text.inverse} />
-              ) : (
-                <Text style={{ color: tokens.color.text.inverse }} className="text-xs font-bold">
-                  {isEditing ? 'Save changes' : 'Start initiative'}
-                </Text>
-              )}
-            </TouchableOpacity>
+            />
           </View>
         )}
       </ScrollView>

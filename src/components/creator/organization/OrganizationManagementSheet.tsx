@@ -58,12 +58,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 
 import { ListState } from '@/components/ListState';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Tabs } from '@/components/Tabs';
 import { useTheme } from '@/design-system';
 import { useOrganizationCapabilities } from '@/hooks/community-life';
 import { describeCreatorRole } from '@/lib/domain/organization-permissions';
@@ -298,44 +299,13 @@ function OrganizationSheetBody({
           </View>
 
           {/* ── Tabs ─────────────────────────────────────────────────────────── */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ flexDirection: 'row', alignItems: 'center' }}
-            accessibilityRole="tablist"
+          <Tabs
+            tabs={TABS.map((entry) => ({ value: entry.key, label: entry.label }))}
+            value={tab}
+            onChange={onTabChange}
+            layout="scroll"
             className="mb-4"
-          >
-            {TABS.map((entry) => {
-              const isActive = tab === entry.key;
-              return (
-                <Pressable
-                  key={entry.key}
-                  onPress={() => onTabChange(entry.key)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={entry.label}
-                  style={{
-                    backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.background,
-                    borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-                  }}
-                  className="rounded-xl border px-3.5 py-2 mr-2"
-                >
-                  {/*
-                    `text-white` rather than `tokens.color.text.inverse` — the
-                    inverse token flips to near-black in dark, and this label sits
-                    on the brand fill, which does not. Every other selected chip in
-                    the app does the same.
-                  */}
-                  <Text
-                    style={isActive ? undefined : { color: tokens.color.text.secondary }}
-                    className={`text-[11.5px] font-bold ${isActive ? 'text-white' : ''}`}
-                  >
-                    {entry.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          />
 
           {/* ── Body ─────────────────────────────────────────────────────────── */}
           {view.header}

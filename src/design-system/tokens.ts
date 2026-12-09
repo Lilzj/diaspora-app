@@ -479,13 +479,16 @@ export const shadow = {
 // ICON SIZES
 // ---------------------------------------------------------------------------
 
+/**
+ * The icon scale: five sizes (VI-027). The audit counted 24 distinct sizes in use,
+ * from 6 to 40, because nothing read this scale. `Icon` takes only these keys.
+ */
 export const iconSize = {
   xs: 16,
   sm: 20,
-  md: 24,  // Default
-  lg: 28,
-  xl: 32,
-  '2xl': 48,
+  md: 24, // Default
+  lg: 32,
+  xl: 48,
 } as const;
 
 // ---------------------------------------------------------------------------

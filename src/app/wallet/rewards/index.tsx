@@ -11,13 +11,15 @@ import { conversionReasonText } from '@/lib/platform/reward-conversion-text';
 import { describeRewardSource } from '@/lib/domain/reward-source';
 import { POINTS_ARE_NOT_XP, POINTS_CAN_CONVERT } from '@/lib/platform/reward-copy';
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -36,7 +38,6 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { RewardHistoryEntry } from '@/types/financial-gaps';
-import { fixedColours } from '@/design-system/tokens';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -268,25 +269,14 @@ export default function RewardsScreen() {
 
                 {/* Conversion. The rate is displayed from the policy; the value
                     of any specific conversion comes from the preview. */}
-                <TouchableOpacity
+                <Button
+                  label="Convert to wallet credit"
+                  size="lg"
+                  className="mt-4"
                   onPress={() => router.push('/wallet/rewards/convert')}
                   disabled={!canConvert}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
                   accessibilityLabel={canConvert ? 'Convert points into wallet credit' : blockedText}
-                  accessibilityState={{ disabled: !canConvert }}
-                  style={{
-                    backgroundColor: canConvert ? tokens.color.primary[500] : tokens.color.neutral[200],
-                  }}
-                  className="h-13 py-4 rounded-full items-center justify-center mt-4"
-                >
-                  <Text
-                    style={{ color: canConvert ? fixedColours.white : tokens.color.text.disabled }}
-                    className="text-xs font-bold uppercase tracking-wider"
-                  >
-                    Convert to wallet credit
-                  </Text>
-                </TouchableOpacity>
+                />
 
                 {policy && !canConvert ? (
                   <Text
@@ -320,34 +310,18 @@ export default function RewardsScreen() {
                   className="mt-3 mb-1"
                   accessibilityRole="tablist"
                 >
-                  {REWARD_RANGES.map((option) => {
-                    const isActive = range === option.key;
-                    return (
-                      <Pressable
-                        key={option.key}
-                        onPress={() => setRange(option.key)}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: isActive }}
-                        accessibilityLabel={option.accessibilityLabel}
-                        style={{
-                          backgroundColor: isActive
-                            ? tokens.color.primary[500]
-                            : tokens.color.surface.card,
-                          borderColor: isActive
-                            ? tokens.color.primary[500]
-                            : tokens.color.border.default,
-                        }}
-                        className="rounded-xl border px-3 py-1.5 mr-2"
-                      >
-                        <Text
-                          style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                          className="text-[11px] font-bold"
-                        >
-                          {option.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
+                  {REWARD_RANGES.map((option) => (
+                    <Chip
+                      key={option.key}
+                      label={option.label}
+                      selected={range === option.key}
+                      onPress={() => setRange(option.key)}
+                      size="sm"
+                      accessibilityRole="tab"
+                      accessibilityLabel={option.accessibilityLabel}
+                      className="mr-2"
+                    />
+                  ))}
                 </ScrollView>
 
                 {range !== 'recent' && allEntries.length > entries.length ? (

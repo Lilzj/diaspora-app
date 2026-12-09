@@ -87,7 +87,7 @@ export function PlanComparisonTable({
                   style={{
                     width: PLAN_COLUMN,
                     backgroundColor: isCurrent ? tokens.color.neutral[100] : 'transparent',
-                    borderColor: isCurrent ? tokens.color.primary[500] : 'transparent',
+                    borderColor: isCurrent ? tokens.color.selection.indicator : 'transparent',
                   }}
                   className="rounded-t-2xl border border-b-0 px-2 py-3 items-center"
                 >
@@ -106,7 +106,7 @@ export function PlanComparisonTable({
                   </Text>
                   {isCurrent ? (
                     <Text
-                      style={{ color: tokens.color.primary[600] }}
+                      style={{ color: tokens.color.text.primary }}
                       className="text-[11px] font-bold uppercase tracking-widest mt-1"
                     >
                       Current

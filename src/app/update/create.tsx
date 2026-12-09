@@ -63,6 +63,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
+import { Toggle } from '@/components/Toggle';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { useNotification } from '@/providers/notification-provider';
@@ -383,18 +385,7 @@ export default function CreateUpdateScreen() {
           <Text className="text-sm font-bold text-content-strong">📍 {location || 'No place set'}</Text>
 
           {canPin ? (
-            <TouchableOpacity
-              accessible
-              accessibilityRole="switch"
-              accessibilityState={{ checked: pinned }}
-              accessibilityLabel="Pin this alert where I am"
-              testID="alert-pin-toggle"
-              onPress={() => {
-                setPinned((value) => !value);
-                if (pinned) setAffectedRadiusMetres(null);
-              }}
-              className="flex-row items-center justify-between mt-3"
-            >
+            <View className="flex-row items-center justify-between mt-3">
               <View className="flex-1 mr-3">
                 <Text className="text-xs font-bold text-content-secondary">Pin this alert where I am</Text>
                 <Text className="text-[11px] text-content-muted mt-0.5">
@@ -402,14 +393,16 @@ export default function CreateUpdateScreen() {
                   {location || 'the place you named'}.
                 </Text>
               </View>
-              <View
-                className={`w-11 h-6 rounded-full justify-center px-0.5 ${
-                  pinned ? 'bg-primary-500 items-end' : 'bg-surface-muted items-start'
-                }`}
-              >
-                <View className="w-5 h-5 rounded-full bg-white" />
-              </View>
-            </TouchableOpacity>
+              <Toggle
+                value={pinned}
+                onValueChange={() => {
+                  setPinned((value) => !value);
+                  if (pinned) setAffectedRadiusMetres(null);
+                }}
+                accessibilityLabel="Pin this alert where I am"
+                testID="alert-pin-toggle"
+              />
+            </View>
           ) : (
             <Text className="text-[11px] text-content-muted mt-2" testID="alert-pin-unavailable">
               Your phone has not shared an exact position, so the alert will be placed at the centre of{' '}
@@ -427,26 +420,16 @@ export default function CreateUpdateScreen() {
                     !capabilities ||
                     (area.metres >= capabilities.minAffectedRadiusMetres &&
                       area.metres <= capabilities.maxAffectedRadiusMetres)
-                ).map((area) => {
-                  const isSelected = affectedRadiusMetres === area.metres;
-                  return (
-                    <TouchableOpacity
-                      key={area.label}
-                      accessible
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                      accessibilityLabel={area.metres === null ? 'Just here, no wider area' : `Reaches about ${area.label}`}
-                      onPress={() => setAffectedRadiusMetres(area.metres)}
-                      className={`px-3 py-2 rounded-full border ${
-                        isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-subtle'
-                      }`}
-                    >
-                      <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-tertiary'}`}>
-                        {area.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+                ).map((area) => (
+                  <Chip
+                    key={area.label}
+                    label={area.label}
+                    size="sm"
+                    selected={affectedRadiusMetres === area.metres}
+                    accessibilityLabel={area.metres === null ? 'Just here, no wider area' : `Reaches about ${area.label}`}
+                    onPress={() => setAffectedRadiusMetres(area.metres)}
+                  />
+                ))}
               </View>
             </View>
           ) : null}
@@ -529,19 +512,13 @@ export default function CreateUpdateScreen() {
           {/* Simple mock slider using touch points since standard Slider requires native link package */}
           <View className="flex-row justify-between">
             {[2, 4, 6, 12, 24, 48].map((h) => (
-              <TouchableOpacity
+              <Chip
                 key={h}
+                label={`${h}h`}
+                size="sm"
+                selected={expiresHours === h}
                 onPress={() => setExpiresHours(h)}
-                className={`w-10 h-10 rounded-full items-center justify-center border ${
-                  expiresHours === h
-                    ? 'bg-primary-500 border-primary-500'
-                    : 'bg-surface-card border-subtle'
-                }`}
-              >
-                <Text className={`text-xs font-bold ${expiresHours === h ? 'text-white' : 'text-content-tertiary'}`}>
-                  {h}h
-                </Text>
-              </TouchableOpacity>
+              />
             ))}
           </View>
         </View>

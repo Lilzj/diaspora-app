@@ -26,10 +26,11 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import {
@@ -266,10 +267,10 @@ export default function ReportBuilderScreen() {
                   }}
                   className="flex-row items-center px-4 py-3"
                 >
-                  <Ionicons
+                  <Icon
                     name={isSelected ? 'checkbox' : 'square-outline'}
-                    size={18}
-                    color={isSelected ? tokens.color.primary[500] : tokens.color.text.placeholder}
+                    size="sm"
+                    tone={isSelected ? 'selection-control' : 'muted'}
                   />
                   <View className="flex-1 ml-3">
                     <Text
@@ -348,22 +349,14 @@ export default function ReportBuilderScreen() {
         }}
         className="border-t px-5 pt-3"
       >
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={reportId ? 'Save changes' : 'Save report'}
           accessibilityLabel={reportId ? 'Save changes' : 'Save this report'}
-          accessibilityState={{ disabled: !canSave, busy: create.isPending || update.isPending }}
-          disabled={!canSave || create.isPending || update.isPending}
+          disabled={!canSave}
+          isLoading={create.isPending || update.isPending}
+          loadingLabel="Saving…"
           onPress={handleSave}
-          style={{
-            backgroundColor: tokens.color.primary[500],
-            opacity: canSave ? 1 : tokens.opacity.disabled,
-          }}
-          className="rounded-full py-3.5 items-center"
-        >
-          <Text className="text-white text-xs font-bold uppercase tracking-wider">
-            {create.isPending || update.isPending ? 'Saving…' : reportId ? 'Save changes' : 'Save report'}
-          </Text>
-        </Pressable>
+        />
 
         {!canSave ? (
           <Text

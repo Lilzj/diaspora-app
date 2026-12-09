@@ -30,6 +30,7 @@ import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useAuthStore } from '@/store/auth';
 import { useSubmitVerification } from '@/hooks/trust';
@@ -265,23 +266,18 @@ export default function IdentityVerificationScreen() {
             <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mt-6 mb-2">
               Where was it issued?
             </Text>
-            <View className="flex-row gap-2 flex-wrap mb-6">
-              {[nationality, residence]
+            <FilterChips
+              options={[nationality, residence]
                 .filter((code, index, all): code is string =>
                   typeof code === 'string' && code.length > 0 && all.indexOf(code) === index
                 )
-                .map((code) => (
-                  <TouchableOpacity
-                    key={code}
-                    onPress={() => setIssueCountry(code)}
-                    className={`px-4 py-2.5 rounded-xl border ${issueCountry === code ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'}`}
-                  >
-                    <Text className={`text-xs font-bold ${issueCountry === code ? 'text-primary-500' : 'text-content-tertiary'}`}>
-                      {code}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-            </View>
+                .map((code) => ({ value: code, label: code }))}
+              value={issueCountry}
+              onChange={setIssueCountry}
+              scroll={false}
+              accessibilityLabel="Where was it issued?"
+              className="mb-6"
+            />
 
             {nationality === null && residence === null && (
               <Text className="text-xs text-error-default leading-relaxed mb-4">

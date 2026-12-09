@@ -24,6 +24,7 @@ import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { AmountDisplay } from './AmountDisplay';
 import { StatusBadge, useStatusColours } from './StatusBadge';
 import { presentPaymentStatus, presentRefundStatus, describeRefundReason } from '@/lib/domain/financial-status';
@@ -209,18 +210,7 @@ export function PaymentResultView({
 
       <View className="w-full" style={{ gap: 10 }}>
         {primaryAction ? (
-          <TouchableOpacity
-            onPress={primaryAction.onPress}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel={primaryAction.label}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="h-13 py-4 rounded-full items-center justify-center"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">
-              {primaryAction.label}
-            </Text>
-          </TouchableOpacity>
+          <Button label={primaryAction.label} size="lg" onPress={primaryAction.onPress} />
         ) : null}
 
         {secondaryAction ? (

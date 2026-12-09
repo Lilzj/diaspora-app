@@ -12,6 +12,7 @@ import {
 import { useExploreStore, ElementLayout } from '@/store/explore';
 import { TourStep } from '@/types/explore';
 import { palettes } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
 
 interface CoachMarkProps {
   step: TourStep;
@@ -211,17 +212,13 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
           )}
 
           {/* Next/Finish Button */}
-          <TouchableOpacity
-            onPress={nextStep}
-            accessible={true}
-            accessibilityRole="button"
+          <Button
+            label={isLastStep ? 'Finish' : 'Next'}
             accessibilityLabel={isLastStep ? 'Finish onboarding tour' : 'Go to next step'}
-            className="bg-primary-500 px-5 py-2 rounded-xl shadow-sm"
-          >
-            <Text className="text-xs font-bold text-white">
-              {isLastStep ? 'Finish' : 'Next'}
-            </Text>
-          </TouchableOpacity>
+            size="sm"
+            fullWidth={false}
+            onPress={nextStep}
+          />
         </View>
       </View>
     </View>

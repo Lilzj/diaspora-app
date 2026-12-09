@@ -123,7 +123,7 @@ export function TravelModeSwitcher({
             <Ionicons
               name={MODE_META[item].icon}
               size={17}
-              color={isActive ? tokens.color.primary[500] : tokens.color.text.placeholder}
+              color={isActive ? tokens.color.text.primary : tokens.color.text.placeholder}
             />
             <Text
               style={{
@@ -255,9 +255,9 @@ export function RouteSummaryCard({
       }${route.source === 'simulated' ? '. Estimated route.' : ''}`}
       style={{
         backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
+        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
       }}
-      className="rounded-2xl border p-4 mb-2"
+      className="rounded-2xl border-2 p-4 mb-2"
       testID={`route-option-${route.id}`}
     >
       <View className="flex-row items-center justify-between">

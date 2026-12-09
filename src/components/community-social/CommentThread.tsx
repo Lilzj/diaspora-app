@@ -82,6 +82,7 @@ import {
 import type { CommentResponse, CommunityReactionKey } from '@/types/community-social';
 import { Skeleton } from '@/components/Skeleton';
 import { Avatar } from '@/components/Avatar';
+import { Button } from '@/components/Button';
 
 import { ReactionBar } from './ReactionBar';
 import { relativeTime } from './labels';
@@ -352,29 +353,14 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
         <Text className="text-[11px] text-content-faint font-semibold">
           {draft.length}/{maxLength}
         </Text>
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Post comment"
-          accessibilityState={{ disabled: draft.trim().length === 0 || isPending }}
+        <Button
+          label="Post comment"
+          size="sm"
+          fullWidth={false}
           disabled={draft.trim().length === 0 || isPending}
+          isLoading={isPending}
           onPress={() => void postTopLevel()}
-          className={`px-4 py-2 rounded-xl ${
-            draft.trim().length === 0 || isPending ? 'bg-surface-muted' : 'bg-primary-500'
-          }`}
-        >
-          {isPending ? (
-            <ActivityIndicator size="small" color={palettes.neutral[500]} />
-          ) : (
-            <Text
-              className={`text-[11px] font-bold ${
-                draft.trim().length === 0 ? 'text-content-faint' : 'text-white'
-              }`}
-            >
-              Post comment
-            </Text>
-          )}
-        </TouchableOpacity>
+        />
       </View>
 
       {error ? (
@@ -410,15 +396,14 @@ function ThreadError({ message, onRetry }: { message: string; onRetry: () => voi
       <Text className="text-[11px] text-content-muted text-center mt-1 leading-relaxed">
         {message}
       </Text>
-      <TouchableOpacity
-        accessible
-        accessibilityRole="button"
+      <Button
+        label="Try again"
         accessibilityLabel="Try loading the comments again"
         onPress={onRetry}
-        className="mt-3 bg-primary-500 px-4 py-2 rounded-xl"
-      >
-        <Text className="text-[11px] font-bold text-white">Try again</Text>
-      </TouchableOpacity>
+        size="sm"
+        fullWidth={false}
+        className="mt-3"
+      />
     </View>
   );
 }
@@ -701,27 +686,13 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
             <Text className="text-[11px] text-content-faint font-semibold mr-3">
               {replyDraft.length}/{maxLength}
             </Text>
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel="Post reply"
-              accessibilityState={{ disabled: replyDraft.trim().length === 0 || isReplyPending }}
+            <Button
+              label="Post reply"
+              size="sm"
+              fullWidth={false}
               disabled={replyDraft.trim().length === 0 || isReplyPending}
               onPress={() => void sendReply()}
-              className={`px-3 py-1.5 rounded-lg ${
-                replyDraft.trim().length === 0 || isReplyPending
-                  ? 'bg-surface-muted'
-                  : 'bg-primary-500'
-              }`}
-            >
-              <Text
-                className={`text-[11px] font-bold ${
-                  replyDraft.trim().length === 0 ? 'text-content-faint' : 'text-white'
-                }`}
-              >
-                Post reply
-              </Text>
-            </TouchableOpacity>
+            />
           </View>
         </View>
       ) : null}

@@ -182,8 +182,9 @@ describe('the work profile', () => {
     givenProfileHook({ profile: storedProfile({ visibility: 'Members' }) });
     renderWorkProfile();
 
-    expect(screen.getByText(/Members\s+✓/)).toBeTruthy();
-    expect(screen.queryByText(/Private\s+✓/)).toBeNull();
+    // Each visibility is a radio card; the stored one is the checked radio.
+    expect(screen.getByRole('radio', { name: /^Members\./, checked: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Private\./, checked: false })).toBeTruthy();
   });
 });
 

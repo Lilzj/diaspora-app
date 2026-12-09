@@ -2,7 +2,8 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View, TextInput } from 'react-native';
+import { ScrollView, Text, View, TextInput } from 'react-native';
+import { Chip, FilterChips, type FilterOption } from '@/components/Chip';
 import type { ListingIntent, ListingCondition } from '@/types/marketplace';
 import { amountInputText } from '@/lib/platform/discover-filters';
 import type { MarketSheet } from '@/components/screens/discover/useMarketSheet';
@@ -29,6 +30,17 @@ const MARKET_CONDITIONS: readonly ListingCondition[] = [
   'Fair',
 ];
 
+const INTENT_OPTIONS: FilterOption<ListingIntent>[] = MARKET_INTENTS.map((intent) => ({
+  value: intent,
+  // The create form's word for it (16 Oct 2026).
+  label: intent === 'Wanted' ? 'Buying request' : intent,
+}));
+
+const CONDITION_OPTIONS: FilterOption<ListingCondition>[] = MARKET_CONDITIONS.map((cond) => ({
+  value: cond,
+  label: cond,
+}));
+
 interface MarketplaceFiltersProps {
   marketSheet: MarketSheet;
   search: DiscoverSearch;
@@ -47,27 +59,16 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
     <ScrollView className="max-h-[350px]" showsVerticalScrollIndicator={false}>
       {/* Intent Selection */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Listing Intent</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mb-5">
-        {/* The four kinds of listing the platform has. "Buying Request" and
-            "Donation" were the same two types under other names. */}
-        {MARKET_INTENTS.map((intent) => {
-          const isSel = marketIntent === intent;
-          return (
-            <TouchableOpacity
-              key={intent}
-              onPress={() => setMarketIntent(isSel ? '' : intent)}
-              className={`px-4 py-2 rounded-full mr-2.5 ${
-                          isSel ? 'bg-primary-500' : 'bg-surface-background border border-subtle'
-                        }`}
-            >
-              <Text className={`text-xs font-bold ${isSel ? 'text-white' : 'text-content-secondary'}`}>
-                {/* The create form's word for it (16 Oct 2026). */}
-                {intent === 'Wanted' ? 'Buying request' : intent}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      {/* The four kinds of listing the platform has. "Buying Request" and
+          "Donation" were the same two types under other names. */}
+      <FilterChips
+        options={INTENT_OPTIONS}
+        value={marketIntent || null}
+        onChange={(intent) => setMarketIntent(intent === marketIntent ? '' : intent)}
+        size="sm"
+        accessibilityLabel="Listing intent"
+        className="mb-5"
+      />
 
       {/* Price range input. It names its currency, because the
           search only compares prices written in one. */}
@@ -102,24 +103,15 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
 
       {/* Item Condition */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Condition</Text>
-      <View className="flex-row mb-5 flex-wrap gap-2">
-        {MARKET_CONDITIONS.map((cond) => {
-          const isSel = marketCondition === cond;
-          return (
-            <TouchableOpacity
-              key={cond}
-              onPress={() => setMarketCondition(isSel ? '' : cond)}
-              className={`px-3 py-2 rounded-full mr-2 ${
-                          isSel ? 'bg-primary-500' : 'bg-surface-background border border-subtle'
-                        }`}
-            >
-              <Text className={`text-[11px] font-bold ${isSel ? 'text-white' : 'text-content-secondary'}`}>
-                {cond}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <FilterChips
+        options={CONDITION_OPTIONS}
+        value={marketCondition || null}
+        onChange={(cond) => setMarketCondition(cond === marketCondition ? '' : cond)}
+        size="sm"
+        scroll={false}
+        accessibilityLabel="Condition"
+        className="mb-5"
+      />
 
       {/* Delivery & Trust toggles */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Delivery & Verification</Text>
@@ -129,17 +121,14 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
           { label: '🏪 Pickup Only', value: filterPickupOnly, setter: setFilterPickupOnly },
           { label: '🛡️ Verified Sellers Only', value: filterVerifiedSeller, setter: setFilterVerifiedSeller },
         ].map((perk, i) => (
-          <TouchableOpacity
+          <Chip
             key={i}
+            label={perk.label}
+            size="sm"
+            selected={perk.value}
             onPress={() => perk.setter(!perk.value)}
-            className={`px-4 py-2 rounded-2xl flex-row items-center border ${
-                        perk.value ? 'bg-surface-muted border-primary-300' : 'bg-surface-background border-subtle'
-                      }`}
-          >
-            <Text className={`text-xs font-bold ${perk.value ? 'text-primary-600' : 'text-content-secondary'}`}>
-              {perk.label}
-            </Text>
-          </TouchableOpacity>
+            accessibilityRole="checkbox"
+          />
         ))}
       </View>
     </ScrollView>

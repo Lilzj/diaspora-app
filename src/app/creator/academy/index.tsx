@@ -20,7 +20,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
 import {
   CertificateCard,
   CourseCard,
@@ -132,43 +133,17 @@ export default function CreatorAcademyScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingRight: 16 }}
             >
-              {[{ key: 'all', title: 'All', icon: '📚' }, ...academy.sections].map((entry) => {
-                const isActive = section === entry.key;
-                return (
-                  <Pressable
-                    key={entry.key}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={`${entry.title} courses`}
-                    onPress={() => setSection(entry.key)}
-                    style={{
-                      backgroundColor: isActive
-                        ? tokens.color.primary[500]
-                        : tokens.color.surface.background,
-                      borderColor: isActive
-                        ? tokens.color.primary[500]
-                        : tokens.color.border.default,
-                    }}
-                    className="flex-row items-center rounded-full border px-3.5 py-2 mr-2"
-                  >
-                    {/* A server-named icon as its emoji — printed as-is it was a word (VI-057). */}
-                    {'icon' in entry && servedIcon(entry.icon, '') ? (
-                      <Text
-                        style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                        className="text-[12px] mr-1.5"
-                      >
-                        {servedIcon(entry.icon, '')}
-                      </Text>
-                    ) : null}
-                    <Text
-                      style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                      className="text-[11px] font-bold"
-                    >
-                      {entry.title}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              {[{ key: 'all', title: 'All' }, ...academy.sections].map((entry) => (
+                <Chip
+                  key={entry.key}
+                  label={entry.title}
+                  size="sm"
+                  accessibilityLabel={`${entry.title} courses`}
+                  selected={section === entry.key}
+                  onPress={() => setSection(entry.key)}
+                  className="mr-2"
+                />
+              ))}
             </ScrollView>
           </View>
         ) : undefined

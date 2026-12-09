@@ -53,7 +53,7 @@ import React, {
 import { useColorScheme, Appearance } from 'react-native';
 import { colorScheme as nativewindColorScheme } from 'nativewind';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { lightTokens, darkTokens, type Tokens, type ColorScheme } from './tokens';
+import { lightTokens, darkTokens, schemeColours, type Tokens, type ColorScheme } from './tokens';
 
 // ---------------------------------------------------------------------------
 // Preference
@@ -275,4 +275,22 @@ export const useThemeTokens = (): Tokens => {
   const systemScheme = useColorScheme();
   if (ctx) return ctx.tokens;
   return (systemScheme === 'dark' ? darkTokens : lightTokens) as unknown as Tokens;
+};
+
+/**
+ * useSchemeColours
+ *
+ * Every colour role of the active scheme, by the names the classes use
+ * (`content-tertiary`, `on-primary`, `selection-control` …).
+ *
+ * `tokens.color` carries only some of these roles. A primitive that must pass
+ * a colour as a prop, such as an icon's tint, uses this instead and so has the
+ * same roles a class has. It falls back like `useThemeTokens` when there is no
+ * provider.
+ */
+export const useSchemeColours = (): (typeof schemeColours)[ColorScheme] => {
+  const ctx = useContext(ThemeContext);
+  const systemScheme = useColorScheme();
+  const scheme: ColorScheme = ctx ? ctx.colorScheme : systemScheme === 'dark' ? 'dark' : 'light';
+  return schemeColours[scheme];
 };

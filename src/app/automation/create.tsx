@@ -36,6 +36,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { TestSubjectPicker } from '@/components/automation';
 import { useTheme } from '@/design-system';
 import {
@@ -571,31 +573,17 @@ export default function AutomationBuilderScreen() {
             </Pressable>
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={preview.canActivate ? 'Save and turn on' : 'Save as a draft'}
-            accessibilityState={{ disabled: !canSave || mutations.create.isPending }}
-            disabled={!canSave || mutations.create.isPending}
+          {/* The label tells the truth about what the button does. A draft with
+              an unmet dependency saves without activating, and a button that
+              said "Turn on" would be promising otherwise. */}
+          <Button
+            label={preview.canActivate ? 'Save and turn on' : 'Save as a draft'}
+            disabled={!canSave}
+            isLoading={mutations.create.isPending}
             onPress={() => handleSave(preview.canActivate)}
-            style={{
-              backgroundColor:
-                canSave && !mutations.create.isPending
-                  ? tokens.color.primary[500]
-                  : tokens.color.text.disabled,
-            }}
-            className="flex-1 rounded-2xl py-3.5 items-center justify-center"
-          >
-            {mutations.create.isPending ? (
-              <ActivityIndicator size="small" color={tokens.color.text.inverse} />
-            ) : (
-              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
-                {/* The label tells the truth about what the button does. A
-                    draft with an unmet dependency saves without activating, and
-                    a button that said "Turn on" would be promising otherwise. */}
-                {preview.canActivate ? 'Save and turn on' : 'Save as a draft'}
-              </Text>
-            )}
-          </Pressable>
+            fullWidth={false}
+            className="flex-1"
+          />
         </View>
       </View>
     </SafeAreaView>
@@ -800,38 +788,17 @@ function TemplateFields({
 
             {field.choices ? (
               <View className="flex-row flex-wrap">
-                {field.choices.map((choice) => {
-                  const selected = String(currentValue ?? '') === choice.value;
-                  return (
-                    <Pressable
-                      key={choice.value}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={choice.label}
-                      onPress={() => onChange(applyTemplateField(draft, field, choice.value))}
-                      style={{
-                        backgroundColor: selected
-                          ? tokens.color.primary[500]
-                          : tokens.color.surface.card,
-                        borderColor: selected
-                          ? tokens.color.primary[500]
-                          : tokens.color.surface.border,
-                      }}
-                      className="rounded-full border px-3.5 py-2 mr-1.5 mb-1.5"
-                    >
-                      <Text
-                        style={{
-                          color: selected
-                            ? tokens.color.text.inverse
-                            : tokens.color.text.secondary,
-                        }}
-                        className="text-[11px] font-bold"
-                      >
-                        {choice.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                {field.choices.map((choice) => (
+                  <Chip
+                    key={choice.value}
+                    label={choice.label}
+                    size="sm"
+                    accessibilityRole="radio"
+                    selected={String(currentValue ?? '') === choice.value}
+                    onPress={() => onChange(applyTemplateField(draft, field, choice.value))}
+                    className="mr-1.5 mb-1.5"
+                  />
+                ))}
               </View>
             ) : field.valueKind === 'country' ? (
               // The code the platform compares, chosen by name — see

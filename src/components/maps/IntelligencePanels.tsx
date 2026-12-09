@@ -32,6 +32,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Chip } from '@/components/Chip';
 import type {
   CostOfLivingIndex,
   HeatMapLayerData,
@@ -45,7 +46,6 @@ import type {
 } from '@/types/maps';
 import { FreshnessNote, SourcedFigure } from './MapsGapNotice';
 import { HEAT_GRADIENT, WITHHELD_FILL, WITHHELD_STROKE } from '@/lib/maps/heat-shapes';
-import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -143,50 +143,26 @@ export function LayerPicker({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
       >
-        <Pressable
+        <Chip
+          label="None"
+          size="sm"
+          selected={active === null}
           onPress={() => onChange(null)}
           accessibilityRole="radio"
-          accessibilityState={{ selected: active === null }}
           accessibilityLabel="No layer"
-          style={{
-            backgroundColor: active === null ? tokens.color.primary[500] : tokens.color.surface.card,
-            borderColor: active === null ? tokens.color.primary[500] : tokens.color.border.default,
-          }}
-          className="px-3.5 py-2 rounded-full border"
-        >
-          <Text
-            style={{ color: active === null ? fixedColours.white : tokens.color.text.secondary }}
-            className="text-[11px] font-bold"
-          >
-            None
-          </Text>
-        </Pressable>
+        />
 
-        {layers.map((layer) => {
-          const isActive = active === layer;
-          return (
-            <Pressable
-              key={layer}
-              onPress={() => onChange(layer)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: isActive }}
-              accessibilityLabel={LAYER_LABELS[layer]}
-              style={{
-                backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-              }}
-              className="px-3.5 py-2 rounded-full border"
-              testID={`layer-${layer}`}
-            >
-              <Text
-                style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                className="text-[11px] font-bold"
-              >
-                {LAYER_LABELS[layer]}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {layers.map((layer) => (
+          <Chip
+            key={layer}
+            label={LAYER_LABELS[layer]}
+            size="sm"
+            selected={active === layer}
+            onPress={() => onChange(layer)}
+            accessibilityRole="radio"
+            testID={`layer-${layer}`}
+          />
+        ))}
       </ScrollView>
 
       {active && onTimeRangeChange ? (

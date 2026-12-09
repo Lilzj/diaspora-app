@@ -15,7 +15,6 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Text,
@@ -28,6 +27,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import type { CommunityType, ProposeCommunityInput } from '@/types/community-directory';
 import { useProposeCommunity } from '@/hooks/communities';
 import { communityTypeLabel } from '@/components/community-directory';
@@ -331,28 +331,13 @@ export default function StartCommunityScreen() {
             </Text>
           ) : null}
 
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityState={{ disabled: Boolean(missing) || propose.isPending }}
-            disabled={Boolean(missing) || propose.isPending}
+          <Button
+            label="Create community"
+            disabled={Boolean(missing)}
+            isLoading={propose.isPending}
             onPress={submit}
-            style={{
-              backgroundColor:
-                missing || propose.isPending
-                  ? tokens.color.surface.border
-                  : tokens.color.primary[500],
-            }}
-            className="rounded-xl items-center py-3.5 mt-4"
-          >
-            {propose.isPending ? (
-              <ActivityIndicator color={tokens.color.text.inverse} />
-            ) : (
-              <Text style={{ color: tokens.color.text.inverse }} className="text-sm font-bold">
-                Create community
-              </Text>
-            )}
-          </TouchableOpacity>
+            className="mt-4"
+          />
         </ScrollEndScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

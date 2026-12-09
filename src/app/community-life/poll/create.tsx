@@ -11,7 +11,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Switch, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
@@ -26,6 +26,7 @@ import {
   Section,
 } from '@/components/community';
 import { FinancialErrorInline } from '@/components/financial';
+import { Toggle } from '@/components/Toggle';
 import { useCreatePoll, useMyOrganizations } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { PollAudience, PollVotingType } from '@/types/community-advanced';
@@ -352,14 +353,10 @@ export default function CreatePollScreen() {
                       You will see the totals but not who voted for what.
                     </Text>
                   </View>
-                  <Switch
-                    accessibilityLabel="Anonymous voting"
+                  <Toggle
                     value={isAnonymous}
                     onValueChange={setIsAnonymous}
-                    trackColor={{
-                      false: tokens.color.surface.elevated,
-                      true: tokens.color.primary[500],
-                    }}
+                    accessibilityLabel="Anonymous voting"
                   />
                 </View>
 
@@ -378,14 +375,10 @@ export default function CreatePollScreen() {
                       Off means one vote each, final, and results stay hidden until the poll closes.
                     </Text>
                   </View>
-                  <Switch
-                    accessibilityLabel="Let people change their vote"
+                  <Toggle
                     value={allowsChange}
                     onValueChange={setAllowsChange}
-                    trackColor={{
-                      false: tokens.color.surface.elevated,
-                      true: tokens.color.primary[500],
-                    }}
+                    accessibilityLabel="Let people change their vote"
                   />
                 </View>
               </Card>

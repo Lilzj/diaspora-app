@@ -43,9 +43,10 @@ describe('the content-type chips', () => {
   it('print the declared label rather than pluralising the value', () => {
     // No `${filter}s` or `${filter.value}s` anywhere — the spelling that makes "Housings".
     expect(source).not.toMatch(/\$\{filter(\.value)?\}s/);
-    // And the chip's visible text is the label itself, as a JSX child — not merely somewhere in
-    // an accessibility string, which would pass while the chip printed something else.
-    expect(source).toMatch(/>\s*\{filter\.label\}\s*</);
+    // And the chip's visible text is the label itself — a JSX child, or the shared `Chip`'s
+    // `label`, which is what it prints — not merely somewhere in an accessibility string,
+    // which would pass while the chip printed something else.
+    expect(source).toMatch(/>\s*\{filter\.label\}\s*<|<Chip\b[^>]*\slabel=\{filter\.label\}/);
   });
 
   it('filter on the value, not the label', () => {

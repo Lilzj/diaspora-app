@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { WizardFooter } from '@/components/forms/WizardFooter';
@@ -51,11 +52,11 @@ const steps = [
 ];
 
 const INTENTS = [
-  { label: 'Selling', value: 'Selling', desc: 'Sell an item to members near you', icon: '🛍️' },
-  { label: 'Buying request', value: 'Buying Request', desc: 'Ask the community for something you want to buy', icon: '🙋' },
-  { label: 'Giving away', value: 'Giving Away', desc: 'Give an item away for free', icon: '🎁' },
-  { label: 'Exchange / swap', value: 'Exchange / Swap', desc: 'Swap your item for something you want', icon: '🔄' },
-  { label: 'Donation', value: 'Donation', desc: 'Give goods or services to a community cause', icon: '🤝' },
+  { label: 'Selling', value: 'Selling', desc: 'Sell an item to members near you', icon: 'bag-handle-outline' },
+  { label: 'Buying request', value: 'Buying Request', desc: 'Ask the community for something you want to buy', icon: 'hand-right-outline' },
+  { label: 'Giving away', value: 'Giving Away', desc: 'Give an item away for free', icon: 'gift-outline' },
+  { label: 'Exchange / swap', value: 'Exchange / Swap', desc: 'Swap your item for something you want', icon: 'swap-horizontal-outline' },
+  { label: 'Donation', value: 'Donation', desc: 'Give goods or services to a community cause', icon: 'heart-outline' },
 ] as const;
 
 const CONDITIONS = [
@@ -825,38 +826,23 @@ export default function CreateListingScreen() {
                 What would you like to do?
               </Text>
               {INTENTS.map((item) => {
-                const isSel = intent === item.value;
                 const isSpecial = item.value === 'Donation' || item.value === 'Exchange / Swap';
                 return (
-                  <TouchableOpacity
+                  <ChoiceCard
                     key={item.value}
+                    title={item.label}
+                    description={item.desc}
+                    icon={item.icon}
+                    selected={intent === item.value}
                     onPress={() => setIntent(item.value)}
-                    className={`p-4 mb-3 border rounded-2xl flex-row items-center justify-between active:scale-[0.99] ${
-                      isSel ? 'bg-surface-muted border-primary-500' : 'bg-surface-card border-subtle'
-                    }`}
+                    className="mb-3"
                   >
-                    <View className="flex-row items-center flex-1 mr-3">
-                      <Text className="text-3xl mr-4">{item.icon}</Text>
-                      <View className="flex-1">
-                        <View className="flex-row items-center gap-2">
-                          <Text className={`text-base font-bold ${isSel ? 'text-primary-500' : 'text-content-primary'}`}>
-                            {item.label}
-                          </Text>
-                        </View>
-                        <Text className="text-xs text-content-muted mt-0.5 leading-relaxed">{item.desc}</Text>
-                        {isSpecial && (
-                          <Text className="text-[11px] text-primary-400 font-semibold mt-1">
-                            {item.value === 'Donation' ? 'You choose the cause it goes to, below' : 'Next, a short form for what you want in return →'}
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-                    <View className={`w-5 h-5 rounded-full border items-center justify-center ${
-                      isSel ? 'border-primary-500 bg-primary-500' : 'border-line'
-                    }`}>
-                      {isSel && <Text className="text-[11px] text-white font-bold">✓</Text>}
-                    </View>
-                  </TouchableOpacity>
+                    {isSpecial && (
+                      <Text className="text-[11px] text-content-secondary font-semibold mt-1">
+                        {item.value === 'Donation' ? 'You choose the cause it goes to, below' : 'Next, a short form for what you want in return →'}
+                      </Text>
+                    )}
+                  </ChoiceCard>
                 );
               })}
 
@@ -951,28 +937,16 @@ export default function CreateListingScreen() {
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                 {fields.condition === 'accepted' ? 'Condition you would accept' : 'Item Condition'}
               </Text>
-              {CONDITIONS.map((cond) => {
-                const isSel = condition === cond.label;
-                return (
-                  <TouchableOpacity
-                    key={cond.label}
-                    onPress={() => setCondition(cond.label)}
-                    className={`p-3.5 mb-3 border rounded-2xl flex-row items-center justify-between ${
-                      isSel ? 'bg-surface-muted border-primary-500' : 'bg-surface-card border-subtle'
-                    }`}
-                  >
-                    <View className="flex-1 mr-3">
-                      <Text className="text-sm font-bold text-content-strong">{cond.label}</Text>
-                      <Text className="text-[11px] text-content-muted mt-0.5 leading-relaxed">{cond.desc}</Text>
-                    </View>
-                    <View className={`w-4 h-4 rounded-full border items-center justify-center ${
-                      isSel ? 'border-primary-500 bg-primary-500' : 'border-line'
-                    }`}>
-                      {isSel && <Text className="text-[11px] text-white font-bold">✓</Text>}
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
+              {CONDITIONS.map((cond) => (
+                <ChoiceCard
+                  key={cond.label}
+                  title={cond.label}
+                  description={cond.desc}
+                  selected={condition === cond.label}
+                  onPress={() => setCondition(cond.label)}
+                  className="mb-3"
+                />
+              ))}
             </View>
           )}
 

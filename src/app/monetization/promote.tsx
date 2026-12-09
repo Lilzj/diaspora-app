@@ -37,6 +37,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { fixedColours, useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -401,29 +402,13 @@ export default function PromoteScreen() {
           }}
           className="px-5 pt-4 border-t"
         >
-          <TouchableOpacity
+          <Button
+            label={`Review · ${price.formatted}`}
+            size="lg"
             onPress={() => setSheetOpen(true)}
             disabled={!canTransact}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             accessibilityLabel={`Review this promotion. ${price.spoken}`}
-            accessibilityState={{ disabled: !canTransact }}
-            style={{ backgroundColor: canTransact ? tokens.color.primary[500] : tokens.color.neutral[200] }}
-            className="h-14 rounded-full flex-row items-center justify-center px-5"
-          >
-            <Text
-              style={{ color: canTransact ? fixedColours.white : tokens.color.text.disabled }}
-              className="text-sm font-bold tracking-tight"
-            >
-              Review
-            </Text>
-            <Text
-              style={{ color: canTransact ? fixedColours.white : tokens.color.text.disabled }}
-              className="text-sm font-bold tracking-tight ml-2 opacity-80"
-            >
-              · {price.formatted}
-            </Text>
-          </TouchableOpacity>
+          />
 
           {blockedBy ? (
             <Text

@@ -49,6 +49,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
+import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ListState } from '@/components/ListState';
 import { Skeleton } from '@/components/Skeleton';
@@ -233,17 +234,11 @@ export default function UpdateDetailScreen() {
               title={isSignedOut ? 'Sign in to read this' : 'We could not load this post'}
               description={error}
               action={
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel={isSignedOut ? 'Sign in' : 'Try again'}
+                <Button
+                  label={isSignedOut ? 'Sign in' : 'Try again'}
+                  fullWidth={false}
                   onPress={() => (isSignedOut ? router.push('/login') : refresh())}
-                  className="bg-primary-500 px-5 py-3 rounded-xl active:bg-primary-600"
-                >
-                  <Text className="text-white font-bold text-sm">
-                    {isSignedOut ? 'Sign in' : 'Try again'}
-                  </Text>
-                </TouchableOpacity>
+                />
               }
             />
           ) : !post ? (
@@ -251,17 +246,7 @@ export default function UpdateDetailScreen() {
               icon="🕳️"
               title="This post is gone"
               description="It was removed, or the link is wrong."
-              action={
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel="Go back"
-                  onPress={() => backOr()}
-                  className="bg-primary-500 px-5 py-3 rounded-xl active:bg-primary-600"
-                >
-                  <Text className="text-white font-bold text-sm">Go back</Text>
-                </TouchableOpacity>
-              }
+              action={<Button label="Go back" fullWidth={false} onPress={() => backOr()} />}
             />
           ) : (
             <View className="px-6 pt-6">

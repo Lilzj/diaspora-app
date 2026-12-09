@@ -17,8 +17,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Toggle } from '@/components/Toggle';
 import type { CommunityId, CommunityNotice, CommunityRule } from '@/types/community-directory';
 import { useCommunityGovernanceMutations } from '@/hooks/communities';
 import type { FinancialError } from '@/lib/transport/financial-errors';
@@ -132,10 +134,10 @@ function DraftForm({
           <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
             Pin to the top of the community
           </Text>
-          <Switch
-            accessibilityLabel="Pin this notice"
+          <Toggle
             value={isPinned}
             onValueChange={setIsPinned}
+            accessibilityLabel="Pin this notice"
           />
         </View>
       ) : null}
@@ -161,28 +163,15 @@ function DraftForm({
       ) : null}
 
       <View className="flex-row">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={submitLabel}
-          accessibilityState={{ disabled: missing.length > 0 || isPending, busy: isPending }}
+        <Button
+          label={submitLabel}
+          size="sm"
+          fullWidth={false}
+          className="flex-1 mr-2"
           disabled={missing.length > 0 || isPending}
+          isLoading={isPending}
           onPress={() => onSubmit({ title: title.trim(), body: body.trim(), consequence: (consequence ?? '').trim(), isPinned })}
-          activeOpacity={0.85}
-          style={{
-            backgroundColor: tokens.color.primary[500],
-            opacity: missing.length > 0 || isPending ? 0.5 : 1,
-          }}
-          className="flex-1 rounded-xl py-2.5 items-center mr-2"
-        >
-          {isPending ? (
-            <ActivityIndicator size="small" color={tokens.color.text.inverse} />
-          ) : (
-            <Text style={{ color: tokens.color.text.inverse }} className="text-[11px] font-bold">
-              {submitLabel}
-            </Text>
-          )}
-        </TouchableOpacity>
+        />
         <TouchableOpacity
           accessible
           accessibilityRole="button"

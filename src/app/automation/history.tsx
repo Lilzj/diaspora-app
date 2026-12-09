@@ -23,11 +23,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { Chip } from '@/components/Chip';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { useTheme } from '@/design-system';
@@ -99,32 +100,17 @@ export default function AutomationHistoryScreen() {
         className="px-4 pt-2 pb-1"
         accessibilityRole="tablist"
       >
-        {FILTERS.map((filter) => {
-          const selected = status === filter.value;
-          return (
-            <Pressable
-              key={filter.label}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={filter.label}
-              onPress={() => setStatus(filter.value)}
-              style={{
-                backgroundColor: selected ? tokens.color.primary[500] : tokens.color.surface.card,
-                borderColor: selected ? tokens.color.primary[500] : tokens.color.surface.border,
-              }}
-              className="rounded-full border px-3.5 py-2 mr-2 h-9 justify-center"
-            >
-              <Text
-                style={{
-                  color: selected ? tokens.color.text.inverse : tokens.color.text.secondary,
-                }}
-                className="text-[11px] font-bold"
-              >
-                {filter.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {FILTERS.map((filter) => (
+          <Chip
+            key={filter.label}
+            label={filter.label}
+            size="sm"
+            selected={status === filter.value}
+            accessibilityRole="tab"
+            onPress={() => setStatus(filter.value)}
+            className="mr-2"
+          />
+        ))}
       </ScrollView>
 
       <ListState

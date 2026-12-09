@@ -26,6 +26,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { mapErrorCopy } from '@/lib/maps/errors';
 import type {
   DiscoveryCategory,
@@ -33,7 +34,6 @@ import type {
   MapDisplayMode,
   MapErrorKind,
 } from '@/types/maps';
-import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LOCATION PERMISSION — §5
@@ -381,7 +381,7 @@ export function MapModeSwitcher({
             <Ionicons
               name={item.icon}
               size={14}
-              color={isActive ? tokens.color.primary[500] : tokens.color.text.placeholder}
+              color={isActive ? tokens.color.text.primary : tokens.color.text.placeholder}
             />
             <Text
               style={{
@@ -435,8 +435,6 @@ export function CategoryFilterBar({
   counts?: Partial<Record<DiscoveryCategory, number>>;
   onToggle: (category: DiscoveryCategory) => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <ScrollView
       horizontal
@@ -445,50 +443,27 @@ export function CategoryFilterBar({
       testID="map-category-filters"
     >
       {categories.map((category) => {
-        const isActive = active.includes(category);
         const count = counts?.[category];
+        const counted = typeof count === 'number';
 
         return (
-          <Pressable
+          <Chip
             key={category}
+            label={CATEGORY_LABELS[category]}
+            icon={CATEGORY_ICONS[category]}
+            count={counted ? count : undefined}
+            size="sm"
+            selected={active.includes(category)}
             onPress={() => onToggle(category)}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: isActive }}
             accessibilityLabel={
               // A count the server could not produce renders as absent rather
               // than as zero — "we could not ask" and "there are none" are
               // different facts and the filter chip must not conflate them.
-              `${CATEGORY_LABELS[category]}${
-                typeof count === 'number' ? `, ${count} on the map` : ''
-              }`
+              `${CATEGORY_LABELS[category]}${counted ? `, ${count} on the map` : ''}`
             }
-            style={{
-              backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-              borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-            }}
-            className="flex-row items-center px-3.5 py-2 rounded-full border"
             testID={`map-filter-${category}`}
-          >
-            <Ionicons
-              name={CATEGORY_ICONS[category]}
-              size={13}
-              color={isActive ? fixedColours.white : tokens.color.text.secondary}
-            />
-            <Text
-              style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-              className="text-[11px] font-bold ml-1.5"
-            >
-              {CATEGORY_LABELS[category]}
-            </Text>
-            {typeof count === 'number' ? (
-              <Text
-                style={{ color: isActive ? `${fixedColours.white}CC` : tokens.color.text.placeholder }}
-                className="text-[11px] font-bold ml-1"
-              >
-                {count}
-              </Text>
-            ) : null}
-          </Pressable>
+          />
         );
       })}
     </ScrollView>
@@ -632,7 +607,7 @@ export function SearchThisAreaButton({
         {isFetching ? (
           <ActivityIndicator size="small" color={tokens.color.primary[500]} />
         ) : (
-          <Ionicons name="search" size={14} color={tokens.color.primary[500]} />
+          <Ionicons name="search" size={14} color={tokens.color.text.secondary} />
         )}
         <Text
           style={{ color: tokens.color.text.primary }}
@@ -711,9 +686,8 @@ export function MapAttributionBar({
 
 /**
  * Map overlay CTAs. These delegate to the shared `Button` so the map surfaces
- * inherit one height, one radius and one disabled treatment along with every
- * other screen; `emphasis="compact"` preserves the dense uppercase label the
- * overlays are designed around.
+ * inherit one height, one radius, one label style and one disabled treatment
+ * along with every other screen.
  */
 export function PrimaryButton({
   label,
@@ -732,7 +706,6 @@ export function PrimaryButton({
       onPress={onPress}
       disabled={disabled}
       variant="primary"
-      emphasis="compact"
       icon={icon}
     />
   );
@@ -756,7 +729,6 @@ export function SecondaryButton({
       onPress={onPress}
       disabled={disabled}
       variant="outline"
-      emphasis="compact"
       icon={icon}
     />
   );

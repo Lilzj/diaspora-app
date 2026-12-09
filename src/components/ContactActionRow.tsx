@@ -51,7 +51,7 @@ export function ContactActionRow({ actions }: { actions: ContactAction[] }) {
             icon={action.icon}
             iconPosition="leading"
             variant={action.isPrimary ? 'primary' : 'outline'}
-            emphasis="compact"
+            size="sm"
             disabled={action.disabled}
             accessibilityHint={action.accessibilityHint}
             onPress={action.onPress}

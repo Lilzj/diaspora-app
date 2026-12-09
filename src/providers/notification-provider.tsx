@@ -10,6 +10,7 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import { useTheme } from '@/design-system/ThemeContext';
+import { Button } from '@/components/Button';
 
 // ---------------------------------------------------------------------------
 // TYPES
@@ -260,59 +261,36 @@ function AlertModalComponent({ type, title, message, buttons, visible, onDismiss
     // Three or more buttons stack, because three labels side by side are three
     // truncated labels.
     const isStack = finalButtons.length > 2;
+    // One amber action per dialog (OD-2): the first answer that is neither a
+    // cancel nor destructive. Every other answer is outlined and a destructive
+    // one is red. They used to be equal blocks of amber with white uppercase
+    // labels (VI-081), so a dialog offering three choices offered no lead.
+    const primaryIndex = finalButtons.findIndex(
+      (btn) => btn.style !== 'cancel' && btn.style !== 'destructive',
+    );
 
     return (
       <View className={`mt-6 ${isStack ? 'flex-col gap-2.5' : 'flex-row gap-3'}`}>
-        {finalButtons.map((btn, idx) => {
-          const isCancel = btn.style === 'cancel';
-          const isDestructive = btn.style === 'destructive';
-          
-          let btnBg: string = tokens.color.primary[500];
-          let btnText = '#FFFFFF';
-          let borderStyle = {};
-
-          if (isCancel) {
-            btnBg = 'transparent';
-            btnText = tokens.color.text.secondary;
-            borderStyle = {
-              borderWidth: 1,
-              borderColor: tokens.color.border.default,
-            };
-          } else if (isDestructive) {
-            btnBg = tokens.color.error.default;
-            btnText = '#FFFFFF';
-          }
-
-          return (
-            <TouchableOpacity
-              key={idx}
-              activeOpacity={0.8}
-              onPress={() => handleButtonPress(btn.onPress)}
-              style={[
-                styles.button,
-                { backgroundColor: btnBg, ...borderStyle, height: 48, justifyContent: 'center', alignItems: 'center' },
-              ]}
-              // ── `flex-1` only in a row ────────────────────────────────
-              //
-              // In the stacked layout this said `flex-1` too, and a `flex-1`
-              // child of an unbounded **column** has no height to divide — so
-              // every button in a three-button alert collapsed to nothing. The
-              // dialog rendered its title and message over blank space, with no
-              // way to answer it and nothing to say why.
-              //
-              // Found by adding the first three-button alert in the
-              // application; it would have hit the next one just the same.
-              className={`rounded-2xl ${isStack ? 'w-full' : 'flex-1'}`}
-            >
-              <Text
-                style={{ color: btnText, includeFontPadding: false, textAlignVertical: 'center' }}
-                className={`text-xs font-bold uppercase tracking-wider ${isCancel ? 'font-bold' : ''}`}
-              >
-                {btn.text}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        {finalButtons.map((btn, idx) => (
+          <Button
+            key={idx}
+            label={btn.text}
+            onPress={() => handleButtonPress(btn.onPress)}
+            variant={btn.style === 'destructive' ? 'danger' : idx === primaryIndex ? 'primary' : 'outline'}
+            // ── `flex-1` only in a row ──────────────────────────────────────
+            //
+            // In the stacked layout this said `flex-1` too, and a `flex-1`
+            // child of an unbounded **column** has no height to divide — so
+            // every button in a three-button alert collapsed to nothing. The
+            // dialog rendered its title and message over blank space, with no
+            // way to answer it and nothing to say why.
+            //
+            // Found by adding the first three-button alert in the
+            // application; it would have hit the next one just the same.
+            fullWidth={isStack}
+            className={isStack ? undefined : 'flex-1'}
+          />
+        ))}
       </View>
     );
   };
@@ -544,8 +522,5 @@ const styles = StyleSheet.create({
         elevation: 12,
       },
     }),
-  },
-  button: {
-    minWidth: 100,
   },
 });

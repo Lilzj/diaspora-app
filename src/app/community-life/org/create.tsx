@@ -15,6 +15,7 @@ import { FinancialError } from '@/lib/transport/financial-errors';
 import type { OrgFormState } from '@/types/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
 import { palettes, statusColours, useThemeTokens } from '@/design-system';
@@ -705,33 +706,15 @@ export default function CreateOrgScreen() {
                 </Text>
 
                 <View className="gap-2 mt-3">
-                  {MEMBERSHIP_POLICIES.map((option) => {
-                    const isChosen = formData.membershipPolicy === option.value;
-
-                    return (
-                      <TouchableOpacity
-                        key={option.value}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: isChosen }}
-                        accessibilityLabel={`${option.label}. ${option.hint}`}
-                        onPress={() => updateField('membershipPolicy', option.value)}
-                        className={`rounded-xl p-3 border ${
-                          isChosen ? 'border-primary-500 bg-surface-muted' : 'border-subtle'
-                        }`}
-                      >
-                        <Text
-                          className={`text-xs font-bold ${
-                            isChosen ? 'text-primary-500' : 'text-content-secondary'
-                          }`}
-                        >
-                          {option.label}
-                        </Text>
-                        <Text className="text-[11px] text-content-muted font-semibold mt-0.5 leading-relaxed">
-                          {option.hint}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
+                  {MEMBERSHIP_POLICIES.map((option) => (
+                    <ChoiceCard
+                      key={option.value}
+                      title={option.label}
+                      description={option.hint}
+                      selected={formData.membershipPolicy === option.value}
+                      onPress={() => updateField('membershipPolicy', option.value)}
+                    />
+                  ))}
                 </View>
 
                 {formData.membershipPolicy === 'RequestToJoin' ||

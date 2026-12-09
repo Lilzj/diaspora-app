@@ -26,10 +26,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import type { OperatingHourWire } from '@/lib/api/community-life-api';
-import { fixedColours } from '@/design-system/tokens';
+import { Button } from '@/components/Button';
+import { Toggle } from '@/components/Toggle';
 
 /**
  * The days the platform accepts.
@@ -242,23 +243,14 @@ export function OperatingHoursEditor({
             <View className="flex-row items-center justify-between mb-2">
               <Text className="text-xs font-bold text-content-secondary">{DAY_LABELS[day]}</Text>
 
-              <TouchableOpacity
-                accessibilityRole="switch"
-                accessibilityState={{ checked: draft.isClosed }}
-                accessibilityLabel={`${DAY_LABELS[day]} closed`}
-                onPress={() => set(day, { isClosed: !draft.isClosed })}
-                className={`rounded-full px-3 py-1.5 border ${
-                  draft.isClosed ? 'bg-primary-500 border-primary-500' : 'border-subtle'
-                }`}
-              >
-                <Text
-                  className={`text-[11px] font-bold uppercase tracking-widest ${
-                    draft.isClosed ? 'text-white' : 'text-content-muted'
-                  }`}
-                >
-                  Closed
-                </Text>
-              </TouchableOpacity>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-[11px] font-bold text-content-muted">Closed</Text>
+                <Toggle
+                  value={draft.isClosed}
+                  onValueChange={(isClosed) => set(day, { isClosed })}
+                  accessibilityLabel={`${DAY_LABELS[day]} closed`}
+                />
+              </View>
             </View>
 
             {!draft.isClosed ? (
@@ -305,22 +297,14 @@ export function OperatingHoursEditor({
       ) : null}
 
       <View className="flex-row gap-2 mt-1">
-        <TouchableOpacity
-          accessibilityRole="button"
+        <Button
+          label={filledCount === 0 ? 'Clear hours' : 'Save hours'}
           accessibilityLabel="Save opening hours"
-          accessibilityState={{ busy: isSaving }}
-          disabled={isSaving}
+          isLoading={isSaving}
           onPress={handleSave}
-          className="flex-1 bg-primary-500 rounded-full py-3 items-center"
-        >
-          {isSaving ? (
-            <ActivityIndicator size="small" color={fixedColours.white} />
-          ) : (
-            <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
-              {filledCount === 0 ? 'Clear hours' : 'Save hours'}
-            </Text>
-          )}
-        </TouchableOpacity>
+          fullWidth={false}
+          className="flex-1"
+        />
 
         <TouchableOpacity
           accessibilityRole="button"

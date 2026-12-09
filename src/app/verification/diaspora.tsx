@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
+import { Icon } from '@/components/Icon';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -415,15 +416,15 @@ export default function DiasporaVerificationWizard() {
                     key={doc.value}
                     onPress={() => setDocType(doc.value)}
                     accessibilityLabel={`Document type ${doc.label}`}
-                    className={`flex-row items-center p-4 rounded-2xl border ${
-                      isSelected ? 'bg-surface-muted border-primary-500' : 'bg-surface-background border-subtle'
+                    className={`flex-row items-center p-4 rounded-2xl border-2 bg-surface-card ${
+                      isSelected ? 'border-selection-indicator' : 'border-line'
                     }`}
                   >
                     <Text className="text-2xl mr-3">{doc.icon}</Text>
-                    <Text className={`text-sm font-bold flex-1 ${isSelected ? 'text-primary-500' : 'text-content-strong'}`}>
+                    <Text className={`text-sm font-bold flex-1 ${isSelected ? 'text-content-primary' : 'text-content-strong'}`}>
                       {doc.label}
                     </Text>
-                    {isSelected && <Text className="text-primary-500 text-lg">✓</Text>}
+                    {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
                   </TouchableOpacity>
                 );
               })}
@@ -736,11 +737,7 @@ export default function DiasporaVerificationWizard() {
                       <Text className="text-base text-content-strong">{item.flag}</Text>
                     </View>
                     <Text className="text-xs font-bold text-content-strong flex-1">{item.name}</Text>
-                    {isSelected && (
-                      <View className="w-4 h-4 rounded-full bg-primary-500 items-center justify-center">
-                        <Text className="text-white text-[11px] font-bold">✓</Text>
-                      </View>
-                    )}
+                    {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
                   </TouchableOpacity>
                 );
               }}

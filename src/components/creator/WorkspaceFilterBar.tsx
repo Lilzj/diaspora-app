@@ -3,6 +3,8 @@ import { View, Text, Modal, TouchableOpacity, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 import { WorkspaceFilters } from '@/types/creator';
+import { Button } from '@/components/Button';
+import { Chip, FilterChips } from '@/components/Chip';
 
 interface WorkspaceFilterBarProps {
   visible: boolean;
@@ -84,40 +86,29 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
             {/* Status Section */}
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Filter by Status</Text>
             <View className="flex-row flex-wrap gap-2 mb-6">
-              {statuses.map((st) => {
-                const isSelected = filters.statusFilter.includes(st);
-                return (
-                  <TouchableOpacity
-                    key={st}
-                    onPress={() => toggleStatus(st)}
-                    className={`px-3 py-1.5 rounded-xl border ${
-                      isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-                    }`}
-                  >
-                    <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-secondary'}`}>{st}</Text>
-                  </TouchableOpacity>
-                );
-              })}
+              {statuses.map((st) => (
+                <Chip
+                  key={st}
+                  label={st}
+                  selected={filters.statusFilter.includes(st)}
+                  onPress={() => toggleStatus(st)}
+                  accessibilityRole="checkbox"
+                  size="sm"
+                />
+              ))}
             </View>
 
             {/* Date Range Section */}
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Date Range</Text>
-            <View className="flex-row flex-wrap gap-2 mb-6">
-              {dateRanges.map((range) => {
-                const isSelected = filters.dateRange === range.key;
-                return (
-                  <TouchableOpacity
-                    key={range.key}
-                    onPress={() => setDateRange(range.key)}
-                    className={`px-3 py-1.5 rounded-xl border ${
-                      isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-background border-subtle'
-                    }`}
-                  >
-                    <Text className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-content-secondary'}`}>{range.label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            <FilterChips
+              options={dateRanges.map((range) => ({ value: range.key, label: range.label }))}
+              value={filters.dateRange}
+              onChange={setDateRange}
+              size="sm"
+              scroll={false}
+              accessibilityLabel="Date range"
+              className="mb-6"
+            />
 
             {/* Sort Option Section */}
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Sort Order</Text>
@@ -141,13 +132,9 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
 
           {/* Fixed Actions at Bottom */}
           <View className="flex-row gap-3 pt-3 border-t border-faint mt-1">
-            <TouchableOpacity onPress={resetFilters} className="flex-1 bg-surface-muted py-3 rounded-2xl items-center">
-              <Text className="text-xs font-bold text-content-secondary">Reset Filters</Text>
-            </TouchableOpacity>
+            <Button variant="neutral" label="Reset filters" onPress={resetFilters} fullWidth={false} className="flex-1" />
 
-            <TouchableOpacity onPress={onClose} className="flex-1 bg-primary-500 py-3 rounded-2xl items-center">
-              <Text className="text-xs font-bold text-white">Apply Filters</Text>
-            </TouchableOpacity>
+            <Button label="Apply filters" onPress={onClose} fullWidth={false} className="flex-1" />
           </View>
         </TouchableOpacity>
       </TouchableOpacity>

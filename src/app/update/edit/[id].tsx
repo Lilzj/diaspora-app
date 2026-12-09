@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -25,6 +25,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
+import { FilterChips } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { useAlertCapabilities, usePost, useUpdatePost } from '@/hooks/community-social';
@@ -173,26 +174,13 @@ export default function EditUpdateScreen() {
         {urgencyEditable ? (
           <View className="mb-4">
             <Text className="mb-2 text-sm font-medium text-content-muted">Urgency</Text>
-            <View className="flex-row flex-wrap">
-              {urgencies.map((level) => {
-                const selected = urgency === level.value;
-                return (
-                  <TouchableOpacity
-                    key={level.value}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    onPress={() => setUrgency(level.value)}
-                    className={`px-4 py-2 mr-2 mb-2 rounded-full border ${
-                      selected ? 'bg-primary-500 border-primary-500' : 'border-subtle bg-surface-card'
-                    }`}
-                  >
-                    <Text className={`text-sm font-bold ${selected ? 'text-white' : 'text-content-primary'}`}>
-                      {level.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            <FilterChips
+              options={urgencies}
+              value={urgency}
+              onChange={setUrgency}
+              scroll={false}
+              accessibilityLabel="Urgency"
+            />
           </View>
         ) : null}
 

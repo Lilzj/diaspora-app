@@ -29,7 +29,6 @@
 
 import React, { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
   Linking,
   ScrollView,
   Text,
@@ -40,6 +39,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
+import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import { AccessGate, FinancialErrorInline, StatusBadge } from '@/components/financial';
 import { FinancialPermissions } from '@/lib/domain/financial-access';
@@ -58,7 +58,6 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { PayoutDestination } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 /**
  * How to draw a payout account.
@@ -314,26 +313,16 @@ export default function PayoutAccountsScreen() {
               />
 
               <View className="flex-row gap-2 mt-3">
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="Save this payout address"
-                  accessibilityState={{
-                    busy: registerIdentity.isPending,
-                    disabled: identity.trim().length === 0,
-                  }}
-                  disabled={registerIdentity.isPending || identity.trim().length === 0}
+                <Button
+                  label="Save"
+                  fullWidth={false}
+                  className="flex-1"
+                  disabled={identity.trim().length === 0}
+                  isLoading={registerIdentity.isPending}
+                  loadingLabel="Save"
                   onPress={onSaveIdentity}
-                  style={{
-                    backgroundColor: identity.trim().length === 0
-                      ? tokens.color.border.default
-                      : tokens.color.primary[500],
-                  }}
-                  className="flex-1 rounded-full py-3 items-center"
-                >
-                  <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
-                    Save
-                  </Text>
-                </TouchableOpacity>
+                  accessibilityLabel="Save this payout address"
+                />
 
                 <TouchableOpacity
                   accessibilityRole="button"
@@ -406,25 +395,16 @@ export default function PayoutAccountsScreen() {
 
           {identityHint ? null : (
             <>
-              <TouchableOpacity
-                accessibilityRole="button"
+              <Button
+                label={destinations.length === 0 ? 'Add an account' : 'Add another'}
+                size="lg"
+                className="mt-6"
+                isLoading={startOnboarding.isPending}
+                onPress={onAdd}
                 accessibilityLabel={
                   destinations.length === 0 ? 'Add a payout account' : 'Add another payout account'
                 }
-                accessibilityState={{ busy: startOnboarding.isPending }}
-                disabled={startOnboarding.isPending}
-                onPress={onAdd}
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="rounded-full py-4 items-center mt-6"
-              >
-                {startOnboarding.isPending ? (
-                  <ActivityIndicator size="small" color={fixedColours.white} />
-                ) : (
-                  <Text className="text-white text-sm font-bold uppercase tracking-widest">
-                    {destinations.length === 0 ? 'Add an account' : 'Add another'}
-                  </Text>
-                )}
-              </TouchableOpacity>
+              />
 
               {/*
                 **True whichever shape the country needs.** This used to promise

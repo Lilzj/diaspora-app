@@ -30,6 +30,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 
 import { Sheet } from '@/components/overlays/AppModal';
+import { Button } from '@/components/Button';
 import { useReportContent, useReportReasons } from '@/hooks/community-social';
 import type { CommunityContentType, CommunityReportReason } from '@/types/community-social';
 import { palettes } from '@/design-system/tokens';
@@ -131,7 +132,7 @@ export function ReportContentSheet({
               >
                 <Text
                   className={`text-xs font-bold ${
-                    isChosen ? 'text-primary-600' : 'text-content-secondary'
+                    isChosen ? 'text-content-primary' : 'text-content-secondary'
                   }`}
                 >
                   {isChosen ? '● ' : '○ '}
@@ -170,29 +171,13 @@ export function ReportContentSheet({
           </Text>
         ) : null}
 
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Send report"
-          accessibilityState={{ disabled: chosen === null || reporting.isPending }}
+        <Button
+          label="Send report"
+          className="mt-4"
           disabled={chosen === null || reporting.isPending}
+          isLoading={reporting.isPending}
           onPress={() => void submit()}
-          className={`mt-4 py-3.5 rounded-2xl items-center ${
-            chosen === null || reporting.isPending ? 'bg-surface-muted' : 'bg-primary-500'
-          }`}
-        >
-          {reporting.isPending ? (
-            <ActivityIndicator size="small" color={palettes.neutral[500]} />
-          ) : (
-            <Text
-              className={`text-sm font-bold ${
-                chosen === null ? 'text-content-faint' : 'text-white'
-              }`}
-            >
-              Send report
-            </Text>
-          )}
-        </TouchableOpacity>
+        />
       </View>
     </Sheet>
   );

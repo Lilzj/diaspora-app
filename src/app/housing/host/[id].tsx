@@ -252,14 +252,13 @@ export default function LandlordProfileScreen() {
             </Text>
             <View className="flex-row flex-wrap gap-3">
               {landlord.ownerUserId ? (
-                <TouchableOpacity
+                <Button
+                  label="Message"
+                  icon="chatbubble-outline"
+                  fullWidth={false}
+                  className="flex-1 min-w-[120px]"
                   onPress={handleMessage}
-                  accessibilityRole="button"
-                  className="flex-1 min-w-[120px] py-3 rounded-xl items-center active:opacity-85"
-                  style={{ backgroundColor: palettes.primary[500] }}
-                >
-                  <Text className="text-xs font-bold text-white">💬 Message</Text>
-                </TouchableOpacity>
+                />
               ) : null}
               {landlord.phoneNumber ? (
                 <TouchableOpacity

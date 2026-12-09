@@ -20,6 +20,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import { FinancialErrorInline, FinancialErrorView, StatusBanner } from '@/components/financial';
 import {
@@ -253,9 +254,16 @@ export default function CampaignDetailScreen() {
                         accessibilityLabel="Why this campaign should be looked at again"
                       />
 
-                      <TouchableOpacity
+                      <Button
                         testID="appeal-submit"
-                        disabled={appealNote.trim().length === 0 || appeal.isPending}
+                        label="Ask us to look again"
+                        variant="ghost"
+                        size="sm"
+                        fullWidth={false}
+                        className="self-start mt-2"
+                        isLoading={appeal.isPending}
+                        loadingLabel="Sending…"
+                        disabled={appealNote.trim().length === 0}
                         onPress={async () => {
                           if (!id || appealNote.trim().length === 0) return;
                           try {
@@ -266,21 +274,7 @@ export default function CampaignDetailScreen() {
                             // member typed is lost to a failed request.
                           }
                         }}
-                        accessibilityRole="button"
-                        accessibilityLabel="Ask us to look again"
-                        accessibilityState={{
-                          disabled: appealNote.trim().length === 0 || appeal.isPending,
-                        }}
-                        className="mt-2 py-2 active:opacity-75"
-                      >
-                        <Text
-                          className={`text-xs font-bold ${
-                            appealNote.trim().length > 0 ? 'text-primary-500' : 'text-content-muted'
-                          }`}
-                        >
-                          {appeal.isPending ? 'Sending…' : 'Ask us to look again'}
-                        </Text>
-                      </TouchableOpacity>
+                      />
                     </>
                   )}
                 </View>

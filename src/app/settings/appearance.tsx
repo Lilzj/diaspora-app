@@ -19,6 +19,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScreenScrollView } from '@/components/layout/bottom-inset';
 import { useTheme, type ThemePreference } from '@/design-system';
@@ -103,7 +104,7 @@ export default function AppearanceSettingsScreen() {
                   <Ionicons
                     name={option.icon}
                     size={18}
-                    color={selected ? tokens.color.primary[600] : tokens.color.text.secondary}
+                    color={selected ? tokens.color.text.primary : tokens.color.text.secondary}
                   />
                 </View>
 
@@ -124,10 +125,10 @@ export default function AppearanceSettingsScreen() {
 
                 {/* The shape carries the state, not only the tint — a filled
                     circle against an empty ring, so it reads without colour. */}
-                <Ionicons
+                <Icon
                   name={selected ? 'radio-button-on' : 'radio-button-off'}
-                  size={22}
-                  color={selected ? tokens.color.primary[500] : tokens.color.text.disabled}
+                  size="sm"
+                  tone={selected ? 'selection-control' : 'muted'}
                 />
               </TouchableOpacity>
             );

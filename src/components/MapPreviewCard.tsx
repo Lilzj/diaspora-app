@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Svg, { Circle, Line, Path, G } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { PlatformLocation } from '@/store/location';
+import { useThemeTokens } from '@/design-system';
 import { DistanceBadge } from './DistanceBadge';
 
 interface MapPin {
@@ -23,6 +24,7 @@ interface MapPreviewCardProps {
 }
 
 export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) {
+  const tokens = useThemeTokens();
   const [selectedPin, setSelectedPin] = useState<MapPin | null>(null);
 
   // SVG Dimension Constants
@@ -101,12 +103,12 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
               <View className="items-center">
                 <View
                   className={`px-2 py-0.5 rounded-full border shadow-sm ${
-                    isSelected ? 'bg-primary-500 border-primary-500' : 'bg-surface-card border-line'
+                    isSelected ? 'bg-selection-chip border-selection-chip' : 'bg-surface-card border-line'
                   }`}
                 >
                   <Text
                     className={`text-[11px] font-bold ${
-                      isSelected ? 'text-white' : 'text-content-strong'
+                      isSelected ? 'text-selection-on-chip' : 'text-content-strong'
                     }`}
                   >
                     {pin.priceText || pin.category}
@@ -115,7 +117,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
                 <Ionicons
                   name="pin"
                   size={18}
-                  color={isSelected ? '#F59300' : '#4B5563'}
+                  color={isSelected ? tokens.color.selection.chip : '#4B5563'}
                   style={{ marginTop: -3 }}
                 />
               </View>

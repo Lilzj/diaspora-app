@@ -41,19 +41,20 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo } from 'react';
-import { View, Text, Switch, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, Text, RefreshControl, ActivityIndicator } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 
 import { CommunityPostCard } from '@/components/community-social';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { Skeleton } from '@/components/Skeleton';
+import { Toggle } from '@/components/Toggle';
 import { useCommunityFeed } from '@/hooks/community-social';
 import { useAuthStore } from '@/store/auth';
 import { useKnowledgeSearchStore } from '@/store/knowledge-search';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import type { CommunityFeedRanking, CommunityPost } from '@/types/community-social';
 import { router } from 'expo-router';
-import { fixedColours, palettes } from '@/design-system/tokens';
+import { palettes } from '@/design-system/tokens';
 
 /**
  * The store's sort onto the module's ranking.
@@ -112,11 +113,10 @@ export default function KnowledgeUpdatesScreen() {
             Display outdated warnings or expired community listings.
           </Text>
         </View>
-        <Switch
+        <Toggle
           value={showExpiredUpdates}
           onValueChange={toggleShowExpiredUpdates}
-          trackColor={{ false: palettes.neutral[200], true: palettes.primary[500] }}
-          thumbColor={fixedColours.white}
+          accessibilityLabel="Show Expired Alerts"
         />
       </View>
 

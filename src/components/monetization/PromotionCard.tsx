@@ -19,12 +19,12 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { StatusBadge } from '@/components/financial';
 import { usePricing } from '@/providers/pricing-provider';
 import { presentPlacementStatus, describeSubjectType } from '@/lib/domain/financial-status';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import type { Promotion } from '@/types/monetization';
-import { fixedColours } from '@/design-system/tokens';
 
 export interface PromotionRowProps {
   promotion: Promotion;
@@ -247,18 +247,13 @@ export function ExpiringPromotionCard({
 
       <View className="flex-row mt-3.5" style={{ gap: 8 }}>
         {promotion.isRenewable ? (
-          <TouchableOpacity
+          <Button
+            label="Extend it"
+            fullWidth={false}
+            className="flex-1"
             onPress={onRenew}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             accessibilityLabel={`Extend the promotion on your ${subjectLabel}`}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="flex-1 h-11 rounded-full items-center justify-center"
-          >
-            <Text style={{ color: fixedColours.white }} className="text-xs font-bold tracking-tight">
-              Extend it
-            </Text>
-          </TouchableOpacity>
+          />
         ) : null}
 
         <TouchableOpacity

@@ -2,8 +2,9 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 import { MapPreviewCard } from '@/components/MapPreviewCard';
 import type { DiscoveryCategory } from '@/types/maps';
 import type { DiscoverTab } from '@/components/screens/discover/tabs';
@@ -54,21 +55,16 @@ export function MapPreview({ map, search }: MapPreviewProps) {
         active tab across so the map opens on what the member was already
         looking at, rather than resetting their filters.
       */}
-      <TouchableOpacity
+      <Button
+        label="Open the full map"
+        accessibilityLabel="Open the full map, with pan, zoom, filters and directions"
         onPress={() =>
           router.push({
             pathname: '/map',
             params: { category: DISCOVER_TAB_TO_MAP_CATEGORY[activeTab] ?? 'housing' },
           })
         }
-        accessibilityRole="button"
-        accessibilityLabel="Open the full map, with pan, zoom, filters and directions"
-        className="flex-row items-center justify-center bg-primary-500 py-3.5 rounded-2xl active:bg-primary-600"
-      >
-        <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-          Open the full map
-        </Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }

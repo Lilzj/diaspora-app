@@ -11,7 +11,9 @@ import { useSavedStore } from '@/store/saved';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
-import { fixedColours, palettes, statusColours, useTheme } from '@/design-system';
+import { palettes, statusColours, useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Tabs } from '@/components/Tabs';
 import type { OrganizationWire } from '@/types/community-life';
 import { useMembershipProgramme, usePublishOrganization } from '@/hooks/community-life';
 import {
@@ -104,6 +106,11 @@ export function openingHoursLabel(row: {
  * the union is stated here rather than left to `any`.
  */
 type OrgService = string | { name?: string; label?: string; description?: string };
+
+const ORG_TABS = (['About', 'Events', 'Updates', 'Guides', 'Providers', 'Gallery'] as const).map((tab) => ({
+  value: tab,
+  label: tab,
+}));
 
 export default function OrgProfileScreen() {
   const { tokens } = useTheme();
@@ -627,9 +634,7 @@ export default function OrgProfileScreen() {
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
         <Ionicons name="warning" size={48} color={statusColours.error.solid} />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Hub Profile Not Found'}</Text>
-        <TouchableOpacity onPress={() => backOr()} className="bg-primary-500 px-6 py-3 rounded-full mt-6">
-          <Text className="text-white font-bold text-xs">Back to Directory</Text>
-        </TouchableOpacity>
+        <Button label="Back to directory" onPress={() => backOr()} fullWidth={false} className="mt-6" />
       </SafeAreaView>
     );
   }
@@ -643,16 +648,13 @@ export default function OrgProfileScreen() {
           <Ionicons name="arrow-back" size={20} color={tokens.color.text.primary} />
         </TouchableOpacity>
         <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Community Hub</Text>
-        <TouchableOpacity
+        <Button
+          label={isFollowing ? 'Following' : 'Follow hub'}
+          variant={isFollowing ? 'outline' : 'primary'}
+          size="sm"
+          fullWidth={false}
           onPress={handleFollowToggle}
-          className={`px-4 py-2 rounded-full border ${
-            isFollowing ? 'bg-surface-background border-subtle' : 'bg-primary-500 border-primary-500'
-          }`}
-        >
-          <Text className={`text-[11px] font-bold uppercase ${isFollowing ? 'text-content-muted' : 'text-white'}`}>
-            {isFollowing ? 'Following' : 'Follow Hub'}
-          </Text>
-        </TouchableOpacity>
+        />
       </View>
 
       <ScrollEndScrollView
@@ -789,22 +791,13 @@ export default function OrgProfileScreen() {
               Only you can see this. Publish it and people can find and follow it.
             </Text>
 
-            <TouchableOpacity
-              accessibilityRole="button"
+            <Button
+              label="Publish organisation"
               accessibilityLabel="Publish this organisation"
-              accessibilityState={{ busy: publish.isPending }}
-              disabled={publish.isPending}
+              isLoading={publish.isPending}
               onPress={handlePublish}
-              className="bg-primary-500 rounded-full py-3 items-center mt-4"
-            >
-              {publish.isPending ? (
-                <ActivityIndicator size="small" color={fixedColours.white} />
-              ) : (
-                <Text className="text-white text-[11px] font-bold uppercase tracking-widest">
-                  Publish organisation
-                </Text>
-              )}
-            </TouchableOpacity>
+              className="mt-4"
+            />
           </View>
         ) : null}
 
@@ -880,28 +873,13 @@ export default function OrgProfileScreen() {
         </View>
 
         {/* Tab Row Navigation */}
-        <View className="bg-surface-card border-b border-faint flex-row px-4 justify-between mb-3">
-          {(['About', 'Events', 'Updates', 'Guides', 'Providers', 'Gallery'] as const).map((tabName) => {
-            const isActive = activeTab === tabName;
-            return (
-              <TouchableOpacity
-                key={tabName}
-                onPress={() => setActiveTab(tabName)}
-                className={`py-3.5 px-2 border-b-2 ${
-                  isActive ? 'border-primary-500' : 'border-transparent'
-                }`}
-              >
-                <Text
-                  className={`text-[11px] font-bold uppercase ${
-                    isActive ? 'text-primary-500' : 'text-content-muted'
-                  }`}
-                >
-                  {tabName}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <Tabs
+          tabs={ORG_TABS}
+          value={activeTab}
+          onChange={setActiveTab}
+          layout="scroll"
+          contentContainerStyle={{ paddingHorizontal: 8 }} className="bg-surface-card mb-3"
+        />
 
         {/* Tab Contents */}
         <View className="px-6 pb-12">
@@ -1074,31 +1052,13 @@ export default function OrgProfileScreen() {
                   ) : null}
 
                   {membership.action ? (
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={membership.action}
-                      accessibilityState={{ busy: isJoining }}
-                      disabled={isJoining}
+                    <Button
+                      label={membership.action}
+                      variant={membership.isLeaving ? 'outline' : 'primary'}
+                      isLoading={isJoining}
                       onPress={membership.onPress}
-                      className={`rounded-full py-3 items-center mt-4 ${
-                        membership.isLeaving ? 'border border-subtle' : 'bg-primary-500'
-                      }`}
-                    >
-                      {isJoining ? (
-                        <ActivityIndicator
-                          size="small"
-                          color={membership.isLeaving ? tokens.color.primary[500] : fixedColours.white}
-                        />
-                      ) : (
-                        <Text
-                          className={`text-[11px] font-bold uppercase tracking-widest ${
-                            membership.isLeaving ? 'text-primary-500' : 'text-white'
-                          }`}
-                        >
-                          {membership.action}
-                        </Text>
-                      )}
-                    </TouchableOpacity>
+                      className="mt-4"
+                    />
                   ) : null}
                 </View>
               ) : null}
@@ -1350,7 +1310,11 @@ export default function OrgProfileScreen() {
           </TouchableOpacity>
         ) : null}
         {canMessage ? (
-        <TouchableOpacity
+        <Button
+          label="Message hub"
+          icon="chatbubble-outline"
+          fullWidth={false}
+          className="flex-[2]"
           onPress={async () => {
             // **The owner, not the organisation.** An organisation is not a user and cannot be
             // the other party in a conversation; the platform used to accept its identifier here
@@ -1381,11 +1345,7 @@ export default function OrgProfileScreen() {
               campaignSource: 'org_profile',
             });
           }}
-          className="flex-row items-center justify-center py-3.5 rounded-2xl active:opacity-90"
-          style={{ flex: 2, backgroundColor: palettes.primary[500] }}
-        >
-          <Text className="text-white font-bold text-xs">💬 Message Hub</Text>
-        </TouchableOpacity>
+        />
         ) : null}
         {org.contact?.website ? (
           <TouchableOpacity

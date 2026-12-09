@@ -50,10 +50,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { useFollow } from '@/hooks/community-social';
-import { fixedColours, palettes } from '@/design-system/tokens';
 
 interface FollowButtonProps {
   userId: string;
@@ -110,22 +109,16 @@ export function FollowButton({
     }
   };
 
-  let paddingClass = 'px-3 py-1.5';
-  let textSize = 'text-xs font-semibold';
-
-  if (size === 'md') {
-    paddingClass = 'px-4 py-2';
-    textSize = 'text-sm font-semibold';
-  } else if (size === 'lg') {
-    paddingClass = 'h-12 px-6 justify-center items-center';
-    textSize = 'text-xs font-bold uppercase tracking-wider';
-  }
-
   return (
-    <TouchableOpacity
-      accessible
-      accessibilityRole="button"
-      accessibilityState={{ selected: isFollowing, disabled: isPending }}
+    <Button
+      label={isFollowing ? 'Following' : 'Follow'}
+      variant={isFollowing ? 'neutral' : 'primary'}
+      size={size === 'lg' ? 'default' : 'sm'}
+      fullWidth={false}
+      className={className}
+      // Replaces the state `Button` sets, so it repeats `disabled` and `busy`:
+      // a follow is a toggle, and `selected` says whether it is on.
+      accessibilityState={{ selected: isFollowing, disabled: isPending, busy: isPending }}
       accessibilityLabel={
         error
           ? `${isFollowing ? 'Following' : 'Follow'}. ${error}`
@@ -133,24 +126,9 @@ export function FollowButton({
             ? 'Following. Tap to unfollow.'
             : 'Follow this member.'
       }
-      onPress={() => void handlePress()}
+      isLoading={isPending}
       disabled={isPending}
-      className={`rounded-full ${paddingClass} ${
-        isFollowing ? 'bg-surface-muted border border-line' : 'bg-primary-500'
-      } ${className}`}
-      activeOpacity={0.7}
-      style={size === 'lg' ? { height: 48, justifyContent: 'center', alignItems: 'center' } : undefined}
-    >
-      {isPending ? (
-        <ActivityIndicator size="small" color={isFollowing ? palettes.neutral[500] : fixedColours.white} />
-      ) : (
-        <Text
-          className={`${textSize} ${isFollowing ? 'text-content-secondary' : 'text-white'}`}
-          style={size === 'lg' ? { textAlign: 'center', includeFontPadding: false } : undefined}
-        >
-          {isFollowing ? 'Following' : 'Follow'}
-        </Text>
-      )}
-    </TouchableOpacity>
+      onPress={() => void handlePress()}
+    />
   );
 }

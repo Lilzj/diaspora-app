@@ -65,6 +65,7 @@ import {
 import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
+import { Button } from '@/components/Button';
 
 const SECTIONS: { domain: CommunityContentDomain; route: string; icon: keyof typeof Ionicons.glyphMap }[] =
   [
@@ -734,44 +735,18 @@ function ActionButton({
   busy?: boolean;
   onPress: () => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <View className="px-1 mb-2">
-      <TouchableOpacity
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ busy, disabled: busy }}
-        disabled={busy}
+      <Button
+        label={label}
+        icon={icon}
+        variant={primary ? 'primary' : 'outline'}
+        size="sm"
+        fullWidth={false}
+        isLoading={busy}
+        loadingLabel={label}
         onPress={onPress}
-        activeOpacity={0.8}
-        style={{
-          backgroundColor: primary ? tokens.color.primary[500] : tokens.color.surface.card,
-          borderColor: primary ? tokens.color.primary[500] : tokens.color.border.default,
-          opacity: busy ? 0.6 : 1,
-        }}
-        className="flex-row items-center rounded-full border px-3.5 py-2"
-      >
-        {busy ? (
-          <ActivityIndicator
-            size="small"
-            color={primary ? tokens.color.text.inverse : tokens.color.text.secondary}
-          />
-        ) : (
-          <Ionicons
-            name={icon}
-            size={14}
-            color={primary ? tokens.color.text.inverse : tokens.color.text.secondary}
-          />
-        )}
-        <Text
-          style={{ color: primary ? tokens.color.text.inverse : tokens.color.text.primary }}
-          className="text-[11px] font-bold ml-1.5"
-        >
-          {label}
-        </Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }

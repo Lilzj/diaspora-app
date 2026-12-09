@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { Button } from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useThemeTokens } from '@/design-system';
@@ -90,14 +91,7 @@ export default function ReleaseNotesScreen() {
             in Community Life rather than here.
           </Text>
 
-          <TouchableOpacity
-            onPress={() => backOr()}
-            className="bg-primary-500 px-6 py-3 rounded-2xl mt-6"
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Text className="text-white font-bold text-xs">Go back</Text>
-          </TouchableOpacity>
+          <Button label="Go back" fullWidth={false} onPress={() => backOr()} className="mt-6" />
         </View>
 
         <View className="h-2" />

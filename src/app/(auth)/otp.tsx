@@ -32,7 +32,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { View, Text, TextInput, Animated, Easing, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, Animated, Easing } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -353,26 +353,23 @@ export default function OtpScreen() {
 
           <View className="flex-row items-center justify-center mt-8">
             <Text className="text-content-muted text-sm font-medium">Didn't receive the code? </Text>
-            <TouchableOpacity
-              onPress={() => void handleResend()}
-              disabled={secondsLeft > 0}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: secondsLeft > 0 }}
-              accessibilityLabel={
-                secondsLeft > 0 ? `Resend available in ${secondsLeft} seconds` : 'Resend code'
-              }
-              activeOpacity={0.7}
-            >
-              <Text
-                className={`text-sm font-bold ${secondsLeft > 0 ? 'text-content-faint' : 'text-primary-500'}`}
-              >
-                {secondsLeft > 0
+            <Button
+              variant="ghost"
+              size="sm"
+              fullWidth={false}
+              label={
+                secondsLeft > 0
                   ? `Resend in ${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(
                       secondsLeft % 60
                     ).padStart(2, '0')}`
-                  : 'Resend Code'}
-              </Text>
-            </TouchableOpacity>
+                  : 'Resend Code'
+              }
+              onPress={() => void handleResend()}
+              disabled={secondsLeft > 0}
+              accessibilityLabel={
+                secondsLeft > 0 ? `Resend available in ${secondsLeft} seconds` : 'Resend code'
+              }
+            />
           </View>
         </KeyboardAwareScrollView>
       )}

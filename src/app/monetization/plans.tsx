@@ -17,13 +17,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { fixedColours, useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { useTheme } from '@/design-system';
 import {
   AccessGate,
   FinancialErrorInline,
@@ -269,18 +270,12 @@ export default function PlansScreen() {
           {isChangingPlan ? (
             // Changing plan goes through its own screen, which explains what it
             // costs today and when the new entitlements start.
-            <TouchableOpacity
+            <Button
+              label={`${selected.relativeToCurrent === 'downgrade' ? 'Move to' : 'Upgrade to'} ${selected.plan.name}`}
+              size="lg"
               onPress={handleChangePlan}
-              activeOpacity={0.85}
-              accessibilityRole="button"
               accessibilityLabel={`See what moving to ${selected.plan.name} would cost`}
-              style={{ backgroundColor: tokens.color.primary[500] }}
-              className="h-14 rounded-full items-center justify-center"
-            >
-              <Text style={{ color: fixedColours.white }} className="text-sm font-bold tracking-tight">
-                {selected.relativeToCurrent === 'downgrade' ? 'Move to' : 'Upgrade to'} {selected.plan.name}
-              </Text>
-            </TouchableOpacity>
+            />
           ) : (
             <PaymentConfirmButton
               label={

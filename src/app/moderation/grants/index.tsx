@@ -17,6 +17,7 @@ import { ActivityIndicator, RefreshControl, Text, TouchableOpacity, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -100,14 +101,12 @@ export default function GrantAdminScreen() {
         </Text>
 
         {!refused ? (
-          <TouchableOpacity
-            onPress={() => router.push('/moderation/grants/edit' as never)}
-            accessibilityRole="button"
+          <Button
+            label="New grant"
             testID="grant-admin-new"
-            className="bg-primary-600 rounded-2xl py-3.5 items-center mb-5"
-          >
-            <Text className="text-white text-sm font-bold">New grant</Text>
-          </TouchableOpacity>
+            className="mb-5"
+            onPress={() => router.push('/moderation/grants/edit' as never)}
+          />
         ) : null}
 
         {isLoading ? (

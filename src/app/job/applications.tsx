@@ -24,6 +24,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
+import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -54,6 +55,11 @@ const STATUS_LABELS: Record<ApplicationStatus, string> = {
 
 /** Whether to show only the applications still under consideration. */
 type Filter = 'all' | 'active';
+
+const FILTERS: FilterOption<Filter>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'active', label: 'Still open' },
+];
 
 /** Stable, so a list with no rows to draw is the same empty list on every render. */
 const NO_APPLICATIONS: ApplicationCardResponse[] = [];
@@ -166,27 +172,15 @@ export default function MyApplicationsScreen() {
               </View>
             ) : null}
 
-            <View className="flex-row gap-2 px-4 pt-4">
-              {(['all', 'active'] as const).map((value) => (
-                <TouchableOpacity
-                  key={value}
-                  onPress={() => setFilter(value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: filter === value }}
-                  className={`px-4 py-2 rounded-full border ${
-                    filter === value ? 'bg-primary-500 border-primary-500' : 'border-line'
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-bold ${
-                      filter === value ? 'text-white' : 'text-content-tertiary'
-                    }`}
-                  >
-                    {value === 'all' ? 'All' : 'Still open'}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <FilterChips
+              options={FILTERS}
+              value={filter}
+              onChange={setFilter}
+              size="sm"
+              scroll={false}
+              accessibilityLabel="Which applications"
+              className="px-4 pt-4"
+            />
 
             {/* `totalCount` is what the SERVER said the population is. It is null
                 when the route declined to count, and null is not zero — so the line

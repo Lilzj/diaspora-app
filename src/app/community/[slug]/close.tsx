@@ -41,6 +41,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { fixedColours, useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -254,23 +255,15 @@ export default function CommunityCloseScreen() {
               </Text>
             </View>
 
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
+            <Button
+              label="Withdraw this request"
               accessibilityLabel="Withdraw the request to close this community"
-              disabled={withdraw.isPending}
+              variant="ghost"
+              size="sm"
+              isLoading={withdraw.isPending}
               onPress={cancelRequest}
-              style={{ borderColor: tokens.color.border.default }}
-              className="rounded-2xl border px-4 py-3 mt-3 items-center"
-            >
-              {withdraw.isPending ? (
-                <ActivityIndicator color={tokens.color.primary[500]} />
-              ) : (
-                <Text style={{ color: tokens.color.primary[600] }} className="text-sm font-bold">
-                  Withdraw this request
-                </Text>
-              )}
-            </TouchableOpacity>
+              className="mt-3"
+            />
           </View>
         ) : (
           // ── Nothing open: the form ───────────────────────────────────────

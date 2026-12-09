@@ -27,6 +27,7 @@ import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { fixedColours, useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
 import {
   CreatorCard,
   CreatorScreen,
@@ -142,18 +143,13 @@ export default function CreatorReferralsScreen() {
       }}
       footer={
         data && shareRefusal.allowed ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label="Share your link"
             accessibilityLabel="Share your invite link"
+            icon="share-outline"
             onPress={share}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="rounded-full py-4 items-center flex-row justify-center"
-          >
-            <Ionicons name="share-outline" size={17} color={fixedColours.white} />
-            <Text className="text-white text-xs font-bold uppercase tracking-wider ml-2">
-              Share your link
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         ) : undefined
       }
       list={{

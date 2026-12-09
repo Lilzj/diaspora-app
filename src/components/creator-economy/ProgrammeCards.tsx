@@ -19,6 +19,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
 import { AmountDisplay } from '@/components/financial';
 import {
   formatPoints,
@@ -380,17 +381,14 @@ export function ChallengeTaskRow({
         ) : null}
 
         {!task.isComplete && task.actionRoute && onAction ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={task.actionLabel ?? 'Open'}
             accessibilityLabel={`${task.actionLabel ?? 'Open'}: ${task.label}`}
             onPress={() => onAction(task.actionRoute!)}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="self-start rounded-full px-3 py-1.5 mt-2.5"
-          >
-            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
-              {task.actionLabel ?? 'Open'}
-            </Text>
-          </Pressable>
+            size="sm"
+            fullWidth={false}
+            className="self-start mt-2.5"
+          />
         ) : null}
       </View>
     </View>

@@ -45,6 +45,7 @@ import { View, Text, Modal, TouchableOpacity, StyleSheet, TouchableWithoutFeedba
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '@/components/Button';
 import { palettes } from '@/design-system/tokens';
 
 interface ProviderNotificationModalProps {
@@ -117,19 +118,14 @@ export function ProviderNotificationModal({
               </View>
             </View>
 
-            <TouchableOpacity
+            <Button
+              label="Notification settings"
+              className="mt-2 mb-2"
               onPress={() => {
                 onClose();
                 router.push('/settings/notifications');
               }}
-              activeOpacity={0.8}
-              className="w-full bg-primary-500 py-3 rounded-2xl items-center justify-center shadow-lg shadow-primary-500/10 mt-2 mb-2"
-              style={{ height: 48 }}
-            >
-              <Text className="text-white font-bold text-xs uppercase tracking-wider">
-                Notification settings
-              </Text>
-            </TouchableOpacity>
+            />
 
             <TouchableOpacity onPress={onClose} activeOpacity={0.8} className="w-full py-2 items-center mb-1">
               <Text className="text-content-faint font-bold text-xs uppercase tracking-wider">Close</Text>

@@ -16,12 +16,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
+import type { IconName } from '@/components/Icon';
+import { Toggle } from '@/components/Toggle';
 import { fontWeight as weight, useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -46,7 +49,6 @@ import type {
   PaymentIntent,
   PaymentMethodKind,
 } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 /** The five kinds, in the words the client's donation screen already used. */
 const KIND_LABELS: Record<string, { label: string; icon: string; unit: string }> = {
@@ -235,38 +237,15 @@ export default function ContributeScreen() {
                       icon: 'help-outline',
                       unit: 'items',
                     };
-                    const isSelected = kind === accepted;
 
                     return (
-                      <TouchableOpacity
+                      <ChoiceCard
                         key={accepted}
+                        title={config.label}
+                        icon={config.icon as IconName}
+                        selected={kind === accepted}
                         onPress={() => setKind(accepted)}
-                        activeOpacity={0.7}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: isSelected }}
-                        accessibilityLabel={config.label}
-                        style={{
-                          backgroundColor: tokens.color.surface.card,
-                          borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-                          borderWidth: isSelected ? 2 : 1,
-                        }}
-                        className="flex-row items-center rounded-2xl px-4 py-3.5"
-                      >
-                        <Ionicons
-                          name={config.icon as never}
-                          size={19}
-                          color={isSelected ? tokens.color.primary[500] : tokens.color.text.secondary}
-                        />
-                        <Text
-                          style={{ color: tokens.color.text.primary }}
-                          className="flex-1 text-sm font-bold tracking-tight ml-3"
-                        >
-                          {config.label}
-                        </Text>
-                        {isSelected ? (
-                          <Ionicons name="checkmark-circle" size={19} color={tokens.color.primary[500]} />
-                        ) : null}
-                      </TouchableOpacity>
+                      />
                     );
                   })}
                 </View>
@@ -361,11 +340,10 @@ export default function ContributeScreen() {
                           Your name will not be recorded, and this will not appear in your own history.
                         </Text>
                       </View>
-                      <Switch
+                      <Toggle
                         value={isAnonymous}
                         onValueChange={setAnonymous}
                         accessibilityLabel="Contribute anonymously"
-                        trackColor={{ false: tokens.color.neutral[300], true: tokens.color.primary[500] }}
                       />
                     </View>
 
@@ -403,25 +381,15 @@ export default function ContributeScreen() {
             </Text>
           ) : null}
 
-          <TouchableOpacity
+          <Button
+            label={isMonetary ? 'Review' : 'Confirm pledge'}
+            size="lg"
             onPress={() => (isMonetary ? setSheetOpen(true) : submitPledge())}
-            disabled={!canSubmit || createContribution.isPending}
-            activeOpacity={0.85}
-            accessibilityRole="button"
+            disabled={!canSubmit}
+            isLoading={createContribution.isPending}
+            loadingLabel="Sending…"
             accessibilityLabel={isMonetary ? 'Review your contribution' : 'Confirm your pledge'}
-            accessibilityState={{ disabled: !canSubmit || createContribution.isPending }}
-            style={{
-              backgroundColor: canSubmit ? tokens.color.primary[500] : tokens.color.neutral[200],
-            }}
-            className="h-14 rounded-full items-center justify-center"
-          >
-            <Text
-              style={{ color: canSubmit ? fixedColours.white : tokens.color.text.disabled }}
-              className="text-sm font-bold tracking-tight"
-            >
-              {createContribution.isPending ? 'Sending…' : isMonetary ? 'Review' : 'Confirm pledge'}
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
       ) : null}
 
@@ -457,30 +425,13 @@ function FundCard({
   const ratio = progressRatio(fund.raised, fund.target);
 
   return (
-    <TouchableOpacity
+    <ChoiceCard
+      title={fund.name}
+      description={fund.description}
+      selected={isSelected}
       onPress={onSelect}
-      activeOpacity={0.8}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
       accessibilityLabel={`${fund.name}. ${fund.description}. ${fund.contributorCount} contributors.`}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
-      }}
-      className="rounded-2xl p-4"
     >
-      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight mb-1">
-        {fund.name}
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-xs font-medium leading-relaxed"
-        numberOfLines={2}
-      >
-        {fund.description}
-      </Text>
-
       {ratio !== null && fund.target ? (
         <View className="mt-3">
           <View
@@ -506,6 +457,6 @@ function FundCard({
           {fund.contributorCount} contributors
         </Text>
       )}
-    </TouchableOpacity>
+    </ChoiceCard>
   );
 }

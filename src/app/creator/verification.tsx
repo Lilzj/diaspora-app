@@ -27,8 +27,10 @@ import { useNotification } from '@/providers/notification-provider';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import {
   CreatorCard,
   CreatorScreen,
@@ -159,8 +161,12 @@ export default function CreatorVerificationScreen() {
       footer={
         canApply && access.canApplyVerification ? (
           <>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              label={
+                verification?.state === 'MoreInformationRequired' || verification?.state === 'Rejected'
+                  ? 'Resubmit'
+                  : 'Submit application'
+              }
               accessibilityLabel={
                 canSubmit
                   ? 'Submit your creator verification application'
@@ -168,25 +174,12 @@ export default function CreatorVerificationScreen() {
                     ? `${unmet.length} requirement${unmet.length === 1 ? '' : 's'} still to complete before you can apply`
                     : 'Acknowledge every requirement before submitting'
               }
-              accessibilityState={{ disabled: !canSubmit, busy: actions.submit.isPending }}
               disabled={!canSubmit}
+              isLoading={actions.submit.isPending}
+              loadingLabel="Submitting…"
               onPress={submit}
-              style={{
-                backgroundColor: canSubmit ? tokens.color.primary[500] : tokens.color.neutral[200],
-              }}
-              className="rounded-full py-4 items-center"
-            >
-              <Text
-                style={{ color: canSubmit ? fixedColours.white : tokens.color.text.disabled }}
-                className="text-xs font-bold uppercase tracking-wider"
-              >
-                {actions.submit.isPending
-                  ? 'Submitting…'
-                  : verification?.state === 'MoreInformationRequired' || verification?.state === 'Rejected'
-                    ? 'Resubmit'
-                    : 'Submit application'}
-              </Text>
-            </Pressable>
+              size="lg"
+            />
 
             {actions.submit.isError ? (
               <View className="mt-2.5">
@@ -312,51 +305,24 @@ export default function CreatorVerificationScreen() {
               title="Before you apply"
               subtitle="Confirm each of these is true. Diaspora checks them again."
             >
-              <CreatorCard padded={false}>
-                {verification.requirements.map((requirement, index) => {
-                  const isTicked = acknowledged.has(requirement.key);
-                  const isLast = index === verification.requirements.length - 1;
-
-                  return (
-                    <Pressable
-                      key={requirement.key}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: isTicked }}
-                      accessibilityLabel={`Confirm: ${requirement.label}`}
-                      onPress={() =>
-                        setAcknowledged((current) => {
-                          const next = new Set(current);
-                          if (next.has(requirement.key)) next.delete(requirement.key);
-                          else next.add(requirement.key);
-                          return next;
-                        })
-                      }
-                      style={{
-                        borderBottomColor: tokens.color.border.default,
-                        borderBottomWidth: isLast ? 0 : 1,
-                      }}
-                      className="flex-row items-center px-4 py-3.5"
-                    >
-                      <View
-                        style={{
-                          borderColor: isTicked ? tokens.color.primary[500] : tokens.color.border.default,
-                          backgroundColor: isTicked ? tokens.color.primary[500] : 'transparent',
-                        }}
-                        className="w-5 h-5 rounded-md border-2 items-center justify-center mr-3"
-                      >
-                        {isTicked ? <Ionicons name="checkmark" size={13} color={fixedColours.white} /> : null}
-                      </View>
-
-                      <Text
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-[13px] font-semibold flex-1 leading-snug"
-                      >
-                        {requirement.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </CreatorCard>
+              {verification.requirements.map((requirement) => (
+                <ChoiceCard
+                  key={requirement.key}
+                  multiple
+                  title={requirement.label}
+                  selected={acknowledged.has(requirement.key)}
+                  accessibilityLabel={`Confirm: ${requirement.label}`}
+                  onPress={() =>
+                    setAcknowledged((current) => {
+                      const next = new Set(current);
+                      if (next.has(requirement.key)) next.delete(requirement.key);
+                      else next.add(requirement.key);
+                      return next;
+                    })
+                  }
+                  className="mb-3"
+                />
+              ))}
             </CreatorSection>
           ) : null}
 
@@ -458,37 +424,15 @@ export default function CreatorVerificationScreen() {
                       textAlignVertical="top"
                     />
 
-                    <Pressable
-                      accessibilityRole="button"
+                    <Button
+                      label="Send appeal"
                       accessibilityLabel="Send your appeal"
-                      accessibilityState={{
-                        disabled: appealReason.trim().length < APPEAL_MINIMUM,
-                        busy: actions.appeal.isPending,
-                      }}
-                      disabled={
-                        appealReason.trim().length < APPEAL_MINIMUM || actions.appeal.isPending
-                      }
+                      disabled={appealReason.trim().length < APPEAL_MINIMUM}
+                      isLoading={actions.appeal.isPending}
+                      loadingLabel="Sending…"
                       onPress={appeal}
-                      style={{
-                        backgroundColor:
-                          appealReason.trim().length >= APPEAL_MINIMUM
-                            ? tokens.color.primary[500]
-                            : tokens.color.neutral[200],
-                      }}
-                      className="rounded-full py-3.5 items-center mt-3"
-                    >
-                      <Text
-                        style={{
-                          color:
-                            appealReason.trim().length >= APPEAL_MINIMUM
-                              ? fixedColours.white
-                              : tokens.color.text.disabled,
-                        }}
-                        className="text-[11px] font-bold uppercase tracking-wider"
-                      >
-                        {actions.appeal.isPending ? 'Sending…' : 'Send appeal'}
-                      </Text>
-                    </Pressable>
+                      className="mt-3"
+                    />
 
                     {actions.appeal.isError ? (
                       <View className="mt-2.5">

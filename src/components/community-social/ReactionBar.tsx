@@ -109,7 +109,7 @@ export function ReactionBar({
             {count > 0 ? (
               <Text
                 className={`ml-1 font-bold ${compact ? 'text-[11px]' : 'text-[11px]'} ${
-                  isMine ? 'text-primary-600' : 'text-content-muted'
+                  isMine ? 'text-content-primary' : 'text-content-muted'
                 }`}
               >
                 {count}

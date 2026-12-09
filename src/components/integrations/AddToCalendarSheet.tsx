@@ -420,7 +420,7 @@ function CalendarRow({
       className="flex-row items-center border rounded-2xl p-3.5 mb-2 active:opacity-70"
     >
       <View
-        style={{ backgroundColor: calendar.color ?? tokens.color.primary[500] }}
+        style={{ backgroundColor: calendar.color ?? tokens.color.text.placeholder }}
         className="w-2.5 h-2.5 rounded-full mr-3"
       />
       <View className="flex-1">

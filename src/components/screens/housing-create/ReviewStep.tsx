@@ -2,7 +2,8 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { Button } from '@/components/Button';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
 import type { ListingCheck } from '@/components/screens/housing-create/useListingCheck';
 import type { HousingDetails } from '@/components/screens/housing-create/useHousingDetails';
@@ -37,9 +38,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
             the thing the button does.
           */}
           <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">📋 Listing checklist</Text>
-          <TouchableOpacity onPress={runListingCheck} className="bg-primary-500 px-3 py-1.5 rounded-lg">
-            <Text className="text-[11px] font-bold text-white uppercase">Check listing</Text>
-          </TouchableOpacity>
+          <Button label="Check listing" size="sm" fullWidth={false} onPress={runListingCheck} />
         </View>
 
         {aiLoading && (

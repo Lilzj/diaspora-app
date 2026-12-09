@@ -30,8 +30,9 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Button } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { ListEmpty } from '@/components/ListState';
-import { fixedColours } from '@/design-system/tokens';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LAYOUT
@@ -142,8 +143,6 @@ export function AnalyticsChipRow<T extends string>({
   accessibilityLabel: string;
   disabled?: boolean;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <ScrollView
       horizontal
@@ -151,33 +150,18 @@ export function AnalyticsChipRow<T extends string>({
       accessibilityLabel={accessibilityLabel}
       contentContainerStyle={{ paddingRight: 16 }}
     >
-      {options.map((option) => {
-        const isActive = option.value === value;
-
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive, disabled }}
-            accessibilityLabel={option.hint ? `${option.label}. ${option.hint}` : option.label}
-            disabled={disabled}
-            onPress={() => onChange(option.value)}
-            style={{
-              backgroundColor: isActive ? tokens.color.primary[500] : tokens.color.surface.card,
-              borderColor: isActive ? tokens.color.primary[500] : tokens.color.border.default,
-              opacity: disabled ? tokens.opacity.disabled : 1,
-            }}
-            className="rounded-full border px-3 py-1.5 mr-2"
-          >
-            <Text
-              style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-              className="text-[11px] font-bold"
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {options.map((option) => (
+        <Chip
+          key={option.value}
+          label={option.label}
+          size="sm"
+          selected={option.value === value}
+          disabled={disabled}
+          accessibilityLabel={option.hint ? `${option.label}. ${option.hint}` : option.label}
+          onPress={() => onChange(option.value)}
+          className="mr-2"
+        />
+      ))}
     </ScrollView>
   );
 }
@@ -363,17 +347,7 @@ export function AnalyticsRefusal({
       </Text>
 
       {actionLabel && onAction ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={actionLabel}
-          onPress={onAction}
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="rounded-full px-5 py-3 mt-6"
-        >
-          <Text className="text-white text-xs font-bold uppercase tracking-wider">
-            {actionLabel}
-          </Text>
-        </Pressable>
+        <Button label={actionLabel} fullWidth={false} onPress={onAction} className="mt-6" />
       ) : null}
     </View>
   );

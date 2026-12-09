@@ -20,8 +20,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
+import { Button } from '@/components/Button';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import {
   CreatorCard,
   CreatorCardSkeleton,
@@ -103,49 +105,24 @@ export default function SponsoredContentScreen() {
           }}
           className="border-b px-5 py-3"
         >
-          <View
-            style={{ backgroundColor: tokens.color.surface.background }}
-            className="flex-row rounded-2xl p-1"
-            accessibilityRole="tablist"
-          >
-            {GROUPS.map((item) => {
-              const isActive = group === item.key;
-              return (
-                <Pressable
-                  key={item.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`${item.label} promotions`}
-                  onPress={() => setGroup(item.key)}
-                  style={{ backgroundColor: isActive ? tokens.color.primary[500] : 'transparent' }}
-                  className="flex-1 rounded-xl py-2.5 items-center"
-                >
-                  <Text
-                    style={{ color: isActive ? fixedColours.white : tokens.color.text.secondary }}
-                    className="text-[11px] font-bold"
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <SegmentedControl
+            segments={GROUPS.map((item) => ({ value: item.key, label: item.label }))}
+            value={group}
+            onChange={setGroup}
+            size="sm"
+            accessibilityLabel="Promotions"
+          />
         </View>
       }
       footer={
         sponsorRefusal.allowed ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label="Promote something"
             accessibilityLabel="Promote a piece of your content"
+            icon="megaphone-outline"
             onPress={startSponsorship}
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="rounded-full py-4 items-center flex-row justify-center"
-          >
-            <Ionicons name="megaphone-outline" size={17} color={fixedColours.white} />
-            <Text className="text-white text-xs font-bold uppercase tracking-wider ml-2">
-              Promote something
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         ) : undefined
       }
     >

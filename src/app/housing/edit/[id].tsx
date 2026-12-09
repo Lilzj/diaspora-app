@@ -18,7 +18,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
@@ -31,6 +31,7 @@ import { Button } from '@/components/Button';
 import { CategoryChip } from '@/components/CategoryChip';
 import { Input } from '@/components/Input';
 import { DatePickerInput } from '@/components/DatePickerInput';
+import { Toggle } from '@/components/Toggle';
 import { useNotification } from '@/providers/notification-provider';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { backOr } from '@/lib/platform/navigation';
@@ -294,7 +295,7 @@ export default function EditHousingListingScreen() {
   const toggle = (label: string, value: boolean, onChange: (next: boolean) => void) => (
     <View className="flex-row items-center justify-between py-3">
       <Text className="text-base text-content-primary flex-1 pr-4">{label}</Text>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
+      <Toggle value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 

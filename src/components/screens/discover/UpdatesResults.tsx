@@ -2,8 +2,9 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 
 /**
  * The community-updates list, which has no route to fill it.
@@ -49,14 +50,14 @@ export function UpdatesResults() {
             platform has no way to list community updates yet, so
             rather than show invented ones, it shows none.
           </Text>
-          <TouchableOpacity
+          <Button
+            label="See what is happening nearby"
+            icon="arrow-forward"
+            iconPosition="trailing"
+            fullWidth={false}
+            className="mt-5"
             onPress={() => router.push('/community-life')}
-            className="bg-primary-500 px-6 py-3 rounded-full mt-5"
-          >
-            <Text className="text-white font-bold text-xs">
-              See what is happening nearby →
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
       )}
     </View>

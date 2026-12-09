@@ -6,6 +6,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Rect } from 'react-native-svg';
+import { Button } from '@/components/Button';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type {
   CommunityLifeLists,
@@ -76,12 +77,12 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
               <Text className="text-xs font-bold text-content-primary leading-tight mt-0.5" numberOfLines={1}>{selectedMapEvent.title}</Text>
               <Text className="text-[11px] text-content-muted font-bold mt-0.5">📍 {selectedMapEvent.location.areaName} · {selectedMapEvent.date}</Text>
             </View>
-            <TouchableOpacity
+            <Button
+              label="Details"
+              size="sm"
+              fullWidth={false}
               onPress={() => router.push(`/community-life/event/${selectedMapEvent.id}`)}
-              className="bg-primary-500 px-3.5 py-2 rounded-xl"
-            >
-              <Text className="text-white font-bold text-[11px]">DETAILS</Text>
-            </TouchableOpacity>
+            />
           </View>
         )}
       </View>

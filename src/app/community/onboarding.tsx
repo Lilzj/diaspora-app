@@ -30,7 +30,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -57,6 +57,7 @@ import {
 } from '@/components/community-directory';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
+import { Toggle } from '@/components/Toggle';
 
 type StepKey =
   | 'welcome'
@@ -597,13 +598,11 @@ function PreferenceSwitch({
           {hint}
         </Text>
       </View>
-      <Switch
-        accessible
-        accessibilityRole="switch"
-        accessibilityLabel={label}
-        accessibilityHint={hint}
+      <Toggle
         value={value}
         onValueChange={onChange}
+        accessibilityLabel={label}
+        accessibilityHint={hint}
       />
     </View>
   );

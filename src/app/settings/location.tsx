@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Icon } from '@/components/Icon';
 import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { allCountries } from '@/lib/reference/countries';
@@ -26,7 +27,7 @@ export default function LocationSettingsScreen() {
           >
             <Text className="text-2xl mr-3">{item.flag}</Text>
             <Text className="text-base flex-1 text-content-primary">{item.name}</Text>
-            {selected === item.code && <Text className="text-primary-500 text-xl">✓</Text>}
+            {selected === item.code && <Icon name="checkmark" size="sm" tone="selection-control" />}
           </TouchableOpacity>
         )}
       />

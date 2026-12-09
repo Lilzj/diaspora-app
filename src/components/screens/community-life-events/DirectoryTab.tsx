@@ -2,13 +2,15 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TextInput, ScrollView, TouchableOpacity, Text } from 'react-native';
+import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { useThemeTokens } from '@/design-system';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import type { OrgCategory } from '@/types/community-life';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
+import { Button } from '@/components/Button';
+import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
 import type {
@@ -26,6 +28,11 @@ const ORG_CATEGORIES: OrgCategory[] = [
   'Professional Associations', 'Community Centres', 'NGOs', 'Doctors', 'Lawyers',
   'Accountants', 'Immigration Consultants', 'Cultural Organizations', 'Sports Clubs',
   'Business Associations', 'Volunteer Organizations', 'Restaurants'
+];
+
+const CATEGORY_OPTIONS: FilterOption<OrgCategory | 'All'>[] = [
+  { value: 'All', label: 'All Organizations' },
+  ...ORG_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
 ];
 
 interface DirectoryTabProps {
@@ -59,34 +66,14 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
       </View>
 
       {/* Directory Categories */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-5 pb-1">
-        <TouchableOpacity
-          onPress={() => setSelectedDirCat('All')}
-          className={`px-3 py-1.5 rounded-xl mr-2.5 ${
-                    selectedDirCat === 'All' ? 'bg-surface-muted border border-primary-300' : 'bg-surface-muted'
-                  }`}
-        >
-          <Text className={`text-[11px] font-bold ${selectedDirCat === 'All' ? 'text-primary-500' : 'text-content-tertiary'}`}>
-            All Organizations
-          </Text>
-        </TouchableOpacity>
-        {ORG_CATEGORIES.map((cat) => {
-          const isSelected = selectedDirCat === cat;
-          return (
-            <TouchableOpacity
-              key={cat}
-              onPress={() => setSelectedDirCat(cat)}
-              className={`px-3 py-1.5 rounded-xl mr-2.5 ${
-                        isSelected ? 'bg-surface-muted border border-primary-300' : 'bg-surface-muted'
-                      }`}
-            >
-              <Text className={`text-[11px] font-bold ${isSelected ? 'text-primary-500' : 'text-content-tertiary'}`}>
-                {cat}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      <FilterChips
+        options={CATEGORY_OPTIONS}
+        value={selectedDirCat}
+        onChange={setSelectedDirCat}
+        size="sm"
+        accessibilityLabel="Kind of organisation"
+        className="mb-5 pb-1"
+      />
 
       {/* Directory Org Cards */}
       <ListState
@@ -141,16 +128,14 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
               </View>
 
               {/* Follow Action */}
-              <TouchableOpacity
+              <Button
+                label={isFollowing ? 'Following' : 'Follow'}
+                icon={isFollowing ? undefined : 'add'}
+                variant={isFollowing ? 'outline' : 'primary'}
+                size="sm"
+                fullWidth={false}
                 onPress={() => handleSaveToggle(org.organizationId, 'Organization')}
-                className={`px-3 py-1.5 rounded-full border ${
-                          isFollowing ? 'bg-surface-background border-subtle' : 'bg-primary-500 border-primary-500'
-                        }`}
-              >
-                <Text className={`text-[11px] font-bold ${isFollowing ? 'text-content-muted' : 'text-white'}`}>
-                  {isFollowing ? 'Following' : '+ Follow'}
-                </Text>
-              </TouchableOpacity>
+              />
             </TouchableOpacity>
           );
         })}

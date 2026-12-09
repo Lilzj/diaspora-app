@@ -24,6 +24,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Button } from '@/components/Button';
 import { fontWeight as weight, useTheme } from '@/design-system';
 import {
   FinancialErrorInline,
@@ -241,15 +242,12 @@ export default function ConvertRewardsScreen() {
             refusal is the member's to change or the deployment's.
           */}
           {isRewardHold(policy.ineligibleCode) && memberId ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Ask for a review"
+            <Button
+              label="Ask for a review"
+              fullWidth={false}
+              className="mt-5"
               onPress={() => router.push(rewardHoldReviewRoute(memberId))}
-              className="mt-5 px-5 py-3 rounded-2xl"
-              style={{ backgroundColor: tokens.color.primary[500] }}
-            >
-              <Text className="text-sm font-bold text-white">Ask for a review</Text>
-            </TouchableOpacity>
+            />
           ) : null}
         </View>
       </SafeAreaView>
@@ -295,16 +293,12 @@ export default function ConvertRewardsScreen() {
             <ReviewDetailRow label="Reference" value={completed.receiptReference} />
           </View>
 
-          <TouchableOpacity
+          <Button
+            label="Back to wallet"
+            className="mt-8"
             onPress={() => router.replace('/wallet')}
-            activeOpacity={0.85}
-            accessibilityRole="button"
             accessibilityLabel="Back to your wallet"
-            style={{ backgroundColor: tokens.color.primary[500] }}
-            className="h-12 rounded-full items-center justify-center mt-8"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">Back to wallet</Text>
-          </TouchableOpacity>
+          />
         </ScrollView>
       </SafeAreaView>
     );
