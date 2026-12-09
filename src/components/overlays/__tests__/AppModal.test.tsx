@@ -6,12 +6,12 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+import { Modal, Platform, StatusBar, Text, useColorScheme } from 'react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
-import { ThemeProvider, lightTokens } from '@/design-system';
+import { ThemeProvider, lightTokens, type ThemePreference } from '@/design-system';
 import { NotificationProvider } from '@/providers/notification-provider';
-import { Sheet, Dialog } from '../AppModal';
+import { Sheet, Dialog, ModalScreen } from '../AppModal';
 import { ReportModal } from '../../ReportModal';
 
 const METRICS: Metrics = {
@@ -19,16 +19,20 @@ const METRICS: Metrics = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
-function renderWithProviders(node: React.ReactElement) {
-  return render(
+function withProviders(node: React.ReactElement, preference?: ThemePreference) {
+  return (
     <SafeAreaProvider initialMetrics={METRICS}>
-      <ThemeProvider>
+      <ThemeProvider initialPreference={preference}>
         {/* ReportModal reports its outcome through the designed alert modal
             rather than the Android system dialog, so it needs the provider. */}
         <NotificationProvider>{node}</NotificationProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
+}
+
+function renderWithProviders(node: React.ReactElement, preference?: ThemePreference) {
+  return render(withProviders(node, preference));
 }
 
 describe.each([
@@ -45,7 +49,7 @@ describe.each([
       </Overlay>
     );
 
-    fireEvent(screen.UNSAFE_getByType(require('react-native').Modal), 'requestClose');
+    fireEvent(screen.UNSAFE_getByType(Modal), 'requestClose');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -55,7 +59,7 @@ describe.each([
         <Text>Body</Text>
       </Overlay>
     );
-    const modal = screen.UNSAFE_getByType(require('react-native').Modal);
+    const modal = screen.UNSAFE_getByType(Modal);
     expect(modal.props.statusBarTranslucent).toBe(true);
   });
 
@@ -82,9 +86,12 @@ describe.each([
     expect(close.props.accessibilityRole).toBe('button');
     expect(close.props.accessibilityLabel).toBe('Close');
 
-    const style = close.props.style;
-    const flat = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style;
-    expect(flat.minHeight).toBeGreaterThanOrEqual(44);
+    // The close control is the shared `IconButton`: its box (`h-N`, 4N px on the
+    // spacing grid) plus its hit slop is what a fingertip gets.
+    const box = Number((/\bh-(\d+)\b/.exec(close.props.className ?? '') ?? [])[1]) * 4;
+    const slop = close.props.hitSlop;
+    const reach = typeof slop === 'number' ? slop * 2 : (slop?.top ?? 0) + (slop?.bottom ?? 0);
+    expect(box + reach).toBeGreaterThanOrEqual(44);
 
     fireEvent.press(close);
     expect(onClose).toHaveBeenCalled();
@@ -157,6 +164,137 @@ describe('Sheet', () => {
     const style = screen.getByTestId('sheet').props.style;
     const flat = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style;
     expect(flat.paddingBottom).toBe(METRICS.insets.bottom);
+  });
+});
+
+describe('ModalScreen', () => {
+  // The full-screen page. Three flows drew their own: two `pageSheet` modals,
+  // which is iOS-only, and the payment page.
+  it('announces its title as a heading and closes from its button and from Back', () => {
+    const onClose = jest.fn();
+    renderWithProviders(
+      <ModalScreen visible onClose={onClose} title="Raise a cause" testID="page">
+        <Text>Body</Text>
+      </ModalScreen>
+    );
+
+    expect(screen.getByRole('header', { name: 'Raise a cause' })).toBeTruthy();
+    expect(screen.getByTestId('page').props.accessibilityViewIsModal).toBe(true);
+    fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    fireEvent(screen.UNSAFE_getByType(Modal), 'requestClose');
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses to close while something is in flight', () => {
+    // A member who closed the payment page mid-payment had no way back to the outcome.
+    const onClose = jest.fn();
+    renderWithProviders(
+      <ModalScreen visible onClose={onClose} title="Review and pay" closeDisabled>
+        <Text>Sending…</Text>
+      </ModalScreen>
+    );
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close.props.accessibilityState).toMatchObject({ disabled: true });
+    fireEvent.press(close);
+    fireEvent(screen.UNSAFE_getByType(Modal), 'requestClose');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('reserves both safe areas', () => {
+    renderWithProviders(
+      <ModalScreen visible onClose={() => {}} title="Cause details" testID="page" footer={<Text>Footer</Text>}>
+        <Text>Body</Text>
+      </ModalScreen>
+    );
+    expect(screen.getByTestId('page').props.style).toMatchObject({ paddingTop: METRICS.insets.top });
+  });
+});
+
+describe('the status bar of a modal’s window, on Android', () => {
+  // A modal opens a window of its own, and React Native copies the screen's
+  // status-bar style onto it by reading a flag it never writes, so on Android
+  // 12–14 every modal got white icons, invisible on a light page. The
+  // primitives send a style for what is under the icons once the window is up,
+  // which is when React Native's StatusBar reaches it, and take it back when
+  // the modal goes.
+  let pushed: { barStyle?: string }[];
+  let popped: unknown[];
+
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    pushed = [];
+    popped = [];
+    jest.spyOn(StatusBar, 'pushStackEntry').mockImplementation((props) => {
+      pushed.push({ ...props });
+      return { entry: pushed.length } as unknown as ReturnType<typeof StatusBar.pushStackEntry>;
+    });
+    jest.spyOn(StatusBar, 'popStackEntry').mockImplementation((entry) => {
+      popped.push(entry);
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  const page = (visible: boolean) => (
+    <ModalScreen visible={visible} onClose={() => {}} title="Raise a cause">
+      <Text>Body</Text>
+    </ModalScreen>
+  );
+
+  it('gives a full-screen page dark icons on its light page, and lets them go on close', () => {
+    const { rerender } = renderWithProviders(page(true), 'light');
+    fireEvent(screen.UNSAFE_getByType(Modal), 'show');
+    expect(pushed).toEqual([{ barStyle: 'dark-content' }]);
+
+    rerender(withProviders(page(false), 'light'));
+    expect(popped).toEqual([{ entry: 1 }]);
+  });
+
+  it('gives a full-screen page light icons on its dark page', () => {
+    // The scheme in effect is React Native's `useColorScheme`, not the stored
+    // preference, and the Jest preset's stand-in for it answers light.
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+    renderWithProviders(page(true), 'dark');
+    fireEvent(screen.UNSAFE_getByType(Modal), 'show');
+    expect(pushed).toEqual([{ barStyle: 'light-content' }]);
+  });
+
+  it.each([
+    ['Sheet', Sheet],
+    ['Dialog', Dialog],
+  ] as const)('gives a %s light icons over its scrim, and gives the bar back when it goes', (_name, Overlay) => {
+    // The scrim is dark in both schemes: over the light one, dark icons
+    // measured 2.4:1 against it and white ones about 5.7:1.
+    const { unmount } = renderWithProviders(
+      <Overlay visible onClose={() => {}} title="Choose">
+        <Text>Body</Text>
+      </Overlay>,
+      'light'
+    );
+    fireEvent(screen.UNSAFE_getByType(Modal), 'show');
+    expect(pushed).toEqual([{ barStyle: 'light-content' }]);
+
+    unmount();
+    expect(popped).toEqual([{ entry: 1 }]);
+  });
+
+  it('leaves nothing behind when the show arrives after the modal has closed', () => {
+    const { rerender } = renderWithProviders(page(true), 'light');
+    const lateShow = screen.UNSAFE_getByType(Modal).props.onShow;
+    rerender(withProviders(page(false), 'light'));
+    act(() => lateShow());
+    expect(pushed).toEqual([]);
+  });
+
+  it('leaves iOS alone, where a modal takes the app’s style itself', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    renderWithProviders(page(true), 'light');
+    fireEvent(screen.UNSAFE_getByType(Modal), 'show');
+    expect(pushed).toEqual([]);
   });
 });
 

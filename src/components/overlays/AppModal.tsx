@@ -16,11 +16,18 @@
 //   * none marked itself as a modal to assistive technology, so a screen
 //     reader could wander into the screen behind the sheet.
 //
-// These two components decide all of that once. `Sheet` is the bottom-anchored
+// These components decide all of that once. `Sheet` is the bottom-anchored
 // form (35 of the 48 were this); `Dialog` is the centred confirmation (13 were).
+// `ModalScreen` is the full-screen page a few flows need. Those had been raw
+// `Modal`s with `presentationStyle="pageSheet"`, which is iOS-only, so on
+// Android each was a full-screen modal with a header of its own.
+//
+// Visual audit, Wave 2 (VI-023): 31 raw `Modal`s were still left, with ten scrim
+// values between them. Every overlay now comes through here: one scrim (the
+// `scrim` token), one grab handle, one header with one close button.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -28,14 +35,16 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
+  type StatusBarStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
+import { IconButton } from '@/components/IconButton';
 
 interface OverlayBaseProps {
   visible: boolean;
@@ -62,6 +71,63 @@ interface OverlayBaseProps {
   testID?: string;
 }
 
+/**
+ * The status bar of the window a modal opens, on Android.
+ *
+ * Every `Modal` opens a window of its own, and React Native copies the
+ * activity's status-bar style onto it as it opens. On Android 12 to 14 that
+ * copy reads the wrong flag. React Native sets the style through
+ * `WindowInsetsController.setSystemBarsAppearance`, but reads it back through
+ * androidx.core, whose `isAppearanceLightStatusBars` on API 30–34 returns the
+ * legacy `SYSTEM_UI_FLAG_LIGHT_STATUS_BAR`, a flag React Native never sets. The
+ * read was always false, so every modal window got white icons, invisible on
+ * the light full-screen pages (Raise a cause, the payment page). Measured on
+ * API 34, 9 Dec 2026: the activity window at `apr=LIGHT_STATUS_BARS`, every
+ * modal window at `apr=LIGHT_NAVIGATION_BARS` alone.
+ *
+ * The copy runs before the window first draws, so nothing set in advance
+ * survives it; a theme default was tried and was overwritten. A style sent
+ * after the window is shown does reach it, because React Native applies each
+ * style it is sent to the activity and to every open modal window. So on
+ * `onShow` this pushes an entry onto React Native's status-bar stack, and pops
+ * it when the modal closes or goes away with its screen.
+ *
+ * The style is for what lies under the icons. A sheet or dialog is seen
+ * through its scrim, which is dark in both schemes, so its icons are light:
+ * over the light scheme's scrim, dark icons measured 2.4:1 against it and
+ * white ones about 5.7:1. A full-screen page covers the screen with its own
+ * background, so its icons follow the scheme.
+ */
+function useModalStatusBar(visible: boolean, barStyle: StatusBarStyle): () => void {
+  const entry = useRef<ReturnType<typeof StatusBar.pushStackEntry> | null>(null);
+  const isVisible = useRef(visible);
+
+  const release = useCallback(() => {
+    if (!entry.current) return;
+    StatusBar.popStackEntry(entry.current);
+    entry.current = null;
+  }, []);
+
+  useEffect(() => {
+    isVisible.current = visible;
+    if (!visible) release();
+  }, [visible, release]);
+
+  useEffect(() => release, [release]);
+
+  // The scheme changed while the page was open.
+  useEffect(() => {
+    if (entry.current) entry.current = StatusBar.replaceStackEntry(entry.current, { barStyle });
+  }, [barStyle]);
+
+  return useCallback(() => {
+    // A show that arrives after the modal was closed must not leave an entry behind.
+    if (Platform.OS !== 'android' || !isVisible.current) return;
+    release();
+    entry.current = StatusBar.pushStackEntry({ barStyle });
+  }, [barStyle, release]);
+}
+
 /** Shared backdrop. One value, from the token set, for every overlay. */
 function Backdrop({
   onPress,
@@ -71,7 +137,7 @@ function Backdrop({
   dismissable: boolean;
 }) {
   const { tokens } = useTheme();
-  const style = [StyleSheet.absoluteFill, { backgroundColor: tokens.color.surface.overlay }];
+  const style = [StyleSheet.absoluteFill, { backgroundColor: tokens.color.scrim }];
 
   // A non-dismissable scrim is a plain View, not a Pressable with no handler:
   // an inert Pressable still swallows the touch and still reads as an
@@ -124,18 +190,8 @@ function OverlayHeader({
           </Text>
         )}
       </View>
-      <Pressable
-        testID="overlay-close"
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-        // 44pt target: the close control was frequently a bare glyph with a
-        // tap area smaller than a fingertip.
-        hitSlop={8}
-        style={{ minWidth: 44, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' }}
-      >
-        <Ionicons name="close" size={24} color={tokens.color.text.secondary} />
-      </Pressable>
+      {/* 44pt to touch: the close control was often a bare glyph smaller than a fingertip. */}
+      <IconButton testID="overlay-close" icon="close" label="Close" onPress={onClose} className="-mr-2" />
     </View>
   );
 }
@@ -165,6 +221,7 @@ export function Sheet({
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
+  const onShow = useModalStatusBar(visible, 'light-content');
 
   // Pixels, not percentages (13 Oct 2026). The sheet's parent is a
   // KeyboardAvoidingView that only wraps its content, so "85%" had no height
@@ -211,6 +268,7 @@ export function Sheet({
       transparent
       animationType="slide"
       onRequestClose={onClose}
+      onShow={onShow}
       // Both edges, and the second was missing.
       //
       // `statusBarTranslucent` extends the backdrop under the status bar;
@@ -256,6 +314,13 @@ export function Sheet({
             }}
             className="rounded-t-3xl w-full"
           >
+            {/* One grab handle on every sheet. Decorative: a sheet closes from its
+                header, its scrim or Back, so a screen reader is not sent to it. */}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              className="self-center w-9 h-1 rounded-full bg-line mt-3"
+            />
             {scrollable ? (
               <ScrollView
                 contentContainerStyle={{ padding: tokens.spacing[6] }}
@@ -301,9 +366,11 @@ export function Dialog({
   children,
   footer,
   dismissOnBackdropPress = true,
+  scrollable = true,
   testID,
 }: OverlayBaseProps) {
   const { tokens } = useTheme();
+  const onShow = useModalStatusBar(visible, 'light-content');
 
   return (
     <Modal
@@ -311,6 +378,7 @@ export function Dialog({
       transparent
       animationType="fade"
       onRequestClose={onClose}
+      onShow={onShow}
       statusBarTranslucent
       navigationBarTranslucent
     >
@@ -327,12 +395,111 @@ export function Dialog({
             maxHeight: '80%',
             ...tokens.shadow.floating,
           }}
-          className="w-full"
+          // A dialog does not stretch across a tablet.
+          className="w-full max-w-[420px]"
         >
           <OverlayHeader title={title} subtitle={subtitle} onClose={onClose} />
-          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          {/* A body with its own list (a year picker) must not sit inside a ScrollView:
+              nested virtualised lists fight over the gesture. It may shrink instead, so
+              the list scrolls within the dialog's height cap. */}
+          {scrollable ? (
+            <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          ) : (
+            <View style={{ flexShrink: 1 }}>{children}</View>
+          )}
           {footer ? <View style={{ marginTop: tokens.spacing[4] }}>{footer}</View> : null}
         </View>
+      </View>
+    </Modal>
+  );
+}
+
+/**
+ * A full-screen page that slides up over the screen: a form or a detail that
+ * needs the whole height, such as raising a cause or paying.
+ *
+ * It reserves both safe areas, draws one header with one close button, and lifts
+ * its body above the keyboard. `closeDisabled` refuses Back and disables the
+ * close button while something is in flight; the payment flow needs that,
+ * because a member who closed the page mid-payment had no way back to the
+ * outcome.
+ */
+export function ModalScreen({
+  visible,
+  onClose,
+  title,
+  children,
+  footer,
+  closeDisabled = false,
+  scrollable = true,
+  testID,
+}: Omit<OverlayBaseProps, 'title' | 'subtitle' | 'dismissOnBackdropPress'> & {
+  /** Required: a full-screen page always says what it is. */
+  title: string;
+  /** Refuse Back and disable the close button, e.g. while a payment is sent. */
+  closeDisabled?: boolean;
+}) {
+  const { tokens, colorScheme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const close = closeDisabled ? () => undefined : onClose;
+  const gutter = tokens.spacing[5];
+  const onShow = useModalStatusBar(visible, colorScheme === 'dark' ? 'light-content' : 'dark-content');
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={close}
+      onShow={onShow}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      <View
+        testID={testID}
+        accessibilityViewIsModal
+        style={{ flex: 1, backgroundColor: tokens.color.surface.background, paddingTop: insets.top }}
+      >
+        <View
+          style={{ borderBottomColor: tokens.color.border.default, paddingLeft: gutter, paddingRight: gutter - 8 }}
+          className="flex-row items-center justify-between py-2 border-b"
+        >
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            style={{ color: tokens.color.text.primary }}
+            className="flex-1 text-lg font-bold pr-3"
+          >
+            {title}
+          </Text>
+          <IconButton testID="overlay-close" icon="close" label="Close" onPress={close} disabled={closeDisabled} />
+        </View>
+
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          {scrollable ? (
+            <ScrollView
+              contentContainerStyle={{ padding: gutter, paddingBottom: footer ? gutter : insets.bottom + gutter }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={{ flex: 1 }}>{children}</View>
+          )}
+
+          {footer ? (
+            <View
+              style={{
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderTopColor: tokens.color.border.default,
+                paddingHorizontal: gutter,
+                paddingTop: tokens.spacing[4],
+                paddingBottom: insets.bottom + tokens.spacing[4],
+              }}
+            >
+              {footer}
+            </View>
+          ) : null}
+        </KeyboardAvoidingView>
       </View>
     </Modal>
   );

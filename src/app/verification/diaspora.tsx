@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, Platform, Modal, FlatList, TouchableWithoutFeedback, KeyboardAvoidingView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, Platform, FlatList, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon } from '@/components/Icon';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
+import { Sheet } from '@/components/overlays/AppModal';
 import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
@@ -644,113 +645,82 @@ export default function DiasporaVerificationWizard() {
       </ScrollView>
 
       {/* Reusable Country Dropdown Modal */}
-      <Modal
+      <Sheet
         visible={activePickerField !== null}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => {
+        onClose={() => {
           setActivePickerField(null);
           setCountrySearchQuery('');
         }}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => {
-            setActivePickerField(null);
-            setCountrySearchQuery('');
-          }}
-          className="flex-1 justify-end bg-black/50"
-        >
-          <TouchableWithoutFeedback>
-            <View className="bg-surface-card rounded-t-[32px] h-[80%] max-h-[600px] p-6 shadow-2xl w-full">
-            {/* Drag Handle Indicator */}
-            <View className="w-12 h-1 bg-subtle rounded-full mx-auto mb-5" />
+        title={`Select ${activePickerField === 'nationality' ? 'Nationality' : activePickerField === 'residenceCountry' ? 'Residence Country' : 'Issue Country'}`}
+        height="80%"
+        scrollable={false}
+        testID="country-picker-sheet"
+      >
+        {/* Search Input */}
+        <View className="bg-surface-background border border-subtle rounded-2xl px-4 py-3 flex-row items-center mb-4 h-12">
+          <Text className="text-sm mr-2">🔍</Text>
+          <TextInput
+            value={countrySearchQuery}
+            onChangeText={setCountrySearchQuery}
+            placeholder="Search countries..."
+            className="flex-1 text-xs font-semibold text-content-strong p-0 h-full"
+            placeholderTextColor={tokens.color.text.placeholder}
+            autoFocus
+          />
+          {countrySearchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setCountrySearchQuery('')} className="p-1">
+              <Text className="text-xs text-content-faint font-bold">✕</Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
-            <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-lg font-bold text-content-primary">
-                Select {activePickerField === 'nationality' ? 'Nationality' : activePickerField === 'residenceCountry' ? 'Residence Country' : 'Issue Country'}
-              </Text>
+        {/* List */}
+        <FlatList
+          data={allCountries.filter((c) =>
+            c.name.toLowerCase().includes(countrySearchQuery.toLowerCase())
+          )}
+          keyExtractor={(item) => item.code}
+          initialNumToRender={20}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => {
+            const isSelected =
+              (activePickerField === 'nationality' && nationality === item.code) ||
+              (activePickerField === 'residenceCountry' && residenceCountry === item.code) ||
+              (activePickerField === 'issueCountry' && issueCountry === item.code);
+            return (
               <TouchableOpacity
                 onPress={() => {
+                  // The **code**, not the name. `SubmitVerificationCommand`
+                  // validates each of these as two characters, so a name
+                  // here was a 400 on every submission.
+                  if (activePickerField === 'nationality') {
+                    setNationality(item.code);
+                  } else if (activePickerField === 'residenceCountry') {
+                    setResidenceCountry(item.code);
+                  } else if (activePickerField === 'issueCountry') {
+                    setIssueCountry(item.code);
+                  }
                   setActivePickerField(null);
                   setCountrySearchQuery('');
                 }}
-                className="p-1"
+                className="flex-row items-center py-3 border-b border-faint active:bg-surface-background px-1"
               >
-                <Text className="text-content-faint font-bold text-xs uppercase tracking-wider">Close</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Search Input */}
-            <View className="bg-surface-background border border-subtle rounded-2xl px-4 py-3 flex-row items-center mb-4 h-12">
-              <Text className="text-sm mr-2">🔍</Text>
-              <TextInput
-                value={countrySearchQuery}
-                onChangeText={setCountrySearchQuery}
-                placeholder="Search countries..."
-                className="flex-1 text-xs font-semibold text-content-strong p-0 h-full"
-                placeholderTextColor={tokens.color.text.placeholder}
-                autoFocus
-              />
-              {countrySearchQuery.length > 0 && (
-                <TouchableOpacity onPress={() => setCountrySearchQuery('')} className="p-1">
-                  <Text className="text-xs text-content-faint font-bold">✕</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-
-            {/* List */}
-            <FlatList
-              data={allCountries.filter((c) =>
-                c.name.toLowerCase().includes(countrySearchQuery.toLowerCase())
-              )}
-              keyExtractor={(item) => item.code}
-              initialNumToRender={20}
-              keyboardShouldPersistTaps="handled"
-              renderItem={({ item }) => {
-                const isSelected = 
-                  (activePickerField === 'nationality' && nationality === item.code) ||
-                  (activePickerField === 'residenceCountry' && residenceCountry === item.code) ||
-                  (activePickerField === 'issueCountry' && issueCountry === item.code);
-                return (
-                  <TouchableOpacity
-                    onPress={() => {
-                      // The **code**, not the name. `SubmitVerificationCommand`
-                      // validates each of these as two characters, so a name
-                      // here was a 400 on every submission.
-                      if (activePickerField === 'nationality') {
-                        setNationality(item.code);
-                      } else if (activePickerField === 'residenceCountry') {
-                        setResidenceCountry(item.code);
-                      } else if (activePickerField === 'issueCountry') {
-                        setIssueCountry(item.code);
-                      }
-                      setActivePickerField(null);
-                      setCountrySearchQuery('');
-                    }}
-                    className="flex-row items-center py-3 border-b border-faint active:bg-surface-background px-1"
-                  >
-                    {/* Centered Flag Circular Shield */}
-                    <View className="w-8 h-8 rounded-full bg-surface-background border border-faint items-center justify-center mr-3">
-                      <Text className="text-base text-content-strong">{item.flag}</Text>
-                    </View>
-                    <Text className="text-xs font-bold text-content-strong flex-1">{item.name}</Text>
-                    {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
-                  </TouchableOpacity>
-                );
-              }}
-              ListEmptyComponent={() => (
-                <View className="p-8 items-center">
-                  <Text className="text-xs text-content-muted font-bold">No countries found</Text>
+                {/* Centered Flag Circular Shield */}
+                <View className="w-8 h-8 rounded-full bg-surface-background border border-faint items-center justify-center mr-3">
+                  <Text className="text-base text-content-strong">{item.flag}</Text>
                 </View>
-              )}
-            />
-          </View>
-        </TouchableWithoutFeedback>
-      </TouchableOpacity>
-    </Modal>
+                <Text className="text-xs font-bold text-content-strong flex-1">{item.name}</Text>
+                {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
+              </TouchableOpacity>
+            );
+          }}
+          ListEmptyComponent={() => (
+            <View className="p-8 items-center">
+              <Text className="text-xs text-content-muted font-bold">No countries found</Text>
+            </View>
+          )}
+        />
+      </Sheet>
 
       <WizardFooter
         onBack={step > 0 ? prevStep : undefined}

@@ -35,12 +35,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Sheet } from '@/components/overlays/AppModal';
 import { SimulationMarker } from './IntegrationNotices';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type {
   IntegrationConsentCopy,
   IntegrationMode,
@@ -124,119 +124,95 @@ export function ConsentSheet({
   onAccept,
   onDecline,
 }: ConsentSheetProps) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onDecline}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <View className="flex-1 justify-end bg-black/40">
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={onDecline}
-          accessibilityLabel={`Close without connecting ${integrationName}`}
-        />
-
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="rounded-t-3xl max-h-[88%]"
-          testID="integration-consent-sheet"
-        >
-          <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 8 }}>
-            {/* The heading names the integration; the button names the action.
-                They said the same words until a test found the duplicate, and a
-                screen reader was announcing "Connect Apple Calendar" twice —
-                once as a heading with nothing to do, once as the control. */}
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-xl font-bold tracking-tight mb-1"
-              accessibilityRole="header"
-            >
-              {integrationName}
-            </Text>
-
-            {/* Rendered before the consent text, not after. A member reading
-                what they are agreeing to needs to know first whether it is
-                real — §69. */}
-            <View className="mb-4">
-              <SimulationMarker mode={mode} />
-            </View>
-
-            <ConsentBlock
-              icon="eye-outline"
-              tone={tokens.color.info.default}
-              title="What Diaspora will access"
-              items={consent.accesses}
-            />
-
-            <ConsentBlock
-              icon="help-circle-outline"
-              tone={tokens.color.info.default}
-              title="Why"
-              items={consent.reasons}
-            />
-
-            <ConsentBlock
-              icon="save-outline"
-              tone={tokens.color.text.secondary}
-              title="What Diaspora keeps"
-              items={consent.stores}
-            />
-
-            {/* Equal weight, its own block. See the file header. */}
-            <ConsentBlock
-              icon="shield-checkmark-outline"
-              tone={tokens.color.success.default}
-              title="What Diaspora never keeps"
-              items={consent.doesNotStore}
-            />
-
-            {permissions.length > 0 ? (
-              <>
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold uppercase tracking-widest mt-4 mb-2"
-                >
-                  Permissions
-                </Text>
-                <PermissionExplainer permissions={permissions} />
-              </>
-            ) : null}
-
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-2xl border p-3.5 mt-2"
-            >
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-xs font-semibold leading-relaxed"
-              >
-                {consent.privacyNote}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-xs font-semibold leading-relaxed mt-2"
-              >
-                {consent.disconnectSummary}
-              </Text>
-            </View>
-          </ScrollView>
-
-          <View
-            style={{ borderTopColor: tokens.color.border.default, paddingBottom: insets.bottom + 16 }}
-            className="border-t px-6 pt-4"
-          >
-            {/* Names the action. Never "Continue" — §37. */}
-            <Button label={`Connect ${integrationName}`} onPress={onAccept} />
-            <Button label="Not now" variant="ghost" onPress={onDecline} className="mt-2" />
-          </View>
-        </View>
+    <Sheet
+      visible={visible}
+      onClose={onDecline}
+      // The heading names the integration; the button names the action. They
+      // said the same words until a test found the duplicate, and a screen
+      // reader was announcing "Connect Apple Calendar" twice — once as a
+      // heading with nothing to do, once as the control.
+      title={integrationName}
+      testID="integration-consent-sheet"
+      footer={
+        <>
+          {/* Names the action. Never "Continue" — §37. */}
+          <Button label={`Connect ${integrationName}`} onPress={onAccept} />
+          <Button label="Not now" variant="ghost" onPress={onDecline} className="mt-2" />
+        </>
+      }
+    >
+      {/* Rendered before the consent text, not after. A member reading
+          what they are agreeing to needs to know first whether it is
+          real — §69. */}
+      <View className="mb-4">
+        <SimulationMarker mode={mode} />
       </View>
-    </Modal>
+
+      <ConsentBlock
+        icon="eye-outline"
+        tone={tokens.color.info.default}
+        title="What Diaspora will access"
+        items={consent.accesses}
+      />
+
+      <ConsentBlock
+        icon="help-circle-outline"
+        tone={tokens.color.info.default}
+        title="Why"
+        items={consent.reasons}
+      />
+
+      <ConsentBlock
+        icon="save-outline"
+        tone={tokens.color.text.secondary}
+        title="What Diaspora keeps"
+        items={consent.stores}
+      />
+
+      {/* Equal weight, its own block. See the file header. */}
+      <ConsentBlock
+        icon="shield-checkmark-outline"
+        tone={tokens.color.success.default}
+        title="What Diaspora never keeps"
+        items={consent.doesNotStore}
+      />
+
+      {permissions.length > 0 ? (
+        <>
+          <Text
+            style={{ color: tokens.color.text.placeholder }}
+            className="text-[11px] font-bold uppercase tracking-widest mt-4 mb-2"
+          >
+            Permissions
+          </Text>
+          <PermissionExplainer permissions={permissions} />
+        </>
+      ) : null}
+
+      <View
+        style={{
+          backgroundColor: tokens.color.surface.card,
+          borderColor: tokens.color.border.default,
+        }}
+        className="rounded-2xl border p-3.5 mt-2"
+      >
+        <Text
+          style={{ color: tokens.color.text.secondary }}
+          className="text-xs font-semibold leading-relaxed"
+        >
+          {consent.privacyNote}
+        </Text>
+        <Text
+          style={{ color: tokens.color.text.placeholder }}
+          className="text-xs font-semibold leading-relaxed mt-2"
+        >
+          {consent.disconnectSummary}
+        </Text>
+      </View>
+    </Sheet>
   );
 }
 

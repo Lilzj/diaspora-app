@@ -4,9 +4,9 @@
 
 import React from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, TouchableOpacity, Modal, Pressable, Platform } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { useSheetInset } from '@/components/layout/bottom-inset';
+import { Sheet } from '@/components/overlays/AppModal';
 
 interface Props {
   visible: boolean;
@@ -24,7 +24,6 @@ const OPTIONS = [
 ];
 
 export function AttachmentPicker({ visible, onClose, onImageSelected, onDocumentSelected }: Props) {
-  const sheetInset = useSheetInset();
   const { showAlert } = useNotification();
   const handleOption = async (key: string) => {
     onClose();
@@ -68,42 +67,24 @@ export function AttachmentPicker({ visible, onClose, onImageSelected, onDocument
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <Pressable
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
-        onPress={onClose}
-      >
-        <Pressable onPress={() => {}}>
-          {/* `Platform.OS === 'ios' ? 34 : 24` was here. 24 is less than a
-              three-button navigation bar, so the bottom row of options sat
-              under it. */}
-          <View className="bg-surface-card rounded-t-3xl pt-2"
-            style={{ paddingBottom: sheetInset }}>
-            <View className="w-10 h-1 bg-subtle rounded-full self-center mb-6" />
-            <Text className="text-base font-bold text-content-primary px-6 mb-4">Attach</Text>
-
-            <View className="flex-row flex-wrap px-4 gap-4 pb-4">
-              {OPTIONS.map((opt) => (
-                <TouchableOpacity
-                  key={opt.key}
-                  onPress={() => handleOption(opt.key)}
-                  activeOpacity={0.75}
-                  className="items-center"
-                  style={{ width: 72 }}
-                >
-                  <View className="w-16 h-16 rounded-2xl bg-surface-muted border border-subtle items-center justify-center mb-1.5">
-                    <Text className="text-3xl">{opt.icon}</Text>
-                  </View>
-                  <Text className="text-[11px] font-bold text-content-strong text-center">{opt.label}</Text>
-                  <Text className="text-[11px] text-content-faint text-center">{opt.sublabel}</Text>
-                </TouchableOpacity>
-              ))}
+    <Sheet visible={visible} onClose={onClose} title="Attach">
+      <View className="flex-row flex-wrap justify-between gap-y-4">
+        {OPTIONS.map((opt) => (
+          <TouchableOpacity
+            key={opt.key}
+            onPress={() => handleOption(opt.key)}
+            activeOpacity={0.75}
+            className="items-center"
+            style={{ width: 72 }}
+          >
+            <View className="w-16 h-16 rounded-2xl bg-surface-muted border border-subtle items-center justify-center mb-1.5">
+              <Text className="text-3xl">{opt.icon}</Text>
             </View>
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+            <Text className="text-[11px] font-bold text-content-strong text-center">{opt.label}</Text>
+            <Text className="text-[11px] text-content-faint text-center">{opt.sublabel}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </Sheet>
   );
 }

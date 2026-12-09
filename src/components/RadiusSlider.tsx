@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { TouchableOpacity, Text, View, Modal, TouchableWithoutFeedback, ScrollView } from 'react-native';
+import { TouchableOpacity, Text, View, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useThemeTokens } from '@/design-system';
 import { palettes } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
+import { Sheet } from '@/components/overlays/AppModal';
 
 interface RadiusSliderProps {
   value: number; // in kilometers. -1 = City, -2 = Country
@@ -23,8 +22,6 @@ const RADIUS_OPTIONS = [
 ];
 
 export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
-  const tokens = useThemeTokens();
-  const insets = useSafeAreaInsets();
   const [isOpen, setIsOpen] = useState(false);
   const activeOption = RADIUS_OPTIONS.find((opt) => opt.value === value) || RADIUS_OPTIONS[3];
 
@@ -52,69 +49,41 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
       </TouchableOpacity>
 
       {/* Radius selector Bottom Sheet Modal */}
-      <Modal
+      <Sheet
         visible={isOpen}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setIsOpen(false)}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => setIsOpen(false)}
-          className="flex-1 justify-end bg-black/50"
+        onClose={() => setIsOpen(false)}
+        title="Select Discovery Radius"
+        height="55%"
+        scrollable={false}
+        testID="radius-sheet"
+      >
+        {/* Options List */}
+        <ScrollView
+          className="flex-1 py-1"
+          showsVerticalScrollIndicator={false}
         >
-          <TouchableWithoutFeedback>
-            <View className="bg-surface-card rounded-t-[32px] h-[55%] max-h-[480px] p-6 shadow-2xl w-full">
-              {/* Drag Handle Indicator */}
-              <View className="w-12 h-1 bg-subtle rounded-full mx-auto mb-5" />
-
-              <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-lg font-bold text-content-primary">Select Discovery Radius</Text>
-                <TouchableOpacity
-                  onPress={() => setIsOpen(false)}
-                  className="p-1"
-                >
-                  <Ionicons name="close" size={20} color={tokens.color.text.secondary} />
-                </TouchableOpacity>
-              </View>
-
-              {/* Options List */}
-              {/* The sheet runs to the bottom edge of the screen, so without
-                  this the last option sits under the gesture bar — confirmed on
-                  a 360x640 device, where "Country-wide" landed on the pill and
-                  a tap there is the system's, not the app's. */}
-              <ScrollView
-                className="flex-1 py-1"
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}
+          {RADIUS_OPTIONS.map((opt) => {
+            const isActive = value === opt.value;
+            return (
+              <TouchableOpacity
+                key={opt.label}
+                onPress={() => {
+                  onChange(opt.value);
+                  setIsOpen(false);
+                }}
+                className={`flex-row items-center justify-between p-3.5 my-1 rounded-2xl ${
+                  isActive ? 'bg-surface-muted' : 'active:bg-surface-background'
+                }`}
               >
-                {RADIUS_OPTIONS.map((opt) => {
-                  const isActive = value === opt.value;
-                  return (
-                    <TouchableOpacity
-                      key={opt.label}
-                      onPress={() => {
-                        onChange(opt.value);
-                        setIsOpen(false);
-                      }}
-                      className={`flex-row items-center justify-between p-3.5 my-1 rounded-2xl ${
-                        isActive ? 'bg-surface-muted' : 'active:bg-surface-background'
-                      }`}
-                    >
-                      <Text className={`text-xs font-bold ${isActive ? 'text-content-primary' : 'text-content-secondary'}`}>
-                        {opt.label}
-                      </Text>
-                      {isActive && <Icon name="checkmark" size="sm" tone="selection-control" />}
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          </TouchableWithoutFeedback>
-        </TouchableOpacity>
-      </Modal>
+                <Text className={`text-xs font-bold ${isActive ? 'text-content-primary' : 'text-content-secondary'}`}>
+                  {opt.label}
+                </Text>
+                {isActive && <Icon name="checkmark" size="sm" tone="selection-control" />}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </Sheet>
     </View>
   );
 }

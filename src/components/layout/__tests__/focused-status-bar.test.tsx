@@ -10,6 +10,13 @@
  * `FocusedStatusBar` renders the bar only while its screen is in front. The
  * first block holds it to that. The second holds every screen to it, because a
  * plain `<StatusBar>` anywhere but the root layout is the same bug again.
+ *
+ * The modal primitives are the one place that sets the bar imperatively
+ * (9 Dec 2026): React Native gives every modal window white icons on Android
+ * 12–14, and only a style sent once the window is up reaches it, so they push
+ * a stack entry on show and pop it on close. A push anywhere else that is not
+ * popped is the leak above by another route, so the last test holds that API
+ * to them.
  */
 
 import React from 'react';
@@ -69,6 +76,13 @@ const OWNERS = [path.join('app', '_layout.tsx'), path.join('components', 'layout
 /** A `StatusBar` element, from `expo-status-bar` or `react-native`. */
 const ELEMENT = /<StatusBar\b/;
 
+/** The imperative API of either library: a style set or pushed from code. */
+const IMPERATIVE =
+  /\bStatusBar\.(?:set\w+|pushStackEntry|popStackEntry|replaceStackEntry)\b|\bsetStatusBar(?:Style|Hidden|BackgroundColor|Translucent)\s*\(/;
+
+/** Pushes on show and pops on close; see the modal primitives. */
+const IMPERATIVE_OWNERS = [path.join('components', 'overlays', 'AppModal.tsx')];
+
 function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
@@ -92,5 +106,26 @@ describe('who sets the status bar', () => {
   it('read the whole app and found both owners', () => {
     expect(files.length).toBeGreaterThan(300);
     expect([...rendering].sort()).toEqual([...OWNERS].sort());
+  });
+
+  // Equal, not merely contained: the modal primitives must be found too, or
+  // a sweep that matched nothing would pass.
+  it('is set from code only by the modal primitives, which give it back on close', () => {
+    const imperative = files
+      .filter((file) => IMPERATIVE.test(withoutComments(fs.readFileSync(file, 'utf8'))))
+      .map((file) => path.relative(SRC, file));
+    expect(imperative).toEqual(IMPERATIVE_OWNERS);
+  });
+
+  it('recognises both libraries’ imperative calls', () => {
+    for (const call of [
+      'StatusBar.setBarStyle("dark-content")',
+      'StatusBar.pushStackEntry({})',
+      'StatusBar.setStyle("light")',
+      'setStatusBarStyle("dark")',
+    ]) {
+      expect(call).toMatch(IMPERATIVE);
+    }
+    expect('const bar = <StatusBar style="auto" />').not.toMatch(IMPERATIVE);
   });
 });
