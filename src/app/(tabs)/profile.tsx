@@ -7,6 +7,7 @@ import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { useMyReputation } from '@/hooks/trust';
 import { Avatar } from '@/components/Avatar';
 import { ReputationBadge } from '@/components/ReputationBadge';
+import { Icon } from '@/components/Icon';
 import { useExploreStore } from '@/store/explore';
 
 export default function ProfileScreen() {
@@ -86,9 +87,10 @@ export default function ProfileScreen() {
               {user?.fullName ?? 'Your profile'}
             </Text>
             {isVerifiedMember ? (
-              <Text className="text-xs bg-surface-muted text-success-default px-2 py-0.5 rounded font-bold">
-                ✓ VERIFIED
-              </Text>
+              <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded">
+                <Icon name="checkmark-circle" size="xs" tone="success" />
+                <Text className="text-xs text-success-default font-bold">VERIFIED</Text>
+              </View>
             ) : null}
           </View>
 
@@ -130,7 +132,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Profile. Your public page, your about section and your badges."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">👤</Text>
+              <Icon name="person-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Profile</Text>
                 <Text className="text-xs text-content-muted mt-0.5">Your public page, about and badges</Text>
@@ -157,7 +159,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Purchases and tenancies. What you have bought and where you rent."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🧾</Text>
+              <Icon name="receipt-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Purchases & tenancies</Text>
                 <Text className="text-xs text-content-muted mt-0.5">What you bought, where you rent, and rating them</Text>
@@ -177,7 +179,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Wallet. See your balance, transactions and payments."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">👛</Text>
+              <Icon name="wallet-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Wallet</Text>
                 <Text className="text-xs text-content-muted mt-0.5">Balance, transactions and payments</Text>
@@ -197,7 +199,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">📈</Text>
+              <Icon name="trending-up-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Grow</Text>
                 <Text className="text-xs text-content-muted mt-0.5">Promotions, plans and advertising</Text>
@@ -218,7 +220,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Analytics. What Diaspora can tell you about your content, your money and your community."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">📊</Text>
+              <Icon name="stats-chart-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Analytics</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -243,7 +245,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Creator Studio. Your standing, everything you have published, your organisations and your creator programme."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🎨</Text>
+              <Icon name="color-palette-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Creator Studio</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -260,7 +262,7 @@ export default function ProfileScreen() {
             className="w-full bg-surface-muted border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🛡️</Text>
+              <Icon name="shield-checkmark-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Trust & Safety Center</Text>
                 <Text className="text-xs text-content-muted mt-0.5">Manage verifications, sessions & privacy</Text>
@@ -280,7 +282,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Settings. Appearance, language, notifications and privacy."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">⚙️</Text>
+              <Icon name="settings-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Settings</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -305,7 +307,7 @@ export default function ProfileScreen() {
             accessibilityLabel="My applications. Roles you have applied to, and whether the employer has opened them."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">📄</Text>
+              <Icon name="document-text-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">My applications</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -326,7 +328,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Viewings. Requests to see your homes, and homes you asked to see."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🗓️</Text>
+              <Icon name="calendar-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Viewings</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -348,7 +350,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Work profile. An optional headline for employers, and who can find you."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">💼</Text>
+              <Icon name="briefcase-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Work profile</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -371,7 +373,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Hiring. Review applicants, shortlist, interview and make offers."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🏢</Text>
+              <Icon name="business-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Hiring</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -388,7 +390,7 @@ export default function ProfileScreen() {
             className="w-full bg-surface-muted border border-info-default/20 rounded-3xl p-4 flex-row items-center justify-between mb-4"
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🚀</Text>
+              <Icon name="rocket-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Explore Diaspora Hub</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -418,7 +420,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Automations. Set things up once and let Diaspora watch for you."
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">⚡</Text>
+              <Icon name="flash-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Automations</Text>
                 <Text className="text-xs text-content-muted mt-0.5">
@@ -439,7 +441,7 @@ export default function ProfileScreen() {
             testID="profile-saved"
           >
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-2xl mr-3">🔖</Text>
+              <Icon name="bookmark-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">Saved</Text>
                 <Text className="text-xs text-content-muted mt-0.5">

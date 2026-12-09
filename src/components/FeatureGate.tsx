@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useAuthStore } from '@/store/auth';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import { useThemeTokens } from '@/design-system';
 import { fixedColours, palettes } from '@/design-system/tokens';
 
@@ -73,7 +74,8 @@ export function LockedFeatureCard({ featureName, fullScreen = true }: LockedFeat
       >
         {/* Glowing Lock Badge */}
         <View style={styles.iconCircle}>
-          <Text style={styles.lockEmoji}>🔒</Text>
+          {/* `on-primary`: the circle is a fixed amber tint in both schemes. */}
+          <Icon name="lock-closed-outline" size="lg" tone="on-primary" />
         </View>
 
         {/* Headline */}
@@ -175,9 +177,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-  },
-  lockEmoji: {
-    fontSize: 28,
   },
   title: {
     fontSize: 18,

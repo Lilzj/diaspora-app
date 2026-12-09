@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { useThemeTokens } from '@/design-system';
 
 interface TagEditorProps {
@@ -58,7 +59,7 @@ export function TagEditor({ label, values, onChange, placeholder, max, maxLength
                 accessibilityLabel={`Remove ${value}`}
                 className="ml-1 px-1.5"
               >
-                <Text className="text-xs text-content-muted">✕</Text>
+                <Icon name="close" size="xs" tone="muted" />
               </TouchableOpacity>
             </View>
           ))}

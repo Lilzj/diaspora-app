@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
+import { Icon } from '@/components/Icon';
 import type { EventsTabs } from '@/components/screens/community-life-events/useEventsTabs';
 
 interface EventsTabBarProps {
@@ -15,21 +16,21 @@ export function EventsTabBar({ tabs }: EventsTabBarProps) {
   return (
     <View className="bg-surface-card border-b border-faint flex-row px-4 justify-between">
       {([
-        { key: 'events', label: 'Events', icon: '🎉' },
-        { key: 'directory', label: 'Directory', icon: '🏛' },
-        { key: 'calendar', label: 'Calendar', icon: '📅' },
-        { key: 'saved', label: 'Saved', icon: '⭐' },
+        { key: 'events', label: 'Events', icon: 'sparkles-outline' },
+        { key: 'directory', label: 'Directory', icon: 'business-outline' },
+        { key: 'calendar', label: 'Calendar', icon: 'calendar-outline' },
+        { key: 'saved', label: 'Saved', icon: 'star-outline' },
       ] as const).map((tab) => {
         const isActive = activeTab === tab.key;
         return (
           <TouchableOpacity
             key={tab.key}
             onPress={() => setActiveTab(tab.key)}
-            className={`flex-row items-center py-3.5 px-3 border-b-2 ${
+            className={`flex-row items-center gap-1.5 py-3.5 px-3 border-b-2 ${
                 isActive ? 'border-selection-indicator' : 'border-transparent'
               }`}
           >
-            <Text className="text-sm mr-1.5">{tab.icon}</Text>
+            <Icon name={tab.icon} size="xs" tone={isActive ? 'primary' : 'muted'} />
             <Text
               className={`text-xs font-bold ${
                   isActive ? 'text-content-primary' : 'text-content-muted'

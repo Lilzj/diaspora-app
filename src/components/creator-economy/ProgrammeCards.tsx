@@ -20,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { AmountDisplay } from '@/components/financial';
 import {
   formatPoints,
@@ -29,7 +30,7 @@ import {
   grantCategoryLabel,
   grantWindowLabel,
 } from '@/lib/domain/creator-economy';
-import { servedIcon } from '@/lib/platform/served-icon';
+import { servedIconName } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
 import { CreatorCard, CreatorProgressBar, CreatorStatusChip, useToneColours } from './CreatorPrimitives';
 import type {
@@ -115,7 +116,7 @@ export function MilestoneCard({
           style={{ backgroundColor: tokens.color.surface.elevated }}
           className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
         >
-          <Text className="text-xl">{servedIcon(milestone.icon, '🎯')}</Text>
+          <Icon name={servedIconName(milestone.icon, 'flag-outline')} size="sm" tone="primary" />
         </View>
 
         <View className="flex-1">
@@ -237,7 +238,7 @@ export function ChallengeCard({
           style={{ backgroundColor: tokens.color.surface.elevated }}
           className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
         >
-          <Text className="text-xl">{servedIcon(challenge.icon, '🏁')}</Text>
+          <Icon name={servedIconName(challenge.icon, 'flag-outline')} size="sm" tone="primary" />
         </View>
 
         <View className="flex-1">
@@ -486,20 +487,22 @@ export function GrantCard({
         </View>
 
         {grantWindow ? (
-          <Text
-            style={{
-              color:
-                grantWindow.tone === 'soon'
-                  ? tokens.color.warning.default
-                  : grantWindow.tone === 'closed'
-                    ? tokens.color.error.default
-                    : tokens.color.text.secondary,
-            }}
-            className="text-[11px] font-bold"
-          >
-            {grantWindow.tone === 'soon' ? '⏳ ' : ''}
-            {grantWindow.text}
-          </Text>
+          <View className="flex-row items-center gap-1">
+            {grantWindow.tone === 'soon' ? <Icon name="hourglass-outline" size="xs" tone="warning" /> : null}
+            <Text
+              style={{
+                color:
+                  grantWindow.tone === 'soon'
+                    ? tokens.color.warning.default
+                    : grantWindow.tone === 'closed'
+                      ? tokens.color.error.default
+                      : tokens.color.text.secondary,
+              }}
+              className="text-[11px] font-bold"
+            >
+              {grantWindow.text}
+            </Text>
+          </View>
         ) : null}
       </View>
 

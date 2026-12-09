@@ -2,6 +2,8 @@
 // Community Knowledge — Reputation System Types (Three-Dimensional)
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { IconName } from '@/components/Icon';
+
 export type ReputationLevel =
   | 'Member'
   | 'VerifiedResident'
@@ -155,30 +157,31 @@ export const REPUTATION_LEVEL_LABELS: Record<ReputationLevel, string> = {
   CommunityAmbassador: 'Community Ambassador',
 };
 
-export const REPUTATION_LEVEL_ICONS: Record<ReputationLevel, string> = {
-  Member: '👤',
-  VerifiedResident: '✅',
-  TrustedContributor: '🏅',
-  CommunityExpert: '⭐',
-  CommunityAmbassador: '🏆',
+/** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
+export const REPUTATION_LEVEL_ICON_NAMES: Record<ReputationLevel, IconName> = {
+  Member: 'person-outline',
+  VerifiedResident: 'checkmark-circle',
+  TrustedContributor: 'ribbon-outline',
+  CommunityExpert: 'star-outline',
+  CommunityAmbassador: 'trophy-outline',
 };
 
-export const DIMENSION_LABELS: Record<ReputationDimension, { label: string; icon: string; description: string }> = {
+export const DIMENSION_LABELS: Record<ReputationDimension, { label: string; iconName: IconName; description: string }> = {
   contribution: {
     label: 'Contribution',
-    icon: '📝',
+    iconName: 'create-outline',
     // XP, not "points": points are the wallet's word, for a balance that can
     // become money. These cards are reputation, and it cannot.
     description: 'XP earned by creating and maintaining content',
   },
   verification: {
     label: 'Verification',
-    icon: '✅',
+    iconName: 'checkmark-circle',
     description: 'XP from verifying who you are and where you live',
   },
   trust: {
     label: 'Trust',
-    icon: '🛡️',
+    iconName: 'shield-checkmark-outline',
     description: 'XP from how the community receives your contributions — can go down with moderation penalties',
   },
 };

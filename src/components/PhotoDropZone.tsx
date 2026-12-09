@@ -22,6 +22,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { fixedColours, statusColours } from '@/design-system/tokens';
+import { Icon, type IconName } from './Icon';
 
 interface PhotoDropZoneProps {
   /** The heading above the panel. Between the three of these, the only difference. */
@@ -30,8 +31,8 @@ interface PhotoDropZoneProps {
   prompt: string;
   /** Where the photograph can come from. The same everywhere, because it is. */
   hint?: string;
-  /** The picture on the empty panel. */
-  icon?: string;
+  /** The picture on the empty panel: an icon name, not an emoji (Wave 2c, VI-010). */
+  icon?: IconName;
   /** The photograph already chosen, if there is one. Fills the panel. */
   previewUri?: string | null;
   /** What the overlay says over a chosen photograph. */
@@ -65,9 +66,9 @@ export function PhotoDropZone({
   label,
   prompt,
   hint = 'Camera or Photo Gallery',
-  icon = '🖼️',
+  icon = 'image-outline',
   previewUri = null,
-  changeLabel = '📷 Change photo',
+  changeLabel = 'Change photo',
   busy = false,
   busyLabel,
   error = null,
@@ -109,7 +110,7 @@ export function PhotoDropZone({
           </View>
         ) : (
           <View className="items-center px-6">
-            <Text className="text-3xl mb-1.5">{icon}</Text>
+            <Icon name={icon} size="lg" tone="muted" style={{ marginBottom: 6 }} />
             <Text className="text-xs font-bold text-content-muted text-center">{prompt}</Text>
             <Text className="text-[11px] text-content-faint mt-1 font-semibold text-center">
               {hint}

@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { ReactionSummaryResponse } from './community-social';
+import type { IconName } from '@/components/Icon';
 import { palettes, statusColours } from '@/design-system/tokens';
 
 export type UpdateCategory =
@@ -198,21 +199,22 @@ export const UPDATE_CATEGORY_LABELS: Record<UpdateCategory, string> = {
   Other: 'Other',
 };
 
-export const UPDATE_CATEGORY_ICONS: Record<UpdateCategory, string> = {
-  Traffic: '🚗',
-  Police: '👮',
-  Immigration: '🛂',
-  Weather: '🌦️',
-  Education: '🎓',
-  Healthcare: '🏥',
-  Shopping: '🛒',
-  MarketPrices: '💲',
-  Employment: '💼',
-  Emergency: '🚨',
-  Community: '👥',
-  Transportation: '🚌',
-  Utilities: '⚡',
-  Other: '📌',
+/** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
+export const UPDATE_CATEGORY_ICON_NAMES: Record<UpdateCategory, IconName> = {
+  Traffic: 'car-outline',
+  Police: 'shield-outline',
+  Immigration: 'id-card-outline',
+  Weather: 'partly-sunny-outline',
+  Education: 'school-outline',
+  Healthcare: 'medkit-outline',
+  Shopping: 'cart-outline',
+  MarketPrices: 'cash-outline',
+  Employment: 'briefcase-outline',
+  Emergency: 'alert-circle-outline',
+  Community: 'people-outline',
+  Transportation: 'bus-outline',
+  Utilities: 'flash-outline',
+  Other: 'pin-outline',
 };
 
 export const URGENCY_COLORS: Record<UrgencyLevel, string> = {

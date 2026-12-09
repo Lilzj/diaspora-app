@@ -98,7 +98,7 @@ export default function EditEventScreen() {
     return (
       <Frame>
         <EmptyState
-          icon={notFound ? '🔍' : '📡'}
+          icon={notFound ? 'search' : 'cloud-offline-outline'}
           title={notFound ? 'Event not found' : 'Could not open this event'}
           description={notFound ? 'This event is not there any more.' : editErrorMessage(query.error)}
           action={notFound ? undefined : <Button label="Try again" onPress={() => void query.refetch()} />}
@@ -113,7 +113,7 @@ export default function EditEventScreen() {
   if (!isOrganiser) {
     return (
       <Frame>
-        <EmptyState icon="🔒" title="You can only edit your own events" description="This event is organised by someone else." />
+        <EmptyState icon="lock-closed-outline" title="You can only edit your own events" description="This event is organised by someone else." />
       </Frame>
     );
   }
@@ -122,7 +122,7 @@ export default function EditEventScreen() {
   if (locked) {
     return (
       <Frame>
-        <EmptyState icon="🗓️" title="This event cannot be edited" description={locked} />
+        <EmptyState icon="calendar-outline" title="This event cannot be edited" description={locked} />
       </Frame>
     );
   }
@@ -450,7 +450,7 @@ function Toggle({
         <Text className="text-sm font-bold text-content-primary">{label}</Text>
         {hint ? <Text className="text-xs text-content-muted mt-0.5">{hint}</Text> : null}
       </View>
-      <Text className="text-lg">{checked ? '✅' : '⬜'}</Text>
+      <Icon name={checked ? 'checkbox' : 'square-outline'} size="sm" tone={checked ? 'selection-control' : 'muted'} />
     </TouchableOpacity>
   );
 }

@@ -26,6 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { FilterChips } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -65,7 +66,7 @@ export default function EmbassyDirectoryScreen() {
 
       <View className="px-6 pt-3 pb-2 bg-surface-card border-b border-faint">
         <View className="flex-row items-center h-11 bg-surface-background border border-subtle rounded-2xl px-4 mb-3">
-          <Text className="text-base mr-2 text-content-faint">🔍</Text>
+          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
           <TextInput
             placeholder="Search by mission name or city"
             value={text}
@@ -156,7 +157,10 @@ function EmbassyRow({ embassy }: { embassy: EmbassyResponse }) {
           {embassy.name}
         </Text>
         {embassy.isVerified ? (
-          <Text className="text-[11px] font-bold text-success-default">🛡️ VERIFIED</Text>
+          <View className="flex-row items-center gap-1">
+            <Icon name="shield-checkmark" size="xs" tone="success" />
+            <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
+          </View>
         ) : null}
       </View>
 

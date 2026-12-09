@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Animated, StyleSheet, Dimensions } from '
 import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
 import { statusColours } from '@/design-system/tokens';
+import { Icon } from '@/components/Icon';
 
 interface ProgressiveUnlockCardProps {
   featureKey: string;
@@ -77,7 +78,7 @@ export const ProgressiveUnlockCard: React.FC<ProgressiveUnlockCardProps> = ({
     >
       {/* Visual icon representation */}
       <View className="w-10 h-10 bg-surface-muted rounded-full items-center justify-center mr-3 mt-0.5">
-        <Text className="text-xl">🏆</Text>
+        <Icon name="trophy-outline" size="sm" tone="primary" />
       </View>
 
       {/* Info Column */}
@@ -110,7 +111,7 @@ export const ProgressiveUnlockCard: React.FC<ProgressiveUnlockCardProps> = ({
         accessibilityRole="button"
         accessibilityLabel="Dismiss feature unlock announcement"
       >
-        <Text className="text-xs text-content-faint font-bold">✕</Text>
+        <Icon name="close" size="xs" tone="faint" />
       </TouchableOpacity>
     </Animated.View>
   );

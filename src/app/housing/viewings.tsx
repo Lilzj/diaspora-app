@@ -21,6 +21,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useThemeTokens } from '@/design-system';
@@ -288,10 +289,18 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
         </View>
       </View>
 
-      <Text className="text-sm text-content-secondary mt-1">
-        {side === 'landlord' ? counterparty : `Host: ${counterparty}`}
-        {side === 'landlord' && viewing.seekerIsVerified ? ' · ✓ Verified' : ''}
-      </Text>
+      <View className="flex-row items-center gap-1 mt-1">
+        <Text className="flex-shrink text-sm text-content-secondary">
+          {side === 'landlord' ? counterparty : `Host: ${counterparty}`}
+          {side === 'landlord' && viewing.seekerIsVerified ? ' ·' : ''}
+        </Text>
+        {side === 'landlord' && viewing.seekerIsVerified ? (
+          <>
+            <Icon name="checkmark-circle" size="xs" tone="secondary" />
+            <Text className="text-sm text-content-secondary">Verified</Text>
+          </>
+        ) : null}
+      </View>
 
       {viewing.status === 'Scheduled' && viewing.confirmedAt ? (
         <Text className="text-sm font-bold text-content-primary mt-2">

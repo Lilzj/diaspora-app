@@ -10,11 +10,11 @@ export { PollBlock } from './PollBlock';
 export { ReactionBar } from './ReactionBar';
 export { ReportContentSheet } from './ReportContentSheet';
 export {
-  categoryGlyph,
+  categoryIcon,
   categoryLabel,
   humanise,
   isUrgencyWorthBadging,
-  reactionGlyph,
+  reactionIcon,
   relativeTime,
   urgencyStyle,
   visibilityLabel,

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
 import type { ListState } from '@/components/ListState';
 
 import { useCreatorDirectory } from '@/hooks/creator-economy';
@@ -63,7 +64,7 @@ export function useContributorDirectory({ query, countryCode }: ContributorDirec
     rows: read ? directory.creators : NO_ROWS,
     heading: read ? (
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-        ⭐ Contributors
+        Contributors
       </Text>
     ) : null,
     state: {
@@ -131,16 +132,19 @@ export function ContributorRow({ creator }: { creator: PublicCreator }) {
         <Avatar uri={creator.avatarUrl} name={creator.displayName} size={44} />
       </View>
       <View className="flex-1">
-        <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>
-          {creator.displayName} {creator.isVerifiedCreator ? '✓' : ''}
-        </Text>
+        <View className="flex-row items-center gap-1">
+          <Text className="text-sm font-bold text-content-primary flex-shrink" numberOfLines={1}>
+            {creator.displayName}
+          </Text>
+          {creator.isVerifiedCreator ? <Icon name="checkmark-circle" size="xs" tone="primary" /> : null}
+        </View>
         <Text className="text-xs text-content-muted mt-0.5" numberOfLines={1}>
           {creator.contentPublished} published · {followers}{' '}
           {followers === 1 ? 'follower' : 'followers'}
           {creator.expertise.length > 0 ? ` · ${creator.expertise.slice(0, 2).join(', ')}` : ''}
         </Text>
       </View>
-      <Text className="text-content-faint text-lg">›</Text>
+      <Icon name="chevron-forward" size="xs" tone="faint" />
     </TouchableOpacity>
   );
 }

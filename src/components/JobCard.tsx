@@ -5,6 +5,7 @@ import { useSavedStore } from '@/store/saved';
 import type { JobCardResponse } from '@/types/jobs-hiring';
 import { Button } from './Button';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
+import { Icon } from './Icon';
 import { placeOf } from '@/lib/platform/listing-place';
 import { JOB_TYPE_LABELS, describeSalary, describeSchedule, lastOpenDay, placesLeftLabel } from '@/lib/api/job-detail-api';
 import { fixedColours } from '@/design-system/tokens';
@@ -206,8 +207,13 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
           <View className="bg-surface-background px-2 py-1 rounded-lg border border-faint">
             <Text className="text-[11px] font-bold text-content-muted uppercase">{employmentType}</Text>
           </View>
-          <TouchableOpacity onPress={handleSaveToggle} className="w-8 h-8 rounded-full bg-surface-background items-center justify-center border border-faint">
-            <Text className="text-xs">{saved ? '❤️' : '🤍'}</Text>
+          <TouchableOpacity
+            onPress={handleSaveToggle}
+            accessibilityRole="button"
+            accessibilityLabel={saved ? 'Remove from saved' : 'Save this job'}
+            className="w-8 h-8 rounded-full bg-surface-background items-center justify-center border border-faint"
+          >
+            <Icon name={saved ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
           </TouchableOpacity>
         </View>
 
@@ -216,8 +222,9 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
         </Text>
 
         <View className="flex-row items-center gap-1.5 mb-2 flex-wrap">
+          <Icon name="business-outline" size="xs" tone="muted" />
           <Text className="text-sm text-content-muted font-semibold" numberOfLines={1}>
-            🏢 {employer.name}
+            {employer.name}
           </Text>
           <CommunityTrustBadge
             profile={{
@@ -229,9 +236,12 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
           />
         </View>
 
-        <Text className="text-sm text-content-muted font-semibold mb-3">
-          📍 {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
-        </Text>
+        <View className="flex-row items-center gap-1 mb-3">
+          <Icon name="location-outline" size="xs" tone="muted" />
+          <Text className="text-sm text-content-muted font-semibold flex-shrink">
+            {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
+          </Text>
+        </View>
 
         {/* `mt-3` is the space the perks row took, which was always empty: no
             job card carries perks. */}
@@ -267,8 +277,13 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
 
         <View className="flex-row items-center">
           <Text className="text-[11px] text-content-faint font-semibold mr-3">{getDaysRemaining()}</Text>
-          <TouchableOpacity onPress={handleSaveToggle} className="p-1">
-            <Text className="text-base">{saved ? '❤️' : '🤍'}</Text>
+          <TouchableOpacity
+            onPress={handleSaveToggle}
+            accessibilityRole="button"
+            accessibilityLabel={saved ? 'Remove from saved' : 'Save this job'}
+            className="p-1"
+          >
+            <Icon name={saved ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
           </TouchableOpacity>
         </View>
       </View>
@@ -287,11 +302,17 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
             limit={1}
           />
         </View>
-        <Text className="text-sm text-content-muted font-semibold mt-1.5">
-          📍 {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
-        </Text>
+        <View className="flex-row items-center gap-1 mt-1.5">
+          <Icon name="location-outline" size="xs" tone="muted" />
+          <Text className="text-sm text-content-muted font-semibold flex-shrink">
+            {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
+          </Text>
+        </View>
         {simpleLine ? (
-          <Text className="text-sm text-content-muted font-semibold mt-1">🗓 {simpleLine}</Text>
+          <View className="flex-row items-center gap-1 mt-1">
+            <Icon name="calendar-outline" size="xs" tone="muted" />
+            <Text className="text-sm text-content-muted font-semibold flex-shrink">{simpleLine}</Text>
+          </View>
         ) : null}
       </View>
 
@@ -309,9 +330,11 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
         <View className="flex-row gap-2 shrink-0">
           <TouchableOpacity
             onPress={handleShare}
+            accessibilityRole="button"
+            accessibilityLabel="Share this job"
             className="w-10 h-10 bg-surface-background border border-subtle rounded-xl items-center justify-center active:bg-surface-muted"
           >
-            <Text className="text-sm">↗️</Text>
+            <Icon name="share-outline" size="xs" tone="primary" />
           </TouchableOpacity>
           {/* "Quick Apply" promised a one-tap application this card cannot
               make. It opens the posting, where the wired apply lives. */}

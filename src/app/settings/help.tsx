@@ -39,25 +39,25 @@ export default function HelpSettingsScreen() {
         <SettingsGroup>
           {/* All three were inert — chevrons that did nothing when pressed. */}
           <SettingsItem
-            icon="❓"
+            icon="help-circle-outline"
             title="FAQ"
             subtitle="Find answers to common questions"
             onPress={() => router.push('/settings/faq')}
           />
           <SettingsItem
-            icon="🛡️"
+            icon="shield-checkmark-outline"
             title="Trading safely"
             subtitle="Meeting in person, paying in the app, and checking trust"
             onPress={() => router.push('/safety/trading' as never)}
           />
           <SettingsItem
-            icon="✉️"
+            icon="mail-outline"
             title="Contact Us"
             subtitle="Send us a message"
             onPress={() => setSheet('contact')}
           />
           <SettingsItem
-            icon="🚩"
+            icon="flag-outline"
             title="Report a Problem"
             subtitle="Something broken, unsafe or wrong"
             onPress={() => setSheet('report')}

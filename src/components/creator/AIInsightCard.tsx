@@ -1,15 +1,26 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon, type IconName } from '@/components/Icon';
 
 interface AIInsightCardProps {
   onActionClick?: (actionType: string) => void;
 }
 
+interface Insight {
+  id: string;
+  icon: IconName;
+  title: string;
+  description: string;
+  actionText: string;
+  actionType: string;
+  bg: string;
+}
+
 export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) => {
-  const insights = [
+  const insights: Insight[] = [
     {
       id: 'ai-1',
-      icon: '📈',
+      icon: 'trending-up-outline',
       title: 'Your guide is gaining traction',
       description: 'Your NHS Registration guide received +42% more reads from newcomers moving to London this week.',
       actionText: 'View Impact →',
@@ -18,7 +29,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
     },
     {
       id: 'ai-2',
-      icon: '💬',
+      icon: 'chatbubble-outline',
       title: 'Listing received no messages in 7 days',
       description: 'Your 2-Bedroom Woolwich apartment listing has had zero inquiries recently. Reducing price by 5% or adding bathroom photos improves engagement.',
       actionText: 'Apply Recommendation →',
@@ -27,7 +38,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
     },
     {
       id: 'ai-3',
-      icon: '💡',
+      icon: 'bulb-outline',
       title: 'Guide missing immigration resources',
       description: 'Readers are asking about 2026 visa extension requirements in the comments section.',
       actionText: 'Update Guide →',
@@ -40,7 +51,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
     <View className="bg-surface-card border border-subtle rounded-3xl p-5 mb-6 shadow-sm">
       <View className="flex-row justify-between items-center mb-3">
         <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
-          ✨ Creator Assistant (AI Insights)
+          Creator Assistant (AI Insights)
         </Text>
         <Text className="text-[11px] font-bold text-content-faint">REAL-TIME</Text>
       </View>
@@ -53,7 +64,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
             className={`border rounded-2xl p-3.5 ${ins.bg}`}
           >
             <View className="flex-row items-center mb-1">
-              <Text className="text-sm mr-2">{ins.icon}</Text>
+              <Icon name={ins.icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
               <Text className="text-xs font-bold text-content-primary flex-1">{ins.title}</Text>
             </View>
             <Text className="text-[11px] text-content-tertiary leading-relaxed font-semibold mb-2">

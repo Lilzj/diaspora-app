@@ -36,6 +36,7 @@ import Reanimated, {
 import { Ionicons } from '@expo/vector-icons';
 import { relativeTime } from '@/components/community-social';
 import { fixedColours } from '@/design-system/tokens';
+import { Icon, type IconName } from './Icon';
 
 interface NotificationItemProps {
   /** The notification drawn, so a recycled row knows it has been handed another. */
@@ -60,13 +61,13 @@ interface NotificationItemProps {
   shouldPeek?: boolean;
 }
 
-const categoryIcons: Record<string, string> = {
-  Review: '⭐',
-  Verification: '✓',
-  Listing: '📋',
-  Announcement: '📢',
-  AccountAlert: '🔒',
-  Promotion: '🎁',
+const categoryIcons: Record<string, IconName> = {
+  Review: 'star',
+  Verification: 'checkmark-circle',
+  Listing: 'clipboard-outline',
+  Announcement: 'megaphone-outline',
+  AccountAlert: 'lock-closed-outline',
+  Promotion: 'gift-outline',
 };
 
 /**
@@ -187,9 +188,9 @@ export function NotificationItem({
         }`}
       >
         <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-3 mt-0.5">
-          {/* A colour so '✓' (a text glyph, not a colour emoji) shows in dark mode; it
-              rendered in default black on the dark disc (visual audit VI-092). */}
-          <Text className="text-lg text-content-primary">{categoryIcons[category] ?? '🔔'}</Text>
+          {/* A toned icon follows the scheme; the check-mark glyph it replaces took
+              the default black and vanished on the dark disc (visual audit VI-092). */}
+          <Icon name={categoryIcons[category] ?? 'notifications-outline'} size="sm" tone="primary" />
         </View>
         
         <View className="flex-1 mr-1">

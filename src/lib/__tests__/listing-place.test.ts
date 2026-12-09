@@ -137,20 +137,23 @@ describe('formatDistance', () => {
 
 // Android UAT, 3 Nov 2026: the Discover provider card printed the server's
 // distance as it came, "Grand Baie · 2.0667064493783025 km away".
+//
+// Words only since Wave 2c: the card draws a location icon before the line, so
+// the line no longer opens with a pin emoji.
 describe('providerPlaceLine', () => {
   it('rounds the distance like every other card', () => {
     expect(providerPlaceLine({ cityName: 'Grand Baie', distanceKm: 2.0667064493783025 }))
-      .toBe('📍 Grand Baie · 2.1km away');
+      .toBe('Grand Baie · 2.1km away');
   });
 
   it('prefers the area to the town', () => {
     expect(providerPlaceLine({ areaName: 'Pereybère', cityName: 'Grand Baie', distanceKm: 0.42 }))
-      .toBe('📍 Pereybère · 420m away');
+      .toBe('Pereybère · 420m away');
   });
 
   it('leaves the distance out when there is none', () => {
-    expect(providerPlaceLine({ cityName: 'Grand Baie', distanceKm: null })).toBe('📍 Grand Baie');
-    expect(providerPlaceLine({})).toBe('📍 Location not given');
+    expect(providerPlaceLine({ cityName: 'Grand Baie', distanceKm: null })).toBe('Grand Baie');
+    expect(providerPlaceLine({})).toBe('Location not given');
   });
 });
 

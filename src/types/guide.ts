@@ -2,6 +2,8 @@
 // Community Knowledge — Guide Types
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { IconName } from '@/components/Icon';
+
 export type GuideCategory =
   | 'Accommodation'
   | 'Banking'
@@ -165,21 +167,22 @@ export const GUIDE_CATEGORY_LABELS: Record<GuideCategory, string> = {
   Other: 'Other',
 };
 
-export const GUIDE_CATEGORY_ICONS: Record<GuideCategory, string> = {
-  Accommodation: '🏠',
-  Banking: '🏦',
-  Food: '🍛',
-  Employment: '💼',
-  Immigration: '🛂',
-  Transport: '🚌',
-  CostOfLiving: '💰',
-  AreasToLive: '📍',
-  Safety: '🛡️',
-  Activities: '🎯',
-  Healthcare: '🏥',
-  Education: '🎓',
-  Legal: '⚖️',
-  Culture: '🎭',
-  Shopping: '🛍️',
-  Other: '📄',
+/** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
+export const GUIDE_CATEGORY_ICON_NAMES: Record<GuideCategory, IconName> = {
+  Accommodation: 'home-outline',
+  Banking: 'card-outline',
+  Food: 'restaurant-outline',
+  Employment: 'briefcase-outline',
+  Immigration: 'id-card-outline',
+  Transport: 'bus-outline',
+  CostOfLiving: 'cash-outline',
+  AreasToLive: 'location-outline',
+  Safety: 'shield-checkmark-outline',
+  Activities: 'flag-outline',
+  Healthcare: 'medkit-outline',
+  Education: 'school-outline',
+  Legal: 'scale-outline',
+  Culture: 'color-palette-outline',
+  Shopping: 'bag-handle-outline',
+  Other: 'document-text-outline',
 };

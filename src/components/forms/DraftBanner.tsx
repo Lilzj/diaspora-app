@@ -26,7 +26,7 @@ export function DraftBanner({ message, onRestore, onDiscard }: DraftBannerProps)
   return (
     <View className="bg-surface-muted border-b border-subtle px-6 py-4 flex-row items-center justify-between">
       <View className="flex-1 mr-4">
-        <Text className="text-sm font-bold text-content-strong">✏️ Unfinished Draft</Text>
+        <Text className="text-sm font-bold text-content-strong">Unfinished Draft</Text>
         <Text className="text-xs text-content-tertiary mt-0.5">{message}</Text>
       </View>
       <View className="flex-row">

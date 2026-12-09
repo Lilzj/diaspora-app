@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import type { SavedCollection } from '@/types/saved';
+import { SAVED_COLLECTION_CONFIG, type SavedCollection } from '@/types/saved';
 import { router } from 'expo-router';
+import { Icon } from './Icon';
 import { fixedColours } from '@/design-system/tokens';
 
 interface SavedCollectionCardProps {
@@ -25,7 +26,12 @@ export function SavedCollectionCard({ collection }: SavedCollectionCardProps) {
     >
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center">
-          <Text className="text-2xl mr-3">{collection.icon}</Text>
+          <Icon
+            name={SAVED_COLLECTION_CONFIG[collection.contentType].iconName}
+            size="md"
+            tone="primary"
+            style={{ marginRight: 12 }}
+          />
           <View>
             <Text className="text-base font-semibold text-content-primary">{collection.label}</Text>
             {collection.isAvailable ? (
@@ -36,9 +42,9 @@ export function SavedCollectionCard({ collection }: SavedCollectionCardProps) {
           </View>
         </View>
         {collection.isAvailable ? (
-          <Text className="text-content-faint text-lg">›</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" />
         ) : (
-          <Text className="text-xs text-content-faint">🔒</Text>
+          <Icon name="lock-closed-outline" size="xs" tone="faint" />
         )}
       </View>
     </TouchableOpacity>

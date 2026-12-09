@@ -8,6 +8,7 @@
 // answer, and a second tap removes the save.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { IconName } from '@/components/Icon';
 import type { GuideResponse, GuideViewerResponse } from '@/types/guides';
 
 export interface GuideViewerState {
@@ -23,14 +24,15 @@ export function viewerStateOf(guide: Pick<GuideResponse, 'viewer'> | null | unde
 
 export interface SaveControl {
   label: string;
-  icon: string;
+  /** For `Icon`: filled once saved, outlined before. A name inside a `Text` prints as a word. */
+  iconName: IconName;
   /** What a tap asks for: the opposite of the current state. */
   nextSaved: boolean;
 }
 
 export function saveControlFor(state: GuideViewerState, isPending: boolean): SaveControl {
   if (state.isSaved) {
-    return { label: isPending ? 'Removing…' : 'Saved', icon: '✅', nextSaved: false };
+    return { label: isPending ? 'Removing…' : 'Saved', iconName: 'bookmark', nextSaved: false };
   }
-  return { label: isPending ? 'Saving…' : 'Save guide', icon: '🔖', nextSaved: true };
+  return { label: isPending ? 'Saving…' : 'Save guide', iconName: 'bookmark-outline', nextSaved: true };
 }

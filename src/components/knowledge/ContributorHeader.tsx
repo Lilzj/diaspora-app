@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { FollowButton } from '@/components/FollowButton';
+import { Icon } from '@/components/Icon';
 import { usePublicCreatorByUser } from '@/hooks/creator-economy';
 import { PublicReputationPanel } from '@/components/creator/ReputationPanel';
 import { useFollowState } from '@/hooks/community-social';
@@ -47,9 +48,14 @@ export function ContributorHeader({ userId }: { userId: string }) {
           <Avatar uri={creator?.avatarUrl} name={name} size={56} />
         </View>
         <View className="flex-1">
-          <Text className="text-lg font-bold text-content-primary" numberOfLines={1}>
-            {name} {creator?.isVerifiedCreator ? '✓' : ''}
-          </Text>
+          <View className="flex-row items-center gap-1">
+            <Text className="text-lg font-bold text-content-primary flex-shrink" numberOfLines={1}>
+              {name}
+            </Text>
+            {creator?.isVerifiedCreator ? (
+              <Icon name="checkmark-circle" size="sm" tone="primary" accessibilityLabel="Verified" />
+            ) : null}
+          </View>
           {creator ? (
             <Text className="text-xs text-content-muted mt-0.5">
               {followers} {followers === 1 ? 'follower' : 'followers'} · {creator.contentPublished} published

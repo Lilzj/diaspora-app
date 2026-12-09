@@ -23,8 +23,9 @@ import React, { useCallback, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import {
   CreatorCard,
   CreatorScreen,
@@ -113,7 +114,12 @@ export default function SignupBonusScreen() {
             accessible
             accessibilityLabel={`${formatPoints(bonus.points)} welcome bonus. ${presentation.description}`}
           >
-            <Text className="text-4xl mb-3">{isAwarded ? '🎉' : '🎁'}</Text>
+            <Icon
+              name={isAwarded ? 'sparkles-outline' : 'gift-outline'}
+              size="xl"
+              color={fixedColours.white}
+              style={{ marginBottom: 12 }}
+            />
 
             <Text
               className="text-white text-4xl font-bold tracking-tight"

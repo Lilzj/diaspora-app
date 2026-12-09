@@ -37,6 +37,7 @@ import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Icon } from '@/components/Icon';
 import { Toggle } from '@/components/Toggle';
 import {
   eventCommunityRefusal,
@@ -1103,16 +1104,18 @@ export default function CreateEventScreen() {
                   {/* The review is what the member checks before publishing, so it shows what
                       will be saved: both days of a multi-day event, and a place even when the
                       optional area is blank (it was a bare 📍 for an event with a city only). */}
-                  <Text className="text-xs text-content-muted font-bold mt-1">
-                    🗓 {formData.endDate.trim() && formData.endDate.trim() !== formData.date.trim()
-                      ? `${formData.date} – ${formData.endDate}`
-                      : formData.date}
-                    {' · '}⏱ {formData.time}–{formData.endTime}
-                    {' · '}📍 {[formData.areaName, formData.cityName, formData.countryCode]
-                      .map((part) => part.trim())
-                      .filter(Boolean)
-                      .join(', ') || 'No place yet'}
-                  </Text>
+                  <View className="flex-row flex-wrap items-center gap-1 mt-1">
+                    <Icon name="calendar-outline" size="xs" tone="muted" />
+                    <Text className="text-xs text-content-muted font-bold">
+                      {formData.endDate.trim() && formData.endDate.trim() !== formData.date.trim() ? `${formData.date} – ${formData.endDate}` : formData.date} ·
+                    </Text>
+                    <Icon name="time-outline" size="xs" tone="muted" />
+                    <Text className="text-xs text-content-muted font-bold">{formData.time}–{formData.endTime} ·</Text>
+                    <Icon name="location-outline" size="xs" tone="muted" />
+                    <Text className="text-xs text-content-muted font-bold">
+                      {[formData.areaName, formData.cityName, formData.countryCode].map((part) => part.trim()).filter(Boolean).join(', ') || 'No place yet'}
+                    </Text>
+                  </View>
                   {/*
                     The preview is the last thing an organiser reads before
                     pressing Publish, and for a repeating event it showed one
@@ -1125,18 +1128,16 @@ export default function CreateEventScreen() {
                     composing recurrence semantics of its own.
                   */}
                   {formData.isRecurring ? (
-                    <Text className="text-xs text-content-muted font-bold mt-1">
-                      🔁 Repeats {(formData.recurrencePattern ?? 'Weekly').toLowerCase()} from this date
-                    </Text>
+                    <View className="flex-row items-center gap-1 mt-1">
+                      <Icon name="repeat-outline" size="xs" tone="muted" />
+                      <Text className="text-xs text-content-muted font-bold">Repeats {(formData.recurrencePattern ?? 'Weekly').toLowerCase()} from this date</Text>
+                    </View>
                   ) : null}
-                  <Text className="text-[11px] font-bold text-success-default uppercase mt-2">
-                    {formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}
-                  </Text>
+                  <Text className="text-[11px] font-bold text-success-default uppercase mt-2">{formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}</Text>
                 </View>
               </View>
             </View>
           )}
-
          </ScrollView>
           <WizardFooter
             onBack={step > 1 ? handleBack : undefined}
@@ -1148,7 +1149,6 @@ export default function CreateEventScreen() {
           />
         </KeyboardAvoidingView>
       )}
-
       </SafeAreaView>
     </FeatureGate>
   );

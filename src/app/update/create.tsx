@@ -64,6 +64,7 @@ import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Icon, type IconName } from '@/components/Icon';
 import { Toggle } from '@/components/Toggle';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
@@ -94,22 +95,25 @@ interface UpdateDraftData {
  * of its own, and five — safety alert, general, housing tip, job lead,
  * question — were not categories on the server, which filed every one of them
  * as Other without a word. A category the server adds later shows without an icon.
+ * Icon names, not emoji (Wave 2c, VI-010): the dropdown draws them with `<Icon>`.
+ * The same names as `UPDATE_CATEGORY_ICON_NAMES`, so the icon a member picks is
+ * the one the posted alert's card shows.
  */
-const CATEGORY_ICONS: Partial<Record<string, string>> = {
-  traffic: '🚦',
-  police: '🚓',
-  immigration: '🛂',
-  weather: '🌦️',
-  education: '🎓',
-  healthcare: '🏥',
-  shopping: '🛍️',
-  marketPrices: '🏷️',
-  employment: '💼',
-  emergency: '🚨',
-  community: '🤝',
-  transportation: '🚌',
-  utilities: '💡',
-  other: '📣',
+const CATEGORY_ICONS: Partial<Record<string, IconName>> = {
+  traffic: 'car-outline',
+  police: 'shield-outline',
+  immigration: 'id-card-outline',
+  weather: 'partly-sunny-outline',
+  education: 'school-outline',
+  healthcare: 'medkit-outline',
+  shopping: 'cart-outline',
+  marketPrices: 'cash-outline',
+  employment: 'briefcase-outline',
+  emergency: 'alert-circle-outline',
+  community: 'people-outline',
+  transportation: 'bus-outline',
+  utilities: 'flash-outline',
+  other: 'pin-outline',
 };
 
 /** `UrgencyLevel`, all four of them, in the server's spelling. */
@@ -142,13 +146,16 @@ const AFFECTED_AREAS: { metres: number | null; label: string }[] = [
 
 const TEMPLATES: {
   label: string;
+  /** Drawn before the label with `<Icon>`. */
+  icon: IconName;
   category: CommunityPostCategory;
   message: string;
   urgency: CommunityPostUrgency;
   expiresHours: number;
 }[] = [
   {
-    label: '🚨 Checkpoint',
+    label: 'Checkpoint',
+    icon: 'alert-circle-outline',
     category: 'police',
     // Was 'near Peckham High Street'. A template is text the member sends as
     // their own; naming a south London road put a place they have never been
@@ -159,7 +166,8 @@ const TEMPLATES: {
     expiresHours: 4,
   },
   {
-    label: '⚠️ Power Outage',
+    label: 'Power Outage',
+    icon: 'warning-outline',
     category: 'utilities',
     // Was 'near Atlantic Road' — Brixton. Same reason as above.
     message: 'Local area electricity blackout reported affecting nearby housing blocks. Maintenance is on site.',
@@ -167,14 +175,16 @@ const TEMPLATES: {
     expiresHours: 6,
   },
   {
-    label: '💼 Visa Queue',
+    label: 'Visa Queue',
+    icon: 'briefcase-outline',
     category: 'immigration',
     message: 'Long wait times (>3 hours) reported today at the local immigration centre for visa documentation processing.',
     urgency: 'normal',
     expiresHours: 8,
   },
   {
-    label: '🎉 Cultural Fair',
+    label: 'Cultural Fair',
+    icon: 'sparkles-outline',
     category: 'community',
     message: 'Annual diaspora independence celebration fair starting at the community park. Traditional foods and music!',
     urgency: 'normal',
@@ -365,15 +375,16 @@ export default function CreateUpdateScreen() {
         
         {/* Quick Templates Panel */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-          ⚡ 10-Second Quick Templates
+          10-Second Quick Templates
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6 flex-row gap-2.5">
           {TEMPLATES.map((tpl, i) => (
             <TouchableOpacity
               key={i}
               onPress={() => applyTemplate(tpl)}
-              className="bg-surface-background border border-subtle rounded-2xl px-4 py-3 mr-2 active:bg-surface-muted"
+              className="flex-row items-center gap-1.5 bg-surface-background border border-subtle rounded-2xl px-4 py-3 mr-2 active:bg-surface-muted"
             >
+              <Icon name={tpl.icon} size="xs" tone="secondary" />
               <Text className="text-xs font-bold text-content-secondary">{tpl.label}</Text>
             </TouchableOpacity>
           ))}
@@ -382,7 +393,10 @@ export default function CreateUpdateScreen() {
         {/* Where the alert is about, and whether it is pinned */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Location</Text>
         <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-5">
-          <Text className="text-sm font-bold text-content-strong">📍 {location || 'No place set'}</Text>
+          <View className="flex-row items-center gap-1">
+            <Icon name="location-outline" size="xs" tone="strong" />
+            <Text className="text-sm font-bold text-content-strong flex-1">{location || 'No place set'}</Text>
+          </View>
 
           {canPin ? (
             <View className="flex-row items-center justify-between mt-3">

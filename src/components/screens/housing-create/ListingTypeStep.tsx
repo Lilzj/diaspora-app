@@ -52,7 +52,7 @@ export function ListingTypeStep({ catalogue }: ListingTypeStepProps) {
         options={visibleTypes.map((type) => ({
           key: type.key,
           label: type.name,
-          icon: PROPERTY_ICONS[type.key] ?? '🏠',
+          icon: PROPERTY_ICONS[type.key] ?? 'home-outline',
         }))}
         value={propertyType}
         onChange={setPropertyType}

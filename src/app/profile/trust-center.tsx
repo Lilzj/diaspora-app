@@ -33,6 +33,8 @@ import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Tabs } from '@/components/Tabs';
+import { Icon, type IconName } from '@/components/Icon';
+import { servedIconName } from '@/lib/platform/served-icon';
 import { useFeatureRequirements, useMyVerifications, useTrustProfile, useTrustTimeline } from '@/hooks/trust';
 import { useEmailIdentity } from '@/hooks/integrations';
 import {
@@ -70,9 +72,9 @@ function useGateCountry(): string | null {
 }
 
 /** How a verification row reads, from its latest case. */
-function rowState(status: VerificationStatus | null): { label: string; boxClass: string; textClass: string } {
+function rowState(status: VerificationStatus | null): { label: string; icon?: IconName; boxClass: string; textClass: string } {
   if (isVerificationGranted(status)) {
-    return { label: '✓ Approved', boxClass: 'bg-surface-muted border-success-default', textClass: 'text-success-default' };
+    return { label: 'Approved', icon: 'checkmark-circle', boxClass: 'bg-surface-muted border-success-default', textClass: 'text-success-default' };
   }
   if (isVerificationInFlight(status)) {
     return { label: 'In review', boxClass: 'bg-surface-muted border-subtle', textClass: 'text-content-secondary' };
@@ -211,21 +213,30 @@ export default function TrustCenterScreen() {
 
           {accountState === 'LimitedAccess' ? (
             <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-2">
-              <Text className="text-xs font-bold text-warning-default mb-1">🔒 Limited Community Access Active</Text>
+              <View className="flex-row items-center gap-1 mb-1">
+                <Icon name="lock-closed-outline" size="xs" tone="warning" />
+                <Text className="text-xs font-bold text-warning-default">Limited Community Access Active</Text>
+              </View>
               <Text className="text-xs text-content-tertiary">
                 Verify your identity and country residency to unlock providers, jobs, housing, and messaging.
               </Text>
             </View>
           ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
             <View className="bg-surface-muted border border-warning-default/30 rounded-2xl p-4 mb-2">
-              <Text className="text-xs font-bold text-warning-default mb-1">⏳ Verification Under Compliance Review</Text>
+              <View className="flex-row items-center gap-1 mb-1">
+                <Icon name="hourglass-outline" size="xs" tone="warning" />
+                <Text className="text-xs font-bold text-warning-default">Verification Under Compliance Review</Text>
+              </View>
               <Text className="text-xs text-content-tertiary">
                 Our safety agents are manually checking your uploaded documents. Check back soon.
               </Text>
             </View>
           ) : accountState === 'VerificationRejected' ? (
             <View className="bg-surface-muted border border-error-default/20 rounded-2xl p-4 mb-2">
-              <Text className="text-xs font-bold text-error-default mb-1">⚠️ Verification Document Rejected</Text>
+              <View className="flex-row items-center gap-1 mb-1">
+                <Icon name="warning" size="xs" tone="error" />
+                <Text className="text-xs font-bold text-error-default">Verification Document Rejected</Text>
+              </View>
               <Text className="text-xs text-content-tertiary">
                 Your submitted scan could not be verified. You can retry upload or file an appeal.
               </Text>
@@ -247,7 +258,10 @@ export default function TrustCenterScreen() {
           */}
           {canSeeRisk && riskLevel !== null && riskScore !== null && (
             <View className="bg-surface-background border border-subtle rounded-2xl p-3 flex-row justify-between items-center mt-2">
-              <Text className="text-[11px] font-bold text-content-muted uppercase">🛡️ Internal Risk Index (Admin view)</Text>
+              <View className="flex-row items-center gap-1">
+                <Icon name="shield-checkmark-outline" size="xs" tone="muted" />
+                <Text className="text-[11px] font-bold text-content-muted uppercase">Internal Risk Index (Admin view)</Text>
+              </View>
               <Text className={`text-xs font-bold ${riskLevel === 'Low' ? 'text-success-default' : riskLevel === 'Medium' ? 'text-warning-default' : 'text-error-default'}`}>
                 {riskLevel} ({riskScore}/100)
               </Text>
@@ -291,17 +305,17 @@ export default function TrustCenterScreen() {
                       the row said "Verify" and opened an empty form while a
                       submitted residency case sat in review. Government ID is
                       not offered: nothing on the platform depends on it. */}
-                  {[
-                    { id: 'Phone', label: 'Phone Linked', desc: 'Secure sign-in and account recovery', icon: '📱', route: '/verification/phone', status: statusOf('Phone') },
-                    { id: 'Diaspora', label: 'Diaspora Verification', desc: 'Your nationality and where you live — unlocks publishing jobs, homes, listings and guides', icon: '🛡️', route: '/verification/diaspora', status: statusOf('Diaspora') },
-                    { id: 'Country', label: 'Country Residency', desc: 'Proof of where you live now — Verified Resident badge, local posts for that country, and your confirmations count as a resident’s', icon: '🏠', route: '/verification/country', status: statusOf('Country') },
-                    { id: 'Email', label: 'Email Verified', desc: 'The address you confirmed when you registered', icon: '✉️', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
-                  ].map((v) => {
+                  {([
+                    { id: 'Phone', label: 'Phone Linked', desc: 'Secure sign-in and account recovery', icon: 'phone-portrait-outline', route: '/verification/phone', status: statusOf('Phone') },
+                    { id: 'Diaspora', label: 'Diaspora Verification', desc: 'Your nationality and where you live — unlocks publishing jobs, homes, listings and guides', icon: 'shield-checkmark-outline', route: '/verification/diaspora', status: statusOf('Diaspora') },
+                    { id: 'Country', label: 'Country Residency', desc: 'Proof of where you live now — Verified Resident badge, local posts for that country, and your confirmations count as a resident’s', icon: 'home-outline', route: '/verification/country', status: statusOf('Country') },
+                    { id: 'Email', label: 'Email Verified', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
+                  ] as const).map((v) => {
                     const state = rowState(v.status);
                     return (
                       <View key={v.id} className="flex-row items-center justify-between border-b border-faint pb-3 last:border-b-0 last:pb-0">
                         <View className="flex-row items-center flex-1 mr-4">
-                          <Text className="text-2xl mr-3">{v.icon}</Text>
+                          <Icon name={v.icon} size="md" tone="primary" style={{ marginRight: 12 }} />
                           <View className="flex-1">
                             <Text className="text-sm font-bold text-content-primary">{v.label}</Text>
                             <Text className="text-[11px] text-content-muted mt-0.5">{v.desc}</Text>
@@ -312,8 +326,9 @@ export default function TrustCenterScreen() {
                           onPress={() => router.push(v.route as never)}
                           accessibilityRole="button"
                           accessibilityLabel={`${v.label}: ${state.label}`}
-                          className={`px-3 py-1.5 rounded-xl border ${state.boxClass}`}
+                          className={`flex-row items-center gap-1 px-3 py-1.5 rounded-xl border ${state.boxClass}`}
                         >
+                          {state.icon ? <Icon name={state.icon} size="xs" tone="success" /> : null}
                           <Text className={`text-[11px] font-bold uppercase ${state.textClass}`}>{state.label}</Text>
                         </TouchableOpacity>
                       </View>
@@ -366,7 +381,11 @@ export default function TrustCenterScreen() {
 
                             <View className="items-end">
                               <Text className="text-xs font-bold text-primary-500">{rep ? `${rep.points} pts` : '0 pts'}</Text>
-                              <Text className="text-[11px] mt-0.5 text-amber-500">{'★'.repeat(stars)}</Text>
+                              <View className="flex-row mt-0.5" accessible={stars > 0} accessibilityLabel={`${stars} stars`}>
+                                {Array.from({ length: stars }, (_, i) => (
+                                  <Icon key={i} name="star" size="xs" tone="primary" />
+                                ))}
+                              </View>
                             </View>
                           </View>
                         </View>
@@ -414,9 +433,10 @@ export default function TrustCenterScreen() {
                   <View key={f.featureId} className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
                     <View className="flex-row justify-between items-center mb-3">
                       <Text className="text-sm font-bold text-content-primary">{f.name}</Text>
-                      <View className={`px-2 py-1 rounded-lg border ${f.isUnlocked ? 'bg-surface-muted border-success-default' : 'bg-surface-background border-subtle'}`}>
+                      <View className={`flex-row items-center gap-1 px-2 py-1 rounded-lg border ${f.isUnlocked ? 'bg-surface-muted border-success-default' : 'bg-surface-background border-subtle'}`}>
+                        {f.isUnlocked ? <Icon name="checkmark-circle" size="xs" tone="success" /> : null}
                         <Text className={`text-[11px] font-bold uppercase ${f.isUnlocked ? 'text-success-default' : 'text-content-faint'}`}>
-                          {f.isUnlocked ? '✓ Unlocked' : 'Locked'}
+                          {f.isUnlocked ? 'Unlocked' : 'Locked'}
                         </Text>
                       </View>
                     </View>
@@ -425,9 +445,10 @@ export default function TrustCenterScreen() {
                     <View className="space-y-2 mt-2">
                       {f.requirements.map((r, idx) => (
                         <View key={idx} className="flex-row justify-between items-center py-1.5 border-t border-faint">
-                          <Text className="text-xs text-content-tertiary font-medium">
-                            {r.isMet ? '✅' : '❌'} {r.description}
-                          </Text>
+                          <View className="flex-row items-center gap-1">
+                            <Icon name={r.isMet ? 'checkmark-circle' : 'close-circle'} size="xs" tone={r.isMet ? 'success' : 'error'} />
+                            <Text className="text-xs text-content-tertiary font-medium">{r.description}</Text>
+                          </View>
                           <Text className="text-[11px] font-bold text-content-muted">{r.currentProgress}</Text>
                         </View>
                       ))}
@@ -462,7 +483,7 @@ export default function TrustCenterScreen() {
                       <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-primary-500 border-2 border-white items-center justify-center shadow" />
 
                       <View className="flex-row items-center gap-1.5 mb-1">
-                        <Text className="text-sm">{evt.icon}</Text>
+                        <Icon name={servedIconName(evt.icon, 'shield-checkmark-outline')} size="xs" tone="secondary" />
                         <Text className="text-xs font-bold text-content-primary">{evt.label}</Text>
                         {/*
                           An ISO instant, not the date string the seeded store

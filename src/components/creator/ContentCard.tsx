@@ -72,7 +72,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           />
         ) : (
           <View className="w-16 h-16 rounded-2xl mr-3 bg-surface-muted items-center justify-center">
-            <Text className="text-2xl">📝</Text>
+            <Icon name="create-outline" size="md" tone="primary" />
           </View>
         )}
 
@@ -105,7 +105,13 @@ export const ContentCard: React.FC<ContentCardProps> = ({
             <View className="bg-surface-muted px-1.5 py-0.2 rounded flex-row items-center">
               <Text className="text-[11px] font-bold text-content-secondary">{item.publishingIdentity.name}</Text>
               {item.publishingIdentity.verified && (
-                <Text className="text-[11px] text-success-default font-bold ml-0.5">✓</Text>
+                <Icon
+                  name="checkmark-circle"
+                  size="xs"
+                  tone="success"
+                  accessibilityLabel="Verified"
+                  style={{ marginLeft: 2 }}
+                />
               )}
             </View>
           </View>
@@ -114,9 +120,11 @@ export const ContentCard: React.FC<ContentCardProps> = ({
         {/* Quick actions trigger */}
         <TouchableOpacity
           onPress={() => onOpenQuickActions(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Actions for ${item.title}`}
           className="p-1.5 bg-surface-background rounded-xl border border-subtle ml-1"
         >
-          <Text className="text-content-muted font-bold text-xs">•••</Text>
+          <Icon name="ellipsis-horizontal" size="xs" tone="muted" />
         </TouchableOpacity>
       </View>
 

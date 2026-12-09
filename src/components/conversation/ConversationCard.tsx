@@ -8,6 +8,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { usePresenceStore } from '@/store/presence';
+import { Icon, type IconName } from '@/components/Icon';
 import { OnlineIndicator } from './OnlineIndicator';
 import { ReadReceipt } from './ReadReceipt';
 import type { Conversation } from '@/types/conversation';
@@ -19,22 +20,22 @@ interface Props {
   onLongPress?: (conversation: Conversation) => void;
 }
 
-function getContextEmoji(type: string): string {
-  const map: Record<string, string> = {
-    MarketplaceListing: '🛒',
-    HousingListing: '🏠',
-    JobOpportunity: '💼',
-    ProviderInquiry: '🍽️',
-    CommunityEvent: '🎉',
-    Organization: '🏢',
-    CommunityGuide: '📖',
-    SupportTicket: '🛡️',
-    TrustAppeal: '⚖️',
-    PrivateConversation: '💬',
-    AIAssistant: '🤖',
-    BusinessAccount: '🏪',
+function getContextIcon(type: string): IconName {
+  const map: Record<string, IconName> = {
+    MarketplaceListing: 'cart-outline',
+    HousingListing: 'home-outline',
+    JobOpportunity: 'briefcase-outline',
+    ProviderInquiry: 'restaurant-outline',
+    CommunityEvent: 'calendar-outline',
+    Organization: 'business-outline',
+    CommunityGuide: 'book-outline',
+    SupportTicket: 'shield-checkmark-outline',
+    TrustAppeal: 'scale-outline',
+    PrivateConversation: 'chatbubble-outline',
+    AIAssistant: 'hardware-chip-outline',
+    BusinessAccount: 'storefront-outline',
   };
-  return map[type] || '💬';
+  return map[type] || 'chatbubble-outline';
 }
 
 function formatTime(isoDate: string): string {
@@ -62,15 +63,16 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
   const hasUnread = conversation.unreadCount > 0;
   const lastMsg = conversation.lastMessage;
 
-  const getLastMessagePreview = useCallback(() => {
-    if (!lastMsg) return 'Start a conversation';
-    if (lastMsg.isDeleted) return '🚫 Message deleted';
-    if (lastMsg.type === 'image') return '📷 Photo';
-    if (lastMsg.type === 'voice') return '🎤 Voice message';
-    if (lastMsg.type === 'document') return '📄 Document';
-    if (lastMsg.type === 'system') return lastMsg.text || '';
-    return lastMsg.text || '';
+  const getLastMessagePreview = useCallback((): { icon?: IconName; text: string } => {
+    if (!lastMsg) return { text: 'Start a conversation' };
+    if (lastMsg.isDeleted) return { icon: 'ban-outline', text: 'Message deleted' };
+    if (lastMsg.type === 'image') return { icon: 'camera-outline', text: 'Photo' };
+    if (lastMsg.type === 'voice') return { icon: 'mic-outline', text: 'Voice message' };
+    if (lastMsg.type === 'document') return { icon: 'document-text-outline', text: 'Document' };
+    if (lastMsg.type === 'system') return { text: lastMsg.text || '' };
+    return { text: lastMsg.text || '' };
   }, [lastMsg]);
+  const preview = getLastMessagePreview();
 
   // Falls back to the conversation's subject for the same reason the name does:
   // an organisation is not a participant, and '?' told the member nothing.
@@ -113,10 +115,10 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
         <View className="flex-row items-center justify-between mb-0.5">
           <View className="flex-row items-center flex-1 mr-2 min-w-0">
             {conversation.isPinned && (
-              <Text className="text-[11px] mr-1.5">📌</Text>
+              <Icon name="pin" size="xs" tone="primary" accessibilityLabel="Pinned" style={{ marginRight: 6 }} />
             )}
             {conversation.isMuted && (
-              <Text className="text-[11px] mr-1.5">🔕</Text>
+              <Icon name="notifications-off" size="xs" tone="primary" accessibilityLabel="Muted" style={{ marginRight: 6 }} />
             )}
             <Text
               className={`font-bold text-content-primary flex-1 ${hasUnread ? 'font-bold' : ''}`}
@@ -127,7 +129,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
             </Text>
             {other?.trust.isVerified && (
               <View className="ml-1.5 bg-surface-muted border border-subtle px-1 py-0.5 rounded">
-                <Text className="text-[11px] font-bold text-success-default">✓</Text>
+                <Icon name="checkmark-circle" size="xs" tone="success" accessibilityLabel="Verified" />
               </View>
             )}
           </View>
@@ -138,7 +140,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
 
         {/* Row 2: Context chip */}
         <View className="flex-row items-center mb-1">
-          <Text className="text-[11px] mr-1">{getContextEmoji(conversation.context.type)}</Text>
+          <Icon name={getContextIcon(conversation.context.type)} size="xs" tone="muted" style={{ marginRight: 4 }} />
           <Text className="text-[11px] text-content-muted font-semibold" numberOfLines={1}>
             {conversation.context.entityTitle}
           </Text>
@@ -154,17 +156,20 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
                 <ReadReceipt status={lastMsg.delivery.status} size="xs" />
               </View>
             )}
+            {preview.icon ? (
+              <Icon name={preview.icon} size="xs" tone={hasUnread ? 'strong' : 'muted'} style={{ marginRight: 4 }} />
+            ) : null}
             <Text
               className={`text-[13px] flex-1 ${hasUnread ? 'text-content-strong font-semibold' : 'text-content-muted font-normal'}`}
               numberOfLines={1}
             >
-              {getLastMessagePreview()}
+              {preview.text}
             </Text>
           </View>
 
           {hasUnread && (
-            <View className="bg-amber-500 rounded-full min-w-5 h-5 items-center justify-center px-1.5 ml-1">
-              <Text className="text-[11px] font-bold text-white">
+            <View className="bg-primary-500 rounded-full min-w-5 h-5 items-center justify-center px-1.5 ml-1">
+              <Text className="text-[11px] font-bold text-on-primary">
                 {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
               </Text>
             </View>

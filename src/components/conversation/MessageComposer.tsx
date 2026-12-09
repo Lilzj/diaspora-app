@@ -7,6 +7,7 @@ import React, { useState, useRef, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Platform, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeTokens } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
 import { ReplyBubble } from './ReplyBubble';
 import type { ReplyReference } from '@/types/conversation';
@@ -82,11 +83,20 @@ export function MessageComposer({
       {replyTo && (
         <View className="flex-row items-center px-4 pt-3 pb-1">
           <View className="flex-1 bg-surface-muted border border-subtle rounded-xl px-3 py-2">
-            <Text className="text-[11px] font-bold text-warning-default mb-0.5">↩ Replying to {replyTo.senderName}</Text>
+            <View className="flex-row items-center gap-1 mb-0.5">
+              <Icon name="arrow-undo-outline" size="xs" tone="warning" />
+              <Text className="text-[11px] font-bold text-warning-default">Replying to {replyTo.senderName}</Text>
+            </View>
             <Text className="text-xs text-content-tertiary" numberOfLines={1}>{replyTo.previewText}</Text>
           </View>
-          <TouchableOpacity onPress={onClearReply} className="ml-2 p-2" activeOpacity={0.7}>
-            <Text className="text-content-faint text-lg">✕</Text>
+          <TouchableOpacity
+            onPress={onClearReply}
+            className="ml-2 p-2"
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel reply"
+          >
+            <Icon name="close" size="sm" tone="faint" />
           </TouchableOpacity>
         </View>
       )}
@@ -94,13 +104,14 @@ export function MessageComposer({
       {/* Input row */}
       <View className="flex-row items-end px-3 pt-2 gap-2">
         {/* Attachment button */}
-        <TouchableOpacity
+        <IconButton
+          icon="attach"
+          label="Add an attachment"
+          variant="neutral"
+          size="md"
+          className="border border-subtle mb-0.5"
           onPress={onAttachmentPress}
-          activeOpacity={0.7}
-          className="w-10 h-10 rounded-full bg-surface-muted border border-subtle items-center justify-center mb-0.5"
-        >
-          <Text className="text-lg">📎</Text>
-        </TouchableOpacity>
+        />
 
         {/* Text input */}
         <View className="flex-1 bg-surface-muted rounded-3xl px-4 py-2.5 min-h-10 max-h-28 justify-center border border-subtle">

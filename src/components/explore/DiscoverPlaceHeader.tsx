@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { Icon } from '@/components/Icon';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { locationLabel, type PlatformLocation } from '@/store/location';
 
@@ -29,26 +30,26 @@ export function DiscoverPlaceHeader({
       <TourSpotlight spotlightKey="neighborhood_pin" style={{ flex: 1, minWidth: 0, marginRight: 12 }}>
         <TouchableOpacity
           onPress={onOpenPlace}
-          className="flex-row items-center"
+          className="flex-row items-center gap-1"
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={`Change place: ${label}`}
         >
+          <Icon name="location-outline" size="xs" tone="primary" />
           <Text numberOfLines={1} className="flex-shrink text-base font-bold text-content-primary">
-            📍 {label}
+            {label}
           </Text>
           {/* The chevron is what says the place opens the location sheet. */}
-          <Text className="text-xs text-content-muted font-bold ml-1">▾</Text>
+          <Icon name="chevron-down" size="xs" tone="muted" />
         </TouchableOpacity>
       </TourSpotlight>
 
       <TouchableOpacity
         onPress={onToggleMap}
-        className="shrink-0 bg-surface-background px-3 py-1.5 rounded-full border border-subtle"
+        className="shrink-0 flex-row items-center gap-1 bg-surface-background px-3 py-1.5 rounded-full border border-subtle"
       >
-        <Text className="text-xs font-bold text-content-secondary">
-          {isMapView ? '🗺️ List View' : '📍 Map View'}
-        </Text>
+        <Icon name={isMapView ? 'list-outline' : 'map-outline'} size="xs" tone="secondary" />
+        <Text className="text-xs font-bold text-content-secondary">{isMapView ? 'List View' : 'Map View'}</Text>
       </TouchableOpacity>
     </View>
   );

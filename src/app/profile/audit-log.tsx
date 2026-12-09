@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { useTrustStore } from '@/store/trust';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 
@@ -36,8 +37,14 @@ export default function AuditLogScreen() {
                 <Text className="text-xs text-content-muted mb-2 leading-relaxed">{item.details}</Text>
 
                 <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-                  <Text className="text-[11px] font-bold text-content-faint">🌐 IP: {item.ipAddress}</Text>
-                  <Text className="text-[11px] font-bold text-content-faint">🔑 ID: {item.deviceFingerprint}</Text>
+                  <View className="flex-row items-center gap-1">
+                    <Icon name="globe-outline" size="xs" tone="faint" />
+                    <Text className="text-[11px] font-bold text-content-faint">IP: {item.ipAddress}</Text>
+                  </View>
+                  <View className="flex-row items-center gap-1">
+                    <Icon name="key-outline" size="xs" tone="faint" />
+                    <Text className="text-[11px] font-bold text-content-faint">ID: {item.deviceFingerprint}</Text>
+                  </View>
                 </View>
               </View>
             ))}

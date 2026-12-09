@@ -5,6 +5,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 
 /**
  * The community-updates list, which has no route to fill it.
@@ -41,7 +42,9 @@ export function UpdatesResults() {
           it falls through to the panel below. */}
       {filteredUpdates.length > 0 ? null : (
         <View className="bg-surface-card border border-subtle rounded-3xl p-6 items-center py-10 shadow-sm">
-          <Text className="text-4xl mb-3">📢</Text>
+          <View className="mb-3">
+            <Icon name="megaphone-outline" size="xl" tone="primary" />
+          </View>
           <Text className="text-base font-bold text-content-primary text-center tracking-tight">
             Community updates aren&apos;t available yet
           </Text>

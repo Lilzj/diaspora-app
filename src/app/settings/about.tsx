@@ -41,19 +41,19 @@ export default function AboutSettingsScreen() {
         */}
         <SettingsGroup>
           <SettingsItem
-            icon="📄"
+            icon="document-text-outline"
             title="Terms of Service"
             subtitle="What Diaspora does, and what it does not"
             onPress={() => router.push('/legal/terms')}
           />
           <SettingsItem
-            icon="🔒"
+            icon="lock-closed-outline"
             title="Privacy Policy"
             subtitle="What we know about you, and what you can do about it"
             onPress={() => router.push('/legal/privacy')}
           />
           <SettingsItem
-            icon="🤝"
+            icon="people-outline"
             title="Community Guidelines"
             subtitle="What is expected of everybody here"
             onPress={() => router.push('/profile/community-guidelines')}
@@ -62,7 +62,7 @@ export default function AboutSettingsScreen() {
               GeoNames list of the world's towns, whose licence asks for this credit
               (5 Nov 2026). */}
           <SettingsItem
-            icon="🗺️"
+            icon="map-outline"
             title="Place names"
             subtitle="Town names from GeoNames (geonames.org), CC BY 4.0"
             onPress={() => {
@@ -70,7 +70,7 @@ export default function AboutSettingsScreen() {
             }}
           />
           <SettingsItem
-            icon="⚖️"
+            icon="scale-outline"
             title="Open Source Licenses"
             subtitle="Not published yet"
             onPress={() =>

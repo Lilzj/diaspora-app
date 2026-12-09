@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { formatDistance, getCommuteTimeEstimate } from '@/utils/geo';
 import { palettes } from '@/design-system/tokens';
+import { Icon, type IconTone } from './Icon';
 
 interface DistanceBadgeProps {
   distanceKm?: number | null;
@@ -31,19 +32,21 @@ export function DistanceBadge({
   // (visual audit VI-077). "Close" is primary text rather than the amber it
   // asked for: amber text fails contrast on light surfaces (VI-005), and which
   // colour means "close" waits on the brand rules for amber.
-  const tone = isVeryClose
-    ? { box: 'bg-surface-muted border-success-default/20', text: 'text-success-default' }
+  // `icon` is the same role as `text`, so the pin takes the words' colour.
+  const tone: { box: string; text: string; icon: IconTone } = isVeryClose
+    ? { box: 'bg-surface-muted border-success-default/20', text: 'text-success-default', icon: 'success' }
     : isClose
-      ? { box: 'bg-surface-muted border-subtle', text: 'text-content-primary' }
-      : { box: 'bg-surface-background border-subtle', text: 'text-content-muted' };
+      ? { box: 'bg-surface-muted border-subtle', text: 'text-content-primary', icon: 'primary' }
+      : { box: 'bg-surface-background border-subtle', text: 'text-content-muted', icon: 'muted' };
 
   return (
     <View className={`flex-row items-center flex-wrap gap-1.5 ${className}`}>
       <View
-        className={`flex-row items-center px-2 py-0.5 rounded border ${tone.box}`}
+        className={`flex-row items-center gap-1 px-2 py-0.5 rounded border ${tone.box}`}
       >
+        <Icon name="location-outline" size="xs" tone={tone.icon} />
         <Text className={`text-[11px] font-bold tracking-wide uppercase ${tone.text}`}>
-          📍 {formattedDistance}
+          {formattedDistance}
         </Text>
       </View>
       {showCommuteTime && distanceKm > 0 && (

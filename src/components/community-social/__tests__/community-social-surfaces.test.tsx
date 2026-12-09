@@ -12,6 +12,7 @@
 
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Ionicons } from '@expo/vector-icons';
 import MockAdapter from 'axios-mock-adapter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -220,6 +221,35 @@ describe('the report count on a post', () => {
     );
 
     expect(screen.getByText('4 reports on your post')).toBeTruthy();
+  });
+});
+
+// ── Icons, not emoji (Wave 2c) ───────────────────────────────────────────────
+
+describe('the icons on a post', () => {
+  /**
+   * The category, pin, place, audience, comment count and bookmark were emoji,
+   * and the category's came from a helper the card printed inside a `Text`. They
+   * are icon names now, and a name inside a `Text` prints the word where the
+   * picture belongs (VI-057), which typecheck cannot see.
+   */
+  it('draws each as an icon and prints none of their names', () => {
+    renderSurface(<CommunityPostCard post={buildPost({ visibility: 'followers', isPinned: true })} />);
+
+    expect(screen.UNSAFE_getAllByType(Ionicons).map((icon) => icon.props.name)).toEqual(
+      expect.arrayContaining([
+        'cart-outline',
+        'pin-outline',
+        'location-outline',
+        'people-outline',
+        'chatbubble-outline',
+        'bookmark-outline',
+      ])
+    );
+    expect(screen.getByText('PINNED')).toBeTruthy();
+    expect(screen.getByText('Accra')).toBeTruthy();
+    expect(screen.getByText('Followers only')).toBeTruthy();
+    expect(screen.queryByText(/-outline/)).toBeNull();
   });
 });
 

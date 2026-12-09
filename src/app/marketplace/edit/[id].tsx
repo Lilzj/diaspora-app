@@ -43,6 +43,8 @@ import { FilterChips } from '@/components/Chip';
 import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
+import { Icon } from '@/components/Icon';
+import { fixedColours } from '@/design-system';
 import { usePhotoUpload } from '@/hooks/photo-upload';
 import { CurrencyNote } from '@/components/CurrencyNote';
 import { useNotification } from '@/providers/notification-provider';
@@ -511,7 +513,11 @@ export default function EditMarketplaceListingScreen() {
                         accessibilityLabel={isRemoved ? `Keep photo ${index + 1}` : `Remove photo ${index + 1}`}
                         className="absolute top-1 right-1 bg-black/60 px-1.5 h-5 rounded-full items-center justify-center"
                       >
-                        <Text className="text-white text-[11px] font-bold">{isRemoved ? 'Undo' : '✕'}</Text>
+                        {isRemoved ? (
+                          <Text className="text-white text-[11px] font-bold">Undo</Text>
+                        ) : (
+                          <Icon name="close" size="xs" color={fixedColours.white} />
+                        )}
                       </TouchableOpacity>
                     </View>
                   );
@@ -528,7 +534,7 @@ export default function EditMarketplaceListingScreen() {
                       accessibilityLabel={`Remove new photo ${index + 1}`}
                       className="absolute top-1 right-1 bg-black/60 w-5 h-5 rounded-full items-center justify-center"
                     >
-                      <Text className="text-white text-[11px] font-bold">✕</Text>
+                      <Icon name="close" size="xs" color={fixedColours.white} />
                     </TouchableOpacity>
                   </View>
                 ))}

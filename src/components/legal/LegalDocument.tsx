@@ -72,7 +72,7 @@ export function LegalDocument({ title, updated, intro, sections }: LegalDocument
             style={{ color: tokens.color.text.brand }}
             className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
-            ⚗️ Draft
+            Draft
           </Text>
           <Text
             style={{ color: tokens.color.text.secondary }}

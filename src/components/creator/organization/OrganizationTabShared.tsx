@@ -159,7 +159,7 @@ export function TabGapNote({ children }: { children: React.ReactNode }) {
         style={{ color: tokens.color.text.brand }}
         className="text-[11px] font-bold uppercase tracking-widest mb-1"
       >
-        ⚗️ Preview data
+        Preview data
       </Text>
       <Text
         style={{ color: tokens.color.text.secondary }}

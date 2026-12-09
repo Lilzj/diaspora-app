@@ -7,6 +7,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 
+import { Icon } from '@/components/Icon';
 import { SAFETY_LINE, TRADING_SAFETY_ROUTE } from '@/lib/domain/trading-safety';
 
 export function TradeSafetyNote({ compact = false }: { compact?: boolean }) {
@@ -23,7 +24,7 @@ export function TradeSafetyNote({ compact = false }: { compact?: boolean }) {
           compact ? 'px-3 py-2' : 'px-4 py-3'
         }`}
       >
-        <Text className="text-sm mr-2">🛡️</Text>
+        <Icon name="shield-checkmark-outline" size="xs" tone="secondary" style={{ marginRight: 8 }} />
         <Text className="flex-1 text-[11px] font-semibold text-content-secondary leading-relaxed">
           {SAFETY_LINE}{' '}
           <Text className="font-bold text-primary-500">How to trade safely →</Text>

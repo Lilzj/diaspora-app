@@ -35,6 +35,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import type { BlockedUser } from '@/types/conversation';
@@ -141,7 +142,7 @@ export default function BlockedUsersScreen() {
           renderItem={({ item }) => (
             <View className="bg-surface-card border border-subtle rounded-2xl px-4 py-4 mb-3 flex-row items-center">
               <View className="w-12 h-12 rounded-full bg-subtle items-center justify-center mr-3">
-                <Text className="text-content-muted font-bold text-base">🚫</Text>
+                <Icon name="ban-outline" size="xs" tone="muted" />
               </View>
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">{item.displayName}</Text>

@@ -42,7 +42,7 @@ export function OfficialNoticesBanner({
     <View className="px-6 mb-4" accessibilityRole="summary">
       <View className="flex-row items-center justify-between mb-2">
         <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
-          📢 Official notices · {countryName}
+          Official notices · {countryName}
         </Text>
         <TouchableOpacity
           onPress={() => router.push(`/intelligence/notices?country=${code}` as never)}

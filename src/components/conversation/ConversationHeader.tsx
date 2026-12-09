@@ -7,6 +7,7 @@ import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon } from '@/components/Icon';
 import { OnlineIndicator } from './OnlineIndicator';
 import { usePresenceStore } from '@/store/presence';
 import type { Conversation } from '@/types/conversation';
@@ -56,8 +57,10 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
         onPress={() => backOr()}
         className="w-10 h-10 items-center justify-center rounded-full bg-surface-background border border-subtle mr-3"
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
       >
-        <Text className="text-content-secondary text-lg">←</Text>
+        <Icon name="arrow-back" size="sm" tone="secondary" />
       </TouchableOpacity>
 
       {/* Avatar + presence */}
@@ -83,8 +86,9 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
             {title}
           </Text>
           {other?.trust.isVerified && (
-            <View className="bg-surface-muted border border-subtle rounded px-1 py-0.5">
-              <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
+            <View className="flex-row items-center gap-1 bg-surface-muted border border-subtle rounded px-1 py-0.5">
+              <Icon name="checkmark-circle" size="xs" tone="success" />
+              <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
             </View>
           )}
         </View>
@@ -106,8 +110,10 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
         onPress={onMorePress}
         className="w-10 h-10 items-center justify-center"
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Conversation options"
       >
-        <Text className="text-content-tertiary text-xl">⋮</Text>
+        <Icon name="ellipsis-vertical" size="sm" tone="tertiary" />
       </TouchableOpacity>
     </View>
   );

@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
+import { Icon } from '@/components/Icon';
 
 export const PLATFORM_ATTRIBUTION = 'Posted by Diaspora platform admin';
 
@@ -33,7 +34,10 @@ export function PostedBy({
         {label}
       </Text>
       {isOfficial && !postedByPlatform ? (
-        <Text className="text-[11px] font-bold text-success-default">🛡️ OFFICIAL</Text>
+        <View className="flex-row items-center gap-1">
+          <Icon name="shield-checkmark" size="xs" tone="success" />
+          <Text className="text-[11px] font-bold text-success-default">OFFICIAL</Text>
+        </View>
       ) : null}
     </View>
   );

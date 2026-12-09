@@ -5,8 +5,10 @@ import { useSavedStore } from '@/store/saved';
 import type { HousingListing } from '@/types/housing';
 import { asHousingCardListing, describeRent, type HousingCardWire } from '@/lib/platform/housing-cards';
 import { placeOf } from '@/lib/platform/listing-place';
+import { lifestyleBadge } from '@/lib/domain/housing-lifestyle';
 import { Button } from './Button';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
+import { Icon } from './Icon';
 // Remediation Wave E. A listing may now genuinely have no photograph — the
 // development handler no longer substitutes a stock one — so the cover slot has
 // to render the absence rather than an empty `<Image>`.
@@ -62,12 +64,10 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
   // Render a clean badge for lifestyle matching (limit to 2 key ones for listing card view)
   const renderCardBadges = () => {
     return lifestyleMatches.slice(0, 2).map((match, i) => {
-      const parts = match.split(' ');
-      const emoji = parts[0];
-      const text = parts.slice(1).join(' ');
+      const { label: text, icon } = lifestyleBadge(match);
       return (
         <View key={i} className="bg-surface-background px-2 py-0.5 rounded border border-faint mr-1.5 flex-row items-center">
-          <Text className="text-[11px] mr-1">{emoji}</Text>
+          {icon ? <Icon name={icon} size="xs" tone="muted" style={{ marginRight: 4 }} /> : null}
           <Text className="text-[11px] font-bold text-content-muted uppercase">{text}</Text>
         </View>
       );
@@ -95,8 +95,13 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             <View className="bg-surface-card/90 backdrop-blur px-2 py-0.5 rounded border border-faint">
               <Text className="text-[11px] font-bold text-content-strong uppercase">{listingType} · {propertyType}</Text>
             </View>
-            <TouchableOpacity onPress={handleSaveToggle} className="w-8 h-8 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint">
-              <Text className="text-sm">{saved ? '❤️' : '🤍'}</Text>
+            <TouchableOpacity
+              onPress={handleSaveToggle}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove from saved' : 'Save this home'}
+              className="w-8 h-8 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint"
+            >
+              <Icon name={saved ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
             </TouchableOpacity>
           </View>
         </View>
@@ -106,14 +111,26 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             {title}
           </Text>
 
-          <Text className="text-xs text-content-muted font-bold mb-2">
-            📍 {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
-          </Text>
+          <View className="flex-row items-center gap-1 mb-2">
+            <Icon name="location-outline" size="xs" tone="muted" />
+            <Text className="text-xs text-content-muted font-bold flex-shrink">
+              {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
+            </Text>
+          </View>
 
           <View className="flex-row items-center gap-2 mb-3">
-            <Text className="text-xs font-semibold text-content-muted">🛏️ {bedrooms} Bed</Text>
-            <Text className="text-xs font-semibold text-content-muted">🚿 {bathrooms} Bath</Text>
-            <Text className="text-xs font-semibold text-content-muted">🛋️ {furnished}</Text>
+            <View className="flex-row items-center gap-1">
+              <Icon name="bed-outline" size="xs" tone="muted" />
+              <Text className="text-xs font-semibold text-content-muted">{bedrooms} Bed</Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="water-outline" size="xs" tone="muted" />
+              <Text className="text-xs font-semibold text-content-muted">{bathrooms} Bath</Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="home-outline" size="xs" tone="muted" />
+              <Text className="text-xs font-semibold text-content-muted">{furnished}</Text>
+            </View>
           </View>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2">
@@ -154,9 +171,12 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
 
           <TouchableOpacity
             onPress={handleSaveToggle}
+            accessibilityRole="button"
+            accessibilityLabel={saved ? 'Remove from saved' : 'Save this home'}
             className="p-1.5 active:scale-95"
           >
-            <Text className="text-lg">{saved ? '❤️' : '🤍'}</Text>
+            {/* White over the photograph, whatever the scheme. */}
+            <Icon name={saved ? 'heart' : 'heart-outline'} size="sm" color={fixedColours.white} />
           </TouchableOpacity>
         </View>
 
@@ -177,10 +197,13 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
 
         {/* Location & Host verification */}
         <View className="flex-row items-center justify-between mb-3.5">
-          <Text className="text-sm text-content-muted font-semibold">
-            📍 {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
-          </Text>
-          
+          <View className="flex-row items-center gap-1 flex-shrink">
+            <Icon name="location-outline" size="xs" tone="muted" />
+            <Text className="text-sm text-content-muted font-semibold flex-shrink">
+              {placeLabel} {formattedDistance ? `· ${formattedDistance}` : ''}
+            </Text>
+          </View>
+
           {/* `providerVerified` was the literal `true`, so every home — including
               one whose landlord nobody has verified — wore a "Verified Provider"
               badge. It showed on the first real card on 15 Sep 2026. Only what the
@@ -199,9 +222,18 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         {/* Property meta layout (Beds, Baths, Furnished, Lifestyle match highlights) */}
         <View className="flex-row items-center justify-between border-t border-faint pt-3.5 mb-4">
           <View className="flex-row items-center gap-3">
-            <Text className="text-sm text-content-muted font-semibold">🛏️ {bedrooms} Bed</Text>
-            <Text className="text-sm text-content-muted font-semibold">🚿 {bathrooms} Bath</Text>
-            <Text className="text-sm text-content-muted font-semibold">🛋️ {furnished}</Text>
+            <View className="flex-row items-center gap-1">
+              <Icon name="bed-outline" size="xs" tone="muted" />
+              <Text className="text-sm text-content-muted font-semibold">{bedrooms} Bed</Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="water-outline" size="xs" tone="muted" />
+              <Text className="text-sm text-content-muted font-semibold">{bathrooms} Bath</Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="home-outline" size="xs" tone="muted" />
+              <Text className="text-sm text-content-muted font-semibold">{furnished}</Text>
+            </View>
           </View>
 
           {/* Lifestyle tags highlights */}
@@ -223,9 +255,11 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           <View className="flex-row gap-2">
             <TouchableOpacity
               onPress={handleShare}
+              accessibilityRole="button"
+              accessibilityLabel="Share this home"
               className="w-10 h-10 bg-surface-background border border-subtle rounded-xl items-center justify-center active:bg-surface-muted"
             >
-              <Text className="text-sm">↗️</Text>
+              <Icon name="share-outline" size="xs" tone="primary" />
             </TouchableOpacity>
             <Button label="View details" size="sm" fullWidth={false} onPress={handlePress} />
           </View>

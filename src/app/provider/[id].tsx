@@ -52,6 +52,8 @@ import { Image } from 'expo-image';
 import { RatingDisplay } from '@/components/RatingDisplay';
 import { ReviewCard } from '@/components/ReviewCard';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { fixedColours } from '@/design-system';
 import { ReportModal } from '@/components/ReportModal';
 import { ProviderNotificationModal } from '@/components/ProviderNotificationModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -95,7 +97,7 @@ function ProviderImage({
         className="bg-surface-muted items-center justify-center"
         style={{ width, height, borderRadius: radius, ...style }}
       >
-        <Text className="text-3xl opacity-40">🏬</Text>
+        <Icon name="business-outline" size="lg" tone="faint" />
       </View>
     );
   }
@@ -206,7 +208,9 @@ export default function ProviderDetailScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-5xl mb-6">🔍</Text>
+          <View className="mb-6">
+            <Icon name="search" size="xl" tone="primary" />
+          </View>
           <Text className="text-lg font-bold text-content-strong text-center">
             We could not find this business
           </Text>
@@ -224,7 +228,9 @@ export default function ProviderDetailScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-5xl mb-6">⚠️</Text>
+          <View className="mb-6">
+            <Icon name="warning-outline" size="xl" tone="warning" />
+          </View>
           <Text className="text-lg font-bold text-content-strong text-center">
             Could not load this business
           </Text>
@@ -305,24 +311,32 @@ export default function ProviderDetailScreen() {
             <SafeAreaView edges={['top']}>
               <View className="flex-row items-center justify-between px-4 pt-2">
                 <TouchableOpacity
-                  onPress={() => backOr()}
+                  onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
                   className="w-10 h-10 rounded-full bg-black/30 items-center justify-center"
                 >
-                  <Text className="text-white text-xl">←</Text>
+                  <Icon name="arrow-back" size="md" color={fixedColours.white} />
                 </TouchableOpacity>
                 <View className="flex-row">
                   <TouchableOpacity
                     onPress={handleToggleSave}
                     disabled={savePending}
+                    accessibilityRole="button"
+                    accessibilityLabel={isSaved ? 'Remove from saved' : 'Save this business'}
                     className="w-10 h-10 rounded-full bg-black/30 items-center justify-center mr-2"
                   >
-                    <Text className="text-white text-lg">{isSaved ? '❤️' : '🤍'}</Text>
+                    <Icon
+                      name={isSaved ? 'heart' : 'heart-outline'}
+                      size="sm"
+                      color={fixedColours.white}
+                    />
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={handleShare}
+                    accessibilityRole="button"
+                    accessibilityLabel="Share this business"
                     className="w-10 h-10 rounded-full bg-black/30 items-center justify-center"
                   >
-                    <Text className="text-white text-lg">↗</Text>
+                    <Icon name="share-outline" size="sm" color={fixedColours.white} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -336,8 +350,9 @@ export default function ProviderDetailScreen() {
           <View className="flex-row items-start mb-1">
             <Text className="text-2xl font-bold text-content-primary flex-1">{provider.name}</Text>
             {provider.verification?.isVerified && (
-              <View className="bg-surface-muted px-2 py-1 rounded-full flex-row items-center ml-2 mt-1">
-                <Text className="text-info-default text-xs font-medium">✓ Verified</Text>
+              <View className="bg-surface-muted px-2 py-1 rounded-full flex-row items-center gap-1 ml-2 mt-1">
+                <Icon name="checkmark-circle" size="xs" tone="info" />
+                <Text className="text-info-default text-xs font-medium">Verified</Text>
               </View>
             )}
           </View>
@@ -355,25 +370,25 @@ export default function ProviderDetailScreen() {
           <View className="flex-row justify-around py-4 mb-4 border-t border-b border-faint">
             <TouchableOpacity onPress={handleCall} style={{ opacity: (!phone || isOwner) ? 0.65 : 1 }} className="items-center">
               <View className="w-14 h-14 rounded-full bg-surface-muted items-center justify-center mb-1">
-                <Text className="text-2xl">📞</Text>
+                <Icon name="call-outline" size="md" tone="primary" />
               </View>
               <Text className="text-xs text-content-tertiary font-medium">Call</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleMessage} style={{ opacity: isOwner ? 0.65 : 1 }} className="items-center">
               <View className="w-14 h-14 rounded-full bg-surface-muted items-center justify-center mb-1">
-                <Text className="text-2xl">💬</Text>
+                <Icon name="chatbubble-outline" size="md" tone="primary" />
               </View>
               <Text className="text-xs text-content-tertiary font-medium">Message</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleToggleSave} disabled={savePending} className="items-center">
               <View className="w-14 h-14 rounded-full bg-surface-muted items-center justify-center mb-1">
-                <Text className="text-2xl">{isSaved ? '❤️' : '🤍'}</Text>
+                <Icon name={isSaved ? 'heart' : 'heart-outline'} size="md" tone="primary" />
               </View>
               <Text className="text-xs text-content-tertiary font-medium">Save</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setNotifModalVisible(true)} className="items-center">
               <View className="w-14 h-14 rounded-full bg-surface-muted items-center justify-center mb-1">
-                <Text className="text-2xl">🔔</Text>
+                <Icon name="notifications-outline" size="md" tone="primary" />
               </View>
               <Text className="text-xs text-content-tertiary font-medium">Alerts</Text>
             </TouchableOpacity>
@@ -407,7 +422,7 @@ export default function ProviderDetailScreen() {
                     Views, enquiries and your provider profiles
                   </Text>
                 </View>
-                <Text className="text-xl font-bold text-content-tertiary">›</Text>
+                <Icon name="chevron-forward" size="xs" tone="tertiary" />
               </TouchableOpacity>
             </View>
           ) : null}

@@ -13,6 +13,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { palettes, statusColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Tabs } from '@/components/Tabs';
 import type { OrganizationWire } from '@/types/community-life';
 import { useMembershipProgramme, usePublishOrganization } from '@/hooks/community-life';
@@ -712,9 +713,10 @@ export default function OrgProfileScreen() {
               "📍 undefined" on every organisation. `displayName` is the
               platform's own one-line rendering of where something is. */}
           {org.location?.displayName ? (
-            <Text className="text-xs text-content-muted mt-1 font-bold">
-              📍 {org.location.displayName}
-            </Text>
+            <View className="flex-row items-center gap-1 mt-1">
+              <Icon name="location-outline" size="xs" tone="muted" />
+              <Text className="text-xs text-content-muted font-bold flex-1">{org.location.displayName}</Text>
+            </View>
           ) : null}
 
           {/*
@@ -1089,12 +1091,12 @@ export default function OrgProfileScreen() {
                         * `/community-life/event/undefined`. */}
                       <Text className="text-[11px] font-bold text-primary-500 uppercase">{evt.category}</Text>
                       <Text className="text-sm font-bold text-content-primary mt-0.5">{evt.title}</Text>
-                      <Text className="text-xs text-content-muted font-bold mt-1">
-                        🗓 {eventWhen(evt.date)}
-                        {evt.venueName || evt.location?.areaName
-                          ? ` · ${evt.venueName ?? evt.location?.areaName}`
-                          : ''}
-                      </Text>
+                      <View className="flex-row items-center gap-1 mt-1">
+                        <Icon name="calendar-outline" size="xs" tone="muted" />
+                        <Text className="text-xs text-content-muted font-bold flex-1">
+                          {eventWhen(evt.date)}{evt.venueName || evt.location?.areaName ? ` · ${evt.venueName ?? evt.location?.areaName}` : ''}
+                        </Text>
+                      </View>
                     </View>
                     <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
                   </TouchableOpacity>
@@ -1271,7 +1273,6 @@ export default function OrgProfileScreen() {
               </Text>
             </TouchableOpacity>
           )}
-
         </View>
       </ScrollEndScrollView>
 
@@ -1302,11 +1303,10 @@ export default function OrgProfileScreen() {
         }}
       >
         {org.contact?.phone ? (
-          <TouchableOpacity
-            onPress={() => Linking.openURL(`tel:${org.contact?.phone}`)}
-            className="flex-1 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
-          >
-            <Text className="text-xs font-bold text-content-secondary">📞 Call</Text>
+          <TouchableOpacity onPress={() => Linking.openURL(`tel:${org.contact?.phone}`)}
+            className="flex-1 flex-row gap-1.5 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted">
+            <Icon name="call-outline" size="xs" tone="secondary" />
+            <Text className="text-xs font-bold text-content-secondary">Call</Text>
           </TouchableOpacity>
         ) : null}
         {canMessage ? (

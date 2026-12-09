@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
 import { Image } from 'expo-image';
+import { Icon } from '@/components/Icon';
 import { ReadReceipt } from './ReadReceipt';
 import { ReplyBubble } from './ReplyBubble';
 import { initialsOf } from '@/lib/domain/conversation-identity';
@@ -67,7 +68,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   if (message.type === 'verification') {
     return (
       <View className="mx-4 my-2 bg-surface-muted border border-subtle rounded-2xl p-4 items-center">
-        <Text className="text-2xl mb-1">✅</Text>
+        <Icon name="checkmark-circle" size="md" tone="success" style={{ marginBottom: 4 }} />
         <Text className="text-sm font-bold text-success-default text-center">{message.text}</Text>
         <Text className="text-[11px] text-success-default font-semibold mt-1">{formatMessageTime(message.createdAt)}</Text>
       </View>
@@ -122,7 +123,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {message.isDeleted && (
             <View className="px-4 py-3">
               <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : palettes.neutral[400], fontSize: 13, fontStyle: 'italic' }}>
-                🚫 This message was deleted
+                This message was deleted
               </Text>
             </View>
           )}
@@ -150,10 +151,11 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
                 onPress={() => setPlayingId(voicePlaying ? null : message.messageId)}
                 className="w-9 h-9 rounded-full items-center justify-center mr-3"
                 style={{ backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.25)' : palettes.primary[500] }}
+                accessibilityRole="button"
+                accessibilityLabel={voicePlaying ? 'Pause voice note' : 'Play voice note'}
               >
-                <Text style={{ color: isCurrentUser ? fixedColours.white : fixedColours.white, fontSize: 16 }}>
-                  {voicePlaying ? '⏸' : '▶'}
-                </Text>
+                {/* On the own bubble the bubble's text colour; on the amber circle near-black (OD-1). */}
+                <Icon name={voicePlaying ? 'pause' : 'play'} size="xs" tone="on-primary" color={isCurrentUser ? textColor : undefined} />
               </TouchableOpacity>
               <View className="flex-1">
                 <View testID="voice-track" className="flex-row items-center h-6 gap-0.5">
@@ -181,7 +183,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
             <View className="px-4 py-3 flex-row items-center">
               <View className="w-10 h-10 rounded-xl items-center justify-center mr-3"
                 style={{ backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.2)' : tokens.color.surface.card }}>
-                <Text style={{ fontSize: 20 }}>📄</Text>
+                <Icon name="document-text-outline" size="sm" color={textColor} />
               </View>
               <View className="flex-1">
                 <Text style={{ color: textColor, fontSize: 13, fontWeight: '700' }} numberOfLines={1}>
@@ -215,7 +217,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
             </Text>
             {isCurrentUser && (
               <View className="ml-1.5">
-                <ReadReceipt status={message.delivery.status} size="xs" />
+                <ReadReceipt status={message.delivery.status} size="xs" color={textColor} />
               </View>
             )}
           </View>
@@ -226,7 +228,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           <Text className="text-[11px] text-content-faint font-semibold mt-1 text-right">Sending...</Text>
         )}
         {message.delivery.status === 'failed' && (
-          <Text className="text-[11px] text-red-500 font-bold mt-1 text-right">⚠ Failed to send. Tap to retry.</Text>
+          <Text className="text-[11px] text-red-500 font-bold mt-1 text-right">Failed to send. Tap to retry.</Text>
         )}
       </View>
     </Pressable>

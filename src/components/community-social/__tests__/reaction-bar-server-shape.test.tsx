@@ -13,6 +13,7 @@
 
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { ReactionBar } from '@/components/community-social/ReactionBar';
 import { toReactionTally } from '@/lib/api/community-social-api';
@@ -86,6 +87,27 @@ describe('ReactionBar with the server shape', () => {
 
     expect(onUnreact).toHaveBeenCalledWith('helpful');
     expect(onReact).not.toHaveBeenCalled();
+  });
+
+  it('draws each reaction as an icon by its key, filled once it is the member’s own, never the server’s emoji', () => {
+    render(
+      <ReactionBar
+        content={engagement(['like'])}
+        contentType="notice"
+        onReact={jest.fn()}
+        onUnreact={jest.fn()}
+      />
+    );
+
+    // Wave 2c: the catalogue still says which reactions to offer and what each is
+    // called; the picture is an icon chosen by key. An emoji cannot follow the
+    // colour scheme, and an icon's name printed as text would show the word.
+    expect(screen.UNSAFE_getAllByType(Ionicons).map((icon) => icon.props.name)).toEqual([
+      'thumbs-up',
+      'hand-left-outline',
+    ]);
+    expect(screen.queryByText('👍')).toBeNull();
+    expect(screen.queryByText(/thumbs-up|hand-left/)).toBeNull();
   });
 
   it('reads the server shape into the tally a screen reads', () => {

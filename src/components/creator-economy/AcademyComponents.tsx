@@ -24,8 +24,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
-import { servedIcon } from '@/lib/platform/served-icon';
+import { Icon, type IconName } from '@/components/Icon';
+import { servedIconName } from '@/lib/platform/served-icon';
 import { clampPercentage } from '@/lib/domain/creator-economy';
 import { CreatorCard, useToneColours } from './CreatorPrimitives';
 import type {
@@ -89,7 +89,7 @@ export function CourseCard({
           className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
         >
           {/* The server names an icon; printed as-is it read "com / pass" (VI-057). */}
-          <Text className="text-xl text-content-primary">{servedIcon(course.icon, '📘')}</Text>
+          <Icon name={servedIconName(course.icon, 'book-outline')} size="sm" tone="primary" />
         </View>
 
         <View className="flex-1">
@@ -766,11 +766,11 @@ export function CertificateCard({ certificate }: { certificate: CreatorCertifica
 /** A small badge for a course-awarded achievement. Used on the profile. */
 export function EducationBadge({
   label,
-  icon = '🎓',
+  icon = 'school-outline',
   isEarned,
 }: {
   label: string;
-  icon?: string;
+  icon?: IconName;
   isEarned: boolean;
 }) {
   const { tokens } = useTheme();
@@ -786,7 +786,7 @@ export function EducationBadge({
       }}
       className="rounded-2xl border p-3 items-center w-[104px] mr-2.5"
     >
-      <Text className="text-2xl mb-1.5">{icon}</Text>
+      <Icon name={icon} size="md" tone="primary" style={{ marginBottom: 6 }} />
       <Text
         style={{ color: tokens.color.text.primary }}
         className="text-[11px] font-bold text-center leading-tight"

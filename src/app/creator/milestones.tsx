@@ -16,6 +16,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { useAuthStore } from '@/store/auth';
 import { CreatorScreen, CreatorSection, MilestoneCard } from '@/components/creator-economy';
 import { FinancialErrorInline } from '@/components/financial';
@@ -148,12 +149,15 @@ export default function CreatorMilestonesScreen() {
             style={{ backgroundColor: tokens.color.success.surface }}
             className="rounded-2xl p-4 mb-5"
           >
-            <Text
-              style={{ color: tokens.color.success.default }}
-              className="text-[13px] font-bold"
-            >
-              🎁 {claimable.length} ready to claim
-            </Text>
+            <View className="flex-row items-center gap-1">
+              <Icon name="gift-outline" size="xs" tone="success" />
+              <Text
+                style={{ color: tokens.color.success.default }}
+                className="flex-shrink text-[13px] font-bold"
+              >
+                {claimable.length} ready to claim
+              </Text>
+            </View>
             <Text
               style={{ color: tokens.color.text.primary }}
               className="text-[11px] font-semibold mt-1 leading-relaxed"

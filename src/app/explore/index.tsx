@@ -9,6 +9,7 @@ import { FEATURE_TOURS } from '@/config/featureRegistry';
 import { WelcomeModal } from '@/components/explore/WelcomeModal';
 import { useLaunchTour } from '@/components/explore/useLaunchTour';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -124,7 +125,7 @@ export default function ExploreDashboardScreen() {
 
           <View className="flex-row justify-between items-center bg-surface-background border border-subtle rounded-2xl p-3">
             <View className="flex-row items-center flex-1 mr-3">
-              <Text className="text-lg mr-2.5">🔍</Text>
+              <Icon name="search" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-secondary">Features Discovered</Text>
                 <Text className="text-[11px] text-content-faint">
@@ -171,9 +172,10 @@ export default function ExploreDashboardScreen() {
                   </View>
                   <View className="flex-row items-center gap-1.5">
                     {isCompletedTour && (
-                      <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-bold">
-                        ✓ COMPLETED
-                      </Text>
+                      <View className="flex-row items-center gap-1 bg-surface-muted px-1.5 py-0.5 rounded">
+                        <Icon name="checkmark-circle" size="xs" tone="success" />
+                        <Text className="text-[11px] text-success-default font-bold">COMPLETED</Text>
+                      </View>
                     )}
                     <Text className="text-xs text-primary-500 font-bold">REPLAY →</Text>
                   </View>

@@ -17,7 +17,7 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
   const { isRetrying, handleRetryConnection } = lists;
 
   return (
-    <View className="bg-amber-500 px-6 py-2 flex-row justify-between items-center z-20">
+    <View className="bg-warning-solid px-6 py-2 flex-row justify-between items-center z-20">
       <View className="flex-row items-center">
         <Ionicons name="cloud-offline-outline" size={16} color={fixedColours.white} className="mr-2" />
         {/*

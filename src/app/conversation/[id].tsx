@@ -18,8 +18,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import {
-  View, KeyboardAvoidingView, Platform,
-  Clipboard, TouchableOpacity, Text, TextInput,
+  View, KeyboardAvoidingView, Platform, Clipboard, TouchableOpacity, Text, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
@@ -43,6 +42,7 @@ import { FloatingNewMessageBadge } from '@/components/conversation/FloatingNewMe
 import { ConnectionBanner } from '@/components/conversation/ConnectionBanner';
 import { Dialog, Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import type { Message, ConnectionState, ReplyReference, Conversation } from '@/types/conversation';
 import { statusColours, useTheme } from '@/design-system';
 
@@ -357,7 +357,7 @@ export default function ConversationScreen() {
   if (!conversation && !isLoadingMessages[id] && !messagesError[id]) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
-        <Text className="text-5xl mb-4">💬</Text>
+        <Icon name="chatbubble-outline" size="xl" tone="primary" style={{ marginBottom: 16 }} />
         <Text className="text-base font-bold text-content-tertiary">Conversation not found</Text>
         <TouchableOpacity onPress={() => ConversationHub.openConversation(id)} className="mt-4">
           <Text className="text-warning-default font-bold">← Back to Inbox</Text>
@@ -389,9 +389,9 @@ export default function ConversationScreen() {
           testID="conversation-options-sheet"
         >
           {/* Options */}
-          {[
+          {([
             {
-              icon: conversation?.isPinned ? '📌' : '📌',
+              icon: 'pin-outline',
               label: conversation?.isPinned ? 'Unpin Conversation' : 'Pin Conversation',
               onPress: async () => {
                 setOptionsSheetVisible(false);
@@ -404,7 +404,7 @@ export default function ConversationScreen() {
               },
             },
             {
-              icon: conversation?.isMuted ? '🔔' : '🔕',
+              icon: conversation?.isMuted ? 'notifications-outline' : 'notifications-off-outline',
               label: conversation?.isMuted ? 'Unmute Notifications' : 'Mute for 24 Hours',
               onPress: async () => {
                 setOptionsSheetVisible(false);
@@ -416,7 +416,7 @@ export default function ConversationScreen() {
               },
             },
             {
-              icon: '📦',
+              icon: 'archive-outline',
               label: conversation?.isArchived ? 'Unarchive' : 'Archive Conversation',
               onPress: async () => {
                 setOptionsSheetVisible(false);
@@ -428,7 +428,7 @@ export default function ConversationScreen() {
               },
             },
             {
-              icon: '✓',
+              icon: 'checkmark',
               label: 'Mark as Read',
               onPress: async () => {
                 setOptionsSheetVisible(false);
@@ -451,7 +451,7 @@ export default function ConversationScreen() {
               //
               // `userId` is what `MemberContentSource` resolves, from
               // Community's own member projection.
-              icon: '🚩',
+              icon: 'flag-outline',
               label: 'Report this person',
               danger: true,
               onPress: () => {
@@ -461,7 +461,7 @@ export default function ConversationScreen() {
               },
             },
             {
-              icon: '🚫',
+              icon: 'ban-outline',
               label: 'Block User',
               danger: true,
               onPress: () => {
@@ -513,7 +513,7 @@ export default function ConversationScreen() {
             // `handleReport` is unchanged and still serves the message-level
             // flow, which is where it is reached from — long-press a message,
             // then Report.
-          ].map((opt, i) => (
+          ] as const).map((opt, i) => (
             <TouchableOpacity
               key={i}
               onPress={opt.onPress}
@@ -526,7 +526,7 @@ export default function ConversationScreen() {
                 borderTopColor: tokens.color.neutral[100],
               }}
             >
-              <Text style={{ fontSize: 20, width: 32, color: tokens.color.text.primary /* '✓' is a text glyph: black in dark mode without one (VI-092) */ }}>{opt.icon}</Text>
+              <Icon name={opt.icon} size="sm" tone={'danger' in opt && opt.danger ? 'error' : 'primary'} style={{ width: 32 }} />
               <Text
                 style={{
                   fontSize: 15,

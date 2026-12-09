@@ -26,6 +26,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { BulkActionType } from '@/types/creator';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 
@@ -69,16 +70,18 @@ export const BulkActionToolbar: React.FC = () => {
       <View className="flex-row gap-1.5 flex-wrap items-center justify-end flex-1">
         <TouchableOpacity
           onPress={() => handleAction('archive', 'Archive')}
-          className="bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
+          className="flex-row items-center gap-1 bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
         >
-          <Text className="text-[11px] font-bold text-subtle">📦 Archive</Text>
+          <Icon name="archive-outline" size="xs" tone="inverse" />
+          <Text className="text-[11px] font-bold text-subtle">Archive</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => handleAction('pause', 'Pause')}
-          className="bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
+          className="flex-row items-center gap-1 bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
         >
-          <Text className="text-[11px] font-bold text-subtle">⏸️ Pause</Text>
+          <Icon name="pause-outline" size="xs" tone="inverse" />
+          <Text className="text-[11px] font-bold text-subtle">Pause</Text>
         </TouchableOpacity>
 
         <Button
@@ -91,13 +94,19 @@ export const BulkActionToolbar: React.FC = () => {
 
         <TouchableOpacity
           onPress={() => handleAction('delete', 'Delete')}
-          className="bg-rose-900/60 border border-rose-700 px-2.5 py-1.5 rounded-xl"
+          className="flex-row items-center gap-1 bg-rose-900/60 border border-rose-700 px-2.5 py-1.5 rounded-xl"
         >
-          <Text className="text-[11px] font-bold text-rose-300">🗑️ Delete</Text>
+          <Icon name="trash-outline" size="xs" tone="inverse" />
+          <Text className="text-[11px] font-bold text-rose-300">Delete</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={clearSelection} className="bg-surface-inverse p-1.5 rounded-xl">
-          <Text className="text-content-faint text-xs font-bold">✕</Text>
+        <TouchableOpacity
+          onPress={clearSelection}
+          accessibilityRole="button"
+          accessibilityLabel="Clear selection"
+          className="bg-surface-inverse p-1.5 rounded-xl"
+        >
+          <Icon name="close" size="xs" tone="faint" />
         </TouchableOpacity>
       </View>
     </View>

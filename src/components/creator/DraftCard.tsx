@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { CreatorDraft } from '@/types/creator';
 import { useCreatorDraftStore } from '@/store/creator-draft';
 import { ContentTypeChip } from './ContentTypeChip';
@@ -106,10 +107,10 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
           <Button label="Save" onPress={handleSaveRename} size="sm" fullWidth={false} />
         </View>
       ) : (
-        <TouchableOpacity onPress={() => setIsEditingTitle(true)}>
-          <Text className="text-sm font-bold text-content-primary leading-snug my-1">
-            {draft.title} <Text className="text-[11px] text-content-faint font-normal">✏️</Text>
-          </Text>
+        <TouchableOpacity onPress={() => setIsEditingTitle(true)} className="flex-row items-center gap-1 my-1">
+          <Text className="flex-shrink text-sm font-bold text-content-primary leading-snug">{draft.title}</Text>
+          {/* The only sign the title can be renamed, so a screen reader hears it too. */}
+          <Icon name="pencil-outline" size="xs" tone="faint" accessibilityLabel="Rename" />
         </TouchableOpacity>
       )}
 
@@ -140,12 +141,21 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
         />
 
         <View className="flex-row gap-1.5">
-          <TouchableOpacity onPress={handleDuplicate} className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl">
-            <Text className="text-xs font-bold text-content-secondary">📄 Copy</Text>
+          <TouchableOpacity
+            onPress={handleDuplicate}
+            className="flex-row items-center gap-1 bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl"
+          >
+            <Icon name="copy-outline" size="xs" tone="secondary" />
+            <Text className="text-xs font-bold text-content-secondary">Copy</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={handleDelete} className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl">
-            <Text className="text-xs font-bold text-error-default">🗑️</Text>
+          <TouchableOpacity
+            onPress={handleDelete}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${draft.title}`}
+            className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl"
+          >
+            <Icon name="trash-outline" size="xs" tone="error" />
           </TouchableOpacity>
         </View>
       </View>

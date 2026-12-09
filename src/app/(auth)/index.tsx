@@ -177,7 +177,7 @@ export default function WelcomeScreen() {
 
             {/* Social Proof */}
             <Text style={{ marginTop: 18 }} className="text-center text-[11px] font-semibold text-content-faint">
-              🔒 Private community for people living abroad  ·  Trusted by thousands
+              Private community for people living abroad  ·  Trusted by thousands
             </Text>
           </View>
         </View>

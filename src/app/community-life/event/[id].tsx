@@ -51,6 +51,7 @@ import { FinancialError } from '@/lib/transport/financial-errors';
 import { EventCommunityLink } from '@/components/EventCommunityLink';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -1180,7 +1181,7 @@ export default function EventDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="Report this event to community moderators"
           >
-            <Text className="text-xs font-bold text-error-default">⚠️ Report Event to Community Moderators</Text>
+            <Text className="text-xs font-bold text-error-default">Report Event to Community Moderators</Text>
           </TouchableOpacity>
         )}
       </ScrollEndScrollView>
@@ -1205,11 +1206,10 @@ export default function EventDetailScreen() {
         }}
       >
         {event?.contact?.phone && (
-          <TouchableOpacity
-            onPress={handleCall}
-            className="flex-1 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
-          >
-            <Text className="text-xs font-bold text-content-secondary">📞 Direct Call</Text>
+          <TouchableOpacity onPress={handleCall}
+            className="flex-1 flex-row gap-1.5 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted">
+            <Icon name="call-outline" size="xs" tone="secondary" />
+            <Text className="text-xs font-bold text-content-secondary">Direct Call</Text>
           </TouchableOpacity>
         )}
         <Button

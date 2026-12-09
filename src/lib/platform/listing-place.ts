@@ -109,7 +109,7 @@ export function formatDistance(distanceKm: number | null): string {
     : `${distanceKm.toFixed(1)}km away`;
 }
 
-/** Both, for the common case of a card that shows "📍 Place · 2.1km away". */
+/** Both, for the common case of a card that shows "Place · 2.1km away" after a location icon. */
 export function placeOf(row: UnknownRow): { label: string; distance: string } {
   return { label: placeLabelOf(row), distance: formatDistance(distanceKmOf(row)) };
 }
@@ -118,6 +118,9 @@ export function placeOf(row: UnknownRow): { label: string; distance: string } {
  * The provider card's place line. The provider search sends the distance as the
  * server computed it (2.0667064493783025), so it goes through the same rounding
  * as every other card rather than straight into the text.
+ *
+ * Words only: the card draws a `location-outline` icon before it. This line
+ * began with a 📍 emoji until Wave 2c (VI-010).
  */
 export function providerPlaceLine(location: {
   areaName?: string | null;
@@ -131,7 +134,7 @@ export function providerPlaceLine(location: {
       : null,
   );
 
-  return distance ? `📍 ${place} · ${distance}` : `📍 ${place}`;
+  return distance ? `${place} · ${distance}` : place;
 }
 
 /**

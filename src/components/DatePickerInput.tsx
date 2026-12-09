@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, FlatList, ScrollView } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { palettes } from '@/design-system/tokens';
 import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
 
 interface DatePickerInputProps {
@@ -151,8 +152,13 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
       >
         {/* Header row with interactive Month/Year links */}
         <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
-          <TouchableOpacity onPress={prevMonth} className="p-2">
-            <Text className="text-lg font-bold text-content-faint">‹</Text>
+          <TouchableOpacity
+            onPress={prevMonth}
+            accessibilityRole="button"
+            accessibilityLabel="Previous month"
+            className="p-2"
+          >
+            <Icon name="chevron-back" size="sm" tone="faint" />
           </TouchableOpacity>
 
           <View className="flex-row gap-2">
@@ -166,7 +172,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
               <Text className="text-sm font-bold text-content-primary">
                 {MONTHS[currentMonth].substring(0, 3)}
               </Text>
-              <Text className="text-[11px] text-content-faint ml-1">▼</Text>
+              <Icon name="chevron-down" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -179,12 +185,17 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
               <Text className="text-sm font-bold text-content-primary">
                 {currentYear}
               </Text>
-              <Text className="text-[11px] text-content-faint ml-1">▼</Text>
+              <Icon name="chevron-down" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity onPress={nextMonth} className="p-2">
-            <Text className="text-lg font-bold text-content-faint">›</Text>
+          <TouchableOpacity
+            onPress={nextMonth}
+            accessibilityRole="button"
+            accessibilityLabel="Next month"
+            className="p-2"
+          >
+            <Icon name="chevron-forward" size="sm" tone="faint" />
           </TouchableOpacity>
         </View>
 

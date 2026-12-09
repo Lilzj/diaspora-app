@@ -26,6 +26,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { HousingCard } from '@/components/HousingCard';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { searchHousing } from '@/lib/api/housing-listings-api';
 import {
   fetchLandlordProfile,
@@ -147,7 +148,13 @@ export default function LandlordProfileScreen() {
 
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Text className="text-4xl mb-3">{unreachable ? '⚠️' : '👤'}</Text>
+        <View className="mb-3">
+          <Icon
+            name={unreachable ? 'warning-outline' : 'person-outline'}
+            size="xl"
+            tone={unreachable ? 'warning' : 'primary'}
+          />
+        </View>
         <Text className="text-base font-bold text-content-primary text-center">
           {unreachable ? 'We could not load this landlord' : 'This landlord is not listed'}
         </Text>
@@ -202,8 +209,9 @@ export default function LandlordProfileScreen() {
                 beside it is printed only where Trust sent one. A default badge
                 would be this screen deciding what the platform verified. */}
             {landlord.isVerified ? (
-              <View className="bg-surface-muted px-2 py-0.5 rounded border border-subtle">
-                <Text className="text-[11px] font-bold text-success-default uppercase">✓ VERIFIED</Text>
+              <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded border border-subtle">
+                <Icon name="checkmark-circle" size="xs" tone="success" />
+                <Text className="text-[11px] font-bold text-success-default uppercase">VERIFIED</Text>
               </View>
             ) : null}
             {landlord.badge ? (
@@ -264,27 +272,30 @@ export default function LandlordProfileScreen() {
                 <TouchableOpacity
                   onPress={() => Linking.openURL(`tel:${landlord.phoneNumber}`)}
                   accessibilityRole="button"
-                  className="flex-1 min-w-[120px] bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
+                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
                 >
-                  <Text className="text-xs font-bold text-content-secondary">📞 Call</Text>
+                  <Icon name="call-outline" size="xs" tone="secondary" />
+                  <Text className="text-xs font-bold text-content-secondary">Call</Text>
                 </TouchableOpacity>
               ) : null}
               {landlord.email ? (
                 <TouchableOpacity
                   onPress={() => Linking.openURL(`mailto:${landlord.email}`)}
                   accessibilityRole="button"
-                  className="flex-1 min-w-[120px] bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
+                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
                 >
-                  <Text className="text-xs font-bold text-content-secondary">✉️ Email</Text>
+                  <Icon name="mail-outline" size="xs" tone="secondary" />
+                  <Text className="text-xs font-bold text-content-secondary">Email</Text>
                 </TouchableOpacity>
               ) : null}
               {landlord.websiteUrl ? (
                 <TouchableOpacity
                   onPress={() => Linking.openURL(landlord.websiteUrl as string)}
                   accessibilityRole="button"
-                  className="flex-1 min-w-[120px] bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
+                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
                 >
-                  <Text className="text-xs font-bold text-content-secondary">🌐 Website</Text>
+                  <Icon name="globe-outline" size="xs" tone="secondary" />
+                  <Text className="text-xs font-bold text-content-secondary">Website</Text>
                 </TouchableOpacity>
               ) : null}
             </View>

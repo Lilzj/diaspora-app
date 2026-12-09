@@ -2,6 +2,8 @@
  * TypeScript definitions for the Explore Diaspora product education module.
  */
 
+import type { IconName } from '@/components/Icon';
+
 export type TourId =
   | 'app'
   | 'marketplace'
@@ -144,7 +146,8 @@ export const TUTORIAL_GROUP_LABELS: Record<TutorialGroup, string> = {
 export interface TutorialCategory {
   id: string;
   name: string;
-  icon: string;
+  /** An icon name, not an emoji (Wave 2c, VI-010). */
+  icon: IconName;
   color: string; // Tailored HSL theme colors
   description: string;
   /** Which shelf this category sits on. */

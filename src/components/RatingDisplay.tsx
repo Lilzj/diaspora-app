@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { Icon } from './Icon';
 
 interface RatingDisplayProps {
   average: number;
@@ -15,14 +16,17 @@ export function RatingDisplay({ average, totalReviews, distribution, size = 'sm'
         <View className="items-center mr-6">
           <Text className="text-5xl font-bold text-content-primary">{average.toFixed(1)}</Text>
           <View className="flex-row mt-1">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Text
-                key={star}
-                className={`text-lg ${star <= Math.round(average) ? 'text-warning-default' : 'text-subtle'}`}
-              >
-                ★
-              </Text>
-            ))}
+            {[1, 2, 3, 4, 5].map((star) => {
+              const filled = star <= Math.round(average);
+              return (
+                <Icon
+                  key={star}
+                  name={filled ? 'star' : 'star-outline'}
+                  size="sm"
+                  tone={filled ? 'primary' : 'muted'}
+                />
+              );
+            })}
           </View>
           <Text className="text-sm text-content-muted mt-1">{totalReviews} reviews</Text>
         </View>
@@ -49,7 +53,7 @@ export function RatingDisplay({ average, totalReviews, distribution, size = 'sm'
 
   return (
     <View className="flex-row items-center">
-      <Text className="text-warning-default mr-1">★</Text>
+      <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" style={{ marginRight: 4 }} />
       <Text className="text-sm font-medium text-content-primary">{average.toFixed(1)}</Text>
       <Text className="text-sm text-content-faint ml-1">({totalReviews})</Text>
     </View>

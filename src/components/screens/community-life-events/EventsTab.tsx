@@ -11,6 +11,7 @@ import { eventHost } from '@/lib/api/event-host';
 import { eventDistanceLabel } from '@/lib/domain/events-nearby';
 import type { Event, EventCategory } from '@/types/community-life';
 import { describeEventPrice } from '@/lib/api/event-wire';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
 import { EventSearchBar } from '@/components/screens/community-life-events/EventSearchBar';
@@ -24,7 +25,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
-import { palettes, statusColours } from '@/design-system/tokens';
+import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 /**
  * What an empty event list should say, given what the search actually narrowed by.
@@ -187,8 +188,9 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
 
               {/* RSVP Badge (if RSVP'd) */}
               {item.rsvpStatus && (
-                <View className="absolute top-4 left-20 bg-success-solid px-2.5 py-1 rounded-full">
-                  <Text className="text-white text-[11px] font-bold uppercase">✓ {item.rsvpStatus}</Text>
+                <View className="absolute top-4 left-20 flex-row items-center gap-1 bg-success-solid px-2.5 py-1 rounded-full">
+                  <Icon name="checkmark" size="xs" color={fixedColours.white} />
+                  <Text className="text-white text-[11px] font-bold uppercase">{item.rsvpStatus}</Text>
                 </View>
               )}
 
@@ -224,9 +226,12 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                     <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-1.5 rounded uppercase">FREE</Text>
                   )}
                 </View>
-                <Text className="text-[11px] font-bold text-content-faint">
-                          ⏱ {item.date} · {item.time}
-                        </Text>
+                <View className="flex-row items-center gap-1">
+                  <Icon name="time-outline" size="xs" tone="faint" />
+                  <Text className="text-[11px] font-bold text-content-faint">
+                    {item.date} · {item.time}
+                  </Text>
+                </View>
               </View>
 
               <Text className="text-base font-bold text-content-primary leading-snug mb-1.5">

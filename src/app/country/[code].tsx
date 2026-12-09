@@ -46,6 +46,8 @@ import { Skeleton } from '@/components/Skeleton';
 import { useCommunityFeed } from '@/hooks/community-social';
 import { backOr } from '@/lib/platform/navigation';
 
+import { Icon } from '@/components/Icon';
+import { fixedColours } from '@/design-system/tokens';
 export default function CountryPageScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   // Any country, from the ISO list (21 Oct 2026). The page read a fixture of
@@ -87,10 +89,10 @@ export default function CountryPageScreen() {
       {/* Back navigation toggle */}
       <View className="absolute top-4 left-6 z-10">
         <TouchableOpacity
-          onPress={() => backOr()}
+          onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
           className="bg-black/40 rounded-full w-10 h-10 items-center justify-center"
         >
-          <Text className="text-xl text-white">←</Text>
+          <Icon name="arrow-back" size="md" color={fixedColours.white} />
         </TouchableOpacity>
       </View>
 
@@ -136,7 +138,7 @@ export default function CountryPageScreen() {
           {intelligence.intelligence ? (
             <>
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-                🏛️ Official Information
+                Official Information
               </Text>
 
               {intelligence.intelligence.statistics.urgentNoticeCount > 0 ? (
@@ -223,7 +225,7 @@ export default function CountryPageScreen() {
 
           {/* Trending Guides list — `GET /guides/trending?countryCode=` */}
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-            🔥 Trending Guides
+            Trending Guides
           </Text>
           {trending.isLoading ? (
             <View className="mb-6">
@@ -246,7 +248,7 @@ export default function CountryPageScreen() {
 
           {/* Recent Updates list */}
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-3">
-            📢 Recent Community Alerts
+            Recent Community Alerts
           </Text>
           {updates.isLoading ? (
             <View
@@ -353,7 +355,7 @@ function IntelligenceLink({ label, onPress }: { label: string; onPress: () => vo
       className="bg-surface-card border border-faint rounded-2xl p-4 mb-2 flex-row items-center justify-between"
     >
       <Text className="text-xs font-bold text-content-secondary flex-1 mr-2">{label}</Text>
-      <Text className="text-content-faint text-lg">›</Text>
+      <Icon name="chevron-forward" size="xs" tone="faint" />
     </TouchableOpacity>
   );
 }

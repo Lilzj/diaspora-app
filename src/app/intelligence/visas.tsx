@@ -29,6 +29,7 @@ import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -86,7 +87,7 @@ export default function VisaAdvisoriesScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Entry rules" showBack />
         <View className="flex-1 items-center justify-center p-6">
-          <Text className="text-4xl mb-2">🛂</Text>
+          <Icon name="id-card-outline" size="xl" tone="primary" style={{ marginBottom: 8 }} />
           <Text className="text-sm font-bold text-content-strong text-center">
             Choose a destination
           </Text>
@@ -201,9 +202,10 @@ function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
         {!advisory.isActive ? (
           <Text className="text-[11px] font-bold text-error-default uppercase">Not in force</Text>
         ) : advisory.processingTime ? (
-          <Text className="text-[11px] font-bold text-content-faint">
-            ⏱ {advisory.processingTime}
-          </Text>
+          <View className="flex-row items-center gap-1">
+            <Icon name="timer-outline" size="xs" tone="faint" />
+            <Text className="text-[11px] font-bold text-content-faint">{advisory.processingTime}</Text>
+          </View>
         ) : null}
       </View>
     </TouchableOpacity>

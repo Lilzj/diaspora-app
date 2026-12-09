@@ -6,6 +6,8 @@ import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { describeSentence } from '@/lib/platform/search-sentence';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { DiscoverPlaceHeader } from '@/components/explore/DiscoverPlaceHeader';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { useThemeTokens } from '@/design-system';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import type { DiscoverView } from '@/components/screens/discover/useDiscoverView';
@@ -39,7 +41,9 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
           anchors are the screen's own controls rather than one per vertical. */}
       <TourSpotlight spotlightKey="discover_search">
       <View className="flex-row items-center h-14 bg-surface-background border border-subtle rounded-2xl px-4">
-        <Text className="text-lg mr-3 text-content-faint">🔍</Text>
+        <View className="mr-3">
+          <Icon name="search" size="sm" tone="faint" />
+        </View>
         <TextInput
           placeholder={`Search ${activeTab.toLowerCase()} near you...`}
           value={searchQuery}
@@ -48,17 +52,19 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
           placeholderTextColor={tokens.color.text.placeholder}
         />
         {searchQuery ? (
-          <TouchableOpacity onPress={() => setSearchQuery('')} className="p-1 mr-1">
-            <Text className="text-xs text-content-muted">✕</Text>
+          <TouchableOpacity
+            onPress={() => setSearchQuery('')}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            className="p-1 mr-1"
+          >
+            <Icon name="close" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
         <TourSpotlight spotlightKey="discover_filters">
-          <TouchableOpacity
-            onPress={() => setIsFilterModalOpen(true)}
-            className="border-l border-subtle pl-3 py-1"
-          >
-            <Text className="text-lg">🎛️</Text>
-          </TouchableOpacity>
+          <View className="border-l border-subtle pl-3">
+            <IconButton icon="options-outline" label="Filters and sort" onPress={() => setIsFilterModalOpen(true)} />
+          </View>
         </TourSpotlight>
       </View>
       </TourSpotlight>

@@ -12,6 +12,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { DropdownList } from '@/components/forms/DropdownList';
+import { Icon } from '@/components/Icon';
 
 import { useAuthStore } from '@/store/auth';
 import { resolveTown, searchTowns, type TownChoice } from '@/lib/platform/town-search';
@@ -104,10 +105,13 @@ export function TownPicker({
         accessibilityLabel={value ? `${label}: ${value}. Change` : `${label}: choose`}
         className="flex-row items-center justify-between bg-surface-card border border-subtle rounded-2xl px-4 py-3.5"
       >
-        <Text className={`text-sm font-bold ${value ? 'text-content-primary' : 'text-content-muted'}`}>
-          {value ? `📍 ${value}` : 'Choose a town'}
-        </Text>
-        <Text className="text-content-faint">{open ? '▲' : '▼'}</Text>
+        <View className="flex-row items-center gap-1 flex-shrink">
+          {value ? <Icon name="location-outline" size="xs" tone="primary" /> : null}
+          <Text className={`flex-shrink text-sm font-bold ${value ? 'text-content-primary' : 'text-content-muted'}`}>
+            {value || 'Choose a town'}
+          </Text>
+        </View>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" />
       </TouchableOpacity>
 
       {open ? (

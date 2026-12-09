@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { TutorialCategory } from '@/types/explore';
+import { Icon } from '@/components/Icon';
 
 interface CategoryCardProps {
   category: TutorialCategory;
@@ -37,7 +38,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
         style={{ backgroundColor: category.color }}
         className="w-10 h-10 rounded-full justify-center items-center mb-3"
       >
-        <Text className="text-xl">{category.icon}</Text>
+        <Icon name={category.icon} size="sm" tone="primary" />
       </View>
 
       {/* Title */}

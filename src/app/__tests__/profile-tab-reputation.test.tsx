@@ -9,6 +9,7 @@
  */
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import MockAdapter from 'axios-mock-adapter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -86,6 +87,16 @@ describe('the reputation badge', () => {
     render(<ReputationBadge level={'CommunityLegend' as ReputationLevel} />);
 
     expect(screen.getByText('Community Legend')).toBeTruthy();
-    expect(screen.getByText('🎖️')).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Ionicons).props.name).toBe('ribbon-outline');
+  });
+
+  it('draws a known level’s icon, and names the level on it when the label is hidden', () => {
+    render(<ReputationBadge level="CommunityExpert" showLabel={false} />);
+
+    expect(screen.queryByText('Community Expert')).toBeNull();
+    expect(screen.UNSAFE_getByType(Ionicons).props).toMatchObject({
+      name: 'star-outline',
+      accessibilityLabel: 'Community Expert',
+    });
   });
 });

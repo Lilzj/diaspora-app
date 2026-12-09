@@ -31,6 +31,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchSessions, revokeOtherSessions, revokeSession } from '@/lib/api/auth-api';
@@ -192,7 +193,7 @@ export default function AccountSecurityScreen() {
                 <View key={item.id} className="flex-row justify-between items-center border-b border-faint pb-3 last:border-b-0 last:pb-0">
                   <View className="flex-1 mr-4">
                     <View className="flex-row items-center">
-                      <Text className="text-xl mr-2">💻</Text>
+                      <Icon name="laptop-outline" size="sm" tone="primary" style={{ marginRight: 8 }} />
                       <Text className="text-sm font-bold text-content-primary">{item.deviceName}</Text>
                       {item.isCurrent && (
                         <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-bold uppercase ml-2">Current</Text>
@@ -250,7 +251,7 @@ export default function AccountSecurityScreen() {
                 Change the password you sign in with
               </Text>
             </View>
-            <Text className="text-content-faint text-lg">›</Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" />
           </TouchableOpacity>
 
           {/* `PUT /auth/email` is served since 20 Oct 2026. The address is the
@@ -266,7 +267,7 @@ export default function AccountSecurityScreen() {
                 Change the email address you sign in with
               </Text>
             </View>
-            <Text className="text-content-faint text-lg">›</Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" />
           </TouchableOpacity>
 
           {/* FSEC-002. This row made two false statements at once.
@@ -301,16 +302,19 @@ export default function AccountSecurityScreen() {
                   : 'Verify your phone to receive the codes that confirm withdrawals and payout changes'}
               </Text>
             </View>
-            <Text
-              testID="phone-verification-state"
-              className={
-                isPhoneVerified
-                  ? 'text-xs font-bold text-success-default uppercase'
-                  : 'text-xs font-bold text-warning-default uppercase'
-              }
-            >
-              {isPhoneVerified ? '✓ Configured' : 'Not verified'}
-            </Text>
+            <View className="flex-row items-center gap-1">
+              {isPhoneVerified ? <Icon name="checkmark-circle" size="xs" tone="success" /> : null}
+              <Text
+                testID="phone-verification-state"
+                className={
+                  isPhoneVerified
+                    ? 'text-xs font-bold text-success-default uppercase'
+                    : 'text-xs font-bold text-warning-default uppercase'
+                }
+              >
+                {isPhoneVerified ? 'Configured' : 'Not verified'}
+              </Text>
+            </View>
           </TouchableOpacity>
 
           <View className="flex-row justify-between items-center py-3 border-b border-faint opacity-55">
@@ -344,7 +348,7 @@ export default function AccountSecurityScreen() {
               Calendars, notifications, payments and the accounts you have linked
             </Text>
           </View>
-          <Text className="text-content-faint text-lg">›</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" />
         </TouchableOpacity>
 
       </ScrollEndScrollView>

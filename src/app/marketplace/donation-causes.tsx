@@ -5,6 +5,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { FilterChips } from '@/components/Chip';
 import { ModalScreen } from '@/components/overlays/AppModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -36,18 +37,18 @@ const FILTER_OPTIONS = [
  * took them from here.
  *
  * The one field with no backend counterpart is `icon`. B15 serves a
- * `mediaReference` — a Media handle, never a URL — and an emoji is a display
+ * `mediaReference` — a Media handle, never a URL — and an icon is a display
  * decision the platform correctly refused to make. It is derived from the
  * urgency and the kinds of support a cause accepts, so it stays stable per
  * cause without the backend having to hold a picture for it.
  */
-function iconForCause(cause: DonationCause): string {
-  if (cause.acceptedKinds.includes('Supplies')) return '🥗';
-  if (cause.acceptedKinds.includes('ProfessionalSkills')) return '⚖️';
-  if (cause.acceptedKinds.includes('Goods')) return '🧥';
-  if (cause.acceptedKinds.includes('VolunteerService')) return '🤝';
-  if (cause.urgency === 'Urgent') return '🚨';
-  return '🎓';
+function iconForCause(cause: DonationCause): IconName {
+  if (cause.acceptedKinds.includes('Supplies')) return 'restaurant-outline';
+  if (cause.acceptedKinds.includes('ProfessionalSkills')) return 'scale-outline';
+  if (cause.acceptedKinds.includes('Goods')) return 'shirt-outline';
+  if (cause.acceptedKinds.includes('VolunteerService')) return 'people-outline';
+  if (cause.urgency === 'Urgent') return 'alert-circle-outline';
+  return 'school-outline';
 }
 
 /** `ContributionKind` → the five support types this screen has always shown. */
@@ -74,7 +75,7 @@ interface CauseView {
   contactWhatsapp: string | null;
   isVerified: boolean;
   urgency: string;
-  icon: string;
+  icon: IconName;
   supportersCount: number;
   /**
    * The member behind this cause, when there is one.
@@ -244,7 +245,7 @@ export default function DonationCausesScreen() {
 
       {/* Hero Banner */}
       <View className="bg-primary-500 px-6 py-4 mx-4 mt-3 rounded-3xl mb-4">
-        <Text className="text-white font-bold text-base mb-0.5">Support a Community Cause 🤝</Text>
+        <Text className="text-white font-bold text-base mb-0.5">Support a Community Cause</Text>
         <Text className="text-white/80 text-xs leading-relaxed">
           Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
         </Text>
@@ -312,14 +313,17 @@ export default function DonationCausesScreen() {
               {/* Header */}
               <View className="flex-row items-start justify-between mb-3">
                 <View className="flex-row items-center flex-1 mr-3">
-                  <Text className="text-2xl mr-3">{cause.icon}</Text>
+                  <View className="mr-3">
+                    <Icon name={cause.icon} size="md" tone="primary" />
+                  </View>
                   <View className="flex-1">
                     <Text className="text-sm font-bold text-content-primary leading-snug">{cause.title}</Text>
                     <View className="flex-row items-center mt-1 flex-wrap gap-1">
                       <Text className="text-[11px] font-bold text-content-faint">{cause.organizer}</Text>
                       {cause.isVerified && (
-                        <View className="bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
-                          <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
+                        <View className="flex-row items-center gap-1 bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
+                          <Icon name="checkmark-circle" size="xs" tone="success" />
+                          <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
                         </View>
                       )}
                       <View className="bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
@@ -350,8 +354,14 @@ export default function DonationCausesScreen() {
                   timestamp at all, so there is nothing honest to render in its
                   place. GAP-11. */}
               <View className="flex-row items-center justify-between border-t border-faint pt-3 mb-3">
-                <Text className="text-[11px] text-content-faint">📍 {cause.location || '—'}</Text>
-                <Text className="text-[11px] text-content-faint">🤝 {cause.supportersCount} supporters</Text>
+                <View className="flex-row items-center gap-1">
+                  <Icon name="location-outline" size="xs" tone="faint" />
+                  <Text className="text-[11px] text-content-faint">{cause.location || '—'}</Text>
+                </View>
+                <View className="flex-row items-center gap-1">
+                  <Icon name="people-outline" size="xs" tone="faint" />
+                  <Text className="text-[11px] text-content-faint">{cause.supportersCount} supporters</Text>
+                </View>
               </View>
 
               {/* Action buttons */}
@@ -368,10 +378,11 @@ export default function DonationCausesScreen() {
                 {cause.contactPhone ? (
                   <TouchableOpacity
                     onPress={(e) => { e.stopPropagation(); void handleCall(cause.contactPhone!); }}
-                    className="flex-1 border border-subtle bg-surface-background py-3 rounded-2xl items-center justify-center"
+                    className="flex-1 flex-row gap-1 border border-subtle bg-surface-background py-3 rounded-2xl items-center justify-center"
                     activeOpacity={0.8}
                   >
-                    <Text className="text-content-secondary font-bold text-xs">📞 Call</Text>
+                    <Icon name="call-outline" size="xs" tone="secondary" />
+                    <Text className="text-content-secondary font-bold text-xs">Call</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -449,13 +460,16 @@ export default function DonationCausesScreen() {
         {selectedCause && (
           <>
             <View className="items-center mb-6">
-              <Text className="text-6xl mb-4">{selectedCause.icon}</Text>
+              <View className="mb-4">
+                <Icon name={selectedCause.icon} size="xl" tone="primary" />
+              </View>
               <Text className="text-xl font-bold text-content-primary text-center mb-2 px-4 leading-tight">{selectedCause.title}</Text>
               <View className="flex-row items-center gap-2">
                 <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
                 {selectedCause.isVerified && (
-                  <View className="bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
-                    <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
+                  <View className="flex-row items-center gap-1 bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
+                    <Icon name="checkmark-circle" size="xs" tone="success" />
+                    <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
                   </View>
                 )}
               </View>
@@ -481,11 +495,17 @@ export default function DonationCausesScreen() {
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
               <View className="gap-2.5">
                 <View className="flex-row justify-between border-b border-subtle/50 pb-2">
-                  <Text className="text-xs text-content-muted font-semibold">📍 Location</Text>
+                  <View className="flex-row items-center gap-1">
+                    <Icon name="location-outline" size="xs" tone="muted" />
+                    <Text className="text-xs text-content-muted font-semibold">Location</Text>
+                  </View>
                   <Text className="text-xs text-content-strong font-bold">{selectedCause.location}</Text>
                 </View>
                 <View className="flex-row justify-between border-b border-subtle/50 pb-2">
-                  <Text className="text-xs text-content-muted font-semibold">⚡ Urgency Level</Text>
+                  <View className="flex-row items-center gap-1">
+                    <Icon name="flash-outline" size="xs" tone="muted" />
+                    <Text className="text-xs text-content-muted font-semibold">Urgency Level</Text>
+                  </View>
                   <Text className="text-xs text-content-strong font-bold">{selectedCause.urgency}</Text>
                 </View>
                 {/* A "📅 Posted" row stood here. `DonationCauseResponse` has
@@ -518,7 +538,7 @@ export default function DonationCausesScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`Give money to ${selectedCause.title}`}
                 >
-                  <Text className="text-white font-bold text-sm">💚 Give with Diaspora</Text>
+                  <Text className="text-white font-bold text-sm">Give with Diaspora</Text>
                 </TouchableOpacity>
               ) : (
                 <View className="w-full bg-surface-muted border border-subtle py-3.5 rounded-2xl px-4">
@@ -540,10 +560,11 @@ export default function DonationCausesScreen() {
               {selectedCause.contactPhone ? (
                 <TouchableOpacity
                   onPress={() => handleCall(selectedCause.contactPhone!)}
-                  className="w-full border border-subtle bg-surface-background py-4 rounded-2xl items-center justify-center"
+                  className="w-full flex-row gap-1 border border-subtle bg-surface-background py-4 rounded-2xl items-center justify-center"
                   activeOpacity={0.8}
                 >
-                  <Text className="text-content-secondary font-bold text-sm">📞 Call Organizer</Text>
+                  <Icon name="call-outline" size="xs" tone="secondary" />
+                  <Text className="text-content-secondary font-bold text-sm">Call Organizer</Text>
                 </TouchableOpacity>
               ) : null}
             </View>

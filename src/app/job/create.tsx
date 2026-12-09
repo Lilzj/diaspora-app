@@ -32,6 +32,7 @@ import { WizardFooter } from '@/components/forms/WizardFooter';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { Chips, SectionLabel } from '@/components/jobs/JobFormParts';
 import { EmptyState } from '@/components/EmptyState';
+import { Icon } from '@/components/Icon';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
@@ -102,7 +103,6 @@ const PAY_PERIODS: { value: SalaryPeriod; label: string }[] = [
   { value: 'Monthly', label: 'Monthly' },
   { value: 'Yearly', label: 'Yearly' },
 ];
-
 
 const WORKPLACES: { value: WorkplaceType; label: string }[] = [
   { value: 'OnSite', label: 'On site' },
@@ -180,11 +180,7 @@ export default function CreateJobScreen() {
     setForm((current) =>
       current.countryCode === (residenceCountry ?? '')
         ? current
-        : {
-            ...current,
-            countryCode: residenceCountry ?? '',
-            payCurrency: currencyForCountry(residenceCountry),
-          }
+        : { ...current, countryCode: residenceCountry ?? '', payCurrency: currencyForCountry(residenceCountry) }
     );
     setSimple((current) =>
       current.countryCode === (residenceCountry ?? '')
@@ -219,9 +215,7 @@ export default function CreateJobScreen() {
    */
   const requiredByStep = jobPostingRequirements(form, step as 0 | 1 | 2);
 
-  const stillNeeded = requiredByStep
-    .filter((requirement) => !requirement.ok)
-    .map((requirement) => requirement.label);
+  const stillNeeded = requiredByStep.filter((requirement) => !requirement.ok).map((requirement) => requirement.label);
 
   const isLastStep = step === STEPS.length - 1;
 
@@ -232,10 +226,7 @@ export default function CreateJobScreen() {
    * the title and walk forward again: the step they are standing on would have
    * nothing to say about it, and Publish is the tap that cannot be taken back.
    */
-  const valueProblem =
-    stillNeeded.length > 0
-      ? null
-      : jobPostingFormProblem(form, isLastStep ? 'all' : (step as 0 | 1 | 2));
+  const valueProblem = stillNeeded.length > 0 ? null : jobPostingFormProblem(form, isLastStep ? 'all' : (step as 0 | 1 | 2));
 
   const simpleStillNeeded = simpleJobRequirements(simple)
     .filter((requirement) => !requirement.ok)
@@ -385,8 +376,7 @@ export default function CreateJobScreen() {
         <ScrollView className="flex-1 px-5 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Posting jobs is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
-            Posting a job needs a verified Diaspora account. Once your account is verified, you can
-            post straight away.
+            Posting a job needs a verified Diaspora account. Once your account is verified, you can post straight away.
           </Text>
           <Button label="Open Trust Centre" variant="outline" onPress={() => router.push('/profile/trust-center')} />
         </ScrollView>
@@ -399,7 +389,7 @@ export default function CreateJobScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <EmptyState
-          icon="📡"
+          icon="cloud-offline-outline"
           title="Could not start a job post"
           description={jobPostingErrorMessage(employer.error ?? categories.error)}
           action={
@@ -444,7 +434,7 @@ export default function CreateJobScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <EmptyState
-          icon="🏢"
+          icon="business-outline"
           title="Post under an employer"
           description="Jobs on Diaspora belong to an employer, even when that is just you. Register one first — it takes a minute — and you will come straight back here."
           action={
@@ -615,7 +605,11 @@ export default function CreateJobScreen() {
                     Shown to candidates as your promise. Diaspora does not check it.
                   </Text>
                 </View>
-                <Text className="text-lg">{form.offersVisaSponsorship ? '✅' : '⬜'}</Text>
+                <Icon
+                  name={form.offersVisaSponsorship ? 'checkbox' : 'square-outline'}
+                  size="sm"
+                  tone={form.offersVisaSponsorship ? 'selection-control' : 'muted'}
+                />
               </TouchableOpacity>
             </View>
           ) : null}
@@ -627,11 +621,17 @@ export default function CreateJobScreen() {
                   {JOB_TYPES.find((type) => type.value === form.jobType)?.label} · {categoryName}
                 </Text>
                 <Text className="text-base font-bold text-content-primary mt-1">{form.title.trim() || 'Job title'}</Text>
-                <Text className="text-xs text-content-muted font-bold mt-1">🏢 {employerName}</Text>
-                <Text className="text-xs text-content-muted font-semibold mt-1">
-                  📍 {[form.cityName.trim(), form.countryCode.trim().toUpperCase()].filter(Boolean).join(', ')} ·{' '}
-                  {WORKPLACES.find((place) => place.value === form.workplaceType)?.label}
-                </Text>
+                <View className="flex-row items-center gap-1 mt-1">
+                  <Icon name="business-outline" size="xs" tone="muted" />
+                  <Text className="text-xs text-content-muted font-bold">{employerName}</Text>
+                </View>
+                <View className="flex-row items-center gap-1 mt-1">
+                  <Icon name="location-outline" size="xs" tone="muted" />
+                  <Text className="text-xs text-content-muted font-semibold">
+                    {[form.cityName.trim(), form.countryCode.trim().toUpperCase()].filter(Boolean).join(', ')} ·{' '}
+                    {WORKPLACES.find((place) => place.value === form.workplaceType)?.label}
+                  </Text>
+                </View>
                 <Text className="text-sm font-bold text-primary-500 mt-3">{payLabel}</Text>
                 <Text className="text-xs text-content-secondary mt-3 leading-relaxed" numberOfLines={6}>
                   {form.description.trim()}

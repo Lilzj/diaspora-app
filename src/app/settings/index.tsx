@@ -65,19 +65,19 @@ export default function SettingsScreen() {
         */}
         <SettingsGroup title="Preferences">
           <SettingsItem
-            icon="🎨"
+            icon="color-palette-outline"
             title="Appearance"
             subtitle={appearanceSummary}
             onPress={() => router.push('/settings/appearance')}
           />
           <SettingsItem
-            icon="🌍"
+            icon="earth-outline"
             title="Language"
             subtitle={languageName}
             onPress={() => setLanguageOpen(true)}
           />
           <SettingsItem
-            icon="🔔"
+            icon="notifications-outline"
             title="Notifications"
             subtitle="What Diaspora may contact you about"
             onPress={() => router.push('/settings/notifications')}
@@ -97,31 +97,31 @@ export default function SettingsScreen() {
         <TourSpotlight spotlightKey="trust_privacy_toggles">
         <SettingsGroup title="Privacy & security">
           <SettingsItem
-            icon="🔒"
+            icon="lock-closed-outline"
             title="Privacy"
             subtitle="Who can see your profile, your activity and your location"
             onPress={() => router.push('/profile/privacy-settings')}
           />
           <SettingsItem
-            icon="📱"
+            icon="phone-portrait-outline"
             title="Devices & sessions"
             subtitle="Where you are signed in, and signing others out"
             onPress={() => router.push('/profile/account-security')}
           />
           <SettingsItem
-            icon="📜"
+            icon="document-text-outline"
             title="Security activity"
             subtitle="Sign-ins and settings changes on your account"
             onPress={() => router.push('/profile/audit-log')}
           />
           <SettingsItem
-            icon="⚖️"
+            icon="scale-outline"
             title="Appeals"
             subtitle="Challenge a moderation decision"
             onPress={() => router.push('/profile/appeals')}
           />
           <SettingsItem
-            icon="🔗"
+            icon="link-outline"
             title="Connected services"
             subtitle="Calendar, payments, identity and maps"
             onPress={() => router.push('/settings/integrations')}
@@ -142,13 +142,13 @@ export default function SettingsScreen() {
         */}
         <SettingsGroup title="Your data">
           <SettingsItem
-            icon="📤"
+            icon="download-outline"
             title="Download my data"
             subtitle="Everything you gave Diaspora, to keep or take elsewhere"
             onPress={() => router.push('/settings/data-export')}
           />
           <SettingsItem
-            icon="🗑️"
+            icon="trash-outline"
             title="Delete my account"
             subtitle="Permanently remove your account and everything that names you"
             variant="danger"
@@ -159,7 +159,7 @@ export default function SettingsScreen() {
         {canManageGrants ? (
           <SettingsGroup title="Platform">
             <SettingsItem
-              icon="🎁"
+              icon="gift-outline"
               title="Grants"
               subtitle="Post, edit and close the grants members can apply to"
               onPress={() => router.push('/moderation/grants' as never)}
@@ -169,13 +169,13 @@ export default function SettingsScreen() {
 
         <SettingsGroup title="About">
           <SettingsItem
-            icon="❓"
+            icon="help-circle-outline"
             title="Help"
             subtitle="Guides and getting in touch"
             onPress={() => router.push('/settings/help')}
           />
           <SettingsItem
-            icon="ℹ️"
+            icon="information-circle-outline"
             title="About Diaspora"
             subtitle="Version, terms and licences"
             onPress={() => router.push('/settings/about')}

@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon } from '@/components/Icon';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 
 interface SearchSuggestionsProps {
@@ -27,9 +28,10 @@ export function SearchSuggestions({ search }: SearchSuggestionsProps) {
               <TouchableOpacity
                 key={i}
                 onPress={() => handleSuggestionPress(term)}
-                className="bg-surface-background border border-subtle rounded-full px-3 py-1.5 mr-2 mb-2"
+                className="flex-row items-center gap-1 bg-surface-background border border-subtle rounded-full px-3 py-1.5 mr-2 mb-2"
               >
-                <Text className="text-xs text-content-tertiary font-semibold">🕒 {term}</Text>
+                <Icon name="time-outline" size="xs" tone="tertiary" />
+                <Text className="text-xs text-content-tertiary font-semibold">{term}</Text>
               </TouchableOpacity>
             ))}
           </View>

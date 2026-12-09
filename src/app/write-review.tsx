@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
@@ -140,11 +141,7 @@ export default function WriteReviewScreen() {
               accessibilityState={{ checked: rating === star, selected: rating === star }}
               style={{ minWidth: 44, minHeight: 44 }}
             >
-              <Text
-                className={`text-4xl ${star <= rating ? 'text-warning-default' : 'text-subtle'}`}
-              >
-                ★
-              </Text>
+              <Icon name={star <= rating ? 'star' : 'star-outline'} size="lg" tone={star <= rating ? 'primary' : 'muted'} />
             </TouchableOpacity>
           ))}
         </View>

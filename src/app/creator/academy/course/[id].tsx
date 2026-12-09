@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import {
   CourseProgressBar,
   CreatorCard,
@@ -28,7 +29,7 @@ import {
 } from '@/components/creator-economy';
 import { useAcademyActions, useCreatorAcademy, useCreatorCourse } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
-import { servedIcon } from '@/lib/platform/served-icon';
+import { servedIconName } from '@/lib/platform/served-icon';
 import type { CreatorLesson } from '@/types/creator-economy';
 
 const LEVEL_LABELS: Record<string, string> = {
@@ -164,7 +165,7 @@ export default function CourseDetailScreen() {
                 className="w-12 h-12 rounded-2xl items-center justify-center mr-3"
               >
                 {/* The course's icon is a name ("book", "compass"); as-is it read as a word (VI-057). */}
-                <Text className="text-2xl text-content-primary">{servedIcon(course.icon, '📘')}</Text>
+                <Icon name={servedIconName(course.icon, 'book-outline')} size="md" tone="primary" />
               </View>
 
               <View className="flex-1">
@@ -226,7 +227,7 @@ export default function CourseDetailScreen() {
                     }}
                     className="flex-row items-center px-4 py-3.5"
                   >
-                    <Text className="text-base mr-3 text-content-primary">{servedIcon(entry.icon, '📘')}</Text>
+                    <Icon name={servedIconName(entry.icon, 'book-outline')} size="xs" tone="primary" style={{ marginRight: 12 }} />
                     <Text
                       style={{ color: tokens.color.text.primary }}
                       className="text-[13px] font-bold flex-1"

@@ -58,14 +58,15 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       {/* Utility switches */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Amenities Included in Rent</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-6">
-        {[
-          { label: '🔌 Bills Included', value: billsIncluded, setter: setBillsIncluded },
-          { label: '🌐 Internet Included', value: internetIncluded, setter: setInternetIncluded },
-          { label: '🚗 Parking Included', value: parkingAvailable, setter: setParkingAvailable },
-        ].map((perk, i) => (
+        {([
+          { label: 'Bills Included', icon: 'flash-outline', value: billsIncluded, setter: setBillsIncluded },
+          { label: 'Internet Included', icon: 'wifi-outline', value: internetIncluded, setter: setInternetIncluded },
+          { label: 'Parking Included', icon: 'car-outline', value: parkingAvailable, setter: setParkingAvailable },
+        ] as const).map((perk, i) => (
           <Chip
             key={i}
             label={perk.label}
+            icon={perk.icon}
             size="sm"
             selected={perk.value}
             onPress={() => perk.setter(!perk.value)}

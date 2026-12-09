@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { Icon } from './Icon';
 import type { ReputationDimension } from '@/types/reputation';
 import { DIMENSION_LABELS } from '@/types/reputation';
 import { fixedColours } from '@/design-system/tokens';
@@ -56,7 +57,7 @@ export function ReputationDimensionCard({
       {/* Header */}
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center">
-          <Text className="text-lg mr-2">{config.icon}</Text>
+          <Icon name={config.iconName} size="sm" tone="primary" style={{ marginRight: 8 }} />
           <Text className="text-base font-semibold text-content-primary">{config.label}</Text>
         </View>
         <Text className="text-lg font-bold text-content-primary">{score} XP</Text>
@@ -97,9 +98,10 @@ export function ReputationDimensionCard({
         moderation removes is a penalty.
       */}
       {dimension === 'trust' && (
-        <View className="mt-2 pt-2 border-t border-faint">
-          <Text className="text-[11px] text-content-faint">
-            ⚠️ Trust goes down when moderation removes your content or confirms a policy violation.
+        <View className="mt-2 pt-2 border-t border-faint flex-row items-start gap-1">
+          <Icon name="warning-outline" size="xs" tone="warning" />
+          <Text className="text-[11px] text-content-faint flex-1">
+            Trust goes down when moderation removes your content or confirms a policy violation.
           </Text>
         </View>
       )}

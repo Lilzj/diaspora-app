@@ -34,6 +34,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -187,7 +188,12 @@ export default function CountryVerificationScreen() {
     const approved = isVerificationGranted(current.status);
     return (
       <SafeAreaView className="flex-1 bg-surface-background items-center justify-center p-6">
-        <Text className="text-4xl mb-3">{approved ? '✅' : '⏳'}</Text>
+        <Icon
+          name={approved ? 'checkmark-circle' : 'hourglass-outline'}
+          size="xl"
+          tone={approved ? 'success' : 'primary'}
+          style={{ marginBottom: 12 }}
+        />
         <Text className="text-lg font-bold text-content-primary text-center">
           {approved ? 'Your residency is verified' : 'Your residency is being reviewed'}
         </Text>
@@ -211,8 +217,8 @@ export default function CountryVerificationScreen() {
       
       {/* Top Header */}
       <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4">
-          <Text className="text-xl text-content-tertiary">←</Text>
+        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-content-primary tracking-tight">Verify Residency</Text>
       </View>
@@ -295,7 +301,7 @@ export default function CountryVerificationScreen() {
           <Text className="text-xs font-semibold text-content-strong">
             {COUNTRY_DOCUMENT_OPTIONS.find((option) => option.key === docType)?.label ?? docType}
           </Text>
-          <Text className="text-content-faint text-xs">▼</Text>
+          <Icon name="chevron-down" size="xs" tone="faint" />
         </TouchableOpacity>
 
         {/* Document Type Dropdown Selector Options */}
@@ -361,7 +367,7 @@ export default function CountryVerificationScreen() {
 
         {/* Trust compliance guidelines / privacy policies */}
         <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-10">
-          <Text className="text-xs font-bold text-content-strong mb-3">🛡️ Safe & Secure Compliance Guidelines</Text>
+          <Text className="text-xs font-bold text-content-strong mb-3">Safe & Secure Compliance Guidelines</Text>
           
           <View className="space-y-3">
             <View>

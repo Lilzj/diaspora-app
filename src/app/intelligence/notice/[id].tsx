@@ -9,6 +9,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -74,7 +75,7 @@ export default function NoticeScreen() {
   if (!notice) {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
-        <Text className="text-4xl mb-3">📢</Text>
+        <Icon name="megaphone-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           This notice is not available
         </Text>
@@ -161,7 +162,7 @@ export default function NoticeScreen() {
             ) : null}
 
             <View className="mt-8">
-              <Text className="text-lg font-bold text-content-primary mb-4">💬 Discussion</Text>
+              <Text className="text-lg font-bold text-content-primary mb-4">Discussion</Text>
               <CommentThreadComposer {...comments.composer} />
             </View>
           </View>

@@ -26,6 +26,7 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { Icon } from '@/components/Icon';
 import { JobCard } from '@/components/JobCard';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -85,7 +86,7 @@ export default function EmployerProfileScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <EmptyState
-          icon="⚠️"
+          icon="warning-outline"
           title="We could not load this employer"
           description={`${loadError} Check your connection and try again.`}
           action={<Button label="Try again" onPress={() => void refresh()} />}
@@ -99,7 +100,7 @@ export default function EmployerProfileScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <EmptyState
-          icon="🔍"
+          icon="search"
           title="This employer is not on Diaspora"
           description="The link may be wrong, or the profile may have been removed."
           action={<Button label="Go back" variant="outline" onPress={() => backOr()} />}
@@ -155,8 +156,9 @@ export default function EmployerProfileScreen() {
                 {/* The chip is the server's `isVerified`; the badge beside it is Trust's
                     own label, printed only when Trust granted one. */}
                 {employer.isVerified ? (
-                  <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Text className="text-[11px] font-bold uppercase text-info-default">✓ Verified employer</Text>
+                  <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
+                    <Icon name="checkmark-circle" size="xs" tone="info" />
+                    <Text className="text-[11px] font-bold uppercase text-info-default">Verified employer</Text>
                   </View>
                 ) : (
                   <View className="bg-surface-muted px-2 py-0.5 rounded-full">

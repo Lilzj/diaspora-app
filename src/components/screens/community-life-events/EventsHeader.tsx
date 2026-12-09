@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { backOr } from '@/lib/platform/navigation';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
+import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
 import { palettes } from '@/design-system/tokens';
 
@@ -30,11 +31,12 @@ export function EventsHeader({ place }: EventsHeaderProps) {
           {/* Location Switcher */}
           <TouchableOpacity
             onPress={() => setIsLocationModalOpen(true)}
-            className="flex-row items-center mt-0.5"
+            className="flex-row items-center gap-1 mt-0.5"
             activeOpacity={0.7}
           >
-            <Text className="text-xs font-bold text-primary-500 mr-1">
-              📍 {placeName} {selectedLocation.flag}
+            <Icon name="location-outline" size="xs" tone="secondary" />
+            <Text className="text-xs font-bold text-primary-500">
+              {placeName} {selectedLocation.flag}
             </Text>
             <Ionicons name="chevron-down" size={12} color={palettes.primary[500]} />
           </TouchableOpacity>

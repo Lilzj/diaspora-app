@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
+import { Icon } from './Icon';
 import { fixedColours } from '@/design-system/tokens';
 
 interface ProviderCardProps {
@@ -75,7 +76,7 @@ export const ProviderCard = memo(function ProviderCard({
           <Text className="text-base text-content-muted mb-2">{category}</Text>
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
-              <Text className="text-warning-default mr-1">★</Text>
+              <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" style={{ marginRight: 4 }} />
               <Text className="text-base font-medium text-content-primary">{rating.toFixed(1)}</Text>
               <Text className="text-base text-content-faint ml-1">({reviewCount})</Text>
             </View>
@@ -129,7 +130,7 @@ export const ProviderCard = memo(function ProviderCard({
           {areaName ? ` · ${areaName}` : ''}
         </Text>
         <View className="flex-row items-center">
-          <Text className="text-warning-default mr-1">★</Text>
+          <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" style={{ marginRight: 4 }} />
           <Text className="text-base font-medium text-content-primary">{rating.toFixed(1)}</Text>
           <Text className="text-base text-content-faint ml-1">({reviewCount})</Text>
           {distanceKm != null && (

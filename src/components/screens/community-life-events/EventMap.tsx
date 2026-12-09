@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type {
   CommunityLifeLists,
@@ -75,7 +76,12 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
             <View className="flex-1 mr-2">
               <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">{selectedMapEvent.category}</Text>
               <Text className="text-xs font-bold text-content-primary leading-tight mt-0.5" numberOfLines={1}>{selectedMapEvent.title}</Text>
-              <Text className="text-[11px] text-content-muted font-bold mt-0.5">📍 {selectedMapEvent.location.areaName} · {selectedMapEvent.date}</Text>
+              <View className="flex-row items-center gap-1 mt-0.5">
+                <Icon name="location-outline" size="xs" tone="muted" />
+                <Text className="flex-1 text-[11px] text-content-muted font-bold">
+                  {selectedMapEvent.location.areaName} · {selectedMapEvent.date}
+                </Text>
+              </View>
             </View>
             <Button
               label="Details"

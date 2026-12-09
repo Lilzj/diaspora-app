@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { UnifiedContentItem } from '@/types/creator';
 import { HEALTH_STATUS_LABEL } from '@/lib/creator/health';
 import { analyticsRouteFor } from '@/lib/creator/editor-route';
+import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 
 interface InsightCardProps {
@@ -105,7 +106,10 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
             </Text>
             {(item.healthRecommendations ?? []).map((rec) => (
               <View key={rec.id} className="mt-2.5">
-                <Text className="text-xs font-bold text-content-strong">💡 {rec.title}</Text>
+                <View className="flex-row items-center gap-1">
+                  <Icon name="bulb-outline" size="xs" tone="strong" />
+                  <Text className="flex-shrink text-xs font-bold text-content-strong">{rec.title}</Text>
+                </View>
                 {rec.description ? (
                   <Text className="text-[11px] text-content-faint mt-0.5">{rec.description}</Text>
                 ) : null}

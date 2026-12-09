@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Switch } from 'react-native';
+import { Icon, type IconName } from './Icon';
 
 interface SettingsItemProps {
-  icon?: string;
+  /** An icon name, not an emoji (Wave 2c, VI-010). */
+  icon?: IconName;
   title: string;
   subtitle?: string;
   onPress?: () => void;
@@ -28,7 +30,7 @@ export function SettingsItem({
     >
       {icon && (
         <View className="w-10 h-10 rounded-xl bg-surface-muted items-center justify-center mr-3">
-          <Text className="text-lg">{icon}</Text>
+          <Icon name={icon} size="sm" tone={variant === 'danger' ? 'error' : 'secondary'} />
         </View>
       )}
       <View className="flex-1">
@@ -41,7 +43,7 @@ export function SettingsItem({
         </Text>
         {subtitle && <Text className="text-sm text-content-muted mt-0.5">{subtitle}</Text>}
       </View>
-      {rightElement ?? (showChevron && <Text className="text-content-faint text-xl">›</Text>)}
+      {rightElement ?? (showChevron ? <Icon name="chevron-forward" size="xs" tone="faint" /> : null)}
     </TouchableOpacity>
   );
 }

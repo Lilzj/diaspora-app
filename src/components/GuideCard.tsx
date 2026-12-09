@@ -5,6 +5,7 @@ import type { GuideSummary } from '@/types/guide';
 import type { AuthorSummary } from '@/types/social';
 import { GuideQualityBadge } from './GuideQualityBadge';
 import { AuthorExpertise } from './AuthorExpertise';
+import { Icon } from './Icon';
 import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { useThemeTokens } from '@/design-system';
@@ -94,15 +95,19 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
               />
             ) : (
               <View className="w-full h-[130px] bg-surface-muted items-center justify-center">
-                <Text className="text-4xl">📖</Text>
+                <Icon name="book-outline" size="xl" tone="primary" />
               </View>
             )}
             {/* Floating Bookmark */}
             <TouchableOpacity
               onPress={handleBookmarkToggle}
+              accessibilityRole="button"
+              accessibilityLabel={bookmarked ? 'Remove from saved' : 'Save guide'}
+              accessibilityState={{ selected: bookmarked }}
               className="absolute top-2.5 right-2.5 w-8 h-8 bg-black/40 rounded-full items-center justify-center"
             >
-              <Text className="text-white text-xs font-bold">{bookmarked ? '★' : '☆'}</Text>
+              {/* White over the cover photograph, where no tone fits. */}
+              <Icon name={bookmarked ? 'bookmark' : 'bookmark-outline'} size="xs" color={fixedColours.white} />
             </TouchableOpacity>
           </View>
           <View className="p-4">
@@ -150,9 +155,13 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
             <Text className="text-base font-bold text-content-primary leading-snug" numberOfLines={1}>
               {guide.title}
             </Text>
-            <Text className="text-sm text-content-muted mt-1 font-semibold">
-              {guide.country.flag} · {guide.readingTimeMinutes} min read · 👍 {guide.helpfulCount}
-            </Text>
+            <View className="flex-row items-center gap-1 mt-1">
+              <Text className="text-sm text-content-muted font-semibold">
+                {guide.country.flag} · {guide.readingTimeMinutes} min read ·
+              </Text>
+              <Icon name="thumbs-up-outline" size="xs" tone="muted" />
+              <Text className="text-sm text-content-muted font-semibold">{guide.helpfulCount}</Text>
+            </View>
           </View>
           <GuideQualityBadge label={guide.qualityLabel} size="sm" />
         </Animated.View>
@@ -196,11 +205,22 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
 
               {/* Repositioned Quick Actions Row */}
               <View className="flex-row items-center gap-2">
-                <TouchableOpacity onPress={handleBookmarkToggle} className="p-1 active:opacity-60">
-                  <Text className="text-content-faint text-sm font-bold">{bookmarked ? '★' : '☆'}</Text>
+                <TouchableOpacity
+                  onPress={handleBookmarkToggle}
+                  accessibilityRole="button"
+                  accessibilityLabel={bookmarked ? 'Remove from saved' : 'Save guide'}
+                  accessibilityState={{ selected: bookmarked }}
+                  className="p-1 active:opacity-60"
+                >
+                  <Icon name={bookmarked ? 'bookmark' : 'bookmark-outline'} size="xs" tone="faint" />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={handleShare} className="p-1 active:opacity-60">
-                  <Text className="text-content-faint text-sm">🔗</Text>
+                <TouchableOpacity
+                  onPress={handleShare}
+                  accessibilityRole="button"
+                  accessibilityLabel="Share guide"
+                  className="p-1 active:opacity-60"
+                >
+                  <Icon name="share-social-outline" size="xs" tone="faint" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -245,12 +265,18 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
 
         {/* Confidence Stats indicator & last verified row */}
         <View className="flex-row items-center flex-wrap gap-y-1 mt-3 pt-2 border-t border-faint">
-          <Text className="text-sm font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded mr-2">
-            🛡️ {lastVerifiedStr}
-          </Text>
-          <Text className="text-sm text-content-faint font-bold">
-            👍 {guide.helpfulCount} helpful · 💬 {guide.commentCount} comments · Updated {timeAgo}
-          </Text>
+          <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded mr-2">
+            <Icon name="shield-checkmark-outline" size="xs" tone="success" />
+            <Text className="text-sm font-bold text-success-default">{lastVerifiedStr}</Text>
+          </View>
+          <View className="flex-row items-center gap-1">
+            <Icon name="thumbs-up-outline" size="xs" tone="faint" />
+            <Text className="text-sm text-content-faint font-bold">{guide.helpfulCount} helpful ·</Text>
+            <Icon name="chatbubble-outline" size="xs" tone="faint" />
+            <Text className="text-sm text-content-faint font-bold">
+              {guide.commentCount} comments · Updated {timeAgo}
+            </Text>
+          </View>
         </View>
 
       </Animated.View>

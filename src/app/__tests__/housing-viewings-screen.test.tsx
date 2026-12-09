@@ -5,6 +5,7 @@
  * These render the diary against `HousingViewingResponse` and walk each move.
  */
 import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
@@ -96,7 +97,9 @@ describe('a landlord answering a request', () => {
     expect(mockViewings).toHaveBeenCalledWith('landlord');
     expect(screen.getByText('Single room in a shared house, Rose Hill')).toBeTruthy();
     expect(screen.getByText(/Aisha Okonkwo/)).toBeTruthy();
-    expect(screen.getByText(/✓ Verified/)).toBeTruthy();
+    // The tick is an icon beside the word now, not a character in the line (Wave 2c).
+    expect(screen.getByText('Verified')).toBeTruthy();
+    expect(screen.UNSAFE_getAllByType(Ionicons).map((icon) => icon.props.name)).toContain('checkmark-circle');
     expect(screen.getByText('Waiting for your answer')).toBeTruthy();
     expect(screen.getByText(/Asked for/)).toBeTruthy();
     expect(screen.getByText('“Could I come on Saturday?”')).toBeTruthy();

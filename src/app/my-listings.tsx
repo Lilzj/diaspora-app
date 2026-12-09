@@ -49,6 +49,7 @@ import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchMyProviders } from '@/lib/api/providers-api';
@@ -181,11 +182,11 @@ function couldNotAsk(outcome: PromiseSettledResult<unknown>): boolean {
   return outcome.status === 'rejected' && holdingsFromFailure(outcome.reason) === null;
 }
 
-/** What each kind of thing looks like in the list. */
-const ROW_ICON: Readonly<Record<OwnedListing['kind'], string>> = {
-  housing: '🏠',
-  marketplace: '🛍️',
-  provider: '🏪',
+/** What each kind of thing looks like in the list: an icon name, drawn by `Icon` (Wave 2c). */
+const ROW_ICON: Readonly<Record<OwnedListing['kind'], IconName>> = {
+  housing: 'home-outline',
+  marketplace: 'bag-handle-outline',
+  provider: 'storefront-outline',
 };
 
 export default function MyListingsScreen() {
@@ -255,7 +256,7 @@ export default function MyListingsScreen() {
           renderItem={({ item }: { item: OwnedListing }) => (
             <View className="bg-surface-card border border-subtle rounded-2xl px-4 py-4 mb-3">
               <View className="flex-row items-start">
-                <Text className="text-2xl mr-3">{ROW_ICON[item.kind]}</Text>
+                <Icon name={ROW_ICON[item.kind]} size="md" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-primary">{item.title}</Text>
                   {item.subtitle ? (

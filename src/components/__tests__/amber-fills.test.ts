@@ -29,6 +29,8 @@
  * tag spans lines and carries arrow functions, and no regular expression finds
  * its end reliably.
  */
+import { blankComments } from '@/lib/__tests__/support/source-text';
+
 /* eslint-disable @typescript-eslint/no-require-imports */
 const ts = require('typescript') as typeof import('typescript');
 const fs = require('fs') as {
@@ -56,7 +58,7 @@ const TOUCHABLE = /^(?:Pressable|AnimatedPressable|Animated\.Pressable|Touchable
  * only at the end of the value: the next `,` or `}`. The first version stopped
  * at a newline and missed 19 selected states written that way.
  */
-const AMBER_CLASS = /(?<![\w-])bg-primary-(?:400|500|600)(?![\w/-])/;
+const AMBER_CLASS = /(?<![\w-])bg-(?:primary|amber)-(?:400|500|600)(?![\w/-])/;
 const AMBER_STYLE = /backgroundColor\s*:[^,}]*\bprimary(?:Palette)?\s*\[\s*['"]?(?:400|500|600)['"]?\s*\]/;
 
 const amber = (text: string) => AMBER_CLASS.test(text) || AMBER_STYLE.test(text);
@@ -66,20 +68,34 @@ interface Source {
   code: string;
 }
 
-function sourceFiles(dir: string): string[] {
+function sourceFiles(dir: string, pattern = /\.tsx$/): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      return ['__tests__', 'mocks', 'design-system'].includes(entry.name) ? [] : sourceFiles(full);
+      return ['__tests__', 'mocks', 'design-system'].includes(entry.name) ? [] : sourceFiles(full, pattern);
     }
-    return /\.tsx$/.test(entry.name) ? [full] : [];
+    return pattern.test(entry.name) ? [full] : [];
   });
 }
 
-const FILES: Source[] = sourceFiles(SRC).map((file) => ({
+const read = (file: string): Source => ({
   name: path.relative(SRC, file).split(path.sep).join('/'),
   code: fs.readFileSync(file, 'utf8'),
-}));
+});
+
+const FILES: Source[] = sourceFiles(SRC).map(read);
+
+/** Class maps live in `.ts` files too, so the palette rule reads both. */
+const ALL_FILES: Source[] = sourceFiles(SRC, /\.tsx?$/).map(read);
+
+/** `file:line class` for every Tailwind amber, orange or yellow class in code, comments aside. */
+function warmPaletteClasses(files: Source[] = ALL_FILES): string[] {
+  return files.flatMap(({ name, code }) =>
+    blankComments(code)
+      .split('\n')
+      .flatMap((line, index) => [...line.matchAll(WARM_PALETTE)].map((match) => `${name}:${index + 1} ${match[0]}`)),
+  );
+}
 
 /** `file:line` for every touchable filled with amber, on itself or on the element directly inside it. */
 function amberTouchables(files: Source[] = FILES): string[] {
@@ -132,7 +148,17 @@ function rawSwitches(files: Source[] = FILES): string[] {
 
 /** Any amber step, as a class or a palette reference, and brand text, which is amber as a word. */
 const STATE_AMBER =
-  /(?<![\w-])(?:bg|border(?:-[trblxy])?|text|ring)-primary-(?:50|100|200|300|400|500|600|700|800)(?![\w-])|\bprimary(?:Palette)?\s*\[\s*['"]?\d{2,3}['"]?\s*\]|\bcontent-brand\b|\btext\.brand\b/;
+  /(?<![\w-])(?:bg|border(?:-[trblxy])?|text|ring)-(?:primary|amber)-(?:50|100|200|300|400|500|600|700|800)(?![\w-])|\bprimary(?:Palette)?\s*\[\s*['"]?\d{2,3}['"]?\s*\]|\bcontent-brand\b|\btext\.brand\b/;
+
+/**
+ * Tailwind's own warm palettes. Brand amber is `primary` and the warning colour
+ * is `warning`; `amber`, `orange` and `yellow` sit a few degrees from both and
+ * say neither. Until Wave 2c, the two rules above matched `primary` only, so a
+ * hand-made `bg-amber-500` sign-in button with a white label (2.32:1) and an
+ * amber tab underline passed them.
+ */
+const WARM_PALETTE =
+  /(?<![\w-])(?:bg|text|border(?:-[trblxy])?|ring|from|via|to|fill|stroke|shadow|outline|divide|decoration|accent|caret)-(?:amber|orange|yellow)-\d{2,3}(?![\w-])/g;
 
 /** A spinner is progress, which amber may show (OD-2), so it is read out first. */
 const SPINNER = /<ActivityIndicator\b[^>]*\/>/g;
@@ -157,6 +183,7 @@ const NOT_SELECTION: Allowance[] = [
   { file: 'components/monetization/MonetizationLayout.tsx', match: 'badge != null', reason: 'A count badge: badges and status pills are a later Wave 2 PR.' },
   { file: 'components/creator/organization/RolesTab.tsx', match: 'isMine', reason: 'A "You" tag: tags and status pills are a later Wave 2 PR.' },
   { file: 'components/NotificationItem.tsx', match: '!isRead', reason: 'The unread dot: notification rows are Wave 3 (VI-067).' },
+  { file: 'components/conversation/ConversationCard.tsx', match: 'hasUnread', reason: 'An unread count badge: badges and status pills are a later Wave 2 PR.' },
   { file: 'components/conversation/MessageBubble.tsx', match: 'isCurrentUser', reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/financial/WalletBalance.tsx', match: 'isDark', reason: 'The wallet card changes identity between themes: Wave 3 (VI-078).' },
@@ -237,6 +264,10 @@ describe('amber on something you press', () => {
     expect(rawSwitches()).toEqual([]);
   });
 
+  it('has one name: no Tailwind amber, orange or yellow class anywhere, only primary and the colour roles', () => {
+    expect(warmPaletteClasses()).toEqual([]);
+  });
+
   it('never comes and goes with a state: selection uses the selection colours', () => {
     expect(amberStates().violations.map((site) => `${site.at}  ${site.condition.slice(0, 90)}`)).toEqual([]);
   });
@@ -261,8 +292,9 @@ describe('the amber-fill guard', () => {
   it('finds each shape the fill took', () => {
     const sample = (code: string): Source[] => [{ name: 'app/sample.tsx', code }];
 
-    // A class on the touchable.
+    // A class on the touchable, from the brand palette or from Tailwind's own amber.
     expect(amberTouchables(sample('<Pressable className="bg-primary-500 rounded-full py-3" onPress={go} />'))).toHaveLength(1);
+    expect(amberTouchables(sample('<TouchableOpacity className="bg-amber-500 px-8 py-4 rounded-2xl" onPress={go} />'))).toHaveLength(1);
     // A selected state, written as a ternary over lines.
     expect(
       amberTouchables(
@@ -307,8 +339,20 @@ describe('the amber-fill guard', () => {
       states('<Pressable style={{ borderColor: chosen ? tokens.color.primary[500] : tokens.color.border.default }} />'),
     ).toHaveLength(1);
     expect(states('<Pressable><Text style={{ color: isActive ? tokens.color.text.brand : grey }}>Overview</Text></Pressable>')).toHaveLength(1);
-    // An underline that only renders when active.
+    // An underline that only renders when active, in either amber.
     expect(states('<Pressable>{isActive && <View className="h-0.5 bg-primary-500" />}</Pressable>')).toHaveLength(1);
+    expect(states('<Pressable>{isActive && <View className="h-0.5 bg-amber-500 mt-1" />}</Pressable>')).toHaveLength(1);
+  });
+
+  it('finds Tailwind’s warm palettes in each form, and lets the brand palette and the roles through', () => {
+    const found = (code: string) => warmPaletteClasses([{ name: 'app/sample.ts', code }]);
+
+    expect(found("dot: 'bg-amber-500'")).toEqual(['app/sample.ts:1 bg-amber-500']);
+    expect(found('className="px-3 active:bg-amber-700"')).toEqual(['app/sample.ts:1 bg-amber-700']);
+    expect(found('className="text-orange-400 border-l-yellow-300 bg-amber-500/20"')).toHaveLength(3);
+
+    expect(found('className="bg-primary-500 text-warning-default border-selection-indicator"')).toEqual([]);
+    expect(found("const amberAlert = 'amber-ish'; // was bg-amber-500")).toEqual([]);
   });
 
   it('leaves progress, a static colour and the selection colours alone', () => {

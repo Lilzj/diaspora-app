@@ -83,7 +83,7 @@ import {
   StatTile,
 } from '@/components/creator-economy';
 import { FinancialErrorView } from '@/components/financial';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { BadgeShelf, BadgeSheet } from '@/components/creator/BadgeShelf';
 import { ContentHealthBadge } from '@/components/creator/ContentHealthBadge';
@@ -115,11 +115,11 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorRecommendation } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 
-const SECTIONS: { key: SectionKey; label: string }[] = [
-  { key: 'overview', label: '📊 Overview' },
-  { key: 'workspace', label: '⚡ Workspace' },
-  { key: 'organizations', label: '🏛️ Organisations' },
-  { key: 'programme', label: '🏅 Programme' },
+const SECTIONS: { key: SectionKey; label: string; icon: IconName }[] = [
+  { key: 'overview', label: 'Overview', icon: 'stats-chart-outline' },
+  { key: 'workspace', label: 'Workspace', icon: 'flash-outline' },
+  { key: 'organizations', label: 'Organisations', icon: 'business-outline' },
+  { key: 'programme', label: 'Programme', icon: 'ribbon-outline' },
 ];
 
 export default function CreatorStudioScreen() {
@@ -325,15 +325,14 @@ export default function CreatorStudioScreen() {
                 onPress={() => workspaceStore.setActiveSection(entry.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                accessibilityLabel={entry.label.replace(/^\S+\s/, '')}
-                style={{
-                  borderBottomColor: isActive ? tokens.color.selection.indicator : 'transparent',
-                }}
-                className="flex-1 items-center py-3 border-b-2"
+                accessibilityLabel={entry.label}
+                style={{ borderBottomColor: isActive ? tokens.color.selection.indicator : 'transparent' }}
+                className="flex-1 flex-row items-center justify-center gap-1 py-3 border-b-2"
               >
+                <Icon name={entry.icon} size="xs" tone={isActive ? 'primary' : 'muted'} />
                 <Text
                   style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold"
+                  className="flex-shrink text-[11px] font-bold"
                   numberOfLines={1}
                 >
                   {entry.label}

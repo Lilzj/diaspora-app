@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { FilterChips } from '@/components/Chip';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { WizardFooter } from '@/components/forms/WizardFooter';
@@ -47,7 +48,7 @@ import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
 import { CurrencyNote } from '@/components/CurrencyNote';
 import { currencyForResidence } from '@/lib/domain/member-currency';
 import { useMarketplaceCategories } from '@/hooks/marketplace-categories';
-import { draftCategoryKey, marketplaceCategoryEmoji } from '@/lib/domain/marketplace-categories';
+import { draftCategoryKey, marketplaceCategoryIcon } from '@/lib/domain/marketplace-categories';
 
 const CONDITIONS = ['New', 'Like New', 'Very Good', 'Good', 'Fair'];
 
@@ -276,11 +277,11 @@ export default function SwapCreateScreen() {
                     ...categoryCatalogue.topCategories.map((item) => ({
                       key: item.key,
                       label: item.name,
-                      icon: marketplaceCategoryEmoji(item.key),
+                      icon: marketplaceCategoryIcon(item.key),
                     })),
                     // A restored draft may hold a subcategory; keep it showing.
                     ...(category && category.parentKey
-                      ? [{ key: category.key, label: category.name, icon: marketplaceCategoryEmoji(category.parentKey) }]
+                      ? [{ key: category.key, label: category.name, icon: marketplaceCategoryIcon(category.parentKey) }]
                       : []),
                   ]}
                   value={category?.key ?? null}
@@ -439,9 +440,10 @@ export default function SwapCreateScreen() {
                   ) : null}
                 </View>
 
-                <View className="border-t border-faint pt-3 mt-3">
-                  <Text className="text-xs text-content-muted">
-                    📍 {[draft.neighbourhood.trim(), draft.cityName.trim(), countryLabel(draft.countryCode)].filter(Boolean).join(', ')}
+                <View className="border-t border-faint pt-3 mt-3 flex-row items-center gap-1">
+                  <Icon name="location-outline" size="xs" tone="muted" />
+                  <Text className="text-xs text-content-muted flex-shrink">
+                    {[draft.neighbourhood.trim(), draft.cityName.trim(), countryLabel(draft.countryCode)].filter(Boolean).join(', ')}
                   </Text>
                 </View>
               </View>

@@ -7,6 +7,7 @@
 import React, { memo } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
+import { Icon } from '@/components/Icon';
 import { providerPlaceLine } from '@/lib/platform/listing-place';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { Image as ExpoImage } from 'expo-image';
@@ -45,7 +46,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
         />
       ) : (
         <View className="w-full h-40 bg-surface-muted items-center justify-center">
-          <Text className="text-3xl opacity-40">🏪</Text>
+          <Icon name="storefront-outline" size="lg" tone="faint" />
         </View>
       )}
       <View className="p-4">
@@ -56,24 +57,33 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
           {/* The badge is now the server's own
               `isVerified`, not a fixture's status string. */}
           {item.isVerified && (
-            <Text className="text-[11px] bg-surface-muted text-success-default px-2 py-0.5 rounded font-bold">
-              ✓ VERIFIED
-            </Text>
+            <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded">
+              <Icon name="checkmark-circle" size="xs" tone="success" />
+              <Text className="text-[11px] text-success-default font-bold">VERIFIED</Text>
+            </View>
           )}
         </View>
         <Text className="text-lg font-bold text-content-primary mb-1">{item.name}</Text>
-        <Text className="text-xs text-content-muted font-semibold mb-3">
-          {providerPlaceLine(item.location)}
-        </Text>
+        <View className="flex-row items-center gap-1 mb-3">
+          <Icon name="location-outline" size="xs" tone="muted" />
+          <Text className="text-xs text-content-muted font-semibold flex-shrink">
+            {providerPlaceLine(item.location)}
+          </Text>
+        </View>
         <View className="flex-row items-center justify-between border-t border-faint pt-3">
           {/* A provider with no reviews says so, rather than
               showing "★ 0 (0 reviews)" — which reads as a
               bad rating rather than as no rating. */}
-          <Text className="text-xs font-bold text-content-secondary">
-            {item.reviewSummary.totalReviews > 0
-              ? `★ ${item.reviewSummary.average} (${item.reviewSummary.totalReviews} reviews)`
-              : 'No reviews yet'}
-          </Text>
+          {item.reviewSummary.totalReviews > 0 ? (
+            <View className="flex-row items-center gap-1">
+              <Icon name="star" size="xs" tone="primary" />
+              <Text className="text-xs font-bold text-content-secondary">
+                {`${item.reviewSummary.average} (${item.reviewSummary.totalReviews} reviews)`}
+              </Text>
+            </View>
+          ) : (
+            <Text className="text-xs font-bold text-content-secondary">No reviews yet</Text>
+          )}
           {/* `isOpenNow` is nullable: the server returns null
               when it does not know. Null must not render as
               "● Closed", which is a claim about the business. */}

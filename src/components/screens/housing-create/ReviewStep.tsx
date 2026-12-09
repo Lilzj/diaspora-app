@@ -4,6 +4,7 @@
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
 import type { ListingCheck } from '@/components/screens/housing-create/useListingCheck';
 import type { HousingDetails } from '@/components/screens/housing-create/useHousingDetails';
@@ -21,7 +22,7 @@ interface ReviewStepProps {
 
 export function ReviewStep({ catalogue, check, details, location, pricing }: ReviewStepProps) {
   const { listingType, propertyTypeName } = catalogue;
-  const { aiLoading, aiSuggestions, runListingCheck } = check;
+  const { aiLoading, checklist, runListingCheck } = check;
   const { title, bedrooms, bathrooms, furnished } = details;
   const { cityName } = location;
   const { rent, getCurrencySymbol } = pricing;
@@ -37,7 +38,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
             bullet points actually contained. The label now describes
             the thing the button does.
           */}
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">📋 Listing checklist</Text>
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Listing checklist</Text>
           <Button label="Check listing" size="sm" fullWidth={false} onPress={runListingCheck} />
         </View>
 
@@ -48,10 +49,20 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
           </View>
         )}
 
-        {aiSuggestions ? (
-          <Text className="text-xs font-medium text-content-secondary leading-relaxed bg-surface-muted border border-subtle p-3 rounded-xl">
-            {aiSuggestions}
-          </Text>
+        {checklist ? (
+          <View className="bg-surface-muted border border-subtle p-3 rounded-xl">
+            <Text className="text-xs font-medium text-content-secondary leading-relaxed mb-5">Checklist for this listing</Text>
+            {checklist.map((line) => (
+              <View key={line.text} className="flex-row items-start gap-1">
+                <Icon name={line.icon} size="xs" tone={line.tone} />
+                <Text className="flex-1 text-xs font-medium text-content-secondary leading-relaxed">{line.text}</Text>
+              </View>
+            ))}
+            <Text className="text-xs font-medium text-content-secondary leading-relaxed mt-5">
+              This is a check of what you have filled in on this screen. Diaspora does not estimate rents and cannot tell
+              you what similar homes charge.
+            </Text>
+          </View>
         ) : (
           <Text className="text-xs text-content-muted font-semibold italic leading-relaxed">
             Tap Check listing to see what is still missing before this can be published. Diaspora does not estimate rents.
@@ -71,12 +82,24 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
             <Text className="text-[11px] font-bold text-primary-600 uppercase">{listingType} · {propertyTypeName ?? 'Property type not chosen'}</Text>
           </View>
           <Text className="text-base font-bold text-content-primary leading-snug">{title || 'Opportunity Title'}</Text>
-          <Text className="text-xs text-content-muted font-bold mt-1">📍 {cityName || 'Town not chosen'}</Text>
-          
+          <View className="flex-row items-center gap-1 mt-1">
+            <Icon name="location-outline" size="xs" tone="muted" />
+            <Text className="text-xs text-content-muted font-bold">{cityName || 'Town not chosen'}</Text>
+          </View>
+
           <View className="flex-row items-center gap-3 border-t border-faint pt-2.5 mt-2.5 mb-2.5">
-            <Text className="text-[11px] text-content-muted font-semibold">🛏️ {bedrooms} Bed</Text>
-            <Text className="text-[11px] text-content-muted font-semibold">🚿 {bathrooms} Bath</Text>
-            <Text className="text-[11px] text-content-muted font-semibold">🛋️ {furnished}</Text>
+            <View className="flex-row items-center gap-1">
+              <Icon name="bed-outline" size="xs" tone="muted" />
+              <Text className="text-[11px] text-content-muted font-semibold">{bedrooms} Bed</Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="water-outline" size="xs" tone="muted" />
+              <Text className="text-[11px] text-content-muted font-semibold">{bathrooms} Bath</Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="home-outline" size="xs" tone="muted" />
+              <Text className="text-[11px] text-content-muted font-semibold">{furnished}</Text>
+            </View>
           </View>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2.5">

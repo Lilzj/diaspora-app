@@ -83,6 +83,7 @@ import type { CommentResponse, CommunityReactionKey } from '@/types/community-so
 import { Skeleton } from '@/components/Skeleton';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 
 import { ReactionBar } from './ReactionBar';
 import { relativeTime } from './labels';
@@ -415,7 +416,7 @@ function ThreadError({ message, onRetry }: { message: string; onRetry: () => voi
 function ThreadEmpty() {
   return (
     <View className="bg-surface-background rounded-2xl p-5 border border-faint items-center">
-      <Text className="text-2xl mb-1">💬</Text>
+      <Icon name="chatbubble-outline" size="md" tone="primary" style={{ marginBottom: 4 }} />
       <Text className="text-xs font-bold text-content-strong">No comments yet</Text>
       <Text className="text-[11px] text-content-muted text-center mt-1 leading-relaxed">
         Be the first to add something.
@@ -591,7 +592,10 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
       }`}
     >
       {comment.isPinned ? (
-        <Text className="text-[11px] font-bold text-primary-500 mb-1.5">📌 PINNED</Text>
+        <View className="flex-row items-center gap-1 mb-1.5">
+          <Icon name="pin-outline" size="xs" tone="primary" />
+          <Text className="text-[11px] font-bold text-primary-500">PINNED</Text>
+        </View>
       ) : null}
 
       <View className="flex-row items-center justify-between mb-1">

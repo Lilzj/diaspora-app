@@ -62,6 +62,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
@@ -113,6 +114,13 @@ interface GuideDraftData {
 // in Mauritius was asked to choose between two countries for no reason.
 const steps = ['Category', 'Basics', 'Write Content', 'Review & Preview'];
 
+/** The callouts the live preview draws: the marker each is written with, its icon and colours, and its label. */
+const PREVIEW_CALLOUTS: { tag: string; icon: IconName; tone: 'success' | 'error' | 'info'; border: string; text: string; label: string }[] = [
+  { tag: 'TIP', icon: 'bulb-outline', tone: 'success', border: 'border-success-default', text: 'text-success-default', label: 'Pro-Tip' },
+  { tag: 'WARNING', icon: 'warning-outline', tone: 'error', border: 'border-error-default', text: 'text-error-default', label: 'Important Warning' },
+  { tag: 'CALLOUT', icon: 'information-circle-outline', tone: 'info', border: 'border-info-default', text: 'text-info-default', label: 'Notice Info' },
+];
+
 export default function CreateGuideScreen() {
   const tokens = useThemeTokens();
   const { showAlert } = useNotification();
@@ -129,7 +137,6 @@ export default function CreateGuideScreen() {
   const { profile } = useTrustProfile();
   const residenceCountry = useAuthStore((state) => state.user?.residenceCountry);
   const nationality = useAuthStore((state) => state.user?.nationality);
-
 
   // ── The catalogue the create request actually validates against ───────────
   //
@@ -262,23 +269,23 @@ export default function CreateGuideScreen() {
 
     if (actionType === 'outline') {
       text = 'Analyzing topic and generating outline...';
-      result = `💡 Suggested Outline for "${title || 'Your Guide'}":\n\n1. Introduction & Historical Context\n2. Key Requirements & Documentation\n3. Step-by-Step Walkthrough\n4. Common Mistakes to Avoid\n5. Local Resources & Forums`;
+      result = `Suggested Outline for "${title || 'Your Guide'}":\n\n1. Introduction & Historical Context\n2. Key Requirements & Documentation\n3. Step-by-Step Walkthrough\n4. Common Mistakes to Avoid\n5. Local Resources & Forums`;
     } else if (actionType === 'improve') {
       text = 'Analyzing text and polishing syntax...';
-      result = '✨ Polish Suggestions:\n- Try replacing "really simple to do" with "straightforward to implement".\n- Simplify paragraph 2 to improve overall readability scores.';
+      result = 'Polish Suggestions:\n- Try replacing "really simple to do" with "straightforward to implement".\n- Simplify paragraph 2 to improve overall readability scores.';
     } else if (actionType === 'title') {
       text = 'Synthesizing guide details for title ideas...';
       // The guide's country by name — the one chosen, else where the member
       // lives. It was the raw code with 'UK' and 'Mauritius' as fallbacks.
       const place =
         countryByCode(selectedCountry ?? residenceCountry)?.name ?? 'your new country';
-      result = `📝 Suggested Titles:\n- 💡 Settlement Blueprint: Settling in ${place}\n- 🏠 Navigating Accommodation in ${place} 101\n- 🚀 The Diaspora Handbook: Finding Community`;
+      result = `Suggested Titles:\n- Settlement Blueprint: Settling in ${place}\n- Navigating Accommodation in ${place} 101\n- The Diaspora Handbook: Finding Community`;
     } else if (actionType === 'summarize') {
       text = 'Drafting quick executive summary...';
-      result = '📌 Executive Summary:\nThis guide provides a comprehensive overview of local services and community-verified tips for new arrivals.';
+      result = 'Executive Summary:\nThis guide provides a comprehensive overview of local services and community-verified tips for new arrivals.';
     } else {
       text = 'Checking verification date stamps...';
-      result = '🔍 Outdated Check:\nImmigration fees and transport links were last updated 12 months ago. Consider verifying with new data.';
+      result = 'Outdated Check:\nImmigration fees and transport links were last updated 12 months ago. Consider verifying with new data.';
     }
 
     setAiLoadingText(text);
@@ -323,29 +330,15 @@ export default function CreateGuideScreen() {
     const tokens = rawText.split(/(\[TIP\][\s\S]*?\[\/TIP\]|\[WARNING\][\s\S]*?\[\/WARNING\]|\[CALLOUT\][\s\S]*?\[\/CALLOUT\]|\[IMAGE\][\s\S]*?\[\/IMAGE\]|\[LINK\][\s\S]*?\[\/LINK\])/g);
 
     return tokens.map((token, index) => {
-      if (token.startsWith('[TIP]')) {
-        const textContent = token.replace('[TIP]', '').replace('[/TIP]', '').trim();
+      const callout = PREVIEW_CALLOUTS.find((entry) => token.startsWith(`[${entry.tag}]`));
+      if (callout) {
+        const textContent = token.replace(`[${callout.tag}]`, '').replace(`[/${callout.tag}]`, '').trim();
         return (
-          <View key={index} className="bg-surface-muted border-l-4 border-success-default p-3 rounded-r-xl my-2">
-            <Text className="text-xs font-bold text-success-default uppercase tracking-wider mb-1">💡 Pro-Tip</Text>
-            <Text className="text-sm text-content-strong leading-relaxed">{textContent}</Text>
-          </View>
-        );
-      }
-      if (token.startsWith('[WARNING]')) {
-        const textContent = token.replace('[WARNING]', '').replace('[/WARNING]', '').trim();
-        return (
-          <View key={index} className="bg-surface-muted border-l-4 border-error-default p-3 rounded-r-xl my-2">
-            <Text className="text-xs font-bold text-error-default uppercase tracking-wider mb-1">⚠️ Important Warning</Text>
-            <Text className="text-sm text-content-strong leading-relaxed">{textContent}</Text>
-          </View>
-        );
-      }
-      if (token.startsWith('[CALLOUT]')) {
-        const textContent = token.replace('[CALLOUT]', '').replace('[/CALLOUT]', '').trim();
-        return (
-          <View key={index} className="bg-surface-muted border-l-4 border-info-default p-3 rounded-r-xl my-2">
-            <Text className="text-xs font-bold text-info-default uppercase tracking-wider mb-1">ℹ️ Notice Info</Text>
+          <View key={index} className={`bg-surface-muted border-l-4 ${callout.border} p-3 rounded-r-xl my-2`}>
+            <View className="flex-row items-center gap-1 mb-1">
+              <Icon name={callout.icon} size="xs" tone={callout.tone} />
+              <Text className={`text-xs font-bold ${callout.text} uppercase tracking-wider`}>{callout.label}</Text>
+            </View>
             <Text className="text-sm text-content-strong leading-relaxed">{textContent}</Text>
           </View>
         );
@@ -546,7 +539,7 @@ export default function CreateGuideScreen() {
                   type: 'PublishFirstGuide' as const,
                   label: 'Published First Guide',
                   timestamp: new Date().toISOString().split('T')[0],
-                  icon: '📖',
+                  icon: 'book-outline',
                   description: `Wrote and published first blueprint: "${guide.title}"`,
                 },
               ],
@@ -744,14 +737,17 @@ export default function CreateGuideScreen() {
             <View className="pb-8">
               {/* AI Assistant panel triggers */}
               <View className="flex-row justify-between mb-4">
-                <TouchableOpacity onPress={() => triggerAiAction('outline')} className="bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
-                  <Text className="text-[11px] font-bold text-content-tertiary">🪄 AI Outline</Text>
+                <TouchableOpacity onPress={() => triggerAiAction('outline')} className="flex-row items-center gap-1 bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
+                  <Icon name="color-wand-outline" size="xs" tone="tertiary" />
+                  <Text className="text-[11px] font-bold text-content-tertiary">AI Outline</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => triggerAiAction('improve')} className="bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
-                  <Text className="text-[11px] font-bold text-content-tertiary">✨ AI Improve</Text>
+                <TouchableOpacity onPress={() => triggerAiAction('improve')} className="flex-row items-center gap-1 bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
+                  <Icon name="sparkles-outline" size="xs" tone="tertiary" />
+                  <Text className="text-[11px] font-bold text-content-tertiary">AI Improve</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => triggerAiAction('title')} className="bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
-                  <Text className="text-[11px] font-bold text-content-tertiary">💡 AI Titles</Text>
+                <TouchableOpacity onPress={() => triggerAiAction('title')} className="flex-row items-center gap-1 bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
+                  <Icon name="bulb-outline" size="xs" tone="tertiary" />
+                  <Text className="text-[11px] font-bold text-content-tertiary">AI Titles</Text>
                 </TouchableOpacity>
               </View>
 
@@ -774,20 +770,25 @@ export default function CreateGuideScreen() {
 
               {/* Formatting Toolbar */}
               <View className="flex-row items-center border border-subtle bg-surface-muted rounded-t-2xl p-2.5 gap-2">
-                <TouchableOpacity onPress={() => insertTag('tip')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[11px] font-bold text-content-secondary">💡 Tip</Text>
+                <TouchableOpacity onPress={() => insertTag('tip')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                  <Icon name="bulb-outline" size="xs" tone="secondary" />
+                  <Text className="text-[11px] font-bold text-content-secondary">Tip</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('warning')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[11px] font-bold text-content-secondary">⚠️ Warn</Text>
+                <TouchableOpacity onPress={() => insertTag('warning')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                  <Icon name="warning-outline" size="xs" tone="secondary" />
+                  <Text className="text-[11px] font-bold text-content-secondary">Warn</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('callout')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[11px] font-bold text-content-secondary">💬 Notice</Text>
+                <TouchableOpacity onPress={() => insertTag('callout')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                  <Icon name="chatbubble-outline" size="xs" tone="secondary" />
+                  <Text className="text-[11px] font-bold text-content-secondary">Notice</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('bullet')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[11px] font-bold text-content-secondary">• List</Text>
+                <TouchableOpacity onPress={() => insertTag('bullet')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                  <Icon name="list-outline" size="xs" tone="secondary" />
+                  <Text className="text-[11px] font-bold text-content-secondary">List</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('link')} className="bg-surface-card border border-subtle px-2 py-1 rounded">
-                  <Text className="text-[11px] font-bold text-content-secondary">🔗 Link</Text>
+                <TouchableOpacity onPress={() => insertTag('link')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                  <Icon name="link-outline" size="xs" tone="secondary" />
+                  <Text className="text-[11px] font-bold text-content-secondary">Link</Text>
                 </TouchableOpacity>
               </View>
 
@@ -864,7 +865,6 @@ export default function CreateGuideScreen() {
               </View>
             </View>
           )}
-
         </ScrollView>
 
         {/* Back is held mid-publish: going back would let the member edit a

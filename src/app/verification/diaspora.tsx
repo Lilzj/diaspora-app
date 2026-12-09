@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useAuthStore } from '@/store/auth';
@@ -16,7 +16,7 @@ import { mediaDocumentReference, SUPPORTING_NOTES_MAX_LENGTH } from '@/lib/api/t
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
 import { formatDocumentType } from '@/utils/format';
-import { useThemeTokens } from '@/design-system';
+import { fixedColours, useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
@@ -59,14 +59,14 @@ import { WizardFooter } from '@/components/forms/WizardFooter';
 const STEPS = ['Document Type', 'Document Details', 'Upload File', 'Facematch (Selfie)', 'Confirm'];
 
 /** Exactly `DiasporaVerificationHandler.AcceptedDocuments`, minus `Other`. */
-const ACCEPTED_DOCUMENTS: { value: WireVerificationDocumentType; label: string; icon: string }[] = [
-  { value: 'Passport', label: 'Passport', icon: '🛂' },
-  { value: 'ResidencePermit', label: 'Residence Permit', icon: '🏠' },
-  { value: 'WorkPermit', label: 'Work Permit', icon: '💼' },
-  { value: 'OccupationPermit', label: 'Occupation Permit', icon: '🛠️' },
-  { value: 'StudentPermit', label: 'Student Permit', icon: '🎓' },
-  { value: 'Visa', label: 'Visa Document', icon: '📄' },
-  { value: 'GovernmentImmigrationDocuments', label: 'Immigration Document', icon: '🏛️' },
+const ACCEPTED_DOCUMENTS: { value: WireVerificationDocumentType; label: string; icon: IconName }[] = [
+  { value: 'Passport', label: 'Passport', icon: 'id-card-outline' },
+  { value: 'ResidencePermit', label: 'Residence Permit', icon: 'home-outline' },
+  { value: 'WorkPermit', label: 'Work Permit', icon: 'briefcase-outline' },
+  { value: 'OccupationPermit', label: 'Occupation Permit', icon: 'construct-outline' },
+  { value: 'StudentPermit', label: 'Student Permit', icon: 'school-outline' },
+  { value: 'Visa', label: 'Visa Document', icon: 'document-text-outline' },
+  { value: 'GovernmentImmigrationDocuments', label: 'Immigration Document', icon: 'business-outline' },
 ];
 
 /** A country's display name from its ISO code. The state holds codes now. */
@@ -364,10 +364,9 @@ export default function DiasporaVerificationWizard() {
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
       {/* Offline Status warning header */}
       {!isOnline && (
-        <View className="bg-red-500 py-2 px-6 items-center">
-          <Text className="text-white text-xs font-bold uppercase tracking-wider">
-            ⚠️ Network Offline · Draft Saving Locally
-          </Text>
+        <View className="bg-red-500 py-2 px-6 flex-row items-center justify-center gap-1">
+          <Icon name="warning" size="xs" color={fixedColours.white} />
+          <Text className="text-white text-xs font-bold uppercase tracking-wider">Network Offline · Draft Saving Locally</Text>
         </View>
       )}
 
@@ -421,7 +420,7 @@ export default function DiasporaVerificationWizard() {
                       isSelected ? 'border-selection-indicator' : 'border-line'
                     }`}
                   >
-                    <Text className="text-2xl mr-3">{doc.icon}</Text>
+                    <Icon name={doc.icon} size="md" tone="primary" style={{ marginRight: 12 }} />
                     <Text className={`text-sm font-bold flex-1 ${isSelected ? 'text-content-primary' : 'text-content-strong'}`}>
                       {doc.label}
                     </Text>
@@ -450,7 +449,7 @@ export default function DiasporaVerificationWizard() {
                 <Text className={`text-xs font-semibold ${nationality ? 'text-content-strong' : 'text-content-faint'}`}>
                   {nationality ? countryName(nationality) : 'Select Nationality'}
                 </Text>
-                <Text className="text-xs text-content-faint">▼</Text>
+                <Icon name="chevron-down" size="xs" tone="faint" />
               </TouchableOpacity>
             </View>
 
@@ -464,7 +463,7 @@ export default function DiasporaVerificationWizard() {
                 <Text className={`text-xs font-semibold ${residenceCountry ? 'text-content-strong' : 'text-content-faint'}`}>
                   {residenceCountry ? countryName(residenceCountry) : 'Select Residence Country'}
                 </Text>
-                <Text className="text-xs text-content-faint">▼</Text>
+                <Icon name="chevron-down" size="xs" tone="faint" />
               </TouchableOpacity>
             </View>
 
@@ -488,7 +487,7 @@ export default function DiasporaVerificationWizard() {
                   <Text className={`text-xs font-semibold ${issueCountry ? 'text-content-strong' : 'text-content-faint'}`} numberOfLines={1}>
                     {issueCountry ? countryName(issueCountry) : 'Select Country'}
                   </Text>
-                  <Text className="text-xs text-content-faint">▼</Text>
+                  <Icon name="chevron-down" size="xs" tone="faint" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -658,7 +657,7 @@ export default function DiasporaVerificationWizard() {
       >
         {/* Search Input */}
         <View className="bg-surface-background border border-subtle rounded-2xl px-4 py-3 flex-row items-center mb-4 h-12">
-          <Text className="text-sm mr-2">🔍</Text>
+          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
           <TextInput
             value={countrySearchQuery}
             onChangeText={setCountrySearchQuery}
@@ -668,8 +667,8 @@ export default function DiasporaVerificationWizard() {
             autoFocus
           />
           {countrySearchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setCountrySearchQuery('')} className="p-1">
-              <Text className="text-xs text-content-faint font-bold">✕</Text>
+            <TouchableOpacity onPress={() => setCountrySearchQuery('')} className="p-1" accessibilityRole="button" accessibilityLabel="Clear search">
+              <Icon name="close" size="xs" tone="faint" />
             </TouchableOpacity>
           )}
         </View>
@@ -775,7 +774,7 @@ function ExistingSubmission({ status, submittedAt }: { status: VerificationStatu
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Diaspora Verification" />
       <View className="flex-1 px-6 justify-center">
-        <Text className="text-4xl text-center mb-4">{approved ? '✅' : '⏳'}</Text>
+        <Icon name={approved ? 'checkmark-circle' : 'hourglass-outline'} size="xl" tone={approved ? 'success' : 'primary'} style={{ alignSelf: 'center', marginBottom: 16 }} />
         <Text className="text-xl font-bold text-content-primary text-center mb-2">
           {approved
             ? 'You are verified'

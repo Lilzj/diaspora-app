@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Icon } from '@/components/Icon';
+import { useSchemeColours } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import { UnifiedContentItem, ContentStatus } from '@/types/creator';
 import { useContentManagementStore } from '@/store/content-management';
@@ -60,6 +62,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
   // still reference it; this menu no longer pretends it does anything.
   const { updateItemStatus, archiveItem, deleteItem, loadContent } =
     useContentManagementStore();
+  const colours = useSchemeColours();
 
   if (!item) return null;
 
@@ -336,7 +339,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           }}
           className="flex-row items-center py-3 border-b border-faint"
         >
-          <Text className="text-lg mr-3">✏️</Text>
+          <Icon name="pencil-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">Edit {item.contentType}</Text>
             <Text className="text-[11px] text-content-faint">Change its details, photos and price</Text>
@@ -356,7 +359,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             accessibilityLabel={`Make a draft copy of ${item.title}`}
             className="flex-row items-center py-3 border-b border-faint"
           >
-            <Text className="text-lg mr-3">📄</Text>
+            <Icon name="copy-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-strong">Duplicate Content</Text>
               <Text className="text-[11px] text-content-faint">Create a draft copy to reuse structure</Text>
@@ -371,7 +374,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           }}
           className="flex-row items-center py-3 border-b border-faint"
         >
-          <Text className="text-lg mr-3">📊</Text>
+          <Icon name="stats-chart-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">View Detailed Insights</Text>
             <Text className="text-[11px] text-content-faint">Inspect view counts, reading times, conversion rates</Text>
@@ -385,7 +388,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           }}
           className="flex-row items-center py-3 border-b border-faint"
         >
-          <Text className="text-lg mr-3">💬</Text>
+          <Icon name="chatbubble-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">Manage Comments & Feedback</Text>
             <Text className="text-[11px] text-content-faint">Reply, pin top responses, or report inappropriate flags</Text>
@@ -401,19 +404,21 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <>
             <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
             {item.contentType === 'Marketplace' ? (
-              <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center">
-                <Text className="text-xs font-bold text-content-strong">🔵 Mark as Sold</Text>
+              <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center gap-1">
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.info }} />
+                <Text className="text-xs font-bold text-content-strong">Mark as Sold</Text>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity onPress={() => handleStatusChange('Rented')} className="py-2.5 flex-row items-center">
-                <Text className="text-xs font-bold text-content-strong">🏠 Mark as Rented</Text>
+              <TouchableOpacity onPress={() => handleStatusChange('Rented')} className="py-2.5 flex-row items-center gap-1">
+                <Icon name="home-outline" size="xs" tone="strong" />
+                <Text className="text-xs font-bold text-content-strong">Mark as Rented</Text>
               </TouchableOpacity>
             )}
           </>
         ) : null}
 
         <TouchableOpacity onPress={handleRenew} className="flex-row items-center py-3 border-t border-faint mt-2">
-          <Text className="text-lg mr-3">🔄</Text>
+          <Icon name="sync-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">About listing freshness</Text>
             <Text className="text-[11px] text-content-faint">How ranking works, and how to buy reach</Text>
@@ -439,7 +444,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Promote this item to increase its search priority and local reach"
         >
-          <Text className="text-lg mr-3">⚡</Text>
+          <Icon name="flash-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">Promote this listing</Text>
             <Text className="text-[11px] text-content-faint">Increase search priority and local reach</Text>
@@ -476,7 +481,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel={`Archive ${item.title}`}
           >
-            <Text className="text-lg mr-3">📦</Text>
+            <Icon name="archive-outline" size="sm" tone="secondary" style={{ marginRight: 12 }} />
             <Text className="text-xs font-bold text-content-secondary">Archive Content</Text>
           </TouchableOpacity>
         ) : null}
@@ -488,7 +493,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.title}`}
           >
-            <Text className="text-lg mr-3">🗑️</Text>
+            <Icon name="trash-outline" size="sm" tone="error" style={{ marginRight: 12 }} />
             {/* "Delete Permanently" came off when the control did nothing.
                 It is "Delete" now — the dialog says the rest. */}
             <Text className="text-xs font-bold text-error-default">Delete</Text>

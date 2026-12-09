@@ -14,25 +14,25 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
       case 'Open':
       case 'Published':
       case 'Live':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-success-default', dot: 'bg-emerald-500', icon: '🟢' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-success-default', dot: 'bg-emerald-500' };
 
       case 'Reserved':
       case 'Interviewing':
       case 'Upcoming':
       case 'Pinned':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-warning-default', dot: 'bg-amber-500', icon: '🟡' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-warning-default', dot: 'bg-warning-default' };
 
       case 'Sold':
       case 'Rented':
       case 'Filled':
       case 'Completed':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-blue-500', icon: '🔵' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-blue-500' };
 
       case 'Paused':
       case 'Temporarily Closed':
       case 'Holiday Mode':
       case 'Unavailable':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-purple-500', icon: '⏸️' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-purple-500' };
 
       case 'Archived':
       case 'Closed':
@@ -40,13 +40,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
       case 'Cancelled':
       case 'Hidden':
       case 'Deleted':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-content-tertiary', dot: 'bg-content-faint', icon: '📦' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-content-tertiary', dot: 'bg-content-faint' };
 
       case 'Draft':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-sky-500', icon: '✏️' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-sky-500' };
 
       default:
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-content-secondary', dot: 'bg-content-faint', icon: '⚪' };
+        return { bg: 'bg-surface-muted border-subtle', text: 'text-content-secondary', dot: 'bg-content-faint' };
     }
   };
 

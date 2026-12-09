@@ -23,6 +23,8 @@ import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { ConversationCard } from '@/components/conversation/ConversationCard';
 import { InboxFilterBar } from '@/components/conversation/InboxFilterBar';
 import { ConversationEmptyState } from '@/components/conversation/ConversationEmptyState';
+import { Icon } from '@/components/Icon';
+import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
 import { Skeleton } from '@/components/Skeleton';
 import type { Conversation, InboxFilter } from '@/types/conversation';
@@ -112,7 +114,7 @@ export default function MessagesScreen() {
   const handleLongPress = useCallback((conv: Conversation) => {
     showAlert({ type: 'info', title: conv.participants.find((p) => !p.isCurrentUser)?.displayName || 'Conversation', message: 'Choose an action', buttons: [
         {
-          text: conv.isPinned ? '📌 Unpin' : '📌 Pin',
+          text: conv.isPinned ? 'Unpin' : 'Pin',
           onPress: async () => {
             if (conv.isPinned) {
               await ConversationHub.unpinConversation(conv.conversationId);
@@ -123,7 +125,7 @@ export default function MessagesScreen() {
           },
         },
         {
-          text: conv.isMuted ? '🔔 Unmute' : '🔕 Mute',
+          text: conv.isMuted ? 'Unmute' : 'Mute',
           onPress: () => {
             if (conv.isMuted) {
               ConversationHub.unmute(conv.conversationId).catch(() => {
@@ -145,11 +147,11 @@ export default function MessagesScreen() {
           },
         },
         {
-          text: '📦 Archive',
+          text: 'Archive',
           onPress: () => ConversationHub.archive(conv.conversationId),
         },
         {
-          text: '✓ Mark as Read',
+          text: 'Mark as Read',
           onPress: () => ConversationHub.markRead(conv.conversationId),
         },
         { text: 'Cancel', style: 'cancel' },
@@ -170,19 +172,14 @@ export default function MessagesScreen() {
   if (!isAuthenticated) {
     return (
       <SafeAreaView className="flex-1 bg-surface-background items-center justify-center px-8">
-        <Text className="text-5xl mb-6">💬</Text>
+        <Icon name="chatbubble-outline" size="xl" tone="primary" style={{ marginBottom: 24 }} />
         <Text className="text-xl font-bold text-content-primary text-center mb-3">
           Sign in to Message
         </Text>
         <Text className="text-sm text-content-muted text-center mb-8 leading-relaxed">
           Connect with providers, sellers, and community members directly inside Diaspora.
         </Text>
-        <TouchableOpacity
-          onPress={() => router.push('/(auth)/login')}
-          className="bg-amber-500 px-8 py-4 rounded-2xl"
-        >
-          <Text className="text-white font-bold text-sm">Sign In →</Text>
-        </TouchableOpacity>
+        <Button label="Sign in" fullWidth={false} onPress={() => router.push('/(auth)/login')} />
       </SafeAreaView>
     );
   }
@@ -203,25 +200,30 @@ export default function MessagesScreen() {
             {requests.length > 0 && (
               <TouchableOpacity
                 onPress={() => router.push('/conversation/request')}
-                className="flex-row items-center bg-surface-muted border border-subtle rounded-xl px-3 py-2"
+                className="flex-row items-center gap-1 bg-surface-muted border border-subtle rounded-xl px-3 py-2"
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`Message requests, ${requests.length}`}
               >
-                <Text className="text-xs font-bold text-warning-default">📩 {requests.length}</Text>
+                <Icon name="mail-unread-outline" size="xs" tone="warning" />
+                <Text className="text-xs font-bold text-warning-default">{requests.length}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity
               onPress={() => router.push('/conversation/archived')}
               className="w-10 h-10 bg-surface-muted border border-subtle rounded-full items-center justify-center"
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Archived conversations"
             >
-              <Text className="text-base">📦</Text>
+              <Icon name="archive-outline" size="xs" tone="primary" />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Search */}
         <View className="bg-surface-muted rounded-2xl flex-row items-center px-4 py-2.5 border border-subtle">
-          <Text className="text-content-faint text-base mr-2">🔍</Text>
+          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -230,8 +232,13 @@ export default function MessagesScreen() {
             style={{ flex: 1, fontSize: 14, color: tokens.color.text.primary, padding: 0 }}
           />
           {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.7}>
-              <Text className="text-content-faint text-base ml-1">✕</Text>
+            <TouchableOpacity
+              onPress={() => setSearchQuery('')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Icon name="close" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
           ) : null}
         </View>

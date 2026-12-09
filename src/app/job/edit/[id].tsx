@@ -23,6 +23,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
+import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -83,7 +84,7 @@ export default function EditJobScreen() {
     return (
       <Frame>
         <EmptyState
-          icon="📡"
+          icon="cloud-offline-outline"
           title="Could not open this job"
           description={loadError}
           action={<Button label="Try again" onPress={() => void refresh()} />}
@@ -95,7 +96,7 @@ export default function EditJobScreen() {
   if (isNotFound || !job) {
     return (
       <Frame>
-        <EmptyState icon="🔍" title="Job not found" description="This job is not there any more." />
+        <EmptyState icon="search" title="Job not found" description="This job is not there any more." />
       </Frame>
     );
   }
@@ -104,7 +105,7 @@ export default function EditJobScreen() {
   if (!job.canManage) {
     return (
       <Frame>
-        <EmptyState icon="🔒" title="You can only edit your own job" description="This job is managed by another employer." />
+        <EmptyState icon="lock-closed-outline" title="You can only edit your own job" description="This job is managed by another employer." />
       </Frame>
     );
   }
@@ -112,7 +113,7 @@ export default function EditJobScreen() {
   if (job.status === 'Archived') {
     return (
       <Frame>
-        <EmptyState icon="🗄️" title="This job has been removed" description="A removed job cannot be changed." />
+        <EmptyState icon="archive-outline" title="This job has been removed" description="A removed job cannot be changed." />
       </Frame>
     );
   }
@@ -332,7 +333,7 @@ function Toggle({
         <Text className="text-sm font-bold text-content-primary">{label}</Text>
         {hint ? <Text className="text-xs text-content-muted mt-0.5">{hint}</Text> : null}
       </View>
-      <Text className="text-lg">{checked ? '✅' : '⬜'}</Text>
+      <Icon name={checked ? 'checkbox' : 'square-outline'} size="sm" tone={checked ? 'selection-control' : 'muted'} />
     </TouchableOpacity>
   );
 }

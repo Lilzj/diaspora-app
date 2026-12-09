@@ -71,7 +71,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
+import { Icon, iconToneColour, type IconTone } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
@@ -349,7 +349,7 @@ export default function GuideReaderScreen() {
   if (!guide) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Text className="text-4xl mb-3">📖</Text>
+        <Icon name="book-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           {isNotFound ? 'This guide is not available' : 'We could not load this guide'}
         </Text>
@@ -379,6 +379,8 @@ export default function GuideReaderScreen() {
 
   // Reading themes override the app's scheme, the whole reader included (VI-085).
   const reading = readingThemeStyle(isReadingMode, readingTheme);
+  // An icon's tone follows the app's scheme: in reading mode it takes the theme's, as the classes do.
+  const readerTone = (tone: IconTone) => ({ tone, color: isReadingMode ? iconToneColour(schemeColours[readingTheme === 'dark' ? 'dark' : 'light'], tone) : undefined });
   const getThemeBg = () => reading.page;
   const getThemeTextColor = () => reading.text;
   const getThemeTitleColor = () => reading.title;
@@ -404,9 +406,10 @@ export default function GuideReaderScreen() {
       {/* Sticky Table of Contents Button (Bottom-Right) */}
       <TouchableOpacity
         onPress={() => setTocOpen(true)}
+        accessibilityRole="button" accessibilityLabel="Table of contents"
         className="absolute bottom-6 right-6 w-12 h-12 bg-surface-inverse rounded-full items-center justify-center z-40 shadow-lg shadow-black/20"
       >
-        <Text className="text-content-inverse text-lg">📋</Text>
+        <Icon name="list-outline" size="sm" {...readerTone('inverse')} />
       </TouchableOpacity>
 
       {/* Sticky Header Navigation Bar */}
@@ -531,7 +534,7 @@ export default function GuideReaderScreen() {
                 />
               ) : (
                 <View className="w-full h-[200px] bg-surface-muted items-center justify-center">
-                  <Text className="text-4xl">📖</Text>
+                  <Icon name="book-outline" size="xl" {...readerTone('primary')} />
                 </View>
               )
             )}
@@ -540,7 +543,7 @@ export default function GuideReaderScreen() {
             {showResumeBanner && (
               <View className="bg-surface-muted border-b border-subtle px-6 py-3.5 flex-row items-center justify-between">
                 <Text className="text-xs font-bold text-content-strong flex-1 mr-4">
-                  📖 Resume from {Math.round((resumeFrom.current ?? 0) * 100)}% through?
+                  Resume from {Math.round((resumeFrom.current ?? 0) * 100)}% through?
                 </Text>
                 <View className="flex-row">
                   <Button label="Resume" size="sm" fullWidth={false} onPress={resumeReading} className="mr-2" />
@@ -573,12 +576,11 @@ export default function GuideReaderScreen() {
                 {/* Offline Saved trigger */}
                 <TouchableOpacity
                   onPress={toggleOfflineDownload}
-                  className={`px-2.5 py-1 rounded-lg border ${
-                    isDownloadedOffline ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg border flex-row items-center gap-1 ${isDownloadedOffline ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'}`}
                 >
+                  <Icon name={isDownloadedOffline ? 'checkmark-circle' : 'download-outline'} size="xs" {...readerTone(isDownloadedOffline ? 'success' : 'muted')} />
                   <Text className={`text-[11px] font-bold ${isDownloadedOffline ? 'text-success-default' : 'text-content-muted'}`}>
-                    {isDownloadedOffline ? '✓ OFFLINE SAVED' : '📥 DOWNLOAD OFFLINE'}
+                    {isDownloadedOffline ? 'OFFLINE SAVED' : 'DOWNLOAD OFFLINE'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -588,7 +590,8 @@ export default function GuideReaderScreen() {
               </Text>
               
               <View className="flex-row items-center mb-6 flex-wrap">
-                <Text className="text-xs text-content-faint font-bold">🕐 {remainingTimeMinutes} mins left</Text>
+                <Icon name="time-outline" size="xs" {...readerTone('faint')} style={{ marginRight: 4 }} />
+                <Text className="text-xs text-content-faint font-bold">{remainingTimeMinutes} mins left</Text>
                 <Text className="text-xs text-content-faint mx-2">·</Text>
                 {/* `trustMark.verifiedAt` — Trust's decision, and null when there has
                     never been one. "Not verified" is the honest reading of that;
@@ -636,14 +639,16 @@ export default function GuideReaderScreen() {
                       </Text>
                     ) : null}
                     {guide.author?.isApprovedContributor ? (
-                      <Text className="text-[11px] font-bold text-success-default mr-2">
-                        ✓ APPROVED CONTRIBUTOR
-                      </Text>
+                      <View className="flex-row items-center gap-1 mr-2">
+                        <Icon name="checkmark-circle" size="xs" {...readerTone('success')} />
+                        <Text className="text-[11px] font-bold text-success-default">APPROVED CONTRIBUTOR</Text>
+                      </View>
                     ) : null}
                     {guide.author?.isCommunityGuide ? (
-                      <Text className="text-[11px] font-bold text-primary-500 mr-2">
-                        ★ COMMUNITY GUIDE
-                      </Text>
+                      <View className="flex-row items-center gap-1 mr-2">
+                        <Icon name="star" size="xs" {...readerTone('primary')} />
+                        <Text className="text-[11px] font-bold text-primary-500">COMMUNITY GUIDE</Text>
+                      </View>
                     ) : null}
                     {!guide.author ? (
                       <Text className="text-xs text-content-muted font-semibold">
@@ -667,7 +672,7 @@ export default function GuideReaderScreen() {
                     </View>
                   ) : null}
                 </View>
-                <Text className="text-content-faint text-lg">›</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" />
               </TouchableOpacity>
 
               {/* Version dashboard. `currentVersion` is the published version number
@@ -703,23 +708,10 @@ export default function GuideReaderScreen() {
                 {/* The `GuideQualityBadge` that stood here rendered a
                     `qualityLabel` the platform does not have. What it does have is a
                     verification state, and that is Trust's, not a score. */}
-                <View
-                  className={`px-2.5 py-1 rounded-lg border ${
-                    guide.trustMark.state === 'Verified'
-                      ? 'bg-surface-muted border-subtle'
-                      : 'bg-surface-card border-subtle'
-                  }`}
-                >
-                  <Text
-                    className={`text-[11px] font-bold uppercase ${
-                      guide.trustMark.state === 'Verified'
-                        ? 'text-success-default'
-                        : 'text-content-muted'
-                    }`}
-                  >
-                    {guide.trustMark.state === 'Verified'
-                      ? `🛡️ ${guide.trustMark.badge ?? 'Verified'}`
-                      : guide.trustMark.state}
+                <View className={`px-2.5 py-1 rounded-lg border flex-row items-center gap-1 ${guide.trustMark.state === 'Verified' ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'}`}>
+                  {guide.trustMark.state === 'Verified' ? <Icon name="shield-checkmark-outline" size="xs" {...readerTone('success')} /> : null}
+                  <Text className={`text-[11px] font-bold uppercase ${guide.trustMark.state === 'Verified' ? 'text-success-default' : 'text-content-muted'}`}>
+                    {guide.trustMark.state === 'Verified' ? (guide.trustMark.badge ?? 'Verified') : guide.trustMark.state}
                   </Text>
                 </View>
               </View>
@@ -743,15 +735,17 @@ export default function GuideReaderScreen() {
               {/* Community Reactions & trust confidence details */}
               <View className="bg-surface-background rounded-2xl p-4 mb-8 border border-faint">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Community Confidence Signals</Text>
-                <View className="flex-row justify-between mb-4 flex-wrap">
+                <View className="flex-row items-center gap-1 mb-4 flex-wrap">
                   {/* Every one of these is a server counter. The screen used to show
                       a `useState` seeded from a fixture beside the words "Verified
                       by Local Residents" — rendered unconditionally, over unverified
                       guides as readily as verified ones. */}
-                  <Text className="text-xs text-content-tertiary font-semibold">
-                    👍 {helpfulCount} helpful · 👀 {guide.engagement.views} views · 🔖{' '}
-                    {guide.engagement.bookmarkCount} saved
-                  </Text>
+                  <Icon name="thumbs-up-outline" size="xs" {...readerTone('tertiary')} />
+                  <Text className="text-xs text-content-tertiary font-semibold">{helpfulCount} helpful ·</Text>
+                  <Icon name="eye-outline" size="xs" {...readerTone('tertiary')} />
+                  <Text className="text-xs text-content-tertiary font-semibold">{guide.engagement.views} views ·</Text>
+                  <Icon name="bookmark-outline" size="xs" {...readerTone('tertiary')} />
+                  <Text className="text-xs text-content-tertiary font-semibold">{guide.engagement.bookmarkCount} saved</Text>
                 </View>
                 <View className="flex-row gap-2">
                   {/* No vote on your own guide: the server refuses it, so the author
@@ -766,7 +760,7 @@ export default function GuideReaderScreen() {
                       isHelpfulActive ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'
                     }`}
                   >
-                    <Text className="text-base">{isHelpfulActive ? '❤️' : '👍'}</Text>
+                    <Icon name={isHelpfulActive ? 'thumbs-up' : 'thumbs-up-outline'} size="xs" {...readerTone(isHelpfulActive ? 'primary' : 'secondary')} />
                     <Text className={`text-xs font-bold ${isHelpfulActive ? 'text-content-primary' : 'text-content-secondary'}`}>
                       {vote.isPending ? 'Sending…' : isHelpfulActive ? 'Marked Helpful' : 'Mark Helpful'}
                     </Text>
@@ -785,7 +779,7 @@ export default function GuideReaderScreen() {
                     accessibilityState={{ disabled: setBookmark.isPending, selected: viewerState.isSaved }}
                     className="flex-1 bg-surface-card border border-subtle py-3 rounded-xl items-center flex-row justify-center gap-1.5"
                   >
-                    <Text className="text-base">{saveControl.icon}</Text>
+                    <Icon name={saveControl.iconName} size="xs" {...readerTone(viewerState.isSaved ? 'success' : 'secondary')} />
                     <Text
                       className={`text-xs font-bold ${
                         viewerState.isSaved ? 'text-success-default' : 'text-content-secondary'
@@ -803,7 +797,7 @@ export default function GuideReaderScreen() {
                   is unbounded) and draws deleted comments as tombstones, since
                   dropping one would take its replies with it. Its comments are
                   this list's rows (FARCH-004); the compose box ends the header. */}
-              <Text className="text-lg font-bold text-content-primary mb-4">💬 Discussion</Text>
+              <Text className="text-lg font-bold text-content-primary mb-4">Discussion</Text>
               <CommentThreadComposer {...comments.composer} />
             </View>
           </>
@@ -835,9 +829,10 @@ export default function GuideReaderScreen() {
                       <Text className="text-sm font-bold text-content-primary mt-1 leading-snug" numberOfLines={2}>
                         {rel.title}
                       </Text>
-                      <Text className="text-[11px] text-content-muted mt-2">
-                        🕐 {rel.readingTimeMinutes} min read
-                      </Text>
+                      <View className="flex-row items-center gap-1 mt-2">
+                        <Icon name="time-outline" size="xs" {...readerTone('muted')} />
+                        <Text className="text-[11px] text-content-muted">{rel.readingTimeMinutes} min read</Text>
+                      </View>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
@@ -894,7 +889,7 @@ export default function GuideReaderScreen() {
               <Text className="text-sm font-semibold text-content-strong flex-1 mr-3">
                 {item.order}. {item.title}
               </Text>
-              <Text className="text-content-faint text-xs">›</Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" />
             </TouchableOpacity>
           )}
         />
@@ -947,7 +942,7 @@ export default function GuideReaderScreen() {
                       has none is worse. */}
                   <Text className="text-xs text-content-secondary leading-relaxed font-semibold">
                     {ver.revisionNotes
-                      ? `🔍 ${ver.revisionNotes}`
+                      ? ver.revisionNotes
                       : 'No revision notes were left for this version.'}
                   </Text>
                   <Text className="text-[11px] text-content-muted mt-1.5">

@@ -31,6 +31,7 @@
 // card reads the canonical set, and it is the only place the two meet.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { IconName } from '@/components/Icon';
 import type {
   OrganizationCapabilities,
   OrganizationRole,
@@ -112,7 +113,8 @@ export function isReadOnly(capabilities: OrganizationCapabilities): boolean {
 
 export interface RoleDescriptor {
   role: OrganizationRole;
-  icon: string;
+  /** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
+  iconName: IconName;
   description: string;
   /**
    * What this role conventionally carries.
@@ -132,19 +134,19 @@ const ALL: CapabilityKey[] = CAPABILITY_ORDER;
 export const ROLE_CATALOGUE: RoleDescriptor[] = [
   {
     role: 'Owner',
-    icon: '👑',
+    iconName: 'diamond-outline',
     description: 'Full control, including ownership transfer and closing the organisation.',
     conventional: ALL,
   },
   {
     role: 'Administrator',
-    icon: '⚙️',
+    iconName: 'settings-outline',
     description: 'Everything an Owner can do, apart from transferring ownership.',
     conventional: ALL,
   },
   {
     role: 'Organizer',
-    icon: '📅',
+    iconName: 'calendar-outline',
     description: 'Runs events, volunteering and polls, and posts on behalf of the organisation.',
     conventional: [
       'canManageEvents',
@@ -156,7 +158,7 @@ export const ROLE_CATALOGUE: RoleDescriptor[] = [
   },
   {
     role: 'Treasurer',
-    icon: '💷',
+    iconName: 'cash-outline',
     description: 'Runs fundraising and is the only role that sees the money.',
     conventional: [
       'canManageCampaigns',
@@ -167,13 +169,13 @@ export const ROLE_CATALOGUE: RoleDescriptor[] = [
   },
   {
     role: 'Moderator',
-    icon: '🛡️',
+    iconName: 'shield-checkmark-outline',
     description: 'Reviews membership applications and moderates what the organisation publishes.',
     conventional: ['canApproveMembers', 'canPublishAnnouncements'],
   },
   {
     role: 'Member',
-    icon: '👤',
+    iconName: 'person-outline',
     description: 'Belongs to the organisation. No management rights.',
     conventional: [],
   },
@@ -275,17 +277,18 @@ export function assignableRoles(capabilities: OrganizationCapabilities): Organiz
  */
 export function describeCreatorRole(role: CreatorOrganizationRole): {
   label: string;
-  icon: string;
+  /** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
+  iconName: IconName;
   canonical: OrganizationRole;
 } {
   switch (role) {
     case 'owner':
-      return { label: 'Owner', icon: '👑', canonical: 'Owner' };
+      return { label: 'Owner', iconName: 'diamond-outline', canonical: 'Owner' };
     case 'manager':
-      return { label: 'Manager', icon: '⚙️', canonical: 'Administrator' };
+      return { label: 'Manager', iconName: 'settings-outline', canonical: 'Administrator' };
     case 'moderator':
-      return { label: 'Moderator', icon: '🛡️', canonical: 'Moderator' };
+      return { label: 'Moderator', iconName: 'shield-checkmark-outline', canonical: 'Moderator' };
     case 'contributor':
-      return { label: 'Contributor', icon: '✍️', canonical: 'Member' };
+      return { label: 'Contributor', iconName: 'pencil-outline', canonical: 'Member' };
   }
 }

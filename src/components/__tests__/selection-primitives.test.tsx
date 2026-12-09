@@ -156,6 +156,17 @@ describe('SegmentedControl', () => {
   });
 });
 
+describe('Chip with a trailing icon', () => {
+  it('draws the chevron of a chip that opens a picker after its label, in the label’s colour', () => {
+    // "All Countries ▾" carried its chevron as a glyph before Wave 2c.
+    render(<Chip label="All Countries" icon="location-outline" trailingIcon="chevron-down" onPress={() => {}} />);
+    const icons = screen.UNSAFE_getAllByType(Ionicons).map((icon) => icon.props);
+    expect(icons.map((icon) => icon.name)).toEqual(['location-outline', 'chevron-down']);
+    expect(icons[1].color).toBe(icons[0].color);
+    expect(screen.getByRole('button', { name: 'All Countries' })).toBeTruthy();
+  });
+});
+
 describe('Tabs', () => {
   it('underlines the active tab in the selection colour (OD-7)', () => {
     render(
@@ -171,6 +182,27 @@ describe('Tabs', () => {
     expect(classesOf(screen.getByRole('tab', { name: 'Jobs' }))).toContain('border-selection-indicator');
     expect(classesOf(screen.getByText('Jobs'))).toContain('text-content-primary');
     expect(screen.getByRole('tab', { name: 'Housing, 2' }).props.accessibilityState).toMatchObject({ selected: false });
+  });
+
+  it('draws a tab’s icon in its label’s colour, and leaves the name to the label', () => {
+    // Tab labels carried emoji ("🎉 Events") before Wave 2c (VI-010).
+    const { rerender } = render(
+      <Tabs tabs={[{ value: 'events', label: 'Events', icon: 'calendar-outline' }]} value="events" onChange={() => {}} />,
+    );
+    expect(screen.getByRole('tab', { name: 'Events' })).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Ionicons).props).toMatchObject({ name: 'calendar-outline', color: schemeColours.light['content-primary'] });
+
+    rerender(
+      <Tabs
+        tabs={[
+          { value: 'events', label: 'Events', icon: 'calendar-outline' },
+          { value: 'saved', label: 'Saved' },
+        ]}
+        value="saved"
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.UNSAFE_getByType(Ionicons).props.color).toBe(schemeColours.light['content-muted']);
   });
 });
 

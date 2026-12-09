@@ -493,7 +493,7 @@ describe('markers produced by the search', () => {
 
   it('rates a provider only when somebody has', async () => {
     const rated = await searchMap({ categories: ['provider'], bounds: LONDON }, ORIGIN);
-    expect(rated.results[0].marker.badge).toBe('★4.6');
+    expect(rated.results[0].marker.badge).toBe('4.6/5');
 
     const [inside] = byCategory('provider').cards as ProviderSummary[];
     answers.set('get /providers', () => [

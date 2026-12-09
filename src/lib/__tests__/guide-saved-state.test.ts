@@ -34,10 +34,12 @@ describe('the guide’s save control', () => {
   it('says Saved once saved, and a second tap removes it', () => {
     expect(saveControlFor({ isSaved: true, vote: null }, false)).toMatchObject({
       label: 'Saved',
+      iconName: 'bookmark',
       nextSaved: false,
     });
     expect(saveControlFor({ isSaved: false, vote: null }, false)).toMatchObject({
       label: 'Save guide',
+      iconName: 'bookmark-outline',
       nextSaved: true,
     });
   });

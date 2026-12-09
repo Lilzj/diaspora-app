@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon, type IconName } from './Icon';
 
 interface SectionHeaderProps {
   title: string;
-  icon?: string;
+  /** An icon name, not an emoji (Wave 2c, VI-010). */
+  icon?: IconName;
   onSeeAll?: () => void;
   seeAllLabel?: string;
 }
@@ -12,7 +14,7 @@ export function SectionHeader({ title, icon, onSeeAll, seeAllLabel = 'See all' }
   return (
     <View className="flex-row items-center justify-between px-6 mb-3">
       <View className="flex-row items-center">
-        {icon && <Text className="text-lg mr-2">{icon}</Text>}
+        {icon ? <Icon name={icon} size="sm" tone="secondary" style={{ marginRight: 8 }} /> : null}
         <Text className="text-lg font-semibold text-content-primary">{title}</Text>
       </View>
       {onSeeAll && (

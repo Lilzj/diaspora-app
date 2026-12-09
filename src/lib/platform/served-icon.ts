@@ -1,64 +1,135 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// An icon the server sent, drawn as an emoji
+// An icon the server sent, as the Ionicons glyph `Icon` draws
 //
 // The creator catalogue names its icons ("library", "star", "graduation-cap")
-// where older rows carry an emoji, and every screen draws the field inside a
-// <Text>. A name printed there reads as a word: the "Ten guides" badge showed
-// "library" (UAT, 3 Nov 2026). Names become their emoji here; a name this list
-// does not know gets the caller's fallback rather than a guess.
-//
-// The Guides categories name theirs the same way ("passport", "coins",
+// where older rows carry an emoji. A name printed in a <Text> reads as a word:
+// the "Ten guides" badge showed "library" (UAT, 3 Nov 2026). The Guides
+// categories name theirs the same way ("passport", "coins",
 // "building-columns"), and Creator Academy, the course page and Discover →
 // Guides printed them as words — "compass Start here", "pen Craft", a course
-// tile reading "com / pass" (visual audit VI-057, 8 Dec 2026). Their names are
-// here too, and those screens draw through this function.
+// tile reading "com / pass" (visual audit VI-057, 8 Dec 2026).
+//
+// They were drawn as emoji until Wave 2c (9 Dec 2026), which draws every icon
+// through `Icon`. So a served name, or the emoji an older row carries, becomes
+// an Ionicons name here. Anything this file does not know gets the caller's
+// fallback rather than a guess: Ionicons draws a "?" for a name it lacks.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The icon names the creator catalogue and the guide categories serve, as emoji. */
-const ICON_NAME_EMOJI: Record<string, string> = {
+import type { IconName } from '@/components/Icon';
+
+/** The icon names the creator catalogue and the guide categories serve, as Ionicons names. */
+const SERVED_ICON_NAMES: Record<string, IconName> = {
   // Creator catalogue (milestones, challenges, Academy sections and courses)
-  book: '📖',
-  library: '📚',
-  star: '⭐',
-  users: '👥',
-  'user-plus': '🤝',
-  'graduation-cap': '🎓',
-  compass: '🧭',
-  calendar: '📅',
-  shield: '🛡️',
-  pen: '✍️',
-  // Guide categories (Diaspora.Modules.Guides category contributors)
-  backpack: '🎒',
-  bank: '🏦',
-  briefcase: '💼',
-  'building-columns': '🏛️',
-  bus: '🚌',
-  coins: '💰',
-  'device-mobile': '📱',
-  dots: '🗂️',
-  globe: '🌍',
-  'heart-pulse': '🏥',
-  home: '🏠',
-  hourglass: '⏳',
-  passport: '🛂',
-  plug: '🔌',
-  receipt: '🧾',
-  scale: '⚖️',
-  'shopping-bag': '🛍️',
-  siren: '🚨',
-  storefront: '🏪',
-  stroller: '👶',
-  sun: '☀️',
+  book: 'book-outline',
+  library: 'library-outline',
+  star: 'star-outline',
+  users: 'people-outline',
+  'user-plus': 'person-add-outline',
+  'graduation-cap': 'school-outline',
+  compass: 'compass-outline',
+  calendar: 'calendar-outline',
+  shield: 'shield-checkmark-outline',
+  pen: 'pencil-outline',
+  // Guide categories (Diaspora.Modules.Guides category contributors). Banking sits
+  // in one list with Government Services, and Student Life with Education, so
+  // each pair draws two different glyphs.
+  backpack: 'library-outline',
+  bank: 'card-outline',
+  briefcase: 'briefcase-outline',
+  'building-columns': 'business-outline',
+  bus: 'bus-outline',
+  coins: 'cash-outline',
+  'device-mobile': 'phone-portrait-outline',
+  dots: 'ellipsis-horizontal-circle-outline',
+  globe: 'globe-outline',
+  'heart-pulse': 'medkit-outline',
+  home: 'home-outline',
+  hourglass: 'hourglass-outline',
+  passport: 'id-card-outline',
+  plug: 'flash-outline',
+  receipt: 'receipt-outline',
+  scale: 'scale-outline',
+  'shopping-bag': 'bag-handle-outline',
+  siren: 'alert-circle-outline',
+  storefront: 'storefront-outline',
+  stroller: 'happy-outline',
+  sun: 'sunny-outline',
+};
+
+/**
+ * The emoji older catalogue rows carry, and the ones Trust puts in front of its
+ * badge labels (`BadgeLabels.For`), as Ionicons names. Keyed without the U+FE0F
+ * variation selector, which a stored emoji may or may not have.
+ */
+const LEGACY_EMOJI_ICON_NAMES: Record<string, IconName> = {
+  '📖': 'book-outline',
+  '📘': 'book-outline',
+  '📚': 'library-outline',
+  '⭐': 'star-outline',
+  '👥': 'people-outline',
+  '🤝': 'people-outline',
+  '🎓': 'school-outline',
+  '🎒': 'library-outline',
+  '🧭': 'compass-outline',
+  '📅': 'calendar-outline',
+  '🛡': 'shield-checkmark-outline',
+  '✍': 'pencil-outline',
+  '🏦': 'card-outline',
+  '💼': 'briefcase-outline',
+  '🏛': 'business-outline',
+  '🏢': 'business-outline',
+  '🚌': 'bus-outline',
+  '💰': 'cash-outline',
+  '📱': 'phone-portrait-outline',
+  '🗂': 'folder-open-outline',
+  '🌍': 'earth-outline',
+  '🏥': 'medkit-outline',
+  '🏠': 'home-outline',
+  '⏳': 'hourglass-outline',
+  '🛂': 'id-card-outline',
+  '🆔': 'id-card-outline',
+  '🪪': 'id-card-outline',
+  '🔌': 'flash-outline',
+  '🧾': 'receipt-outline',
+  '⚖': 'scale-outline',
+  '🛍': 'bag-handle-outline',
+  '🚨': 'alert-circle-outline',
+  '🏪': 'storefront-outline',
+  '👶': 'happy-outline',
+  '☀': 'sunny-outline',
+  '🎯': 'flag-outline',
+  '🏁': 'flag-outline',
+  '🏅': 'ribbon-outline',
+  '🎖': 'ribbon-outline',
+  '🏆': 'trophy-outline',
+  '📧': 'mail-outline',
+  '✉': 'mail-outline',
+  '📷': 'camera-outline',
+  '✅': 'checkmark-circle',
+  '🌱': 'leaf-outline',
 };
 
 /** A word made of letters, digits and dashes: an icon name, not an emoji. */
 const ICON_NAME = /^[a-z][a-z0-9_-]*$/i;
 
-export function servedIcon(icon: string | null | undefined, fallback: string): string {
+/** U+FE0F, which asks for an emoji's coloured form. Some stored emoji carry it. */
+const VARIATION_SELECTOR = String.fromCharCode(0xfe0f);
+
+/** The map's own entry, so a name such as "constructor" is not read off the prototype. */
+function entry(map: Record<string, IconName>, key: string): IconName | undefined {
+  return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+}
+
+/**
+ * The Ionicons name for an icon the server sent: a catalogue name, or the emoji
+ * an older row carries. Never an emoji and never a name Ionicons lacks: anything
+ * else, a flag included, gets `fallback`.
+ */
+export function servedIconName(icon: string | null | undefined, fallback: IconName): IconName {
   const trimmed = icon?.trim();
   if (!trimmed) return fallback;
-  if (!ICON_NAME.test(trimmed)) return trimmed;
-  return ICON_NAME_EMOJI[trimmed.toLowerCase()] ?? fallback;
+  if (ICON_NAME.test(trimmed)) return entry(SERVED_ICON_NAMES, trimmed.toLowerCase()) ?? fallback;
+  return entry(LEGACY_EMOJI_ICON_NAMES, trimmed.split(VARIATION_SELECTOR).join('')) ?? fallback;
 }
 
 /** True for a flag: a pair of regional indicator letters. */

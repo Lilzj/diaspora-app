@@ -2,10 +2,11 @@
  * How a served badge is drawn (UAT, 3 Nov 2026). The "Ten guides" badge printed the
  * word "library" where its icon belonged: the milestone catalogue names icons, and
  * the shelf drew whatever it was sent as text. Trust labels arrive with their own
- * emoji ("📱 Phone Verified"), so adding an icon in front drew two.
+ * emoji ("📱 Phone Verified"), so adding an icon in front drew two. Since Wave 2c
+ * (9 Dec 2026) the icon is an Ionicons name that `Icon` draws, never an emoji.
  */
 import { toBadgeItem, trustBadgeLabel } from '@/config/badges';
-import { servedIcon } from '@/lib/platform/served-icon';
+import { servedIconName } from '@/lib/platform/served-icon';
 import type { CreatorReputationBadge } from '@/types/creator-economy';
 
 declare const process: { cwd(): string };
@@ -23,38 +24,38 @@ function badge(overrides: Partial<CreatorReputationBadge>): CreatorReputationBad
   } as CreatorReputationBadge;
 }
 
-describe('servedIcon', () => {
-  it('draws an icon name as its emoji, never as the word', () => {
-    expect(servedIcon('library', '🏅')).toBe('📚');
-    expect(servedIcon('star', '🏅')).toBe('⭐');
-    expect(servedIcon('graduation-cap', '🏅')).toBe('🎓');
+describe('servedIconName', () => {
+  it('draws an icon name as an Ionicons glyph, never as the word', () => {
+    expect(servedIconName('library', 'ribbon-outline')).toBe('library-outline');
+    expect(servedIconName('star', 'ribbon-outline')).toBe('star-outline');
+    expect(servedIconName('graduation-cap', 'ribbon-outline')).toBe('school-outline');
   });
 
-  it('keeps an emoji the server sent', () => {
-    expect(servedIcon('🎯', '🏅')).toBe('🎯');
+  it('draws an emoji an older row carries as its glyph, never as the emoji', () => {
+    expect(servedIconName('🎯', 'ribbon-outline')).toBe('flag-outline');
   });
 
   it('falls back for a name it does not know, or for none', () => {
-    expect(servedIcon('rocket-ship', '🏅')).toBe('🏅');
-    expect(servedIcon(null, '🏁')).toBe('🏁');
-    expect(servedIcon(undefined, '🏁')).toBe('🏁');
+    expect(servedIconName('rocket-ship', 'ribbon-outline')).toBe('ribbon-outline');
+    expect(servedIconName(null, 'flag-outline')).toBe('flag-outline');
+    expect(servedIconName(undefined, 'flag-outline')).toBe('flag-outline');
   });
 });
 
 describe('toBadgeItem', () => {
-  it('draws a milestone badge named "library" with the books emoji', () => {
+  it('draws a milestone badge named "library" with the library glyph', () => {
     const item = toBadgeItem(badge({ icon: 'library' }));
 
-    expect(item.icon).toBe('📚');
+    expect(item.iconName).toBe('library-outline');
     expect(item.title).toBe('Ten guides');
   });
 
-  it('moves a Trust label’s own emoji into the icon, so it shows once', () => {
+  it('takes a Trust label’s own emoji off its title and draws it as the icon, so it shows once', () => {
     const item = toBadgeItem(
       badge({ key: 'PhoneVerified', label: '📱 Phone Verified', source: 'trust', isEarned: true }),
     );
 
-    expect(item.icon).toBe('📱');
+    expect(item.iconName).toBe('phone-portrait-outline');
     expect(item.title).toBe('Phone Verified');
   });
 
@@ -69,14 +70,21 @@ describe('toBadgeItem', () => {
       }),
     );
 
-    expect(item.icon).toBe('🇳🇬');
+    // A flag has no glyph, so the award draws its type's; the title names the country.
+    expect(item.iconName).toBe('earth-outline');
     expect(item.title).toBe('Nigeria Verified');
   });
 
   it('gives a Trust badge with no emoji in its label an icon for its type', () => {
     const item = toBadgeItem(badge({ key: 'TopContributor', label: 'Top Contributor', source: 'trust' }));
 
-    expect(item.icon).toBe('🏆');
+    expect(item.iconName).toBe('trophy-outline');
+  });
+
+  it('gives a badge with no icon, no emoji and no known type the ribbon', () => {
+    const item = toBadgeItem(badge({ key: 'NewKind', label: 'New kind', source: 'trust' }));
+
+    expect(item.iconName).toBe('ribbon-outline');
   });
 
   it('shows how to earn a Trust badge still to earn', () => {

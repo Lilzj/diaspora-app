@@ -83,11 +83,19 @@ export const PublishingIdentitySelector: React.FC = () => {
               <Text className="text-xs font-bold text-content-primary" numberOfLines={1}>
                 {activeIdentity.name}
               </Text>
-              {activeIdentity.verified && <Text className="text-[11px] text-success-default ml-1">✓</Text>}
+              {activeIdentity.verified && (
+                <Icon
+                  name="checkmark-circle"
+                  size="xs"
+                  tone="success"
+                  accessibilityLabel="Verified"
+                  style={{ marginLeft: 4 }}
+                />
+              )}
             </View>
           </View>
         </View>
-        <Text style={{ color: tokens.color.text.brand }} className="text-xs font-bold">▼</Text>
+        <Icon name="chevron-down" size="xs" tone="secondary" />
       </TouchableOpacity>
 
       {/* Identity Switcher Bottom Sheet Modal */}
@@ -114,7 +122,9 @@ export const PublishingIdentitySelector: React.FC = () => {
                 <View className="flex-1">
                   <View className="flex-row items-center">
                     <Text className="text-xs font-bold text-content-primary mr-1">{identity.name}</Text>
-                    {identity.verified && <Text className="text-xs text-success-default">✓</Text>}
+                    {identity.verified && (
+                      <Icon name="checkmark-circle" size="xs" tone="success" accessibilityLabel="Verified" />
+                    )}
                   </View>
                   <Text className="text-[11px] text-content-muted font-semibold">{identity.handle} · {identity.followerCount} followers</Text>
                   {identity.badgeText && (

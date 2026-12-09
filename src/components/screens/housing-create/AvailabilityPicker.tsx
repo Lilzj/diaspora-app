@@ -9,6 +9,7 @@ import type {
 } from '@/components/screens/housing-create/useAvailabilityCalendar';
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
 
+import { Icon } from '@/components/Icon';
 interface AvailabilityPickerProps {
   calendar: AvailabilityCalendar;
   pricing: HousingPricing;
@@ -98,13 +99,13 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
       {/* Header row */}
       <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
         <TouchableOpacity onPress={prevMonth} className="p-2">
-          <Text className="text-lg font-bold text-content-muted">‹</Text>
+          <Icon name="chevron-back" size="xs" tone="muted" />
         </TouchableOpacity>
         <Text className="text-sm font-bold text-content-primary">
           {monthsList[calendarMonth]} {calendarYear}
         </Text>
         <TouchableOpacity onPress={nextMonth} className="p-2">
-          <Text className="text-lg font-bold text-content-muted">›</Text>
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         </TouchableOpacity>
       </View>
 

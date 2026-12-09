@@ -1,6 +1,7 @@
 // List a home: the steps, and the fixed choices the form offers.
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
+import type { IconName } from '@/components/Icon';
 
 export const steps = [
   'Listing & Property Type',
@@ -22,23 +23,15 @@ export const steps = [
  * Only the pictures are the app's: an icon per key, and a house for any key the
  * server adds later.
  */
-export const PROPERTY_ICONS: Record<string, string> = {
-  apartment: '🏢', studio: '📦', house: '🏡', duplex: '🏘️', villa: '🏝️',
-  'shared-apartment': '👥', 'private-room': '🛏️', 'shared-room': '🛌', 'roommate-wanted': '🤝',
-  'family-stay': '👨‍👩‍👧', hostel: '🏫', 'student-hostel': '🎓', 'guest-house': '🛎️',
-  'temporary-accommodation': '⏱️', 'hotel-partnership': '🏨', 'company-accommodation': '💼',
+export const PROPERTY_ICONS: Record<string, IconName> = {
+  apartment: 'business-outline', studio: 'cube-outline', house: 'home-outline', duplex: 'home-outline',
+  villa: 'umbrella-outline', 'shared-apartment': 'people-outline', 'private-room': 'bed-outline',
+  'shared-room': 'bed-outline', 'roommate-wanted': 'people-outline', 'family-stay': 'happy-outline',
+  hostel: 'school-outline', 'student-hostel': 'school-outline', 'guest-house': 'notifications-outline',
+  'temporary-accommodation': 'timer-outline', 'hotel-partnership': 'bed-outline',
+  'company-accommodation': 'briefcase-outline',
 };
 
 export const AVAILABILITY_OPTIONS = ['Available Now', 'Available This Week', 'Available Next Month', 'Custom Date'];
 
-export const LIFESTYLE_OPTIONS = [
-  { label: '👨🎓 Student Friendly', value: 'Student Friendly' },
-  { label: '👨👩👧 Family Friendly', value: 'Family Friendly' },
-  { label: '👩 Women Preferred', value: 'Women Preferred' },
-  { label: '🧑💻 Remote Worker Friendly', value: 'Remote Worker Friendly' },
-  { label: '🌙 Quiet Environment', value: 'Quiet Environment' },
-  { label: '🏠 Shared Living', value: 'Shared Living' },
-  { label: '🚭 Non-Smoking Home', value: 'Non-Smoking Home' },
-  { label: '🐶 Pet Friendly', value: 'Pet Friendly' },
-  { label: '🚗 Parking Available', value: 'Parking Available' },
-];
+export { LIFESTYLE_OPTIONS } from '@/lib/domain/housing-lifestyle';

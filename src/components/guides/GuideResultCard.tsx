@@ -39,6 +39,7 @@ import React, { memo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 
+import { Icon } from '@/components/Icon';
 import type { GuideCardResponse } from '@/types/guides';
 
 interface GuideResultCardProps {
@@ -119,19 +120,30 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
           {/* Trust's decision, not a computed "quality". Nothing in Guides can
               set this — only a Trust integration event can. */}
           {guide.isVerified ? (
-            <Text className="text-[11px] font-bold text-success-default mr-2">🛡️ VERIFIED</Text>
+            <View className="flex-row items-center gap-1 mr-2">
+              <Icon name="shield-checkmark-outline" size="xs" tone="success" />
+              <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
+            </View>
           ) : null}
           {guide.isFeatured ? (
-            <Text className="text-[11px] font-bold text-primary-500 mr-2">★ FEATURED</Text>
+            <View className="flex-row items-center gap-1 mr-2">
+              <Icon name="star" size="xs" tone="primary" />
+              <Text className="text-[11px] font-bold text-primary-500">FEATURED</Text>
+            </View>
           ) : null}
           <Text className="text-[11px] font-bold text-content-faint">
             {DIFFICULTY_LABEL[guide.difficulty]}
           </Text>
         </View>
 
-        <Text className="text-[11px] font-bold text-content-faint">
-          {guide.readingTimeMinutes}m · 👍 {guide.helpfulCount} · 💬 {guide.commentCount}
-        </Text>
+        {/* The icons are all that say what the two figures count, so they are labelled. */}
+        <View className="flex-row items-center gap-1">
+          <Text className="text-[11px] font-bold text-content-faint">{guide.readingTimeMinutes}m ·</Text>
+          <Icon name="thumbs-up-outline" size="xs" tone="faint" accessibilityLabel="Found helpful" />
+          <Text className="text-[11px] font-bold text-content-faint">{guide.helpfulCount} ·</Text>
+          <Icon name="chatbubble-outline" size="xs" tone="faint" accessibilityLabel="Comments" />
+          <Text className="text-[11px] font-bold text-content-faint">{guide.commentCount}</Text>
+        </View>
       </View>
 
       {guide.authorName || updated ? (

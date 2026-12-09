@@ -179,9 +179,12 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SearchBar } from '@/components/SearchBar';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { CategoryChip } from '@/components/CategoryChip';
 import { ListEmpty, ListState, type ListMessage } from '@/components/ListState';
 import { providerKeys } from '@/lib/api/providers-api';
+import { providerCategoryIcon } from '@/lib/reference/provider-categories';
 import { ProviderCard } from '@/components/ProviderCard';
 import { bundledTutorials } from '@/lib/content/tutorials';
 import { TutorialCard } from '@/components/explore/TutorialCard';
@@ -414,24 +417,21 @@ export default function SearchScreen() {
               onPress={() => setIsLocationSelectorOpen(true)}
               className="mt-2 h-11 bg-surface-background border border-subtle rounded-xl px-3.5 flex-row items-center justify-between"
             >
-              <View className="flex-row items-center">
-                <Text className="text-sm mr-2">📍</Text>
-                <Text className="text-xs font-bold text-content-strong">
-                  Search Near: {locationLabel(activeLocation)}
-                </Text>
+              <View className="flex-1 flex-row items-center">
+                <Icon name="location-outline" size="xs" tone="strong" style={{ marginRight: 8 }} />
+                <Text className="text-xs font-bold text-content-strong">Search Near: {locationLabel(activeLocation)}</Text>
               </View>
-              <Text className="text-xs text-content-muted font-bold">Change ▾</Text>
+              <Text className="text-xs text-content-muted font-bold">Change</Text>
+              <Icon name="chevron-down" size="xs" tone="muted" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
           </View>
           <View className="ml-2 h-full justify-start pt-2">
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={viewMode === 'list' ? 'Show results on a map' : 'Show results as a list'}
+            <IconButton
+              icon={viewMode === 'list' ? 'map-outline' : 'list-outline'}
+              label={viewMode === 'list' ? 'Show results on a map' : 'Show results as a list'}
               onPress={() => setViewMode(viewMode === 'list' ? 'map' : 'list')}
-              className="w-10 h-10 items-center justify-center mb-2"
-            >
-              <Text className="text-lg">{viewMode === 'list' ? '🗺️' : '📋'}</Text>
-            </TouchableOpacity>
+              className="mb-2"
+            />
           </View>
         </View>
 
@@ -466,7 +466,7 @@ export default function SearchScreen() {
               <CategoryChip
                 key={cat.categoryId}
                 label={cat.name}
-                icon={cat.icon ?? undefined}
+                icon={providerCategoryIcon(cat.slug)}
                 isSelected={selectedCategory === cat.categoryId}
                 onPress={() =>
                   setSelectedCategory(selectedCategory === cat.categoryId ? null : cat.categoryId)
@@ -507,7 +507,7 @@ export default function SearchScreen() {
                 <CategoryChip
                   key={cat.categoryId}
                   label={cat.name}
-                  icon={cat.icon ?? undefined}
+                  icon={providerCategoryIcon(cat.slug)}
                   onPress={() => {
                     setSelectedCategory(cat.categoryId);
                     setHasSearched(true);
@@ -553,7 +553,7 @@ export default function SearchScreen() {
             <View className="mb-6">
               <View className="flex-row items-center justify-between mb-3 px-1">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
-                  ❓ Help &amp; Tutorials ({filteredHelpTutorials.length})
+                  Help &amp; Tutorials ({filteredHelpTutorials.length})
                 </Text>
               </View>
               {filteredHelpTutorials.map((item) => (
@@ -566,8 +566,7 @@ export default function SearchScreen() {
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-3 px-1">
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
-                👤 Service Providers
-                {providers.length > 0 ? ` (${providers.length})` : ''}
+                Service Providers{providers.length > 0 ? ` (${providers.length})` : ''}
               </Text>
             </View>
 

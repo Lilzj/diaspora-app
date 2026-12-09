@@ -68,6 +68,7 @@ import type { CommunityContentType } from '@/types/community-social';
 import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 
+import { Icon } from '@/components/Icon';
 export default function UpdateDetailScreen() {
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -200,7 +201,7 @@ export default function UpdateDetailScreen() {
             onPress={() => backOr()}
             className="mr-4"
           >
-            <Text className="text-xl text-content-tertiary">←</Text>
+            <Icon name="arrow-back" size="md" tone="tertiary" />
           </TouchableOpacity>
           <Text className="text-lg font-bold text-content-primary tracking-tight">
             Community post
@@ -230,7 +231,7 @@ export default function UpdateDetailScreen() {
             <DetailSkeleton />
           ) : error ? (
             <EmptyState
-              icon={isSignedOut ? '🔑' : '📡'}
+              icon={isSignedOut ? 'key-outline' : 'cloud-offline-outline'}
               title={isSignedOut ? 'Sign in to read this' : 'We could not load this post'}
               description={error}
               action={
@@ -243,7 +244,7 @@ export default function UpdateDetailScreen() {
             />
           ) : !post ? (
             <EmptyState
-              icon="🕳️"
+              icon="search"
               title="This post is gone"
               description="It was removed, or the link is wrong."
               action={<Button label="Go back" fullWidth={false} onPress={() => backOr()} />}
@@ -301,7 +302,7 @@ export default function UpdateDetailScreen() {
                     {post.author?.organizationName ?? post.author?.name ?? (post.organizationId ? 'An organisation' : 'A community member')}
                   </Text>
                 </View>
-                <Text className="text-content-faint">›</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" />
               </TouchableOpacity>
 
               {post.canCancel || post.canWithdraw ? (
@@ -340,7 +341,7 @@ export default function UpdateDetailScreen() {
               ) : null}
 
               <View className="mt-8">
-                <Text className="text-lg font-bold text-content-primary mb-4">💬 Discussion</Text>
+                <Text className="text-lg font-bold text-content-primary mb-4">Discussion</Text>
                 <CommentThreadComposer {...comments.composer} />
               </View>
             </View>

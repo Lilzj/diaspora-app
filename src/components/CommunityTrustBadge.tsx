@@ -1,11 +1,16 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { palettes } from '@/design-system';
+import { Icon, type IconName, type IconTone } from './Icon';
 import type { ReputationLevel } from '@/types/reputation';
 
 export interface TrustBadgeData {
   id: string;
   label: string;
-  emoji: string;
+  /** Drawn in the label's colour: `iconTone`, or `iconColor` where no tone matches it. */
+  icon: IconName;
+  iconTone?: IconTone;
+  iconColor?: string;
   bgColor: string;
   textColor: string;
   borderColor: string;
@@ -42,7 +47,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'country_verified',
       label: 'Country Verified',
-      emoji: '🛡️',
+      icon: 'shield-checkmark-outline',
+      iconTone: 'success',
       bgColor: 'bg-surface-muted', // Forest Teal light tint
       textColor: 'text-success-default',
       borderColor: 'border-subtle'
@@ -54,7 +60,9 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'community_expert',
       label: 'Community Expert',
-      emoji: '⭐',
+      icon: 'star-outline',
+      // The label is amber, which no new icon may be (OD-2).
+      iconTone: 'primary',
       bgColor: 'bg-surface-muted', // Amber light tint
       textColor: 'text-primary-600',
       borderColor: 'border-subtle'
@@ -63,7 +71,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'trusted_contributor',
       label: 'Trusted Contributor',
-      emoji: '🏅',
+      icon: 'ribbon-outline',
+      iconTone: 'info',
       bgColor: 'bg-surface-muted', // Info blue light tint
       textColor: 'text-info-default',
       borderColor: 'border-subtle'
@@ -75,7 +84,9 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'service_provider',
       label: 'Verified Provider',
-      emoji: '🏠',
+      icon: 'home-outline',
+      // The label's coral, a fixed palette step no tone names.
+      iconColor: palettes.accent[400],
       bgColor: 'bg-surface-muted', // Warm coral light tint
       textColor: 'text-accent-400',
       borderColor: 'border-subtle'
@@ -87,7 +98,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'guide_author',
       label: 'Guide Author',
-      emoji: '📖',
+      icon: 'book-outline',
+      iconTone: 'info',
       bgColor: 'bg-surface-muted',
       textColor: 'text-info-default',
       borderColor: 'border-subtle'
@@ -100,7 +112,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'years_in_community',
       label: `${yrs} Yr${yrs > 1 ? 's' : ''} in Community`,
-      emoji: '🤝',
+      icon: 'people-outline',
+      iconTone: 'secondary',
       bgColor: 'bg-surface-muted',
       textColor: 'text-content-secondary',
       borderColor: 'border-subtle'
@@ -112,7 +125,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'responds_quickly',
       label: 'Responds Quickly',
-      emoji: '💬',
+      icon: 'chatbubble-outline',
+      iconTone: 'success',
       bgColor: 'bg-surface-muted',
       textColor: 'text-success-default',
       borderColor: 'border-subtle'
@@ -124,7 +138,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'helped_members',
       label: `Helped ${profile.totalHelpfulVotes.toLocaleString()}`,
-      emoji: '❤️',
+      icon: 'heart',
+      iconTone: 'error',
       bgColor: 'bg-surface-muted',
       textColor: 'text-error-default',
       borderColor: 'border-subtle'
@@ -136,7 +151,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     badges.push({
       id: 'verified_general',
       label: 'Verified Member',
-      emoji: '✓',
+      icon: 'checkmark-circle',
+      iconTone: 'tertiary',
       bgColor: 'bg-surface-background',
       textColor: 'text-content-tertiary',
       borderColor: 'border-subtle'
@@ -148,7 +164,6 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (displayedBadges.length === 0) return null;
 
   const badgeTextSize = size === 'md' ? 'text-xs' : 'text-[11px]';
-  const badgeEmojiSize = size === 'md' ? 'text-sm' : 'text-[11px]';
   const containerPadding = size === 'md' ? 'px-2 py-0.5 rounded-lg border mr-2 mb-1.5' : 'px-1.5 py-0.5 rounded border mr-1.5 mb-1';
 
   return (
@@ -158,8 +173,8 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
           key={badge.id}
           className={`flex-row items-center ${badge.bgColor} ${badge.borderColor} ${containerPadding}`}
         >
-          {/* The label's colour, so a '✓' glyph is not default black in dark mode (VI-092). */}
-          <Text className={`${badgeEmojiSize} mr-1 ${badge.textColor}`}>{badge.emoji}</Text>
+          {/* The label's colour, so the mark is not default black in dark mode (VI-092). */}
+          <Icon name={badge.icon} size="xs" tone={badge.iconTone} color={badge.iconColor} style={{ marginRight: 4 }} />
           <Text className={`${badgeTextSize} font-bold uppercase tracking-wider ${badge.textColor}`}>
             {badge.label}
           </Text>

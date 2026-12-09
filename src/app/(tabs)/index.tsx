@@ -36,6 +36,8 @@ import { ScrollView, View, Text, TextInput, TouchableOpacity, RefreshControl, Ac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { SectionHeader } from '@/components/SectionHeader';
 import { seeAllDestination } from '@/lib/platform/see-all-routes';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -270,24 +272,19 @@ export default function HomeScreen() {
             {/* Location Switcher Trigger */}
             <TouchableOpacity
               onPress={() => setIsLocationSelectorOpen(true)}
-              className="flex-row items-center mt-0.5"
+              className="flex-row items-center gap-1 mt-0.5"
               activeOpacity={0.7}
             >
-              <Text className="text-sm font-bold text-content-primary mr-1">
-                📍 {locationLabel(activeLocation)}
-              </Text>
-              <Text className="text-xs text-content-muted font-bold">· {activeLocation.flag} ▾</Text>
+              <Icon name="location-outline" size="xs" tone="primary" />
+              <Text className="text-sm font-bold text-content-primary">{locationLabel(activeLocation)}</Text>
+              <Text className="text-xs text-content-muted font-bold">· {activeLocation.flag}</Text>
+              <Icon name="chevron-down" size="xs" tone="muted" />
             </TouchableOpacity>
           </View>
         </View>
 
         <View className="flex-row items-center gap-1.5">
-          <TouchableOpacity 
-            onPress={() => router.push('/saved')} 
-            className="p-2 active:opacity-60"
-          >
-            <Text className="text-xl">🔖</Text>
-          </TouchableOpacity>
+          <IconButton icon="bookmark-outline" label="Saved items" onPress={() => router.push('/saved')} />
           <TourSpotlight spotlightKey="notification_icon">
             <NotificationBell />
           </TourSpotlight>
@@ -325,7 +322,7 @@ export default function HomeScreen() {
                 elevation: 4,
               }}
             >
-              <Text className="text-lg mr-3 text-content-faint">🔍</Text>
+              <Icon name="search" size="sm" tone="faint" style={{ marginRight: 12 }} />
               <TextInput
                 testID="home-search-input"
                 value={searchText}
@@ -389,7 +386,7 @@ export default function HomeScreen() {
                 className="bg-surface-card rounded-2xl border border-faint p-4"
               >
                 <View className="flex-row items-center">
-                  <Text className="text-xl mr-3">🌍</Text>
+                  <Icon name="earth-outline" size="sm" tone="primary" style={{ marginRight: 12 }} />
                   <View className="flex-1">
                     <Text className="text-sm font-bold text-content-strong">
                       Choose your communities
@@ -399,7 +396,7 @@ export default function HomeScreen() {
                       skip this and browse everything.
                     </Text>
                   </View>
-                  <Text className="text-content-faint ml-2">›</Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
                 </View>
               </TouchableOpacity>
             ) : communityContext.activeCommunity || communityContext.primaryCommunity ? (
@@ -438,7 +435,7 @@ export default function HomeScreen() {
                         : ''}
                     </Text>
                   </View>
-                  <Text className="text-content-faint ml-2">›</Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
                 </View>
 
                 <View className="flex-row items-center mt-3">
@@ -465,12 +462,12 @@ export default function HomeScreen() {
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 20 }}
           className="mb-2"
         >
-          <QuickActionChip label="Find Services" icon="🔍" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Providers' } } as never)} />
-          <QuickActionChip label="Community Life" icon="🎉" onPress={() => router.push('/community-life')} />
-          <QuickActionChip label="Browse Guides" icon="📖" onPress={() => router.push('/knowledge/guides')} />
-          <QuickActionChip label="Find Jobs" icon="💼" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Jobs' } } as never)} />
-          <QuickActionChip label="Find Housing" icon="🏠" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Housing' } } as never)} />
-          <QuickActionChip label="Create Post" icon="➕" onPress={() => router.push('/create')} />
+          <QuickActionChip label="Find Services" icon="search" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Providers' } } as never)} />
+          <QuickActionChip label="Community Life" icon="sparkles-outline" onPress={() => router.push('/community-life')} />
+          <QuickActionChip label="Browse Guides" icon="book-outline" onPress={() => router.push('/knowledge/guides')} />
+          <QuickActionChip label="Find Jobs" icon="briefcase-outline" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Jobs' } } as never)} />
+          <QuickActionChip label="Find Housing" icon="home-outline" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Housing' } } as never)} />
+          <QuickActionChip label="Create Post" icon="add" onPress={() => router.push('/create')} />
         </ScrollView>
 
         {/* ── The recommendations feed ─────────────────────────────────────── */}
@@ -521,7 +518,7 @@ export default function HomeScreen() {
                 activeOpacity={0.9}
                 className="bg-surface-card rounded-2xl border border-faint p-4 flex-row items-center"
               >
-                <Text className="text-xl mr-3">✨</Text>
+                <Icon name="sparkles-outline" size="sm" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-strong">
                     These are popular picks, not yours yet
@@ -531,7 +528,7 @@ export default function HomeScreen() {
                     starts choosing for you.
                   </Text>
                 </View>
-                <Text className="text-content-faint ml-2">›</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
               </TouchableOpacity>
             </View>
           ) : null}
@@ -673,14 +670,14 @@ function FeedSkeleton() {
 }
 
 // Quick Action Chip UI
-function QuickActionChip({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
+function QuickActionChip({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
   return (
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.8}
       className="flex-row items-center bg-surface-card border border-faint rounded-2xl px-4 py-3 mr-3 shadow-sm shadow-neutral-100/50"
     >
-      <Text className="text-base mr-2">{icon}</Text>
+      <Icon name={icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
       <Text className="text-sm font-bold text-content-primary">{label}</Text>
     </TouchableOpacity>
   );

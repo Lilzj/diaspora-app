@@ -11,6 +11,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { ThemeProvider } from '@/design-system';
 import { MessageBubble } from '../MessageBubble';
 import type { Message } from '@/types/conversation';
@@ -70,8 +71,9 @@ describe('a voice note draws a track that is not a made-up waveform', () => {
     expect(before).toHaveLength(20);
     expect(new Set(before).size).toBe(1);
 
-    fireEvent.press(screen.getByText('▶'));
-    expect(screen.getByText('⏸')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Play voice note'));
+    expect(screen.getByLabelText('Pause voice note')).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Ionicons).props.name).toBe('pause');
     expect(trackHeights()).toEqual(before);
   });
 

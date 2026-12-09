@@ -31,6 +31,7 @@ import { View, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { register } from '@/lib/api/auth-api';
 import { clearRegistrationDraft, getRegistrationDraft } from '@/lib/platform/registration-draft';
 import { isIntegrationError } from '@/lib/integrations/errors';
@@ -157,7 +158,7 @@ export default function EnableLocationScreen() {
     <SafeAreaView className="flex-1 bg-surface-card justify-between">
       <View className="flex-1 px-6 pt-12">
         <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6 self-center">
-          <Text className="text-4xl">✅</Text>
+          <Icon name="checkmark-circle" size="xl" tone="success" />
         </View>
 
         <Text className="text-2xl font-bold text-content-primary text-center mb-2">

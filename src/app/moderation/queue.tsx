@@ -67,6 +67,7 @@ import { queueRowLastReportedAt, queueRowReasons } from '@/lib/api/community-soc
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
 
+import { Icon } from '@/components/Icon';
 /** The literal the server sends for content that has already gone. */
 const REMOVED_TITLE = '(removed)';
 
@@ -87,7 +88,7 @@ export default function ModerationQueueScreen() {
           onPress={() => backOr()}
           className="mr-4"
         >
-          <Text className="text-xl text-content-tertiary">←</Text>
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <Text className="text-xl font-bold text-content-primary">Moderator queue</Text>
       </View>

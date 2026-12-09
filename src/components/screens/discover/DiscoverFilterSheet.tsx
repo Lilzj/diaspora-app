@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { sortOptionsFor } from '@/lib/platform/discover-filters';
 import { SortOptions } from '@/components/screens/discover/SortOptions';
@@ -72,6 +73,8 @@ export function DiscoverFilterSheet({
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Trust Level</Text>
               <TouchableOpacity
                 onPress={() => setFilterVerified(!filterVerified)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: filterVerified }}
                 className={`flex-row items-center justify-between p-4 rounded-2xl mb-6 ${
                   filterVerified ? 'bg-surface-muted border border-subtle' : 'bg-surface-background'
                 }`}
@@ -79,7 +82,11 @@ export function DiscoverFilterSheet({
                 <Text className="text-sm font-semibold text-content-primary">
                   Show only Community Verified providers
                 </Text>
-                <Text className="text-lg">{filterVerified ? '✅' : '⬜'}</Text>
+                <Icon
+                  name={filterVerified ? 'checkbox' : 'square-outline'}
+                  size="sm"
+                  tone={filterVerified ? 'selection-control' : 'muted'}
+                />
               </TouchableOpacity>
             </View>
           )}
