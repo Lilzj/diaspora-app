@@ -7,7 +7,7 @@ import { useKnowledgeSearchStore } from '@/store/knowledge-search';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { FeatureGate } from '@/components/FeatureGate';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Tabs } from '@/components/Tabs';
 import { useThemeTokens } from '@/design-system';
@@ -88,10 +88,10 @@ export default function KnowledgeLayout() {
   // a shelf nothing new can reach.
   const { selectable: guideCategories } = useGuideCategories();
 
-  const tabs = [
-    { name: 'Guides', path: '/knowledge/guides', icon: '📖' },
-    { name: 'Updates', path: '/knowledge/updates', icon: '📢' },
-    { name: 'Contributors', path: '/knowledge/contributors', icon: '⭐' },
+  const tabs: { name: string; path: string; icon: IconName }[] = [
+    { name: 'Guides', path: '/knowledge/guides', icon: 'book-outline' },
+    { name: 'Updates', path: '/knowledge/updates', icon: 'megaphone-outline' },
+    { name: 'Contributors', path: '/knowledge/contributors', icon: 'star-outline' },
   ];
   const activeTab = tabs.find(
     (tab) => pathname.startsWith(tab.path) || (pathname === '/knowledge' && tab.name === 'Guides')
@@ -113,7 +113,7 @@ export default function KnowledgeLayout() {
 
         {/* Dedicated Search Input Bar */}
         <View className="flex-row items-center h-12 bg-surface-background border border-subtle rounded-2xl px-4 mb-3">
-          <Text className="text-base mr-2 text-content-faint">🔍</Text>
+          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
           <TextInput
             placeholder="Search guides, alerts, or contributors..."
             value={searchQuery}
@@ -122,8 +122,13 @@ export default function KnowledgeLayout() {
             placeholderTextColor={tokens.color.text.placeholder}
           />
           {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery('')} className="p-1">
-              <Text className="text-xs text-content-faint">✕</Text>
+            <TouchableOpacity
+              onPress={() => setSearchQuery('')}
+              className="p-1"
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Icon name="close" size="xs" tone="faint" />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -132,7 +137,9 @@ export default function KnowledgeLayout() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">
           {/* Country Selector Filter Chip */}
           <Chip
-            label={`📍 ${selectedCountry ? selectedCountry : 'All Countries'} ▾`}
+            label={selectedCountry ? selectedCountry : 'All Countries'}
+            icon="location-outline"
+            trailingIcon="chevron-down"
             size="sm"
             selected={Boolean(selectedCountry)}
             onPress={() => setCountryPickerOpen(true)}
@@ -141,20 +148,21 @@ export default function KnowledgeLayout() {
 
           {/* Sort selection Chips */}
           {([
-            { label: '🔥 Trending', value: 'trending' },
-            { label: '🕒 Newest', value: 'newest' },
-            { label: '👍 Most Helpful', value: 'helpful' },
-            { label: '🔄 Updated', value: 'updated' },
+            { label: 'Trending', value: 'trending', icon: 'flame-outline' },
+            { label: 'Newest', value: 'newest', icon: 'time-outline' },
+            { label: 'Most Helpful', value: 'helpful', icon: 'thumbs-up-outline' },
+            { label: 'Updated', value: 'updated', icon: 'sync-outline' },
           ] as const).map((opt) => {
             const isSelected = sortBy === opt.value;
             return (
               <TouchableOpacity
                 key={opt.value}
                 onPress={() => setSortBy(opt.value)}
-                className={`px-3 py-1.5 rounded-full border mr-2 ${
+                className={`flex-row items-center gap-1 px-3 py-1.5 rounded-full border mr-2 ${
                   isSelected ? 'bg-surface-inverse border-line' : 'bg-surface-background border-subtle'
                 }`}
               >
+                <Icon name={opt.icon} size="xs" tone={isSelected ? 'inverse' : 'tertiary'} />
                 <Text className={`text-[11px] font-bold ${isSelected ? 'text-content-inverse' : 'text-content-tertiary'}`}>
                   {opt.label}
                 </Text>
@@ -189,7 +197,7 @@ export default function KnowledgeLayout() {
 
       {/* Top Tab Switch Bar */}
       <Tabs
-        tabs={tabs.map((tab) => ({ value: tab.path, label: `${tab.icon} ${tab.name}` }))}
+        tabs={tabs.map((tab) => ({ value: tab.path, label: tab.name, icon: tab.icon }))}
         value={activeTab?.path ?? ''}
         onChange={(path) => router.push(path as never)}
         className="bg-surface-card"
@@ -216,7 +224,10 @@ export default function KnowledgeLayout() {
           }}
           className="py-3.5 border-b border-faint flex-row justify-between items-center"
         >
-          <Text className="text-sm font-bold text-content-secondary">🌍 All Countries</Text>
+          <View className="flex-row items-center gap-1">
+            <Icon name="earth-outline" size="xs" tone="secondary" />
+            <Text className="text-sm font-bold text-content-secondary">All Countries</Text>
+          </View>
           {selectedCountry === null && <Icon name="checkmark" size="sm" tone="selection-control" />}
         </TouchableOpacity>
         {/*

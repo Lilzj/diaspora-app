@@ -9,6 +9,7 @@
  */
 
 import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
 import { Button } from '../Button';
@@ -130,12 +131,15 @@ describe('Input', () => {
 });
 
 describe('EmptyState', () => {
-  it('announces its title as a heading and hides the decorative emoji', () => {
-    render(<EmptyState icon="🗂️" title="No saved jobs" description="Jobs you save appear here." />);
+  it('announces its title as a heading and keeps its icon from screen readers', () => {
+    render(<EmptyState icon="folder-open-outline" title="No saved jobs" description="Jobs you save appear here." />);
 
     expect(screen.getByRole('header', { name: 'No saved jobs' })).toBeTruthy();
-    // The emoji restates the title; announcing it would repeat the message.
-    expect(screen.queryByText('🗂️')).toBeNull();
+    // The icon restates the title; announcing it would repeat the message.
+    expect(screen.UNSAFE_getByType(Ionicons).props).toMatchObject({
+      name: 'folder-open-outline',
+      accessibilityElementsHidden: true,
+    });
   });
 });
 

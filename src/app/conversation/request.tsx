@@ -36,7 +36,7 @@ export default function ConversationRequestsScreen() {
       {/* Info banner */}
       <View className="bg-surface-muted border-b border-subtle px-4 py-3">
         <Text className="text-xs font-semibold text-warning-default">
-          💡 Review requests before accepting. You won't receive messages until you accept.
+          Review requests before accepting. You won't receive messages until you accept.
         </Text>
       </View>
 

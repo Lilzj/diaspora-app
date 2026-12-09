@@ -6,6 +6,7 @@ import { useSavedStore } from '@/store/saved';
 import type { MarketplaceListing, MarketplaceListingCardResponse } from '@/types/marketplace';
 import { asMarketplaceCardListing } from '@/lib/api/marketplace-listings-api';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
+import { Icon } from './Icon';
 // Remediation Wave E. A listing may now genuinely have no photograph — the swap
 // composer never sends one and the development handler no longer substitutes a
 // stock one — so the cover slot has to render the absence.
@@ -126,8 +127,13 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
             <View className={`${intentStyle.bg} px-1.5 py-0.5 rounded`}>
               <Text className={`text-[11px] font-bold uppercase ${intentStyle.text}`}>{intentStyle.label}</Text>
             </View>
-            <TouchableOpacity onPress={handleSaveToggle} className="w-6 h-6 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint">
-              <Text className="text-xs">{saved ? '❤️' : '🤍'}</Text>
+            <TouchableOpacity
+              onPress={handleSaveToggle}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove from saved' : 'Save this item'}
+              className="w-6 h-6 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint"
+            >
+              <Icon name={saved ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
             </TouchableOpacity>
           </View>
         </View>
@@ -177,16 +183,24 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
             <View className={`${intentStyle.bg} px-2 py-0.5 rounded`}>
               <Text className={`text-[11px] font-bold uppercase ${intentStyle.text}`}>{intentStyle.label}</Text>
             </View>
-            <TouchableOpacity onPress={handleSaveToggle} className="w-7 h-7 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint">
-              <Text className="text-xs">{saved ? '❤️' : '🤍'}</Text>
+            <TouchableOpacity
+              onPress={handleSaveToggle}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove from saved' : 'Save this item'}
+              className="w-7 h-7 rounded-full bg-surface-card/90 backdrop-blur items-center justify-center border border-faint"
+            >
+              <Icon name={saved ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
             </TouchableOpacity>
           </View>
         </View>
 
         <View className="p-3">
-          <Text className="text-xs text-content-muted font-bold uppercase mb-1">
-            📍 {placeLabel} {formattedDistance() ? `· ${formattedDistance()}` : ''}
-          </Text>
+          <View className="flex-row items-center gap-1 mb-1">
+            <Icon name="location-outline" size="xs" tone="muted" />
+            <Text className="text-xs text-content-muted font-bold uppercase flex-shrink">
+              {placeLabel} {formattedDistance() ? `· ${formattedDistance()}` : ''}
+            </Text>
+          </View>
 
           <Text className="text-base font-bold text-content-primary leading-snug mb-2 h-9" numberOfLines={2}>
             {title}
@@ -240,8 +254,13 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
             <Text className="text-xs text-content-faint font-bold uppercase tracking-wide">
               {condition} · {placeLabel}
             </Text>
-            <TouchableOpacity onPress={handleSaveToggle} className="p-0.5">
-              <Text className="text-sm">{saved ? '❤️' : '🤍'}</Text>
+            <TouchableOpacity
+              onPress={handleSaveToggle}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Remove from saved' : 'Save this item'}
+              className="p-0.5"
+            >
+              <Icon name={saved ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
             </TouchableOpacity>
           </View>
           

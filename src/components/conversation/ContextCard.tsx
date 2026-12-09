@@ -11,6 +11,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import type { ConversationContextSnapshot } from '@/types/conversation';
+import { Icon, type IconName } from '@/components/Icon';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
 import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
@@ -30,24 +31,34 @@ function getStatusColor(status?: string): string {
 
 function getStatusLabel(status?: string): string {
   switch (status) {
-    case 'Available': case 'Active': return '✓ Available';
-    case 'Sold': return '✕ Sold';
-    case 'Rented': return '✕ Rented';
-    case 'Filled': return '✕ Position Filled';
-    case 'Cancelled': return '✕ Cancelled';
-    case 'Unavailable': return '✕ Unavailable';
-    case 'PriceChanged': return '⚠ Price Changed';
+    case 'Available': case 'Active': return 'Available';
+    case 'Sold': return 'Sold';
+    case 'Rented': return 'Rented';
+    case 'Filled': return 'Position Filled';
+    case 'Cancelled': return 'Cancelled';
+    case 'Unavailable': return 'Unavailable';
+    case 'PriceChanged': return 'Price Changed';
     default: return status || '';
   }
 }
 
-function getContextIcon(type: string): string {
-  const map: Record<string, string> = {
-    MarketplaceListing: '🛒', HousingListing: '🏠', JobOpportunity: '💼',
-    ProviderInquiry: '🏪', CommunityEvent: '🎉', Organization: '🏢',
-    CommunityGuide: '📖', SupportTicket: '🛡️', PrivateConversation: '💬',
+/** The mark drawn before the status label, or none for a status this card does not know. */
+function getStatusIcon(status?: string): IconName | null {
+  switch (status) {
+    case 'Available': case 'Active': return 'checkmark';
+    case 'Sold': case 'Rented': case 'Filled': case 'Cancelled': case 'Unavailable': return 'close';
+    case 'PriceChanged': return 'warning-outline';
+    default: return null;
+  }
+}
+
+function getContextIcon(type: string): IconName {
+  const map: Record<string, IconName> = {
+    MarketplaceListing: 'cart-outline', HousingListing: 'home-outline', JobOpportunity: 'briefcase-outline',
+    ProviderInquiry: 'storefront-outline', CommunityEvent: 'calendar-outline', Organization: 'business-outline',
+    CommunityGuide: 'book-outline', SupportTicket: 'shield-checkmark-outline', PrivateConversation: 'chatbubble-outline',
   };
-  return map[type] || '💬';
+  return map[type] || 'chatbubble-outline';
 }
 
 export function ContextCard({ context }: Props) {
@@ -57,6 +68,7 @@ export function ContextCard({ context }: Props) {
   const isNegativeStatus = ['Sold', 'Rented', 'Filled', 'Cancelled', 'Unavailable'].includes(
     context.currentEntityStatus || ''
   );
+  const statusIcon = getStatusIcon(context.currentEntityStatus);
 
   return (
     <View className="mx-4 mb-3 bg-surface-card border border-subtle rounded-2xl overflow-hidden"
@@ -67,6 +79,7 @@ export function ContextCard({ context }: Props) {
         onPress={() => setExpanded(!expanded)}
         activeOpacity={0.8}
         className="flex-row items-center p-3"
+        accessibilityState={{ expanded }}
       >
         {context.entityImageUrl ? (
           <Image
@@ -76,7 +89,7 @@ export function ContextCard({ context }: Props) {
           />
         ) : (
           <View className="w-12 h-12 rounded-xl bg-surface-muted border border-subtle items-center justify-center">
-            <Text className="text-2xl">{getContextIcon(context.type)}</Text>
+            <Icon name={getContextIcon(context.type)} size="md" tone="primary" />
           </View>
         )}
 
@@ -102,7 +115,7 @@ export function ContextCard({ context }: Props) {
           </View>
         )}
 
-        <Text className="text-content-faint ml-2 text-xs">{expanded ? '▲' : '▼'}</Text>
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" style={{ marginLeft: 8 }} />
       </TouchableOpacity>
 
       {/* Phase 11: dealing over a listing. Shown collapsed too, because the
@@ -123,6 +136,9 @@ export function ContextCard({ context }: Props) {
               <View className="flex-row items-center">
                 <View className="w-2 h-2 rounded-full mr-1.5"
                   style={{ backgroundColor: getStatusColor(context.currentEntityStatus) }} />
+                {statusIcon ? (
+                  <Icon name={statusIcon} size="xs" color={getStatusColor(context.currentEntityStatus)} style={{ marginRight: 4 }} />
+                ) : null}
                 <Text className="text-[11px] font-bold"
                   style={{ color: getStatusColor(context.currentEntityStatus) }}>
                   {getStatusLabel(context.currentEntityStatus)}
@@ -135,7 +151,7 @@ export function ContextCard({ context }: Props) {
           {context.currentEntityStatusNote && (
             <View className={`mx-3 mb-3 px-3 py-2.5 rounded-xl ${isNegativeStatus ? 'bg-surface-muted border border-subtle' : 'bg-surface-muted border border-subtle'}`}>
               <Text className={`text-[11px] font-semibold ${isNegativeStatus ? 'text-error-default' : 'text-warning-default'}`}>
-                💡 {context.currentEntityStatusNote}
+                {context.currentEntityStatusNote}
               </Text>
             </View>
           )}

@@ -7,6 +7,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 
 interface Props {
@@ -21,12 +22,22 @@ interface Props {
   onReport: () => void;
 }
 
-const actions = [
-  { key: 'reply', label: 'Reply', icon: '↩', alwaysShow: true, danger: false },
-  { key: 'copy', label: 'Copy Text', icon: '📋', alwaysShow: true, danger: false },
-  { key: 'edit', label: 'Edit Message', icon: '✏️', senderOnly: true, danger: false },
-  { key: 'delete', label: 'Delete Message', icon: '🗑️', senderOnly: true, danger: true },
-  { key: 'report', label: 'Report Message', icon: '⚠️', receiverOnly: true, danger: true },
+interface MessageAction {
+  key: string;
+  label: string;
+  icon: IconName;
+  alwaysShow?: boolean;
+  senderOnly?: boolean;
+  receiverOnly?: boolean;
+  danger: boolean;
+}
+
+const actions: MessageAction[] = [
+  { key: 'reply', label: 'Reply', icon: 'arrow-undo-outline', alwaysShow: true, danger: false },
+  { key: 'copy', label: 'Copy Text', icon: 'copy-outline', alwaysShow: true, danger: false },
+  { key: 'edit', label: 'Edit Message', icon: 'pencil-outline', senderOnly: true, danger: false },
+  { key: 'delete', label: 'Delete Message', icon: 'trash-outline', senderOnly: true, danger: true },
+  { key: 'report', label: 'Report Message', icon: 'flag-outline', receiverOnly: true, danger: true },
 ];
 
 export function MessageActionSheet({
@@ -81,7 +92,7 @@ export function MessageActionSheet({
             borderTopColor: tokens.color.neutral[100],
           }}
         >
-          <Text className="text-xl mr-4">{action.icon}</Text>
+          <Icon name={action.icon} size="sm" tone={action.danger ? 'error' : 'primary'} style={{ marginRight: 16 }} />
           <Text
             className="text-base font-semibold flex-1"
             style={{

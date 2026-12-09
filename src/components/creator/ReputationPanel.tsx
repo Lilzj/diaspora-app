@@ -22,6 +22,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { badgeSourceLabel, toBadgeItem } from '@/config/badges';
 import { useCreatorReputation, usePublicCreatorReputation } from '@/hooks/creator-economy';
 import type { CreatorReputation } from '@/types/creator-economy';
@@ -163,7 +164,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
                 }}
                 className="flex-row items-center rounded-full border px-3 py-1 mr-2 mb-2"
               >
-                <Text className="text-sm mr-1">{badge.icon}</Text>
+                <Icon name={badge.iconName} size="xs" tone="primary" style={{ marginRight: 4 }} />
                 <Text style={{ color: tokens.color.text.primary }} className="text-[11px] font-bold">
                   {badge.title}
                 </Text>

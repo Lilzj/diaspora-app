@@ -34,7 +34,8 @@ import { View, Text, Animated, Pressable, TouchableOpacity } from 'react-native'
 import { router } from 'expo-router';
 import type { UpdateSummary } from '@/types/update';
 import type { AuthorSummary } from '@/types/social';
-import { UPDATE_CATEGORY_ICONS } from '@/types/update';
+import { UPDATE_CATEGORY_ICON_NAMES } from '@/types/update';
+import { Icon, type IconName, type IconTone } from './Icon';
 import { ReputationBadge } from './ReputationBadge';
 import { useCommunityCapabilities, useReact } from '@/hooks/community-social';
 import { corroboratingReactionFor, toReactionTally } from '@/lib/api/community-social-api';
@@ -57,12 +58,12 @@ interface UpdateCardProps {
  */
 const ACCESSIBLE_URGENCY_STYLES: Record<
   string,
-  { text: string; bg: string; border: string; label: string }
+  { text: string; bg: string; border: string; label: string; icon?: IconName }
 > = {
   // Solid, with white text, so they read the same in both schemes. The pale
   // fills with dark text glared in dark mode (Android UAT, 3 Nov 2026).
-  emergency: { text: fixedColours.white, bg: statusColours.error.solid, border: statusColours.error.solid, label: '🚨 EMERGENCY' },
-  urgent: { text: fixedColours.white, bg: statusColours.warning.solid, border: statusColours.warning.solid, label: '⚠️ URGENT' },
+  emergency: { text: fixedColours.white, bg: statusColours.error.solid, border: statusColours.error.solid, label: 'EMERGENCY', icon: 'alert-circle' },
+  urgent: { text: fixedColours.white, bg: statusColours.warning.solid, border: statusColours.warning.solid, label: 'URGENT', icon: 'warning-outline' },
   normal: { text: fixedColours.white, bg: statusColours.info.solid, border: statusColours.info.solid, label: 'NORMAL' },
   low: { text: fixedColours.white, bg: palettes.neutral[500], border: palettes.neutral[500], label: 'LOW' },
 };
@@ -70,10 +71,10 @@ const ACCESSIBLE_URGENCY_STYLES: Record<
 /** How the platform's three verification states are worded and coloured. */
 const VERIFICATION_PRESENTATION: Record<
   string,
-  { label: string; className: string }
+  { label: string; className: string; icon?: IconName; tone?: IconTone }
 > = {
-  communityVerified: { label: '✓ Community verified', className: 'text-success-default' },
-  disputed: { label: '⚠️ Disputed by members', className: 'text-error-default' },
+  communityVerified: { label: 'Community verified', className: 'text-success-default', icon: 'checkmark-circle', tone: 'success' },
+  disputed: { label: 'Disputed by members', className: 'text-error-default', icon: 'warning-outline', tone: 'error' },
   unverified: { label: 'Not yet confirmed', className: 'text-content-muted' },
 };
 
@@ -159,7 +160,8 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
 
   const timeAgo = getRelativeTime(update.publishedAt);
   const expiresIn = getTimeUntil(update.expiresAt);
-  const categoryIcon = UPDATE_CATEGORY_ICONS[update.category];
+  // A category this build has not met is a pin, not a glyph Ionicons lacks.
+  const categoryIcon = UPDATE_CATEGORY_ICON_NAMES[update.category] ?? UPDATE_CATEGORY_ICON_NAMES.Other;
 
   // Both fall back rather than indexing blind: an urgency or a status this
   // build has not met is a label to soften, not a crash.
@@ -198,8 +200,9 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
               borderColor: urgencyStyle.border,
               borderWidth: 1,
             }}
-            className="px-2.5 py-0.5 rounded-full"
+            className="px-2.5 py-0.5 rounded-full flex-row items-center gap-1"
           >
+            {urgencyStyle.icon ? <Icon name={urgencyStyle.icon} size="xs" color={urgencyStyle.text} /> : null}
             <Text
               style={{ color: urgencyStyle.text }}
               className="text-xs font-bold tracking-wider"
@@ -214,7 +217,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
 
         {/* Title & Category Icon */}
         <View className="flex-row items-center mb-1.5">
-          <Text className="text-lg mr-2">{categoryIcon}</Text>
+          <Icon name={categoryIcon} size="sm" tone="primary" style={{ marginRight: 8 }} />
           <Text className="font-bold text-content-primary text-base flex-1 leading-snug" numberOfLines={1}>
             {update.title}
           </Text>
@@ -227,20 +230,29 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
 
         {/* Location & Time */}
         <View className="flex-row items-center justify-between border-t border-faint pt-2.5 mb-3">
-          <Text className="text-xs text-content-faint font-bold">
-            📍 {update.location.areaName}
-            {update.location.distanceKm != null && ` · ${update.location.distanceKm.toFixed(1)} km away`}
-          </Text>
-          <Text className="text-xs text-content-muted font-bold">🕐 {timeAgo}</Text>
+          <View className="flex-row items-center gap-1">
+            <Icon name="location-outline" size="xs" tone="faint" />
+            <Text className="text-xs text-content-faint font-bold">
+              {update.location.areaName}
+              {update.location.distanceKm != null && ` · ${update.location.distanceKm.toFixed(1)} km away`}
+            </Text>
+          </View>
+          <View className="flex-row items-center gap-1">
+            <Icon name="time-outline" size="xs" tone="muted" />
+            <Text className="text-xs text-content-muted font-bold">{timeAgo}</Text>
+          </View>
         </View>
 
         {/* Trust Indicator panel */}
         <View className="bg-surface-background rounded-xl p-3 border border-faint mb-3">
           <View className="flex-row items-center justify-between mb-1.5">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Community trust scoring</Text>
-            <Text className={`text-xs font-bold ${verification.className}`}>
-              {verification.label}
-            </Text>
+            <View className="flex-row items-center gap-1">
+              {verification.icon ? <Icon name={verification.icon} size="xs" tone={verification.tone} /> : null}
+              <Text className={`text-xs font-bold ${verification.className}`}>
+                {verification.label}
+              </Text>
+            </View>
           </View>
 
           {/*
@@ -278,16 +290,21 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
               disabled={hasConfirmed || isConfirming}
               accessibilityRole="button"
               accessibilityState={{ disabled: hasConfirmed || isConfirming, selected: hasConfirmed }}
-              className={`py-2 rounded-xl border items-center justify-center ${
+              className={`py-2 rounded-xl border flex-row items-center justify-center gap-1 ${
                 hasConfirmed ? 'bg-surface-muted border-success-default' : 'bg-surface-card border-subtle'
               }`}
             >
+              {hasConfirmed ? (
+                <Icon name="checkmark-circle" size="xs" tone="success" />
+              ) : isConfirming ? null : (
+                <Icon name="checkbox-outline" size="xs" tone="secondary" />
+              )}
               <Text className={`text-xs font-bold uppercase ${hasConfirmed ? 'text-success-default' : 'text-content-secondary'}`}>
                 {hasConfirmed
-                  ? '✓ You confirmed this'
+                  ? 'You confirmed this'
                   : isConfirming
                     ? 'Recording…'
-                    : `🗳️ ${corroboration.label}`}
+                    : corroboration.label}
               </Text>
             </TouchableOpacity>
           )}

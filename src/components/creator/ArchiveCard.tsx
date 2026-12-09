@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon } from '@/components/Icon';
 import { useNotification } from '@/providers/notification-provider';
 import { ArchivedItem } from '@/types/creator';
 import { useContentManagementStore } from '@/store/content-management';
@@ -89,11 +90,12 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
         {canPerform('restore', item.contentType) ? (
           <TouchableOpacity
             onPress={handleRestore}
-            className="bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-xl"
+            className="flex-row items-center gap-1 bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-xl"
             accessibilityRole="button"
             accessibilityLabel={`Restore ${item.title}`}
           >
-            <Text className="text-xs font-bold text-success-default">↺ Restore Content</Text>
+            <Icon name="arrow-undo-outline" size="xs" tone="success" />
+            <Text className="text-xs font-bold text-success-default">Restore Content</Text>
           </TouchableOpacity>
         ) : (
           <Text className="text-[11px] font-semibold text-content-faint">
@@ -104,13 +106,14 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
         {canPerform('delete', item.contentType) ? (
           <TouchableOpacity
             onPress={handleDeletePermanent}
-            className="bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-xl"
+            className="flex-row items-center gap-1 bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-xl"
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.title} permanently`}
           >
             {/* "Delete Permanently" came off when nothing was deleted. The route
                 is wired, so the label says what it does again. */}
-            <Text className="text-xs font-bold text-error-default">🗑️ Delete permanently</Text>
+            <Icon name="trash-outline" size="xs" tone="error" />
+            <Text className="text-xs font-bold text-error-default">Delete permanently</Text>
           </TouchableOpacity>
         ) : null}
       </View>

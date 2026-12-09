@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { Icon } from './Icon';
 
 interface ReviewCardProps {
   reviewerName: string;
@@ -24,14 +25,15 @@ export function ReviewCard({ reviewerName, reviewerAvatar, rating, body, date }:
           <Text className="font-semibold text-content-primary">{reviewerName}</Text>
           <Text className="text-xs text-content-faint">{date}</Text>
         </View>
-        <View className="flex-row">
+        {/* The stars are the only place the rating is shown, so they say it as one. */}
+        <View className="flex-row" accessible accessibilityLabel={`Rated ${rating} out of 5`}>
           {[1, 2, 3, 4, 5].map((star) => (
-            <Text
+            <Icon
               key={star}
-              className={`text-sm ${star <= rating ? 'text-warning-default' : 'text-subtle'}`}
-            >
-              ★
-            </Text>
+              name={star <= rating ? 'star' : 'star-outline'}
+              size="xs"
+              tone={star <= rating ? 'primary' : 'muted'}
+            />
           ))}
         </View>
       </View>

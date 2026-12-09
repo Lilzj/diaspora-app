@@ -28,6 +28,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Card } from '@/components/community';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { useOrganizationMembers } from '@/hooks/community-life';
 import {
@@ -82,7 +83,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
 
       <Card style={{ marginBottom: 14 }}>
         <View className="flex-row items-center mb-2.5">
-          <Text className="text-lg mr-2">{mine.icon}</Text>
+          <Icon name={mine.iconName} size="sm" tone="primary" style={{ marginRight: 8 }} />
           <View className="flex-1">
             <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
               {capabilities.role ?? 'No role'}
@@ -151,7 +152,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
               } ${entry.description}`}
               className="flex-row items-center"
             >
-              <Text className="text-base mr-2.5">{entry.icon}</Text>
+              <Icon name={entry.iconName} size="xs" tone="primary" style={{ marginRight: 10 }} />
 
               <View className="flex-1 mr-2">
                 <View className="flex-row items-center">

@@ -7,6 +7,7 @@ import { useThemeTokens } from '@/design-system';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
@@ -73,9 +74,12 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               <Text className="text-sm font-bold text-content-primary mt-0.5" numberOfLines={1}>
                 {evt.title}
               </Text>
-              <Text className="text-xs text-content-muted font-bold mt-0.5">
-                🗓 {evt.date} · {evt.location.areaName}
-              </Text>
+              <View className="flex-row items-center gap-1 mt-0.5">
+                <Icon name="calendar-outline" size="xs" tone="muted" />
+                <Text className="flex-1 text-xs text-content-muted font-bold">
+                  {evt.date} · {evt.location.areaName}
+                </Text>
+              </View>
             </View>
             <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
           </TouchableOpacity>
@@ -114,9 +118,12 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               <Text className="text-sm font-bold text-content-primary mt-0.5" numberOfLines={1}>
                 {org.name}
               </Text>
-              <Text className="text-xs text-content-muted font-bold mt-0.5">
-                📍 {organizationLine(org)}
-              </Text>
+              <View className="flex-row items-center gap-1 mt-0.5">
+                <Icon name="location-outline" size="xs" tone="muted" />
+                <Text className="flex-1 text-xs text-content-muted font-bold">
+                  {organizationLine(org)}
+                </Text>
+              </View>
             </View>
             <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
           </TouchableOpacity>

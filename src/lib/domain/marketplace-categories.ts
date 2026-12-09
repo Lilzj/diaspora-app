@@ -6,6 +6,8 @@
 // screen does, rather than a second copy of the table that could drift from it.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { IconName } from '@/components/Icon';
+
 /**
  * The client's category ids, as the seeded catalogue's keys.
  *
@@ -96,29 +98,32 @@ export async function fetchMarketplaceCategories(): Promise<MarketplaceCategory[
   return (response.data?.data ?? []).filter((category) => category.isActive !== false);
 }
 
-const CATEGORY_EMOJI: Record<string, string> = {
-  electronics: '📱',
-  furniture: '🛋️',
-  'home-appliances': '🔌',
-  'home-garden': '🪴',
-  vehicles: '🚗',
-  'real-estate': '🏠',
-  clothing: '👕',
-  beauty: '💄',
-  'baby-products': '🍼',
-  toys: '🧸',
-  books: '📚',
-  sports: '⚽',
-  food: '🍲',
-  services: '🛠️',
-  tickets: '🎟️',
-  'digital-goods': '💾',
-  other: '📦',
+// Icon names, not emoji (Wave 2c, VI-010): an emoji drew in its own colours
+// and could not follow the colour scheme. Only drawn, never sent: the keys are
+// the server's, the values are the client's.
+const CATEGORY_ICON: Record<string, IconName> = {
+  electronics: 'phone-portrait-outline',
+  furniture: 'home-outline',
+  'home-appliances': 'flash-outline',
+  'home-garden': 'leaf-outline',
+  vehicles: 'car-outline',
+  'real-estate': 'home-outline',
+  clothing: 'shirt-outline',
+  beauty: 'color-palette-outline',
+  'baby-products': 'happy-outline',
+  toys: 'extension-puzzle-outline',
+  books: 'library-outline',
+  sports: 'football-outline',
+  food: 'restaurant-outline',
+  services: 'construct-outline',
+  tickets: 'ticket-outline',
+  'digital-goods': 'save-outline',
+  other: 'cube-outline',
 };
 
-/** An emoji for a top-level category; the server's icon key names an icon set. */
-export function marketplaceCategoryEmoji(key: string | null | undefined): string {
-  return (key && CATEGORY_EMOJI[key]) || '🏷️';
+/** An icon for a top-level category, for `<Icon name>`; the server's icon key names an icon set. */
+export function marketplaceCategoryIcon(key: string | null | undefined): IconName {
+  return (key && CATEGORY_ICON[key]) || 'pricetag-outline';
 }
 
 /**

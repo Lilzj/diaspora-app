@@ -31,6 +31,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
 
+import { Icon, type IconName } from '@/components/Icon';
 import { useMediaAsset } from '@/hooks/media';
 import type { GuideBlockResponse, GuideSectionResponse } from '@/types/guides';
 
@@ -87,7 +88,8 @@ function GuideBlock({
       return (
         <Callout
           tone="success"
-          label="💡 Tip"
+          icon="bulb-outline"
+          label="Tip"
           text={block.content}
           textClassName={textClassName}
         />
@@ -97,7 +99,8 @@ function GuideBlock({
       return (
         <Callout
           tone="error"
-          label="⚠️ Important"
+          icon="warning-outline"
+          label="Important"
           text={block.content}
           textClassName={textClassName}
         />
@@ -105,7 +108,13 @@ function GuideBlock({
 
     case 'Callout':
       return (
-        <Callout tone="info" label="ℹ️ Note" text={block.content} textClassName={textClassName} />
+        <Callout
+          tone="info"
+          icon="information-circle-outline"
+          label="Note"
+          text={block.content}
+          textClassName={textClassName}
+        />
       );
 
     case 'Image':
@@ -143,11 +152,14 @@ function GuideBlock({
 
 function Callout({
   tone,
+  icon,
   label,
   text,
   textClassName,
 }: {
   tone: 'success' | 'error' | 'info';
+  /** Drawn before the label in the label's colour; the label still says what the callout is. */
+  icon: IconName;
   label: string;
   text: string | null;
   textClassName: string;
@@ -170,9 +182,10 @@ function Callout({
 
   return (
     <View className={`bg-surface-background border-l-4 ${border} p-3 rounded-r-xl my-2`}>
-      <Text className={`text-[11px] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>
-        {label}
-      </Text>
+      <View className="flex-row items-center gap-1 mb-1">
+        <Icon name={icon} size="xs" tone={tone} />
+        <Text className={`text-[11px] font-bold uppercase tracking-wider ${labelColor}`}>{label}</Text>
+      </View>
       <Text className={`leading-relaxed ${textClassName}`}>{text}</Text>
     </View>
   );
@@ -201,7 +214,14 @@ function GuideMediaBlock({ block }: { block: GuideBlockResponse }) {
         />
       ) : (
         <View className="w-full h-[120px] bg-surface-muted rounded-xl items-center justify-center">
-          <Text className="text-2xl">{isLoading ? '⏳' : '🖼️'}</Text>
+          {/* Labelled unless the caption below says it: while loading, and for a
+              reference that did not resolve, the icon is all there is. */}
+          <Icon
+            name={isLoading ? 'hourglass-outline' : 'image-outline'}
+            size="md"
+            tone="primary"
+            accessibilityLabel={isLoading ? 'Loading image' : block.mediaId ? 'Image unavailable' : undefined}
+          />
           {!isLoading && !block.mediaId ? (
             <Text className="text-[11px] text-content-faint mt-1 font-semibold">
               No image attached

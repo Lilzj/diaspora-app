@@ -4,6 +4,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { Input } from '@/components/Input';
 import { AddressSearchField } from '@/components/maps/AddressSearchField';
@@ -77,9 +78,12 @@ export function LocationStep({ account, location }: LocationStepProps) {
 
       {coordinates ? (
         <View className="bg-surface-muted rounded-2xl border border-subtle p-4">
-          <Text className="text-xs font-bold text-content-primary mb-1">
-            📍 Pin set from {pinSource ?? 'your current location'}
-          </Text>
+          <View className="flex-row items-center gap-1 mb-1">
+            <Icon name="location-outline" size="xs" tone="primary" />
+            <Text className="flex-1 text-xs font-bold text-content-primary">
+              Pin set from {pinSource ?? 'your current location'}
+            </Text>
+          </View>
           <Text className="text-[11px] text-content-tertiary font-semibold">
             {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}
           </Text>
@@ -124,7 +128,9 @@ export function LocationStep({ account, location }: LocationStepProps) {
             <ActivityIndicator size="small" color={palettes.primary[500]} />
           ) : (
             <View className="items-center px-6">
-              <Text className="text-2xl mb-1">📍</Text>
+              <View className="mb-1">
+                <Icon name="location-outline" size="md" tone="primary" />
+              </View>
               <Text className="text-xs font-bold text-content-muted uppercase">
                 Use my current location
               </Text>

@@ -58,6 +58,11 @@ export interface ChipProps {
   selected?: boolean;
   onPress?: () => void;
   icon?: IconName;
+  /**
+   * After the label: `chevron-down` on a chip that opens a picker rather than
+   * switching a filter. Was a "▾" in the label before Wave 2c.
+   */
+  trailingIcon?: IconName;
   /** A count shown after the label, such as the number of results. */
   count?: number;
   size?: 'sm' | 'md';
@@ -78,6 +83,7 @@ export function Chip({
   selected = false,
   onPress,
   icon,
+  trailingIcon,
   count,
   size = 'md',
   disabled = false,
@@ -112,6 +118,7 @@ export function Chip({
       {count !== undefined ? (
         <Text className={chipLabel({ selected, size, className: 'font-normal' })}>{count}</Text>
       ) : null}
+      {trailingIcon ? <Icon name={trailingIcon} size="xs" color={tint} /> : null}
     </Pressable>
   );
 }

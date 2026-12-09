@@ -9,6 +9,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -26,7 +27,7 @@ function Section({ title, lead, tips }: { title: string; lead: string; tips: Saf
           accessible
           accessibilityLabel={`${tip.title}. ${tip.body}`}
         >
-          <Text className="text-xl mr-3">{tip.icon}</Text>
+          <Icon name={tip.icon} size="sm" tone="primary" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-sm font-bold text-content-primary mb-0.5">{tip.title}</Text>
             <Text className="text-xs text-content-muted leading-relaxed">{tip.body}</Text>

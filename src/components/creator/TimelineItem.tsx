@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { CreatorTimelineEvent } from '@/types/creator';
+import { Icon, type IconName } from '@/components/Icon';
 
 interface TimelineItemProps {
   event: CreatorTimelineEvent;
@@ -13,23 +14,23 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
   // every badge rendered in default black — invisible in dark mode (visual
   // audit VI-077). A milestone is neutral rather than amber: amber text fails
   // contrast on light surfaces (VI-005).
-  const getEventMeta = () => {
+  const getEventMeta = (): { icon: IconName; dotColor: string; badgeText: string } => {
     switch (event.type) {
       case 'published':
-        return { icon: '📢', dotColor: 'bg-emerald-500', badgeText: 'text-success-default' };
+        return { icon: 'megaphone-outline', dotColor: 'bg-emerald-500', badgeText: 'text-success-default' };
       case 'updated':
-        return { icon: '✏️', dotColor: 'bg-blue-500', badgeText: 'text-info-default' };
+        return { icon: 'pencil-outline', dotColor: 'bg-blue-500', badgeText: 'text-info-default' };
       case 'archived':
       case 'deleted':
-        return { icon: '📦', dotColor: 'bg-content-muted', badgeText: 'text-content-strong' };
+        return { icon: 'archive-outline', dotColor: 'bg-content-muted', badgeText: 'text-content-strong' };
       case 'status_changed':
-        return { icon: '⚡', dotColor: 'bg-amber-500', badgeText: 'text-warning-default' };
+        return { icon: 'flash-outline', dotColor: 'bg-warning-default', badgeText: 'text-warning-default' };
       case 'verification_earned':
-        return { icon: '✓', dotColor: 'bg-success-default', badgeText: 'text-success-default' };
+        return { icon: 'checkmark-circle', dotColor: 'bg-success-default', badgeText: 'text-success-default' };
       case 'milestone_achieved':
-        return { icon: '🏆', dotColor: 'bg-primary-500', badgeText: 'text-content-primary' };
+        return { icon: 'trophy-outline', dotColor: 'bg-primary-500', badgeText: 'text-content-primary' };
       default:
-        return { icon: '📝', dotColor: 'bg-purple-500', badgeText: 'text-info-default' };
+        return { icon: 'create-outline', dotColor: 'bg-purple-500', badgeText: 'text-info-default' };
     }
   };
 
@@ -43,8 +44,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
       <View className="bg-surface-card border border-subtle rounded-2xl p-3.5 shadow-sm">
         <View className="flex-row justify-between items-start">
           <View className="flex-row items-center flex-1 mr-2">
-            {/* A colour so the '✓' text glyph shows in dark mode; emoji ignore it. */}
-            <Text className="text-base mr-2 text-content-primary">{meta.icon}</Text>
+            <Icon name={meta.icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-primary">{event.title}</Text>
               <Text className="text-[11px] text-content-faint font-semibold">{event.timestamp} · {event.identityName}</Text>

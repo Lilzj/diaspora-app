@@ -3,6 +3,7 @@ import { View, Text, Animated, StyleSheet, TouchableOpacity, ScrollView } from '
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 
 const CONFETTI_COUNT = 35;
@@ -149,7 +150,7 @@ export default function ListingSuccessScreen() {
         contentContainerStyle={{ paddingBottom: bottomInset }}>
         <View className="items-center mb-6">
           <View className="w-24 h-24 rounded-full bg-surface-muted items-center justify-center mb-5 border border-success-default/15 shadow-md shadow-success-default/5">
-            <Text className="text-5xl">{isPublished ? '🎉' : '📄'}</Text>
+            <Icon name={isPublished ? 'sparkles-outline' : 'document-text-outline'} size="xl" tone="primary" />
           </View>
 
           <Text className="text-2xl font-bold text-content-primary text-center mb-2 tracking-tight">
@@ -194,7 +195,7 @@ export default function ListingSuccessScreen() {
           title="Verify your business identity"
           description="Submit standard registration forms or Gov ID to earn the Verified badge."
           actionLabel="Verify Identity"
-          icon="🛡️"
+          icon="shield-checkmark-outline"
           onPress={() => router.push('/verification/country')}
         />
 
@@ -202,7 +203,7 @@ export default function ListingSuccessScreen() {
           title="Complete remaining listing data"
           description="Add email addresses, social accounts, and additional photos to improve conversion."
           actionLabel="Edit Listing"
-          icon="⚙️"
+          icon="settings-outline"
           onPress={() => router.replace('/(tabs)')}
         />
 
@@ -210,7 +211,7 @@ export default function ListingSuccessScreen() {
           title="Share with your network"
           description="Promote your new listing URL to friends and communities to get helpful reviews."
           actionLabel="Share Link"
-          icon="🔗"
+          icon="link-outline"
           onPress={() => {}}
         />
 
@@ -263,7 +264,7 @@ function NextStepCard({
   title: string;
   description: string;
   actionLabel: string;
-  icon: string;
+  icon: IconName;
   onPress: () => void;
 }) {
   return (
@@ -272,7 +273,9 @@ function NextStepCard({
       activeOpacity={0.8}
       className="bg-surface-card border border-subtle rounded-2xl p-4 flex-row items-start mb-3"
     >
-      <Text className="text-2xl mr-3">{icon}</Text>
+      <View className="mr-3">
+        <Icon name={icon} size="md" tone="primary" />
+      </View>
       <View className="flex-1">
         <Text className="text-sm font-bold text-content-strong">{title}</Text>
         <Text className="text-xs text-content-muted mt-1 leading-relaxed">{description}</Text>

@@ -22,9 +22,11 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { AmountDisplay, StatusBadge } from '@/components/financial';
 import { formatCount, formatPoints, presentEarningState } from '@/lib/domain/creator-economy';
 import { presentWithdrawalStatus } from '@/lib/domain/financial-status';
+import { servedIconName } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
 import { CreatorCard, CreatorStatusChip, useToneColours } from './CreatorPrimitives';
 import { SimulatedFigure } from './CreatorGapNotice';
@@ -248,7 +250,7 @@ export function RewardCard({
           style={{ backgroundColor: tokens.color.surface.elevated }}
           className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
         >
-          <Text className="text-xl">{reward.icon ?? '🎁'}</Text>
+          <Icon name={servedIconName(reward.icon, 'gift-outline')} size="sm" tone="primary" />
         </View>
 
         <View className="flex-1">
@@ -857,7 +859,12 @@ export function RecommendationCard({
         onPress={() => onPress(recommendation)}
       >
         <View className="flex-row items-start">
-          <Text className="text-lg mr-2.5">{recommendation.icon ?? '💡'}</Text>
+          <Icon
+            name={servedIconName(recommendation.icon, 'bulb-outline')}
+            size="sm"
+            tone="primary"
+            style={{ marginRight: 10 }}
+          />
           <View className="flex-1">
             <Text
               style={{ color: tokens.color.text.primary }}
@@ -1019,7 +1026,7 @@ export function LeaderboardRow({
 }) {
   const { tokens } = useTheme();
 
-  const medal = entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : null;
+  const onPodium = entry.rank >= 1 && entry.rank <= 3;
 
   return (
     <View
@@ -1039,17 +1046,16 @@ export function LeaderboardRow({
       }}
       className="flex-row items-center border-b py-3 px-3 rounded-xl"
     >
-      <View className="w-8 items-center mr-2">
-        {medal ? (
-          <Text className="text-base">{medal}</Text>
-        ) : (
-          <Text
-            style={{ color: tokens.color.text.secondary, fontVariant: ['tabular-nums'] }}
-            className="text-[13px] font-bold"
-          >
-            {entry.rank}
-          </Text>
-        )}
+      {/* A medal for the top three, and the rank for everyone: one colour of
+          medal cannot say which of the three it is. */}
+      <View className="w-8 flex-row items-center justify-center mr-2">
+        {onPodium ? <Icon name="medal" size="xs" tone="secondary" /> : null}
+        <Text
+          style={{ color: tokens.color.text.secondary, fontVariant: ['tabular-nums'] }}
+          className="text-[13px] font-bold"
+        >
+          {entry.rank}
+        </Text>
       </View>
 
       <View

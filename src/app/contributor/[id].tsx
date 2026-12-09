@@ -5,6 +5,7 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useGuidesByAuthor } from '@/hooks/guides';
 import { ContributorHeader } from '@/components/knowledge/ContributorHeader';
@@ -153,7 +154,7 @@ export default function ContributorProfileScreen() {
       {/* Navigation Header */}
       <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center">
         <TouchableOpacity onPress={() => backOr()} className="mr-3 p-1" accessibilityRole="button" accessibilityLabel="Go back">
-          <Text className="text-xl text-content-tertiary">←</Text>
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <Text className="text-lg font-bold text-content-primary tracking-tight">
           Contributor
@@ -164,9 +165,7 @@ export default function ContributorProfileScreen() {
         // No contributor directory exists, so an id that is not an account id
         // cannot be resolved to anybody. It must never fall back to a name.
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-5xl mb-5" accessibilityElementsHidden importantForAccessibility="no">
-            👤
-          </Text>
+          <Icon name="person-outline" size="xl" tone="primary" style={{ marginBottom: 20 }} />
           <Text className="text-base font-bold text-content-primary text-center" accessibilityRole="header">
             This contributor page cannot be opened
           </Text>
@@ -252,9 +251,7 @@ export default function ContributorProfileScreen() {
                       the error branch above on purpose: "nothing published" and "we
                       could not ask" need different words. */}
                   <View className="bg-surface-card rounded-3xl border border-subtle p-6 items-center">
-                    <Text className="text-3xl mb-1.5" accessibilityElementsHidden importantForAccessibility="no">
-                      📖
-                    </Text>
+                    <Icon name="book-outline" size="lg" tone="primary" style={{ marginBottom: 6 }} />
                     <Text className="text-sm font-bold text-content-strong text-center">
                       Nothing published yet
                     </Text>

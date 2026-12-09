@@ -62,6 +62,7 @@ import { Image, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Tabs } from '@/components/Tabs';
@@ -291,9 +292,7 @@ function OrganizationSheetBody({
                 accessibilityElementsHidden
                 importantForAccessibility="no"
               >
-                <Text style={{ color: tokens.color.success.default }} className="text-[11px]">
-                  ✓
-                </Text>
+                <Icon name="checkmark" size="xs" tone="success" />
               </View>
             ) : null}
           </View>

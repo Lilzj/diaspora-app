@@ -2,11 +2,24 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import { useState } from 'react';
+import type { IconName, IconTone } from '@/components/Icon';
 import type { HousingDetails } from '@/components/screens/housing-create/useHousingDetails';
 import type { HousingLocation } from '@/components/screens/housing-create/useHousingLocation';
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
 import type { HousingPhotos } from '@/components/screens/housing-create/useHousingPhotos';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
+
+/** One line of the listing checklist: its mark, drawn by `Icon`, and what was measured. */
+export interface ChecklistLine {
+  icon: IconName;
+  tone: IconTone;
+  text: string;
+}
+
+/** Done, missing (publishing needs it), or there but worth improving. The marks were emoji in the text. */
+const done = (text: string): ChecklistLine => ({ icon: 'checkmark-circle', tone: 'success', text });
+const missing = (text: string): ChecklistLine => ({ icon: 'close-circle', tone: 'error', text });
+const improve = (text: string): ChecklistLine => ({ icon: 'warning-outline', tone: 'warning', text });
 
 export function useListingCheck(
   details: HousingDetails,
@@ -23,7 +36,7 @@ export function useListingCheck(
 
   // STEP 7: Smart AI polisher check
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiSuggestions, setAiSuggestions] = useState<string | null>(null);
+  const [checklist, setChecklist] = useState<ChecklistLine[] | null>(null);
 
   /**
    * Listing checklist — formerly the "Smart AI Evaluator".
@@ -73,64 +86,62 @@ export function useListingCheck(
    */
   const runListingCheck = () => {
     setAiLoading(true);
-    setAiSuggestions(null);
+    setChecklist(null);
 
-    const lines: string[] = [];
+    const lines: ChecklistLine[] = [];
 
     // Publication requirements first — these mirror the server's `IsPublishable`
     // check, so a member who clears them will not meet the not-publishable
     // refusal after filling in seven steps.
     lines.push(
       coverPhoto
-        ? `✅ Cover photo — added (plus ${galleryPhotos.length} gallery photo${galleryPhotos.length === 1 ? '' : 's'}).`
-        : '❌ Cover photo — missing. Diaspora cannot publish a listing without at least one photo.'
+        ? done(`Cover photo — added (plus ${galleryPhotos.length} gallery photo${galleryPhotos.length === 1 ? '' : 's'}).`)
+        : missing('Cover photo — missing. Diaspora cannot publish a listing without at least one photo.')
     );
     lines.push(
       description.trim().length >= 80
-        ? `✅ Description — ${description.trim().length} characters.`
-        : `⚠️ Description — ${description.trim().length} characters. Listings with more detail get fewer repeat questions.`
+        ? done(`Description — ${description.trim().length} characters.`)
+        : improve(`Description — ${description.trim().length} characters. Listings with more detail get fewer repeat questions.`)
     );
     lines.push(
       propertyType
-        ? `✅ Property type — ${propertyTypeName ?? propertyType}.`
-        : '❌ Property type — not chosen. Required before publishing.'
+        ? done(`Property type — ${propertyTypeName ?? propertyType}.`)
+        : missing('Property type — not chosen. Required before publishing.')
     );
 
     // Then things that are simply true or not, with the input quoted back so the
     // member can see exactly what was measured.
     lines.push(
       title.trim().length >= 25
-        ? `✅ Title — ${title.trim().length} characters.`
-        : `⚠️ Title — ${title.trim().length} characters. Short titles are easy to scroll past.`
+        ? done(`Title — ${title.trim().length} characters.`)
+        : improve(`Title — ${title.trim().length} characters. Short titles are easy to scroll past.`)
     );
     lines.push(
       cityName.trim()
-        ? `✅ Town — ${cityName.trim()}${landmark.trim() ? `, near ${landmark.trim()}` : ''}.`
-        : '❌ Town — not chosen. Diaspora files the listing under its town.'
+        ? done(`Town — ${cityName.trim()}${landmark.trim() ? `, near ${landmark.trim()}` : ''}.`)
+        : missing('Town — not chosen. Diaspora files the listing under its town.')
     );
 
     const rentValue = Number(rent);
     lines.push(
       rent && rentValue > 0
-        ? `✅ Rent — ${currency} ${rentValue} per month entered.`
-        : '❌ Rent — not entered.'
+        ? done(`Rent — ${currency} ${rentValue} per month entered.`)
+        : missing('Rent — not entered.')
     );
 
     const lifestyleCount = Object.values(selectedLifestyleMatches).filter(Boolean).length;
     lines.push(
       lifestyleCount > 0
-        ? `✅ Lifestyle tags — ${lifestyleCount} selected.`
-        : '⚠️ Lifestyle tags — none selected. These are what lifestyle filters match on.'
+        ? done(`Lifestyle tags — ${lifestyleCount} selected.`)
+        : improve('Lifestyle tags — none selected. These are what lifestyle filters match on.')
     );
 
     setAiLoading(false);
-    setAiSuggestions(
-      `Checklist for this listing\n\n${lines.join('\n')}\n\n` +
-      `This is a check of what you have filled in on this screen. Diaspora does not estimate rents and cannot tell you what similar homes charge.`
-    );
+    // The heading and the note that no rent is estimated are `ReviewStep`'s, around these lines.
+    setChecklist(lines);
   };
 
-  return { aiLoading, aiSuggestions, runListingCheck };
+  return { aiLoading, checklist, runListingCheck };
 }
 
 /** What `useListingCheck` holds, as the screen reads it. */

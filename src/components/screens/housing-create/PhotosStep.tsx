@@ -4,7 +4,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
+import { Icon } from '@/components/Icon';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
+import { fixedColours } from '@/design-system';
 import type { HousingPhotos } from '@/components/screens/housing-create/useHousingPhotos';
 
 interface PhotosStepProps {
@@ -34,7 +36,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
         label="Cover Image *"
         prompt="Tap to upload cover image"
         previewUri={coverPhoto?.previewUri ?? null}
-        changeLabel="📷 Change Cover Photo"
+        changeLabel="Change Cover Photo"
         // Busy, what the wait is, and the platform's own sentence if it
         // refused: nothing was added to the listing, and this is how the
         // member finds out.
@@ -74,7 +76,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
                   accessibilityLabel={`Remove gallery photo ${index + 1}`}
                   className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/60 items-center justify-center"
                 >
-                  <Text className="text-[11px] font-bold text-white">✕</Text>
+                  <Icon name="close" size="xs" color={fixedColours.white} />
                 </TouchableOpacity>
               </View>
             ))}

@@ -154,7 +154,8 @@ describe('the account security screen states phone verification as fact', () => 
   });
 
   it('shows "Configured" only under that state', () => {
-    const badge = source.indexOf('✓ Configured');
+    // The tick is a checkmark icon now (Wave 2c), so the claim is the word.
+    const badge = source.indexOf("'Configured'");
     expect(badge).toBeGreaterThan(-1);
 
     // The hardcoded literal is the defect. It is only honest inside the branch

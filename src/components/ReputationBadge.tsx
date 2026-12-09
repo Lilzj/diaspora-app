@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { Icon, type IconName } from './Icon';
 import type { ReputationLevel } from '@/types/reputation';
-import { REPUTATION_LEVEL_ICONS, REPUTATION_LEVEL_LABELS } from '@/types/reputation';
+import { REPUTATION_LEVEL_ICON_NAMES, REPUTATION_LEVEL_LABELS } from '@/types/reputation';
 
 interface ReputationBadgeProps {
   level: ReputationLevel;
@@ -10,7 +11,7 @@ interface ReputationBadgeProps {
 }
 
 /** For a level this build has no icon for. */
-const UNKNOWN_LEVEL_ICON = '🎖️';
+const UNKNOWN_LEVEL_ICON: IconName = 'ribbon-outline';
 
 /**
  * `CommunityLegend` → `Community Legend`. The level ladder is the server's, and
@@ -22,15 +23,15 @@ function readableLevel(level: string): string {
 }
 
 export function ReputationBadge({ level, size = 'sm', showLabel = true }: ReputationBadgeProps) {
-  const icon = REPUTATION_LEVEL_ICONS[level] ?? UNKNOWN_LEVEL_ICON;
+  const icon = REPUTATION_LEVEL_ICON_NAMES[level] ?? UNKNOWN_LEVEL_ICON;
   const label = REPUTATION_LEVEL_LABELS[level] ?? readableLevel(String(level));
 
   const textSize = size === 'lg' ? 'text-sm' : size === 'md' ? 'text-xs' : 'text-[11px]';
-  const iconSize = size === 'lg' ? 'text-base' : size === 'md' ? 'text-sm' : 'text-xs';
 
   return (
     <View className="flex-row items-center">
-      <Text className={iconSize}>{icon}</Text>
+      {/* Without its label, the icon is the only thing that names the level. */}
+      <Icon name={icon} size="xs" tone="secondary" accessibilityLabel={showLabel ? undefined : label} />
       {showLabel && (
         <Text className={`${textSize} font-medium text-content-secondary ml-1`}>
           {label}

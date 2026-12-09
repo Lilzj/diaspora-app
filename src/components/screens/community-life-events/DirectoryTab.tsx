@@ -10,6 +10,7 @@ import { TourSpotlight } from '@/components/explore/TourProvider';
 import type { OrgCategory } from '@/types/community-life';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
@@ -112,8 +113,9 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
                     {organizationKind(org)}
                   </Text>
                   {org.isVerified && (
-                    <View className="bg-surface-muted px-1.5 py-0.5 rounded flex-row items-center">
-                      <Text className="text-[11px] font-bold text-success-default mr-0.5">✓ VERIFIED</Text>
+                    <View className="bg-surface-muted px-1.5 py-0.5 rounded flex-row items-center gap-1">
+                      <Icon name="checkmark-circle" size="xs" tone="success" />
+                      <Text className="text-[11px] font-bold text-success-default mr-0.5">VERIFIED</Text>
                     </View>
                   )}
                 </View>
@@ -122,9 +124,12 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
                   {org.name}
                 </Text>
                 
-                <Text className="text-[11px] text-content-muted font-semibold mt-0.5">
-                  📍 {organizationLine(org)}
-                </Text>
+                <View className="flex-row items-center gap-1 mt-0.5">
+                  <Icon name="location-outline" size="xs" tone="muted" />
+                  <Text className="flex-1 text-[11px] text-content-muted font-semibold">
+                    {organizationLine(org)}
+                  </Text>
+                </View>
               </View>
 
               {/* Follow Action */}

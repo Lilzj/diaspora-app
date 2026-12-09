@@ -18,7 +18,8 @@ import { useTrustStore } from '@/store/trust';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
 import { usePhotoUpload } from '@/hooks/photo-upload';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
+import { fixedColours } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import type { ChosenPhoto } from '@/types/media';
@@ -29,7 +30,7 @@ import {
   problemDetail,
   type SellerContact,
 } from '@/lib/api/marketplace-listings-api';
-import { toListingCondition } from '@/lib/domain/marketplace-categories';
+import { draftCategoryKey, marketplaceCategoryIcon, toListingCondition } from '@/lib/domain/marketplace-categories';
 import { listingFieldsFor, listingPricePayload } from '@/lib/domain/marketplace-listing-fields';
 import { backOr } from '@/lib/platform/navigation';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
@@ -37,7 +38,6 @@ import { CurrencyNote } from '@/components/CurrencyNote';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { useMarketplaceCategories } from '@/hooks/marketplace-categories';
 import { useDonationCauses } from '@/hooks/financial';
-import { draftCategoryKey, marketplaceCategoryEmoji } from '@/lib/domain/marketplace-categories';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 
@@ -183,8 +183,6 @@ export default function CreateListingScreen() {
   const { bannerVisible: draftBannerVisible, save, restore, discard: discardDraft, clear: clearDraft } =
     useDeviceDraft<MarketplaceDraftData>('marketplace');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-
 
   // STEP 1: Listing Type
   const residenceCountry = useAuthStore((state) => state.user?.residenceCountry);
@@ -492,28 +490,28 @@ export default function CreateListingScreen() {
 
     lines.push(
       title.trim().length >= 15
-        ? `✅ Title — ${title.trim().length} characters.`
-        : `⚠️ Title — ${title.trim().length} characters. Include what the item is and its make or model.`
+        ? `Title — ${title.trim().length} characters.`
+        : `Title — ${title.trim().length} characters. Include what the item is and its make or model.`
     );
     lines.push(
       catObj
-        ? `✅ Category — ${catObj.name}.`
-        : '❌ Category — not chosen.'
+        ? `Category — ${catObj.name}.`
+        : 'Category — not chosen.'
     );
-    lines.push(`✅ Condition — ${condition}.`);
+    lines.push(`Condition — ${condition}.`);
     lines.push(
       description.trim().length >= 60
-        ? `✅ Description — ${description.trim().length} characters.`
-        : `⚠️ Description — ${description.trim().length} characters. Faults and wear described up front prevent disputes at handover.`
+        ? `Description — ${description.trim().length} characters.`
+        : `Description — ${description.trim().length} characters. Faults and wear described up front prevent disputes at handover.`
     );
 
     const photoCount = (coverPhoto ? 1 : 0) + galleryPhotos.length;
     lines.push(
       photoCount > 0
-        ? `✅ Photos — ${photoCount} added.`
+        ? `Photos — ${photoCount} added.`
         : wantsBudget
-          ? '✅ Photos — optional for a buying request.'
-          : '❌ Photos — none added. Listings without photos are rarely contacted.'
+          ? 'Photos — optional for a buying request.'
+          : 'Photos — none added. Listings without photos are rarely contacted.'
     );
 
     // Price is reported, never judged. The one thing worth saying about it is a
@@ -522,15 +520,15 @@ export default function CreateListingScreen() {
     if (wantsBudget) {
       lines.push(
         maxPrice.trim()
-          ? `✅ Budget — up to ${currency} ${maxPrice.trim()}.`
-          : '❌ Budget — say the most you would pay.'
+          ? `Budget — up to ${currency} ${maxPrice.trim()}.`
+          : 'Budget — say the most you would pay.'
       );
     } else if (intent === 'Giving Away' || intent === 'Donation') {
-      lines.push('✅ Price — giving this away for free.');
+      lines.push('Price — giving this away for free.');
     } else if (price && priceValue > 0) {
-      lines.push(`✅ Price — ${currency} ${priceValue} asked.`);
+      lines.push(`Price — ${currency} ${priceValue} asked.`);
     } else {
-      lines.push('❌ Price — not entered.');
+      lines.push('Price — not entered.');
     }
 
     setAiLoading(false);
@@ -903,7 +901,7 @@ export default function CreateListingScreen() {
                 options={categoryCatalogue.topCategories.map((cat) => ({
                   key: cat.key,
                   label: cat.name,
-                  icon: marketplaceCategoryEmoji(cat.key),
+                  icon: marketplaceCategoryIcon(cat.key),
                 }))}
                 value={category}
                 onChange={(key) => {
@@ -1004,11 +1002,11 @@ export default function CreateListingScreen() {
 
                       {/* Negotiable Checkbox */}
                       <TouchableOpacity
-                        onPress={() => setNegotiable(!negotiable)}
+                        onPress={() => setNegotiable(!negotiable)} accessibilityRole="checkbox" accessibilityState={{ checked: negotiable }}
                         className="flex-row items-center mb-5 bg-surface-background p-3 rounded-xl border border-subtle"
                       >
                         <Text className="text-xs font-bold text-content-secondary flex-1">Price is Negotiable (Or Best Offer)</Text>
-                        <Text className="text-base">{negotiable ? '✅' : '⬜'}</Text>
+                        <Icon name={negotiable ? 'checkbox' : 'square-outline'} size="xs" tone={negotiable ? 'selection-control' : 'muted'} />
                       </TouchableOpacity>
                     </>
                   )}
@@ -1026,7 +1024,7 @@ export default function CreateListingScreen() {
                     {aiLoading ? (
                       <ActivityIndicator size="small" className="text-white" />
                     ) : (
-                      <Text className="text-content-inverse font-bold text-xs">📋 Check this listing</Text>
+                      <Text className="text-content-inverse font-bold text-xs">Check this listing</Text>
                     )}
                   </TouchableOpacity>
 
@@ -1102,7 +1100,7 @@ export default function CreateListingScreen() {
                 label="Cover Image"
                 prompt="Tap to upload cover image"
                 previewUri={coverPhoto?.previewUri ?? null}
-                changeLabel="📷 Change Cover Photo"
+                changeLabel="Change Cover Photo"
                 // Busy, what the wait is, and the server's own sentence if it
                 // refused: nothing was added to the listing, and this is how the
                 // member finds out.
@@ -1140,7 +1138,7 @@ export default function CreateListingScreen() {
                           accessibilityLabel={`Remove gallery photo ${index + 1}`}
                           className="absolute top-1 right-1 bg-black/60 w-5 h-5 rounded-full items-center justify-center"
                         >
-                          <Text className="text-white text-[11px] font-bold">✕</Text>
+                          <Icon name="close" size="xs" color={fixedColours.white} />
                         </TouchableOpacity>
 
                         {index > 0 && (
@@ -1148,11 +1146,10 @@ export default function CreateListingScreen() {
                             onPress={() => reorderGallery(index)}
                             accessibilityRole="button"
                             accessibilityLabel={`Move gallery photo ${index + 1} earlier`}
-                            className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded"
+                            className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded flex-row items-center"
                           >
-                            <Text className="text-[11px] font-bold text-content-strong">
-                              ◀ MOVE
-                            </Text>
+                            <Icon name="chevron-back" size="xs" tone="strong" />
+                            <Text className="text-[11px] font-bold text-content-strong">MOVE</Text>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -1223,7 +1220,10 @@ export default function CreateListingScreen() {
                     </View>
                   </View>
                   <Text className="text-lg font-bold text-content-primary leading-snug">{title || 'Untitled Item'}</Text>
-                  <Text className="text-xs text-content-muted mt-1 font-semibold">📍 {cityName}{landmark.trim() ? ` · ${landmark.trim()}` : ''}</Text>
+                  <View className="flex-row items-center gap-1 mt-1">
+                    <Icon name="location-outline" size="xs" tone="muted" />
+                    <Text className="text-xs text-content-muted font-semibold flex-shrink">{cityName}{landmark.trim() ? ` · ${landmark.trim()}` : ''}</Text>
+                  </View>
                   <Text className="text-base font-bold text-primary-500 mt-2">
                     {intent === 'Giving Away'
                       ? 'FREE'

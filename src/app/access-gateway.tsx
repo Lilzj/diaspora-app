@@ -10,6 +10,7 @@ import { APPEAL_REASON_MIN_LENGTH, isAppealAlreadyOpenError, trustErrorMessage }
 import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useNotification } from '@/providers/notification-provider';
 import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
@@ -239,7 +240,7 @@ export default function AccessGatewayScreen() {
                   }}
                 >
                   {isCompleted ? (
-                    <Text style={{ color: fixedColours.white, fontSize: 11, fontWeight: '700' }}>✓</Text>
+                    <Icon name="checkmark" size="xs" color={fixedColours.white} />
                   ) : isActive ? (
                     <ActivityIndicator size="small" color={palettes.primary[500]} style={{ transform: [{ scale: 0.6 }] }} />
                   ) : (
@@ -300,7 +301,7 @@ export default function AccessGatewayScreen() {
           <View>
             <View className="items-center mb-6">
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Text className="text-3xl">🛡️</Text>
+                <Icon name="shield-checkmark-outline" size="lg" tone="primary" />
               </View>
               <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification Under Review</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
@@ -361,7 +362,7 @@ export default function AccessGatewayScreen() {
           <View>
             <View className="items-center mb-6">
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Text className="text-3xl">⚠️</Text>
+                <Icon name="warning-outline" size="lg" tone="warning" />
               </View>
               <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification Rejected</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
@@ -384,7 +385,10 @@ export default function AccessGatewayScreen() {
             {/* Appeal status tracking */}
             {isAppealInFlight ? (
               <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
-                <Text className="text-xs font-bold text-warning-default">⏳ Appeal Under Review</Text>
+                <View className="flex-row items-center gap-1">
+                  <Icon name="hourglass-outline" size="xs" tone="warning" />
+                  <Text className="text-xs font-bold text-warning-default">Appeal Under Review</Text>
+                </View>
                 <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                   Your priority appeal has been submitted and is currently inside the safety review queue. We will notify you once reviewed.
                 </Text>
@@ -412,10 +416,11 @@ export default function AccessGatewayScreen() {
                     {/* File picker simulation */}
                     <TouchableOpacity
                       onPress={() => setUploadedAppealDoc('additional_supporting_docs.pdf')}
-                      className="border border-dashed border-line p-4 rounded-2xl items-center justify-center mb-6"
+                      className="border border-dashed border-line p-4 rounded-2xl flex-row items-center justify-center gap-1 mb-6"
                     >
+                      <Icon name={uploadedAppealDoc ? 'document-text-outline' : 'attach'} size="xs" tone="muted" />
                       <Text className="text-xs font-bold text-content-muted">
-                        {uploadedAppealDoc ? `📄 ${uploadedAppealDoc}` : '📥 Attach supporting file (optional)'}
+                        {uploadedAppealDoc ?? 'Attach supporting file (optional)'}
                       </Text>
                     </TouchableOpacity>
 
@@ -451,7 +456,7 @@ export default function AccessGatewayScreen() {
           <View>
             <View className="items-center mb-6">
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Text className="text-3xl">⏳</Text>
+                <Icon name="hourglass-outline" size="lg" tone="primary" />
               </View>
               <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Appeal Review Active</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
@@ -486,7 +491,7 @@ export default function AccessGatewayScreen() {
           <View>
             <View className="items-center mb-6">
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Text className="text-3xl">🚨</Text>
+                <Icon name="alert-circle" size="lg" tone="error" />
               </View>
               <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Account Suspended</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">

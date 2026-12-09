@@ -20,6 +20,7 @@ import { router } from 'expo-router';
 
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { useMyOrganizations } from '@/hooks/community-life';
 import type { MyProgrammeOrganization } from '@/lib/api/community-programme-api';
 
@@ -97,9 +98,14 @@ export const OrganizationSwitcher: React.FC = () => {
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-1 mr-3">
-              <Text className="text-base font-bold text-content-primary" numberOfLines={1}>
-                {org.name} {org.isVerified ? '✓' : ''}
-              </Text>
+              <View className="flex-row items-center gap-1">
+                <Text className="flex-shrink text-base font-bold text-content-primary" numberOfLines={1}>
+                  {org.name}
+                </Text>
+                {org.isVerified ? (
+                  <Icon name="checkmark-circle" size="xs" tone="primary" accessibilityLabel="Verified" />
+                ) : null}
+              </View>
               <Text className="text-xs font-semibold text-content-muted mt-0.5">Your role: {org.role}</Text>
             </View>
           </View>

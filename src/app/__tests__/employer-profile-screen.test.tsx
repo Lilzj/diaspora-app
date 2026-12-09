@@ -7,6 +7,7 @@
  * tests render it against the server's `EmployerResponse`.
  */
 import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -154,7 +155,9 @@ describe('a candidate reading an employer', () => {
     given({ employer: okonkwo({ isVerified: true, verificationBadge: 'Verified business' }) });
     renderPage();
 
-    expect(screen.getByText('✓ Verified employer')).toBeTruthy();
+    // The tick is an icon beside the words now, not a character inside them (Wave 2c).
+    expect(screen.getByText('Verified employer')).toBeTruthy();
+    expect(screen.UNSAFE_getAllByType(Ionicons).map((icon) => icon.props.name)).toContain('checkmark-circle');
     expect(screen.getByText('Verified business')).toBeTruthy();
     expect(screen.queryByText('Not verified by Diaspora')).toBeNull();
   });

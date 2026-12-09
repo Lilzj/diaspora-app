@@ -3,10 +3,12 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon, type IconName } from '@/components/Icon';
+import { Tabs } from '@/components/Tabs';
 import { useLocalSearchParams } from 'expo-router';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -51,34 +53,24 @@ export default function ConversationMediaScreen() {
     setAttempt((count) => count + 1);
   };
 
-  const tabs = [
-    { key: 'images' as const, label: '📷 Photos', count: media.images.length },
-    { key: 'documents' as const, label: '📄 Docs', count: media.documents.length },
-    { key: 'voice' as const, label: '🎤 Voice', count: media.voice.length },
+  const tabs: { key: 'images' | 'documents' | 'voice'; label: string; icon: IconName; count: number }[] = [
+    { key: 'images', label: 'Photos', icon: 'camera-outline', count: media.images.length },
+    { key: 'documents', label: 'Docs', icon: 'document-text-outline', count: media.documents.length },
+    { key: 'voice', label: 'Voice', icon: 'mic-outline', count: media.voice.length },
   ];
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Media & Files" showBack />
 
-      {/* Tabs */}
-      <View className="flex-row bg-surface-card border-b border-faint px-4">
-        {tabs.map((tab) => (
-          <TouchableOpacity
-            key={tab.key}
-            onPress={() => setActiveTab(tab.key)}
-            className="mr-6 py-3"
-            activeOpacity={0.7}
-          >
-            <Text className={`text-xs font-bold ${activeTab === tab.key ? 'text-warning-default' : 'text-content-muted'}`}>
-              {tab.label} ({tab.count})
-            </Text>
-            {activeTab === tab.key && (
-              <View className="h-0.5 bg-amber-500 mt-1 rounded-full" />
-            )}
-          </TouchableOpacity>
-        ))}
-      </View>
+      {/* The selected tab was a warning-coloured label over an amber underline;
+          the shared tabs mark it with the selection underline (OD-7). */}
+      <Tabs
+        tabs={tabs.map((tab) => ({ value: tab.key, label: tab.label, icon: tab.icon, count: tab.count }))}
+        value={activeTab}
+        onChange={setActiveTab}
+        className="bg-surface-card"
+      />
 
       <ListState
         loading={isLoading}
@@ -109,7 +101,7 @@ export default function ConversationMediaScreen() {
             keyExtractor={(_, i) => String(i)}
             renderItem={({ item }) => (
               <View className="bg-surface-card border border-subtle rounded-xl mx-4 my-1.5 px-4 py-3 flex-row items-center">
-                <Text className="text-2xl mr-3">📄</Text>
+                <Icon name="document-text-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>{item.fileName}</Text>
                   <Text className="text-[11px] text-content-faint">
@@ -128,7 +120,7 @@ export default function ConversationMediaScreen() {
             renderItem={({ item }) => (
               <View className="bg-surface-card border border-subtle rounded-xl mx-4 my-1.5 px-4 py-3 flex-row items-center">
                 <View className="w-10 h-10 rounded-full bg-surface-muted border border-subtle items-center justify-center mr-3">
-                  <Text>🎤</Text>
+                  <Icon name="mic-outline" size="xs" tone="primary" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-primary">Voice Note</Text>

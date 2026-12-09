@@ -19,17 +19,21 @@
 //
 // What is left is presentation: grouping by the source the server named, an
 // icon for a Trust award (its label's own emoji, moved out of the title so it
-// shows once), an emoji for a catalogue icon name (`servedIcon`), and wording.
-// Since 4 Nov 2026 the creator's own read also carries the Trust badges still
-// to earn, each with the server's how-to-earn line as its description.
+// shows once), an icon for a catalogue icon name (`servedIconName`), and
+// wording. Since Wave 2c (9 Dec 2026) every icon is an Ionicons name that
+// `Icon` draws, never an emoji. Since 4 Nov 2026 the creator's own read also
+// carries the Trust badges still to earn, each with the server's how-to-earn
+// line as its description.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { isFlagEmoji, servedIcon, splitLeadingEmoji } from '@/lib/platform/served-icon';
+import type { IconName } from '@/components/Icon';
+import { isFlagEmoji, servedIconName, splitLeadingEmoji } from '@/lib/platform/served-icon';
 import type { CreatorReputationBadge } from '@/types/creator-economy';
 
 export interface BadgeItem {
   id: string;
-  icon: string;
+  /** For `Icon`. A name inside a `Text` prints as a word. */
+  iconName: IconName;
   title: string;
   /** The server's description. Absent when it sent none — never written here. */
   description?: string | null;
@@ -55,24 +59,24 @@ export function badgeSourceLabel(source: string): string {
 
 /**
  * Icons for Trust's award types, for a label that carries no emoji of its own.
- * Presentation only: an unknown type gets the generic medal, never a guess at
+ * Presentation only: an unknown type gets the generic ribbon, never a guess at
  * its meaning. Keyed by the server's `BadgeType` names, all fourteen.
  */
-const TRUST_BADGE_ICONS: Record<string, string> = {
-  PhoneVerified: '📱',
-  EmailVerified: '✉️',
-  CountryVerified: '🌍',
-  GovernmentIdVerified: '🪪',
-  ProfilePhoto: '📷',
-  ProviderVerified: '💼',
-  TopContributor: '🏆',
-  VerifiedMember: '✅',
-  TrustedContributor: '🏅',
-  CommunityGuide: '🧭',
-  VerifiedBusiness: '🏢',
-  VerifiedOrganization: '🏛️',
-  EarlyMember: '🌱',
-  Moderator: '⚖️',
+const TRUST_BADGE_ICONS: Record<string, IconName> = {
+  PhoneVerified: 'phone-portrait-outline',
+  EmailVerified: 'mail-outline',
+  CountryVerified: 'earth-outline',
+  GovernmentIdVerified: 'id-card-outline',
+  ProfilePhoto: 'camera-outline',
+  ProviderVerified: 'briefcase-outline',
+  TopContributor: 'trophy-outline',
+  VerifiedMember: 'checkmark-circle',
+  TrustedContributor: 'ribbon-outline',
+  CommunityGuide: 'compass-outline',
+  VerifiedBusiness: 'business-outline',
+  VerifiedOrganization: 'business-outline',
+  EarlyMember: 'leaf-outline',
+  Moderator: 'scale-outline',
 };
 
 /**
@@ -120,14 +124,16 @@ export function toBadgeItem(badge: CreatorReputationBadge): BadgeItem {
       : undefined;
 
   // Trust's labels lead with their emoji, and a country award with its flag
-  // ("🇳🇬 Nigeria Verified"): drawn beside an icon, that showed twice.
+  // ("🇳🇬 Nigeria Verified"): drawn beside an icon, that showed twice. The emoji
+  // comes off the title and picks the icon; a flag picks none, so a country
+  // award draws its type's, and its title still names the country.
   const { emoji, text } = splitLeadingEmoji(badge.label);
   const typeIcon = badge.source === 'trust' ? TRUST_BADGE_ICONS[badge.key] : undefined;
   const flagged = emoji !== null && isFlagEmoji(emoji);
 
   return {
     id: badge.badgeId,
-    icon: servedIcon(badge.icon, emoji ?? typeIcon ?? '🏅'),
+    iconName: servedIconName(badge.icon, servedIconName(emoji, typeIcon ?? 'ribbon-outline')),
     title: badge.countryCode && !flagged ? `${text} (${badge.countryCode})` : text,
     description: badge.description ?? null,
     isEarned: badge.isEarned,

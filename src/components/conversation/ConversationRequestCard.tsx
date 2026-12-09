@@ -6,6 +6,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import type { ConversationRequest } from '@/types/conversation';
 import { fixedColours } from '@/design-system/tokens';
 
@@ -16,12 +17,12 @@ interface Props {
   onBlock: () => void;
 }
 
-function getContextIcon(type: string): string {
-  const map: Record<string, string> = {
-    MarketplaceListing: '🛒', HousingListing: '🏠', JobOpportunity: '💼',
-    PrivateConversation: '💬', ProviderInquiry: '🍽️',
+function getContextIcon(type: string): IconName {
+  const map: Record<string, IconName> = {
+    MarketplaceListing: 'cart-outline', HousingListing: 'home-outline', JobOpportunity: 'briefcase-outline',
+    PrivateConversation: 'chatbubble-outline', ProviderInquiry: 'restaurant-outline',
   };
-  return map[type] || '💬';
+  return map[type] || 'chatbubble-outline';
 }
 
 export function ConversationRequestCard({ request, onAccept, onDecline, onBlock }: Props) {
@@ -34,7 +35,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
       
       {/* Request header */}
       <View className="bg-surface-muted border-b border-subtle px-4 py-2.5 flex-row items-center">
-        <Text className="text-sm mr-2">📩</Text>
+        <Icon name="mail-unread-outline" size="xs" tone="warning" style={{ marginRight: 8 }} />
         <Text className="text-xs font-bold text-warning-default">Message Request</Text>
         {!request.fromUser.trust.isVerified && (
           <View className="ml-auto bg-surface-muted border border-subtle px-2 py-0.5 rounded-full">
@@ -62,7 +63,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
 
       {/* Context */}
       <View className="mx-4 mb-3 bg-surface-background border border-subtle rounded-xl px-3 py-2 flex-row items-center">
-        <Text className="text-base mr-2">{getContextIcon(request.context.type)}</Text>
+        <Icon name={getContextIcon(request.context.type)} size="xs" tone="primary" style={{ marginRight: 8 }} />
         <View className="flex-1">
           <Text className="text-[11px] font-bold text-content-faint uppercase">About</Text>
           <Text className="text-xs font-semibold text-content-secondary" numberOfLines={1}>{request.context.entityTitle}</Text>

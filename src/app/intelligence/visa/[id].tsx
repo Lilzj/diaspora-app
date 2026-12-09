@@ -20,6 +20,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useVisaAdvisory } from '@/hooks/country-intelligence';
@@ -50,7 +51,7 @@ export default function VisaAdvisoryScreen() {
   if (!advisory) {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
-        <Text className="text-4xl mb-3">🛂</Text>
+        <Icon name="id-card-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           This advisory is not available
         </Text>
@@ -208,7 +209,7 @@ export default function VisaAdvisoryScreen() {
                   <Text className="text-xs font-bold text-content-secondary flex-1 mr-2">
                     Read a member’s guide to this process
                   </Text>
-                  <Text className="text-content-faint text-lg">›</Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" />
                 </TouchableOpacity>
               ))}
             </View>

@@ -33,6 +33,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import {
   MULTI_COMMUNITY_GAPS,
   areMultiCommunityGapsEnabled,
@@ -327,15 +328,18 @@ export function CommunityMetricFigure({
       </Text>
 
       {change ? (
-        <Text
-          style={{
-            color: change.value >= 0 ? tokens.color.success.default : tokens.color.text.secondary,
-          }}
-          className="text-[11px] font-bold mt-0.5"
-        >
-          {change.value >= 0 ? '▲' : '▼'} {Math.abs(change.value)}%
-          {change.source === 'simulated' ? ' (estimate)' : ''}
-        </Text>
+        <View className="flex-row items-center gap-1 mt-0.5">
+          <Icon name={change.value >= 0 ? 'caret-up' : 'caret-down'} size="xs" tone={change.value >= 0 ? 'success' : 'secondary'} />
+          <Text
+            style={{
+              color: change.value >= 0 ? tokens.color.success.default : tokens.color.text.secondary,
+            }}
+            className="text-[11px] font-bold"
+          >
+            {Math.abs(change.value)}%
+            {change.source === 'simulated' ? ' (estimate)' : ''}
+          </Text>
+        </View>
       ) : null}
     </View>
   );

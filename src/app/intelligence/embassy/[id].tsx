@@ -19,6 +19,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Image } from 'expo-image';
 
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useEmbassy } from '@/hooks/country-intelligence';
@@ -52,7 +53,7 @@ export default function EmbassyDetailScreen() {
   if (!embassy) {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
-        <Text className="text-4xl mb-3">🏛️</Text>
+        <Icon name="business-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           This mission is not available
         </Text>
@@ -97,7 +98,7 @@ export default function EmbassyDetailScreen() {
                   {embassy.emergencyTelephone}
                 </Text>
               </View>
-              <Text className="text-2xl">📞</Text>
+              <Icon name="call-outline" size="md" tone="primary" />
             </TouchableOpacity>
           ) : null}
 
@@ -113,7 +114,10 @@ export default function EmbassyDetailScreen() {
               {embassy.city ? ` · ${embassy.city}` : ''} · Serving {embassy.servesCountryCode}
             </Text>
             {embassy.isVerified ? (
-              <Text className="text-[11px] font-bold text-success-default ml-2">🛡️ VERIFIED</Text>
+              <View className="flex-row items-center gap-1 ml-2">
+                <Icon name="shield-checkmark" size="xs" tone="success" />
+                <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
+              </View>
             ) : null}
           </View>
 
@@ -223,7 +227,7 @@ export default function EmbassyDetailScreen() {
             <Text className="text-xs font-bold text-content-secondary">
               Entry rules for {embassy.countryCode}
             </Text>
-            <Text className="text-content-faint text-lg">›</Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" />
           </TouchableOpacity>
         </View>
       </ScrollEndScrollView>

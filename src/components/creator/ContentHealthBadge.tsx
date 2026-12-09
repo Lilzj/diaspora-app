@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { useSchemeColours } from '@/design-system';
 import { HealthStatusLevel } from '@/types/creator';
 
 interface ContentHealthBadgeProps {
@@ -25,11 +26,12 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
   onPress,
   showDetails = true,
 }) => {
+  const colours = useSchemeColours();
   const getStatusConfig = (level: HealthStatusLevel) => {
     switch (level) {
       case 'healthy':
         return {
-          icon: '🟢',
+          dot: 'success' as const,
           label: 'Healthy',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-success-default',
@@ -37,7 +39,7 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
         };
       case 'needs_attention':
         return {
-          icon: '🟡',
+          dot: 'warning' as const,
           label: 'Needs Attention',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-warning-default',
@@ -45,7 +47,7 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
         };
       case 'expiring_soon':
         return {
-          icon: '🟠',
+          dot: 'warning' as const,
           label: 'Expiring Soon',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-warning-default',
@@ -53,7 +55,7 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
         };
       case 'action_required':
         return {
-          icon: '🔴',
+          dot: 'error' as const,
           label: 'Action Required',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-error-default',
@@ -88,7 +90,10 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
       activeOpacity={0.7}
       className={`flex-row items-center border rounded-xl px-2.5 py-1 ${config.bg}`}
     >
-      <Text className="text-xs mr-1">{config.icon}</Text>
+      <View
+        className="mr-1"
+        style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours[config.dot] }}
+      />
       <Text className={`text-[11px] font-bold ${config.text} uppercase tracking-tight`}>
         {config.label}
       </Text>

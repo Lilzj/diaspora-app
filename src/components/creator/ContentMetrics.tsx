@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { UnifiedContentItem } from '@/types/creator';
+import { Icon } from '@/components/Icon';
 
 interface ContentMetricsProps {
   item: UnifiedContentItem;
@@ -9,45 +10,46 @@ interface ContentMetricsProps {
 export const ContentMetrics: React.FC<ContentMetricsProps> = ({ item }) => {
   return (
     <View className="flex-row flex-wrap items-center gap-3 mt-2">
-      <View className="flex-row items-center">
-        <Text className="text-[11px] text-content-faint mr-1">👁️</Text>
+      {/* The first four numbers have no word beside them, so their icons are labelled. */}
+      <View className="flex-row items-center gap-1">
+        <Icon name="eye-outline" size="xs" tone="tertiary" accessibilityLabel="Views" />
         <Text className="text-[11px] font-bold text-content-tertiary">{item.views}</Text>
       </View>
 
-      <View className="flex-row items-center">
-        <Text className="text-[11px] text-content-faint mr-1">🔖</Text>
+      <View className="flex-row items-center gap-1">
+        <Icon name="bookmark-outline" size="xs" tone="tertiary" accessibilityLabel="Bookmarks" />
         <Text className="text-[11px] font-bold text-content-tertiary">{item.bookmarks}</Text>
       </View>
 
-      <View className="flex-row items-center">
-        <Text className="text-[11px] text-content-faint mr-1">💬</Text>
+      <View className="flex-row items-center gap-1">
+        <Icon name="chatbubble-outline" size="xs" tone="tertiary" accessibilityLabel="Comments" />
         <Text className="text-[11px] font-bold text-content-tertiary">{item.commentsCount}</Text>
       </View>
 
-      <View className="flex-row items-center">
-        <Text className="text-[11px] text-content-faint mr-1">✉️</Text>
+      <View className="flex-row items-center gap-1">
+        <Icon name="mail-outline" size="xs" tone="tertiary" accessibilityLabel="Messages" />
         <Text className="text-[11px] font-bold text-content-tertiary">
           {item.messagesCount} {item.unreadMessagesCount > 0 && `(${item.unreadMessagesCount} unread)`}
         </Text>
       </View>
 
       {item.offersCount !== undefined && (
-        <View className="flex-row items-center">
-          <Text className="text-[11px] text-content-faint mr-1">🏷️</Text>
+        <View className="flex-row items-center gap-1">
+          <Icon name="pricetag-outline" size="xs" tone="warning" />
           <Text className="text-[11px] font-bold text-warning-default">{item.offersCount} offers</Text>
         </View>
       )}
 
       {item.applicantsCount !== undefined && (
-        <View className="flex-row items-center">
-          <Text className="text-[11px] text-content-faint mr-1">👤</Text>
+        <View className="flex-row items-center gap-1">
+          <Icon name="person-outline" size="xs" tone="info" />
           <Text className="text-[11px] font-bold text-info-default">{item.applicantsCount} applicants</Text>
         </View>
       )}
 
       {item.applicationsCount !== undefined && (
-        <View className="flex-row items-center">
-          <Text className="text-[11px] text-content-faint mr-1">📄</Text>
+        <View className="flex-row items-center gap-1">
+          <Icon name="document-text-outline" size="xs" tone="success" />
           <Text className="text-[11px] font-bold text-success-default">{item.applicationsCount} applications</Text>
         </View>
       )}

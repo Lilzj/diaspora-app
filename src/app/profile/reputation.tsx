@@ -27,6 +27,7 @@ import { HOW_TO_EARN_WITHOUT_RULES, waysToEarn, waysToLose } from '@/lib/domain/
 import { XP_IS_NOT_MONEY } from '@/lib/platform/reward-copy';
 import { ReputationDimensionCard, type ReputationBreakdownRow } from '@/components/ReputationDimension';
 import { ReputationBadge } from '@/components/ReputationBadge';
+import { Icon } from '@/components/Icon';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputation';
@@ -94,8 +95,8 @@ export default function ReputationDashboard() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
         <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-          <TouchableOpacity onPress={() => backOr()} className="mr-4">
-            <Text className="text-xl text-content-tertiary">←</Text>
+          <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
+            <Icon name="arrow-back" size="md" tone="tertiary" />
           </TouchableOpacity>
           <Text className="text-2xl font-bold text-content-primary tracking-tight">
             Reputation Progression
@@ -107,7 +108,7 @@ export default function ReputationDashboard() {
           </View>
         ) : (
           <View className="flex-1 items-center justify-center px-8">
-            <Text className="text-3xl mb-2">📉</Text>
+            <Icon name="trending-down-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
             <Text className="text-sm font-bold text-content-strong text-center">
               We could not load your reputation
             </Text>
@@ -154,8 +155,8 @@ export default function ReputationDashboard() {
       
       {/* Top Header */}
       <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4">
-          <Text className="text-xl text-content-tertiary">←</Text>
+        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-content-primary tracking-tight">Reputation Progression</Text>
       </View>
@@ -191,7 +192,7 @@ export default function ReputationDashboard() {
 
         {/* How to earn XP — from `GET /trust/reputation/rules`; see lib/reputation-rules.ts */}
         <View className="bg-surface-muted border border-subtle rounded-3xl p-4 mb-6">
-          <Text className="text-xs font-bold text-info-default mb-1">💡 How to earn XP & leveling up</Text>
+          <Text className="text-xs font-bold text-info-default mb-1">How to earn XP & leveling up</Text>
           <ListState
             loading={rulesLoading}
             loadingLabel="Loading how XP is earned"

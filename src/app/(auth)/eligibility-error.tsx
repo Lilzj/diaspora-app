@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { allCountries } from '@/lib/reference/countries';
 import { detectCountry, setSimulatedCountry } from '@/lib/location/detect-country';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -116,7 +117,7 @@ export default function EligibilityErrorScreen() {
       <ScrollView className="flex-1 p-6" contentContainerStyle={{ justifyContent: 'center', minHeight: '90%', paddingBottom: bottomInset }}>
         <View className="items-center mb-8">
           <View className="w-24 h-24 rounded-full bg-surface-muted items-center justify-center mb-6">
-            <Text className="text-4xl">⚠️</Text>
+            <Icon name="warning-outline" size="xl" tone="warning" />
           </View>
 
           {params.errorType === 'origin_match' ? (
@@ -203,8 +204,8 @@ export default function EligibilityErrorScreen() {
               onPress={() => setShowDevOverrides(!showDevOverrides)}
               className="bg-surface-muted rounded-xl py-3 px-4 flex-row justify-between items-center"
             >
-              <Text className="text-xs font-bold text-content-tertiary">🛠️ Developer Sandbox Spoof Controls</Text>
-              <Text className="text-xs text-content-muted">{showDevOverrides ? '▲' : '▼'}</Text>
+              <Text className="text-xs font-bold text-content-tertiary">Developer Sandbox Spoof Controls</Text>
+              <Icon name={showDevOverrides ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
             </TouchableOpacity>
 
             {showDevOverrides && (

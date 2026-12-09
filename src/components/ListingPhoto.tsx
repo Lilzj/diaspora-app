@@ -45,6 +45,7 @@ import { Image } from 'expo-image';
 import type { ImageStyle, StyleProp, ViewStyle } from 'react-native';
 
 import { photoUriOf, type MediaImageVariant } from '@/lib/platform/media-url';
+import { Icon } from './Icon';
 
 interface ListingPhotoProps {
   /**
@@ -120,7 +121,7 @@ export function ListingPhoto({
         accessibilityRole="image"
         accessibilityLabel="Photo unavailable"
       >
-        <Text className="text-lg opacity-40">🖼️</Text>
+        <Icon name="image-outline" size="sm" tone="faint" />
         {showLabel && (
           <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-1">
             Photo unavailable
@@ -141,7 +142,7 @@ export function ListingPhoto({
       accessibilityRole="image"
       accessibilityLabel={label}
     >
-      <Text className="text-lg opacity-40">🖼️</Text>
+      <Icon name="image-outline" size="sm" tone="faint" />
       {showLabel && (
         <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-1">
           {label}

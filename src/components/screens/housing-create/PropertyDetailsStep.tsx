@@ -162,6 +162,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
             <Chip
               key={opt.value}
               label={opt.label}
+              icon={opt.icon}
               size="sm"
               selected={isSel}
               onPress={() => setSelectedLifestyleMatches({

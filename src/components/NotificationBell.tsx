@@ -21,10 +21,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 
 import { CountBadge } from '@/components/CountBadge';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { useUnreadNotificationCount } from '@/hooks/notifications';
 
@@ -65,9 +66,11 @@ export function NotificationBell() {
       accessibilityRole="button"
       accessibilityLabel={unreadAccessibilityLabel(show ? total : 0)}
       onPress={() => router.push('/notifications')}
+      // The emoji's line height made the button 44 tall; the icon is 36 with its padding.
+      hitSlop={4}
       className="p-2 active:opacity-60"
     >
-      <Text className="text-xl">🔔</Text>
+      <Icon name="notifications-outline" size="sm" tone="primary" />
 
       {/* 15 Sep 2026: the badge sized itself to its minimum and Android cut
           "10" down to "…". `CountBadge` sets its width from the digits and never

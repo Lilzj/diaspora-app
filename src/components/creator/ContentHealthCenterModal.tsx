@@ -4,7 +4,9 @@ import { useContentManagementStore } from '@/store/content-management';
 import { UnifiedContentItem } from '@/types/creator';
 import Svg, { Circle } from 'react-native-svg';
 import { palettes } from '@/design-system/tokens';
+import { useSchemeColours } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 
 interface ContentHealthCenterModalProps {
@@ -19,6 +21,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
   onSelectAction,
 }) => {
   const { items, getHealthStats } = useContentManagementStore();
+  const colours = useSchemeColours();
   const stats = getHealthStats();
 
   const unhealthyItems = items.filter((i) => i.healthStatus !== 'healthy');
@@ -97,22 +100,40 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Status Categories</Text>
         <View className="flex-row flex-wrap gap-2.5 mb-6">
           <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-            <Text className="text-sm font-bold text-success-default">🟢 Healthy ({stats.healthy})</Text>
+            <View className="flex-row items-center gap-1">
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.success }} />
+              <Text className="flex-shrink text-sm font-bold text-success-default">Healthy ({stats.healthy})</Text>
+            </View>
             <Text className="text-[11px] text-content-muted mt-0.5">Active & receiving engagement</Text>
           </View>
 
           <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-            <Text className="text-sm font-bold text-warning-default">🟡 Needs Attention ({stats.needsAttention})</Text>
+            <View className="flex-row items-center gap-1">
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.warning }} />
+              <Text className="flex-shrink text-sm font-bold text-warning-default">
+                Needs Attention ({stats.needsAttention})
+              </Text>
+            </View>
             <Text className="text-[11px] text-content-muted mt-0.5">No messages in last 10 days</Text>
           </View>
 
           <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-            <Text className="text-sm font-bold text-warning-default">🟠 Expiring Soon ({stats.expiringSoon})</Text>
+            <View className="flex-row items-center gap-1">
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.warning }} />
+              <Text className="flex-shrink text-sm font-bold text-warning-default">
+                Expiring Soon ({stats.expiringSoon})
+              </Text>
+            </View>
             <Text className="text-[11px] text-content-muted mt-0.5">Event or listing nearing expiry</Text>
           </View>
 
           <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
-            <Text className="text-sm font-bold text-error-default">🔴 Action Required ({stats.actionRequired})</Text>
+            <View className="flex-row items-center gap-1">
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.error }} />
+              <Text className="flex-shrink text-sm font-bold text-error-default">
+                Action Required ({stats.actionRequired})
+              </Text>
+            </View>
             <Text className="text-[11px] text-content-muted mt-0.5">User report / status conflict</Text>
           </View>
         </View>
@@ -134,7 +155,10 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
 
             {(item.healthRecommendations ?? []).map((rec) => (
               <View key={rec.id} className="bg-surface-background border border-faint rounded-xl p-3 mt-2">
-                <Text className="text-xs font-bold text-content-strong mb-0.5">💡 {rec.title}</Text>
+                <View className="flex-row items-center gap-1 mb-0.5">
+                  <Icon name="bulb-outline" size="xs" tone="strong" />
+                  <Text className="flex-shrink text-xs font-bold text-content-strong">{rec.title}</Text>
+                </View>
                 {rec.description ? (
                   <Text className="text-[11px] text-content-tertiary leading-relaxed mb-2">{rec.description}</Text>
                 ) : null}
@@ -157,7 +181,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
 
         {unhealthyItems.length === 0 && (
           <View className="items-center py-8 bg-surface-background rounded-2xl border border-subtle">
-            <Text className="text-3xl mb-2">🎉</Text>
+            <Icon name="sparkles-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
             <Text className="text-xs font-bold text-content-strong">All Content is Healthy!</Text>
             <Text className="text-[11px] text-content-faint mt-1">No action required at this time.</Text>
           </View>

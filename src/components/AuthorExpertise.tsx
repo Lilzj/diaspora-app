@@ -8,6 +8,7 @@ import { ReputationBadge } from './ReputationBadge';
 import { FollowButton } from './FollowButton';
 import { Avatar } from './Avatar';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
+import { Icon } from './Icon';
 import { useLiveFollowerCount } from '@/hooks/community-social';
 
 interface AuthorExpertiseProps {
@@ -118,8 +119,8 @@ export function AuthorExpertise({
 
       {/* Expertise */}
       {expertiseCategories.length > 0 && (
-        <View className="flex-row flex-wrap mt-2">
-          <Text className="text-xs text-content-muted mr-1">📚</Text>
+        <View className="flex-row flex-wrap items-center mt-2">
+          <Icon name="library-outline" size="xs" tone="muted" style={{ marginRight: 4 }} />
           <Text className="text-xs text-content-tertiary">
             {expertiseCategories.join(', ')}
           </Text>
@@ -127,9 +128,12 @@ export function AuthorExpertise({
       )}
 
       {/* Followers */}
-      <Text className="text-xs text-content-faint mt-2">
-        👥 {followers.toLocaleString()} {followers === 1 ? 'follower' : 'followers'}
-      </Text>
+      <View className="flex-row items-center gap-1 mt-2">
+        <Icon name="people-outline" size="xs" tone="faint" />
+        <Text className="text-xs text-content-faint">
+          {followers.toLocaleString()} {followers === 1 ? 'follower' : 'followers'}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 }

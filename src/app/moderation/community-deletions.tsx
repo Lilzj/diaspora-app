@@ -175,7 +175,7 @@ export default function CommunityDeletionReviewScreen() {
           </View>
         ) : queue.requests.length === 0 ? (
           <EmptyState
-            icon="✅"
+            icon="checkmark-circle-outline"
             title="Nothing waiting"
             description="No community is waiting on a decision from Diaspora."
           />

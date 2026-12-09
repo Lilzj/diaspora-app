@@ -9,6 +9,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { JobCardSkeleton } from '@/components/Skeleton';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { LockedFeatureCard, useCommunityAccess } from '@/components/FeatureGate';
@@ -77,7 +78,9 @@ function DiscoverSkeleton({ activeTab }: { activeTab: string }) {
 function CommunityLifeIntro() {
   return (
     <View className="bg-surface-card border border-subtle rounded-3xl p-6 items-center py-10 shadow-sm">
-      <Text className="text-5xl mb-4">🎉</Text>
+      <View className="mb-4">
+        <Icon name="sparkles-outline" size="xl" tone="primary" />
+      </View>
       <Text className="text-lg font-bold text-content-primary text-center tracking-tight">Introducing Community Life!</Text>
       <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed max-w-[280px] mb-6">
         Discover local events, follow trusted organizations, access shared community calendars, and build belonging near you.

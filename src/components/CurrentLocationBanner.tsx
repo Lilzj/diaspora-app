@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PlatformLocation, locationLabel } from '@/store/location';
+import { Button } from './Button';
 import { palettes, statusColours } from '@/design-system/tokens';
 
 interface CurrentLocationBannerProps {
@@ -33,14 +34,7 @@ export function CurrentLocationBanner({
             </Text>
           </View>
         </View>
-        <TouchableOpacity
-          onPress={onActionPress}
-          className="bg-amber-600 px-3.5 py-2 rounded-xl active:bg-amber-700"
-        >
-          <Text className="text-white font-bold text-[11px] uppercase">
-            Change
-          </Text>
-        </TouchableOpacity>
+        <Button label="Change" variant="outline" size="sm" fullWidth={false} onPress={onActionPress} />
       </View>
     );
   }

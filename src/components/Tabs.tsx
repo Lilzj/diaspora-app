@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { tv } from 'tailwind-variants';
+import { Icon, type IconName } from './Icon';
 
 /**
  * Top tabs: the views of one screen, such as Discover's Providers, Jobs and
@@ -40,6 +41,8 @@ const tabLabel = tv({
 export interface TabItem<T extends string> {
   value: T;
   label: string;
+  /** Drawn before the label in the label's own colour. The label still says what the tab is. */
+  icon?: IconName;
   /** A count after the label, such as unread items. */
   count?: number;
   testID?: string;
@@ -85,9 +88,12 @@ export function Tabs<T extends string>({
         accessibilityState={{ selected }}
         testID={item.testID}
       >
-        <Text className={tabLabel({ selected })} numberOfLines={1}>
-          {item.count === undefined ? item.label : `${item.label} (${item.count})`}
-        </Text>
+        <View className="flex-row items-center gap-1.5">
+          {item.icon ? <Icon name={item.icon} size="xs" tone={selected ? 'primary' : 'muted'} /> : null}
+          <Text className={tabLabel({ selected })} numberOfLines={1}>
+            {item.count === undefined ? item.label : `${item.label} (${item.count})`}
+          </Text>
+        </View>
       </Pressable>
     );
   });

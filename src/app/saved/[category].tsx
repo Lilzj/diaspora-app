@@ -38,6 +38,7 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SAVED_COLLECTION_CONFIG, type SavedContentType } from '@/types/saved';
 import { useSavedStore } from '@/store/saved';
+import { Icon } from '@/components/Icon';
 import { ScrollEndFlashList, ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -57,10 +58,10 @@ function SavedHeader({ category }: { category: string | undefined }) {
   const config = SAVED_COLLECTION_CONFIG[category as keyof typeof SAVED_COLLECTION_CONFIG];
   return (
     <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-      <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button">
-        <Text className="text-xl text-content-tertiary">←</Text>
+      <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
+        <Icon name="arrow-back" size="md" tone="tertiary" />
       </TouchableOpacity>
-      <Text className="text-xl mr-2">{config?.icon}</Text>
+      {config ? <Icon name={config.iconName} size="sm" tone="primary" style={{ marginRight: 8 }} /> : null}
       <Text className="text-xl font-bold text-content-primary">{config?.label}</Text>
     </View>
   );
@@ -78,7 +79,7 @@ function SavedRow({ title, subtitle, onPress }: { title: string; subtitle?: stri
         <Text className="text-[13px] font-bold text-content-primary">{title}</Text>
         {subtitle ? <Text className="text-[11px] text-content-muted mt-0.5">{subtitle}</Text> : null}
       </View>
-      <Text className="text-content-tertiary text-xs font-bold">›</Text>
+      <Icon name="chevron-forward" size="xs" tone="tertiary" />
     </TouchableOpacity>
   );
 }

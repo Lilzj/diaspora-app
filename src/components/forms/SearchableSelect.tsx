@@ -15,14 +15,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { DropdownList } from '@/components/forms/DropdownList';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { palettes } from '@/design-system/tokens';
 
 export interface SelectOption {
   key: string;
   label: string;
-  /** An emoji shown before the label, if the caller has one. */
-  icon?: string | null;
+  /** An icon shown before the label, if the caller has one: a name, not an emoji (Wave 2c, VI-010). */
+  icon?: IconName | null;
   /** A second line, e.g. the parent category. */
   hint?: string | null;
 }
@@ -83,7 +83,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
   const summary = selected
     .map((key) => options.find((option) => option.key === key))
     .filter((option): option is SelectOption => !!option)
-    .map((option) => `${option.icon ? `${option.icon} ` : ''}${option.label}`)
+    .map((option) => option.label)
     .join(', ');
 
   const pick = (key: string) => {
@@ -108,7 +108,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
         <Text className={`flex-1 text-sm font-bold ${summary ? 'text-content-primary' : 'text-content-muted'}`} numberOfLines={2}>
           {summary || placeholder}
         </Text>
-        <Text className="text-content-faint ml-2">{open ? '▲' : '▼'}</Text>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" style={{ marginLeft: 8 }} />
       </TouchableOpacity>
 
       {open ? (
@@ -138,9 +138,11 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
                       // Marked by its border as well as its text and check.
                       className={`flex-row items-center px-3 py-3 rounded-xl border-2 ${isOn ? 'border-selection-indicator' : 'border-transparent'}`}
                     >
+                      {option.icon ? (
+                        <Icon name={option.icon} size="xs" tone={isOn ? 'primary' : 'secondary'} style={{ marginRight: 8 }} />
+                      ) : null}
                       <View className="flex-1">
                         <Text className={`text-sm ${isOn ? 'font-bold text-content-primary' : 'font-semibold text-content-secondary'}`}>
-                          {option.icon ? `${option.icon} ` : ''}
                           {option.label}
                         </Text>
                         {option.hint ? <Text className="text-[11px] text-content-muted">{option.hint}</Text> : null}

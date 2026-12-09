@@ -8,19 +8,28 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import type { ConversationTrustProfile } from '@/types/conversation';
+import { fixedColours } from '@/design-system/tokens';
+import { Icon } from '@/components/Icon';
 
 interface Props {
   trust: ConversationTrustProfile;
   displayName: string;
 }
 
+/** Five stars: whole, then a half for a part, then empty. The figure beside it says the rating. */
 function StarRating({ rating }: { rating: number }) {
   return (
-    <Text className="text-amber-500" style={{ fontSize: 12 }}>
+    <View className="flex-row">
       {Array.from({ length: 5 }, (_, i) =>
-        i < Math.floor(rating) ? '★' : i < rating ? '⭐' : '☆'
-      ).join('')}
-    </Text>
+        i < Math.floor(rating) ? (
+          <Icon key={i} name="star" size="xs" tone="primary" />
+        ) : i < rating ? (
+          <Icon key={i} name="star-half" size="xs" tone="primary" />
+        ) : (
+          <Icon key={i} name="star-outline" size="xs" tone="muted" />
+        )
+      )}
+    </View>
   );
 }
 
@@ -30,8 +39,9 @@ export function TrustBanner({ trust, displayName }: Props) {
       {/* Header Row */}
       <View className="flex-row items-center mb-3">
         {trust.isVerified && (
-          <View className="bg-teal-600 rounded-full px-2.5 py-1 mr-2 flex-row items-center">
-            <Text className="text-white font-bold text-[11px]">✓ {trust.verificationLabel || 'Diaspora Verified'}</Text>
+          <View className="bg-teal-600 rounded-full px-2.5 py-1 mr-2 flex-row items-center gap-1">
+            <Icon name="checkmark-circle" size="xs" color={fixedColours.white} />
+            <Text className="text-white font-bold text-[11px]">{trust.verificationLabel || 'Diaspora Verified'}</Text>
           </View>
         )}
         {trust.reputationLevel && (
@@ -52,7 +62,10 @@ export function TrustBanner({ trust, displayName }: Props) {
 
         {trust.responseTime && (
           <View>
-            <Text className="text-xs font-bold text-content-strong">⚡ {trust.responseTime}</Text>
+            <View className="flex-row items-center gap-1">
+              <Icon name="flash-outline" size="xs" tone="strong" />
+              <Text className="text-xs font-bold text-content-strong">{trust.responseTime}</Text>
+            </View>
             <Text className="text-[11px] text-content-muted font-semibold">Response time</Text>
           </View>
         )}

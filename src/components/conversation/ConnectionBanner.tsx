@@ -7,14 +7,15 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Animated } from 'react-native';
 import type { ConnectionState } from '@/types/conversation';
 import { fixedColours, statusColours } from '@/design-system/tokens';
+import { Icon, type IconName } from '@/components/Icon';
 
 interface Props {
   state: ConnectionState;
 }
 
-const BANNER_CONFIG: Record<ConnectionState, { label: string; bg: string; text: string; show: boolean }> = {
+const BANNER_CONFIG: Record<ConnectionState, { label: string; icon?: IconName; bg: string; text: string; show: boolean }> = {
   connecting: { label: 'Connecting...', bg: statusColours.warning.solid, text: fixedColours.white, show: true },
-  connected: { label: '✓ Connected', bg: statusColours.success.solid, text: fixedColours.white, show: true },
+  connected: { label: 'Connected', icon: 'checkmark', bg: statusColours.success.solid, text: fixedColours.white, show: true },
   disconnected: { label: 'Connection lost', bg: statusColours.error.solid, text: fixedColours.white, show: true },
   reconnecting: { label: 'Reconnecting...', bg: statusColours.warning.solid, text: fixedColours.white, show: true },
 };
@@ -53,9 +54,10 @@ export function ConnectionBanner({ state }: Props) {
   return (
     <Animated.View style={{ opacity }}>
       <View
-        className="items-center justify-center py-1.5"
+        className="flex-row items-center justify-center gap-1 py-1.5"
         style={{ backgroundColor: config.bg }}
       >
+        {config.icon ? <Icon name={config.icon} size="xs" color={config.text} /> : null}
         <Text style={{ color: config.text, fontSize: 12, fontWeight: '700' }}>
           {config.label}
         </Text>

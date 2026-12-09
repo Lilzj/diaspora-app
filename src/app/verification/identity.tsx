@@ -30,6 +30,7 @@ import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { FilterChips } from '@/components/Chip';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useAuthStore } from '@/store/auth';
@@ -180,7 +181,7 @@ export default function IdentityVerificationScreen() {
         {step === 'intro' && (
           <View className="items-center">
             <View className="w-20 h-20 bg-surface-muted rounded-full items-center justify-center mb-6 border border-subtle">
-              <Text className="text-4xl">🆔</Text>
+              <Icon name="id-card-outline" size="xl" tone="primary" />
             </View>
             <Text className="text-2xl font-bold text-content-primary text-center mb-3 tracking-tight">
               Secure Identity Verification
@@ -191,7 +192,7 @@ export default function IdentityVerificationScreen() {
             </Text>
 
             <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-8">
-              <Text className="text-xs font-bold text-content-strong mb-3">🛡️ Safe & Protected Data</Text>
+              <Text className="text-xs font-bold text-content-strong mb-3">Safe & Protected Data</Text>
               <View className="gap-3">
                 <Text className="text-xs text-content-muted leading-relaxed">
                   • Encrypted transfer and secure hosting.
@@ -216,24 +217,24 @@ export default function IdentityVerificationScreen() {
             <Text className="text-xs text-content-faint mb-6 uppercase tracking-wider font-semibold">Government-issued document required</Text>
 
             <View className="gap-3">
-              {[
-                { id: 'Passport' as const, name: 'Passport', icon: '🛂' },
-                { id: 'DriverLicense' as const, name: 'Driving License', icon: '🪪' },
-                { id: 'NationalId' as const, name: 'National Identity Card', icon: '💳' },
-                { id: 'WorkPermit' as const, name: 'Work Permit', icon: '💼' },
-                { id: 'ResidencePermit' as const, name: 'Residence Permit', icon: '🏠' },
-                { id: 'StudentPermit' as const, name: 'Student Permit', icon: '🎓' },
-              ].map((item) => (
+              {([
+                { id: 'Passport', name: 'Passport', icon: 'id-card-outline' },
+                { id: 'DriverLicense', name: 'Driving License', icon: 'id-card-outline' },
+                { id: 'NationalId', name: 'National Identity Card', icon: 'card-outline' },
+                { id: 'WorkPermit', name: 'Work Permit', icon: 'briefcase-outline' },
+                { id: 'ResidencePermit', name: 'Residence Permit', icon: 'home-outline' },
+                { id: 'StudentPermit', name: 'Student Permit', icon: 'school-outline' },
+              ] as const).map((item) => (
                 <TouchableOpacity
                   key={item.id}
                   onPress={() => handleSelectDoc(item.id)}
                   className="bg-surface-background border border-subtle rounded-2xl p-5 flex-row items-center justify-between"
                 >
                   <View className="flex-row items-center">
-                    <Text className="text-2xl mr-4">{item.icon}</Text>
+                    <Icon name={item.icon} size="md" tone="primary" style={{ marginRight: 16 }} />
                     <Text className="text-base font-bold text-content-primary">{item.name}</Text>
                   </View>
-                  <Text className="text-content-faint text-lg">›</Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" />
                 </TouchableOpacity>
               ))}
             </View>
@@ -333,7 +334,7 @@ export default function IdentityVerificationScreen() {
         {step === 'submitted' && (
           <View className="items-center">
             <View className="w-20 h-20 bg-surface-muted rounded-full items-center justify-center mb-6 border-4 border-info-default">
-              <Text className="text-4xl">⏳</Text>
+              <Icon name="hourglass-outline" size="xl" tone="info" />
             </View>
             <Text className="text-2xl font-bold text-content-primary text-center mb-2 tracking-tight">
               Documents received

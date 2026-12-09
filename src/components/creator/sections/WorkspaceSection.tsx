@@ -43,6 +43,7 @@ import { useAuthStore } from '@/store/auth';
 import type { ScreenList } from '@/components/layout/screen-list';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { ArchiveCard } from '@/components/creator/ArchiveCard';
 import { BulkActionToolbar } from '@/components/creator/BulkActionToolbar';
@@ -185,7 +186,7 @@ export function useWorkspaceSection(
             && !timelineStore.isUnavailable
             && timelineStore.events.length === 0 && (
             <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
-              <Text className="text-3xl mb-2">🕓</Text>
+              <Icon name="time-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
               <Text className="text-xs font-bold text-content-strong text-center">
                 {timelineStore.isCreator
                   ? 'Nothing recognised yet'
@@ -207,7 +208,7 @@ export function useWorkspaceSection(
         <View className="px-5">
           {!timelineStore.isLoading && timelineStore.isUnavailable && (
             <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
-              <Text className="text-3xl mb-2">⚠️</Text>
+              <Icon name="warning-outline" size="lg" tone="warning" style={{ marginBottom: 8 }} />
               <Text className="text-xs font-bold text-content-strong text-center">
                 Your activity history could not be loaded
               </Text>
@@ -562,7 +563,7 @@ function WorkspaceSectionHeader({
 
           {draftItems.length === 0 && draftStore.drafts.length === 0 && deviceDrafts.drafts.length === 0 && (
             <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
-              <Text className="text-3xl mb-2">✏️</Text>
+              <Icon name="pencil-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
               {/* Was "Diaspora cannot list your drafts yet — there is no route
                   for them". `GET /guides/mine/drafts` is that route and answers
                   200, and `GET /guides/mine` carries the same rows with their
@@ -591,7 +592,7 @@ function WorkspaceSectionHeader({
 
           {contentStore.archivedItems.length === 0 && (
             <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
-              <Text className="text-3xl mb-2">📦</Text>
+              <Icon name="archive-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
               {/* Was "Diaspora cannot list your archive yet — no route serves
                   archived content". The three listing routes bind
                   `status=Archived`, and `fetchWorkspaceArchive` asks all three,
@@ -626,7 +627,7 @@ function WorkspaceSectionHeader({
 
           {filteredContentItems.length === 0 && viewMode === 'grid' && (
             <View className="items-center py-12 bg-surface-card border border-subtle rounded-3xl p-6 my-4">
-              <Text className="text-4xl mb-3">🎨</Text>
+              <Icon name="color-palette-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
               {/* Was "Diaspora cannot list your published content yet — no
                   route serves a creator's own items". Four routes do, and this
                   list is read from them. An empty list is now either an empty

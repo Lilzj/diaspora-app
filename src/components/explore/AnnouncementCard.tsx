@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ReleaseAnnouncement } from '@/types/explore';
+import { ReleaseAnnouncement, ReleaseItem } from '@/types/explore';
 import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 
 interface AnnouncementCardProps {
   announcement: ReleaseAnnouncement;
@@ -60,7 +61,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Dismiss release card"
         >
-          <Text className="text-xs text-content-faint font-bold">✕</Text>
+          <Icon name="close" size="xs" tone="faint" />
         </TouchableOpacity>
       </View>
 
@@ -76,11 +77,11 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
       {/* Highlights List (Show first 3 items maximum) */}
       <View className="flex-col gap-2 mb-4 border-t border-faint pt-3">
         {announcement.items.slice(0, 3).map((item, idx) => {
-          const typeIcons = {
-            feature: '✨',
-            improvement: '📈',
-            fix: '🔧',
-            tip: '💡',
+          const typeIcons: Record<ReleaseItem['type'], IconName> = {
+            feature: 'sparkles-outline',
+            improvement: 'trending-up-outline',
+            fix: 'construct-outline',
+            tip: 'bulb-outline',
           };
           const typeLabels = {
             feature: 'New Feature',
@@ -91,7 +92,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
 
           return (
             <View key={idx} className="flex-row items-start">
-              <Text className="text-sm mr-2 mt-0.5">{typeIcons[item.type]}</Text>
+              <Icon name={typeIcons[item.type]} size="xs" tone="primary" style={{ marginRight: 8, marginTop: 2 }} />
               <View className="flex-1">
                 <Text className="text-[11px] font-bold text-content-secondary">
                   {typeLabels[item.type]}: {item.title}

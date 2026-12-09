@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import { nearbyPointOf } from '@/lib/domain/events-nearby';
 import { useAuthStore } from '@/store/auth';
-import { type PlatformLocation, countryLocation, useLocationStore } from '@/store/location';
+import { type PlatformLocation, UNKNOWN_LOCATION, countryLocation, useLocationStore } from '@/store/location';
 
 interface LocationOption {
   /** Empty when only the country is known: the whole country is browsed. */
@@ -41,7 +41,8 @@ function startingEventsLocation(
     city: '',
     country: home?.countryName ?? '',
     countryCode: home?.countryCode ?? '',
-    flag: home?.flag ?? '🌍',
+    // No country, so no flag: the store's own filler for the flag slot.
+    flag: home?.flag ?? UNKNOWN_LOCATION.flag,
   };
 }
 

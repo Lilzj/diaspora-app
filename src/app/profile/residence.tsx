@@ -37,6 +37,7 @@ import { allCountries } from '@/lib/reference/countries';
 import { clearSightings, dismissSuggestion, suggestRelocation } from '@/lib/location/relocation-hint';
 import { backOr } from '@/lib/platform/navigation';
 
+import { Icon } from '@/components/Icon';
 type Mode = 'idle' | 'moving' | 'adding' | 'leaving';
 
 export default function ResidenceScreen() {
@@ -240,8 +241,8 @@ export default function ResidenceScreen() {
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
       <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityLabel="Go back">
-          <Text className="text-xl text-content-tertiary">←</Text>
+        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-content-primary tracking-tight">Where you live</Text>
       </View>

@@ -203,7 +203,7 @@ export default function KnowledgeContributorsScreen() {
         ) : null}
 
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-          🌍 Browse by country
+          Browse by country
         </Text>
       </View>
     ),

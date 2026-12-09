@@ -116,14 +116,15 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
       {/* Delivery & Trust toggles */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Delivery & Verification</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-5">
-        {[
-          { label: '🚚 Delivery Available', value: filterDeliveryAvailable, setter: setFilterDeliveryAvailable },
-          { label: '🏪 Pickup Only', value: filterPickupOnly, setter: setFilterPickupOnly },
-          { label: '🛡️ Verified Sellers Only', value: filterVerifiedSeller, setter: setFilterVerifiedSeller },
-        ].map((perk, i) => (
+        {([
+          { label: 'Delivery Available', icon: 'cube-outline', value: filterDeliveryAvailable, setter: setFilterDeliveryAvailable },
+          { label: 'Pickup Only', icon: 'storefront-outline', value: filterPickupOnly, setter: setFilterPickupOnly },
+          { label: 'Verified Sellers Only', icon: 'shield-checkmark-outline', value: filterVerifiedSeller, setter: setFilterVerifiedSeller },
+        ] as const).map((perk, i) => (
           <Chip
             key={i}
             label={perk.label}
+            icon={perk.icon}
             size="sm"
             selected={perk.value}
             onPress={() => perk.setter(!perk.value)}

@@ -3,22 +3,23 @@ import { View, Text, ScrollView, Dimensions } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 
 const { width } = Dimensions.get('window');
 
-const slides = [
+const slides: { icon: IconName; title: string; description: string }[] = [
   {
-    icon: '🌍',
+    icon: 'earth-outline',
     title: 'Your community, wherever you are',
     description: 'Find trusted businesses and services from people who understand your culture.',
   },
   {
-    icon: '⚡',
+    icon: 'flash-outline',
     title: 'Discover in seconds',
     description: 'Search, filter, and find exactly what you need — fast. No sign-up required to browse.',
   },
   {
-    icon: '🤝',
+    icon: 'people-outline',
     title: 'Trust built by community',
     description: 'Read real reviews from real people. Verified providers earn your confidence.',
   },
@@ -41,7 +42,9 @@ export default function OnboardingScreen() {
         >
           {slides.map((slide, index) => (
             <View key={index} style={{ width }} className="items-center justify-center px-8">
-              <Text className="text-7xl mb-8">{slide.icon}</Text>
+              <View className="mb-8">
+                <Icon name={slide.icon} size="xl" tone="primary" />
+              </View>
               <Text className="text-2xl font-bold text-content-primary text-center mb-4">
                 {slide.title}
               </Text>

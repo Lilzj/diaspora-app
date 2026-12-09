@@ -39,10 +39,11 @@ import { router } from 'expo-router';
 import { useBookmark, useReact } from '@/hooks/community-social';
 import type { CommunityPost, CommunityReactionKey } from '@/types/community-social';
 
+import { Icon } from '@/components/Icon';
 import { PollBlock } from './PollBlock';
 import { ReactionBar } from './ReactionBar';
 import {
-  categoryGlyph,
+  categoryIcon,
   categoryLabel,
   isUrgencyWorthBadging,
   relativeTime,
@@ -124,12 +125,15 @@ export function CommunityPostCard({
           harder to see. */}
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center flex-1 mr-2">
-          <Text className="text-sm mr-1.5">{categoryGlyph(post.category)}</Text>
+          <Icon name={categoryIcon(post.category)} size="xs" tone="faint" style={{ marginRight: 6 }} />
           <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider">
             {categoryLabel(post.category)}
           </Text>
           {post.isPinned ? (
-            <Text className="text-[11px] font-bold text-primary-500 ml-2">📌 PINNED</Text>
+            <View className="flex-row items-center gap-1 ml-2">
+              <Icon name="pin-outline" size="xs" tone="primary" />
+              <Text className="text-[11px] font-bold text-primary-500">PINNED</Text>
+            </View>
           ) : null}
         </View>
 
@@ -174,9 +178,12 @@ export function CommunityPostCard({
       {/* Where and when. Nothing is computed — there is no distance on this
           contract and no user position to measure one from. */}
       <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-faint">
-        <Text className="text-[11px] font-bold text-content-faint flex-1 mr-2" numberOfLines={1}>
-          {post.cityName ? `📍 ${post.areaName ? `${post.areaName}, ` : ''}${post.cityName}` : ''}
-        </Text>
+        <View className="flex-row items-center gap-1 flex-1 mr-2">
+          {post.cityName ? <Icon name="location-outline" size="xs" tone="faint" /> : null}
+          <Text className="text-[11px] font-bold text-content-faint flex-1" numberOfLines={1}>
+            {post.cityName ? `${post.areaName ? `${post.areaName}, ` : ''}${post.cityName}` : ''}
+          </Text>
+        </View>
         <Text className="text-[11px] font-bold text-content-muted">
           {relativeTime(post.publishedAt ?? post.createdAt)}
           {post.isEdited ? ' · edited' : ''}
@@ -186,9 +193,10 @@ export function CommunityPostCard({
       {/* The audience, when it is not everyone. A member who posted to
           followers should be able to see that they did. */}
       {post.visibility && post.visibility !== 'public' ? (
-        <Text className="text-[11px] font-bold text-content-faint mt-1">
-          👥 {visibilityLabel(post.visibility)} only
-        </Text>
+        <View className="flex-row items-center gap-1 mt-1">
+          <Icon name="people-outline" size="xs" tone="faint" />
+          <Text className="text-[11px] font-bold text-content-faint">{visibilityLabel(post.visibility)} only</Text>
+        </View>
       ) : null}
 
       {/* The author's own copy of `reportCount`, and only theirs. Zero here for
@@ -213,9 +221,11 @@ export function CommunityPostCard({
         </View>
 
         <View className="flex-row items-center">
-          <Text className="text-[11px] font-bold text-content-muted mr-3">
-            💬 {post.commentCount}
-          </Text>
+          {/* The icon is all that says the figure counts comments, so it is labelled. */}
+          <View className="flex-row items-center gap-1 mr-3">
+            <Icon name="chatbubble-outline" size="xs" tone="muted" accessibilityLabel="Comments" />
+            <Text className="text-[11px] font-bold text-content-muted">{post.commentCount}</Text>
+          </View>
 
           <TouchableOpacity
             accessible
@@ -225,7 +235,11 @@ export function CommunityPostCard({
             disabled={bookmarks.isPending}
             onPress={() => void toggleBookmark()}
           >
-            <Text className="text-sm">{post.isBookmarked ? '🔖' : '📑'}</Text>
+            <Icon
+              name={post.isBookmarked ? 'bookmark' : 'bookmark-outline'}
+              size="xs"
+              tone={post.isBookmarked ? 'primary' : 'muted'}
+            />
           </TouchableOpacity>
         </View>
       </View>

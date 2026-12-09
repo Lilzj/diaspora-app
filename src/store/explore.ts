@@ -101,11 +101,11 @@ interface ExploreState {
 
 // Loggers to simulate backend telemetry logging
 const trackTourAnalytics = (event: TourAnalyticsEvent) => {
-  console.log('📊 [TELEMETRY] Tour Analytics Tracked:', event);
+  console.log('[TELEMETRY] Tour Analytics Tracked:', event);
 };
 
 const trackFeatureDiscoveryAnalytics = (event: FeatureDiscoveryAnalyticsEvent) => {
-  console.log('📊 [TELEMETRY] Feature Discovery Analytics Tracked:', event);
+  console.log('[TELEMETRY] Feature Discovery Analytics Tracked:', event);
 };
 
 export const useExploreStore = create<ExploreState>((set, get) => ({
@@ -163,9 +163,9 @@ export const useExploreStore = create<ExploreState>((set, get) => ({
         helpSearchHistory,
         hasLoadedPersistedState: true,
       });
-      console.log('⚙️ [exploreStore] Persistent education state synchronized successfully.');
+      console.log('[exploreStore] Persistent education state synchronized successfully.');
     } catch (error) {
-      console.error('❌ [exploreStore] Error loading persisted state:', error);
+      console.error('[exploreStore] Error loading persisted state:', error);
       set({ hasLoadedPersistedState: true });
     }
   },
@@ -187,7 +187,7 @@ export const useExploreStore = create<ExploreState>((set, get) => ({
       pausedStepIndex: 0,
       unlockedFeatures: [],
     });
-    console.log('⚙️ [exploreStore] Reset all learning tracking databases.');
+    console.log('[exploreStore] Reset all learning tracking databases.');
   },
 
   // Layout Measurement Registrations

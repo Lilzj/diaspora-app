@@ -4,6 +4,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -67,13 +68,7 @@ export default function TutorialReaderScreen() {
       </View>
 
       <View className="flex-1 items-center justify-center px-8">
-        <Text
-          className="text-5xl mb-5"
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-        >
-          📕
-        </Text>
+        <Icon name="book-outline" size="xl" tone="primary" style={{ marginBottom: 20 }} />
 
         <Text
           className="text-base font-bold text-content-primary text-center"

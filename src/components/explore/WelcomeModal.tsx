@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { useExploreStore } from '@/store/explore';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
 
 interface WelcomeModalProps {
@@ -72,7 +73,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
       {/* Decorative Illustration Emoji Header */}
       <View className="items-center mb-4">
         <View className="w-16 h-16 bg-surface-muted rounded-full justify-center items-center mb-2.5">
-          <Text className="text-3xl">🌍</Text>
+          <Icon name="earth-outline" size="lg" tone="primary" />
         </View>
         <Text className="text-xs bg-surface-muted text-success-default px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
           Welcome to Diaspora
@@ -92,7 +93,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
       {/* Metadata Stats */}
       <View className="bg-surface-background border border-subtle rounded-2xl p-3.5 flex-col gap-2.5">
         <View className="flex-row items-center">
-          <Text className="text-base mr-2">⏱️</Text>
+          <Icon name="timer-outline" size="xs" tone="primary" style={{ marginRight: 8 }} />
           <View>
             <Text className="text-xs font-bold text-content-strong">Duration</Text>
             <Text className="text-[11px] text-content-faint">~ 2 - 3 minutes (Highly interactive)</Text>
@@ -100,7 +101,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
         </View>
 
         <View className="flex-row items-center">
-          <Text className="text-base mr-2">💡</Text>
+          <Icon name="bulb-outline" size="xs" tone="primary" style={{ marginRight: 8 }} />
           <View>
             <Text className="text-xs font-bold text-content-strong">Benefits</Text>
             <Text className="text-[11px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>

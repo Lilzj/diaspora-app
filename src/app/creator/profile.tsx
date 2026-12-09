@@ -534,7 +534,7 @@ export default function CreatorProfileScreen() {
             all. Two presentations of one list, only one of which scaled.
           */}
           <MyReputationPanel />
-          <BadgeShelf title="🎖️ Badges" onViewAll={() => setBadgesOpen(true)} />
+          <BadgeShelf title="Badges" onViewAll={() => setBadgesOpen(true)} />
 
           {/* ── Next status ──────────────────────────────────────────────── */}
           {profile.nextStatus ? (

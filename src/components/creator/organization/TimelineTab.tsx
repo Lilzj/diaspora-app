@@ -33,6 +33,7 @@ import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { Card, EmptyState, readableDate } from '@/components/community';
+import { Icon, type IconName } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { useAnnouncements, useOrganizationMembers, useSeriesList } from '@/hooks/community-life';
 
@@ -43,7 +44,7 @@ type ActivityKind = 'post' | 'event' | 'member';
 interface ActivityRow {
   id: string;
   kind: ActivityKind;
-  icon: string;
+  icon: IconName;
   title: string;
   detail: string;
   at: string;
@@ -83,7 +84,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
       collected.push({
         id: `post-${post.announcementId}`,
         kind: 'post',
-        icon: '📣',
+        icon: 'megaphone-outline',
         title: post.title,
         detail: `Published by ${post.authorName}`,
         at: post.publishedAt,
@@ -96,7 +97,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
       collected.push({
         id: `event-${series.seriesId}`,
         kind: 'event',
-        icon: '📅',
+        icon: 'calendar-outline',
         title: series.title,
         detail: next
           ? `Next on ${readableDate(next.date)} at ${next.time} · ${series.occurrenceCount} in the series`
@@ -111,7 +112,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
       collected.push({
         id: `member-${member.membershipId}`,
         kind: 'member',
-        icon: '👋',
+        icon: 'person-add-outline',
         title: member.displayName,
         detail: `Joined as ${member.role}`,
         at: member.joinedAt,
@@ -176,7 +177,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
               }}
               className="w-8 h-8 rounded-full border items-center justify-center mr-3"
             >
-              <Text className="text-[13px]">{row.icon}</Text>
+              <Icon name={row.icon} size="xs" tone="primary" />
             </View>
 
             <View className="flex-1">

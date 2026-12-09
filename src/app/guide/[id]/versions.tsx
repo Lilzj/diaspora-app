@@ -44,6 +44,7 @@ import { useGuide, useGuideVersionDiff, useGuideVersions } from '@/hooks/guides'
 import { guideKeys } from '@/lib/api/guides-api';
 import { backOr } from '@/lib/platform/navigation';
 
+import { Icon } from '@/components/Icon';
 export default function GuideVersionsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
@@ -68,7 +69,7 @@ export default function GuideVersionsScreen() {
     <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
       <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
         <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-          <Text className="text-xl text-content-tertiary">←</Text>
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <View className="flex-1">
           <Text className="text-xl font-bold text-content-primary" numberOfLines={1}>

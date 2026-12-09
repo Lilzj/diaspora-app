@@ -16,6 +16,7 @@ import type { OrgFormState } from '@/types/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Icon } from '@/components/Icon';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
 import { palettes, statusColours, useThemeTokens } from '@/design-system';
@@ -680,7 +681,10 @@ export default function CreateOrgScreen() {
                 <View className="flex-1">
                   <Text className="text-[11px] font-bold text-primary-500 uppercase">{organizationTypeName(formData.category)}</Text>
                   <Text className="text-sm font-bold text-content-primary mt-0.5">{formData.name || 'Untitled Organization'}</Text>
-                  <Text className="text-[11px] text-content-muted font-bold mt-0.5">📍 {formData.areaName}</Text>
+                  <View className="flex-row items-center gap-1 mt-0.5">
+                    <Icon name="location-outline" size="xs" tone="muted" />
+                    <Text className="text-[11px] text-content-muted font-bold flex-1">{formData.areaName}</Text>
+                  </View>
                 </View>
               </View>
 
@@ -701,9 +705,7 @@ export default function CreateOrgScreen() {
               */}
               <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-2">
                 <Text className="text-xs font-bold text-content-secondary">Who may join</Text>
-                <Text className="text-[11px] text-content-muted font-bold mt-0.5">
-                  You can change this later.
-                </Text>
+                <Text className="text-[11px] text-content-muted font-bold mt-0.5">You can change this later.</Text>
 
                 <View className="gap-2 mt-3">
                   {MEMBERSHIP_POLICIES.map((option) => (
@@ -730,7 +732,6 @@ export default function CreateOrgScreen() {
               </View>
             </View>
           )}
-
          </ScrollView>
           <WizardFooter
             onBack={step > 1 ? handleBack : undefined}
@@ -742,7 +743,6 @@ export default function CreateOrgScreen() {
           />
         </KeyboardAvoidingView>
       )}
-
       </SafeAreaView>
     </FeatureGate>
   );

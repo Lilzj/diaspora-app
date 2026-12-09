@@ -14,7 +14,14 @@ import { Button } from '@/components/Button';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocationStore, PlatformLocation, getActiveLocation, locationLabel } from '@/store/location';
+import {
+  useLocationStore,
+  PlatformLocation,
+  getActiveLocation,
+  locationLabel,
+  UNKNOWN_LOCATION,
+} from '@/store/location';
+import { Icon } from '@/components/Icon';
 import { resolveAddress, suggestAddresses, type AddressSuggestion } from '@/lib/maps/address-search';
 import { newIdempotencyKey } from '@/lib/domain/idempotency';
 import { countryByCode } from '@/lib/platform/calling-code';
@@ -112,7 +119,8 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
       const location: PlatformLocation = {
         countryCode: place.countryCode.toUpperCase(),
         countryName: country?.name ?? place.countryCode,
-        flag: country?.flag ?? '🌍',
+        // The store's own stand-in for a country with no flag, so the slot matches.
+        flag: country?.flag ?? UNKNOWN_LOCATION.flag,
         cityName: town,
         neighborhood: '',
         latitude: place.latitude,
@@ -319,7 +327,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                     onPress={() => void handleSelect(item)}
                     className="flex-row items-center py-4 border-b border-faint active:bg-surface-background px-2"
                   >
-                    <Text className="text-2xl mr-4">📍</Text>
+                    <Icon name="location-outline" size="md" tone="primary" style={{ marginRight: 16 }} />
                     <View className="flex-1">
                       <Text className="text-sm font-bold text-content-primary leading-snug">
                         {item.mainText || item.text}

@@ -51,6 +51,8 @@ import { MemberTrustLine } from '@/components/safety/MemberTrustLine';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { ContactActionRow } from '@/components/ContactActionRow';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
@@ -390,7 +392,7 @@ export default function ListingDetailScreen() {
   if (failure === 'unreachable') {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Text className="text-5xl mb-4">⚠️</Text>
+        <Icon name="warning-outline" size="xl" tone="warning" style={{ marginBottom: 16 }} />
         <Text className="text-lg font-bold text-content-strong text-center">
           We could not load this item
         </Text>
@@ -418,7 +420,7 @@ export default function ListingDetailScreen() {
   if (!listing) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Text className="text-5xl mb-4">🔍</Text>
+        <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 16 }} />
         <Text className="text-lg font-bold text-content-strong text-center">
           This item is no longer listed
         </Text>
@@ -468,17 +470,13 @@ export default function ListingDetailScreen() {
       
       {/* Top Navbar */}
       <View className="bg-surface-card px-6 py-4 flex-row justify-between items-center border-b border-faint">
-        <TouchableOpacity onPress={() => backOr()} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-          <Text className="text-lg text-content-secondary">←</Text>
+        <TouchableOpacity onPress={() => backOr()} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle" accessibilityRole="button" accessibilityLabel="Go back">
+          <Icon name="arrow-back" size="md" tone="secondary" />
         </TouchableOpacity>
         <Text className="text-base font-bold text-content-strong uppercase tracking-widest">Marketplace Item</Text>
         <View className="flex-row gap-2">
-          <TouchableOpacity onPress={handleShare} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-            <Text className="text-sm">↗️</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleSaveToggle} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-            <Text className="text-sm">{saved ? '❤️' : '🤍'}</Text>
-          </TouchableOpacity>
+          <IconButton icon="share-outline" label="Share this item" variant="outline" onPress={handleShare} />
+          <IconButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Remove from saved' : 'Save this item'} variant="outline" onPress={handleSaveToggle} />
         </View>
       </View>
 
@@ -573,7 +571,7 @@ export default function ListingDetailScreen() {
               {/* A donated item says where it goes (16 Oct 2026). */}
               {(listing as { donationCauseTitle?: string | null }).donationCauseTitle ? (
                 <Text className="text-xs font-semibold text-content-secondary mt-1">
-                  🤝 Donated to {(listing as { donationCauseTitle?: string | null }).donationCauseTitle}
+                  Donated to {(listing as { donationCauseTitle?: string | null }).donationCauseTitle}
                 </Text>
               ) : null}
             </View>
@@ -652,7 +650,7 @@ export default function ListingDetailScreen() {
           <View className="flex-col mt-4 border-t border-faint pt-4">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center flex-1 mr-2">
-                <Text className="text-xl mr-2">📍</Text>
+                <Icon name="location-outline" size="sm" tone="strong" style={{ marginRight: 8 }} />
                 <View>
                   {/* `areaName` does not exist on the wire — it sends
                       `neighbourhood` — so this rendered a bare "· Curepipe".
@@ -732,9 +730,10 @@ export default function ListingDetailScreen() {
               */}
               <View className="flex-row items-center mt-1">
                 {sellerRating && sellerRating.totalReviews > 0 ? (
-                  <Text className="text-xs text-content-muted font-bold mr-1">
-                    ★ {sellerRating.average.toFixed(1)} ({sellerRating.totalReviews})
-                  </Text>
+                  <View className="flex-row items-center gap-1 mr-1">
+                    <Icon name="star" size="xs" tone="primary" />
+                    <Text className="text-xs text-content-muted font-bold">{sellerRating.average.toFixed(1)} ({sellerRating.totalReviews})</Text>
+                  </View>
                 ) : (
                   <Text className="text-xs text-content-faint font-bold mr-1">No reviews yet</Text>
                 )}
@@ -771,13 +770,13 @@ export default function ListingDetailScreen() {
             {listing.seller.responseTime && (
               <View>
                 <Text className="text-[11px] text-content-faint font-bold uppercase">Response Time</Text>
-                <Text className="text-xs font-bold text-content-secondary mt-0.5">⚡ {listing.seller.responseTime}</Text>
+                <Text className="text-xs font-bold text-content-secondary mt-0.5">{listing.seller.responseTime}</Text>
               </View>
             )}
             {listing.seller.languagesSpoken && (
               <View>
                 <Text className="text-[11px] text-content-faint font-bold uppercase">Languages</Text>
-                <Text className="text-xs font-bold text-content-secondary mt-0.5">🗣️ {listing.seller.languagesSpoken.join(', ')}</Text>
+                <Text className="text-xs font-bold text-content-secondary mt-0.5">{listing.seller.languagesSpoken.join(', ')}</Text>
               </View>
             )}
           </View>
@@ -817,7 +816,7 @@ export default function ListingDetailScreen() {
         <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
           <View className="flex-row items-center justify-between mb-4 flex-wrap gap-2">
             <View>
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">📍 Local Proximity Hub</Text>
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Local Proximity Hub</Text>
             </View>
             <View className="bg-surface-background px-2 py-0.5 rounded border border-faint">
               <Text className="text-[11px] font-bold text-content-tertiary uppercase">Within {listing.location.cityName}</Text>
@@ -960,7 +959,7 @@ export default function ListingDetailScreen() {
             onPress={() => setReportModalVisible(true)}
             className="py-6 items-center"
           >
-            <Text className="text-xs font-bold text-error-default">⚠️ Report Listing to Community Moderators</Text>
+            <Text className="text-xs font-bold text-error-default">Report Listing to Community Moderators</Text>
           </TouchableOpacity>
         )}
       </ScrollEndScrollView>

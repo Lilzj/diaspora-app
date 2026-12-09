@@ -3,8 +3,9 @@ import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Svg, { Circle, Line, Path, G } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { PlatformLocation } from '@/store/location';
-import { useThemeTokens } from '@/design-system';
+import { fixedColours, useThemeTokens } from '@/design-system';
 import { DistanceBadge } from './DistanceBadge';
+import { Icon } from './Icon';
 
 interface MapPin {
   id: string;
@@ -126,9 +127,11 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
         })}
 
         {/* Mapped Area Label */}
-        <View className="absolute top-3 left-3 bg-black/60 px-3 py-1.5 rounded-full">
+        <View className="absolute top-3 left-3 flex-row items-center gap-1 bg-black/60 px-3 py-1.5 rounded-full">
+          {/* White on the dark pill over the map, the same in either scheme. */}
+          <Icon name="location-outline" size="xs" color={fixedColours.white} />
           <Text className="text-[11px] font-bold text-white uppercase tracking-wider">
-            📍 Radius: {radiusKm > 0 ? `${radiusKm} km` : 'City'}
+            Radius: {radiusKm > 0 ? `${radiusKm} km` : 'City'}
           </Text>
         </View>
       </View>
@@ -157,7 +160,10 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
             <View className="flex-row items-center gap-1.5">
               <DistanceBadge distanceKm={selectedPin.distanceKm} showCommuteTime={true} />
               {selectedPin.rating && (
-                <Text className="text-xs font-bold text-warning-default">★ {selectedPin.rating.toFixed(1)}</Text>
+                <View className="flex-row items-center gap-1">
+                  <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" />
+                  <Text className="text-xs font-bold text-warning-default">{selectedPin.rating.toFixed(1)}</Text>
+                </View>
               )}
             </View>
             {selectedPin.priceText && (

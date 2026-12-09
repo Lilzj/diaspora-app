@@ -5,6 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { NotificationItem } from '@/components/NotificationItem';
 import { ListEmpty, ListState } from '@/components/ListState';
 import {
@@ -132,12 +134,12 @@ export default function NotificationsScreen() {
         title="Notifications"
         showBack
         rightAction={
-          <TouchableOpacity
+          <IconButton
+            icon="settings-outline"
+            label="Notification settings"
+            size="lg"
             onPress={() => router.push('/settings/notifications')}
-            className="w-12 h-12 items-center justify-center"
-          >
-            <Text className="text-lg">⚙️</Text>
-          </TouchableOpacity>
+          />
         }
       />
 
@@ -170,14 +172,14 @@ export default function NotificationsScreen() {
             activeOpacity={0.8}
             className="flex-row items-center bg-surface-card rounded-2xl border border-faint p-3"
           >
-            <Text className="text-base mr-2.5">🌍</Text>
+            <Icon name="earth-outline" size="xs" tone="primary" style={{ marginRight: 10 }} />
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-strong">Notifications by community</Text>
               <Text className="text-[11px] font-semibold text-content-muted mt-0.5">
                 Choose which communities each kind of notification covers
               </Text>
             </View>
-            <Text className="text-content-faint">›</Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" />
           </TouchableOpacity>
 
           {/* GAP-013. Said plainly rather than papered over with a filter chip

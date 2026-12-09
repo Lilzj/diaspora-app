@@ -7,6 +7,8 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { ContactActionRow } from '@/components/ContactActionRow';
 import { HousingCard } from '@/components/HousingCard';
 import { JobCard } from '@/components/JobCard';
@@ -32,6 +34,7 @@ import {
 import type { HousingListing } from '@/types/housing';
 import { housingMediaIds } from '@/types/housing';
 import { placeLabelOf } from '@/lib/platform/listing-place';
+import { lifestyleBadge } from '@/lib/domain/housing-lifestyle';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import {
   homeConversationSubtitle,
@@ -544,7 +547,7 @@ export default function HousingDetailScreen() {
   if (failure === 'unreachable') {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Text className="text-4xl mb-3">⚠️</Text>
+        <Icon name="warning-outline" size="xl" tone="warning" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           We could not load this home
         </Text>
@@ -565,7 +568,7 @@ export default function HousingDetailScreen() {
   if (!listing) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Text className="text-4xl mb-3">🔍</Text>
+        <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary">This home is no longer listed</Text>
         <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[240px]">
           It may have been let or taken down by the landlord.
@@ -624,19 +627,15 @@ export default function HousingDetailScreen() {
       {/* Dynamic Header */}
       <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row justify-between items-center">
         <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => backOr()} className="mr-4">
-            <Text className="text-xl text-content-tertiary">←</Text>
+          <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
+            <Icon name="arrow-back" size="md" tone="tertiary" />
           </TouchableOpacity>
           <Text className="text-base font-bold text-content-primary" numberOfLines={1}>Homes & Housing</Text>
         </View>
         
         <View className="flex-row gap-4">
-          <TouchableOpacity onPress={handleSaveToggle} className="p-1">
-            <Text className="text-lg">{saved ? '❤️' : '🤍'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleShare} className="p-1">
-            <Text className="text-lg">↗️</Text>
-          </TouchableOpacity>
+          <IconButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Remove from saved' : 'Save this home'} onPress={handleSaveToggle} />
+          <IconButton icon="share-outline" label="Share this home" onPress={handleShare} />
         </View>
       </View>
 
@@ -724,26 +723,27 @@ export default function HousingDetailScreen() {
         <View className="bg-surface-card px-6 py-6 border-b border-subtle shadow-sm">
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="bg-surface-muted px-2.5 py-1 rounded-full border border-subtle">
-              <Text className="text-[11px] font-bold text-primary-600 uppercase">🏠 {listing.listingType} · {listing.propertyType}</Text>
+              <Text className="text-[11px] font-bold text-primary-600 uppercase">{listing.listingType} · {listing.propertyType}</Text>
             </View>
             <View className="bg-surface-background px-2.5 py-1 rounded-full border border-subtle">
-              <Text className="text-[11px] font-bold text-content-muted uppercase">👁️ {listing.viewCount} views</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">{listing.viewCount} views</Text>
             </View>
           </View>
 
           <Text className="text-xl font-bold text-content-primary leading-tight mb-2">{listing.title}</Text>
           
           <View className="flex-row items-center justify-between mb-4 flex-wrap gap-2">
-            <Text className="text-xs text-content-muted font-bold">
-              {/* `addressLine` is null whenever the landlord chose
-                  `NeighborhoodOnly` disclosure — which is the default — so this
-                  rendered "Address:  · Quatre Bornes", a label, two spaces and a
-                  separator with nothing on its left. `placeLabelOf` builds the
-                  line from whatever the listing actually discloses. */}
-              📍 {listing.location.addressLine
-                    ? `${listing.location.addressLine}, ${placeLabelOf(listing as never)}`
-                    : placeLabelOf(listing as never)}
-            </Text>
+            <View className="flex-row items-center gap-1 flex-shrink">
+              <Icon name="location-outline" size="xs" tone="muted" />
+              <Text className="text-xs text-content-muted font-bold flex-shrink">
+                {/* `addressLine` is null whenever the landlord chose
+                    `NeighborhoodOnly` disclosure — which is the default — so this
+                    rendered "Address:  · Quatre Bornes", a label, two spaces and a
+                    separator with nothing on its left. `placeLabelOf` builds the
+                    line from whatever the listing actually discloses. */}
+                {listing.location.addressLine ? `${listing.location.addressLine}, ${placeLabelOf(listing as never)}` : placeLabelOf(listing as never)}
+              </Text>
+            </View>
             {listing.location.distanceKm !== undefined && (
               <DistanceBadge distanceKm={listing.location.distanceKm} showCommuteTime={true} />
             )}
@@ -822,7 +822,7 @@ export default function HousingDetailScreen() {
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Listing Details</Text>
           <View className="flex-row flex-wrap gap-y-4">
             <View className="w-1/2 flex-row items-center">
-              <Text className="text-lg mr-2.5">🛏️</Text>
+              <Icon name="bed-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
                 <Text className="text-[11px] font-bold text-content-faint uppercase">Bedrooms</Text>
                 <Text className="text-xs font-bold text-content-strong">{listing.bedrooms} Bedroom{listing.bedrooms > 1 && 's'}</Text>
@@ -830,7 +830,7 @@ export default function HousingDetailScreen() {
             </View>
 
             <View className="w-1/2 flex-row items-center">
-              <Text className="text-lg mr-2.5">🚿</Text>
+              <Icon name="water-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
                 <Text className="text-[11px] font-bold text-content-faint uppercase">Bathrooms</Text>
                 <Text className="text-xs font-bold text-content-strong">{listing.bathrooms} Bathroom{listing.bathrooms > 1 && 's'}</Text>
@@ -838,7 +838,7 @@ export default function HousingDetailScreen() {
             </View>
 
             <View className="w-1/2 flex-row items-center">
-              <Text className="text-lg mr-2.5">🛋️</Text>
+              <Icon name="home-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
                 <Text className="text-[11px] font-bold text-content-faint uppercase">Furnishing</Text>
                 <Text className="text-xs font-bold text-content-strong">{listing.furnished}</Text>
@@ -846,7 +846,7 @@ export default function HousingDetailScreen() {
             </View>
 
             <View className="w-1/2 flex-row items-center">
-              <Text className="text-lg mr-2.5">📅</Text>
+              <Icon name="calendar-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
                 <Text className="text-[11px] font-bold text-content-faint uppercase">Availability</Text>
                 {/* `availability.availableFrom` is null for a listing with no
@@ -868,12 +868,10 @@ export default function HousingDetailScreen() {
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">Lifestyle Match</Text>
             <View className="flex-row flex-wrap gap-2">
               {listing.lifestyleMatches.map((badge, idx) => {
-                const parts = badge.split(' ');
-                const emoji = parts[0];
-                const label = parts.slice(1).join(' ');
+                const { label, icon } = lifestyleBadge(badge);
                 return (
                   <View key={idx} className="bg-surface-muted px-3.5 py-2 rounded-2xl border border-subtle flex-row items-center">
-                    <Text className="text-sm mr-2">{emoji}</Text>
+                    {icon ? <Icon name={icon} size="xs" tone="secondary" style={{ marginRight: 8 }} /> : null}
                     <Text className="text-xs font-bold text-primary-600">{label}</Text>
                   </View>
                 );
@@ -898,7 +896,7 @@ export default function HousingDetailScreen() {
             <View className="flex-row flex-wrap gap-y-3">
               {listing.amenities.map((item, idx) => (
                 <View key={idx} className="w-1/2 flex-row items-center mb-1">
-                  <Text className="text-primary-500 font-bold mr-2">✓</Text>
+                  <Icon name="checkmark" size="xs" tone="success" style={{ marginRight: 8 }} />
                   <Text className="text-xs text-content-secondary font-semibold">{labelOf(item, 'name')}</Text>
                 </View>
               ))}
@@ -924,7 +922,7 @@ export default function HousingDetailScreen() {
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Map & Surroundings</Text>
           {listing.location.landmark && (
             <Text className="text-xs text-content-muted font-bold mb-3">
-              🏢 Near landmark: <Text className="text-content-secondary">{listing.location.landmark}</Text>
+              Near landmark: <Text className="text-content-secondary">{listing.location.landmark}</Text>
             </Text>
           )}
 
@@ -958,7 +956,7 @@ export default function HousingDetailScreen() {
                 <Text className="text-sm font-bold text-content-primary">{listing.host.name}</Text>
                 <View className="flex-row items-center mt-1 flex-wrap gap-1">
                   {listing.host.isVerified && (
-                    <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.2 rounded font-bold mr-1 uppercase">✓ VERIFIED</Text>
+                    <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.2 rounded font-bold mr-1 uppercase">VERIFIED</Text>
                   )}
                   <Text className="text-[11px] text-content-faint font-semibold">{listing.host.reputationLevel}</Text>
                 </View>
@@ -1001,9 +999,10 @@ export default function HousingDetailScreen() {
             <View className="items-center">
               {hostRating && hostRating.totalReviews > 0 ? (
                 <>
-                  <Text className="text-sm font-bold text-content-primary">
-                    ★ {hostRating.average.toFixed(1)}
-                  </Text>
+                  <View className="flex-row items-center gap-1">
+                    <Icon name="star" size="xs" tone="primary" />
+                    <Text className="text-sm font-bold text-content-primary">{hostRating.average.toFixed(1)}</Text>
+                  </View>
                   <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">
                     {hostRating.totalReviews} {hostRating.totalReviews === 1 ? 'review' : 'reviews'}
                   </Text>
@@ -1016,9 +1015,9 @@ export default function HousingDetailScreen() {
               )}
             </View>
             <View className="items-center">
-              <Text className="text-sm font-bold text-content-primary">
-                {listing.host.isVerified ? '✓' : '—'}
-              </Text>
+              {listing.host.isVerified
+                ? <Icon name="checkmark-circle" size="xs" tone="success" accessibilityLabel="Verified" />
+                : <Text className="text-sm font-bold text-content-primary">—</Text>}
               <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">
                 {listing.host.badge ?? 'Verification'}
               </Text>
@@ -1099,7 +1098,7 @@ export default function HousingDetailScreen() {
             {/* Jobs nearby */}
             {nearbyJobs.length > 0 && (
               <View className="mb-6">
-                <Text className="text-xs font-bold text-content-tertiary mb-3.5">💼 Nearby Jobs & Gigs</Text>
+                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby Jobs & Gigs</Text>
                 {nearbyJobs.map((item) => (
                   <JobCard key={item.jobId} job={item} />
                 ))}
@@ -1109,7 +1108,7 @@ export default function HousingDetailScreen() {
             {/* Service Providers nearby */}
             {nearbyProviders.length > 0 && (
               <View className="mb-6">
-                <Text className="text-xs font-bold text-content-tertiary mb-3.5">📍 Nearby Service Providers</Text>
+                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby Service Providers</Text>
                 {nearbyProviders.map((item) => (
                   // `ProviderSummary`, which is what `GET /providers` actually
                   // returns and what `(tabs)/search.tsx` already renders into
@@ -1143,7 +1142,7 @@ export default function HousingDetailScreen() {
             {/* Guides nearby */}
             {nearbyGuides.length > 0 && (
               <View className="mb-2">
-                <Text className="text-xs font-bold text-content-tertiary mb-3.5">📖 Local Settlement Guides</Text>
+                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Local Settlement Guides</Text>
                 {nearbyGuides.map((item) => (
                   // The server's card shape: the old `GuideCard` read a fixture
                   // `country.flag` and crashed this page once a guide existed.

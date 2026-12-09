@@ -51,7 +51,7 @@ describe('the provider wizard category', () => {
     expect(providerCategoryKey('faith-worship')).toBe('faith-worship');
   });
 
-  it('answers an emoji for every slug the server serves', () => {
+  it('answers an icon for every slug the server serves', () => {
     for (const slug of SERVER_TOP_LEVEL_SLUGS) {
       expect(providerCategoryIcon(slug).length).toBeGreaterThan(0);
     }

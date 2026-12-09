@@ -43,6 +43,7 @@ import {
 } from '@/lib/api/recommendations-api';
 import type { Recommendation } from '@/types/recommendations';
 import { fixedColours } from '@/design-system/tokens';
+import { Icon } from './Icon';
 
 export interface RecommendationCardProps {
   item: Recommendation;
@@ -124,7 +125,7 @@ export function RecommendationCard({
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             className="w-7 h-7 rounded-full bg-surface-background items-center justify-center border border-faint"
           >
-            <Text className="text-xs text-content-muted">✕</Text>
+            <Icon name="close" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -147,20 +148,25 @@ export function RecommendationCard({
       {/* Every field on `RecommendationLocation` is optional and a guide is
           frequently country-wide, so this is empty as often as not. */}
       {place ? (
-        <Text className="text-sm text-content-muted font-semibold mb-2" numberOfLines={1}>
-          📍 {place}
-        </Text>
+        <View className="flex-row items-center gap-1 mb-2">
+          <Icon name="location-outline" size="xs" tone="muted" />
+          <Text className="flex-shrink text-sm text-content-muted font-semibold" numberOfLines={1}>
+            {place}
+          </Text>
+        </View>
       ) : null}
 
       <View className="flex-row flex-wrap gap-1 mb-2">
         {item.isVerified ? (
-          <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-            <Text className="text-[11px] font-bold text-success-default">✓ Verified</Text>
+          <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
+            <Icon name="checkmark-circle" size="xs" tone="success" />
+            <Text className="text-[11px] font-bold text-success-default">Verified</Text>
           </View>
         ) : null}
         {item.isFeatured ? (
-          <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-            <Text className="text-[11px] font-bold text-primary-600">★ Featured</Text>
+          <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
+            <Icon name="star" size="xs" tone="primary" />
+            <Text className="text-[11px] font-bold text-primary-600">Featured</Text>
           </View>
         ) : null}
         {item.categoryKey ? (

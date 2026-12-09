@@ -28,7 +28,6 @@ import {
   CreatorScreen,
   CreatorSection,
 } from '@/components/creator-economy';
-import { servedIcon } from '@/lib/platform/served-icon';
 import { ListState } from '@/components/ListState';
 import {
   useAcademyActions,
@@ -198,8 +197,9 @@ export default function CreatorAcademyScreen() {
             {bySection.map((group) => (
               <CreatorSection
                 key={group.section.key}
-                // The section's icon name read "compass Start here"; its emoji now (VI-057).
-                title={`${servedIcon(group.section.icon, '')} ${group.section.title}`.trim()}
+                // The section's icon name read "compass Start here" (VI-057). A heading takes
+                // no icon (Wave 2c), so the title is the section's alone.
+                title={group.section.title}
                 subtitle={group.section.description ?? undefined}
               >
                 {group.courses.map((course) => (

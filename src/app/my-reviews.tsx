@@ -52,6 +52,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { router } from 'expo-router';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -82,7 +83,9 @@ export default function MyReviewsScreen() {
       >
         {/* ── Reviews you wrote — still genuinely unavailable ──────────── */}
         <View className="items-center px-2 py-6">
-          <Text className="text-5xl mb-5">⭐</Text>
+          <View className="mb-5">
+            <Icon name="star-outline" size="xl" tone="primary" />
+          </View>
           <Text className="text-lg font-bold text-content-strong text-center">
             Diaspora cannot list the reviews you have written
           </Text>
@@ -139,10 +142,12 @@ export default function MyReviewsScreen() {
                 key={review.reviewId}
                 className="bg-surface-card border border-subtle rounded-2xl p-4 mb-3"
               >
-                <Text className="text-sm font-bold text-content-strong">
-                  {'★'.repeat(Math.max(0, Math.min(5, Math.round(review.rating))))}
-                  <Text className="text-content-faint">{` ${review.rating}/5`}</Text>
-                </Text>
+                <View className="flex-row items-center gap-0.5">
+                  {Array.from({ length: Math.max(0, Math.min(5, Math.round(review.rating))) }, (_, star) => (
+                    <Icon key={star} name="star" size="xs" tone="primary" />
+                  ))}
+                  <Text className="text-sm font-bold text-content-faint ml-1">{`${review.rating}/5`}</Text>
+                </View>
                 {review.title ? (
                   <Text className="text-sm font-bold text-content-primary mt-1">{review.title}</Text>
                 ) : null}

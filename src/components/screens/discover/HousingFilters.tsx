@@ -4,6 +4,7 @@
 import React from 'react';
 import { ScrollView, Text, View, TextInput, TouchableOpacity } from 'react-native';
 import { Chip, FilterChips } from '@/components/Chip';
+import { Icon } from '@/components/Icon';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { amountInputText } from '@/lib/platform/discover-filters';
 import type { HousingSheet } from '@/components/screens/discover/useHousingSheet';
@@ -104,14 +105,15 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       {/* Features / Amenities checklist */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Features & Perks</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-5">
-        {[
-          { label: '🔌 Bills Included', value: filterBillsIncluded, setter: setFilterBillsIncluded },
-          { label: '🌐 Internet Included', value: filterInternetIncluded, setter: setFilterInternetIncluded },
-          { label: '🚗 Parking Available', value: filterParkingAvailable, setter: setFilterParkingAvailable },
-        ].map((perk, i) => (
+        {([
+          { label: 'Bills Included', icon: 'flash-outline', value: filterBillsIncluded, setter: setFilterBillsIncluded },
+          { label: 'Internet Included', icon: 'wifi-outline', value: filterInternetIncluded, setter: setFilterInternetIncluded },
+          { label: 'Parking Available', icon: 'car-outline', value: filterParkingAvailable, setter: setFilterParkingAvailable },
+        ] as const).map((perk, i) => (
           <Chip
             key={i}
             label={perk.label}
+            icon={perk.icon}
             size="sm"
             selected={perk.value}
             onPress={() => perk.setter(!perk.value)}
@@ -123,20 +125,21 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       {/* Lifestyle Matches Preferences checkboxes */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Lifestyle Match</Text>
       <View className="flex-row flex-wrap gap-2 mb-5">
-        {[
+        {([
           // Only what `SearchHousingRequest` can filter on. "Women preferred",
           // "remote worker friendly", "quiet" and "non-smoking" have no field
           // anywhere, and parking has its own toggle above.
-          { label: '👨🎓 Student Friendly', val: 'Student Friendly' },
-          { label: '👨👩👧 Family Friendly', val: 'Family Friendly' },
-          { label: '🏠 Shared Living', val: 'Shared Living' },
-          { label: '🐶 Pet Friendly', val: 'Pet Friendly' },
-        ].map((pref) => {
+          { label: 'Student Friendly', icon: 'school-outline', val: 'Student Friendly' },
+          { label: 'Family Friendly', icon: 'happy-outline', val: 'Family Friendly' },
+          { label: 'Shared Living', icon: 'home-outline', val: 'Shared Living' },
+          { label: 'Pet Friendly', icon: 'paw-outline', val: 'Pet Friendly' },
+        ] as const).map((pref) => {
           const active = !!selectedLifestyleMatches[pref.val];
           return (
             <Chip
               key={pref.val}
               label={pref.label}
+              icon={pref.icon}
               size="sm"
               selected={active}
               onPress={() => setSelectedLifestyleMatches({
@@ -153,6 +156,8 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Trust Level</Text>
       <TouchableOpacity
         onPress={() => setFilterVerifiedHost(!filterVerifiedHost)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: filterVerifiedHost }}
         className={`flex-row items-center justify-between p-4 rounded-2xl mb-6 ${
                     filterVerifiedHost ? 'bg-surface-muted border border-subtle' : 'bg-surface-background'
                   }`}
@@ -160,7 +165,11 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
         <Text className="text-sm font-semibold text-content-primary">
           Show only Verified Hosts
         </Text>
-        <Text className="text-lg">{filterVerifiedHost ? '✅' : '⬜'}</Text>
+        <Icon
+          name={filterVerifiedHost ? 'checkbox' : 'square-outline'}
+          size="sm"
+          tone={filterVerifiedHost ? 'selection-control' : 'muted'}
+        />
       </TouchableOpacity>
     </ScrollView>
   );

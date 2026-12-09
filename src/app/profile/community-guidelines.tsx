@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 
 export default function CommunityGuidelinesScreen() {
@@ -55,7 +56,7 @@ export default function CommunityGuidelinesScreen() {
 
         {/* Scam & Spam Protections */}
         <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mb-4">
-          <Text className="text-xs font-bold text-primary-600 uppercase tracking-widest mb-2">🚨 Scam Prevention Rules</Text>
+          <Text className="text-xs font-bold text-primary-600 uppercase tracking-widest mb-2">Scam Prevention Rules</Text>
           <Text className="text-xs text-content-secondary leading-relaxed mb-3">
             To prevent fraud, Diaspora runs automated checking processes:
           </Text>
@@ -73,7 +74,7 @@ export default function CommunityGuidelinesScreen() {
           
           <View className="gap-3">
             <View className="flex-row items-start gap-2">
-              <Text className="text-xs">⚠️</Text>
+              <Icon name="warning-outline" size="xs" tone="warning" />
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">Warning</Text>
                 <Text className="text-[11px] text-content-muted">First-time light violations trigger a warning and degrade reputation scores.</Text>
@@ -81,7 +82,7 @@ export default function CommunityGuidelinesScreen() {
             </View>
 
             <View className="flex-row items-start gap-2 border-t border-faint pt-2.5">
-              <Text className="text-xs">🚫</Text>
+              <Icon name="ban-outline" size="xs" tone="error" />
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">Restricted Standing</Text>
                 <Text className="text-[11px] text-content-muted">Repeated warnings restrict publishing and comment actions while permitting profile reading.</Text>
@@ -89,7 +90,7 @@ export default function CommunityGuidelinesScreen() {
             </View>
 
             <View className="flex-row items-start gap-2 border-t border-faint pt-2.5">
-              <Text className="text-xs">🚨</Text>
+              <Icon name="alert-circle" size="xs" tone="error" />
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">Suspension</Text>
                 <Text className="text-[11px] text-content-muted">Severe violations (identity theft, fraud, spam scams) lead to permanent account suspension.</Text>

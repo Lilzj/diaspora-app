@@ -10,6 +10,7 @@
  */
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { ThemeProvider } from '@/design-system';
 import { ListingPhoto } from '../ListingPhoto';
@@ -79,8 +80,9 @@ describe('a voice note', () => {
 
   it('does not carry "playing" onto the next voice note', () => {
     const { rerender } = wrap(<MessageBubble message={voice('m1')} isCurrentUser={false} />);
-    fireEvent.press(screen.getByText('▶'));
-    expect(screen.getByText('⏸')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Play voice note'));
+    expect(screen.getByLabelText('Pause voice note')).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Ionicons).props.name).toBe('pause');
 
     rerender(
       <ThemeProvider>
@@ -88,8 +90,9 @@ describe('a voice note', () => {
       </ThemeProvider>
     );
 
-    expect(screen.getByText('▶')).toBeTruthy();
-    expect(screen.queryByText('⏸')).toBeNull();
+    expect(screen.getByLabelText('Play voice note')).toBeTruthy();
+    expect(screen.queryByLabelText('Pause voice note')).toBeNull();
+    expect(screen.UNSAFE_getByType(Ionicons).props.name).toBe('play');
   });
 });
 

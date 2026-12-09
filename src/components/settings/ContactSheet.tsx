@@ -116,7 +116,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
           style={{ color: tokens.color.text.brand }}
           className="text-[11px] font-bold uppercase tracking-widest mb-1"
         >
-          ⚗️ Not connected yet
+          Not connected yet
         </Text>
         <Text
           style={{ color: tokens.color.text.secondary }}

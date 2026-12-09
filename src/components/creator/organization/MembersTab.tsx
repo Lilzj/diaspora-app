@@ -42,6 +42,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Card, SecondaryButton, readableDate } from '@/components/community';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import {
@@ -376,19 +377,20 @@ function MemberCard({
               {member.displayName}
             </Text>
             {member.isVerified ? (
-              <Text style={{ color: tokens.color.success.default }} className="text-[11px] ml-1">
-                ✓
-              </Text>
+              <Icon name="checkmark-circle" size="xs" tone="success" style={{ marginLeft: 4 }} />
             ) : null}
           </View>
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-[11px] font-semibold mt-0.5"
-            numberOfLines={1}
-          >
-            {descriptor.icon} {member.role} · {member.tierName}
-            {member.joinedAt ? ` · joined ${readableDate(member.joinedAt)}` : ''}
-          </Text>
+          <View className="flex-row items-center gap-1 mt-0.5">
+            <Icon name={descriptor.iconName} size="xs" tone="secondary" />
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="text-[11px] font-semibold flex-1"
+              numberOfLines={1}
+            >
+              {member.role} · {member.tierName}
+              {member.joinedAt ? ` · joined ${readableDate(member.joinedAt)}` : ''}
+            </Text>
+          </View>
         </View>
 
         {capabilities.canManageMembers ? (
@@ -429,13 +431,14 @@ function MemberCard({
                       borderColor: tokens.color.border.default,
                       opacity: isAssigning ? 0.5 : 1,
                     }}
-                    className="rounded-xl border px-2.5 py-1.5 mr-2 mb-2"
+                    className="rounded-xl border px-2.5 py-1.5 mr-2 mb-2 flex-row items-center gap-1"
                   >
+                    <Icon name={entry.iconName} size="xs" tone="primary" />
                     <Text
                       style={{ color: tokens.color.text.primary }}
                       className="text-[11px] font-bold"
                     >
-                      {entry.icon} {entry.role}
+                      {entry.role}
                     </Text>
                   </Pressable>
                 ))}

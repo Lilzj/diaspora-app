@@ -36,7 +36,7 @@ export default function ArchivedConversationsScreen() {
 
   const handleLongPress = (conv: Conversation) => {
     showAlert({ type: 'info', title: 'Archived Conversation', message: 'Restore this conversation to your inbox?', buttons: [
-        { text: '📂 Restore', onPress: () => ConversationHub.unarchive(conv.conversationId) },
+        { text: 'Restore', onPress: () => ConversationHub.unarchive(conv.conversationId) },
         { text: 'Cancel', style: 'cancel' },
       ] });
   };

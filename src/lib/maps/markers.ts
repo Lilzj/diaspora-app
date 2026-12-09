@@ -293,7 +293,9 @@ export function providerMarker(
     rawCoordinate: coordinate,
     title: provider.name,
     subtitle: [category, area].filter(Boolean).join(' · '),
-    badge: typeof rating === 'number' ? `★${rating.toFixed(1)}` : undefined,
+    // "4.6/5", not "★4.6": the badge is plain text inside the pin and the result
+    // row, and since Wave 2c only `Icon` draws an icon glyph.
+    badge: typeof rating === 'number' ? `${rating.toFixed(1)}/5` : undefined,
     accessibilityLabel: [
       provider.name,
       category,

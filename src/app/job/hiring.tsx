@@ -40,6 +40,7 @@ import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -167,7 +168,7 @@ export default function HiringWorkspaceScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Hiring" />
         <EmptyState
-          icon="🏢"
+          icon="business-outline"
           title="No hiring workspace"
           description={
             dashboard.error ??
@@ -269,7 +270,7 @@ export default function HiringWorkspaceScreen() {
                   Views, applications and your top jobs
                 </Text>
               </View>
-              <Text className="text-xl font-bold text-content-tertiary">›</Text>
+              <Icon name="chevron-forward" size="xs" tone="tertiary" />
             </TouchableOpacity>
 
             {/* The response record above is published on this profile. Until 15 Sep
@@ -289,7 +290,7 @@ export default function HiringWorkspaceScreen() {
                   What candidates see about {summary.employerName}
                 </Text>
               </View>
-              <Text className="text-xl font-bold text-content-tertiary">›</Text>
+              <Icon name="chevron-forward" size="xs" tone="tertiary" />
             </TouchableOpacity>
 
             <View className="flex-row items-center justify-between px-4 pt-6 pb-2">
@@ -484,10 +485,11 @@ function ApplicantRow({
             {application.applicantIsVerified === true ? (
               <View
                 accessibilityLabel="Verified account"
-                className="ml-2 px-2 py-0.5 rounded-full bg-surface-muted"
+                className="ml-2 flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted"
               >
+                <Icon name="checkmark-circle" size="xs" tone="success" />
                 <Text className="text-[11px] font-bold uppercase text-success-default">
-                  ✓ Verified
+                  Verified
                 </Text>
               </View>
             ) : null}

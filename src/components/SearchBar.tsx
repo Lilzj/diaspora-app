@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { useThemeTokens } from '@/design-system';
+import { Icon } from './Icon';
 
 interface SearchBarProps {
   value?: string;
@@ -29,7 +30,7 @@ export function SearchBar({
         activeOpacity={0.7}
         className="flex-row items-center bg-surface-muted rounded-full h-12 px-4"
       >
-        <Text className="text-lg text-content-faint mr-2">🔍</Text>
+        <Icon name="search" size="sm" tone="muted" style={{ marginRight: 8 }} />
         <Text className="text-base text-content-muted flex-1">{placeholder}</Text>
       </TouchableOpacity>
     );
@@ -37,7 +38,7 @@ export function SearchBar({
 
   return (
     <View className="flex-row items-center bg-surface-muted rounded-full h-12 px-4">
-      <Text className="text-lg text-content-faint mr-2">🔍</Text>
+      <Icon name="search" size="sm" tone="muted" style={{ marginRight: 8 }} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -49,8 +50,12 @@ export function SearchBar({
         onSubmitEditing={onSubmit}
       />
       {Boolean(value) && value!.length > 0 && (
-        <TouchableOpacity onPress={() => onChangeText?.('')}>
-          <Text className="text-content-faint text-lg">✕</Text>
+        <TouchableOpacity
+          onPress={() => onChangeText?.('')}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+        >
+          <Icon name="close" size="sm" tone="faint" />
         </TouchableOpacity>
       )}
     </View>

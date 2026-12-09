@@ -6,6 +6,7 @@ import React from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { View, Text, TouchableOpacity } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { Icon, type IconName } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 
 interface Props {
@@ -16,11 +17,11 @@ interface Props {
   onVoiceNote?: () => void;
 }
 
-const OPTIONS = [
-  { key: 'camera', icon: '📷', label: 'Camera', sublabel: 'Take a photo' },
-  { key: 'gallery', icon: '🖼️', label: 'Gallery', sublabel: 'Choose from library' },
-  { key: 'document', icon: '📄', label: 'Document', sublabel: 'PDF, Word, Excel' },
-  { key: 'location', icon: '📍', label: 'Location', sublabel: 'Share your location' },
+const OPTIONS: { key: string; icon: IconName; label: string; sublabel: string }[] = [
+  { key: 'camera', icon: 'camera-outline', label: 'Camera', sublabel: 'Take a photo' },
+  { key: 'gallery', icon: 'image-outline', label: 'Gallery', sublabel: 'Choose from library' },
+  { key: 'document', icon: 'document-text-outline', label: 'Document', sublabel: 'PDF, Word, Excel' },
+  { key: 'location', icon: 'location-outline', label: 'Location', sublabel: 'Share your location' },
 ];
 
 export function AttachmentPicker({ visible, onClose, onImageSelected, onDocumentSelected }: Props) {
@@ -78,7 +79,7 @@ export function AttachmentPicker({ visible, onClose, onImageSelected, onDocument
             style={{ width: 72 }}
           >
             <View className="w-16 h-16 rounded-2xl bg-surface-muted border border-subtle items-center justify-center mb-1.5">
-              <Text className="text-3xl">{opt.icon}</Text>
+              <Icon name={opt.icon} size="lg" tone="primary" />
             </View>
             <Text className="text-[11px] font-bold text-content-strong text-center">{opt.label}</Text>
             <Text className="text-[11px] text-content-faint text-center">{opt.sublabel}</Text>

@@ -36,7 +36,8 @@ import type {
   CommunityReactionKey,
 } from '@/types/community-social';
 
-import { reactionGlyph } from './labels';
+import { Icon } from '@/components/Icon';
+import { reactionIcon } from './labels';
 
 interface ReactionBarProps {
   /** A post or a comment. Either way the tally is read through the narrower. */
@@ -71,9 +72,6 @@ export function ReactionBar({
   const countFor = (key: CommunityReactionKey): number =>
     summary?.counts.find((entry) => entry.reactionKey === key)?.count ?? 0;
 
-  const glyphFor = (key: CommunityReactionKey): string =>
-    capabilities?.reactions.find((reaction) => reaction.key === key)?.glyph ?? reactionGlyph(key);
-
   const labelFor = (key: CommunityReactionKey): string =>
     capabilities?.reactions.find((reaction) => reaction.key === key)?.label ?? key;
 
@@ -105,7 +103,9 @@ export function ReactionBar({
               compact ? 'px-2 py-1' : 'px-2.5 py-1.5'
             } ${isMine ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'}`}
           >
-            <Text className={compact ? 'text-xs' : 'text-sm'}>{glyphFor(key)}</Text>
+            {/* By key, outlined until it is the member's own (`reactionIcon`).
+                The label says what it is, so the icon stays hidden. */}
+            <Icon name={reactionIcon(key, isMine)} size="xs" tone={isMine ? 'primary' : 'muted'} />
             {count > 0 ? (
               <Text
                 className={`ml-1 font-bold ${compact ? 'text-[11px]' : 'text-[11px]'} ${

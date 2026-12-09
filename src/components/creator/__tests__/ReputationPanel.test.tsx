@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { ThemeProvider } from '@/design-system';
 import { ReputationPanel } from '../ReputationPanel';
 import { toBadgeItem } from '@/config/badges';
@@ -115,6 +116,14 @@ describe('ReputationPanel', () => {
     expect(screen.getByText('· Trust & verification')).toBeTruthy();
     expect(screen.getByText('· Creator milestones')).toBeTruthy();
   });
+
+  it('draws each badge’s icon as a glyph, the milestone’s served 📚 included', () => {
+    renderWithTheme(<ReputationPanel reputation={publicReputation} showBadges />);
+
+    const drawn = screen.UNSAFE_getAllByType(Ionicons).map((icon) => icon.props.name);
+    expect(drawn).toEqual(expect.arrayContaining(['phone-portrait-outline', 'library-outline']));
+    expect(screen.queryByText('📚')).toBeNull();
+  });
 });
 
 describe('toBadgeItem', () => {
@@ -145,6 +154,6 @@ describe('toBadgeItem', () => {
     });
 
     expect(item.title).toBe('Country verified (MU)');
-    expect(item.icon).toBe('🌍'); // the emoji Trust's own label uses for the type
+    expect(item.iconName).toBe('earth-outline'); // the glyph for the 🌍 Trust's own label uses for the type
   });
 });

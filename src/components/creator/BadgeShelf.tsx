@@ -30,6 +30,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useCreatorReputation } from '@/hooks/creator-economy';
@@ -64,7 +65,7 @@ interface BadgeShelfProps {
  * not "what am I missing" — a shelf that opens on locked badges reads as a list
  * of failures.
  */
-export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeShelfProps) {
+export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProps) {
   const { tokens } = useTheme();
   const { badges, isLoading, isError } = useReputationBadges();
 
@@ -142,7 +143,7 @@ export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeS
             }}
             className="items-center justify-center p-3 rounded-2xl border w-28 h-28 mr-3"
           >
-            <Text className="text-2xl mb-1">{badge.icon}</Text>
+            <Icon name={badge.iconName} size="md" tone="primary" style={{ marginBottom: 4 }} />
             <Text
               style={{ color: tokens.color.text.primary }}
               className="text-[11px] font-bold text-center"
@@ -173,7 +174,7 @@ export function BadgeShelf({ onViewAll, title = '🎖️ Achievements' }: BadgeS
             }}
             className="items-center justify-center p-3 rounded-2xl border w-28 h-28 mr-3"
           >
-            <Text className="text-xl mb-1">🎖️</Text>
+            <Icon name="ribbon-outline" size="sm" tone="primary" style={{ marginBottom: 4 }} />
             <Text
               style={{ color: tokens.color.primary[600] }}
               className="text-[11px] font-bold text-center"
@@ -248,7 +249,7 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
                 }}
                 className="flex-row items-start rounded-2xl border p-3.5 mb-2"
               >
-                <Text className="text-2xl mr-3">{badge.icon}</Text>
+                <Icon name={badge.iconName} size="md" tone="primary" style={{ marginRight: 12 }} />
 
                 <View className="flex-1">
                   <View className="flex-row items-center justify-between">

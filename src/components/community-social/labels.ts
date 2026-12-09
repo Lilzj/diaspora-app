@@ -23,6 +23,7 @@ import type {
   CommunityPostVisibility,
   CommunityReactionKey,
 } from '@/types/community-social';
+import type { IconName } from '@/components/Icon';
 import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 /**
@@ -43,19 +44,22 @@ export function humanise(value: string | null | undefined): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-const CATEGORY_GLYPHS: Record<string, string> = {
-  general: '💬',
-  marketPrices: '🛒',
-  safetyAlert: '🚨',
-  jobLead: '💼',
-  housingTip: '🏠',
-  question: '❓',
+// Icon names, not emoji (Wave 2c, VI-010): an emoji draws in the font's own
+// colours and cannot follow the colour scheme. Draw them with `<Icon>`; a name
+// inside `<Text>` prints the word.
+const CATEGORY_ICONS: Record<string, IconName> = {
+  general: 'chatbubble-outline',
+  marketPrices: 'cart-outline',
+  safetyAlert: 'alert-circle-outline',
+  jobLead: 'briefcase-outline',
+  housingTip: 'home-outline',
+  question: 'help-circle-outline',
 };
 
-/** A glyph for a category, or a neutral one for a category we have not met. */
-export function categoryGlyph(category: CommunityPostCategory | null): string {
-  if (!category) return '💬';
-  return CATEGORY_GLYPHS[category] ?? '💬';
+/** An icon for a category, or a neutral one for a category we have not met. */
+export function categoryIcon(category: CommunityPostCategory | null): IconName {
+  if (!category) return 'chatbubble-outline';
+  return CATEGORY_ICONS[category] ?? 'chatbubble-outline';
 }
 
 export function categoryLabel(category: CommunityPostCategory | null): string {
@@ -122,30 +126,35 @@ export function visibilityLabel(visibility: CommunityPostVisibility): string {
 }
 
 /**
- * A fallback glyph for a reaction.
+ * The icon a reaction draws, by its key: outlined, and filled once it is the
+ * member's own.
  *
- * The **live** glyph is `capabilities.reactions[].glyph` and that is what a
- * screen should render — this map only covers the gap between mount and the
- * capabilities response, and a key the deployment added that we have never
- * seen. A reaction bar built from this map rather than from capabilities would
- * offer a reaction the server refuses or hide one it accepts.
+ * The reactions are a fixed set of platform kinds, so each key has its icon
+ * here. `capabilities.reactions[].glyph` is the server's emoji for the same key
+ * and is no longer drawn (Wave 2c, VI-010): an emoji cannot follow the colour
+ * scheme. The capabilities still decide **which** reactions a bar offers and
+ * what each is called; a bar built from this map instead would offer a reaction
+ * the server refuses or hide one it accepts. A key the deployment added that we
+ * have never seen draws a star until it gets an icon of its own.
  */
-// Only a fallback: the server's catalogue sends each reaction's glyph. Its keys
-// are here (14 Oct 2026) so an unreachable catalogue still draws distinct ones;
-// helpful and like were both 👍 on the server and on screen.
-const REACTION_GLYPHS: Record<string, string> = {
-  like: '👍',
-  helpful: '🙏',
-  useful: '💡',
-  confirmed: '✅',
-  disputed: '⚠️',
-  celebrate: '🎉',
-  support: '🤝',
-  insightful: '💡',
+// Distinct per key (14 Oct 2026): helpful and like were both 👍 on the server
+// and on screen.
+const REACTION_ICONS: Record<string, { icon: IconName; mine: IconName }> = {
+  like: { icon: 'thumbs-up-outline', mine: 'thumbs-up' },
+  helpful: { icon: 'hand-left-outline', mine: 'hand-left' },
+  useful: { icon: 'bulb-outline', mine: 'bulb' },
+  confirmed: { icon: 'checkmark-circle-outline', mine: 'checkmark-circle' },
+  disputed: { icon: 'warning-outline', mine: 'warning' },
+  celebrate: { icon: 'sparkles-outline', mine: 'sparkles' },
+  support: { icon: 'people-outline', mine: 'people' },
+  insightful: { icon: 'bulb-outline', mine: 'bulb' },
 };
 
-export function reactionGlyph(key: CommunityReactionKey): string {
-  return REACTION_GLYPHS[key] ?? '⭐';
+const UNKNOWN_REACTION: { icon: IconName; mine: IconName } = { icon: 'star-outline', mine: 'star' };
+
+export function reactionIcon(key: CommunityReactionKey, mine = false): IconName {
+  const icons = REACTION_ICONS[key] ?? UNKNOWN_REACTION;
+  return mine ? icons.mine : icons.icon;
 }
 
 /** "just now", "4h ago". The same shape the rest of the application uses. */

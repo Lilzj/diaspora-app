@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useThemeTokens } from '@/design-system';
@@ -66,13 +67,7 @@ export default function ReleaseNotesScreen() {
 
       <ScrollEndScrollView className="flex-1 px-6 pt-5" showsVerticalScrollIndicator={false}>
         <View className="items-center bg-surface-card rounded-3xl border border-subtle p-6 py-10">
-          <Text
-            className="text-4xl mb-3"
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-          >
-            🗞️
-          </Text>
+          <Icon name="newspaper-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
 
           <Text
             className="text-base font-bold text-content-primary text-center"

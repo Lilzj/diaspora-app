@@ -32,6 +32,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { Icon } from '@/components/Icon';
 import { JobCard } from '@/components/JobCard';
 import { ReportModal } from '@/components/ReportModal';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -134,7 +135,7 @@ export default function JobDetailScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Job" />
         <EmptyState
-          icon="⚠️"
+          icon="warning-outline"
           title="We could not load this job"
           description={`${loadError} Check your connection and try again.`}
           action={<Button label="Try again" onPress={() => void refresh()} />}
@@ -148,7 +149,7 @@ export default function JobDetailScreen() {
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Job" />
         <EmptyState
-          icon="🔍"
+          icon="search"
           title="This job is not available"
           description="It may have been removed, or the link may be wrong."
           action={<Button label="Go back" variant="outline" onPress={() => backOr()} />}
@@ -206,11 +207,7 @@ export default function JobDetailScreen() {
     Share.share({
       message: `"${job.title}" at ${job.employer.displayName}${place ? ` in ${place}` : ''}, on Diaspora.`,
     }).catch(() => {
-      showAlert({
-        type: 'error',
-        title: 'Unavailable',
-        message: 'The share sheet could not be opened on this device.',
-      });
+      showAlert({ type: 'error', title: 'Unavailable', message: 'The share sheet could not be opened on this device.' });
     });
   };
 
@@ -443,8 +440,9 @@ export default function JobDetailScreen() {
               <Text className="text-sm font-bold text-primary-500">{job.employer.displayName}</Text>
             </TouchableOpacity>
             {job.employer.isVerified ? (
-              <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                <Text className="text-[11px] font-bold uppercase text-info-default">✓ Verified employer</Text>
+              <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
+                <Icon name="checkmark-circle" size="xs" tone="info" />
+                <Text className="text-[11px] font-bold uppercase text-info-default">Verified employer</Text>
               </View>
             ) : null}
           </View>

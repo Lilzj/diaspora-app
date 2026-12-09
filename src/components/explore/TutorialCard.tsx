@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity, Image, Pressable, StyleSheet, type Gestur
 import { useExploreStore } from '@/store/explore';
 import { Tutorial } from '@/types/explore';
 import { router } from 'expo-router';
+import { Icon } from '@/components/Icon';
+import { fixedColours } from '@/design-system';
 
 interface TutorialCardProps {
   tutorial: Tutorial;
@@ -65,14 +67,14 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
               />
             ) : (
               <View className="w-full h-full items-center justify-center bg-surface-muted">
-                <Text className="text-2xl">📖</Text>
+                <Icon name="book-outline" size="md" tone="primary" />
               </View>
             )}
 
             {/* Completion checkmark overlay */}
             {isCompleted && (
               <View className="absolute top-2 left-2 bg-success-solid rounded-full w-5 h-5 items-center justify-center border border-white shadow-sm">
-                <Text className="text-[11px] text-white font-bold">✓</Text>
+                <Icon name="checkmark" size="xs" color={fixedColours.white} />
               </View>
             )}
           </View>
@@ -87,9 +89,10 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
             </Text>
 
             <View className="flex-row items-center justify-between">
-              <Text className="text-[11px] text-content-muted font-bold">
-                ⏱️ {tutorial.readingTimeMinutes} min
-              </Text>
+              <View className="flex-row items-center gap-1">
+                <Icon name="timer-outline" size="xs" tone="muted" />
+                <Text className="text-[11px] text-content-muted font-bold">{tutorial.readingTimeMinutes} min</Text>
+              </View>
               <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
                 <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
               </View>
@@ -105,7 +108,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark tutorial'}
         >
-          <Text className="text-xs">{isBookmarked ? '🔖' : '🖤'}</Text>
+          <Icon name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size="xs" tone="primary" />
         </TouchableOpacity>
       </View>
     );
@@ -128,16 +131,17 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
         {/* Top Badging row */}
         <View className="flex-row items-center gap-1.5 mb-1.5">
           {isCompleted && (
-            <Text className="text-[11px] bg-surface-muted text-success-default px-2 py-0.5 rounded font-bold">
-              ✓ COMPLETED
-            </Text>
+            <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded">
+              <Icon name="checkmark-circle" size="xs" tone="success" />
+              <Text className="text-[11px] text-success-default font-bold">COMPLETED</Text>
+            </View>
           )}
           <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
             <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
           </View>
-          <Text className="text-[11px] text-content-faint font-semibold">
-            · ⏱️ {tutorial.readingTimeMinutes} min read
-          </Text>
+          <Text className="text-[11px] text-content-faint font-semibold">·</Text>
+          <Icon name="timer-outline" size="xs" tone="faint" />
+          <Text className="text-[11px] text-content-faint font-semibold">{tutorial.readingTimeMinutes} min read</Text>
         </View>
 
         {/* Title & Summary */}
@@ -157,7 +161,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
         accessibilityRole="button"
         accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark tutorial'}
       >
-        <Text className="text-sm">{isBookmarked ? '🔖' : '🖤'}</Text>
+        <Icon name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size="xs" tone="primary" />
       </TouchableOpacity>
     </View>
   );

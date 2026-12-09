@@ -21,6 +21,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+import { Icon } from '@/components/Icon';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useBookmarkedGuides } from '@/hooks/guides';
@@ -77,7 +78,7 @@ export default function SavedScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Text className="text-xl text-content-tertiary">←</Text>
+          <Icon name="arrow-back" size="md" tone="tertiary" />
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-content-primary tracking-tight">Saved</Text>
       </View>
@@ -119,13 +120,13 @@ export default function SavedScreen() {
               className="bg-surface-card rounded-3xl p-5 mb-3 border border-subtle flex-row items-center justify-between"
             >
               <View className="flex-row items-center flex-1 mr-3">
-                <Text className="text-2xl mr-3">{config.icon}</Text>
+                <Icon name={config.iconName} size="md" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-strong">{config.label}</Text>
                   <Text className="text-xs text-content-faint font-semibold mt-0.5">{label}</Text>
                 </View>
               </View>
-              <Text className="text-content-faint text-lg">›</Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" />
             </TouchableOpacity>
           );
         })}

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { DraftBanner } from '@/components/forms/DraftBanner';
@@ -33,7 +34,7 @@ import { AddressSearchField } from '@/components/maps/AddressSearchField';
 import { resolveDeviceLocationProvider, resolveLocationPermissionProvider } from '@/lib/maps/providers/device-location';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
-import { palettes } from '@/design-system/tokens';
+import { fixedColours, palettes } from '@/design-system/tokens';
 
 const steps = ['Basics', 'Contact Info', 'Services & Menu', 'Photos', 'Business Hours', 'Preview'];
 
@@ -704,7 +705,7 @@ export default function PostScreen() {
               {/* The member's own dialling code, locked (13 Oct 2026). This was free
                   text with a British example, so numbers arrived in any shape. */}
               {/* Where the business is (14 Oct 2026). */}
-              <Text className="text-sm font-bold text-content-strong mb-2">📍 Where is it?</Text>
+              <Text className="text-sm font-bold text-content-strong mb-2">Where is it?</Text>
               <AddressSearchField
                 label="Find the business address"
                 placeholder="Start typing the street address"
@@ -752,8 +753,6 @@ export default function PostScreen() {
                 onChangePhone={setPhone}
               />
 
-
-
               <Input
                 label="Website (optional)"
                 placeholder="e.g. https://mamaafrika.com"
@@ -768,9 +767,9 @@ export default function PostScreen() {
                 className="flex-row items-center justify-between py-4 border-t border-faint mt-4"
               >
                 <Text className="text-sm font-bold text-content-strong">
-                  🌐 Expand Optional Social Links & Email
+                  Expand Optional Social Links & Email
                 </Text>
-                <Text className="text-content-faint text-xs">{socialsExpanded ? '▲' : '▼'}</Text>
+                <Icon name={socialsExpanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" />
               </TouchableOpacity>
 
               {socialsExpanded && (
@@ -834,8 +833,8 @@ export default function PostScreen() {
                       <Text className="text-sm font-bold text-content-tertiary">
                         {currencySymbol}{svc.minPrice} — {currencySymbol}{svc.maxPrice}
                       </Text>
-                      <TouchableOpacity onPress={() => handleRemoveService(svc.id)} className="p-1">
-                        <Text className="text-error-default font-bold text-xs">✕</Text>
+                      <TouchableOpacity onPress={() => handleRemoveService(svc.id)} accessibilityRole="button" accessibilityLabel={`Remove ${svc.name}`} className="p-1">
+                        <Icon name="close" size="xs" tone="error" />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -892,7 +891,7 @@ export default function PostScreen() {
             <View className="pb-8">
               {/* Photo Motivation Box */}
               <View className="bg-surface-muted border border-subtle p-4 rounded-2xl mb-6">
-                <Text className="text-sm font-bold text-primary-600 mb-1">📸 Double your customer conversions</Text>
+                <Text className="text-sm font-bold text-primary-600 mb-1">Double your customer conversions</Text>
                 <Text className="text-xs text-content-tertiary leading-relaxed">
                   Listings with real photos get 3x more views and higher customer trust in the directory. Add up to 4 high-quality photos.
                 </Text>
@@ -949,7 +948,7 @@ export default function PostScreen() {
                           accessibilityLabel={`Remove photo ${index + 1}`}
                           className="absolute top-1 right-1 bg-black/60 w-5 h-5 rounded-full items-center justify-center"
                         >
-                          <Text className="text-white text-[11px] font-bold">✕</Text>
+                          <Icon name="close" size="xs" color={fixedColours.white} />
                         </TouchableOpacity>
                       </View>
                     ))}
@@ -975,9 +974,9 @@ export default function PostScreen() {
                       businessHours.map((h) => ({ ...h, open: '00:00', close: '24:00', closed: false }))
                     );
                   }}
-                  className="flex-row items-center"
+                  className="flex-row items-center" accessibilityRole="checkbox" accessibilityState={{ checked: is24Hours }}
                 >
-                  <Text className="text-lg mr-1.5">{is24Hours ? '✅' : '⬜'}</Text>
+                  <Icon name={is24Hours ? 'checkbox' : 'square-outline'} size="sm" tone={is24Hours ? 'selection-control' : 'muted'} style={{ marginRight: 6 }} />
                   <Text className="text-xs font-bold text-content-strong">24/7 Operations</Text>
                 </TouchableOpacity>
 
@@ -1036,9 +1035,9 @@ export default function PostScreen() {
                 className="flex-row items-center justify-between py-4 mt-2"
               >
                 <Text className="text-sm font-bold text-content-strong">
-                  📅 Set Custom Holiday Hours (Future-ready)
+                  Set Custom Holiday Hours (Future-ready)
                 </Text>
-                <Text className="text-content-faint text-xs">{holidayExpanded ? '▲' : '▼'}</Text>
+                <Icon name={holidayExpanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" />
               </TouchableOpacity>
 
               {holidayExpanded && (
@@ -1077,7 +1076,7 @@ export default function PostScreen() {
                     style={{ width: '100%', height: 160 }}
                     className="bg-surface-muted items-center justify-center"
                   >
-                    <Text className="text-3xl mb-1">📷</Text>
+                    <Icon name="camera-outline" size="lg" tone="primary" style={{ marginBottom: 4 }} />
                     <Text className="text-[11px] text-content-muted font-bold">No photo added</Text>
                   </View>
                 )}
@@ -1212,13 +1211,13 @@ function categoryKey(id: string | undefined): string {
 }
 
 /**
- * An emoji for a category chip. The server's icon field names an icon set, not
- * an emoji.
+ * An icon for a category chip, drawn by `Icon`. The server's icon field names an
+ * icon set we do not draw from.
  *
  * The four slugs that used to be an inline fallback map here are in the same
  * table as the rest now, so the two cannot disagree about a category the
  * server serves.
  */
-function categoryIcon(slug: string): string {
+function categoryIcon(slug: string): IconName {
   return providerCategoryIcon(slug);
 }

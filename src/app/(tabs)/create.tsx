@@ -17,7 +17,7 @@ export default function CreateSelectorScreen() {
       title: 'Provider Listing',
       desc: 'Add a new business, professional, or service.',
       value: 'Supports diaspora-owned shops and helps the community discover trusted service providers.',
-      badge: '📍 DIRECTORY',
+      badge: 'DIRECTORY',
       route: '/post',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -39,7 +39,7 @@ export default function CreateSelectorScreen() {
       title: 'Community Guide',
       desc: 'Share your knowledge in a long-form article.',
       value: 'Helps newcomers settle in seamlessly with visa, housing, transit, and local culture guides.',
-      badge: '📖 EVERGREEN',
+      badge: 'EVERGREEN',
       route: '/guide/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -61,7 +61,7 @@ export default function CreateSelectorScreen() {
       title: 'Community Update',
       desc: 'Post a quick, time-sensitive warning or alert.',
       value: 'Keeps the neighborhood safe and informed on traffic, police checkpoints, or price changes.',
-      badge: '📢 REAL-TIME',
+      badge: 'REAL-TIME',
       route: '/update/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -83,7 +83,7 @@ export default function CreateSelectorScreen() {
       title: 'Jobs & Opportunities',
       desc: 'Post an employment option, temporary gig, or shift.',
       value: 'Helps community members discover nearby work, gigs, and opportunities to support themselves.',
-      badge: '💼 WORK & GIGS',
+      badge: 'WORK & GIGS',
       route: '/job/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@ export default function CreateSelectorScreen() {
       title: 'Homes & Housing',
       desc: 'List an apartment, studio, shared room, or roommate search.',
       value: 'Helps newcomers and community members find safe, trusted accommodation near key spots.',
-      badge: '🏠 ACCOMMODATION',
+      badge: 'ACCOMMODATION',
       route: '/housing/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -127,7 +127,7 @@ export default function CreateSelectorScreen() {
       title: 'Buy & Sell',
       desc: 'Sell, swap, wanted request, or give away items locally.',
       value: 'Enables members to exchange goods safely, support local commerce, and reduce waste.',
-      badge: '🛍️ MARKETPLACE',
+      badge: 'MARKETPLACE',
       route: '/marketplace/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -149,7 +149,7 @@ export default function CreateSelectorScreen() {
       title: 'Community Event',
       desc: 'Publish local events, cultural festivals, or conferences.',
       value: 'Brings community members together for shared cultural and networking experiences.',
-      badge: '🎉 SOCIAL & LIFE',
+      badge: 'SOCIAL & LIFE',
       route: '/community-life/event/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -171,7 +171,7 @@ export default function CreateSelectorScreen() {
       title: 'Community Organization Hub',
       desc: 'Register a church, mosque, professional or student union.',
       value: 'Gives your organization a real presence, lets members follow updates, and links local guides.',
-      badge: '🏛 COMMUNITY HUB',
+      badge: 'COMMUNITY HUB',
       route: '/community-life/org/create',
       icon: (
         <Svg height="40" width="40" viewBox="0 0 24 24">
@@ -225,7 +225,7 @@ export default function CreateSelectorScreen() {
               {/* Value proposition to the community */}
               <View className="mt-3.5 pt-2.5 border-t border-faint">
                 <Text className="text-xs text-content-faint font-medium italic leading-relaxed">
-                  🤝 Value: {opt.value}
+                  Value: {opt.value}
                 </Text>
               </View>
             </View>

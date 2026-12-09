@@ -38,6 +38,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { sendOtp, type OtpChallengeState } from '@/lib/api/integrations-api';
@@ -288,7 +289,7 @@ export default function OtpScreen() {
             <Animated.View style={{ transform: [{ scale: successScale }] }}>
               <View className="items-center">
                 <View className="w-20 h-20 bg-surface-muted border-4 border-success-default rounded-full items-center justify-center mb-5">
-                  <Text className="text-4xl text-success-default font-bold">✓</Text>
+                  <Icon name="checkmark" size="xl" tone="success" />
                 </View>
                 <Text className="text-2xl font-bold text-content-primary tracking-tight text-center">
                   Signed in
