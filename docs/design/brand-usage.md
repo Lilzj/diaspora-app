@@ -85,6 +85,9 @@ Each of these decides its look once; screens pass content and state, not colours
 | `Tabs` | The views of a screen. | The active tab underlined; its label the strongest text. |
 | `ChoiceCard` | An option drawn as a card. | Neutral card, a two-pixel selection border and a teal radio or check when chosen. |
 | `Toggle` | Every on/off switch. | Teal when on. |
+| `Sheet` | Pickers, menus, filters and action lists anchored to the bottom. | One scrim, one grab handle, a header with one close button, a pinned footer, the bottom safe area, lifting above the keyboard. Light status-bar icons over the scrim. |
+| `Dialog` | A centred confirmation or message, including every alert. | The scrim, a 24 px card no wider than 420 px, `Button`s in its footer with one amber answer. Light status-bar icons over the scrim. |
+| `ModalScreen` | A full-screen page over the screen: a form or a detail. | Both safe areas, one header and close button, lifting above the keyboard; it can refuse to close while something is in flight. Status-bar icons that suit its own background: dark in light mode, light in dark. |
 
 ## How it is held
 
@@ -96,6 +99,8 @@ Each of these decides its look once; screens pass content and state, not colours
 | `palette-classes.test.ts` | A class names a palette step that does not exist. |
 | `dark-mode-fills.test.ts` | A fill cannot follow the scheme. |
 | `text-colour-on-containers.test.ts` | A text colour is set on a View, which React Native never passes to its Text. |
+| `overlays.test.ts` | Any file but `AppModal.tsx` opens a React Native `Modal`, or the primitives' scrim is not the `scrim` token. |
+| `focused-status-bar.test.tsx` | A screen renders a `StatusBar` other than through `FocusedStatusBar`, or code outside `AppModal.tsx` sets the bar imperatively. |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection). The few exceptions are listed, each with the PR that removes it. |
 
 ## Owner decisions, 8 and 9 Dec 2026

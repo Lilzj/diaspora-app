@@ -41,12 +41,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, TouchableWithoutFeedback } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
-import { palettes } from '@/design-system/tokens';
+import { Sheet } from '@/components/overlays/AppModal';
 
 interface ProviderNotificationModalProps {
   visible: boolean;
@@ -60,90 +58,55 @@ export function ProviderNotificationModal({
   onClose,
   providerName,
 }: ProviderNotificationModalProps) {
-  const insets = useSafeAreaInsets();
-
   return (
-    <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <TouchableOpacity activeOpacity={1} onPress={onClose} style={styles.overlay}>
-        <TouchableWithoutFeedback>
-          <View 
-            style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom + 16, 28) }]} 
-            className="bg-surface-card rounded-t-[32px] border-t border-x border-faint px-6 pt-6 shadow-2xl w-full"
-          >
-            {/* Drag Handle Indicator */}
-            <View className="w-12 h-1 bg-subtle rounded-full mx-auto mb-4" />
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={`Alerts from ${providerName}`}
+      testID="provider-notification-sheet"
+      footer={
+        <Button
+          label="Notification settings"
+          onPress={() => {
+            onClose();
+            router.push('/settings/notifications');
+          }}
+        />
+      }
+    >
+      {/*
+        The plainest available sentence. "Coming soon" was considered and
+        rejected: it is a promise with no date behind it, and a member
+        deciding how to keep track of a letting agent's new listings needs
+        to know the answer is no today, not that it might be yes later.
+      */}
+      <View className="bg-surface-background border border-faint rounded-2xl p-4 mb-4">
+        <Text className="text-xs font-bold text-content-strong mb-1.5">
+          Diaspora cannot alert you about one provider
+        </Text>
+        <Text className="text-[11px] text-content-muted font-semibold leading-relaxed">
+          There is no way to follow {providerName} and be notified when they post something new. This screen used to offer switches for it; they never worked, so they have been removed rather than left to look like they did.
+        </Text>
+      </View>
 
-            <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-base font-bold text-content-primary tracking-tight flex-1">
-                Alerts from {providerName}
-              </Text>
-              <TouchableOpacity onPress={onClose} className="p-1">
-                <Ionicons name="close" size={20} color={palettes.neutral[400]} />
-              </TouchableOpacity>
-            </View>
+      <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2 ml-1">
+        What you can do instead
+      </Text>
 
-            {/*
-              The plainest available sentence. "Coming soon" was considered and
-              rejected: it is a promise with no date behind it, and a member
-              deciding how to keep track of a letting agent's new listings needs
-              to know the answer is no today, not that it might be yes later.
-            */}
-            <View className="bg-surface-background border border-faint rounded-2xl p-4 mb-4">
-              <Text className="text-xs font-bold text-content-strong mb-1.5">
-                Diaspora cannot alert you about one provider
-              </Text>
-              <Text className="text-[11px] text-content-muted font-semibold leading-relaxed">
-                There is no way to follow {providerName} and be notified when they post something new. This screen used to offer switches for it; they never worked, so they have been removed rather than left to look like they did.
-              </Text>
-            </View>
-
-            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2 ml-1">
-              What you can do instead
-            </Text>
-
-            <View className="bg-surface-card border border-faint rounded-2xl px-4 py-1 mb-4">
-              <View className="py-3 border-b border-faint">
-                <Text className="text-xs font-bold text-content-secondary">Bookmark this provider</Text>
-                <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
-                  Saves them to your bookmarks so you can check back. Use the bookmark control on their profile.
-                </Text>
-              </View>
-              <View className="py-3">
-                <Text className="text-xs font-bold text-content-secondary">Turn on alerts by category</Text>
-                <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
-                  Diaspora can notify you about housing, jobs or marketplace activity across the whole app — but not for one provider on their own.
-                </Text>
-              </View>
-            </View>
-
-            <Button
-              label="Notification settings"
-              className="mt-2 mb-2"
-              onPress={() => {
-                onClose();
-                router.push('/settings/notifications');
-              }}
-            />
-
-            <TouchableOpacity onPress={onClose} activeOpacity={0.8} className="w-full py-2 items-center mb-1">
-              <Text className="text-content-faint font-bold text-xs uppercase tracking-wider">Close</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableWithoutFeedback>
-      </TouchableOpacity>
-    </Modal>
+      <View className="bg-surface-card border border-faint rounded-2xl px-4 py-1">
+        <View className="py-3 border-b border-faint">
+          <Text className="text-xs font-bold text-content-secondary">Bookmark this provider</Text>
+          <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
+            Saves them to your bookmarks so you can check back. Use the bookmark control on their profile.
+          </Text>
+        </View>
+        <View className="py-3">
+          <Text className="text-xs font-bold text-content-secondary">Turn on alerts by category</Text>
+          <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
+            Diaspora can notify you about housing, jobs or marketplace activity across the whole app — but not for one provider on their own.
+          </Text>
+        </View>
+      </View>
+    </Sheet>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    justifyContent: 'flex-end',
-  },
-  modalCard: {
-    maxHeight: '90%',
-  },
-});

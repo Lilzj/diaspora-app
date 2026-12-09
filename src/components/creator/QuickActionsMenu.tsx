@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { Sheet } from '@/components/overlays/AppModal';
 import { useNotification } from '@/providers/notification-provider';
 import { UnifiedContentItem, ContentStatus } from '@/types/creator';
 import { useContentManagementStore } from '@/store/content-management';
@@ -43,10 +43,10 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
 }) => {
   // ── Hooks first, then the guard (FSEC-007, 18 Nov 2026) ──────────────────
   //
-  // `if (!item) return null` used to sit above these three, which is a
+  // `if (!item) return null` used to sit above these hooks, which is a
   // rules-of-hooks violation and a live one: React identifies hook state by
-  // call order, so a render with `item` null called zero hooks and the next
-  // with an item called three. The parent passes a selection that becomes null
+  // call order, so a render with `item` null called none of them and the next
+  // with an item called them all. The parent passes a selection that becomes null
   // when the sheet closes, on the same mounted instance -- so the component
   // threw "Rendered more hooks than during the previous render" and took the
   // creator workspace with it.
@@ -54,7 +54,6 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
   // Nothing here needs `item`, so the guard simply moves below. Found by
   // `react-hooks/rules-of-hooks` on the first run of the linter this project
   // did not have.
-  const insets = useSafeAreaInsets();
   const { showAlert, showToast } = useNotification();
   // `renewListing` is deliberately not taken from the store any more — see
   // `handleRenew` below. The store action survives because other callers may
@@ -314,204 +313,188 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <TouchableOpacity activeOpacity={1} onPress={onClose} className="flex-1 bg-black/50 justify-end">
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={`${item.contentType} Actions`}
+      subtitle={item.title}
+      height="85%"
+      scrollable={false}
+    >
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Primary Actions Group */}
+        <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">Primary Operations</Text>
+
         <TouchableOpacity
-          activeOpacity={1}
-          style={{ paddingBottom: Math.max(insets.bottom + 16, 28) }}
-          className="bg-surface-card rounded-t-3xl p-6 max-h-[85%]"
+          onPress={() => {
+            onClose();
+            // Opened an EMPTY create form for every kind of item until 14 Oct
+            // 2026: no create screen can load an existing one. Every kind now
+            // has its own edit screen, on the server's update routes.
+            const target = editorRouteFor(item);
+            if (target) router.push(target as never);
+          }}
+          className="flex-row items-center py-3 border-b border-faint"
         >
-          {/* Drag Handle Indicator */}
-          <View className="w-12 h-1.5 bg-subtle rounded-full self-center mb-3" />
-          {/* Header */}
-          <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
-            <View className="flex-1 mr-3">
-              <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">{item.contentType} Actions</Text>
-              <Text className="text-sm font-bold text-content-primary leading-snug" numberOfLines={1}>{item.title}</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} className="bg-surface-muted px-3 py-1.5 rounded-full">
-              <Text className="text-xs font-bold text-content-tertiary">✕</Text>
-            </TouchableOpacity>
+          <Text className="text-lg mr-3">✏️</Text>
+          <View className="flex-1">
+            <Text className="text-xs font-bold text-content-strong">Edit {item.contentType}</Text>
+            <Text className="text-[11px] text-content-faint">Change its details, photos and price</Text>
           </View>
+        </TouchableOpacity>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {/* Primary Actions Group */}
-            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">Primary Operations</Text>
-            
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                // Opened an EMPTY create form for every kind of item until 14 Oct
-                // 2026: no create screen can load an existing one. Every kind now
-                // has its own edit screen, on the server's update routes.
-                const target = editorRouteFor(item);
-                if (target) router.push(target as never);
-              }}
-              className="flex-row items-center py-3 border-b border-faint"
-            >
-              <Text className="text-lg mr-3">✏️</Text>
-              <View className="flex-1">
-                <Text className="text-xs font-bold text-content-strong">Edit {item.contentType}</Text>
-                <Text className="text-[11px] text-content-faint">Change its details, photos and price</Text>
-              </View>
-            </TouchableOpacity>
+        {/*
+          Withheld rather than offered-and-explained, exactly like archive and
+          delete above. An `Update`, a `Provider` and a `Job` have no
+          duplicate route, and a control that exists only to say "not for this
+          kind of thing" is the shape this sheet has been removing.
+        */}
+        {canPerform('duplicate', item.contentType) && (
+          <TouchableOpacity
+            onPress={handleDuplicate}
+            accessibilityRole="button"
+            accessibilityLabel={`Make a draft copy of ${item.title}`}
+            className="flex-row items-center py-3 border-b border-faint"
+          >
+            <Text className="text-lg mr-3">📄</Text>
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-content-strong">Duplicate Content</Text>
+              <Text className="text-[11px] text-content-faint">Create a draft copy to reuse structure</Text>
+            </View>
+          </TouchableOpacity>
+        )}
 
-            {/*
-              Withheld rather than offered-and-explained, exactly like archive and
-              delete above. An `Update`, a `Provider` and a `Job` have no
-              duplicate route, and a control that exists only to say "not for this
-              kind of thing" is the shape this sheet has been removing.
-            */}
-            {canPerform('duplicate', item.contentType) && (
-              <TouchableOpacity
-                onPress={handleDuplicate}
-                accessibilityRole="button"
-                accessibilityLabel={`Make a draft copy of ${item.title}`}
-                className="flex-row items-center py-3 border-b border-faint"
-              >
-                <Text className="text-lg mr-3">📄</Text>
-                <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-strong">Duplicate Content</Text>
-                  <Text className="text-[11px] text-content-faint">Create a draft copy to reuse structure</Text>
-                </View>
+        <TouchableOpacity
+          onPress={() => {
+            onClose();
+            onOpenInsights?.(item);
+          }}
+          className="flex-row items-center py-3 border-b border-faint"
+        >
+          <Text className="text-lg mr-3">📊</Text>
+          <View className="flex-1">
+            <Text className="text-xs font-bold text-content-strong">View Detailed Insights</Text>
+            <Text className="text-[11px] text-content-faint">Inspect view counts, reading times, conversion rates</Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => {
+            onClose();
+            onOpenComments?.(item);
+          }}
+          className="flex-row items-center py-3 border-b border-faint"
+        >
+          <Text className="text-lg mr-3">💬</Text>
+          <View className="flex-1">
+            <Text className="text-xs font-bold text-content-strong">Manage Comments & Feedback</Text>
+            <Text className="text-[11px] text-content-faint">Reply, pin top responses, or report inappropriate flags</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* Only the states a module saves. The menu also offered Available,
+            Reserved, Paused, Interviewing and Filled, each answering "Not
+            available" when pressed, and the workspace carried a banner
+            apologising for them (Android UAT, 3 Nov 2026). */}
+        {(item.contentType === 'Marketplace' && canPerform('markSold', 'Marketplace'))
+        || (item.contentType === 'Housing' && canPerform('markOccupied', 'Housing')) ? (
+          <>
+            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
+            {item.contentType === 'Marketplace' ? (
+              <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center">
+                <Text className="text-xs font-bold text-content-strong">🔵 Mark as Sold</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={() => handleStatusChange('Rented')} className="py-2.5 flex-row items-center">
+                <Text className="text-xs font-bold text-content-strong">🏠 Mark as Rented</Text>
               </TouchableOpacity>
             )}
+          </>
+        ) : null}
 
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                onOpenInsights?.(item);
-              }}
-              className="flex-row items-center py-3 border-b border-faint"
-            >
-              <Text className="text-lg mr-3">📊</Text>
-              <View className="flex-1">
-                <Text className="text-xs font-bold text-content-strong">View Detailed Insights</Text>
-                <Text className="text-[11px] text-content-faint">Inspect view counts, reading times, conversion rates</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                onOpenComments?.(item);
-              }}
-              className="flex-row items-center py-3 border-b border-faint"
-            >
-              <Text className="text-lg mr-3">💬</Text>
-              <View className="flex-1">
-                <Text className="text-xs font-bold text-content-strong">Manage Comments & Feedback</Text>
-                <Text className="text-[11px] text-content-faint">Reply, pin top responses, or report inappropriate flags</Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* Only the states a module saves. The menu also offered Available,
-                Reserved, Paused, Interviewing and Filled, each answering "Not
-                available" when pressed, and the workspace carried a banner
-                apologising for them (Android UAT, 3 Nov 2026). */}
-            {(item.contentType === 'Marketplace' && canPerform('markSold', 'Marketplace'))
-            || (item.contentType === 'Housing' && canPerform('markOccupied', 'Housing')) ? (
-              <>
-                <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
-                {item.contentType === 'Marketplace' ? (
-                  <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center">
-                    <Text className="text-xs font-bold text-content-strong">🔵 Mark as Sold</Text>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity onPress={() => handleStatusChange('Rented')} className="py-2.5 flex-row items-center">
-                    <Text className="text-xs font-bold text-content-strong">🏠 Mark as Rented</Text>
-                  </TouchableOpacity>
-                )}
-              </>
-            ) : null}
-
-            <TouchableOpacity onPress={handleRenew} className="flex-row items-center py-3 border-t border-faint mt-2">
-              <Text className="text-lg mr-3">🔄</Text>
-              <View className="flex-1">
-                <Text className="text-xs font-bold text-content-strong">About listing freshness</Text>
-                <Text className="text-[11px] text-content-faint">How ranking works, and how to buy reach</Text>
-              </View>
-            </TouchableOpacity>
-
-            {/*
-              B15's alignment report named this toast as the thing the wallet
-              phase replaces: "Boost sheet — replaces the toast at
-              QuickActionsMenu.tsx:222. GET /catalog?subjectType=… then POST
-              /placements."
-
-              The description was already a specification — a boost buys search
-              priority and local reach — and B15 built `PlacementKind.Boost`,
-              `priorityWeight` and `PlacementActivatedIntegrationEvent` to make
-              it true. The subject type is mapped from the item's own
-              `contentType`, which the client had already decided is one action
-              across eight verticals rather than eight per-vertical features.
-            */}
-            <TouchableOpacity
-              onPress={handleBoost}
-              className="flex-row items-center py-3 border-b border-faint"
-              accessibilityRole="button"
-              accessibilityLabel="Promote this item to increase its search priority and local reach"
-            >
-              <Text className="text-lg mr-3">⚡</Text>
-              <View className="flex-1">
-                <Text className="text-xs font-bold text-content-strong">Promote this listing</Text>
-                <Text className="text-[11px] text-content-faint">Increase search priority and local reach</Text>
-              </View>
-            </TouchableOpacity>
-
-            {/*
-              A second "Promote (Coming Soon)" row used to sit here, directly
-              below the working one, whose only behaviour was a toast reading
-              *"Promote campaign tools are coming soon in Phase 3!"* — a
-              roadmap phase number shown to a member, promising a feature nobody
-              has scheduled, one row under the control that already buys reach.
-
-              It is removed rather than reworded. `GET /financial/catalog` serves
-              four promotion products with real `placementKind`, `priorityWeight`
-              and `durationDays` values, `POST /financial/purchases` buys one, and
-              the row above opens exactly that flow. There is no second, larger
-              kind of promotion behind this row — "sponsored diaspora community
-              banners" names no product, no route and no backlog item. A menu
-              entry for a thing that does not exist is not a disclosure; it is an
-              advertisement for vapour.
-            */}
-
-            {/* Danger Zone */}
-            <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mt-4 mb-2">Lifecycle Management</Text>
-
-            {/* Offered only where the platform has the route. A control that
-                exists in order to explain that it does not work is a control
-                nobody should have to press. */}
-            {canPerform('archive', item.contentType) ? (
-              <TouchableOpacity
-                onPress={handleArchive}
-                className="flex-row items-center py-2.5"
-                accessibilityRole="button"
-                accessibilityLabel={`Archive ${item.title}`}
-              >
-                <Text className="text-lg mr-3">📦</Text>
-                <Text className="text-xs font-bold text-content-secondary">Archive Content</Text>
-              </TouchableOpacity>
-            ) : null}
-
-            {canPerform('delete', item.contentType) ? (
-              <TouchableOpacity
-                onPress={handleDelete}
-                className="flex-row items-center py-2.5"
-                accessibilityRole="button"
-                accessibilityLabel={`Delete ${item.title}`}
-              >
-                <Text className="text-lg mr-3">🗑️</Text>
-                {/* "Delete Permanently" came off when the control did nothing.
-                    It is "Delete" now — the dialog says the rest. */}
-                <Text className="text-xs font-bold text-error-default">Delete</Text>
-              </TouchableOpacity>
-            ) : null}
-          </ScrollView>
+        <TouchableOpacity onPress={handleRenew} className="flex-row items-center py-3 border-t border-faint mt-2">
+          <Text className="text-lg mr-3">🔄</Text>
+          <View className="flex-1">
+            <Text className="text-xs font-bold text-content-strong">About listing freshness</Text>
+            <Text className="text-[11px] text-content-faint">How ranking works, and how to buy reach</Text>
+          </View>
         </TouchableOpacity>
-      </TouchableOpacity>
-    </Modal>
+
+        {/*
+          B15's alignment report named this toast as the thing the wallet
+          phase replaces: "Boost sheet — replaces the toast at
+          QuickActionsMenu.tsx:222. GET /catalog?subjectType=… then POST
+          /placements."
+
+          The description was already a specification — a boost buys search
+          priority and local reach — and B15 built `PlacementKind.Boost`,
+          `priorityWeight` and `PlacementActivatedIntegrationEvent` to make
+          it true. The subject type is mapped from the item's own
+          `contentType`, which the client had already decided is one action
+          across eight verticals rather than eight per-vertical features.
+        */}
+        <TouchableOpacity
+          onPress={handleBoost}
+          className="flex-row items-center py-3 border-b border-faint"
+          accessibilityRole="button"
+          accessibilityLabel="Promote this item to increase its search priority and local reach"
+        >
+          <Text className="text-lg mr-3">⚡</Text>
+          <View className="flex-1">
+            <Text className="text-xs font-bold text-content-strong">Promote this listing</Text>
+            <Text className="text-[11px] text-content-faint">Increase search priority and local reach</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/*
+          A second "Promote (Coming Soon)" row used to sit here, directly
+          below the working one, whose only behaviour was a toast reading
+          *"Promote campaign tools are coming soon in Phase 3!"* — a
+          roadmap phase number shown to a member, promising a feature nobody
+          has scheduled, one row under the control that already buys reach.
+
+          It is removed rather than reworded. `GET /financial/catalog` serves
+          four promotion products with real `placementKind`, `priorityWeight`
+          and `durationDays` values, `POST /financial/purchases` buys one, and
+          the row above opens exactly that flow. There is no second, larger
+          kind of promotion behind this row — "sponsored diaspora community
+          banners" names no product, no route and no backlog item. A menu
+          entry for a thing that does not exist is not a disclosure; it is an
+          advertisement for vapour.
+        */}
+
+        {/* Danger Zone */}
+        <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mt-4 mb-2">Lifecycle Management</Text>
+
+        {/* Offered only where the platform has the route. A control that
+            exists in order to explain that it does not work is a control
+            nobody should have to press. */}
+        {canPerform('archive', item.contentType) ? (
+          <TouchableOpacity
+            onPress={handleArchive}
+            className="flex-row items-center py-2.5"
+            accessibilityRole="button"
+            accessibilityLabel={`Archive ${item.title}`}
+          >
+            <Text className="text-lg mr-3">📦</Text>
+            <Text className="text-xs font-bold text-content-secondary">Archive Content</Text>
+          </TouchableOpacity>
+        ) : null}
+
+        {canPerform('delete', item.contentType) ? (
+          <TouchableOpacity
+            onPress={handleDelete}
+            className="flex-row items-center py-2.5"
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${item.title}`}
+          >
+            <Text className="text-lg mr-3">🗑️</Text>
+            {/* "Delete Permanently" came off when the control did nothing.
+                It is "Delete" now — the dialog says the rest. */}
+            <Text className="text-xs font-bold text-error-default">Delete</Text>
+          </TouchableOpacity>
+        ) : null}
+      </ScrollView>
+    </Sheet>
   );
 };

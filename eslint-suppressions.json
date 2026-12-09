@@ -548,7 +548,7 @@
   },
   "src/providers/notification-provider.tsx": {
     "react-hooks/immutability": {
-      "count": 6
+      "count": 4
     }
   },
   "src/providers/pricing-provider.tsx": {

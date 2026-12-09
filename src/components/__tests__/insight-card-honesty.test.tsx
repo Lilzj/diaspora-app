@@ -15,12 +15,21 @@
  */
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ThemeProvider } from '@/design-system';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 import { InsightCard } from '../creator/InsightCard';
+
+// The card opens on the shared `Sheet`, which reads the theme. The safe area is
+// mocked above.
+function Providers({ children }: { children: React.ReactNode }) {
+  return <ThemeProvider>{children}</ThemeProvider>;
+}
+
+const renderCard = (node: React.ReactElement) => render(node, { wrapper: Providers });
 import { analyticsRouteFor } from '@/lib/creator/editor-route';
 import type { UnifiedContentItem } from '@/types/creator';
 
@@ -46,7 +55,7 @@ beforeEach(() => mockPush.mockClear());
 
 describe('the item analytics sheet', () => {
   it('invents no comparison, rate or audience claim', () => {
-    render(<InsightCard item={provider()} visible onClose={jest.fn()} />);
+    renderCard(<InsightCard item={provider()} visible onClose={jest.fn()} />);
 
     expect(screen.queryByText(/18%/, HIDDEN)).toBeNull();
     expect(screen.queryByText(/84%/, HIDDEN)).toBeNull();
@@ -54,13 +63,13 @@ describe('the item analytics sheet', () => {
   });
 
   it('never turns a real zero into a made-up figure', () => {
-    render(<InsightCard item={provider({ contentType: 'Guide', helpfulVotes: 0 } as never)} visible onClose={jest.fn()} />);
+    renderCard(<InsightCard item={provider({ contentType: 'Guide', helpfulVotes: 0 } as never)} visible onClose={jest.fn()} />);
     expect(screen.queryByText(/89/, HIDDEN)).toBeNull();
     expect(screen.queryByText(/6 min read/, HIDDEN)).toBeNull();
   });
 
   it('names the health status in words', () => {
-    render(<InsightCard item={provider()} visible onClose={jest.fn()} />);
+    renderCard(<InsightCard item={provider()} visible onClose={jest.fn()} />);
 
     expect(screen.getByText(/44% · Action required/, HIDDEN)).toBeTruthy();
     expect(screen.queryByText(/action_required/, HIDDEN)).toBeNull();
@@ -68,7 +77,7 @@ describe('the item analytics sheet', () => {
 
   it("opens the item's real analytics", () => {
     const onClose = jest.fn();
-    render(<InsightCard item={provider()} visible onClose={onClose} />);
+    renderCard(<InsightCard item={provider()} visible onClose={onClose} />);
 
     fireEvent.press(screen.getByText('See full analytics', HIDDEN));
 
@@ -77,7 +86,7 @@ describe('the item analytics sheet', () => {
   });
 
   it('survives an item arriving after it first rendered empty', () => {
-    const { rerender } = render(<InsightCard item={null} visible={false} onClose={jest.fn()} />);
+    const { rerender } = renderCard(<InsightCard item={null} visible={false} onClose={jest.fn()} />);
 
     expect(() => rerender(<InsightCard item={provider()} visible onClose={jest.fn()} />)).not.toThrow();
   });

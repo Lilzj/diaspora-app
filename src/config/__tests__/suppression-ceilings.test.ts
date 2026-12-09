@@ -169,7 +169,10 @@ const CEILING: Record<string, number> = {
   // during render. It went on 24 Nov 2026, with the waveform no route sends
   // (RMD-009).
   'react-hooks/purity': 14,
-  'react-hooks/immutability': 9,
+  // Two fewer since 9 Dec 2026 (visual audit, Wave 2): the alert dialog set
+  // Reanimated shared values in an effect for its own scale-and-fade entrance.
+  // It opens on the shared `Dialog` now, and the animation went with it.
+  'react-hooks/immutability': 7,
   // `discover.tsx` held two more, both on the callback that clears a search
   // sentence, where the compiler inferred two of its setters as dependencies.
   // It reports neither for the same callback in the hook that callback moved

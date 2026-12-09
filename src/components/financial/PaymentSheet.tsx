@@ -24,10 +24,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
+import { ModalScreen } from '@/components/overlays/AppModal';
 import { MethodPicker } from './PaymentInputs';
 import { PaymentConfirmButton, PaymentDisclosure, PaymentReview } from './PaymentReview';
 import { PaymentPendingView, PaymentResultView } from './PaymentResult';
@@ -232,131 +232,95 @@ export function PaymentSheet({
     onClose();
   }, [reconciliation.payment, onCompleted, onClose]);
 
+  const reviewing = !reconciliation.payment || (phase !== 'done' && phase !== 'watching');
+
   return (
-    <Modal
+    <ModalScreen
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      // Closing mid-flight is refused: `onRequestClose` is ignored while a
-      // payment is being sent, because a member who swipes the sheet away
+      onClose={onClose}
+      title={phase === 'done' ? 'Payment' : 'Review and pay'}
+      // Closing mid-flight is refused: Back and the close button do nothing
+      // while a payment is being sent, because a member who closed the sheet
       // during submission would have no way back to the outcome.
-      onRequestClose={phase === 'submitting' ? () => undefined : onClose}
-    
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
-        {/* Header */}
-        <View
-          style={{ paddingTop: insets.top || 12, borderBottomColor: tokens.color.border.default }}
-          className="flex-row items-center justify-between px-5 pb-3 border-b"
+      closeDisabled={phase === 'submitting'}
+      // Each phase brings its own scroll view.
+      scrollable={false}
+      footer={
+        reviewing ? (
+          // Confirmation stays pinned: a pay button that scrolls out of view
+          // is a pay button somebody taps twice looking for it.
+          <>
+            <PaymentConfirmButton
+              label={confirmLabel}
+              amount={payable}
+              onPress={handleConfirm}
+              isSubmitting={phase === 'submitting'}
+              disabled={Boolean(disabledReason)}
+              disabledReason={disabledReason}
+            />
+            <View className="h-2.5" />
+            <PaymentDisclosure methodKind={method} />
+          </>
+        ) : undefined
+      }
+    >
+      {phase === 'done' && reconciliation.payment ? (
+        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+          <PaymentResultView
+            payment={reconciliation.payment}
+            subjectLabel={subjectLabel}
+            primaryAction={{ label: 'Done', onPress: handleDone }}
+          />
+        </ScrollView>
+      ) : phase === 'watching' && reconciliation.payment ? (
+        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+          <PaymentPendingView
+            payment={reconciliation.payment}
+            hasTimedOut={reconciliation.hasTimedOut}
+            onCheckNow={reconciliation.checkNow}
+            isChecking={reconciliation.isLoading}
+          />
+        </ScrollView>
+      ) : (
+        <ScrollView
+          contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
         >
+          <PaymentReview
+            title={title}
+            description={description}
+            listPrice={listPrice}
+            discount={discount}
+            payable={payable}
+            methodKind={method}
+            details={details}
+          />
+
+          <View className="h-5" />
+
           <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold tracking-tight"
-            accessibilityRole="header"
+            style={{ color: tokens.color.text.secondary }}
+            className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
           >
-            {phase === 'done' ? 'Payment' : 'Review and pay'}
+            How would you like to pay?
           </Text>
 
-          <TouchableOpacity
-            onPress={phase === 'submitting' ? undefined : onClose}
-            disabled={phase === 'submitting'}
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            accessibilityState={{ disabled: phase === 'submitting' }}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            className="w-10 h-10 items-center justify-center"
-          >
-            <Ionicons
-              name="close"
-              size={22}
-              color={phase === 'submitting' ? tokens.color.text.disabled : tokens.color.text.secondary}
-            />
-          </TouchableOpacity>
-        </View>
+          <MethodPicker
+            methods={methods}
+            selected={method}
+            onSelect={setMethod}
+            wallet={wallet}
+            payable={payable}
+            isLoading={capabilities.isLoading}
+          />
 
-        {phase === 'done' && reconciliation.payment ? (
-          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-            <PaymentResultView
-              payment={reconciliation.payment}
-              subjectLabel={subjectLabel}
-              primaryAction={{ label: 'Done', onPress: handleDone }}
-            />
-          </ScrollView>
-        ) : phase === 'watching' && reconciliation.payment ? (
-          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-            <PaymentPendingView
-              payment={reconciliation.payment}
-              hasTimedOut={reconciliation.hasTimedOut}
-              onCheckNow={reconciliation.checkNow}
-              isChecking={reconciliation.isLoading}
-            />
-          </ScrollView>
-        ) : (
-          <>
-            <ScrollView
-              contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
-              keyboardShouldPersistTaps="handled"
-            >
-              <PaymentReview
-                title={title}
-                description={description}
-                listPrice={listPrice}
-                discount={discount}
-                payable={payable}
-                methodKind={method}
-                details={details}
-              />
-
-              <View className="h-5" />
-
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
-              >
-                How would you like to pay?
-              </Text>
-
-              <MethodPicker
-                methods={methods}
-                selected={method}
-                onSelect={setMethod}
-                wallet={wallet}
-                payable={payable}
-                isLoading={capabilities.isLoading}
-              />
-
-              {error ? (
-                <View className="mt-5">
-                  <FinancialErrorInline error={error} />
-                </View>
-              ) : null}
-            </ScrollView>
-
-            {/* Confirmation stays pinned: a pay button that scrolls out of view
-                is a pay button somebody taps twice looking for it. */}
-            <View
-              style={{
-                paddingBottom: insets.bottom + 12,
-                borderTopColor: tokens.color.border.default,
-                backgroundColor: tokens.color.surface.card,
-              }}
-              className="px-5 pt-4 border-t"
-            >
-              <PaymentConfirmButton
-                label={confirmLabel}
-                amount={payable}
-                onPress={handleConfirm}
-                isSubmitting={phase === 'submitting'}
-                disabled={Boolean(disabledReason)}
-                disabledReason={disabledReason}
-              />
-              <View className="h-2.5" />
-              <PaymentDisclosure methodKind={method} />
+          {error ? (
+            <View className="mt-5">
+              <FinancialErrorInline error={error} />
             </View>
-          </>
-        )}
-      </View>
-    </Modal>
+          ) : null}
+        </ScrollView>
+      )}
+    </ModalScreen>
   );
 }

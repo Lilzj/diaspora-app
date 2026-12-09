@@ -1,15 +1,14 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, Image, ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
 import { useTheme } from '@/design-system';
 import { Icon } from '@/components/Icon';
+import { Sheet } from '@/components/overlays/AppModal';
 import { usePublishingIdentityStore } from '@/store/publishing-identity';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 
 export const PublishingIdentitySelector: React.FC = () => {
   const { tokens } = useTheme();
-  const insets = useSafeAreaInsets();
   const { showToast } = useNotification();
   const { activeIdentity, identities, isSelectorOpen, setIsSelectorOpen, setActiveIdentity } =
     usePublishingIdentityStore();
@@ -92,59 +91,44 @@ export const PublishingIdentitySelector: React.FC = () => {
       </TouchableOpacity>
 
       {/* Identity Switcher Bottom Sheet Modal */}
-      <Modal visible={isSelectorOpen} transparent animationType="slide" onRequestClose={() => setIsSelectorOpen(false)}
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <TouchableOpacity activeOpacity={1} onPress={() => setIsSelectorOpen(false)} className="flex-1 bg-black/60 justify-end">
-          <TouchableOpacity
-            activeOpacity={1}
-            style={{ paddingBottom: Math.max(insets.bottom + 16, 28) }}
-            className="bg-surface-card rounded-t-3xl p-6 shadow-2xl"
-          >
-            <View className="w-12 h-1.5 bg-subtle rounded-full self-center mb-4" />
-            
-            <View className="flex-row justify-between items-center pb-4 border-b border-faint mb-4">
-              <View className="flex-1 mr-2">
-                <Text className="text-base font-bold text-content-primary tracking-tight">Switch Publishing Identity</Text>
-                <Text className="text-xs text-content-muted">Select which profile or organization to publish content as</Text>
-              </View>
-              <TouchableOpacity onPress={() => setIsSelectorOpen(false)} className="bg-surface-muted p-2 rounded-full">
-                <Text className="text-xs font-bold text-content-tertiary">✕</Text>
+      <Sheet
+        visible={isSelectorOpen}
+        onClose={() => setIsSelectorOpen(false)}
+        title="Switch Publishing Identity"
+        subtitle="Select which profile or organization to publish content as"
+        height="70%"
+        scrollable={false}
+      >
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {identities.map((identity) => {
+            const isSelected = activeIdentity.id === identity.id;
+            return (
+              <TouchableOpacity
+                key={identity.id}
+                onPress={() => handleSelectIdentity(identity)}
+                className={`flex-row items-center p-3.5 mb-2.5 rounded-2xl border-2 bg-surface-card ${
+                  isSelected ? 'border-selection-indicator' : 'border-line'
+                }`}
+              >
+                <Image source={{ uri: identity.avatar }} className="w-10 h-10 rounded-full mr-3 bg-surface-muted" />
+                <View className="flex-1">
+                  <View className="flex-row items-center">
+                    <Text className="text-xs font-bold text-content-primary mr-1">{identity.name}</Text>
+                    {identity.verified && <Text className="text-xs text-success-default">✓</Text>}
+                  </View>
+                  <Text className="text-[11px] text-content-muted font-semibold">{identity.handle} · {identity.followerCount} followers</Text>
+                  {identity.badgeText && (
+                    <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
+                      {identity.badgeText}
+                    </Text>
+                  )}
+                </View>
+                {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
               </TouchableOpacity>
-            </View>
-
-            <ScrollView className="max-h-[380px]" showsVerticalScrollIndicator={false}>
-              {identities.map((identity) => {
-                const isSelected = activeIdentity.id === identity.id;
-                return (
-                  <TouchableOpacity
-                    key={identity.id}
-                    onPress={() => handleSelectIdentity(identity)}
-                    className={`flex-row items-center p-3.5 mb-2.5 rounded-2xl border-2 bg-surface-card ${
-                      isSelected ? 'border-selection-indicator' : 'border-line'
-                    }`}
-                  >
-                    <Image source={{ uri: identity.avatar }} className="w-10 h-10 rounded-full mr-3 bg-surface-muted" />
-                    <View className="flex-1">
-                      <View className="flex-row items-center">
-                        <Text className="text-xs font-bold text-content-primary mr-1">{identity.name}</Text>
-                        {identity.verified && <Text className="text-xs text-success-default">✓</Text>}
-                      </View>
-                      <Text className="text-[11px] text-content-muted font-semibold">{identity.handle} · {identity.followerCount} followers</Text>
-                      {identity.badgeText && (
-                        <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
-                          {identity.badgeText}
-                        </Text>
-                      )}
-                    </View>
-                    {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+            );
+          })}
+        </ScrollView>
+      </Sheet>
     </>
   );
 };

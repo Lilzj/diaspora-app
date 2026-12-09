@@ -8,12 +8,16 @@
 
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ThemeProvider } from '@/design-system';
 import { DatePickerInput } from '@/components/DatePickerInput';
 
 function openOn(value: string, limits: { minDate?: string; maxDate?: string }) {
   const onChangeDate = jest.fn();
+  // The calendar opens in the shared `Dialog`, which reads the theme.
   render(
-    <DatePickerInput label="Issue date" value={value} onChangeDate={onChangeDate} {...limits} />,
+    <ThemeProvider>
+      <DatePickerInput label="Issue date" value={value} onChangeDate={onChangeDate} {...limits} />
+    </ThemeProvider>,
   );
   fireEvent.press(screen.getByText(value));
   return onChangeDate;

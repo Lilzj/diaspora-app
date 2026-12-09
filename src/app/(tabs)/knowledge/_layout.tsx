@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ScrollView, Modal, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ScrollView, ActivityIndicator } from 'react-native';
 import { Slot, usePathname, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { FeatureGate } from '@/components/FeatureGate';
 import { Icon } from '@/components/Icon';
+import { Sheet } from '@/components/overlays/AppModal';
 import { Tabs } from '@/components/Tabs';
 import { useThemeTokens } from '@/design-system';
 import { useGuideCategories } from '@/hooks/guides';
@@ -200,104 +201,94 @@ export default function KnowledgeLayout() {
       </View>
 
       {/* Country Filter picker Modal */}
-      <Modal
+      <Sheet
         visible={countryPickerOpen}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setCountryPickerOpen(false)}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <View className="flex-1 justify-end bg-black/40">
-          <View className="bg-surface-card rounded-t-3xl p-6 min-h-[300px] shadow-2xl">
-            <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-lg font-bold text-content-primary">Filter by Country</Text>
-              <TouchableOpacity onPress={() => setCountryPickerOpen(false)}>
-                <Text className="text-content-muted font-semibold">Cancel</Text>
-              </TouchableOpacity>
+        onClose={() => setCountryPickerOpen(false)}
+        title="Filter by Country"
+        height="70%"
+        scrollable={false}
+        testID="knowledge-country-sheet"
+      >
+        <TouchableOpacity
+          onPress={() => {
+            setSelectedCountry(null, null);
+            setCountryPickerOpen(false);
+          }}
+          className="py-3.5 border-b border-faint flex-row justify-between items-center"
+        >
+          <Text className="text-sm font-bold text-content-secondary">🌍 All Countries</Text>
+          {selectedCountry === null && <Icon name="checkmark" size="sm" tone="selection-control" />}
+        </TouchableOpacity>
+        {/*
+          Scrollable, because this list is now however many countries the
+          server holds knowledge for rather than the fixture's handful, and
+          a modal that runs off the bottom of the screen hides the rest of
+          them with no indication that they are there.
+        */}
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          {countries.isLoading && (
+            <View className="py-8 items-center">
+              <ActivityIndicator color={tokens.color.text.placeholder} />
             </View>
+          )}
+
+          {countries.isError && (
+            <View className="py-8 items-center px-2">
+              <Text className="text-sm font-bold text-content-strong text-center">
+                We could not load the country list
+              </Text>
+              <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed">
+                Without it this filter cannot be set — the guides search needs a country code,
+                and guessing one from a name is how a filter comes to look like it works and
+                does not.
+              </Text>
+              <Button
+                label="Try again"
+                size="sm"
+                fullWidth={false}
+                onPress={() => void countries.refetch()}
+                className="mt-4"
+              />
+            </View>
+          )}
+
+          {/*
+            Settled, successful and genuinely empty. A picker that just
+            showed "All Countries" and a blank space would read as a
+            half-loaded list rather than as an answer.
+          */}
+          {countries.isSuccess && countries.data.length === 0 && (
+            <View className="py-8 px-2">
+              <Text className="text-xs text-content-muted text-center leading-relaxed">
+                The platform does not hold knowledge for any country yet, so there is nothing to
+                filter by.
+              </Text>
+            </View>
+          )}
+
+          {(countries.data ?? []).map((c) => (
             <TouchableOpacity
+              key={c.countryCode}
               onPress={() => {
-                setSelectedCountry(null, null);
+                // Both spellings — the code is what `GET /guides?country=`
+                // takes, and it is not derivable from the display name.
+                setSelectedCountry(c.displayName, c.countryCode);
                 setCountryPickerOpen(false);
               }}
               className="py-3.5 border-b border-faint flex-row justify-between items-center"
+              accessibilityRole="button"
+              accessibilityLabel={`Filter by ${c.displayName}`}
             >
-              <Text className="text-sm font-bold text-content-secondary">🌍 All Countries</Text>
-              {selectedCountry === null && <Icon name="checkmark" size="sm" tone="selection-control" />}
+              <Text className="text-sm font-semibold text-content-strong">
+                {countryFlagEmoji(c.countryCode)} {c.displayName}
+              </Text>
+              {selectedCountry === c.displayName && (
+                <Icon name="checkmark" size="sm" tone="selection-control" />
+              )}
             </TouchableOpacity>
-            {/*
-              Scrollable, because this list is now however many countries the
-              server holds knowledge for rather than the fixture's handful, and
-              a modal that runs off the bottom of the screen hides the rest of
-              them with no indication that they are there.
-            */}
-            <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
-              {countries.isLoading && (
-                <View className="py-8 items-center">
-                  <ActivityIndicator color={tokens.color.text.placeholder} />
-                </View>
-              )}
-
-              {countries.isError && (
-                <View className="py-8 items-center px-2">
-                  <Text className="text-sm font-bold text-content-strong text-center">
-                    We could not load the country list
-                  </Text>
-                  <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed">
-                    Without it this filter cannot be set — the guides search needs a country code,
-                    and guessing one from a name is how a filter comes to look like it works and
-                    does not.
-                  </Text>
-                  <Button
-                    label="Try again"
-                    size="sm"
-                    fullWidth={false}
-                    onPress={() => void countries.refetch()}
-                    className="mt-4"
-                  />
-                </View>
-              )}
-
-              {/*
-                Settled, successful and genuinely empty. A picker that just
-                showed "All Countries" and a blank space would read as a
-                half-loaded list rather than as an answer.
-              */}
-              {countries.isSuccess && countries.data.length === 0 && (
-                <View className="py-8 px-2">
-                  <Text className="text-xs text-content-muted text-center leading-relaxed">
-                    The platform does not hold knowledge for any country yet, so there is nothing to
-                    filter by.
-                  </Text>
-                </View>
-              )}
-
-              {(countries.data ?? []).map((c) => (
-                <TouchableOpacity
-                  key={c.countryCode}
-                  onPress={() => {
-                    // Both spellings — the code is what `GET /guides?country=`
-                    // takes, and it is not derivable from the display name.
-                    setSelectedCountry(c.displayName, c.countryCode);
-                    setCountryPickerOpen(false);
-                  }}
-                  className="py-3.5 border-b border-faint flex-row justify-between items-center"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Filter by ${c.displayName}`}
-                >
-                  <Text className="text-sm font-semibold text-content-strong">
-                    {countryFlagEmoji(c.countryCode)} {c.displayName}
-                  </Text>
-                  {selectedCountry === c.displayName && (
-                    <Icon name="checkmark" size="sm" tone="selection-control" />
-                  )}
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+          ))}
+        </ScrollView>
+      </Sheet>
       </SafeAreaView>
     </FeatureGate>
   );

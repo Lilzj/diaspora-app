@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, StyleSheet, Pressable } from 'react-native';
+import { View, Text } from 'react-native';
 import { useExploreStore } from '@/store/explore';
-import { palettes } from '@/design-system/tokens';
 import { Button } from '@/components/Button';
+import { Dialog } from '@/components/overlays/AppModal';
 
 interface WelcomeModalProps {
   visible: boolean;
@@ -31,108 +31,84 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
   };
 
   return (
-    <Modal
+    <Dialog
       visible={visible}
-      animationType="fade"
-      transparent={true}
-      onRequestClose={onClose}
-    
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <View style={styles.backdrop} className="flex-1 justify-center items-center px-6 relative">
-        {/* Clickable Backdrop Overlay */}
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={onClose}
-          accessibilityLabel="Close welcome modal"
-        />
+      onClose={onClose}
+      testID="welcome-dialog"
+      footer={
+        <View className="flex-col gap-2.5">
+          {/* Start Tour */}
+          <Button
+            label="Start guided tour"
+            icon="arrow-forward"
+            iconPosition="trailing"
+            onPress={handleStart}
+          />
 
-        <View style={styles.modalContent} className="bg-surface-card rounded-3xl w-full max-w-[360px] p-6 border border-subtle">
-          
-          {/* Decorative Illustration Emoji Header */}
-          <View className="items-center mb-4">
-            <View className="w-16 h-16 bg-surface-muted rounded-full justify-center items-center mb-2.5">
-              <Text className="text-3xl">🌍</Text>
-            </View>
-            <Text className="text-xs bg-surface-muted text-success-default px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
-              Welcome to Diaspora
-            </Text>
-          </View>
-
-          {/* Heading */}
-          <Text className="text-xl font-bold text-content-primary text-center leading-tight mb-2">
-            Build Your New Life Abroad, Confidently
-          </Text>
-
-          {/* Subtitle */}
-          <Text className="text-xs text-content-muted text-center leading-relaxed mb-5">
-            Diaspora is a powerful platform. Take a quick interactive tour to discover how to find jobs, houses, services, and build reputation.
-          </Text>
-
-          {/* Metadata Stats */}
-          <View className="bg-surface-background border border-subtle rounded-2xl p-3.5 mb-5 flex-col gap-2.5">
-            <View className="flex-row items-center">
-              <Text className="text-base mr-2">⏱️</Text>
-              <View>
-                <Text className="text-xs font-bold text-content-strong">Duration</Text>
-                <Text className="text-[11px] text-content-faint">~ 2 - 3 minutes (Highly interactive)</Text>
-              </View>
-            </View>
-
-            <View className="flex-row items-center">
-              <Text className="text-base mr-2">💡</Text>
-              <View>
-                <Text className="text-xs font-bold text-content-strong">Benefits</Text>
-                <Text className="text-[11px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Actions Button Stack */}
-          <View className="flex-col gap-2.5">
-            {/* Start Tour */}
+          {/* Each hugs its label. As equal halves on a 360 dp screen each is
+              128 px, short of the ~134 px "Skip Onboarding" needs on one line. */}
+          <View className="flex-row justify-center gap-2">
+            {/* Remind Me Later */}
             <Button
-              label="Start guided tour"
-              icon="arrow-forward"
-              iconPosition="trailing"
-              onPress={handleStart}
+              label="Later"
+              variant="outline"
+              size="sm"
+              fullWidth={false}
+              onPress={onClose}
             />
 
-            <View className="flex-row gap-2">
-              {/* Remind Me Later */}
-              <TouchableOpacity
-                onPress={onClose}
-                className="flex-1 bg-surface-background border border-subtle py-3 rounded-2xl items-center justify-center"
-              >
-                <Text className="text-content-tertiary text-[11px] font-bold">Later</Text>
-              </TouchableOpacity>
-
-              {/* Skip */}
-              <TouchableOpacity
-                onPress={handleSkip}
-                className="flex-1 bg-surface-background border border-subtle py-3 rounded-2xl items-center justify-center"
-              >
-                <Text className="text-content-faint text-[11px] font-bold">Skip Onboarding</Text>
-              </TouchableOpacity>
-            </View>
+            {/* Skip */}
+            <Button
+              label="Skip Onboarding"
+              variant="outline"
+              size="sm"
+              fullWidth={false}
+              onPress={handleSkip}
+            />
           </View>
+        </View>
+      }
+    >
+      {/* Decorative Illustration Emoji Header */}
+      <View className="items-center mb-4">
+        <View className="w-16 h-16 bg-surface-muted rounded-full justify-center items-center mb-2.5">
+          <Text className="text-3xl">🌍</Text>
+        </View>
+        <Text className="text-xs bg-surface-muted text-success-default px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+          Welcome to Diaspora
+        </Text>
+      </View>
 
+      {/* Heading */}
+      <Text className="text-xl font-bold text-content-primary text-center leading-tight mb-2">
+        Build Your New Life Abroad, Confidently
+      </Text>
+
+      {/* Subtitle */}
+      <Text className="text-xs text-content-muted text-center leading-relaxed mb-5">
+        Diaspora is a powerful platform. Take a quick interactive tour to discover how to find jobs, houses, services, and build reputation.
+      </Text>
+
+      {/* Metadata Stats */}
+      <View className="bg-surface-background border border-subtle rounded-2xl p-3.5 flex-col gap-2.5">
+        <View className="flex-row items-center">
+          <Text className="text-base mr-2">⏱️</Text>
+          <View>
+            <Text className="text-xs font-bold text-content-strong">Duration</Text>
+            <Text className="text-[11px] text-content-faint">~ 2 - 3 minutes (Highly interactive)</Text>
+          </View>
+        </View>
+
+        <View className="flex-row items-center">
+          <Text className="text-base mr-2">💡</Text>
+          <View>
+            <Text className="text-xs font-bold text-content-strong">Benefits</Text>
+            <Text className="text-[11px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>
+          </View>
         </View>
       </View>
-    </Modal>
+    </Dialog>
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    backgroundColor: 'rgba(15, 17, 23, 0.65)',
-  },
-  modalContent: {
-    elevation: 24,
-    shadowColor: palettes.neutral[900],
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.2,
-    shadowRadius: 32,
-  },
-});
 export default WelcomeModal;

@@ -19,7 +19,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import {
   View, KeyboardAvoidingView, Platform,
-  Clipboard, TouchableOpacity, Text, Modal, Pressable, TextInput,
+  Clipboard, TouchableOpacity, Text, TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
@@ -41,10 +41,10 @@ import { MessageActionSheet } from '@/components/conversation/MessageActionSheet
 import { AttachmentPicker } from '@/components/conversation/AttachmentPicker';
 import { FloatingNewMessageBadge } from '@/components/conversation/FloatingNewMessageBadge';
 import { ConnectionBanner } from '@/components/conversation/ConnectionBanner';
-import { Dialog } from '@/components/overlays/AppModal';
+import { Dialog, Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
 import type { Message, ConnectionState, ReplyReference, Conversation } from '@/types/conversation';
-import { palettes, statusColours, useTheme } from '@/design-system';
+import { statusColours, useTheme } from '@/design-system';
 
 // The day separator is drawn by `ThreadMessage`, where its rule now lives.
 export { formatDateSeparator } from '@/components/conversation/ThreadMessage';
@@ -382,192 +382,164 @@ export default function ConversationScreen() {
         )}
 
         {/* ── Conversation Options Bottom Sheet ── */}
-        <Modal
+        <Sheet
           visible={optionsSheetVisible}
-          transparent
-          animationType="slide"
-          onRequestClose={() => setOptionsSheetVisible(false)}
-        
-          statusBarTranslucent
-          navigationBarTranslucent>
-          <Pressable
-            style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' }}
-            onPress={() => setOptionsSheetVisible(false)}
-          >
-            <Pressable
+          onClose={() => setOptionsSheetVisible(false)}
+          title="Conversation Options"
+          testID="conversation-options-sheet"
+        >
+          {/* Options */}
+          {[
+            {
+              icon: conversation?.isPinned ? '📌' : '📌',
+              label: conversation?.isPinned ? 'Unpin Conversation' : 'Pin Conversation',
+              onPress: async () => {
+                setOptionsSheetVisible(false);
+                if (conversation?.isPinned) {
+                  await ConversationHub.unpinConversation(id);
+                } else {
+                  const ok = await ConversationHub.pinConversation(id);
+                  if (!ok) showAlert({ type: 'error', title: 'Pin limit reached', message: 'You can only pin up to 5 conversations.' });
+                }
+              },
+            },
+            {
+              icon: conversation?.isMuted ? '🔔' : '🔕',
+              label: conversation?.isMuted ? 'Unmute Notifications' : 'Mute for 24 Hours',
+              onPress: async () => {
+                setOptionsSheetVisible(false);
+                if (conversation?.isMuted) {
+                  await ConversationHub.unmute(id);
+                } else {
+                  await ConversationHub.mute(id, '24h');
+                }
+              },
+            },
+            {
+              icon: '📦',
+              label: conversation?.isArchived ? 'Unarchive' : 'Archive Conversation',
+              onPress: async () => {
+                setOptionsSheetVisible(false);
+                if (conversation?.isArchived) {
+                  await ConversationHub.unarchive(id);
+                } else {
+                  await ConversationHub.archive(id);
+                }
+              },
+            },
+            {
+              icon: '✓',
+              label: 'Mark as Read',
+              onPress: async () => {
+                setOptionsSheetVisible(false);
+                await ConversationHub.markRead(id);
+              },
+            },
+            {
+              // ── Reporting the person, not just the message ────────────
+              //
+              // This sheet offered **Block** and no report, which is the
+              // gap BG-05a closed in the backend and nobody wired. The two
+              // are not substitutes: blocking is private and tells
+              // moderation nothing, while a report is what opens a case.
+              //
+              // BG-05a's own justification was that somebody harassed
+              // across several surfaces had to complain about each *thing*
+              // separately and no single case ever described the pattern.
+              // Reporting one message at a time is that same gap, and this
+              // is the control that closes it.
+              //
+              // `userId` is what `MemberContentSource` resolves, from
+              // Community's own member projection.
+              icon: '🚩',
+              label: 'Report this person',
+              danger: true,
+              onPress: () => {
+                setOptionsSheetVisible(false);
+                const subject = conversation?.participants.find((p) => !p.isCurrentUser);
+                if (subject) setReportMemberId(subject.userId);
+              },
+            },
+            {
+              icon: '🚫',
+              label: 'Block User',
+              danger: true,
+              onPress: () => {
+                setOptionsSheetVisible(false);
+                const other = conversation?.participants.find(p => !p.isCurrentUser);
+                if (!other) return;
+                showAlert({ type: 'warning', title: 'Block User', message: `Block ${other.displayName}? They won't be able to message you.`, buttons: [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                      text: 'Block',
+                      style: 'destructive',
+                      // Was fire-and-forget against a helper that swallowed
+                      // its own failure, so a block that never reached the
+                      // server looked exactly like one that did.
+                      onPress: () => {
+                        void (async () => {
+                          const blocked = await ConversationHub.block(other.userId);
+                          showAlert(
+                            blocked
+                              ? {
+                                  type: 'success',
+                                  title: 'Blocked',
+                                  message: `${other.displayName} can no longer message you.`,
+                                }
+                              : {
+                                  type: 'error',
+                                  title: 'Not blocked',
+                                  message: `We could not reach Diaspora, so ${other.displayName} has not been blocked and can still message you. Please try again.`,
+                                }
+                          );
+                        })();
+                      },
+                    },
+                  ] });
+              },
+            },
+            // ── "Report or block" was here, and has been removed ──────────
+            //
+            // It existed because a *conversation* is not a reportable content
+            // type, so the honest thing it could offer was "open the message
+            // you want to report and choose Report from there", plus a block.
+            //
+            // Both halves are now covered by their own entries above, and the
+            // sentence it showed is no longer true: a member can report the
+            // person directly from this sheet. Keeping it would have left
+            // three overlapping red rows, one of them directing the member
+            // away from the control immediately above it.
+            //
+            // `handleReport` is unchanged and still serves the message-level
+            // flow, which is where it is reached from — long-press a message,
+            // then Report.
+          ].map((opt, i) => (
+            <TouchableOpacity
+              key={i}
+              onPress={opt.onPress}
+              activeOpacity={0.7}
               style={{
-                backgroundColor: tokens.color.surface.card,
-                borderTopLeftRadius: 24,
-                borderTopRightRadius: 24,
-                paddingTop: 12,
-                paddingBottom: 36,
-                paddingHorizontal: 0,
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingVertical: 15,
+                borderTopWidth: i === 0 ? 0 : 1,
+                borderTopColor: tokens.color.neutral[100],
               }}
-              onPress={() => {}}
             >
-              {/* Handle */}
-              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: tokens.color.neutral[200], alignSelf: 'center', marginBottom: 20 }} />
-
-              {/* Title */}
-              <Text style={{ fontSize: 13, fontWeight: '700', color: palettes.neutral[400], textTransform: 'uppercase', letterSpacing: 1, paddingHorizontal: 24, marginBottom: 12 }}>
-                Conversation Options
+              <Text style={{ fontSize: 20, width: 32, color: tokens.color.text.primary /* '✓' is a text glyph: black in dark mode without one (VI-092) */ }}>{opt.icon}</Text>
+              <Text
+                style={{
+                  fontSize: 15,
+                  fontWeight: '600',
+                  color: 'danger' in opt && opt.danger ? statusColours.error.solid : tokens.color.text.primary,
+                  flex: 1,
+                }}
+              >
+                {opt.label}
               </Text>
-
-              {/* Options */}
-              {[
-                {
-                  icon: conversation?.isPinned ? '📌' : '📌',
-                  label: conversation?.isPinned ? 'Unpin Conversation' : 'Pin Conversation',
-                  onPress: async () => {
-                    setOptionsSheetVisible(false);
-                    if (conversation?.isPinned) {
-                      await ConversationHub.unpinConversation(id);
-                    } else {
-                      const ok = await ConversationHub.pinConversation(id);
-                      if (!ok) showAlert({ type: 'error', title: 'Pin limit reached', message: 'You can only pin up to 5 conversations.' });
-                    }
-                  },
-                },
-                {
-                  icon: conversation?.isMuted ? '🔔' : '🔕',
-                  label: conversation?.isMuted ? 'Unmute Notifications' : 'Mute for 24 Hours',
-                  onPress: async () => {
-                    setOptionsSheetVisible(false);
-                    if (conversation?.isMuted) {
-                      await ConversationHub.unmute(id);
-                    } else {
-                      await ConversationHub.mute(id, '24h');
-                    }
-                  },
-                },
-                {
-                  icon: '📦',
-                  label: conversation?.isArchived ? 'Unarchive' : 'Archive Conversation',
-                  onPress: async () => {
-                    setOptionsSheetVisible(false);
-                    if (conversation?.isArchived) {
-                      await ConversationHub.unarchive(id);
-                    } else {
-                      await ConversationHub.archive(id);
-                    }
-                  },
-                },
-                {
-                  icon: '✓',
-                  label: 'Mark as Read',
-                  onPress: async () => {
-                    setOptionsSheetVisible(false);
-                    await ConversationHub.markRead(id);
-                  },
-                },
-                {
-                  // ── Reporting the person, not just the message ────────────
-                  //
-                  // This sheet offered **Block** and no report, which is the
-                  // gap BG-05a closed in the backend and nobody wired. The two
-                  // are not substitutes: blocking is private and tells
-                  // moderation nothing, while a report is what opens a case.
-                  //
-                  // BG-05a's own justification was that somebody harassed
-                  // across several surfaces had to complain about each *thing*
-                  // separately and no single case ever described the pattern.
-                  // Reporting one message at a time is that same gap, and this
-                  // is the control that closes it.
-                  //
-                  // `userId` is what `MemberContentSource` resolves, from
-                  // Community's own member projection.
-                  icon: '🚩',
-                  label: 'Report this person',
-                  danger: true,
-                  onPress: () => {
-                    setOptionsSheetVisible(false);
-                    const subject = conversation?.participants.find((p) => !p.isCurrentUser);
-                    if (subject) setReportMemberId(subject.userId);
-                  },
-                },
-                {
-                  icon: '🚫',
-                  label: 'Block User',
-                  danger: true,
-                  onPress: () => {
-                    setOptionsSheetVisible(false);
-                    const other = conversation?.participants.find(p => !p.isCurrentUser);
-                    if (!other) return;
-                    showAlert({ type: 'warning', title: 'Block User', message: `Block ${other.displayName}? They won't be able to message you.`, buttons: [
-                        { text: 'Cancel', style: 'cancel' },
-                        {
-                          text: 'Block',
-                          style: 'destructive',
-                          // Was fire-and-forget against a helper that swallowed
-                          // its own failure, so a block that never reached the
-                          // server looked exactly like one that did.
-                          onPress: () => {
-                            void (async () => {
-                              const blocked = await ConversationHub.block(other.userId);
-                              showAlert(
-                                blocked
-                                  ? {
-                                      type: 'success',
-                                      title: 'Blocked',
-                                      message: `${other.displayName} can no longer message you.`,
-                                    }
-                                  : {
-                                      type: 'error',
-                                      title: 'Not blocked',
-                                      message: `We could not reach Diaspora, so ${other.displayName} has not been blocked and can still message you. Please try again.`,
-                                    }
-                              );
-                            })();
-                          },
-                        },
-                      ] });
-                  },
-                },
-                // ── "Report or block" was here, and has been removed ──────────
-                //
-                // It existed because a *conversation* is not a reportable content
-                // type, so the honest thing it could offer was "open the message
-                // you want to report and choose Report from there", plus a block.
-                //
-                // Both halves are now covered by their own entries above, and the
-                // sentence it showed is no longer true: a member can report the
-                // person directly from this sheet. Keeping it would have left
-                // three overlapping red rows, one of them directing the member
-                // away from the control immediately above it.
-                //
-                // `handleReport` is unchanged and still serves the message-level
-                // flow, which is where it is reached from — long-press a message,
-                // then Report.
-              ].map((opt, i) => (
-                <TouchableOpacity
-                  key={i}
-                  onPress={opt.onPress}
-                  activeOpacity={0.7}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    paddingHorizontal: 24,
-                    paddingVertical: 15,
-                    borderTopWidth: i === 0 ? 0 : 1,
-                    borderTopColor: tokens.color.neutral[100],
-                  }}
-                >
-                  <Text style={{ fontSize: 20, width: 32, color: tokens.color.text.primary /* '✓' is a text glyph: black in dark mode without one (VI-092) */ }}>{opt.icon}</Text>
-                  <Text
-                    style={{
-                      fontSize: 15,
-                      fontWeight: '600',
-                      color: 'danger' in opt && opt.danger ? statusColours.error.solid : tokens.color.text.primary,
-                      flex: 1,
-                    }}
-                  >
-                    {opt.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </Pressable>
-          </Pressable>
-        </Modal>
+            </TouchableOpacity>
+          ))}
+        </Sheet>
 
         {/* Connection status */}
         {connectionState !== 'connected' && (

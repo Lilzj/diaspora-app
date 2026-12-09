@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, TouchableOpacity, Modal, FlatList, Share, ScrollView, TouchableWithoutFeedback, KeyboardAvoidingView, ActivityIndicator, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, Share, ScrollView, KeyboardAvoidingView, ActivityIndicator, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
@@ -72,6 +72,7 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
+import { Sheet } from '@/components/overlays/AppModal';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
 import { fixedColours, palettes, schemeColours, useThemeTokens } from '@/design-system';
@@ -866,130 +867,98 @@ export default function GuideReaderScreen() {
       </KeyboardAvoidingView>
 
       {/* Table of Contents Modal Drawer */}
-      <Modal
+      <Sheet
         visible={tocOpen}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setTocOpen(false)}
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => setTocOpen(false)}
-          className="flex-1 justify-end bg-black/40"
-        >
-          <TouchableWithoutFeedback>
-            <View className="bg-surface-card rounded-t-3xl p-6 min-h-[300px] shadow-2xl">
-              <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-lg font-bold text-content-primary">Table of Contents</Text>
-                <TouchableOpacity onPress={() => setTocOpen(false)}>
-                  <Text className="text-content-muted font-semibold">Close</Text>
-                </TouchableOpacity>
-              </View>
-              <FlatList
-                data={[...guide.sections].sort((a, b) => a.order - b.order)}
-                keyExtractor={(item) => item.sectionId}
-                ListEmptyComponent={<ListEmpty icon="list-outline" title="This guide has no sections yet." />}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    onPress={() => {
-                      setTocOpen(false);
-                      // Still an estimate — the section's pixel offset is not
-                      // knowable without measuring the rendered blocks — but it
-                      // is now scaled by what each section actually contains
-                      // rather than by a flat 250 per section.
-                      scrollRef.current?.scrollToOffset({ offset: item.order * 250, animated: true });
-                    }}
-                    className="py-4 border-b border-faint flex-row items-center justify-between"
-                  >
-                    <Text className="text-sm font-semibold text-content-strong flex-1 mr-3">
-                      {item.order}. {item.title}
-                    </Text>
-                    <Text className="text-content-faint text-xs">›</Text>
-                  </TouchableOpacity>
-                )}
-              />
-            </View>
-          </TouchableWithoutFeedback>
-        </TouchableOpacity>
-      </Modal>
+        onClose={() => setTocOpen(false)}
+        title="Table of Contents"
+        height="70%"
+        scrollable={false}
+        testID="guide-toc-sheet"
+      >
+        <FlatList
+          data={[...guide.sections].sort((a, b) => a.order - b.order)}
+          keyExtractor={(item) => item.sectionId}
+          ListEmptyComponent={<ListEmpty icon="list-outline" title="This guide has no sections yet." />}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              onPress={() => {
+                setTocOpen(false);
+                // Still an estimate — the section's pixel offset is not
+                // knowable without measuring the rendered blocks — but it
+                // is now scaled by what each section actually contains
+                // rather than by a flat 250 per section.
+                scrollRef.current?.scrollToOffset({ offset: item.order * 250, animated: true });
+              }}
+              className="py-4 border-b border-faint flex-row items-center justify-between"
+            >
+              <Text className="text-sm font-semibold text-content-strong flex-1 mr-3">
+                {item.order}. {item.title}
+              </Text>
+              <Text className="text-content-faint text-xs">›</Text>
+            </TouchableOpacity>
+          )}
+        />
+      </Sheet>
 
       {/* Version Revisions History Modal Timeline */}
-      <Modal
+      <Sheet
         visible={versionModalOpen}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setVersionModalOpen(false)}
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => setVersionModalOpen(false)}
-          className="flex-1 justify-end bg-black/50"
-        >
-          <TouchableWithoutFeedback>
-            <View className="bg-surface-card rounded-t-3xl p-6 max-h-[85%] shadow-2xl w-full">
-              <View className="flex-row items-center justify-between mb-4 border-b border-faint pb-3">
-                <View>
-                  <Text className="text-lg font-bold text-content-primary">Version History</Text>
-                  <Text className="text-xs text-content-faint mt-0.5">Timeline of community updates</Text>
+        onClose={() => setVersionModalOpen(false)}
+        title="Version History"
+        subtitle="Timeline of community updates"
+        height="85%"
+        scrollable={false}
+        testID="guide-versions-sheet"
+      >
+        <ScrollView showsVerticalScrollIndicator={false} className="py-2">
+          {/* A failed read is said, not put where "no versions yet" goes (FARCH-007). */}
+          <ListState
+            loading={versions.isLoading}
+            loadingLabel="Loading version history"
+            error={versions.error && versions.versions.length === 0 ? { title: 'Version history could not be loaded', message: versions.error } : null}
+            onRetry={versions.refresh}
+            isEmpty={versions.versions.length === 0}
+            empty={{ icon: 'time-outline', title: 'This guide has no published versions yet.' }}
+          >
+            {versions.versions.map((ver, idx) => (
+              <View key={ver.versionId} className="flex-row mb-6">
+                {/* timeline dot indicator */}
+                <View className="items-center mr-4">
+                  <View className={`w-3.5 h-3.5 rounded-full items-center justify-center ${idx === 0 ? 'bg-content-primary' : 'bg-line'}`} />
+                  {idx < versions.versions.length - 1 && <View className="w-0.5 bg-subtle flex-1 my-1" />}
                 </View>
-                <TouchableOpacity onPress={() => setVersionModalOpen(false)} className="bg-surface-muted px-3 py-1.5 rounded-xl">
-                  <Text className="text-xs text-content-muted font-bold">Done</Text>
-                </TouchableOpacity>
+                <View className="flex-1 bg-surface-background p-4 rounded-2xl border border-faint">
+                  <View className="flex-row justify-between items-center mb-1">
+                    <Text className="text-sm font-bold text-content-strong">
+                      v{ver.versionNumber}
+                      {ver.versionNumber === guide.currentVersion ? ' (Current)' : ''}
+                    </Text>
+                    <Text className="text-[11px] text-content-faint font-bold">
+                      {new Date(ver.publishedAt).toLocaleDateString()}
+                    </Text>
+                  </View>
+                  <Text className="text-xs font-bold text-content-secondary mb-1">
+                    {ver.title}
+                  </Text>
+                  {/* `revisionNotes` is the editor's own account of what
+                      changed, and it is genuinely optional — a history
+                      whose entries all say nothing is a history nobody can
+                      navigate, but inventing a "reason" for an entry that
+                      has none is worse. */}
+                  <Text className="text-xs text-content-secondary leading-relaxed font-semibold">
+                    {ver.revisionNotes
+                      ? `🔍 ${ver.revisionNotes}`
+                      : 'No revision notes were left for this version.'}
+                  </Text>
+                  <Text className="text-[11px] text-content-muted mt-1.5">
+                    {ver.wordCount} words · {ver.readingTimeMinutes} min read
+                  </Text>
+                </View>
               </View>
-              <ScrollView showsVerticalScrollIndicator={false} className="py-2">
-                {/* A failed read is said, not put where "no versions yet" goes (FARCH-007). */}
-                <ListState
-                  loading={versions.isLoading}
-                  loadingLabel="Loading version history"
-                  error={versions.error && versions.versions.length === 0 ? { title: 'Version history could not be loaded', message: versions.error } : null}
-                  onRetry={versions.refresh}
-                  isEmpty={versions.versions.length === 0}
-                  empty={{ icon: 'time-outline', title: 'This guide has no published versions yet.' }}
-                >
-                  {versions.versions.map((ver, idx) => (
-                    <View key={ver.versionId} className="flex-row mb-6">
-                      {/* timeline dot indicator */}
-                      <View className="items-center mr-4">
-                        <View className={`w-3.5 h-3.5 rounded-full items-center justify-center ${idx === 0 ? 'bg-primary-500' : 'bg-line'}`} />
-                        {idx < versions.versions.length - 1 && <View className="w-0.5 bg-subtle flex-1 my-1" />}
-                      </View>
-                      <View className="flex-1 bg-surface-background p-4 rounded-2xl border border-faint">
-                        <View className="flex-row justify-between items-center mb-1">
-                          <Text className="text-sm font-bold text-content-strong">
-                            v{ver.versionNumber}
-                            {ver.versionNumber === guide.currentVersion ? ' (Current)' : ''}
-                          </Text>
-                          <Text className="text-[11px] text-content-faint font-bold">
-                            {new Date(ver.publishedAt).toLocaleDateString()}
-                          </Text>
-                        </View>
-                        <Text className="text-xs font-bold text-content-secondary mb-1">
-                          {ver.title}
-                        </Text>
-                        {/* `revisionNotes` is the editor's own account of what
-                            changed, and it is genuinely optional — a history
-                            whose entries all say nothing is a history nobody can
-                            navigate, but inventing a "reason" for an entry that
-                            has none is worse. */}
-                        <Text className="text-xs text-content-secondary leading-relaxed font-semibold">
-                          {ver.revisionNotes
-                            ? `🔍 ${ver.revisionNotes}`
-                            : 'No revision notes were left for this version.'}
-                        </Text>
-                        <Text className="text-[11px] text-content-muted mt-1.5">
-                          {ver.wordCount} words · {ver.readingTimeMinutes} min read
-                        </Text>
-                      </View>
-                    </View>
-                  ))}
-                </ListState>
-              </ScrollView>
-            </View>
-          </TouchableWithoutFeedback>
-        </TouchableOpacity>
-      </Modal>
+            ))}
+          </ListState>
+        </ScrollView>
+      </Sheet>
 
       {/* The report used to be a modal with its own five hardcoded categories
           and a `console.log` for a submit handler. The reasons are deployment

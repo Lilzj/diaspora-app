@@ -30,16 +30,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Sheet } from '@/components/overlays/AppModal';
 import { useAnalyticsDefinitions } from '@/hooks/analytics';
 import { ANALYTICS_DEFINITIONS } from '@/lib/analytics/definitions';
 import { deltaView, describeMetric, formatMetricValue } from '@/lib/analytics/format';
 import { COMPARISON_LABELS } from '@/lib/analytics/time-range';
 import type { AnalyticsDefinition, AnalyticsMetric } from '@/types/analytics';
 import { MetricProvenance, SuppressedValue } from './AnalyticsNotices';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // COMPARISON
@@ -273,107 +273,61 @@ export function MetricDefinitionSheet({
   definition?: AnalyticsDefinition | null;
   onClose: () => void;
 }) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
   const definition = metric ? supplied ?? ANALYTICS_DEFINITIONS[metric.key] : null;
 
   return (
-    <Modal
+    <Sheet
       visible={Boolean(metric && definition)}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-        onPress={onClose}
-        style={{ backgroundColor: tokens.color.surface.overlay }}
-        className="flex-1 justify-end"
-      >
-        <Pressable
-          // Swallows the press so tapping the sheet does not dismiss it.
-          onPress={(event) => event.stopPropagation()}
-          style={{ backgroundColor: tokens.color.surface.card, paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-3xl p-5"
-        >
-          {definition && metric ? (
-            <>
-              <View className="flex-row items-start justify-between mb-4">
-                <View className="flex-1 mr-3">
-                  <Text
-                    style={{ color: tokens.color.text.placeholder }}
-                    className="text-[11px] font-bold uppercase tracking-widest"
-                  >
-                    What this counts
-                  </Text>
-                  <Text
-                    accessibilityRole="header"
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-lg font-bold tracking-tight mt-0.5"
-                  >
-                    {/* The tile's own word — "Sales" on a seller's dashboard — so
-                        the sheet is plainly about the figure that was tapped. */}
-                    {metric.label}
-                  </Text>
-                </View>
+      onClose={onClose}
+      // The tile's own word — "Sales" on a seller's dashboard — so the sheet is
+      // plainly about the figure that was tapped.
+      title={metric?.label}
+      subtitle="What this counts"
+    >
+      {definition && metric ? (
+        <>
+          <Text
+            accessible
+            accessibilityRole="text"
+            style={{ color: tokens.color.text.primary }}
+            className="text-[13px] font-semibold leading-relaxed"
+          >
+            {definition.definition}
+          </Text>
 
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Close definition"
-                  onPress={onClose}
-                  hitSlop={12}
-                  className="w-9 h-9 items-center justify-center"
-                >
-                  <Ionicons name="close" size={20} color={tokens.color.text.secondary} />
-                </Pressable>
-              </View>
-
+          {definition.formula ? (
+            <View
+              style={{ backgroundColor: tokens.color.surface.background }}
+              className="rounded-xl p-3 mt-3"
+            >
               <Text
-                accessible
-                accessibilityRole="text"
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-semibold leading-relaxed"
+                style={{ color: tokens.color.text.placeholder }}
+                className="text-[11px] font-bold uppercase tracking-widest mb-1"
               >
-                {definition.definition}
+                How it is worked out
               </Text>
-
-              {definition.formula ? (
-                <View
-                  style={{ backgroundColor: tokens.color.surface.background }}
-                  className="rounded-xl p-3 mt-3"
-                >
-                  <Text
-                    style={{ color: tokens.color.text.placeholder }}
-                    className="text-[11px] font-bold uppercase tracking-widest mb-1"
-                  >
-                    How it is worked out
-                  </Text>
-                  <Text
-                    style={{ color: tokens.color.text.secondary }}
-                    className="text-[12px] font-semibold leading-relaxed"
-                  >
-                    {definition.formula}
-                  </Text>
-                </View>
-              ) : null}
-
-              <View className="mt-4" style={{ gap: 8 }}>
-                <DefinitionRow label="How often it updates" value={definition.freshnessPolicy} />
-                <DefinitionRow
-                  label="Higher is"
-                  value={definition.higherIsBetter ? 'better' : 'worse'}
-                />
-                <DefinitionRow label="Who owns this number" value={definition.owner} />
-                <DefinitionRow label="Where it comes from" value={figureProvenance(metric)} />
-              </View>
-            </>
+              <Text
+                style={{ color: tokens.color.text.secondary }}
+                className="text-[12px] font-semibold leading-relaxed"
+              >
+                {definition.formula}
+              </Text>
+            </View>
           ) : null}
-        </Pressable>
-      </Pressable>
-    </Modal>
+
+          <View className="mt-4" style={{ gap: 8 }}>
+            <DefinitionRow label="How often it updates" value={definition.freshnessPolicy} />
+            <DefinitionRow
+              label="Higher is"
+              value={definition.higherIsBetter ? 'better' : 'worse'}
+            />
+            <DefinitionRow label="Who owns this number" value={definition.owner} />
+            <DefinitionRow label="Where it comes from" value={figureProvenance(metric)} />
+          </View>
+        </>
+      ) : null}
+    </Sheet>
   );
 }
 

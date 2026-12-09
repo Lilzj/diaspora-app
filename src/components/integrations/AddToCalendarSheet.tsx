@@ -31,10 +31,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Sheet } from '@/components/overlays/AppModal';
 import { useCalendarSettings, useWritableCalendars } from '@/hooks/integrations';
 import {
   eventToDraft,
@@ -49,7 +50,6 @@ import { IntegrationErrorNotice, SimulationMarker } from './IntegrationNotices';
 import { PermissionRecovery } from './IntegrationConsent';
 import type { Event } from '@/types/community-life';
 import type { CalendarRef, IntegrationProviderId } from '@/types/integrations';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface AddToCalendarSheetProps {
   visible: boolean;
@@ -64,7 +64,6 @@ type Stage =
   | { kind: 'done'; outcome: ExportOutcome };
 
 export function AddToCalendarSheet({ visible, event, onClose }: AddToCalendarSheetProps) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
   const { settings } = useCalendarSettings();
   const calendars = useWritableCalendars();
@@ -171,203 +170,181 @@ export function AddToCalendarSheet({ visible, event, onClose }: AddToCalendarShe
   }, [onClose]);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <View className="flex-1 justify-end bg-black/40">
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close" />
-
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="rounded-t-3xl max-h-[85%]"
-          testID="add-to-calendar-sheet"
-        >
-          <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 24 }}>
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-xl font-bold tracking-tight mb-1"
-              accessibilityRole="header"
+    <Sheet
+      visible={visible}
+      onClose={close}
+      title="Add to calendar"
+      subtitle={event.title}
+      testID="add-to-calendar-sheet"
+    >
+      {!draft ? (
+        <IntegrationErrorNotice
+          message="This event does not have a time that can be added to a calendar."
+          hint="Try opening the event and checking its date and time."
+        />
+      ) : stage.kind === 'working' ? (
+        <View className="items-center py-8">
+          <ActivityIndicator color={tokens.color.primary[500]} />
+          <Text
+            style={{ color: tokens.color.text.secondary }}
+            className="text-xs font-semibold mt-3"
+          >
+            Adding it…
+          </Text>
+        </View>
+      ) : stage.kind === 'permission' ? (
+        <View>
+          <Text
+            style={{ color: tokens.color.text.primary }}
+            className="text-xs font-semibold leading-relaxed mb-4"
+          >
+            Diaspora needs permission to add events to your calendar. It never reads what is
+            already in it.
+          </Text>
+          <PermissionRecovery
+            state={stage.state}
+            canAskAgain={stage.canAskAgain}
+            onRequest={() => {
+              // Not `runExport(writable[0])`: with no permission there is
+              // usually no listed calendar, and the button did nothing.
+              void allowAccess(stage.provider);
+            }}
+            onOpenSettings={() => {
+              trackIntegrationEvent('integration.permission.settings_opened', {
+                provider: stage.provider,
+                permissionKey: 'calendar.write',
+              });
+              void resolveCalendarProviders()
+                .find((entry) => entry.descriptor.id === stage.provider)
+                ?.openSettings();
+            }}
+          />
+        </View>
+      ) : stage.kind === 'done' ? (
+        <ExportResult outcome={stage.outcome} onClose={close} />
+      ) : (
+        <>
+          {!isTimeZoneExact ? (
+            <View
+              style={{
+                backgroundColor: tokens.color.warning.surface,
+                borderColor: `${tokens.color.warning.default}44`,
+              }}
+              className="rounded-2xl border p-3.5 mb-4"
+              accessible
+              accessibilityRole="text"
             >
-              Add to calendar
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-semibold leading-relaxed mb-4"
-            >
-              {event.title}
-            </Text>
+              <Text
+                style={{ color: tokens.color.text.primary }}
+                className="text-xs font-semibold leading-relaxed"
+              >
+                This event is at {event.time} in {event.timezone}, and this device cannot work
+                out what that is in your time zone. The time added may be wrong — check it
+                against the event before you rely on it.
+              </Text>
+            </View>
+          ) : null}
 
-            {!draft ? (
-              <IntegrationErrorNotice
-                message="This event does not have a time that can be added to a calendar."
-                hint="Try opening the event and checking its date and time."
-              />
-            ) : stage.kind === 'working' ? (
-              <View className="items-center py-8">
-                <ActivityIndicator color={tokens.color.primary[500]} />
-                <Text
-                  style={{ color: tokens.color.text.secondary }}
-                  className="text-xs font-semibold mt-3"
-                >
-                  Adding it…
-                </Text>
-              </View>
-            ) : stage.kind === 'permission' ? (
-              <View>
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-xs font-semibold leading-relaxed mb-4"
-                >
-                  Diaspora needs permission to add events to your calendar. It never reads what is
-                  already in it.
-                </Text>
-                <PermissionRecovery
-                  state={stage.state}
-                  canAskAgain={stage.canAskAgain}
-                  onRequest={() => {
-                    // Not `runExport(writable[0])`: with no permission there is
-                    // usually no listed calendar, and the button did nothing.
-                    void allowAccess(stage.provider);
-                  }}
-                  onOpenSettings={() => {
-                    trackIntegrationEvent('integration.permission.settings_opened', {
-                      provider: stage.provider,
-                      permissionKey: 'calendar.write',
-                    });
-                    void resolveCalendarProviders()
-                      .find((entry) => entry.descriptor.id === stage.provider)
-                      ?.openSettings();
-                  }}
-                />
-              </View>
-            ) : stage.kind === 'done' ? (
-              <ExportResult outcome={stage.outcome} onClose={close} />
-            ) : (
-              <>
-                {!isTimeZoneExact ? (
-                  <View
-                    style={{
-                      backgroundColor: tokens.color.warning.surface,
-                      borderColor: `${tokens.color.warning.default}44`,
-                    }}
-                    className="rounded-2xl border p-3.5 mb-4"
-                    accessible
-                    accessibilityRole="text"
-                  >
-                    <Text
-                      style={{ color: tokens.color.text.primary }}
-                      className="text-xs font-semibold leading-relaxed"
-                    >
-                      This event is at {event.time} in {event.timezone}, and this device cannot work
-                      out what that is in your time zone. The time added may be wrong — check it
-                      against the event before you rely on it.
-                    </Text>
-                  </View>
-                ) : null}
+          {calendars.isLoading ? (
+            <ActivityIndicator color={tokens.color.primary[500]} />
+          ) : (
+            <>
+              {providers.map((provider) => {
+                const descriptor = descriptorFor(provider.descriptor.id);
+                const blocked = provider.capabilities.length === 0;
+                const providerCalendars = writable.filter(
+                  (calendar) => calendar.provider === provider.descriptor.id
+                );
+                const needsAccess =
+                  provider.usesDevicePermission &&
+                  permissionFailure(calendars.data?.failures, provider.descriptor.id);
+                const settled = settledFailure(calendars.data?.failures, provider.descriptor.id);
 
-                {calendars.isLoading ? (
-                  <ActivityIndicator color={tokens.color.primary[500]} />
-                ) : (
-                  <>
-                    {providers.map((provider) => {
-                      const descriptor = descriptorFor(provider.descriptor.id);
-                      const blocked = provider.capabilities.length === 0;
-                      const providerCalendars = writable.filter(
-                        (calendar) => calendar.provider === provider.descriptor.id
-                      );
-                      const needsAccess =
-                        provider.usesDevicePermission &&
-                        permissionFailure(calendars.data?.failures, provider.descriptor.id);
-                      const settled = settledFailure(calendars.data?.failures, provider.descriptor.id);
+                return (
+                  <View key={provider.descriptor.id} className="mb-4">
+                    <View className="flex-row items-center mb-2">
+                      <Text
+                        style={{ color: tokens.color.text.placeholder }}
+                        className="text-[11px] font-bold uppercase tracking-widest mr-2"
+                      >
+                        {descriptor?.name ?? provider.descriptor.label}
+                      </Text>
+                      <SimulationMarker mode={provider.descriptor.mode} compact />
+                    </View>
 
-                      return (
-                        <View key={provider.descriptor.id} className="mb-4">
-                          <View className="flex-row items-center mb-2">
-                            <Text
-                              style={{ color: tokens.color.text.placeholder }}
-                              className="text-[11px] font-bold uppercase tracking-widest mr-2"
-                            >
-                              {descriptor?.name ?? provider.descriptor.label}
-                            </Text>
-                            <SimulationMarker mode={provider.descriptor.mode} compact />
-                          </View>
-
-                          {blocked ? (
-                            // Listed, not hidden, and not tappable. See the header.
-                            <Text
-                              style={{ color: tokens.color.text.secondary }}
-                              className="text-xs font-semibold leading-relaxed"
-                            >
-                              Not available in this build.
-                            </Text>
-                          ) : needsAccess ? (
-                            <View>
-                              <Text
-                                style={{ color: tokens.color.text.secondary }}
-                                className="text-xs font-semibold leading-relaxed mb-3"
-                              >
-                                Diaspora needs permission to add events to your calendar. It never
-                                reads what is already in it.
-                              </Text>
-                              <Button
-                                label="Allow calendar access"
-                                onPress={() => void allowAccess(provider.descriptor.id)}
-                              />
-                            </View>
-                          ) : settled ? (
-                            // An expected state, not a fault: said in the section
-                            // it belongs to, in the section's own quiet text.
-                            <Text
-                              style={{ color: tokens.color.text.secondary }}
-                              className="text-xs font-semibold leading-relaxed"
-                            >
-                              {settled.error.message}
-                              {settled.error.hint ? ` ${settled.error.hint}` : ''}
-                            </Text>
-                          ) : providerCalendars.length === 0 ? (
-                            <Text
-                              style={{ color: tokens.color.text.secondary }}
-                              className="text-xs font-semibold leading-relaxed"
-                            >
-                              No calendar you can write to.
-                            </Text>
-                          ) : (
-                            providerCalendars.map((calendar) => (
-                              <CalendarRow
-                                key={calendar.id}
-                                calendar={calendar}
-                                isDefault={calendar.id === settings.defaultCalendarId}
-                                onPress={() => void runExport(provider.descriptor.id, calendar.id)}
-                              />
-                            ))
-                          )}
-                        </View>
-                      );
-                    })}
-
-                    {/* A missing permission, and the settled states, are answered in
-                        their provider's section. What is left here is a fault. */}
-                    {calendars.data?.failures
-                      .filter(
-                        (failure) =>
-                          failure.error.kind !== 'PermissionDenied' && !isSettled(failure.error.kind)
-                      )
-                      .map((failure) => (
-                      <View key={failure.provider} className="mb-3">
-                        <IntegrationErrorNotice
-                          message={failure.error.message}
-                          hint={failure.error.hint}
+                    {blocked ? (
+                      // Listed, not hidden, and not tappable. See the header.
+                      <Text
+                        style={{ color: tokens.color.text.secondary }}
+                        className="text-xs font-semibold leading-relaxed"
+                      >
+                        Not available in this build.
+                      </Text>
+                    ) : needsAccess ? (
+                      <View>
+                        <Text
+                          style={{ color: tokens.color.text.secondary }}
+                          className="text-xs font-semibold leading-relaxed mb-3"
+                        >
+                          Diaspora needs permission to add events to your calendar. It never
+                          reads what is already in it.
+                        </Text>
+                        <Button
+                          label="Allow calendar access"
+                          onPress={() => void allowAccess(provider.descriptor.id)}
                         />
                       </View>
-                    ))}
-                  </>
-                )}
-              </>
-            )}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+                    ) : settled ? (
+                      // An expected state, not a fault: said in the section
+                      // it belongs to, in the section's own quiet text.
+                      <Text
+                        style={{ color: tokens.color.text.secondary }}
+                        className="text-xs font-semibold leading-relaxed"
+                      >
+                        {settled.error.message}
+                        {settled.error.hint ? ` ${settled.error.hint}` : ''}
+                      </Text>
+                    ) : providerCalendars.length === 0 ? (
+                      <Text
+                        style={{ color: tokens.color.text.secondary }}
+                        className="text-xs font-semibold leading-relaxed"
+                      >
+                        No calendar you can write to.
+                      </Text>
+                    ) : (
+                      providerCalendars.map((calendar) => (
+                        <CalendarRow
+                          key={calendar.id}
+                          calendar={calendar}
+                          isDefault={calendar.id === settings.defaultCalendarId}
+                          onPress={() => void runExport(provider.descriptor.id, calendar.id)}
+                        />
+                      ))
+                    )}
+                  </View>
+                );
+              })}
+
+              {/* A missing permission, and the settled states, are answered in
+                  their provider's section. What is left here is a fault. */}
+              {calendars.data?.failures
+                .filter(
+                  (failure) =>
+                    failure.error.kind !== 'PermissionDenied' && !isSettled(failure.error.kind)
+                )
+                .map((failure) => (
+                <View key={failure.provider} className="mb-3">
+                  <IntegrationErrorNotice
+                    message={failure.error.message}
+                    hint={failure.error.hint}
+                  />
+                </View>
+              ))}
+            </>
+          )}
+        </>
+      )}
+    </Sheet>
   );
 }
 
@@ -455,18 +432,15 @@ function ExportResult({ outcome, onClose }: { outcome: ExportOutcome; onClose: (
 
   if (outcome.kind === 'failed') {
     return (
-      <View>
-        <IntegrationErrorNotice
-          message={outcome.error.message}
-          hint={
-            outcome.error.isIndeterminate
-              ? 'It may have been added anyway — check your calendar before adding it again.'
-              : outcome.error.hint
-          }
-          retryAfterSeconds={outcome.error.retryAfterSeconds}
-        />
-        <Button label="Close" variant="outline" onPress={onClose} className="mt-4" />
-      </View>
+      <IntegrationErrorNotice
+        message={outcome.error.message}
+        hint={
+          outcome.error.isIndeterminate
+            ? 'It may have been added anyway — check your calendar before adding it again.'
+            : outcome.error.hint
+        }
+        retryAfterSeconds={outcome.error.retryAfterSeconds}
+      />
     );
   }
 

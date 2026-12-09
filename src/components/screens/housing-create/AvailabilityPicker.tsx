@@ -2,7 +2,8 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { Modal, View, Platform, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
+import { Dialog } from '@/components/overlays/AppModal';
 import type {
   AvailabilityCalendar,
 } from '@/components/screens/housing-create/useAvailabilityCalendar';
@@ -88,51 +89,38 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
   };
 
   return (
-    <Modal
+    <Dialog
       visible={calendarVisible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={() => setCalendarVisible(false)}
-    
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <View className="flex-1 bg-black/40 justify-center items-center px-6" style={Platform.OS === 'web' ? { zIndex: 9999 } : undefined}>
-        <View className="bg-surface-card w-full max-w-[320px] rounded-3xl p-5 shadow-2xl">
-          {/* Header row */}
-          <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
-            <TouchableOpacity onPress={prevMonth} className="p-2">
-              <Text className="text-lg font-bold text-content-muted">‹</Text>
-            </TouchableOpacity>
-            <Text className="text-sm font-bold text-content-primary">
-              {monthsList[calendarMonth]} {calendarYear}
-            </Text>
-            <TouchableOpacity onPress={nextMonth} className="p-2">
-              <Text className="text-lg font-bold text-content-muted">›</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Days of the week row */}
-          <View className="flex-row justify-between mb-2">
-            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
-              <View key={d} style={{ width: '14.28%' }} className="items-center">
-                <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
-              </View>
-            ))}
-          </View>
-
-          {/* Calendar Days Grid */}
-          <View className="flex-row flex-wrap">
-            {renderCalendarDays()}
-          </View>
-
-          <TouchableOpacity
-            onPress={() => setCalendarVisible(false)}
-            className="mt-6 py-3 bg-surface-muted rounded-2xl items-center"
-          >
-            <Text className="text-xs font-bold text-content-muted">Cancel</Text>
-          </TouchableOpacity>
-        </View>
+      onClose={() => setCalendarVisible(false)}
+      title="Availability Date"
+      testID="availability-calendar-dialog"
+    >
+      {/* Header row */}
+      <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
+        <TouchableOpacity onPress={prevMonth} className="p-2">
+          <Text className="text-lg font-bold text-content-muted">‹</Text>
+        </TouchableOpacity>
+        <Text className="text-sm font-bold text-content-primary">
+          {monthsList[calendarMonth]} {calendarYear}
+        </Text>
+        <TouchableOpacity onPress={nextMonth} className="p-2">
+          <Text className="text-lg font-bold text-content-muted">›</Text>
+        </TouchableOpacity>
       </View>
-    </Modal>
+
+      {/* Days of the week row */}
+      <View className="flex-row justify-between mb-2">
+        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+          <View key={d} style={{ width: '14.28%' }} className="items-center">
+            <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Calendar Days Grid */}
+      <View className="flex-row flex-wrap">
+        {renderCalendarDays()}
+      </View>
+    </Dialog>
   );
 }

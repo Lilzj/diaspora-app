@@ -36,14 +36,11 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
-  KeyboardAvoidingView,
-  Modal,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -51,6 +48,7 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
+import { Sheet } from '@/components/overlays/AppModal';
 import type {
   CommunityDirectoryEntry,
   CommunityId,
@@ -248,240 +246,207 @@ export function CommunitySelectorSheet({
   }, [context.interestedCommunityIds.length, context.primaryMembership]);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent
-      statusBarTranslucent
-      navigationBarTranslucent>
-      {/* The sheet is anchored to the bottom of a window that does not resize
-          for the keyboard, so typing a search covered the results it was
-          filtering — the field stayed visible and the answer did not. */}
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <View style={{ backgroundColor: tokens.color.surface.overlay }} className="flex-1 justify-end">
-        <SafeAreaView
-          edges={['bottom']}
-          style={{ backgroundColor: tokens.color.surface.card, maxHeight: '88%' }}
-          className="rounded-t-3xl"
-        >
-          {/* Header */}
-          <View
-            style={{ borderColor: tokens.color.border.default }}
-            className="flex-row items-center justify-between px-4 py-3 border-b"
-          >
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-base font-bold"
-              accessibilityRole="header"
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={title}
+      height="88%"
+      scrollable={false}
+    >
+      <FlatList
+        data={directory.data?.items ?? []}
+        keyExtractor={(entry) => entry.community.id}
+        keyboardShouldPersistTaps="handled"
+        // §77: only the visible rows mount, so 1,200 communities cost the same
+        // as 20 to scroll.
+        initialNumToRender={12}
+        windowSize={7}
+        removeClippedSubviews
+        ListHeaderComponent={
+          <View>
+            {/* Search */}
+            <View
+              style={{
+                backgroundColor: tokens.color.neutral[100],
+                borderColor: tokens.color.border.default,
+              }}
+              className="flex-row items-center rounded-xl border px-3 py-2 mb-4"
             >
-              {title}
-            </Text>
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel="Close the community picker"
-              onPress={onClose}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons name="close" size={22} color={tokens.color.text.secondary} />
-            </TouchableOpacity>
-          </View>
-
-          <FlatList
-            data={directory.data?.items ?? []}
-            keyExtractor={(entry) => entry.community.id}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-            // §77: only the visible rows mount, so 1,200 communities cost the same
-            // as 20 to scroll.
-            initialNumToRender={12}
-            windowSize={7}
-            removeClippedSubviews
-            ListHeaderComponent={
-              <View>
-                {/* Search */}
-                <View
-                  style={{
-                    backgroundColor: tokens.color.neutral[100],
-                    borderColor: tokens.color.border.default,
-                  }}
-                  className="flex-row items-center rounded-xl border px-3 py-2 mb-4"
+              <Ionicons name="search" size={15} color={tokens.color.text.placeholder} />
+              <TextInput
+                accessible
+                accessibilityLabel="Search communities"
+                placeholder="Search communities"
+                placeholderTextColor={tokens.color.text.placeholder}
+                value={query}
+                onChangeText={setQuery}
+                autoCorrect={false}
+                style={{ color: tokens.color.text.primary }}
+                className="flex-1 ml-2 text-sm font-semibold"
+                testID="community-selector-search"
+              />
+              {query ? (
+                <TouchableOpacity
+                  accessible
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear the search"
+                  onPress={() => setQuery('')}
                 >
-                  <Ionicons name="search" size={15} color={tokens.color.text.placeholder} />
-                  <TextInput
-                    accessible
-                    accessibilityLabel="Search communities"
-                    placeholder="Search communities"
-                    placeholderTextColor={tokens.color.text.placeholder}
-                    value={query}
-                    onChangeText={setQuery}
-                    autoCorrect={false}
-                    style={{ color: tokens.color.text.primary }}
-                    className="flex-1 ml-2 text-sm font-semibold"
-                    testID="community-selector-search"
-                  />
-                  {query ? (
-                    <TouchableOpacity
-                      accessible
-                      accessibilityRole="button"
-                      accessibilityLabel="Clear the search"
-                      onPress={() => setQuery('')}
-                    >
-                      <Ionicons name="close-circle" size={15} color={tokens.color.text.placeholder} />
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
+                  <Ionicons name="close-circle" size={15} color={tokens.color.text.placeholder} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
 
-                {/* Cross-community switch — a modifier, not a sixth list. */}
-                {flags.crossCommunityDiscoveryEnabled && !onSelect ? (
-                  <View
-                    style={{
-                      backgroundColor: tokens.color.neutral[50],
-                      borderColor: tokens.color.border.default,
-                    }}
-                    className="flex-row items-center rounded-2xl border p-3 mb-4"
-                  >
-                    <Ionicons
-                      name="git-network-outline"
-                      size={18}
-                      color={tokens.color.secondary[500]}
-                    />
-                    <View className="flex-1 ml-2.5">
-                      <Text
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-xs font-bold"
-                      >
-                        Look across several communities
-                      </Text>
-                      <Text
-                        style={{ color: tokens.color.text.placeholder }}
-                        className="text-[11px] font-semibold mt-0.5 leading-relaxed"
-                      >
-                        Show content from more than one community at once, instead of switching
-                        between them.
-                      </Text>
-                    </View>
-                    <Toggle
-                      value={context.mode === 'CROSS_COMMUNITY'}
-                      onValueChange={(next) => {
-                        if (next) store.enableCrossCommunity(context.myCommunityIds);
-                        else store.setMode('SELECTED_COMMUNITY');
-                      }}
-                      accessibilityLabel="Look across several communities"
-                      testID="cross-community-switch"
-                    />
-                  </View>
-                ) : null}
-
-                {/* Modes */}
-                {!onSelect ? (
-                  <View className="mb-4">
-                    <SectionLabel>Scope</SectionLabel>
-                    {modes.map((mode) => (
-                      <ModeRow
-                        key={mode}
-                        mode={mode}
-                        count={
-                          mode === 'INTERESTED_COMMUNITIES'
-                            ? context.interestedCommunityIds.length
-                            : undefined
-                        }
-                        isActive={context.mode === mode}
-                        onPress={() => {
-                          store.setMode(mode);
-                          onClose();
-                        }}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-
-                {/* My communities */}
-                {myCommunities.length > 0 && !query ? (
-                  <View className="mb-4">
-                    <SectionLabel>My communities</SectionLabel>
-                    {myCommunities.map((ref) => {
-                      const membership = context.membershipSet.memberships.find(
-                        (m) => m.communityId === ref.id
-                      );
-                      return (
-                        <CommunityRow
-                          key={ref.id}
-                          community={ref}
-                          membershipState={membership?.state ?? 'None'}
-                          isPrimary={context.primaryMembership?.communityId === ref.id}
-                          isSelected={selected.has(ref.id) || context.activeCommunityId === ref.id}
-                          onPress={() => handleRow(ref)}
-                        />
-                      );
-                    })}
-                  </View>
-                ) : null}
-
-                {/* Recents */}
-                {recents.length > 0 && !query ? (
-                  <View className="mb-4">
-                    <SectionLabel>Recently visited</SectionLabel>
-                    {recents.slice(0, 4).map((ref) => (
-                      <CommunityRow
-                        key={ref.id}
-                        community={ref}
-                        isSelected={selected.has(ref.id)}
-                        onPress={() => handleRow(ref)}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-
-                <SectionLabel>{query ? 'Search results' : 'All communities'}</SectionLabel>
-
-                {directory.unavailable === 'feature-disabled' ? (
-                  <MultiCommunityGapNotice gapKey="communityDirectory" compact />
-                ) : null}
-
-              </View>
-            }
-            renderItem={({ item }) => (
-              <CommunityRow
-                community={item.community}
-                membershipState={item.membershipState}
-                isPrimary={item.isPrimary}
-                isSelected={selected.has(item.community.id)}
-                reason={item.reason}
-                onPress={() => handleRow(item.community)}
-              />
-            )}
-            // Loading, a failed read and nothing to show, in that order (FARCH-007): a
-            // failed read used to say "No communities to show yet".
-            ListEmptyComponent={
-              <ListState
-                loading={directory.isLoading}
-                loadingLabel="Loading communities"
-                error={directory.isError && { icon: 'people-outline', title: 'Communities could not be loaded', message: 'Check your connection and try again.' }}
-                onRetry={() => void directory.refetch()}
-                isEmpty
-                empty={{
-                  icon: 'people-outline',
-                  title: query ? 'No communities match that search' : 'No communities to show yet',
-                  message: query
-                    ? 'Try a country, a region, or part of the community’s name.'
-                    : 'Communities will appear here once they are available.',
+            {/* Cross-community switch — a modifier, not a sixth list. */}
+            {flags.crossCommunityDiscoveryEnabled && !onSelect ? (
+              <View
+                style={{
+                  backgroundColor: tokens.color.neutral[50],
+                  borderColor: tokens.color.border.default,
                 }}
-              />
-            }
-            ListFooterComponent={
-              multiSelect ? (
-                <Button
-                  label={`Done (${selected.size})`}
-                  accessibilityLabel={`Done. ${selected.size} ${selected.size === 1 ? 'community' : 'communities'} selected.`}
-                  onPress={onClose}
-                  className="mt-4"
-                  testID="community-selector-done"
+                className="flex-row items-center rounded-2xl border p-3 mb-4"
+              >
+                <Ionicons
+                  name="git-network-outline"
+                  size={18}
+                  color={tokens.color.secondary[500]}
                 />
-              ) : undefined
-            }
+                <View className="flex-1 ml-2.5">
+                  <Text
+                    style={{ color: tokens.color.text.primary }}
+                    className="text-xs font-bold"
+                  >
+                    Look across several communities
+                  </Text>
+                  <Text
+                    style={{ color: tokens.color.text.placeholder }}
+                    className="text-[11px] font-semibold mt-0.5 leading-relaxed"
+                  >
+                    Show content from more than one community at once, instead of switching
+                    between them.
+                  </Text>
+                </View>
+                <Toggle
+                  value={context.mode === 'CROSS_COMMUNITY'}
+                  onValueChange={(next) => {
+                    if (next) store.enableCrossCommunity(context.myCommunityIds);
+                    else store.setMode('SELECTED_COMMUNITY');
+                  }}
+                  accessibilityLabel="Look across several communities"
+                  testID="cross-community-switch"
+                />
+              </View>
+            ) : null}
+
+            {/* Modes */}
+            {!onSelect ? (
+              <View className="mb-4">
+                <SectionLabel>Scope</SectionLabel>
+                {modes.map((mode) => (
+                  <ModeRow
+                    key={mode}
+                    mode={mode}
+                    count={
+                      mode === 'INTERESTED_COMMUNITIES'
+                        ? context.interestedCommunityIds.length
+                        : undefined
+                    }
+                    isActive={context.mode === mode}
+                    onPress={() => {
+                      store.setMode(mode);
+                      onClose();
+                    }}
+                  />
+                ))}
+              </View>
+            ) : null}
+
+            {/* My communities */}
+            {myCommunities.length > 0 && !query ? (
+              <View className="mb-4">
+                <SectionLabel>My communities</SectionLabel>
+                {myCommunities.map((ref) => {
+                  const membership = context.membershipSet.memberships.find(
+                    (m) => m.communityId === ref.id
+                  );
+                  return (
+                    <CommunityRow
+                      key={ref.id}
+                      community={ref}
+                      membershipState={membership?.state ?? 'None'}
+                      isPrimary={context.primaryMembership?.communityId === ref.id}
+                      isSelected={selected.has(ref.id) || context.activeCommunityId === ref.id}
+                      onPress={() => handleRow(ref)}
+                    />
+                  );
+                })}
+              </View>
+            ) : null}
+
+            {/* Recents */}
+            {recents.length > 0 && !query ? (
+              <View className="mb-4">
+                <SectionLabel>Recently visited</SectionLabel>
+                {recents.slice(0, 4).map((ref) => (
+                  <CommunityRow
+                    key={ref.id}
+                    community={ref}
+                    isSelected={selected.has(ref.id)}
+                    onPress={() => handleRow(ref)}
+                  />
+                ))}
+              </View>
+            ) : null}
+
+            <SectionLabel>{query ? 'Search results' : 'All communities'}</SectionLabel>
+
+            {directory.unavailable === 'feature-disabled' ? (
+              <MultiCommunityGapNotice gapKey="communityDirectory" compact />
+            ) : null}
+
+          </View>
+        }
+        renderItem={({ item }) => (
+          <CommunityRow
+            community={item.community}
+            membershipState={item.membershipState}
+            isPrimary={item.isPrimary}
+            isSelected={selected.has(item.community.id)}
+            reason={item.reason}
+            onPress={() => handleRow(item.community)}
           />
-        </SafeAreaView>
-      </View>
-      </KeyboardAvoidingView>
-    </Modal>
+        )}
+        // Loading, a failed read and nothing to show, in that order (FARCH-007): a
+        // failed read used to say "No communities to show yet".
+        ListEmptyComponent={
+          <ListState
+            loading={directory.isLoading}
+            loadingLabel="Loading communities"
+            error={directory.isError && { icon: 'people-outline', title: 'Communities could not be loaded', message: 'Check your connection and try again.' }}
+            onRetry={() => void directory.refetch()}
+            isEmpty
+            empty={{
+              icon: 'people-outline',
+              title: query ? 'No communities match that search' : 'No communities to show yet',
+              message: query
+                ? 'Try a country, a region, or part of the community’s name.'
+                : 'Communities will appear here once they are available.',
+            }}
+          />
+        }
+        ListFooterComponent={
+          multiSelect ? (
+            <Button
+              label={`Done (${selected.size})`}
+              accessibilityLabel={`Done. ${selected.size} ${selected.size === 1 ? 'community' : 'communities'} selected.`}
+              onPress={onClose}
+              className="mt-4"
+              testID="community-selector-done"
+            />
+          ) : undefined
+        }
+      />
+    </Sheet>
   );
 }
 

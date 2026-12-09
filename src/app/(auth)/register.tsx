@@ -1,12 +1,13 @@
 import { meetsPasswordRules } from '@/lib/domain/password-policy';
 import { PasswordRequirements } from '@/components/PasswordRequirements';
 import React, { useState } from 'react';
-import { View, Text, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { Dialog } from '@/components/overlays/AppModal';
 import { setRegistrationDraft } from '@/lib/platform/registration-draft';
 import { checkPassword } from '@/lib/api/auth-api';
 import { normaliseReferralCode, REFERRAL_CODE_MAX_LENGTH } from '@/lib/domain/referral-code';
@@ -200,31 +201,16 @@ export default function RegisterScreen() {
       </KeyboardAvoidingView>
 
       {/* Info Modal for Terms/Privacy */}
-      <Modal
+      <Dialog
         visible={isModalOpen}
-        animationType="fade"
-        transparent={true}
-        onRequestClose={() => setIsModalOpen(false)}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <View className="flex-1 justify-center items-center bg-black/50 px-6 relative">
-          {/* Clickable Backdrop Overlay */}
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => setIsModalOpen(false)}
-            accessibilityLabel="Close terms modal"
-          />
-
-          <View className="bg-surface-card rounded-3xl p-6 shadow-2xl w-full max-w-[340px]">
-            <Text className="text-xl font-bold text-content-primary mb-4">{modalTitle}</Text>
-            <Text className="text-sm text-content-tertiary leading-relaxed mb-6">
-              {modalContent}
-            </Text>
-            <Button label="I Understand" onPress={() => setIsModalOpen(false)} />
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setIsModalOpen(false)}
+        title={modalTitle}
+        testID="terms-privacy-dialog"
+      >
+        <Text className="text-sm text-content-tertiary leading-relaxed">
+          {modalContent}
+        </Text>
+      </Dialog>
     </SafeAreaView>
   );
 }

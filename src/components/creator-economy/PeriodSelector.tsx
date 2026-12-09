@@ -15,14 +15,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { PERIOD_LABELS, isRangeQueryable } from '@/lib/domain/creator-economy';
 import { ANALYTICS_PERIODS, type AnalyticsPeriod, type AnalyticsRange } from '@/types/creator-economy';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Sheet } from '@/components/overlays/AppModal';
 
 export function PeriodSelector({
   range,
@@ -31,7 +30,6 @@ export function PeriodSelector({
   range: AnalyticsRange;
   onChange: (next: AnalyticsRange) => void;
 }) {
-  const insets = useSafeAreaInsets();
   const [isCustomOpen, setCustomOpen] = useState(false);
 
   const select = useCallback(
@@ -115,8 +113,6 @@ function CustomRangeSheet({
   onClose: () => void;
   onApply: (range: AnalyticsRange) => void;
 }) {
-  const insets = useSafeAreaInsets();
-  const { tokens } = useTheme();
   const [from, setFrom] = useState(initial.from ?? '');
   const [to, setTo] = useState(initial.to ?? '');
 
@@ -124,62 +120,27 @@ function CustomRangeSheet({
   const canApply = isRangeQueryable(candidate);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <Pressable
-        style={{ backgroundColor: tokens.color.surface.overlay }}
-        className="flex-1 justify-end"
-        accessibilityLabel="Close"
-        accessibilityRole="button"
-        onPress={onClose}
-      >
-        <Pressable
-          style={{ backgroundColor: tokens.color.surface.card, paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-3xl p-5"
-          // Swallows the tap so it does not reach the backdrop and close the
-          // sheet. Optional-called because a synthetic event under test does
-          // not always carry it, and a sheet that crashes when tapped would be
-          // a worse bug than one that closes.
-          onPress={(event) => event?.stopPropagation?.()}
-        >
-          <View className="flex-row items-center justify-between mb-1">
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-lg font-bold tracking-tight"
-              accessibilityRole="header"
-            >
-              Custom period
-            </Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10}>
-              <Ionicons name="close" size={22} color={tokens.color.text.secondary} />
-            </Pressable>
-          </View>
-
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-xs font-semibold mb-5 leading-relaxed"
-          >
-            Enter dates as YYYY-MM-DD. Diaspora checks the range and tells you if it cannot report on it.
-          </Text>
-
-          <DateField label="From" value={from} onChange={setFrom} />
-          <View className="h-3" />
-          <DateField label="To" value={to} onChange={setTo} />
-
-          <Button
-            label="Apply"
-            accessibilityLabel={
-              canApply ? `Show ${from} to ${to}` : 'Enter both dates to apply a custom period'
-            }
-            disabled={!canApply}
-            onPress={() => onApply(candidate)}
-            size="lg"
-            className="mt-6"
-          />
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title="Custom period"
+      subtitle="Enter dates as YYYY-MM-DD. Diaspora checks the range and tells you if it cannot report on it."
+      footer={
+        <Button
+          label="Apply"
+          accessibilityLabel={
+            canApply ? `Show ${from} to ${to}` : 'Enter both dates to apply a custom period'
+          }
+          disabled={!canApply}
+          onPress={() => onApply(candidate)}
+          size="lg"
+        />
+      }
+    >
+      <DateField label="From" value={from} onChange={setFrom} />
+      <View className="h-3" />
+      <DateField label="To" value={to} onChange={setTo} />
+    </Sheet>
   );
 }
 

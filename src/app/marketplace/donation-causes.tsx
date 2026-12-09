@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Linking, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Linking } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
+import { ModalScreen } from '@/components/overlays/AppModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 
 // B15 — `GET /donations/causes` replaces this screen's `MOCK_CAUSES`.
@@ -380,211 +381,175 @@ export default function DonationCausesScreen() {
       </ScrollEndScrollView>
 
       {/* Raise a Cause sheet */}
-      {/* `presentationStyle` is iOS-only, so on Android this is a full-screen
-          modal with no dismissal at all until `onRequestClose` handles back. */}
-      <Modal
+      <ModalScreen
         visible={postCauseVisible}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setPostCauseVisible(false)}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <SafeAreaView className="flex-1 bg-surface-card">
-          <View className="px-6 py-4 border-b border-faint flex-row items-center justify-between">
-            <Text className="text-base font-bold text-content-primary">Raise a cause</Text>
-            <TouchableOpacity
-              onPress={() => setPostCauseVisible(false)}
-              className="p-2"
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-            >
-              <Text className="text-content-muted text-sm font-bold">✕ Close</Text>
-            </TouchableOpacity>
-          </View>
+        onClose={() => setPostCauseVisible(false)}
+        title="Raise a cause"
+      >
+        {/*
+          What replaced the four-field form.
 
-          <ScrollView
-            className="flex-1 px-6 pt-5"
-            contentContainerStyle={{ paddingBottom: 60 }}
-          >
-            {/*
-              What replaced the four-field form.
+          The form is gone rather than disabled. A form that a member can
+          still fill in is a form that still promises something at the end
+          of it, and the promise is what was wrong here — not the styling.
+        */}
+        <Text className="text-sm text-content-secondary leading-relaxed mb-5">
+          Causes on this page are the giving side of a{' '}
+          <Text className="font-bold text-content-primary">Diaspora campaign</Text>. When a
+          campaign is reviewed and published, Diaspora opens a cause for it and it appears here
+          — so raising a cause means starting a campaign.
+        </Text>
 
-              The form is gone rather than disabled. A form that a member can
-              still fill in is a form that still promises something at the end
-              of it, and the promise is what was wrong here — not the styling.
-            */}
-            <Text className="text-sm text-content-secondary leading-relaxed mb-5">
-              Causes on this page are the giving side of a{' '}
-              <Text className="font-bold text-content-primary">Diaspora campaign</Text>. When a
-              campaign is reviewed and published, Diaspora opens a cause for it and it appears here
-              — so raising a cause means starting a campaign.
-            </Text>
+        <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-5">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+            Raising money
+          </Text>
+          <Text className="text-sm text-content-secondary leading-relaxed mb-4">
+            Start a campaign and set out what you are raising for, how much you need and who
+            receives it. It is created as a draft — nothing is public and nothing can be given
+            until it has been reviewed.
+          </Text>
+          <Button
+            label="Start a campaign"
+            icon="heart-outline"
+            size="lg"
+            onPress={handleStartCampaign}
+            accessibilityHint="Opens the campaign form. Your campaign is created as a draft for review."
+          />
+        </View>
 
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-5">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-                Raising money
-              </Text>
-              <Text className="text-sm text-content-secondary leading-relaxed mb-4">
-                Start a campaign and set out what you are raising for, how much you need and who
-                receives it. It is created as a draft — nothing is public and nothing can be given
-                until it has been reviewed.
-              </Text>
-              <Button
-                label="Start a campaign"
-                icon="heart-outline"
-                size="lg"
-                onPress={handleStartCampaign}
-                accessibilityHint="Opens the campaign form. Your campaign is created as a draft for review."
-              />
-            </View>
-
-            {/*
-              The honest half. Naming the gap is the point: a member who needs
-              winter coats collected should find out here, not after filling in a
-              form that goes nowhere.
-            */}
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-                Asking for goods, time or skills
-              </Text>
-              <Text className="text-sm text-content-secondary leading-relaxed">
-                Diaspora cannot list an appeal for donated goods, volunteers or professional help
-                yet. Campaigns raise money only, and there is nowhere on the platform to post a
-                non-monetary appeal — so rather than take your details and do nothing with them, we
-                would rather say so.
-              </Text>
-              <Text className="text-sm text-content-secondary leading-relaxed mt-3">
-                In the meantime, the causes listed here that need goods or volunteers each show a
-                way to contact the organiser directly.
-              </Text>
-            </View>
-          </ScrollView>
-        </SafeAreaView>
-      </Modal>
+        {/*
+          The honest half. Naming the gap is the point: a member who needs
+          winter coats collected should find out here, not after filling in a
+          form that goes nowhere.
+        */}
+        <View className="bg-surface-background border border-subtle rounded-3xl p-5">
+          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+            Asking for goods, time or skills
+          </Text>
+          <Text className="text-sm text-content-secondary leading-relaxed">
+            Diaspora cannot list an appeal for donated goods, volunteers or professional help
+            yet. Campaigns raise money only, and there is nowhere on the platform to post a
+            non-monetary appeal — so rather than take your details and do nothing with them, we
+            would rather say so.
+          </Text>
+          <Text className="text-sm text-content-secondary leading-relaxed mt-3">
+            In the meantime, the causes listed here that need goods or volunteers each show a
+            way to contact the organiser directly.
+          </Text>
+        </View>
+      </ModalScreen>
 
       {/* Cause Details Modal */}
-      <Modal
+      <ModalScreen
         visible={!!selectedCause}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setSelectedCause(null)}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <SafeAreaView className="flex-1 bg-surface-card">
-          <View className="px-6 py-4 border-b border-faint flex-row items-center justify-between">
-            <Text className="text-base font-bold text-content-primary">Cause Details</Text>
-            <TouchableOpacity onPress={() => setSelectedCause(null)} className="p-2">
-              <Text className="text-content-muted text-sm font-bold">✕ Close</Text>
-            </TouchableOpacity>
-          </View>
-
-          {selectedCause && (
-            <ScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}>
-              <View className="items-center mb-6">
-                <Text className="text-6xl mb-4">{selectedCause.icon}</Text>
-                <Text className="text-xl font-bold text-content-primary text-center mb-2 px-4 leading-tight">{selectedCause.title}</Text>
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
-                  {selectedCause.isVerified && (
-                    <View className="bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
-                      <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
-                    </View>
-                  )}
-                </View>
-              </View>
-
-              <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">About this cause</Text>
-                <Text className="text-sm text-content-secondary leading-relaxed">{selectedCause.description}</Text>
-              </View>
-
-              <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Support Types Needed</Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {selectedCause.supportTypes.map((t: string) => (
-                    <View key={t} className="bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-2xl">
-                      <Text className="text-xs font-bold text-primary-600">{t}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-
-              <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
-                <View className="gap-2.5">
-                  <View className="flex-row justify-between border-b border-subtle/50 pb-2">
-                    <Text className="text-xs text-content-muted font-semibold">📍 Location</Text>
-                    <Text className="text-xs text-content-strong font-bold">{selectedCause.location}</Text>
-                  </View>
-                  <View className="flex-row justify-between border-b border-subtle/50 pb-2">
-                    <Text className="text-xs text-content-muted font-semibold">⚡ Urgency Level</Text>
-                    <Text className="text-xs text-content-strong font-bold">{selectedCause.urgency}</Text>
-                  </View>
-                  {/* A "📅 Posted" row stood here. `DonationCauseResponse` has
-                    * no posted or created date -- it was a `MOCK_CAUSES` field
-                    * that the real route does not carry -- so the row rendered
-                    * its label beside an empty value. `useState<any>` is what
-                    * let it survive the swap. */}
-                </View>
-              </View>
-
-              <View className="flex-col gap-3 mb-10">
-                {/*
-                  Giving money, where the cause takes it.
-
-                  Three of the five support types are not money, and B15's
-                  giving model is built around that — so a cause that needs
-                  winter coats gets no donate button, and the two contact
-                  actions below stay the whole of what it offers.
-                */}
-                {selectedCause.acceptsMoney ? (
-                  <TouchableOpacity
-                    onPress={() => {
-                      const code = selectedCause.code;
-                      setSelectedCause(null);
-                      router.push({ pathname: '/wallet/donate', params: { cause: code } });
-                    }}
-                    className="w-full py-4 rounded-2xl items-center justify-center"
-                    style={{ backgroundColor: palettes.secondary[500] }}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Give money to ${selectedCause.title}`}
-                  >
-                    <Text className="text-white font-bold text-sm">💚 Give with Diaspora</Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View className="w-full bg-surface-muted border border-subtle py-3.5 rounded-2xl px-4">
-                    <Text className="text-[11px] font-bold text-content-tertiary text-center leading-relaxed">
-                      This cause needs {selectedCause.supportTypes.join(', ').toLowerCase()} rather than
-                      money. Get in touch to arrange it.
-                    </Text>
+        onClose={() => setSelectedCause(null)}
+        title="Cause Details"
+      >
+        {selectedCause && (
+          <>
+            <View className="items-center mb-6">
+              <Text className="text-6xl mb-4">{selectedCause.icon}</Text>
+              <Text className="text-xl font-bold text-content-primary text-center mb-2 px-4 leading-tight">{selectedCause.title}</Text>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
+                {selectedCause.isVerified && (
+                  <View className="bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
+                    <Text className="text-[11px] font-bold text-success-default">✓ VERIFIED</Text>
                   </View>
                 )}
-
-                {selectedCause.messageableUserId ? (
-                <Button
-                  label="Message organizer"
-                  icon="chatbubble-outline"
-                  size="lg"
-                  onPress={() => handleMessage(selectedCause)}
-                />
-                ) : null}
-                {selectedCause.contactPhone ? (
-                  <TouchableOpacity
-                    onPress={() => handleCall(selectedCause.contactPhone!)}
-                    className="w-full border border-subtle bg-surface-background py-4 rounded-2xl items-center justify-center"
-                    activeOpacity={0.8}
-                  >
-                    <Text className="text-content-secondary font-bold text-sm">📞 Call Organizer</Text>
-                  </TouchableOpacity>
-                ) : null}
               </View>
-            </ScrollView>
-          )}
-        </SafeAreaView>
-      </Modal>
+            </View>
+
+            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">About this cause</Text>
+              <Text className="text-sm text-content-secondary leading-relaxed">{selectedCause.description}</Text>
+            </View>
+
+            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Support Types Needed</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {selectedCause.supportTypes.map((t: string) => (
+                  <View key={t} className="bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-2xl">
+                    <Text className="text-xs font-bold text-content-muted">{t}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
+              <View className="gap-2.5">
+                <View className="flex-row justify-between border-b border-subtle/50 pb-2">
+                  <Text className="text-xs text-content-muted font-semibold">📍 Location</Text>
+                  <Text className="text-xs text-content-strong font-bold">{selectedCause.location}</Text>
+                </View>
+                <View className="flex-row justify-between border-b border-subtle/50 pb-2">
+                  <Text className="text-xs text-content-muted font-semibold">⚡ Urgency Level</Text>
+                  <Text className="text-xs text-content-strong font-bold">{selectedCause.urgency}</Text>
+                </View>
+                {/* A "📅 Posted" row stood here. `DonationCauseResponse` has
+                  * no posted or created date -- it was a `MOCK_CAUSES` field
+                  * that the real route does not carry -- so the row rendered
+                  * its label beside an empty value. `useState<any>` is what
+                  * let it survive the swap. */}
+              </View>
+            </View>
+
+            <View className="flex-col gap-3 mb-10">
+              {/*
+                Giving money, where the cause takes it.
+
+                Three of the five support types are not money, and B15's
+                giving model is built around that — so a cause that needs
+                winter coats gets no donate button, and the two contact
+                actions below stay the whole of what it offers.
+              */}
+              {selectedCause.acceptsMoney ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    const code = selectedCause.code;
+                    setSelectedCause(null);
+                    router.push({ pathname: '/wallet/donate', params: { cause: code } });
+                  }}
+                  className="w-full py-4 rounded-2xl items-center justify-center"
+                  style={{ backgroundColor: palettes.secondary[500] }}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Give money to ${selectedCause.title}`}
+                >
+                  <Text className="text-white font-bold text-sm">💚 Give with Diaspora</Text>
+                </TouchableOpacity>
+              ) : (
+                <View className="w-full bg-surface-muted border border-subtle py-3.5 rounded-2xl px-4">
+                  <Text className="text-[11px] font-bold text-content-tertiary text-center leading-relaxed">
+                    This cause needs {selectedCause.supportTypes.join(', ').toLowerCase()} rather than
+                    money. Get in touch to arrange it.
+                  </Text>
+                </View>
+              )}
+
+              {selectedCause.messageableUserId ? (
+              <Button
+                label="Message organizer"
+                icon="chatbubble-outline"
+                size="lg"
+                onPress={() => handleMessage(selectedCause)}
+              />
+              ) : null}
+              {selectedCause.contactPhone ? (
+                <TouchableOpacity
+                  onPress={() => handleCall(selectedCause.contactPhone!)}
+                  className="w-full border border-subtle bg-surface-background py-4 rounded-2xl items-center justify-center"
+                  activeOpacity={0.8}
+                >
+                  <Text className="text-content-secondary font-bold text-sm">📞 Call Organizer</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </>
+        )}
+      </ModalScreen>
     </SafeAreaView>
   );
 }

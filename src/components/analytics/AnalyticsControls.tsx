@@ -31,12 +31,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon } from '@/components/Icon';
+import { Sheet } from '@/components/overlays/AppModal';
 import {
   COMPARISON_LABELS,
   GRANULARITY_LABELS,
@@ -60,7 +61,6 @@ import type {
 } from '@/types/analytics';
 import { supportedComparisons, supportedRanges } from '@/lib/analytics/access';
 import { AnalyticsChipRow } from './AnalyticsPrimitives';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // RANGE — §6
@@ -81,7 +81,6 @@ export function RangePicker({
   onChangeCustom: (from: string, to: string) => void;
   locale?: string;
 }) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
   const [isCustomOpen, setCustomOpen] = useState(false);
 
@@ -160,7 +159,6 @@ function CustomRangeSheet({
   onClose: () => void;
   onApply: (from: string, to: string) => void;
 }) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
   const [from, setFrom] = useState(initialFrom);
   const [to, setTo] = useState(initialTo);
@@ -171,72 +169,41 @@ function CustomRangeSheet({
   );
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-        onPress={onClose}
-        style={{ backgroundColor: tokens.color.surface.overlay }}
-        className="flex-1 justify-end"
-      >
-        <Pressable
-          onPress={(event) => event.stopPropagation()}
-          style={{ backgroundColor: tokens.color.surface.card, paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-3xl p-5"
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title="Choose a period"
+      footer={
+        <Button
+          label="Apply"
+          accessibilityLabel="Apply this period"
+          disabled={Boolean(problem)}
+          onPress={() => onApply(from, to)}
+        />
+      }
+    >
+      <DatePickerInput label="From" value={from} onChangeDate={setFrom} />
+      <View className="h-3" />
+      <DatePickerInput label="To" value={to} onChangeDate={setTo} />
+
+      {problem ? (
+        <View
+          accessible
+          accessibilityRole="alert"
+          accessibilityLabel={describeRangeProblem(problem)}
+          style={{ backgroundColor: tokens.color.error.surface }}
+          className="rounded-xl p-3 mt-3 flex-row items-start"
         >
-          <View className="flex-row items-center justify-between mb-4">
-            <Text
-              accessibilityRole="header"
-              style={{ color: tokens.color.text.primary }}
-              className="text-lg font-bold tracking-tight"
-            >
-              Choose a period
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={onClose}
-              hitSlop={12}
-              className="w-9 h-9 items-center justify-center"
-            >
-              <Ionicons name="close" size={20} color={tokens.color.text.secondary} />
-            </Pressable>
-          </View>
-
-          <DatePickerInput label="From" value={from} onChangeDate={setFrom} />
-          <View className="h-3" />
-          <DatePickerInput label="To" value={to} onChangeDate={setTo} />
-
-          {problem ? (
-            <View
-              accessible
-              accessibilityRole="alert"
-              accessibilityLabel={describeRangeProblem(problem)}
-              style={{ backgroundColor: tokens.color.error.surface }}
-              className="rounded-xl p-3 mt-3 flex-row items-start"
-            >
-              <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
-              <Text
-                style={{ color: tokens.color.error.default }}
-                className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"
-              >
-                {describeRangeProblem(problem)}
-              </Text>
-            </View>
-          ) : null}
-
-          <Button
-            label="Apply"
-            accessibilityLabel="Apply this period"
-            disabled={Boolean(problem)}
-            onPress={() => onApply(from, to)}
-            className="mt-5"
-          />
-        </Pressable>
-      </Pressable>
-    </Modal>
+          <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
+          <Text
+            style={{ color: tokens.color.error.default }}
+            className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"
+          >
+            {describeRangeProblem(problem)}
+          </Text>
+        </View>
+      ) : null}
+    </Sheet>
   );
 }
 
@@ -417,7 +384,6 @@ function FilterValueSheet({
   onClose: () => void;
   onApply: (values: string[]) => void;
 }) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
   const [draft, setDraft] = useState<string[]>(selected);
 
@@ -444,110 +410,76 @@ function FilterValueSheet({
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-        onPress={onClose}
-        style={{ backgroundColor: tokens.color.surface.overlay }}
-        className="flex-1 justify-end"
-      >
-        <Pressable
-          onPress={(event) => event.stopPropagation()}
-          style={{ backgroundColor: tokens.color.surface.card, maxHeight: '70%', paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-3xl p-5"
-        >
-          <View className="flex-row items-center justify-between mb-3">
-            <Text
-              accessibilityRole="header"
-              style={{ color: tokens.color.text.primary }}
-              className="text-lg font-bold tracking-tight"
-            >
-              {definition.label}
-            </Text>
+    <Sheet
+      visible
+      onClose={onClose}
+      title={definition.label}
+      height="70%"
+      scrollable={false}
+      footer={
+        <View className="flex-row" style={{ gap: 10 }}>
+          <Button
+            label="Clear"
+            accessibilityLabel="Clear this filter"
+            variant="outline"
+            onPress={() => setDraft([])}
+            className="flex-1"
+            fullWidth={false}
+          />
+
+          <Button
+            label="Apply"
+            accessibilityLabel="Apply this filter"
+            onPress={() => onApply(draft)}
+            className="flex-1"
+            fullWidth={false}
+          />
+        </View>
+      }
+    >
+      <ScrollView>
+        {definition.options.map((option) => {
+          const isSelected = draft.includes(option.key);
+
+          return (
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={onClose}
-              hitSlop={12}
-              className="w-9 h-9 items-center justify-center"
+              key={option.key}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isSelected }}
+              accessibilityLabel={
+                option.count !== null && option.count !== undefined
+                  ? `${option.label}, ${option.count}`
+                  : option.label
+              }
+              onPress={() => toggle(option.key)}
+              style={{ borderBottomColor: tokens.color.border.default }}
+              className="flex-row items-center border-b py-3"
             >
-              <Ionicons name="close" size={20} color={tokens.color.text.secondary} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={{ maxHeight: 380 }}>
-            {definition.options.map((option) => {
-              const isSelected = draft.includes(option.key);
-
-              return (
-                <Pressable
-                  key={option.key}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isSelected }}
-                  accessibilityLabel={
-                    option.count !== null && option.count !== undefined
-                      ? `${option.label}, ${option.count}`
-                      : option.label
-                  }
-                  onPress={() => toggle(option.key)}
-                  style={{ borderBottomColor: tokens.color.border.default }}
-                  className="flex-row items-center border-b py-3"
-                >
-                  <Icon
-                    name={isSelected ? 'checkbox' : 'square-outline'}
-                    size="sm"
-                    tone={isSelected ? 'selection-control' : 'muted'}
-                  />
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-[13px] font-semibold ml-3 flex-1"
-                  >
-                    {option.label}
-                  </Text>
-                  {/* Only when the backend published a facet. See the header. */}
-                  {option.count !== null && option.count !== undefined ? (
-                    <Text
-                      style={{ color: tokens.color.text.placeholder, fontVariant: ['tabular-nums'] }}
-                      className="text-[11px] font-bold"
-                    >
-                      {option.count}
-                    </Text>
-                  ) : null}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          <View className="flex-row mt-4" style={{ gap: 10 }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Clear this filter"
-              onPress={() => setDraft([])}
-              style={{ borderColor: tokens.color.border.default }}
-              className="flex-1 rounded-full border py-3 items-center"
-            >
+              <Icon
+                name={isSelected ? 'checkbox' : 'square-outline'}
+                size="sm"
+                tone={isSelected ? 'selection-control' : 'muted'}
+              />
               <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-xs font-bold uppercase tracking-wider"
+                style={{ color: tokens.color.text.primary }}
+                className="text-[13px] font-semibold ml-3 flex-1"
               >
-                Clear
+                {option.label}
               </Text>
+              {/* Only when the backend published a facet. See the header. */}
+              {option.count !== null && option.count !== undefined ? (
+                <Text
+                  style={{ color: tokens.color.text.placeholder, fontVariant: ['tabular-nums'] }}
+                  className="text-[11px] font-bold"
+                >
+                  {option.count}
+                </Text>
+              ) : null}
             </Pressable>
-
-            <Button
-              label="Apply"
-              accessibilityLabel="Apply this filter"
-              onPress={() => onApply(draft)}
-              className="flex-1"
-              fullWidth={false}
-            />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+          );
+        })}
+      </ScrollView>
+    </Sheet>
   );
 }
 
@@ -598,198 +530,148 @@ export function ExportSheet({
   onDownload,
   onReset,
 }: ExportSheetProps) {
-  const insets = useSafeAreaInsets();
   const { tokens } = useTheme();
 
   const isWorking = isRequesting || job?.status === 'queued' || job?.status === 'running';
   const isFailed = job?.status === 'failed' || hasTimedOut;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-        onPress={onClose}
-        style={{ backgroundColor: tokens.color.surface.overlay }}
-        className="flex-1 justify-end"
-      >
-        <Pressable
-          onPress={(event) => event.stopPropagation()}
-          style={{ backgroundColor: tokens.color.surface.card, paddingBottom: insets.bottom + 16 }}
-          className="rounded-t-3xl p-5"
+    <Sheet visible={visible} onClose={onClose} title="Export" subtitle={summary}>
+      {isFailed ? (
+        <View
+          accessible
+          accessibilityRole="alert"
+          accessibilityLabel={`Export failed. ${job?.failureReason ?? 'It took too long and was stopped.'}`}
+          style={{ backgroundColor: tokens.color.error.surface }}
+          className="rounded-xl p-3.5"
         >
-          <View className="flex-row items-center justify-between mb-2">
+          <View className="flex-row items-center mb-1">
+            <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
             <Text
-              accessibilityRole="header"
-              style={{ color: tokens.color.text.primary }}
-              className="text-lg font-bold tracking-tight"
+              style={{ color: tokens.color.error.default }}
+              className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
             >
-              Export
+              Could not export
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-              onPress={onClose}
-              hitSlop={12}
-              className="w-9 h-9 items-center justify-center"
-            >
-              <Ionicons name="close" size={20} color={tokens.color.text.secondary} />
-            </Pressable>
           </View>
-
           <Text
-            accessible
-            accessibilityRole="text"
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-semibold leading-relaxed mb-4"
+            style={{ color: tokens.color.text.primary }}
+            className="text-[12px] font-semibold leading-relaxed"
           >
-            {summary}
+            {job?.failureReason ??
+              'This export took longer than expected and was stopped. Try a shorter period.'}
           </Text>
 
-          {isFailed ? (
-            <View
-              accessible
-              accessibilityRole="alert"
-              accessibilityLabel={`Export failed. ${job?.failureReason ?? 'It took too long and was stopped.'}`}
-              style={{ backgroundColor: tokens.color.error.surface }}
-              className="rounded-xl p-3.5"
+          <Button
+            label="Try again"
+            variant="ghost"
+            size="sm"
+            fullWidth={false}
+            onPress={onReset}
+            className="self-start mt-3"
+          />
+        </View>
+      ) : job?.status === 'ready' ? (
+        <View
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel={`Your export is ready${job.sizeBytes ? `, ${Math.round(job.sizeBytes / 1024)} kilobytes` : ''}.`}
+          style={{ backgroundColor: tokens.color.success.surface }}
+          className="rounded-xl p-3.5"
+        >
+          <View className="flex-row items-center mb-1">
+            <Ionicons name="checkmark-circle" size={14} color={tokens.color.success.default} />
+            <Text
+              style={{ color: tokens.color.success.default }}
+              className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
             >
-              <View className="flex-row items-center mb-1">
-                <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
+              Ready
+            </Text>
+          </View>
+          <Text
+            style={{ color: tokens.color.text.primary }}
+            className="text-[12px] font-semibold leading-relaxed"
+          >
+            Your file is ready to download
+            {job.sizeBytes ? ` (about ${Math.round(job.sizeBytes / 1024)} KB)` : ''}. The link
+            expires in a few hours.
+          </Text>
+
+          {job.downloadUrl && onDownload ? (
+            <Button
+              label="Download"
+              accessibilityLabel="Download the export"
+              onPress={() => onDownload(job.downloadUrl!)}
+              className="mt-3"
+            />
+          ) : null}
+        </View>
+      ) : isWorking ? (
+        <View
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel="Preparing your export. This usually takes a few seconds."
+          style={{ backgroundColor: tokens.color.info.surface }}
+          className="rounded-xl p-3.5 flex-row items-center"
+        >
+          <Ionicons name="hourglass-outline" size={16} color={tokens.color.info.default} />
+          <Text
+            style={{ color: tokens.color.text.primary }}
+            className="text-[12px] font-semibold ml-2.5 flex-1 leading-relaxed"
+          >
+            Preparing your export. This usually takes a few seconds.
+          </Text>
+        </View>
+      ) : (
+        <View style={{ gap: 10 }}>
+          {(
+            // CSV alone: the platform refuses PDF and JSON exports, so they
+            // are not offered, and the line below says so.
+            [{ format: 'csv' as const, label: 'CSV', hint: 'For a spreadsheet' }]
+          ).map((option) => (
+            <Pressable
+              key={option.format}
+              accessibilityRole="button"
+              accessibilityLabel={`Export as ${option.label}. ${option.hint}.`}
+              onPress={() => onRequest(option.format)}
+              style={{ borderColor: tokens.color.border.default }}
+              className="flex-row items-center rounded-2xl border p-3.5"
+            >
+              <Ionicons
+                name="download-outline"
+                size={18}
+                color={tokens.color.text.secondary}
+              />
+              <View className="flex-1 ml-3">
                 <Text
-                  style={{ color: tokens.color.error.default }}
-                  className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
+                  style={{ color: tokens.color.text.primary }}
+                  className="text-[13px] font-bold"
                 >
-                  Could not export
+                  {option.label}
+                </Text>
+                <Text
+                  style={{ color: tokens.color.text.placeholder }}
+                  className="text-[11px] font-semibold"
+                >
+                  {option.hint}
                 </Text>
               </View>
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold leading-relaxed"
-              >
-                {job?.failureReason ??
-                  'This export took longer than expected and was stopped. Try a shorter period.'}
-              </Text>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Try again"
-                onPress={onReset}
-                className="mt-3"
-              >
-                <Text
-                  style={{ color: tokens.color.primary[500] }}
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                >
-                  Try again
-                </Text>
-              </Pressable>
-            </View>
-          ) : job?.status === 'ready' ? (
-            <View
-              accessible
-              accessibilityRole="text"
-              accessibilityLabel={`Your export is ready${job.sizeBytes ? `, ${Math.round(job.sizeBytes / 1024)} kilobytes` : ''}.`}
-              style={{ backgroundColor: tokens.color.success.surface }}
-              className="rounded-xl p-3.5"
-            >
-              <View className="flex-row items-center mb-1">
-                <Ionicons name="checkmark-circle" size={14} color={tokens.color.success.default} />
-                <Text
-                  style={{ color: tokens.color.success.default }}
-                  className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-                >
-                  Ready
-                </Text>
-              </View>
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold leading-relaxed"
-              >
-                Your file is ready to download
-                {job.sizeBytes ? ` (about ${Math.round(job.sizeBytes / 1024)} KB)` : ''}. The link
-                expires in a few hours.
-              </Text>
-
-              {job.downloadUrl && onDownload ? (
-                <Button
-                  label="Download"
-                  accessibilityLabel="Download the export"
-                  onPress={() => onDownload(job.downloadUrl!)}
-                  className="mt-3"
-                />
-              ) : null}
-            </View>
-          ) : isWorking ? (
-            <View
-              accessible
-              accessibilityRole="text"
-              accessibilityLabel="Preparing your export. This usually takes a few seconds."
-              style={{ backgroundColor: tokens.color.info.surface }}
-              className="rounded-xl p-3.5 flex-row items-center"
-            >
-              <Ionicons name="hourglass-outline" size={16} color={tokens.color.info.default} />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold ml-2.5 flex-1 leading-relaxed"
-              >
-                Preparing your export. This usually takes a few seconds.
-              </Text>
-            </View>
-          ) : (
-            <View style={{ gap: 10 }}>
-              {(
-                // CSV alone: the platform refuses PDF and JSON exports, so they
-                // are not offered, and the line below says so.
-                [{ format: 'csv' as const, label: 'CSV', hint: 'For a spreadsheet' }]
-              ).map((option) => (
-                <Pressable
-                  key={option.format}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Export as ${option.label}. ${option.hint}.`}
-                  onPress={() => onRequest(option.format)}
-                  style={{ borderColor: tokens.color.border.default }}
-                  className="flex-row items-center rounded-2xl border p-3.5"
-                >
-                  <Ionicons
-                    name="download-outline"
-                    size={18}
-                    color={tokens.color.text.secondary}
-                  />
-                  <View className="flex-1 ml-3">
-                    <Text
-                      style={{ color: tokens.color.text.primary }}
-                      className="text-[13px] font-bold"
-                    >
-                      {option.label}
-                    </Text>
-                    <Text
-                      style={{ color: tokens.color.text.placeholder }}
-                      className="text-[11px] font-semibold"
-                    >
-                      {option.hint}
-                    </Text>
-                  </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={14}
-                    color={tokens.color.text.placeholder}
-                  />
-                </Pressable>
-              ))}
-              <Text
-                testID="analytics-export-formats-note"
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-semibold leading-relaxed"
-              >
-                PDF and JSON exports are not available yet — Diaspora produces CSV files only.
-              </Text>
-            </View>
-          )}
-        </Pressable>
-      </Pressable>
-    </Modal>
+              <Ionicons
+                name="chevron-forward"
+                size={14}
+                color={tokens.color.text.placeholder}
+              />
+            </Pressable>
+          ))}
+          <Text
+            testID="analytics-export-formats-note"
+            style={{ color: tokens.color.text.placeholder }}
+            className="text-[11px] font-semibold leading-relaxed"
+          >
+            PDF and JSON exports are not available yet — Diaspora produces CSV files only.
+          </Text>
+        </View>
+      )}
+    </Sheet>
   );
 }

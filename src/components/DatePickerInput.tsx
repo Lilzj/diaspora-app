@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Modal, Platform, FlatList, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { palettes } from '@/design-system/tokens';
 import { Chip } from '@/components/Chip';
+import { Dialog } from '@/components/overlays/AppModal';
 
 interface DatePickerInputProps {
   label: string;
@@ -140,135 +141,123 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
         <Ionicons name="calendar-outline" size={18} color={palettes.primary[500]} />
       </TouchableOpacity>
 
-      <Modal
+      <Dialog
         visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      
-        statusBarTranslucent
-        navigationBarTranslucent>
-        <View className="flex-1 bg-black/40 justify-center items-center px-6" style={Platform.OS === 'web' ? { zIndex: 9999 } : undefined}>
-          <View className="bg-surface-card w-full max-w-[320px] rounded-3xl p-5 shadow-2xl">
-            
-            {/* Header row with interactive Month/Year links */}
-            <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
-              <TouchableOpacity onPress={prevMonth} className="p-2">
-                <Text className="text-lg font-bold text-content-faint">‹</Text>
-              </TouchableOpacity>
-              
-              <View className="flex-row gap-2">
-                <TouchableOpacity 
-                  onPress={() => {
-                    setShowMonthPicker(!showMonthPicker);
-                    setShowYearPicker(false);
-                  }}
-                  className="flex-row items-center"
-                >
-                  <Text className="text-sm font-bold text-content-primary">
-                    {MONTHS[currentMonth].substring(0, 3)}
-                  </Text>
-                  <Text className="text-[11px] text-content-faint ml-1">▼</Text>
-                </TouchableOpacity>
+        onClose={() => setModalVisible(false)}
+        title={label}
+        // The year view is a FlatList: it scrolls itself.
+        scrollable={false}
+        testID="date-picker-dialog"
+      >
+        {/* Header row with interactive Month/Year links */}
+        <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
+          <TouchableOpacity onPress={prevMonth} className="p-2">
+            <Text className="text-lg font-bold text-content-faint">‹</Text>
+          </TouchableOpacity>
 
-                <TouchableOpacity 
-                  onPress={() => {
-                    setShowYearPicker(!showYearPicker);
-                    setShowMonthPicker(false);
-                  }}
-                  className="flex-row items-center"
-                >
-                  <Text className="text-sm font-bold text-content-primary">
-                    {currentYear}
-                  </Text>
-                  <Text className="text-[11px] text-content-faint ml-1">▼</Text>
-                </TouchableOpacity>
-              </View>
-
-              <TouchableOpacity onPress={nextMonth} className="p-2">
-                <Text className="text-lg font-bold text-content-faint">›</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* View A: Month Grid Picker */}
-            {showMonthPicker && (
-              <View className="flex-row flex-wrap gap-2.5 justify-center py-2" style={{ height: 216 }}>
-                {MONTHS.map((m, idx) => (
-                  <Chip
-                    key={m}
-                    label={m.substring(0, 3)}
-                    size="sm"
-                    selected={currentMonth === idx}
-                    accessibilityLabel={m}
-                    className="w-[28%] justify-center"
-                    onPress={() => {
-                      setCurrentMonth(idx);
-                      setShowMonthPicker(false);
-                    }}
-                  />
-                ))}
-              </View>
-            )}
-
-            {/* View B: Year List Picker */}
-            {showYearPicker && (
-              <View style={{ height: 216 }} className="py-1">
-                <FlatList
-                  data={Array.from({ length: 111 }, (_, i) => 2040 - i)} // 1930 to 2040
-                  keyExtractor={(item) => String(item)}
-                  initialScrollIndex={Math.max(0, Math.min(110, 2040 - currentYear))}
-                  getItemLayout={(data, index) => ({ length: 44, offset: 44 * index, index })}
-                  keyboardShouldPersistTaps="handled"
-                  renderItem={({ item }) => {
-                    const isSelected = currentYear === item;
-                    return (
-                      <TouchableOpacity
-                        onPress={() => {
-                          setCurrentYear(item);
-                          setShowYearPicker(false);
-                        }}
-                        className={`py-2.5 items-center justify-center border-b border-faint ${
-                          isSelected ? 'bg-surface-muted' : 'active:bg-surface-background'
-                        }`}
-                      >
-                        <Text className={`text-sm font-bold ${isSelected ? 'text-content-primary' : 'text-content-secondary'}`}>
-                          {item}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  }}
-                />
-              </View>
-            )}
-
-            {/* View C: Standard Days Calendar Grid */}
-            {!showYearPicker && !showMonthPicker && (
-              <>
-                {/* Days of the week row */}
-                <View className="flex-row justify-between mb-2">
-                  {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
-                    <View key={d} style={{ width: '14.28%' }} className="items-center">
-                      <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
-                    </View>
-                  ))}
-                </View>
-
-                {/* Calendar Days Grid */}
-                <View className="flex-row flex-wrap">
-                  {renderCalendarDays()}
-                </View>
-              </>
-            )}
+          <View className="flex-row gap-2">
+            <TouchableOpacity
+              onPress={() => {
+                setShowMonthPicker(!showMonthPicker);
+                setShowYearPicker(false);
+              }}
+              className="flex-row items-center"
+            >
+              <Text className="text-sm font-bold text-content-primary">
+                {MONTHS[currentMonth].substring(0, 3)}
+              </Text>
+              <Text className="text-[11px] text-content-faint ml-1">▼</Text>
+            </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => setModalVisible(false)}
-              className="mt-5 py-3 bg-surface-muted rounded-2xl items-center"
+              onPress={() => {
+                setShowYearPicker(!showYearPicker);
+                setShowMonthPicker(false);
+              }}
+              className="flex-row items-center"
             >
-              <Text className="text-xs font-bold text-content-muted uppercase tracking-wide">Cancel</Text>
+              <Text className="text-sm font-bold text-content-primary">
+                {currentYear}
+              </Text>
+              <Text className="text-[11px] text-content-faint ml-1">▼</Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity onPress={nextMonth} className="p-2">
+            <Text className="text-lg font-bold text-content-faint">›</Text>
+          </TouchableOpacity>
         </View>
-      </Modal>
+
+        {/* View A: Month Grid Picker */}
+        {showMonthPicker && (
+          <View className="flex-row flex-wrap gap-2.5 justify-center py-2" style={{ height: 216 }}>
+            {MONTHS.map((m, idx) => (
+              <Chip
+                key={m}
+                label={m.substring(0, 3)}
+                size="sm"
+                selected={currentMonth === idx}
+                accessibilityLabel={m}
+                className="w-[28%] justify-center"
+                onPress={() => {
+                  setCurrentMonth(idx);
+                  setShowMonthPicker(false);
+                }}
+              />
+            ))}
+          </View>
+        )}
+
+        {/* View B: Year List Picker */}
+        {showYearPicker && (
+          <View style={{ height: 216 }} className="py-1">
+            <FlatList
+              data={Array.from({ length: 111 }, (_, i) => 2040 - i)} // 1930 to 2040
+              keyExtractor={(item) => String(item)}
+              initialScrollIndex={Math.max(0, Math.min(110, 2040 - currentYear))}
+              getItemLayout={(data, index) => ({ length: 44, offset: 44 * index, index })}
+              keyboardShouldPersistTaps="handled"
+              renderItem={({ item }) => {
+                const isSelected = currentYear === item;
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setCurrentYear(item);
+                      setShowYearPicker(false);
+                    }}
+                    className={`py-2.5 items-center justify-center border-b border-faint ${
+                      isSelected ? 'bg-surface-muted' : 'active:bg-surface-background'
+                    }`}
+                  >
+                    <Text className={`text-sm font-bold ${isSelected ? 'text-content-primary' : 'text-content-secondary'}`}>
+                      {item}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }}
+            />
+          </View>
+        )}
+
+        {/* View C: Standard Days Calendar Grid */}
+        {!showYearPicker && !showMonthPicker && (
+          <>
+            {/* Days of the week row */}
+            <View className="flex-row justify-between mb-2">
+              {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+                <View key={d} style={{ width: '14.28%' }} className="items-center">
+                  <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
+                </View>
+              ))}
+            </View>
+
+            {/* Calendar Days Grid */}
+            <View className="flex-row flex-wrap">
+              {renderCalendarDays()}
+            </View>
+          </>
+        )}
+      </Dialog>
     </View>
   );
 }
