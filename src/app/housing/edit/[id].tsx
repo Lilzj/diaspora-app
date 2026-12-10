@@ -304,15 +304,15 @@ export default function EditHousingListingScreen() {
       <ScreenHeader title="Edit home" />
       <ScrollView ref={scrollRef} className="flex-1" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About the home</Text>
-        <Input label="Title" value={form.title} onChangeText={(text) => set('title', text)} />
-        <Input label="Summary" value={form.summary} onChangeText={(text) => set('summary', text)} />
+        <Input label="Title" value={form.title} onChangeText={(text) => set('title', text)} className="mb-4" />
+        <Input label="Summary" value={form.summary} onChangeText={(text) => set('summary', text)} className="mb-4" />
         <Input
           label="Description"
           value={form.description}
           onChangeText={(text) => set('description', text)}
           multiline
-          className="h-32 py-3"
-          textAlignVertical="top"
+          className="mb-4"
+          rows={4}
         />
 
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Rent</Text>
@@ -327,6 +327,7 @@ export default function EditHousingListingScreen() {
           value={form.rent}
           onChangeText={(text) => set('rent', text)}
           keyboardType="decimal-pad"
+          className="mb-4"
         />
         <Input
           label={`Deposit${currency ? ` (${currency})` : ''}`}
@@ -334,6 +335,7 @@ export default function EditHousingListingScreen() {
           onChangeText={(text) => set('deposit', text)}
           keyboardType="decimal-pad"
           placeholder="Leave empty for no deposit"
+          className="mb-4"
         />
         {toggle('Rent is negotiable', form.isNegotiable, (next) => set('isNegotiable', next))}
         {toggle('Utilities included', form.utilitiesIncluded, (next) => set('utilitiesIncluded', next))}
@@ -342,10 +344,10 @@ export default function EditHousingListingScreen() {
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">The property</Text>
         <View className="flex-row gap-3">
           <View className="flex-1">
-            <Input label="Bedrooms" value={form.bedrooms} onChangeText={(text) => set('bedrooms', text)} keyboardType="number-pad" />
+            <Input label="Bedrooms" value={form.bedrooms} onChangeText={(text) => set('bedrooms', text)} keyboardType="number-pad" className="mb-4" />
           </View>
           <View className="flex-1">
-            <Input label="Bathrooms" value={form.bathrooms} onChangeText={(text) => set('bathrooms', text)} keyboardType="decimal-pad" />
+            <Input label="Bathrooms" value={form.bathrooms} onChangeText={(text) => set('bathrooms', text)} keyboardType="decimal-pad" className="mb-4" />
           </View>
         </View>
 

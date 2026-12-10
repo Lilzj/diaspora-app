@@ -62,6 +62,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
         placeholder="e.g. 12 Royal Road"
         value={addressLine}
         onChangeText={setAddressLine}
+        className="mb-4"
       />
 
       <Input
@@ -70,6 +71,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
         value={landmark}
         onChangeText={setLandmark}
         maxLength={200}
+        className="mb-4"
       />
 
       <Text className="text-xs font-bold text-content-secondary mb-3">

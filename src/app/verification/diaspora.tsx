@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, Platform, FlatList, KeyboardAvoidingView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, FlatList, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon, type IconName } from '@/components/Icon';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
+import { Input } from '@/components/Input';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -470,11 +471,12 @@ export default function DiasporaVerificationWizard() {
             <View className="flex-row gap-3">
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Document ID Number</Text>
-                <TextInput
+                <Input
+                  size="sm"
                   value={documentNumber}
                   onChangeText={setDocumentNumber}
                   placeholder="e.g. AA0012345"
-                  className="bg-surface-background border border-subtle rounded-2xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Document ID Number"
                 />
               </View>
               <View className="flex-1">
@@ -517,13 +519,13 @@ export default function DiasporaVerificationWizard() {
 
             <View>
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Optional Supporting Notes</Text>
-              <TextInput
+              <Input
                 value={supportingNotes}
                 onChangeText={setSupportingNotes}
                 placeholder="Mention details that may speed up your verification..."
+                accessibilityLabel="Optional Supporting Notes"
                 multiline
-                numberOfLines={3}
-                className="bg-surface-background border border-subtle rounded-2xl p-4 text-xs font-semibold text-content-strong min-h-[60px]"
+                rows={1}
               />
             </View>
           </View>
@@ -656,22 +658,14 @@ export default function DiasporaVerificationWizard() {
         testID="country-picker-sheet"
       >
         {/* Search Input */}
-        <View className="bg-surface-background border border-subtle rounded-2xl px-4 py-3 flex-row items-center mb-4 h-12">
-          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
-          <TextInput
-            value={countrySearchQuery}
-            onChangeText={setCountrySearchQuery}
-            placeholder="Search countries..."
-            className="flex-1 text-xs font-semibold text-content-strong p-0 h-full"
-            placeholderTextColor={tokens.color.text.placeholder}
-            autoFocus
-          />
-          {countrySearchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setCountrySearchQuery('')} className="p-1" accessibilityRole="button" accessibilityLabel="Clear search">
-              <Icon name="close" size="xs" tone="faint" />
-            </TouchableOpacity>
-          )}
-        </View>
+        <Input
+          variant="search"
+          value={countrySearchQuery}
+          onChangeText={setCountrySearchQuery}
+          placeholder="Search countries..."
+          autoFocus
+          className="mb-4"
+        />
 
         {/* List */}
         <FlatList

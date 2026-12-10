@@ -20,18 +20,19 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useEmbassies } from '@/hooks/country-intelligence';
-import { palettes, useThemeTokens } from '@/design-system';
+import { palettes } from '@/design-system';
 import type { EmbassyResponse } from '@/types/country-intelligence';
 
 type Lens = 'serving' | 'locatedIn';
@@ -42,7 +43,6 @@ function renderEmbassy({ item }: ListRenderItemInfo<EmbassyResponse>) {
 }
 
 export default function EmbassyDirectoryScreen() {
-  const tokens = useThemeTokens();
   const bottomInset = useBottomInset();
 
   // `country` is the code the caller arrived with — from a country page, or a
@@ -65,17 +65,14 @@ export default function EmbassyDirectoryScreen() {
       <ScreenHeader title="Embassies & consulates" showBack />
 
       <View className="px-6 pt-3 pb-2 bg-surface-card border-b border-faint">
-        <View className="flex-row items-center h-11 bg-surface-background border border-subtle rounded-2xl px-4 mb-3">
-          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
-          <TextInput
-            placeholder="Search by mission name or city"
-            value={text}
-            onChangeText={setText}
-            className="flex-1 text-xs font-semibold text-content-strong h-full"
-            placeholderTextColor={tokens.color.text.placeholder}
-            accessibilityLabel="Search the embassy directory"
-          />
-        </View>
+        <Input
+          variant="search"
+          placeholder="Search by mission name or city"
+          value={text}
+          onChangeText={setText}
+          accessibilityLabel="Search the embassy directory"
+          className="mb-3"
+        />
 
         {country ? (
           // The two questions, side by side and named. This is the control

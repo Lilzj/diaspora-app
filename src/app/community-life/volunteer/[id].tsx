@@ -11,10 +11,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -453,22 +454,13 @@ export default function OpportunityScreen() {
                   >
                     Why would you like to help? *
                   </Text>
-                  <TextInput
+                  <Input
                     accessibilityLabel="Why would you like to help, required"
                     value={why}
                     onChangeText={setWhy}
                     multiline
-                    numberOfLines={4}
+                    rows={3}
                     placeholder="A sentence or two is plenty."
-                    placeholderTextColor={tokens.color.text.placeholder}
-                    style={{
-                      backgroundColor: tokens.color.surface.card,
-                      borderColor: tokens.color.border.default,
-                      color: tokens.color.text.primary,
-                      minHeight: 96,
-                      textAlignVertical: 'top',
-                    }}
-                    className="rounded-xl border px-4 py-3 text-sm font-semibold"
                   />
                 </View>
 
@@ -480,22 +472,13 @@ export default function OpportunityScreen() {
                   >
                     When are you free? (optional)
                   </Text>
-                  <TextInput
+                  <Input
                     accessibilityLabel="When are you free, optional"
                     value={availability}
                     onChangeText={setAvailability}
                     multiline
-                    numberOfLines={3}
+                    rows={2}
                     placeholder="Saturdays during term time, for example."
-                    placeholderTextColor={tokens.color.text.placeholder}
-                    style={{
-                      backgroundColor: tokens.color.surface.card,
-                      borderColor: tokens.color.border.default,
-                      color: tokens.color.text.primary,
-                      minHeight: 80,
-                      textAlignVertical: 'top',
-                    }}
-                    className="rounded-xl border px-4 py-3 text-sm font-semibold"
                   />
                 </View>
 

@@ -28,7 +28,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, RefreshControl, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -36,6 +36,7 @@ import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -238,7 +239,8 @@ export default function CommunityDeletionReviewScreen() {
                       >
                         Why is Diaspora not closing it? *
                       </Text>
-                      <TextInput
+                      <Input
+                        size="sm"
                         accessibilityLabel="The reason the owner will be sent, required"
                         value={refusalReason}
                         onChangeText={(next) => {
@@ -246,31 +248,15 @@ export default function CommunityDeletionReviewScreen() {
                           if (showReasonError) setShowReasonError(false);
                         }}
                         multiline
-                        numberOfLines={5}
+                        rows={4}
                         maxLength={MAX_REASON}
                         placeholder="The owner reads this exactly as you write it."
-                        placeholderTextColor={tokens.color.text.placeholder}
-                        style={{
-                          backgroundColor: tokens.color.surface.background,
-                          borderColor: showReasonError
-                            ? tokens.color.error.default
-                            : tokens.color.border.default,
-                          color: tokens.color.text.primary,
-                          minHeight: 110,
-                          textAlignVertical: 'top',
-                        }}
-                        className="rounded-xl border px-3 py-3 text-sm font-semibold"
+                        error={
+                          showReasonError
+                            ? 'Write the reason the owner will be sent. At least 10 characters.'
+                            : undefined
+                        }
                       />
-
-                      {showReasonError ? (
-                        <Text
-                          accessibilityRole="alert"
-                          style={{ color: tokens.color.error.default }}
-                          className="text-[11px] font-bold mt-1"
-                        >
-                          Write the reason the owner will be sent. At least 10 characters.
-                        </Text>
-                      ) : null}
 
                       <View className="flex-row mt-3">
                         <Button

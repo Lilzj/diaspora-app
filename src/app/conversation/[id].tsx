@@ -18,7 +18,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import {
-  View, KeyboardAvoidingView, Platform, Clipboard, TouchableOpacity, Text, TextInput,
+  View, KeyboardAvoidingView, Platform, Clipboard, TouchableOpacity, Text,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type FlashListRef, type ListRenderItemInfo } from '@shopify/flash-list';
@@ -43,6 +43,7 @@ import { ConnectionBanner } from '@/components/conversation/ConnectionBanner';
 import { Dialog, Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import type { Message, ConnectionState, ReplyReference, Conversation } from '@/types/conversation';
 import { statusColours, useTheme } from '@/design-system';
 
@@ -686,16 +687,15 @@ export default function ConversationScreen() {
           </View>
         }
       >
-        <TextInput
+        <Input
           value={editText}
           onChangeText={setEditText}
           multiline
+          size="sm"
+          rows={3}
           autoFocus
           accessibilityLabel="Message text"
           testID="edit-message-input"
-          placeholderTextColor={tokens.color.text.placeholder}
-          className="bg-surface-background border border-subtle rounded-xl p-4 text-base"
-          style={{ color: tokens.color.text.primary, minHeight: 96, textAlignVertical: 'top' }}
         />
       </Dialog>
 

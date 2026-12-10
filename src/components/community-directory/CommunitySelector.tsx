@@ -37,7 +37,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -45,6 +44,7 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon, type IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { ListState } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
@@ -259,37 +259,16 @@ export function CommunitySelectorSheet({
         ListHeaderComponent={
           <View>
             {/* Search */}
-            <View
-              style={{
-                backgroundColor: tokens.color.neutral[100],
-                borderColor: tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-xl border px-3 py-2 mb-4"
-            >
-              <Icon name="search" size="xs" tone="muted" />
-              <TextInput
-                accessible
-                accessibilityLabel="Search communities"
-                placeholder="Search communities"
-                placeholderTextColor={tokens.color.text.placeholder}
-                value={query}
-                onChangeText={setQuery}
-                autoCorrect={false}
-                style={{ color: tokens.color.text.primary }}
-                className="flex-1 ml-2 text-sm font-semibold"
-                testID="community-selector-search"
-              />
-              {query ? (
-                <TouchableOpacity
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel="Clear the search"
-                  onPress={() => setQuery('')}
-                >
-                  <Icon name="close-circle" size="xs" tone="muted" />
-                </TouchableOpacity>
-              ) : null}
-            </View>
+            <Input
+              variant="search"
+              accessibilityLabel="Search communities"
+              placeholder="Search communities"
+              value={query}
+              onChangeText={setQuery}
+              autoCorrect={false}
+              testID="community-selector-search"
+              className="mb-4"
+            />
 
             {/* Cross-community switch — a modifier, not a sixth list. */}
             {flags.crossCommunityDiscoveryEnabled && !onSelect ? (

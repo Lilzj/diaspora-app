@@ -4,11 +4,12 @@
  */
 
 import React, { useState, useRef, useCallback } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Platform, Keyboard } from 'react-native';
+import { View, Text, TouchableOpacity, Platform, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeTokens } from '@/design-system';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { Input } from '@/components/Input';
 import { ReplyBubble } from './ReplyBubble';
 import type { ReplyReference } from '@/types/conversation';
 
@@ -114,31 +115,23 @@ export function MessageComposer({
         />
 
         {/* Text input */}
-        <View className="flex-1 bg-surface-muted rounded-3xl px-4 py-2.5 min-h-10 max-h-28 justify-center border border-subtle">
-          <TextInput
-            testID="message-composer"
-            value={text}
-            onChangeText={handleTextChange}
-            placeholder="Message..."
-            // The composer had no label at all, so the one field on the
-            // messaging critical path announced itself as an unnamed input.
-            accessibilityLabel="Message"
-            // Was #9BA3B8, which scores 2.40:1 on the composer's own
-            // background and fails WCAG AA.
-            placeholderTextColor={tokens.color.text.placeholder}
-            multiline
-            style={{
-              fontSize: 15,
-              color: tokens.color.neutral[800],
-              fontWeight: '400',
-              maxHeight: 100,
-              padding: 0,
-            }}
-            editable={!disabled}
-            returnKeyType="default"
-            blurOnSubmit={false}
-          />
-        </View>
+        <Input
+          testID="message-composer"
+          value={text}
+          onChangeText={handleTextChange}
+          placeholder="Message..."
+          // The composer had no label at all, so the one field on the
+          // messaging critical path announced itself as an unnamed input.
+          accessibilityLabel="Message"
+          multiline
+          size="sm"
+          rows={1}
+          maxRows={4}
+          editable={!disabled}
+          returnKeyType="default"
+          blurOnSubmit={false}
+          className="flex-1"
+        />
 
         {/* Send or voice */}
         {canSend ? (

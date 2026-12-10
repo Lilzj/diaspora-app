@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -32,6 +32,7 @@ import { useCreatorDirectory } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { PublicCreator } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 const CATEGORIES = [
   { key: 'all', label: 'Everyone' },
@@ -107,39 +108,33 @@ export default function CreatorDiscoverScreen() {
           }}
           className="border-b px-5 py-3"
         >
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.background,
-              borderColor: tokens.color.border.default,
-            }}
-            className="flex-row items-center rounded-2xl border px-3.5 mb-3"
-          >
-            <Icon name="search" size="xs" tone="muted" />
-            <TextInput
-              accessibilityLabel="Search creators by name or what they write about"
-              value={query}
-              onChangeText={setQuery}
-              onSubmitEditing={search}
-              returnKeyType="search"
-              placeholder="Name, or what they write about"
-              placeholderTextColor={tokens.color.text.disabled}
-              style={{ color: tokens.color.text.primary }}
-              className="flex-1 py-3 px-2.5 text-sm font-medium"
-            />
-            {query.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Clear search"
-                onPress={() => {
-                  setQuery('');
-                  setSubmitted('');
-                }}
-                hitSlop={8}
-              >
-                <Icon name="close-circle" size="xs" tone="muted" />
-              </Pressable>
-            ) : null}
-          </View>
+          <Input
+            variant="search"
+            accessibilityLabel="Search creators by name or what they write about"
+            value={query}
+            onChangeText={setQuery}
+            onSubmitEditing={search}
+            returnKeyType="search"
+            placeholder="Name, or what they write about"
+            // Clearing also drops the search already run, so the screen keeps its own clear.
+            clearable={false}
+            trailing={
+              query.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                  onPress={() => {
+                    setQuery('');
+                    setSubmitted('');
+                  }}
+                  hitSlop={8}
+                >
+                  <Icon name="close-circle" size="sm" tone="muted" />
+                </Pressable>
+              ) : null
+            }
+            className="mb-3"
+          />
 
           <ScrollView
             horizontal

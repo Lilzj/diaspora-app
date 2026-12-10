@@ -30,7 +30,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
@@ -39,6 +39,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityRoleBadge, CommunityUnavailablePanel, rolesForDisplay } from '@/components/community-directory';
 import { ListState } from '@/components/ListState';
@@ -429,24 +430,15 @@ export default function CommunityOwnershipScreen() {
                   >
                     A note for {chosen.displayName ?? 'them'} (optional)
                   </Text>
-                  <TextInput
+                  <Input
                     accessibilityLabel="A note to send with the offer, optional"
                     accessibilityLabelledBy="ownership-message"
                     value={message}
                     onChangeText={setMessage}
                     multiline
-                    numberOfLines={4}
+                    rows={3}
                     maxLength={MAX_MESSAGE}
                     placeholder="Why you are asking them, and anything they should know before they answer."
-                    placeholderTextColor={tokens.color.text.placeholder}
-                    style={{
-                      backgroundColor: tokens.color.surface.card,
-                      borderColor: tokens.color.border.default,
-                      color: tokens.color.text.primary,
-                      minHeight: 96,
-                      textAlignVertical: 'top',
-                    }}
-                    className="rounded-2xl border px-3 py-3 text-sm font-semibold"
                   />
 
                   <Button

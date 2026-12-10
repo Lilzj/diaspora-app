@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { useThemeTokens } from '@/design-system';
+import { Input, type InputRef } from '@/components/Input';
 
 interface TagEditorProps {
   label: string;
@@ -16,7 +16,7 @@ interface TagEditorProps {
   maxLength?: number;
   testID?: string;
   /** The text box, so a screen can focus it (the creator profile's Edit profile buttons). */
-  inputRef?: React.Ref<React.ComponentRef<typeof TextInput>>;
+  inputRef?: React.Ref<InputRef>;
 }
 
 /**
@@ -28,7 +28,6 @@ interface TagEditorProps {
  * Duplicates are ignored, whatever their capitals.
  */
 export function TagEditor({ label, values, onChange, placeholder, max, maxLength = 64, testID, inputRef }: TagEditorProps) {
-  const tokens = useThemeTokens();
   const [draft, setDraft] = useState('');
   const isFull = values.length >= max;
 
@@ -70,18 +69,17 @@ export function TagEditor({ label, values, onChange, placeholder, max, maxLength
         <Text className="text-[11px] text-content-muted">That is the most Diaspora keeps ({max}).</Text>
       ) : (
         <View className="flex-row items-center">
-          <TextInput
+          <Input
             ref={inputRef}
+            size="sm"
             value={draft}
             onChangeText={setDraft}
             onSubmitEditing={add}
             placeholder={placeholder}
-            placeholderTextColor={tokens.color.text.placeholder}
             maxLength={maxLength}
             returnKeyType="done"
             accessibilityLabel={label}
-            className="flex-1 border border-subtle rounded-xl px-3 py-2.5 text-sm bg-surface-background"
-            style={{ color: tokens.color.text.primary }}
+            className="flex-1"
           />
           <Button
             label="Add"

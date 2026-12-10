@@ -170,6 +170,12 @@ export const schemeColours = {
     faint: neutralLight[100],
     subtle: neutralLight[200],
     line: neutralLight[300],
+    /**
+     * The focus indicator: a 2 px edge in ink, 11:1 against `line`, the edge
+     * it replaces. It was amber, which measured 1.98:1 where WCAG 2.2 asks 3:1
+     * of a focus indicator (VI-082), and amber is reserved (OD-2).
+     */
+    focus: neutralLight[900],
 
     success: status.success.light,
     warning: status.warning.light,
@@ -222,6 +228,7 @@ export const schemeColours = {
     faint: neutralDark[300],
     subtle: neutralDark[400],
     line: neutralDark[500],
+    focus: neutralDark[900],
 
     success: status.success.dark,
     warning: status.warning.dark,
@@ -614,7 +621,7 @@ export const lightTokens = {
     },
     border: {
       default: schemeColours.light.line,
-      focused: primaryPalette[500],
+      focused: schemeColours.light.focus,
       error: status.error.light,
     },
     /**
@@ -712,7 +719,7 @@ export const darkTokens = {
     skeleton: neutralDark[300],
     border: {
       default: darkSurface.border,
-      focused: primaryPalette[400],
+      focused: schemeColours.dark.focus,
       error: status.error.dark,
     },
     navigation: {

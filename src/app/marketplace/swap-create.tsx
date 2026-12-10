@@ -12,12 +12,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TextInput, KeyboardAvoidingView } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { FilterChips } from '@/components/Chip';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { WizardFooter } from '@/components/forms/WizardFooter';
@@ -27,7 +28,6 @@ import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
 import { useNotification } from '@/providers/notification-provider';
-import { useThemeTokens } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import { countryLabel } from '@/lib/api/job-detail-api';
 import { currencyForCountry } from '@/lib/api/job-postings-api';
@@ -68,7 +68,6 @@ const TOP_UPS: { value: SwapTopUp; label: string }[] = [
 ];
 
 export default function SwapCreateScreen() {
-  const tokens = useThemeTokens();
   const insets = useSafeAreaInsets();
   const { showAlert } = useNotification();
 
@@ -217,8 +216,6 @@ export default function SwapCreateScreen() {
     );
   }
 
-  const inputClass =
-    'border border-subtle rounded-2xl px-4 py-3.5 text-sm text-content-primary bg-surface-card';
   const labelClass = 'text-xs font-bold text-content-secondary mb-2 uppercase tracking-wider';
 
   return (
@@ -240,30 +237,24 @@ export default function SwapCreateScreen() {
 
               <View className="mb-4">
                 <Text className={labelClass}>Item title</Text>
-                <TextInput
+                <Input
                   value={draft.title}
                   onChangeText={(title) => update({ title })}
                   placeholder="e.g. Samsung Galaxy S21 128GB"
-                  placeholderTextColor={tokens.color.text.placeholder}
                   maxLength={140}
                   accessibilityLabel="Item title"
-                  className={inputClass}
                 />
               </View>
 
               <View className="mb-4">
                 <Text className={labelClass}>Description</Text>
-                <TextInput
+                <Input
                   value={draft.description}
                   onChangeText={(description) => update({ description })}
                   placeholder="Any faults, what comes with it, why you are swapping…"
-                  placeholderTextColor={tokens.color.text.placeholder}
                   multiline
-                  numberOfLines={3}
-                  textAlignVertical="top"
+                  rows={2}
                   accessibilityLabel="Description"
-                  className={inputClass}
-                  style={{ minHeight: 80 }}
                 />
               </View>
 
@@ -324,18 +315,14 @@ export default function SwapCreateScreen() {
 
               <View className="mb-4">
                 <Text className={labelClass}>What you want in exchange</Text>
-                <TextInput
+                <Input
                   value={draft.wants}
                   onChangeText={(wants) => update({ wants })}
                   placeholder="e.g. An iPhone 13, or a laptop in good condition"
-                  placeholderTextColor={tokens.color.text.placeholder}
                   multiline
-                  numberOfLines={2}
+                  rows={2}
                   maxLength={500}
-                  textAlignVertical="top"
                   accessibilityLabel="What you want in exchange"
-                  className={inputClass}
-                  style={{ minHeight: 70 }}
                 />
               </View>
 
@@ -352,14 +339,13 @@ export default function SwapCreateScreen() {
 
                 {draft.topUp !== 'None' && (
                   <View>
-                    <TextInput
+                    <Input
                       value={draft.topUpAmount}
                       onChangeText={(topUpAmount) => update({ topUpAmount })}
                       placeholder="Amount"
-                      placeholderTextColor={tokens.color.text.placeholder}
                       keyboardType="numeric"
                       accessibilityLabel="Top-up amount"
-                      className={`${inputClass} mb-2`}
+                      className="mb-2"
                     />
                     {/* No choice since 13 Oct 2026: the top-up is in the member's own currency. */}
                     <CurrencyNote currency={currencyForResidence(residenceCountry)} />
@@ -389,14 +375,12 @@ export default function SwapCreateScreen() {
               {/* A landmark, as on every other form (16 Oct 2026); it was "Area". */}
               <View className="mb-4">
                 <Text className={labelClass}>Nearby landmark (optional)</Text>
-                <TextInput
+                <Input
                   value={draft.neighbourhood}
                   onChangeText={(neighbourhood) => update({ neighbourhood })}
                   placeholder="e.g. Opposite the library, 2 mins from the bus station"
-                  placeholderTextColor={tokens.color.text.placeholder}
                   accessibilityLabel="Nearby landmark"
                   maxLength={200}
-                  className={inputClass}
                 />
               </View>
             </View>

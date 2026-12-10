@@ -68,7 +68,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import type { FlashListRef, ListRenderItemInfo } from '@shopify/flash-list';
 
 import { COMMENT_BODY_MAX_LENGTH, commentBodyText } from '@/lib/api/community-social-api';
@@ -84,6 +84,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 import { ReactionBar } from './ReactionBar';
 import { relativeTime } from './labels';
@@ -340,15 +341,16 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
 
   return (
     <View className="bg-surface-card p-3.5 rounded-2xl border border-subtle mb-4">
-      <TextInput
-        accessible
+      <Input
         accessibilityLabel="Write a comment"
         placeholder="Share your thoughts or ask a question…"
         value={draft}
         onChangeText={setDraft}
         multiline
+        size="sm"
+        rows={1}
+        maxRows={4}
         maxLength={maxLength}
-        className="text-xs p-2 bg-surface-background rounded-xl border border-faint min-h-[50px] text-content-strong font-semibold"
       />
       <View className="flex-row justify-between items-center mt-3 pt-2 border-t border-faint">
         <Text className="text-[11px] text-content-faint font-semibold">
@@ -675,16 +677,17 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
       ) : null}
 
       {replyTo === comment.commentId ? (
-        <View className="mt-2.5 bg-surface-card p-2.5 rounded-xl border border-subtle">
-          <TextInput
-            accessible
+        <View className="mt-2.5">
+          <Input
             accessibilityLabel="Write a reply"
             placeholder="Write a reply…"
             value={replyDraft}
             onChangeText={(text) => replyDrafts.write(comment.commentId, text)}
             multiline
+            size="sm"
+            rows={1}
+            maxRows={4}
             maxLength={maxLength}
-            className="text-xs p-1 text-content-strong"
           />
           <View className="flex-row justify-end items-center mt-2">
             <Text className="text-[11px] text-content-faint font-semibold mr-3">

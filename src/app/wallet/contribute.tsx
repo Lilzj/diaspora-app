@@ -16,7 +16,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -24,8 +24,9 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
-import { fontWeight as weight, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import {
   AccessGate,
   AmountDisplay,
@@ -274,32 +275,22 @@ export default function ContributeScreen() {
                           How much can you pledge?
                         </Text>
 
-                        <View
-                          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                          className="flex-row items-center rounded-2xl border px-4"
-                        >
-                          <TextInput
-                            value={pledgeText}
-                            onChangeText={(next) => setPledgeText(next.replace(/[^0-9.]/g, ''))}
-                            placeholder="0"
-                            placeholderTextColor={tokens.color.text.placeholder}
-                            keyboardType="decimal-pad"
-                            accessibilityLabel={`Quantity in ${unit}`}
-                            style={{
-                              color: tokens.color.text.primary,
-                              fontSize: 28,
-                              fontWeight: weight.extrabold,
-                              paddingVertical: 16,
-                              flex: 1,
-                            }}
-                          />
-                          <Text
-                            style={{ color: tokens.color.text.placeholder }}
-                            className="text-[11px] font-bold uppercase tracking-widest"
-                          >
-                            {unit}
-                          </Text>
-                        </View>
+                        <Input
+                          variant="amount"
+                          value={pledgeText}
+                          onChangeText={(next) => setPledgeText(next.replace(/[^0-9.]/g, ''))}
+                          placeholder="0"
+                          keyboardType="decimal-pad"
+                          accessibilityLabel={`Quantity in ${unit}`}
+                          trailing={
+                            <Text
+                              style={{ color: tokens.color.text.placeholder }}
+                              className="text-[11px] font-bold uppercase tracking-widest"
+                            >
+                              {unit}
+                            </Text>
+                          }
+                        />
 
                         <View className="mt-4">
                           <Text
@@ -308,19 +299,12 @@ export default function ContributeScreen() {
                           >
                             What exactly? (optional)
                           </Text>
-                          <View
-                            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                            className="rounded-2xl border px-4"
-                          >
-                            <TextInput
-                              value={pledgeDescription}
-                              onChangeText={setPledgeDescription}
-                              placeholder="Winter coats, sizes 8–14"
-                              placeholderTextColor={tokens.color.text.placeholder}
-                              accessibilityLabel="What you are pledging, optional"
-                              style={{ color: tokens.color.text.primary, fontSize: 14, paddingVertical: 14 }}
-                            />
-                          </View>
+                          <Input
+                            value={pledgeDescription}
+                            onChangeText={setPledgeDescription}
+                            placeholder="Winter coats, sizes 8–14"
+                            accessibilityLabel="What you are pledging, optional"
+                          />
                         </View>
                       </>
                     )}

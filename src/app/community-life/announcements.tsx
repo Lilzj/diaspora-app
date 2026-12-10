@@ -16,10 +16,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
   AnnouncementCard,
@@ -197,20 +198,12 @@ export default function AnnouncementsScreen() {
             >
               Title *
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="Announcement title, required"
               value={title}
               onChangeText={setTitle}
               maxLength={90}
               placeholder="Annual general meeting — 2 August"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-                color: tokens.color.text.primary,
-                minHeight: 48,
-              }}
-              className="rounded-xl border px-4 text-sm font-semibold"
             />
           </View>
 
@@ -222,22 +215,13 @@ export default function AnnouncementsScreen() {
             >
               What do they need to know? *
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="Announcement body, required"
               value={body}
               onChangeText={setBody}
               multiline
-              numberOfLines={7}
+              rows={5}
               placeholder="Where, when, and what they should bring or do."
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-                color: tokens.color.text.primary,
-                minHeight: 160,
-                textAlignVertical: 'top',
-              }}
-              className="rounded-xl border px-4 py-3 text-sm font-semibold"
             />
           </View>
 

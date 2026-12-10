@@ -17,9 +17,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import type { CommunityId, CommunityNotice, CommunityRule } from '@/types/community-directory';
 import { useCommunityGovernanceMutations } from '@/hooks/communities';
@@ -81,11 +82,6 @@ function DraftForm({
   const [isPinned, setIsPinned] = useState(initial?.isPinned ?? false);
 
   const missing = missingGovernanceFields(title, body, bodyName);
-  const inputStyle = {
-    color: tokens.color.text.primary,
-    borderColor: tokens.color.border.default,
-    backgroundColor: tokens.color.surface.background,
-  };
 
   return (
     <View
@@ -96,37 +92,35 @@ function DraftForm({
         {heading}
       </Text>
 
-      <TextInput
+      <Input
+        size="sm"
         accessibilityLabel="Title"
         value={title}
         onChangeText={setTitle}
         maxLength={120}
         placeholder="Title"
-        placeholderTextColor={tokens.color.text.placeholder}
-        style={inputStyle}
-        className="rounded-xl border px-3 py-2.5 text-xs font-bold mb-2"
+        className="mb-2"
       />
-      <TextInput
+      <Input
+        size="sm"
         accessibilityLabel={bodyName}
         value={body}
         onChangeText={setBody}
         multiline
+        rows={2}
         maxLength={2000}
         placeholder={bodyPlaceholder}
-        placeholderTextColor={tokens.color.text.placeholder}
-        style={[inputStyle, { minHeight: 80, textAlignVertical: 'top' }]}
-        className="rounded-xl border px-3 py-2.5 text-xs font-semibold mb-2"
+        className="mb-2"
       />
       {withConsequence ? (
-        <TextInput
+        <Input
+          size="sm"
           accessibilityLabel="What happens if it is broken (optional)"
           value={consequence ?? ''}
           onChangeText={setConsequence}
           maxLength={500}
           placeholder="What happens if it is broken (optional)"
-          placeholderTextColor={tokens.color.text.placeholder}
-          style={inputStyle}
-          className="rounded-xl border px-3 py-2.5 text-xs font-semibold mb-2"
+          className="mb-2"
         />
       ) : null}
       {withPin ? (

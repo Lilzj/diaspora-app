@@ -24,7 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
@@ -39,6 +39,7 @@ import { canPerform } from '@/lib/community/access';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { DatePickerInput } from '@/components/DatePickerInput';
+import { Input } from '@/components/Input';
 import { CommunityUnavailablePanel } from '@/components/community-directory/CommunityStatePanels';
 import { governanceWriteError } from '@/components/community-directory/CommunityGovernanceEditor';
 import type { CommunityInitiative, CommunityInitiativeStatus } from '@/types/community-directory';
@@ -151,12 +152,6 @@ export default function CommunityInitiativeEditRoute() {
     }
   };
 
-  const inputStyle = {
-    color: tokens.color.text.primary,
-    borderColor: tokens.color.border.default,
-    backgroundColor: tokens.color.surface.card,
-  };
-
   const loading =
     community.isLoading || capabilities.isLoading || (isEditing && existing.isLoading);
 
@@ -217,30 +212,27 @@ export default function CommunityInitiativeEditRoute() {
             <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold mb-1">
               Title
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="Title"
               value={title}
               onChangeText={setTitle}
               maxLength={140}
               placeholder="What the community is doing"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={inputStyle}
-              className="rounded-xl border px-3 py-2.5 text-xs font-bold mb-3"
+              className="mb-3"
             />
 
             <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold mb-1">
               What it sets out to do
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="What it sets out to do"
               value={description}
               onChangeText={setDescription}
               multiline
+              rows={3}
               maxLength={4000}
               placeholder="Who it helps and how"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={[inputStyle, { minHeight: 110, textAlignVertical: 'top' }]}
-              className="rounded-xl border px-3 py-2.5 text-xs font-semibold mb-3"
+              className="mb-3"
             />
 
             <DatePickerInput

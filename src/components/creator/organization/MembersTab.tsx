@@ -37,11 +37,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Card, SecondaryButton, readableDate } from '@/components/community';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import {
@@ -212,37 +213,17 @@ export function useMembersTab({
         </TabGapNote>
 
         {/* ── Search ───────────────────────────────────────────────────────── */}
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.background,
-            borderColor: tokens.color.border.default,
-          }}
-          className="flex-row items-center rounded-2xl border px-3.5 py-2.5 mb-3"
-        >
-          <Icon name="search-outline" size="xs" tone="muted" />
-          <TextInput
-            value={search}
-            onChangeText={onSearchChange}
-            placeholder={
-              totalCount ? `Search ${totalCount} members` : `Search members of ${organizationName}`
-            }
-            placeholderTextColor={tokens.color.text.placeholder}
-            accessibilityLabel="Search members"
-            returnKeyType="search"
-            className="flex-1 ml-2 text-[12px] font-semibold"
-            style={{ color: tokens.color.text.primary, paddingVertical: 0 }}
-          />
-          {search.length > 0 ? (
-            <Pressable
-              onPress={() => onSearchChange('')}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              hitSlop={8}
-            >
-              <Icon name="close-circle" size="xs" tone="muted" />
-            </Pressable>
-          ) : null}
-        </View>
+        <Input
+          variant="search"
+          value={search}
+          onChangeText={onSearchChange}
+          placeholder={
+            totalCount ? `Search ${totalCount} members` : `Search members of ${organizationName}`
+          }
+          accessibilityLabel="Search members"
+          returnKeyType="search"
+          className="mb-3"
+        />
 
         {listed ? (
           <TabHeading

@@ -14,8 +14,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -242,15 +243,15 @@ export default function CampaignDetailScreen() {
                     </Text>
                   ) : (
                     <>
-                      <TextInput
+                      <Input
                         testID="appeal-note"
                         placeholder="Tell us what you think was missed"
                         value={appealNote}
                         onChangeText={setAppealNote}
                         multiline
-                        style={{ color: tokens.color.text.primary }}
-                        placeholderTextColor={tokens.color.text.placeholder}
-                        className="border border-subtle rounded-2xl bg-surface-background px-3 py-2 mt-3 text-xs font-medium min-h-16"
+                        size="sm"
+                        rows={2}
+                        className="mt-3"
                         accessibilityLabel="Why this campaign should be looked at again"
                       />
 

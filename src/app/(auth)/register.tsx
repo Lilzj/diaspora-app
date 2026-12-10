@@ -122,6 +122,7 @@ export default function RegisterScreen() {
             value={fullName}
             onChangeText={setFullName}
             autoCapitalize="words"
+            className="mb-4"
           />
 
           <Input
@@ -131,6 +132,7 @@ export default function RegisterScreen() {
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
+            className="mb-4"
           />
 
           <Input
@@ -145,6 +147,7 @@ export default function RegisterScreen() {
             autoCapitalize="none"
             autoComplete="new-password"
             textContentType="newPassword"
+            className="mb-4"
           />
           <PasswordRequirements password={password} />
 
@@ -156,6 +159,7 @@ export default function RegisterScreen() {
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={REFERRAL_CODE_MAX_LENGTH}
+            className="mb-4"
           />
           {passwordError ? (
             <Text accessibilityRole="alert" className="text-sm font-semibold text-error-default mt-2">

@@ -48,6 +48,7 @@ export function AddressSearchField({
         value={text}
         onChangeText={setText}
         autoCorrect={false}
+        className="mb-4"
       />
 
       {search.isSearching || search.isResolving ? (

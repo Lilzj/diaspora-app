@@ -26,10 +26,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import type { OperatingHourWire } from '@/lib/api/community-life-api';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 
 /**
@@ -255,33 +256,36 @@ export function OperatingHoursEditor({
 
             {!draft.isClosed ? (
               <View className="flex-row gap-2">
-                <TextInput
+                <Input
+                  size="sm"
                   placeholder="09:00"
                   value={draft.opensAt}
                   onChangeText={(value) => set(day, { opensAt: value })}
                   onBlur={() => set(day, { opensAt: normalise(draft.opensAt) })}
                   keyboardType="numbers-and-punctuation"
                   accessibilityLabel={`${DAY_LABELS[day]} opens at`}
-                  className="flex-1 bg-surface-background border border-subtle rounded-xl px-3 py-2.5 text-xs font-semibold text-content-strong"
+                  className="flex-1"
                 />
-                <TextInput
+                <Input
+                  size="sm"
                   placeholder="17:00"
                   value={draft.closesAt}
                   onChangeText={(value) => set(day, { closesAt: value })}
                   onBlur={() => set(day, { closesAt: normalise(draft.closesAt) })}
                   keyboardType="numbers-and-punctuation"
                   accessibilityLabel={`${DAY_LABELS[day]} closes at`}
-                  className="flex-1 bg-surface-background border border-subtle rounded-xl px-3 py-2.5 text-xs font-semibold text-content-strong"
+                  className="flex-1"
                 />
               </View>
             ) : null}
 
-            <TextInput
+            <Input
+              size="sm"
               placeholder="Note — e.g. Jumu'ah 13:15, second Sunday only"
               value={draft.note}
               onChangeText={(value) => set(day, { note: value })}
               accessibilityLabel={`${DAY_LABELS[day]} note`}
-              className="bg-surface-background border border-subtle rounded-xl px-3 py-2.5 text-xs font-semibold text-content-strong mt-2"
+              className="mt-2"
             />
           </View>
         );

@@ -2,14 +2,14 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TextInput, TouchableOpacity, Text } from 'react-native';
-import { useThemeTokens } from '@/design-system';
+import { View, TouchableOpacity, Text } from 'react-native';
 import { router } from 'expo-router';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import type { OrgCategory } from '@/types/community-life';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
@@ -42,7 +42,6 @@ interface DirectoryTabProps {
 }
 
 export function DirectoryTab({ directorySearch, lists, place, saved }: DirectoryTabProps) {
-  const tokens = useThemeTokens();
   const { dirQuery, setDirQuery, selectedDirCat, setSelectedDirCat } = directorySearch;
   const { orgsList, orgsLoading, orgsError, refresh } = lists;
   const { placeName } = place;
@@ -53,16 +52,13 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
     <View className="p-5">
       
       {/* Search Bar */}
-      <View className="flex-row gap-2 bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm mb-4">
-        <Icon name="search-outline" size="xs" tone="faint" />
-        <TextInput
-          placeholder={`Search hubs, lawyers, accountants in ${placeName}...`}
-          value={dirQuery}
-          onChangeText={setDirQuery}
-          className="flex-1 text-xs font-semibold text-content-strong"
-          placeholderTextColor={tokens.color.text.placeholder}
-        />
-      </View>
+      <Input
+        variant="search"
+        placeholder={`Search hubs, lawyers, accountants in ${placeName}...`}
+        value={dirQuery}
+        onChangeText={setDirQuery}
+        className="mb-4"
+      />
 
       {/* Directory Categories */}
       <FilterChips

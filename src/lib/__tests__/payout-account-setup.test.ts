@@ -101,7 +101,8 @@ describe('what the screen must never collect', () => {
     // of the bank form this screen must never become, and the field names above
     // stay banned whatever the count.
     const source = code('wallet/payout-accounts.tsx');
-    const inputs = source.match(/<TextInput\b/g) ?? [];
+    // Counted as raw or shared fields alike: since Wave 2e a field here is an `Input`.
+    const inputs = source.match(/<(?:TextInput|Input)\b/g) ?? [];
 
     expect(inputs).toHaveLength(1);
     expect(source).toMatch(/value=\{identity\}/);

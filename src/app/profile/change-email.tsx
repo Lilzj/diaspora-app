@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
-import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import { useEmailChange, useEmailIdentity } from '@/hooks/integrations';
 import { isEmailChangeError } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
@@ -64,7 +64,6 @@ interface Failure {
 }
 
 export default function ChangeEmailScreen() {
-  const { tokens } = useTheme();
   const { email, pendingChange } = useEmailIdentity();
   const changeEmail = useEmailChange();
 
@@ -154,50 +153,34 @@ export default function ChangeEmailScreen() {
           ) : null}
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">New email address</Text>
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="mail-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="new-email-input"
-              placeholder="you@example.com"
-              value={address}
-              onChangeText={setAddress}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="New email address"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-          </View>
-
-          {addressProblem ? (
-            <Text className="text-error-default text-xs font-semibold mt-2">{addressProblem}</Text>
-          ) : null}
+          <Input
+            leadingIcon="mail-outline"
+            testID="new-email-input"
+            placeholder="you@example.com"
+            value={address}
+            onChangeText={setAddress}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            accessibilityLabel="New email address"
+            error={addressProblem || undefined}
+          />
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">Current password</Text>
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="lock-closed-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="current-password-input"
-              placeholder="The password you use now"
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
-              secureTextEntry={!isVisible}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="current-password"
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="Current password"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-          </View>
-
-          {failure?.field === 'password' ? (
-            <Text className="text-error-default text-xs font-semibold mt-2">{failure.message}</Text>
-          ) : null}
+          <Input
+            leadingIcon="lock-closed-outline"
+            testID="current-password-input"
+            placeholder="The password you use now"
+            value={currentPassword}
+            onChangeText={setCurrentPassword}
+            secureTextEntry={!isVisible}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            accessibilityLabel="Current password"
+            error={failure?.field === 'password' ? failure.message : undefined}
+          />
 
           <TouchableOpacity
             testID="toggle-visibility"

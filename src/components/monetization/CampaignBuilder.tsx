@@ -22,13 +22,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { Chip, FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { IconName } from '@/components/Icon';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { AmountInput, useParsedAmount } from '@/components/financial';
 import { fromMinorUnits } from '@/lib/domain/money';
 import type { CurrencyFact, MonetizationProduct, Money } from '@/types/financial';
@@ -266,23 +267,15 @@ function Field({
         </Text>
       </View>
 
-      <TextInput
+      <Input
         value={value}
         onChangeText={onChangeText}
         maxLength={maxLength}
         multiline={multiline}
+        rows={3}
         placeholder={placeholder}
-        placeholderTextColor={tokens.color.text.placeholder}
         accessibilityLabel={label}
         accessibilityHint={`${hint} ${remaining} characters left.`}
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-          color: tokens.color.text.primary,
-          minHeight: multiline ? 96 : 48,
-          textAlignVertical: multiline ? 'top' : 'center',
-        }}
-        className="rounded-2xl border px-4 py-3 text-sm font-medium"
       />
 
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-1.5 leading-relaxed">

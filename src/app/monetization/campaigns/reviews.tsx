@@ -28,9 +28,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -102,15 +103,15 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
         </Text>
       </View>
 
-      <TextInput
+      <Input
         testID={`review-note-${campaign.campaignId}`}
         placeholder="Reason — required to reject"
         value={note}
         onChangeText={setNote}
         multiline
-        style={{ color: tokens.color.text.primary }}
-        placeholderTextColor={tokens.color.text.placeholder}
-        className="border border-subtle rounded-2xl bg-surface-background px-3 py-2 mt-3 text-xs font-medium min-h-14"
+        size="sm"
+        rows={1}
+        className="mt-3"
         accessibilityLabel={`Reason for the decision on ${campaign.name}`}
       />
 

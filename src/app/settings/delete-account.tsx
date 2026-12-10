@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useAuthStore } from '@/store/auth';
 import {
@@ -194,24 +195,23 @@ export default function DeleteAccountScreen() {
               Confirm it is you
             </Text>
 
-            <TextInput
+            <Input
               value={password}
               onChangeText={setPassword}
               placeholder="Your password"
               secureTextEntry
               autoCapitalize="none"
               accessibilityLabel="Your password"
-              className="bg-surface-card rounded-xl px-4 py-4 text-content-primary mb-2"
+              className="mb-2"
             />
 
-            <TextInput
+            <Input
               value={confirmation}
               onChangeText={setConfirmation}
               placeholder={`Type ${DELETION_CONFIRMATION}`}
               autoCapitalize="characters"
               autoCorrect={false}
               accessibilityLabel={`Type ${DELETION_CONFIRMATION} to confirm`}
-              className="bg-surface-card rounded-xl px-4 py-4 text-content-primary"
             />
 
             {error && <Text className="text-error-default text-sm mt-3">{error}</Text>}

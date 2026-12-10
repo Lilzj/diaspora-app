@@ -7,9 +7,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -158,34 +159,17 @@ export default function CreateOpportunityScreen() {
           {label}
           {options.required ? ' *' : ''}
         </Text>
-        <TextInput
+        <Input
           accessibilityLabel={`${label}${options.required ? ', required' : ', optional'}`}
           accessibilityHint={options.hint}
           value={value}
           onChangeText={onChange}
           multiline={options.multiline}
-          numberOfLines={options.multiline ? 5 : 1}
+          rows={3}
           keyboardType={options.keyboard ?? 'default'}
           placeholder={options.hint}
-          placeholderTextColor={tokens.color.text.placeholder}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: isMissing ? tokens.color.border.error : tokens.color.border.default,
-            color: tokens.color.text.primary,
-            minHeight: options.multiline ? 110 : 48,
-            textAlignVertical: options.multiline ? 'top' : 'center',
-          }}
-          className="rounded-xl border px-4 py-3 text-sm font-semibold"
+          error={isMissing ? 'This one is needed.' : undefined}
         />
-        {isMissing ? (
-          <Text
-            style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-bold mt-1"
-            accessibilityLiveRegion="polite"
-          >
-            This one is needed.
-          </Text>
-        ) : null}
       </View>
     );
   };
@@ -336,7 +320,7 @@ export default function CreateOpportunityScreen() {
                       >
                         {label}
                       </Text>
-                      <TextInput
+                      <Input
                         accessibilityLabel={`Shift ${index + 1} ${label.toLowerCase()}`}
                         value={shift[key]}
                         onChangeText={(text) =>
@@ -348,17 +332,8 @@ export default function CreateOpportunityScreen() {
                         }
                         keyboardType={key === 'capacity' ? 'number-pad' : 'default'}
                         placeholder={hint}
-                        placeholderTextColor={tokens.color.text.placeholder}
-                        style={{
-                          backgroundColor: tokens.color.surface.elevated,
-                          borderColor:
-                            showValidation && key === 'date' && !shift.date.trim()
-                              ? tokens.color.border.error
-                              : tokens.color.border.default,
-                          color: tokens.color.text.primary,
-                          minHeight: 44,
-                        }}
-                        className="rounded-lg border px-3 text-sm font-semibold"
+                        size="sm"
+                        error={showValidation && key === 'date' && !shift.date.trim()}
                       />
                     </View>
                   ))}

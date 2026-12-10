@@ -2,8 +2,9 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { ScrollView, Text, View, TextInput } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Chip, FilterChips, type FilterOption } from '@/components/Chip';
+import { Input } from '@/components/Input';
 import type { ListingIntent, ListingCondition } from '@/types/marketplace';
 import { amountInputText } from '@/lib/platform/discover-filters';
 import type { MarketSheet } from '@/components/screens/discover/useMarketSheet';
@@ -77,22 +78,24 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
       </Text>
       {priceCurrency ? (
         <View className="flex-row items-center gap-3 mb-5">
-          <TextInput
+          <Input
+            size="sm"
             placeholder="Min Price"
             value={marketMinPrice}
             onChangeText={(text) => setMarketMinPrice(amountInputText(text))}
             keyboardType="numeric"
             accessibilityLabel={`Minimum price in ${priceCurrency}`}
-            className="flex-1 bg-surface-background border border-subtle rounded-xl px-4 py-2 text-xs font-semibold text-content-primary"
+            className="flex-1"
           />
           <Text className="text-content-faint">-</Text>
-          <TextInput
+          <Input
+            size="sm"
             placeholder="Max Price"
             value={marketMaxPrice}
             onChangeText={(text) => setMarketMaxPrice(amountInputText(text))}
             keyboardType="numeric"
             accessibilityLabel={`Maximum price in ${priceCurrency}`}
-            className="flex-1 bg-surface-background border border-subtle rounded-xl px-4 py-2 text-xs font-semibold text-content-primary"
+            className="flex-1"
           />
         </View>
       ) : (

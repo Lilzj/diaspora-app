@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { FeatureGate } from '@/components/FeatureGate';
@@ -16,6 +16,7 @@ import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
 import { palettes } from '@/design-system';
@@ -450,21 +451,21 @@ export default function CreateOrgScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Organization Name</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. London African Sports Association"
                   value={formData.name}
                   onChangeText={(val) => updateField('name', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Organization Name"
                 />
               </View>
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Mission Statement</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. Connecting communities through sports and cultural events..."
                   value={formData.mission}
                   onChangeText={(val) => updateField('mission', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Mission Statement"
                 />
               </View>
 
@@ -472,11 +473,11 @@ export default function CreateOrgScreen() {
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
                   One-line summary
                 </Text>
-                <TextInput
+                <Input
                   placeholder="e.g. A Mauritian cultural association in Port Louis"
                   value={formData.summary}
                   onChangeText={(val) => updateField('summary', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="One-line summary"
                   maxLength={200}
                 />
                 <Text className="text-[11px] text-content-muted font-semibold mt-1.5">
@@ -486,14 +487,13 @@ export default function CreateOrgScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Description</Text>
-                <TextInput
+                <Input
                   placeholder="Tell the community about your history, weekly programs, and other details..."
                   value={formData.description}
                   onChangeText={(val) => updateField('description', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Description"
                   multiline
-                  numberOfLines={4}
-                  textAlignVertical="top"
+                  rows={4}
                 />
               </View>
 
@@ -539,22 +539,22 @@ export default function CreateOrgScreen() {
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Area / Neighborhood</Text>
-                  <TextInput
+                  <Input
                     placeholder="e.g. Rose Hill, Peckham, East Legon"
                     value={formData.areaName}
                     onChangeText={(val) => updateField('areaName', val)}
-                    className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                    accessibilityLabel="Area / Neighborhood"
                   />
                 </View>
               </View>
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Address Line</Text>
-                <TextInput
+                <Input
                   placeholder="Street address, building number..."
                   value={formData.addressLine}
                   onChangeText={(val) => updateField('addressLine', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Address Line"
                 />
               </View>
             </View>
@@ -579,20 +579,20 @@ export default function CreateOrgScreen() {
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Email Address</Text>
-                  <TextInput
+                  <Input
                     placeholder="contact@mygroup.org"
                     value={formData.email}
                     onChangeText={(val) => updateField('email', val)}
-                    className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                    accessibilityLabel="Email Address"
                   />
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Website</Text>
-                  <TextInput
+                  <Input
                     placeholder="https://..."
                     value={formData.website}
                     onChangeText={(val) => updateField('website', val)}
-                    className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                    accessibilityLabel="Website"
                   />
                 </View>
               </View>
@@ -606,29 +606,28 @@ export default function CreateOrgScreen() {
                     typed a link and it went nowhere, not even into form state.
                     The label also promised a Twitter field that did not exist.
                     All three are bound and all three are sent. */}
-                <TextInput
+                <Input
                   placeholder="Facebook link"
                   value={formData.facebook}
                   onChangeText={(val) => updateField('facebook', val)}
                   autoCapitalize="none"
                   keyboardType="url"
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong mb-2"
+                  className="mb-2"
                 />
-                <TextInput
+                <Input
                   placeholder="Instagram link"
                   value={formData.instagram}
                   onChangeText={(val) => updateField('instagram', val)}
                   autoCapitalize="none"
                   keyboardType="url"
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong mb-2"
+                  className="mb-2"
                 />
-                <TextInput
+                <Input
                   placeholder="Twitter link"
                   value={formData.twitter}
                   onChangeText={(val) => updateField('twitter', val)}
                   autoCapitalize="none"
                   keyboardType="url"
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
                 />
               </View>
             </View>
@@ -644,11 +643,11 @@ export default function CreateOrgScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Charity or Corporate Registration ID</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. Charity Commission ID, corporate register number"
                   value={formData.verificationDocument}
                   onChangeText={(val) => updateField('verificationDocument', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Charity or Corporate Registration ID"
                 />
               </View>
 
@@ -719,12 +718,12 @@ export default function CreateOrgScreen() {
 
                 {formData.membershipPolicy === 'RequestToJoin' ||
                 formData.membershipPolicy === 'InviteOnly' ? (
-                  <TextInput
+                  <Input
                     placeholder="What you ask of a member — optional"
                     value={formData.membershipRequirements}
                     onChangeText={(value) => updateField('membershipRequirements', value)}
                     accessibilityLabel="What this organisation asks of a member"
-                    className="bg-surface-card border border-subtle rounded-xl p-3 text-xs font-semibold text-content-strong mt-3"
+                    className="mt-3"
                   />
                 ) : null}
               </View>

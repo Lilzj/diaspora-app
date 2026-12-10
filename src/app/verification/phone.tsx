@@ -28,12 +28,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput } from 'react-native';
+import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
-import { useThemeTokens } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useAuthStore } from '@/store/auth';
 import { sendOtp, type OtpChallengeState } from '@/lib/api/integrations-api';
@@ -44,7 +44,6 @@ import { IntegrationErrorNotice, IntegrationGapNotice } from '@/components/integ
 type Step = 'display' | 'request' | 'verify';
 
 export default function PhoneVerificationScreen() {
-  const tokens = useThemeTokens();
   const currentPhone = useAuthStore((state) => state.user?.phone ?? null);
 
   const [phoneNumber, setPhoneNumber] = useState(currentPhone ?? '');
@@ -212,16 +211,14 @@ export default function PhoneVerificationScreen() {
             <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
               Verification code
             </Text>
-            <TextInput
+            <Input
               value={otpCode}
               onChangeText={(text) => setOtpCode(text.replace(/\D/g, ''))}
               keyboardType="number-pad"
               maxLength={6}
               placeholder="123456"
               accessibilityLabel="Verification code"
-              className="bg-surface-background border border-subtle rounded-2xl p-4 text-center text-xl font-bold tracking-widest mb-6"
-              style={{ color: tokens.color.text.primary }}
-              placeholderTextColor={tokens.color.text.placeholder}
+              className="mb-6"
             />
 
             {/* The honest ending. The code can be sent and the number's

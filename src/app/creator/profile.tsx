@@ -26,7 +26,7 @@ import { setCreatorCover } from '@/lib/creator/certified-client';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { useGuideCategories } from '@/hooks/guides';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -54,6 +54,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { profileFieldFor, requirementRoute, type ProfileField } from '@/lib/creator/profile-fields';
 import { Icon } from '@/components/Icon';
+import { Input, type InputRef } from '@/components/Input';
 
 const BIO_LIMIT = 600;
 
@@ -83,9 +84,9 @@ export default function CreatorProfileScreen() {
   // `onLayout` gave each anchor's y within its own section, so every button
   // scrolled to about the same place near the top and opened nothing.
   const fieldAnchors = useRef<Partial<Record<ProfileField, React.ComponentRef<typeof View> | null>>>({});
-  const bioInput = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const expertiseInput = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const languagesInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const bioInput = useRef<InputRef>(null);
+  const expertiseInput = useRef<InputRef>(null);
+  const languagesInput = useRef<InputRef>(null);
   const [areasOpenRequest, setAreasOpenRequest] = useState(0);
   const [isBadgesOpen, setBadgesOpen] = useState(false);
   const [isDirty, setDirty] = useState(false);
@@ -296,7 +297,8 @@ export default function CreatorProfileScreen() {
                   was already on screen, with a Save button that only navigated
                   back. The field is here; the page is gone.
                 */}
-                <TextInput
+                <Input
+                  size="sm"
                   accessibilityLabel="Your display name"
                   value={displayName}
                   onChangeText={(next) => {
@@ -304,10 +306,6 @@ export default function CreatorProfileScreen() {
                     setDirty(true);
                   }}
                   placeholder="Your name"
-                  placeholderTextColor={tokens.color.text.disabled}
-                  style={{ color: tokens.color.text.primary, paddingVertical: 0 }}
-                  className="text-base font-bold tracking-tight"
-                  numberOfLines={1}
                 />
                 {profile.handle ? (
                   <Text
@@ -441,7 +439,7 @@ export default function CreatorProfileScreen() {
             subtitle="Shown on your public profile and next to your guides"
           >
             <CreatorCard>
-              <TextInput
+              <Input
                 ref={bioInput}
                 accessibilityLabel="Your creator bio"
                 accessibilityHint={`Up to ${BIO_LIMIT} characters. ${bioRemaining} remaining.`}
@@ -451,12 +449,9 @@ export default function CreatorProfileScreen() {
                   setDirty(true);
                 }}
                 multiline
+                rows={3}
                 maxLength={BIO_LIMIT}
                 placeholder="What do you write about, and why should somebody trust you on it?"
-                placeholderTextColor={tokens.color.text.disabled}
-                style={{ color: tokens.color.text.primary, minHeight: 110 }}
-                className="text-sm font-medium leading-6"
-                textAlignVertical="top"
               />
               <Text
                 style={{

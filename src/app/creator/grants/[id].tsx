@@ -18,8 +18,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -578,24 +579,16 @@ function FormField({
           className="mb-2"
         />
       ) : (
-        <TextInput
+        <Input
           accessibilityLabel={field.label}
           accessibilityHint={field.helpText ?? undefined}
           value={value}
           onChangeText={onChange}
           multiline={isLong}
+          rows={3}
           maxLength={field.maxLength ?? undefined}
           keyboardType={field.kind === 'number' ? 'number-pad' : 'default'}
           placeholder={isLong ? 'Take as much space as you need.' : ''}
-          placeholderTextColor={tokens.color.text.disabled}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-            color: tokens.color.text.primary,
-            minHeight: isLong ? 110 : undefined,
-          }}
-          className="rounded-2xl border px-4 py-3.5 text-sm font-medium leading-6"
-          textAlignVertical={isLong ? 'top' : 'center'}
         />
       )}
 

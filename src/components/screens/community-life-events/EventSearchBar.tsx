@@ -2,9 +2,9 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TextInput, TouchableOpacity } from 'react-native';
-import { useThemeTokens } from '@/design-system';
+import { View, TouchableOpacity } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 
@@ -14,23 +14,19 @@ interface EventSearchBarProps {
 }
 
 export function EventSearchBar({ eventSearch, place }: EventSearchBarProps) {
-  const tokens = useThemeTokens();
   const { eventQuery, setEventQuery, setViewMode, viewMode, setSelectedMapEvent } = eventSearch;
   const { placeName } = place;
 
   return (
     <View className="flex-row gap-3 mb-4">
-      <View className="flex-1 flex-row gap-2 bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm">
-        <Icon name="search-outline" size="xs" tone="faint" />
-        <TextInput
-          placeholder={`Search events in ${placeName}...`}
-          value={eventQuery}
-          onChangeText={setEventQuery}
-          className="flex-1 text-xs font-semibold text-content-strong"
-          placeholderTextColor={tokens.color.text.placeholder}
-        />
-      </View>
-      
+      <Input
+        variant="search"
+        placeholder={`Search events in ${placeName}...`}
+        value={eventQuery}
+        onChangeText={setEventQuery}
+        className="flex-1"
+      />
+
       {/* View Toggles */}
       <TouchableOpacity
         onPress={() => {

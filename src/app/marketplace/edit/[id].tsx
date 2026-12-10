@@ -400,6 +400,7 @@ export default function EditMarketplaceListingScreen() {
             value={form.title}
             onChangeText={(value) => set('title', value)}
             maxLength={140}
+            className="mb-4"
           />
 
           <Input
@@ -407,8 +408,8 @@ export default function EditMarketplaceListingScreen() {
             value={form.description}
             onChangeText={(value) => set('description', value)}
             multiline
-            numberOfLines={5}
-            className="h-32"
+            className="mb-4"
+            rows={4}
           />
 
           <Input
@@ -418,7 +419,8 @@ export default function EditMarketplaceListingScreen() {
             onChangeText={(value) => set('summary', value)}
             maxLength={400}
             multiline
-            numberOfLines={2}
+            className="mb-4"
+            rows={2}
           />
 
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3 mt-2">
@@ -447,6 +449,7 @@ export default function EditMarketplaceListingScreen() {
                 value={form.price}
                 onChangeText={(value) => set('price', value)}
                 keyboardType="decimal-pad"
+                className="mb-4"
               />
               <ToggleRow
                 label="Open to offers"
@@ -460,6 +463,7 @@ export default function EditMarketplaceListingScreen() {
                   value={form.minimumOffer}
                   onChangeText={(value) => set('minimumOffer', value)}
                   keyboardType="decimal-pad"
+                  className="mb-4"
                 />
               ) : null}
             </View>

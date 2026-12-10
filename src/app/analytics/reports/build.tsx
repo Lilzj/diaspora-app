@@ -25,12 +25,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import {
@@ -210,18 +211,11 @@ export default function ReportBuilderScreen() {
         </Text>
 
         <AnalyticsSection title="Name">
-          <TextInput
+          <Input
             accessibilityLabel="Report name"
             placeholder="What is this report for?"
-            placeholderTextColor={tokens.color.text.placeholder}
             value={name}
             onChangeText={setName}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-              color: tokens.color.text.primary,
-            }}
-            className="rounded-2xl border px-4 py-3.5 text-[14px] font-semibold"
           />
         </AnalyticsSection>
 

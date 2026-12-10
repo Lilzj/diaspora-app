@@ -15,13 +15,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
 import {
@@ -235,27 +236,15 @@ export default function DonateScreen() {
               >
                 Message (optional)
               </Text>
-              <View
-                style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                className="rounded-2xl border px-4"
-              >
-                <TextInput
-                  value={message}
-                  onChangeText={setMessage}
-                  placeholder="A word of encouragement…"
-                  placeholderTextColor={tokens.color.text.placeholder}
-                  multiline
-                  maxLength={280}
-                  accessibilityLabel="Message to the organiser, optional"
-                  style={{
-                    color: tokens.color.text.primary,
-                    fontSize: 14,
-                    paddingVertical: 14,
-                    minHeight: 80,
-                    textAlignVertical: 'top',
-                  }}
-                />
-              </View>
+              <Input
+                value={message}
+                onChangeText={setMessage}
+                placeholder="A word of encouragement…"
+                multiline
+                rows={2}
+                maxLength={280}
+                accessibilityLabel="Message to the organiser, optional"
+              />
             </View>
 
             <View

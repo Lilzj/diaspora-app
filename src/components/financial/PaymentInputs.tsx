@@ -17,11 +17,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { fontWeight as weight, useTheme } from '@/design-system';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
 import { amountPlaceholder, formatMoney, parseAmountInput, resolveCurrency } from '@/lib/domain/money';
 import type { CurrencyFact, Money, PaymentMethodKind, Wallet } from '@/types/financial';
@@ -96,61 +97,37 @@ export function AmountInput({
         {label}
       </Text>
 
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: error ? tokens.color.border.error : tokens.color.border.default,
-        }}
-        className="flex-row items-center rounded-2xl border px-4"
-      >
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-2xl font-bold mr-1"
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-        >
-          {symbol ?? currency}
-        </Text>
-
-        <TextInput
-          value={value}
-          onChangeText={handleChange}
-          placeholder={amountPlaceholder(exponent)}
-          placeholderTextColor={tokens.color.text.placeholder}
-          keyboardType="decimal-pad"
-          inputMode="decimal"
-          autoFocus={autoFocus}
-          editable={editable}
-          accessibilityLabel={`${label} in ${currency}`}
-          accessibilityHint={error ?? undefined}
-          style={{
-            color: tokens.color.text.primary,
-            fontSize: 28,
-            fontWeight: weight.extrabold,
-            letterSpacing: -0.5,
-            paddingVertical: 16,
-            flex: 1,
-            fontVariant: ['tabular-nums'],
-          }}
-        />
-
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold uppercase tracking-widest"
-        >
-          {currency}
-        </Text>
-      </View>
-
-      {error ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={{ color: tokens.color.error.default }}
-          className="text-xs font-semibold mt-2"
-        >
-          {error}
-        </Text>
-      ) : null}
+      <Input
+        variant="amount"
+        value={value}
+        onChangeText={handleChange}
+        placeholder={amountPlaceholder(exponent)}
+        keyboardType="decimal-pad"
+        inputMode="decimal"
+        autoFocus={autoFocus}
+        editable={editable}
+        accessibilityLabel={`${label} in ${currency}`}
+        // Said under the field and announced, and read as the field's hint.
+        error={error ?? undefined}
+        leading={
+          <Text
+            style={{ color: tokens.color.text.secondary }}
+            className="text-2xl font-bold"
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          >
+            {symbol ?? currency}
+          </Text>
+        }
+        trailing={
+          <Text
+            style={{ color: tokens.color.text.placeholder }}
+            className="text-[11px] font-bold uppercase tracking-widest"
+          >
+            {currency}
+          </Text>
+        }
+      />
 
       {suggestions && suggestions.length > 0 ? (
         <View className="flex-row flex-wrap mt-3" style={{ gap: 8 }}>
@@ -319,27 +296,16 @@ export function PromotionField({
       </Text>
 
       <View className="flex-row" style={{ gap: 8 }}>
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="flex-1 rounded-2xl border px-4"
-        >
-          <TextInput
-            value={value}
-            onChangeText={(next) => onChangeText(next.toUpperCase())}
-            placeholder="Enter a code"
-            placeholderTextColor={tokens.color.text.placeholder}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            accessibilityLabel="Promotion code"
-            style={{
-              color: tokens.color.text.primary,
-              fontSize: 15,
-              fontWeight: '700',
-              letterSpacing: 1,
-              paddingVertical: 14,
-            }}
-          />
-        </View>
+        <Input
+          size="sm"
+          value={value}
+          onChangeText={(next) => onChangeText(next.toUpperCase())}
+          placeholder="Enter a code"
+          autoCapitalize="characters"
+          autoCorrect={false}
+          accessibilityLabel="Promotion code"
+          className="flex-1"
+        />
 
         <Button
           label="Apply"

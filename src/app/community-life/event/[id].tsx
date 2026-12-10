@@ -7,7 +7,6 @@ import {
   Platform,
   ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -51,6 +50,7 @@ import { EventCommunityLink } from '@/components/EventCommunityLink';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -830,13 +830,13 @@ export default function EventDetailScreen() {
                 How many places? People who arrive after it is full join the waitlist.
               </Text>
 
-              <TextInput
+              <Input
                 accessibilityLabel="Number of places"
                 value={capacityDraft}
                 onChangeText={setCapacityDraft}
                 keyboardType="number-pad"
                 placeholder="No limit"
-                className="border border-subtle rounded-2xl px-4 py-3 text-sm font-bold text-content-primary"
+                size="sm"
               />
 
               {capacityProblem ? (

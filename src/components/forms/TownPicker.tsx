@@ -9,10 +9,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import { DropdownList } from '@/components/forms/DropdownList';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 import { useAuthStore } from '@/store/auth';
 import { resolveTown, searchTowns, type TownChoice } from '@/lib/platform/town-search';
@@ -116,14 +117,14 @@ export function TownPicker({
 
       {open ? (
         <View className="bg-surface-card border border-subtle rounded-2xl mt-2 p-2">
-          <TextInput
+          <Input
+            variant="search"
             value={term}
             onChangeText={setTerm}
             placeholder={placeholder}
-            placeholderTextColor={palettes.neutral[400]}
             autoFocus
             autoCapitalize="words"
-            className="bg-surface-background rounded-xl px-3 py-2.5 text-sm text-content-primary mb-1"
+            className="mb-1"
           />
           {isSearching || isResolving ? <ActivityIndicator color={palettes.primary[500]} style={{ marginVertical: 8 }} /> : null}
           <DropdownList testID={testID ? `${testID}-list` : undefined}>

@@ -24,7 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import type {
   RecurrenceEndKind,
@@ -34,6 +34,7 @@ import type {
 } from '@/types/community-advanced';
 import { ChipRow } from './CommunityPrimitives';
 import { Chip } from '@/components/Chip';
+import { Input } from '@/components/Input';
 
 const FREQUENCIES: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'Daily', label: 'Daily' },
@@ -146,7 +147,8 @@ export function RecurrenceEditor({
         >
           Repeat every
         </Text>
-        <TextInput
+        <Input
+          size="sm"
           accessibilityLabel="Repeat interval"
           accessibilityHint="A number. 1 means every time, 2 means every other time."
           keyboardType="number-pad"
@@ -155,14 +157,7 @@ export function RecurrenceEditor({
             const parsed = Number(text.replace(/[^0-9]/g, ''));
             onChange({ ...rule, interval: Number.isFinite(parsed) && parsed > 0 ? parsed : 1 });
           }}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-            color: tokens.color.text.primary,
-            width: 64,
-            minHeight: 44,
-          }}
-          className="rounded-xl border px-3 text-sm font-bold text-center"
+          className="w-16"
         />
         <Text
           style={{ color: tokens.color.text.secondary }}
@@ -244,26 +239,20 @@ export function RecurrenceEditor({
         />
 
         {rule.endKind === 'OnDate' ? (
-          <TextInput
+          <Input
             accessibilityLabel="Last date of the series"
             accessibilityHint="Type a date as year, month, day. For example 2026-12-31."
             value={rule.until ?? ''}
             onChangeText={(until) => onChange({ ...rule, until })}
             placeholder="YYYY-MM-DD"
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-              color: tokens.color.text.primary,
-              minHeight: 48,
-            }}
-            className="rounded-xl border px-4 text-sm font-semibold mt-1"
+            className="mt-1"
           />
         ) : null}
 
         {rule.endKind === 'AfterCount' ? (
           <View className="flex-row items-center mt-1">
-            <TextInput
+            <Input
+              size="sm"
               accessibilityLabel="Number of occurrences"
               accessibilityHint="How many times the event happens in total."
               keyboardType="number-pad"
@@ -272,14 +261,7 @@ export function RecurrenceEditor({
                 const parsed = Number(text.replace(/[^0-9]/g, ''));
                 onChange({ ...rule, count: Number.isFinite(parsed) && parsed > 0 ? parsed : null });
               }}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-                color: tokens.color.text.primary,
-                width: 72,
-                minHeight: 48,
-              }}
-              className="rounded-xl border px-3 text-sm font-bold text-center"
+              className="w-[72px]"
             />
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-2">
               times

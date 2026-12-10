@@ -75,6 +75,8 @@ export default function OtpScreen() {
   }>();
 
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
+  // The box being typed into wears the focus edge, as every field does (VI-082).
+  const [focusedDigit, setFocusedDigit] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [hint, setHint] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -321,13 +323,18 @@ export default function OtpScreen() {
                 value={digit}
                 onChangeText={(text) => handleChange(text, index)}
                 onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
+                onFocus={() => setFocusedDigit(index)}
+                onBlur={() => setFocusedDigit((current) => (current === index ? null : current))}
                 keyboardType="number-pad"
                 maxLength={6}
                 editable={!isLoading}
-                className={`w-12 h-14 rounded-2xl border-2 text-center text-2xl font-bold text-content-primary ${
-                  digit ? 'border-primary-500 bg-surface-card' : 'border-subtle bg-surface-background'
-                } ${error ? 'border-error-default' : ''}`}
+                // A filled box was amber, which is reserved (OD-2). Boxes now
+                // rest on `line` and the one being typed into takes `focus`.
+                className={`w-12 h-14 rounded-2xl border-2 text-center text-2xl font-bold text-content-primary bg-surface-background ${
+                  error ? 'border-error-default' : focusedDigit === index ? 'border-focus' : 'border-line'
+                }`}
                 accessibilityLabel={`Verification code, digit ${index + 1} of ${OTP_LENGTH}`}
+                cursorColor={tokens.color.text.primary}
                 style={{ color: tokens.color.text.primary }}
               />
             ))}

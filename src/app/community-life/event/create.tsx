@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { FeatureGate } from '@/components/FeatureGate';
@@ -37,6 +37,7 @@ import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import {
   eventCommunityRefusal,
@@ -695,11 +696,11 @@ export default function CreateEventScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Event Title</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. Independence Celebration Barbecue"
                   value={formData.title}
                   onChangeText={(val) => updateField('title', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Event Title"
                 />
               </View>
 
@@ -715,11 +716,11 @@ export default function CreateEventScreen() {
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
                   One-line summary
                 </Text>
-                <TextInput
+                <Input
                   placeholder="e.g. Monthly networking for Nigerian professionals in South London"
                   value={formData.summary}
                   onChangeText={(val) => updateField('summary', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="One-line summary"
                   maxLength={200}
                 />
                 <Text className="text-[11px] text-content-faint font-medium mt-1.5">
@@ -729,14 +730,13 @@ export default function CreateEventScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Description</Text>
-                <TextInput
+                <Input
                   placeholder="Describe what will happen, agenda timeline, ticket details, or dietary info..."
                   value={formData.description}
                   onChangeText={(val) => updateField('description', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Description"
                   multiline
-                  numberOfLines={5}
-                  textAlignVertical="top"
+                  rows={5}
                 />
               </View>
 
@@ -775,20 +775,20 @@ export default function CreateEventScreen() {
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Start Time</Text>
-                  <TextInput
+                  <Input
                     placeholder="e.g. 13:00"
                     value={formData.time}
                     onChangeText={(val) => updateField('time', val)}
-                    className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                    accessibilityLabel="Start Time"
                   />
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">End Time</Text>
-                  <TextInput
+                  <Input
                     placeholder="e.g. 17:00"
                     value={formData.endTime}
                     onChangeText={(val) => updateField('endTime', val)}
-                    className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                    accessibilityLabel="End Time"
                   />
                 </View>
               </View>
@@ -846,11 +846,11 @@ export default function CreateEventScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Area / Neighborhood</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. Rose Hill, Peckham, East Legon"
                   value={formData.areaName}
                   onChangeText={(val) => updateField('areaName', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Area / Neighborhood"
                 />
               </View>
 
@@ -892,13 +892,13 @@ export default function CreateEventScreen() {
                   </TouchableOpacity>
                 ) : (
                   <View className="mt-3">
-                    <TextInput
+                    <Input
                       placeholder="e.g. Indian/Mauritius"
                       value={zoneDraft}
                       onChangeText={setZoneDraft}
                       autoCapitalize="none"
                       autoCorrect={false}
-                      className="bg-surface-card border border-subtle rounded-xl p-3 text-xs font-semibold text-content-strong"
+                      size="sm"
                       accessibilityLabel="Timezone identifier"
                     />
 
@@ -962,21 +962,21 @@ export default function CreateEventScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Address Line</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. 12 Royal Road, Rose Hill"
                   value={formData.addressLine}
                   onChangeText={(val) => updateField('addressLine', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Address Line"
                 />
               </View>
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Nearby Landmark</Text>
-                <TextInput
+                <Input
                   placeholder="e.g. Opposite the bus station"
                   value={formData.landmark}
                   onChangeText={(val) => updateField('landmark', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Nearby Landmark"
                 />
               </View>
 
@@ -1041,11 +1041,11 @@ export default function CreateEventScreen() {
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Email Address</Text>
-                <TextInput
+                <Input
                   placeholder="contact@organizer.org"
                   value={formData.email}
                   onChangeText={(val) => updateField('email', val)}
-                  className="bg-surface-background border border-subtle rounded-xl p-4 text-xs font-semibold text-content-strong"
+                  accessibilityLabel="Email Address"
                 />
               </View>
             </View>

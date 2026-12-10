@@ -22,9 +22,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
@@ -533,21 +534,13 @@ function NameField({ value, onChangeText }: { value: string; onChangeText: (next
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider mb-2">
         Campaign name
       </Text>
-      <TextInput
+      <Input
         value={value}
         onChangeText={onChangeText}
         maxLength={60}
         placeholder="Spring removals push"
-        placeholderTextColor={tokens.color.text.placeholder}
         accessibilityLabel="Campaign name"
         accessibilityHint="Only you see this. It is how you will find the campaign later."
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-          color: tokens.color.text.primary,
-          height: 48,
-        }}
-        className="rounded-2xl border px-4 text-sm font-medium"
       />
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-1.5">
         Only you see this. It is how you will find the campaign later.

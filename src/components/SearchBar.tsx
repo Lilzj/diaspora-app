@@ -1,18 +1,25 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
-import { useThemeTokens } from '@/design-system';
-import { Icon } from './Icon';
+import { Input } from './Input';
 
 interface SearchBarProps {
   value?: string;
   onChangeText?: (text: string) => void;
   placeholder?: string;
+  /** With `editable={false}`, the bar opens something else when pressed instead of taking typing. */
   onPress?: () => void;
   autoFocus?: boolean;
   editable?: boolean;
   onSubmit?: () => void;
+  className?: string;
 }
 
+/**
+ * The search field, as `Input`'s search variant draws it: a muted pill with the
+ * search icon and a clear button. The bar that opens a search screen is the
+ * same field, so the two look alike (visual audit VI-024: Home drew a white
+ * pill with a shadow, Discover, Messages and Knowledge a grey one, and
+ * Communities an outlined one).
+ */
 export function SearchBar({
   value,
   onChangeText,
@@ -21,43 +28,18 @@ export function SearchBar({
   autoFocus,
   editable = true,
   onSubmit,
+  className,
 }: SearchBarProps) {
-  const tokens = useThemeTokens();
-  if (onPress && !editable) {
-    return (
-      <TouchableOpacity
-        onPress={onPress}
-        activeOpacity={0.7}
-        className="flex-row items-center bg-surface-muted rounded-full h-12 px-4"
-      >
-        <Icon name="search" size="sm" tone="muted" style={{ marginRight: 8 }} />
-        <Text className="text-base text-content-muted flex-1">{placeholder}</Text>
-      </TouchableOpacity>
-    );
-  }
-
   return (
-    <View className="flex-row items-center bg-surface-muted rounded-full h-12 px-4">
-      <Icon name="search" size="sm" tone="muted" style={{ marginRight: 8 }} />
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={tokens.color.text.placeholder}
-        autoFocus={autoFocus}
-        className="flex-1 text-base text-content-primary"
-        returnKeyType="search"
-        onSubmitEditing={onSubmit}
-      />
-      {Boolean(value) && value!.length > 0 && (
-        <TouchableOpacity
-          onPress={() => onChangeText?.('')}
-          accessibilityRole="button"
-          accessibilityLabel="Clear search"
-        >
-          <Icon name="close" size="sm" tone="faint" />
-        </TouchableOpacity>
-      )}
-    </View>
+    <Input
+      variant="search"
+      className={className}
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      autoFocus={autoFocus}
+      onSubmitEditing={onSubmit}
+      onPress={onPress && !editable ? onPress : undefined}
+    />
   );
 }

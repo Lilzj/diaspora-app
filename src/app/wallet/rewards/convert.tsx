@@ -19,12 +19,13 @@
 // ═════════════════════════════════════════════════════════════════════════════
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
-import { fontWeight as weight, useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
+import { useTheme } from '@/design-system';
 import {
   FinancialErrorInline,
   PaymentConfirmButton,
@@ -366,34 +367,23 @@ export default function ConvertRewardsScreen() {
             How many points?
           </Text>
 
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="flex-row items-center rounded-2xl border px-4"
-          >
-            <TextInput
-              value={pointsText}
-              onChangeText={(next) => setPointsText(next.replace(/[^0-9]/g, ''))}
-              placeholder="0"
-              placeholderTextColor={tokens.color.text.placeholder}
-              keyboardType="number-pad"
-              autoFocus
-              accessibilityLabel="Number of points to convert"
-              style={{
-                color: tokens.color.text.primary,
-                fontSize: 28,
-                fontWeight: weight.extrabold,
-                paddingVertical: 16,
-                flex: 1,
-                fontVariant: ['tabular-nums'],
-              }}
-            />
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold uppercase tracking-widest"
-            >
-              points
-            </Text>
-          </View>
+          <Input
+            variant="amount"
+            value={pointsText}
+            onChangeText={(next) => setPointsText(next.replace(/[^0-9]/g, ''))}
+            placeholder="0"
+            keyboardType="number-pad"
+            autoFocus
+            accessibilityLabel="Number of points to convert"
+            trailing={
+              <Text
+                style={{ color: tokens.color.text.placeholder }}
+                className="text-[11px] font-bold uppercase tracking-widest"
+              >
+                points
+              </Text>
+            }
+          />
 
           {balance ? (
             <TouchableOpacity

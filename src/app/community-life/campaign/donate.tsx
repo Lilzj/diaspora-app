@@ -21,7 +21,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Linking } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -38,6 +38,7 @@ import {
 } from '@/components/community';
 import { AmountDisplay, FinancialErrorInline } from '@/components/financial';
 import { Chip } from '@/components/Chip';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import {
   useCampaign,
@@ -364,32 +365,22 @@ export default function DonateScreen() {
           >
             Or another amount
           </Text>
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor:
-                preset === null && customAmount ? tokens.color.primary[500] : tokens.color.border.default,
+          <Input
+            accessibilityLabel="Custom donation amount"
+            accessibilityHint={`In ${currency}`}
+            keyboardType="decimal-pad"
+            value={customAmount}
+            onChangeText={(text) => {
+              setCustomAmount(text);
+              setPreset(null);
             }}
-            className="flex-row items-center rounded-xl border px-4"
-          >
-            <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold">
-              {symbol}
-            </Text>
-            <TextInput
-              accessibilityLabel="Custom donation amount"
-              accessibilityHint={`In ${currency}`}
-              keyboardType="decimal-pad"
-              value={customAmount}
-              onChangeText={(text) => {
-                setCustomAmount(text);
-                setPreset(null);
-              }}
-              placeholder="0.00"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary, minHeight: 48 }}
-              className="flex-1 ml-1.5 text-base font-bold"
-            />
-          </View>
+            placeholder="0.00"
+            leading={
+              <Text style={{ color: tokens.color.text.primary }} className="text-base">
+                {symbol}
+              </Text>
+            }
+          />
 
           {/* Options */}
           <Section title="Options" style={{ marginHorizontal: -20 }}>
@@ -468,7 +459,7 @@ export default function DonateScreen() {
                 >
                   A message for the organiser (optional)
                 </Text>
-                <TextInput
+                <Input
                   accessibilityLabel="A message for the organiser"
                   accessibilityHint={
                     isAnonymous
@@ -478,18 +469,9 @@ export default function DonateScreen() {
                   value={message}
                   onChangeText={setMessage}
                   multiline
-                  numberOfLines={3}
+                  rows={2}
                   maxLength={280}
                   placeholder="Thinking of you all."
-                  placeholderTextColor={tokens.color.text.placeholder}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                    color: tokens.color.text.primary,
-                    minHeight: 80,
-                    textAlignVertical: 'top',
-                  }}
-                  className="rounded-xl border px-4 py-3 text-sm font-semibold"
                 />
               </View>
             </View>

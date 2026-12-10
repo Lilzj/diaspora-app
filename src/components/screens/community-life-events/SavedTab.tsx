@@ -2,11 +2,11 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TextInput, Text, TouchableOpacity } from 'react-native';
-import { useThemeTokens } from '@/design-system';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
@@ -21,7 +21,6 @@ interface SavedTabProps {
 }
 
 export function SavedTab({ saved, lists }: SavedTabProps) {
-  const tokens = useThemeTokens();
   const { savedSearchQuery, setSavedSearchQuery, savedEvents, followedOrgs } = saved;
   const { eventsLoading, eventsError, orgsLoading, orgsError, refresh } = lists;
 
@@ -29,16 +28,13 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
     <View className="p-5">
       
       {/* Search bar inside Saved Tab to search saved items */}
-      <View className="flex-row gap-2 bg-surface-card border border-subtle h-11 rounded-2xl px-4 items-center shadow-sm mb-5">
-        <Icon name="search-outline" size="xs" tone="faint" />
-        <TextInput
-          placeholder="Search saved events & followed hubs..."
-          value={savedSearchQuery}
-          onChangeText={setSavedSearchQuery}
-          className="flex-1 text-xs font-semibold text-content-strong"
-          placeholderTextColor={tokens.color.text.placeholder}
-        />
-      </View>
+      <Input
+        variant="search"
+        placeholder="Search saved events & followed hubs..."
+        value={savedSearchQuery}
+        onChangeText={setSavedSearchQuery}
+        className="mb-5"
+      />
 
       {/* Saved Events */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">

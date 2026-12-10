@@ -17,9 +17,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { useThemeTokens } from '@/design-system';
+import { Input } from '@/components/Input';
 import { callingCodeForCountry, composeE164, countryByCode } from '@/lib/platform/calling-code';
 import { useAuthStore } from '@/store/auth';
 
@@ -42,7 +42,6 @@ function nationalPart(value: string, callingCode: string | null): string {
 // No national example (16 Oct 2026): '5 712 3456' and callers' '7700 900000' were one
 // country's format shown to every member, beside every calling code.
 export function PhoneInputWithCode({ label, value, onChangePhone, placeholder = 'Phone number' }: PhoneInputWithCodeProps) {
-  const tokens = useThemeTokens();
   const residence = useAuthStore((state) => state.user?.residenceCountry ?? null);
 
   const country = countryByCode(residence);
@@ -78,29 +77,25 @@ export function PhoneInputWithCode({ label, value, onChangePhone, placeholder = 
     <View className="mb-4 w-full">
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">{label}</Text>
 
-      <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-        {callingCode ? (
-          <View
-            accessible
-            accessibilityLabel={`Dialling code ${callingCode}${country ? `, ${country.name}` : ''}`}
-            className="flex-row items-center pr-3 border-r border-subtle"
-          >
-            {country ? <Text className="text-xl mr-1.5">{country.flag}</Text> : null}
-            <Text className="text-base font-semibold text-content-strong">{callingCode}</Text>
-          </View>
-        ) : null}
-
-        <TextInput
-          placeholder={callingCode ? placeholder : 'Phone number, with country code'}
-          value={national}
-          onChangeText={handleChange}
-          keyboardType="phone-pad"
-          accessibilityLabel={label}
-          className={`flex-1 text-base font-semibold ${callingCode ? 'pl-3' : ''}`}
-          style={{ color: tokens.color.text.primary }}
-          placeholderTextColor={tokens.color.text.placeholder}
-        />
-      </View>
+      <Input
+        leading={
+          callingCode ? (
+            <View
+              accessible
+              accessibilityLabel={`Dialling code ${callingCode}${country ? `, ${country.name}` : ''}`}
+              className="flex-row items-center pr-3 border-r border-subtle"
+            >
+              {country ? <Text className="text-xl mr-1.5">{country.flag}</Text> : null}
+              <Text className="text-base font-semibold text-content-strong">{callingCode}</Text>
+            </View>
+          ) : null
+        }
+        placeholder={callingCode ? placeholder : 'Phone number, with country code'}
+        value={national}
+        onChangeText={handleChange}
+        keyboardType="phone-pad"
+        accessibilityLabel={label}
+      />
     </View>
   );
 }

@@ -31,11 +31,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { memo, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Chip, FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { allCountries } from '@/lib/reference/countries';
 import {
   resolvePartSupport,
@@ -384,7 +385,8 @@ function ConditionValueEditor({
 
   return (
     <View className="flex-row items-center">
-      <TextInput
+      <Input
+        size="sm"
         accessibilityLabel={definition.label}
         accessibilityHint={definition.unit ? `Measured in ${definition.unit}` : undefined}
         value={value === null || value === undefined ? '' : String(value)}
@@ -393,13 +395,7 @@ function ConditionValueEditor({
         }
         keyboardType={isNumeric ? 'numeric' : 'default'}
         placeholder={placeholderFor(definition)}
-        placeholderTextColor={tokens.color.text.placeholder}
-        style={{
-          color: tokens.color.text.primary,
-          borderColor: tokens.color.surface.border,
-          backgroundColor: tokens.color.surface.background,
-        }}
-        className="flex-1 rounded-xl border px-3 py-2.5 text-[13px] font-semibold"
+        className="flex-1"
         testID={`automation-condition-value-${definition.key}`}
       />
 
@@ -420,20 +416,15 @@ function ConditionValueEditor({
           >
             and
           </Text>
-          <TextInput
+          <Input
+            size="sm"
             accessibilityLabel={`${definition.label}, upper value`}
             value={secondaryValue === null ? '' : String(secondaryValue)}
             onChangeText={(text) =>
               onChange(value, isNumeric ? (text === '' ? null : Number(text)) : text)
             }
             keyboardType={isNumeric ? 'numeric' : 'default'}
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={{
-              color: tokens.color.text.primary,
-              borderColor: tokens.color.surface.border,
-              backgroundColor: tokens.color.surface.background,
-            }}
-            className="flex-1 rounded-xl border px-3 py-2.5 text-[13px] font-semibold"
+            className="flex-1"
           />
         </>
       ) : null}
@@ -553,19 +544,13 @@ export function CountryValueEditor({
 
       {needsMore ? (
         <>
-          <TextInput
+          <Input
+            variant="search"
             accessibilityLabel={isList ? 'Add a country' : 'Search for a country'}
             value={query}
             onChangeText={setQuery}
             placeholder={chosen.length > 0 ? 'Add another country' : 'Search countries'}
-            placeholderTextColor={tokens.color.text.placeholder}
             autoCorrect={false}
-            style={{
-              color: tokens.color.text.primary,
-              borderColor: tokens.color.surface.border,
-              backgroundColor: tokens.color.surface.background,
-            }}
-            className="rounded-xl border px-3 py-2.5 text-[13px] font-semibold"
             testID="automation-condition-value-country"
           />
 
@@ -780,7 +765,8 @@ export function ScheduleEditor({
           >
             Day of the month
           </Text>
-          <TextInput
+          <Input
+            size="sm"
             accessibilityLabel="Day of the month"
             value={schedule.dayOfMonth === null ? '' : String(schedule.dayOfMonth)}
             onChangeText={(text) =>
@@ -788,13 +774,6 @@ export function ScheduleEditor({
             }
             keyboardType="numeric"
             placeholder="1–31"
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={{
-              color: tokens.color.text.primary,
-              borderColor: tokens.color.surface.border,
-              backgroundColor: tokens.color.surface.background,
-            }}
-            className="rounded-xl border px-3 py-2.5 text-[13px] font-semibold"
           />
         </View>
       ) : null}
@@ -806,23 +785,22 @@ export function ScheduleEditor({
         Time
       </Text>
       <View className="flex-row items-center mb-3">
-        <TextInput
+        {/* w-20, not the old w-16: the field's 16 px padding and 16 px type
+            left two digits 22 px, which a larger system font overruns. */}
+        <Input
+          size="sm"
           accessibilityLabel="Hour, from 0 to 23"
           value={String(hour).padStart(2, '0')}
           onChangeText={(text) => onChange({ ...schedule, hour: text === '' ? null : Number(text) })}
           keyboardType="numeric"
           maxLength={2}
-          style={{
-            color: tokens.color.text.primary,
-            borderColor: tokens.color.surface.border,
-            backgroundColor: tokens.color.surface.background,
-          }}
-          className="rounded-xl border px-3 py-2.5 text-[13px] font-semibold w-16 text-center"
+          className="w-20"
         />
         <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold mx-1.5">
           :
         </Text>
-        <TextInput
+        <Input
+          size="sm"
           accessibilityLabel="Minute, from 0 to 59"
           value={String(minute).padStart(2, '0')}
           onChangeText={(text) =>
@@ -830,12 +808,7 @@ export function ScheduleEditor({
           }
           keyboardType="numeric"
           maxLength={2}
-          style={{
-            color: tokens.color.text.primary,
-            borderColor: tokens.color.surface.border,
-            backgroundColor: tokens.color.surface.background,
-          }}
-          className="rounded-xl border px-3 py-2.5 text-[13px] font-semibold w-16 text-center"
+          className="w-20"
         />
 
         {/* §42: the zone is rendered next to the time, always. A schedule whose

@@ -97,11 +97,11 @@
 
 import React, { useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, TextInput } from 'react-native';
-import { useThemeTokens } from '@/design-system';
+import { View, Text } from 'react-native';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Input } from '@/components/Input';
 import { communityErrorMessage, reportContent } from '@/lib/api/community-social-api';
 import type { CommunityContentType } from '@/types/community-social';
 
@@ -264,7 +264,6 @@ function categoriesFor(subject: ReportSubject) {
 type Errors = { category?: string; reason?: string; conflictingLink?: string };
 
 export function ReportModal({ visible, onClose, contentType, contentId, onSubmit }: ReportModalProps) {
-  const tokens = useThemeTokens();
   const { showAlert } = useNotification();
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [reason, setReason] = useState<string>('');
@@ -444,34 +443,25 @@ export function ReportModal({ visible, onClose, contentType, contentId, onSubmit
           <Text className="text-xs font-bold text-content-secondary mb-1.5">
             Link to conflicting post *
           </Text>
-          <TextInput
+          <Input
             value={conflictingLink}
             onChangeText={(t) => {
               setConflictingLink(t);
               setErrors((e) => ({ ...e, conflictingLink: undefined }));
             }}
             placeholder="e.g. https://diaspora.app/guide/gd-2"
-            placeholderTextColor={tokens.color.text.placeholder}
             accessibilityLabel="Link to conflicting post"
             autoCapitalize="none"
             keyboardType="url"
-            className="bg-surface-background border border-subtle rounded-xl px-3 py-2.5 text-xs text-content-strong font-semibold"
+            size="sm"
+            error={errors.conflictingLink}
           />
-          {!!errors.conflictingLink && (
-            <Text
-              className="text-xs text-error-default mt-1"
-              accessibilityLiveRegion="polite"
-              accessibilityRole="alert"
-            >
-              {errors.conflictingLink}
-            </Text>
-          )}
         </View>
       )}
 
       <View className="mb-2 mt-3">
         <Text className="text-xs font-bold text-content-secondary mb-1.5">Supporting details *</Text>
-        <TextInput
+        <Input
           value={reason}
           onChangeText={(t) => {
             setReason(t);
@@ -487,22 +477,12 @@ export function ReportModal({ visible, onClose, contentType, contentId, onSubmit
               ? 'What happened? Include dates or where it happened if you can…'
               : 'Describe why this content is incorrect, misleading, or inappropriate…'
           }
-          placeholderTextColor={tokens.color.text.placeholder}
           accessibilityLabel="Supporting details"
           multiline
-          numberOfLines={3}
-          style={{ textAlignVertical: 'top' }}
-          className="bg-surface-background border border-subtle rounded-xl px-3 py-2.5 text-xs text-content-strong font-semibold min-h-[80px]"
+          size="sm"
+          rows={2}
+          error={errors.reason}
         />
-        {!!errors.reason && (
-          <Text
-            className="text-xs text-error-default mt-1"
-            accessibilityLiveRegion="polite"
-            accessibilityRole="alert"
-          >
-            {errors.reason}
-          </Text>
-        )}
       </View>
         </>
       )}
