@@ -155,16 +155,16 @@ export default function EditUpdateScreen() {
           value={title}
           onChangeText={setTitle}
           maxLength={POST_TITLE_MAX_LENGTH}
+          className="mb-4"
         />
         <Input
           label="Update"
           value={body}
           onChangeText={setBody}
           multiline
-          numberOfLines={6}
           maxLength={POST_BODY_MAX_LENGTH}
-          className="h-40"
-          textAlignVertical="top"
+          className="mb-4"
+          rows={5}
           error={missing ?? undefined}
         />
         <Text className="text-xs text-content-faint -mt-2 mb-4 text-right">
@@ -190,6 +190,7 @@ export default function EditUpdateScreen() {
           value={changeSummary}
           onChangeText={setChangeSummary}
           maxLength={200}
+          className="mb-4"
         />
 
         {post.attachments.length > 0 ? (

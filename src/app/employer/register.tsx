@@ -194,6 +194,7 @@ export default function RegisterEmployerScreen() {
             value={displayName}
             onChangeText={setDisplayName}
             maxLength={120}
+            className="mb-4"
           />
 
           {/* Separate from the display name deliberately: candidates recognise
@@ -205,6 +206,7 @@ export default function RegisterEmployerScreen() {
             value={legalName}
             onChangeText={setLegalName}
             maxLength={120}
+            className="mb-4"
           />
 
           <Input
@@ -212,6 +214,7 @@ export default function RegisterEmployerScreen() {
             placeholder="Whatever your country issues"
             value={registrationNumber}
             onChangeText={setRegistrationNumber}
+            className="mb-4"
           />
 
           {/* No Country field since 14 Oct 2026: the member's residence. */}
@@ -259,8 +262,8 @@ export default function RegisterEmployerScreen() {
             value={description}
             onChangeText={setDescription}
             multiline
-            className="h-32 py-3"
-            textAlignVertical="top"
+            className="mb-4"
+            rows={4}
           />
 
           {stillNeeded.length > 0 ? (

@@ -22,7 +22,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import {
@@ -31,6 +31,7 @@ import {
   PrimaryButton,
   SecondaryButton,
 } from '@/components/community';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import { useAnnouncements, usePublishAnnouncement } from '@/hooks/community-life';
@@ -188,36 +189,24 @@ export function usePostsTab({
               Posting as {organizationName}
             </Text>
 
-            <TextInput
+            <Input
+              size="sm"
               value={title}
               onChangeText={setTitle}
               placeholder="Title"
-              placeholderTextColor={tokens.color.text.placeholder}
               accessibilityLabel="Post title"
-              style={{
-                color: tokens.color.text.primary,
-                backgroundColor: tokens.color.surface.background,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-2xl border px-3.5 py-2.5 text-[12px] font-bold mb-2"
+              className="mb-2"
             />
 
-            <TextInput
+            <Input
+              size="sm"
               value={body}
               onChangeText={setBody}
               placeholder="What do you want the organisation to say?"
-              placeholderTextColor={tokens.color.text.placeholder}
               accessibilityLabel="Post body"
               multiline
-              numberOfLines={4}
-              style={{
-                color: tokens.color.text.primary,
-                backgroundColor: tokens.color.surface.background,
-                borderColor: tokens.color.border.default,
-                minHeight: 88,
-                textAlignVertical: 'top',
-              }}
-              className="rounded-2xl border px-3.5 py-2.5 text-[12px] font-semibold mb-3"
+              rows={3}
+              className="mb-3"
             />
 
             <PrimaryButton

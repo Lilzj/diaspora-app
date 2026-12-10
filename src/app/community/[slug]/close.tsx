@@ -34,13 +34,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { fixedColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -348,7 +349,7 @@ export default function CommunityCloseScreen() {
             >
               Why should this community close? *
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="Why this community should close, required"
               accessibilityLabelledBy="closure-reason"
               value={reason}
@@ -357,20 +358,10 @@ export default function CommunityCloseScreen() {
                 if (showReasonError) setShowReasonError(false);
               }}
               multiline
-              numberOfLines={6}
+              rows={4}
               maxLength={MAX_REASON}
               placeholder="A Diaspora administrator reads this and decides. Say what has happened and what you have already tried."
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: showReasonError
-                  ? tokens.color.error.default
-                  : tokens.color.border.default,
-                color: tokens.color.text.primary,
-                minHeight: 132,
-                textAlignVertical: 'top',
-              }}
-              className="rounded-2xl border px-3 py-3 text-sm font-semibold"
+              error={showReasonError}
             />
 
             <View className="flex-row justify-between mt-1">

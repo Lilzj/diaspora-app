@@ -149,6 +149,7 @@ export function tailwindTheme() {
       faint: v('faint'),
       subtle: v('subtle'),
       line: v('line'),
+      focus: v('focus'),
       money: v('money'),
       selection: {
         chip: v('selection-chip'),

@@ -20,9 +20,13 @@ describe('the Home search bar', () => {
   const home = source('app', '(tabs)', 'index.tsx');
 
   it('is a field the member types a sentence into and submits', () => {
-    expect(home).toMatch(/<TextInput[\s\S]*?returnKeyType="search"[\s\S]*?onSubmitEditing=\{submitSearch\}/);
+    // A search field: `Input`'s search variant, which brings the search return
+    // key, or a field that asks for it (visual audit Wave 2e).
+    expect(home).toMatch(
+      /<(?:TextInput|Input)\b[\s\S]*?(?:returnKeyType="search"|variant="search")[\s\S]*?onSubmitEditing=\{submitSearch\}/,
+    );
     // The bar itself, under its tour spotlight, is the field and no longer a button.
-    expect(home).toMatch(/spotlightKey="search_button"[^>]*>\s*<View/);
+    expect(home).toMatch(/spotlightKey="search_button"[^>]*>\s*<(?:View|Input)\b/);
   });
 
   it('the quick chips open the tab they name, not always Providers', () => {

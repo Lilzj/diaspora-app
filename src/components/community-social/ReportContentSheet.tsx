@@ -27,10 +27,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 
 import { Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { useReportContent, useReportReasons } from '@/hooks/community-social';
 import type { CommunityContentType, CommunityReportReason } from '@/types/community-social';
 import { palettes } from '@/design-system/tokens';
@@ -153,14 +154,14 @@ export function ReportContentSheet({
             <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-1.5">
               {needsDescription ? 'What happened (required)' : 'Anything to add (optional)'}
             </Text>
-            <TextInput
-              accessible
+            <Input
+              size="sm"
               accessibilityLabel="Report details"
               placeholder="A sentence or two helps a moderator act on it."
               value={description}
               onChangeText={setDescription}
               multiline
-              className="text-xs p-3 bg-surface-background rounded-xl border border-faint min-h-[70px] text-content-strong font-semibold"
+              rows={2}
             />
           </View>
         ) : null}

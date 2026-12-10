@@ -11,7 +11,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import {
@@ -31,6 +31,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { PollAudience, PollVotingType } from '@/types/community-advanced';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 const VOTING_TYPES: { value: PollVotingType; label: string }[] = [
   { value: 'SingleChoice', label: 'Choose one' },
@@ -176,26 +177,15 @@ export default function CreatePollScreen() {
           >
             Your question *
           </Text>
-          <TextInput
+          <Input
             accessibilityLabel="Your question, required"
             value={question}
             onChangeText={setQuestion}
             multiline
-            numberOfLines={2}
+            rows={2}
             maxLength={180}
             placeholder="Which date works best for the Independence Day celebration?"
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor:
-                showValidation && !question.trim()
-                  ? tokens.color.border.error
-                  : tokens.color.border.default,
-              color: tokens.color.text.primary,
-              minHeight: 72,
-              textAlignVertical: 'top',
-            }}
-            className="rounded-xl border px-4 py-3 text-sm font-semibold"
+            error={showValidation && !question.trim()}
           />
 
           <View className="h-4" />
@@ -207,22 +197,13 @@ export default function CreatePollScreen() {
           >
             Anything else they should know? (optional)
           </Text>
-          <TextInput
+          <Input
             accessibilityLabel="Extra context, optional"
             value={description}
             onChangeText={setDescription}
             multiline
-            numberOfLines={3}
+            rows={2}
             placeholder="The park is available on three Saturdays."
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-              color: tokens.color.text.primary,
-              minHeight: 80,
-              textAlignVertical: 'top',
-            }}
-            className="rounded-xl border px-4 py-3 text-sm font-semibold"
           />
 
           <Section title="How they answer" style={{ marginHorizontal: -20 }}>
@@ -245,24 +226,16 @@ export default function CreatePollScreen() {
                         size="sm"
                         tone="muted"
                       />
-                      <TextInput
+                      <Input
                         accessibilityLabel={`Option ${index + 1}`}
                         value={option}
                         onChangeText={(text) =>
                           setOptions(options.map((item, i) => (i === index ? text : item)))
                         }
                         placeholder={`Option ${index + 1}`}
-                        placeholderTextColor={tokens.color.text.placeholder}
-                        style={{
-                          backgroundColor: tokens.color.surface.card,
-                          borderColor:
-                            showValidation && filledOptions.length < 2
-                              ? tokens.color.border.error
-                              : tokens.color.border.default,
-                          color: tokens.color.text.primary,
-                          minHeight: 48,
-                        }}
-                        className="flex-1 rounded-xl border px-3 ml-2.5 text-sm font-semibold"
+                        size="sm"
+                        error={showValidation && filledOptions.length < 2}
+                        className="flex-1 ml-2.5"
                       />
                       {options.length > 2 ? (
                         <Pressable
@@ -293,19 +266,13 @@ export default function CreatePollScreen() {
                       >
                         How many can they pick?
                       </Text>
-                      <TextInput
+                      <Input
                         accessibilityLabel="Maximum selections"
                         keyboardType="number-pad"
                         value={maxSelections}
                         onChangeText={setMaxSelections}
-                        style={{
-                          backgroundColor: tokens.color.surface.card,
-                          borderColor: tokens.color.border.default,
-                          color: tokens.color.text.primary,
-                          width: 64,
-                          minHeight: 44,
-                        }}
-                        className="rounded-xl border px-3 text-sm font-bold text-center"
+                        size="sm"
+                        className="w-[64px]"
                       />
                     </View>
                   ) : null}
@@ -391,20 +358,12 @@ export default function CreatePollScreen() {
                 >
                   Closes on (optional)
                 </Text>
-                <TextInput
+                <Input
                   accessibilityLabel="Closing date, optional"
                   accessibilityHint="Type a date as year, month, day"
                   value={closesAt}
                   onChangeText={setClosesAt}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor={tokens.color.text.placeholder}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                    color: tokens.color.text.primary,
-                    minHeight: 48,
-                  }}
-                  className="rounded-xl border px-4 text-sm font-semibold"
                 />
               </View>
             </View>

@@ -27,9 +27,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Input } from '@/components/Input';
 import type { CommunityPoll, PollOption, PollResult } from '@/types/community-advanced';
 import { ProgressBar } from './CommunityPrimitives';
 import { Icon } from '@/components/Icon';
@@ -99,7 +100,7 @@ export function PollBallot({
         >
           Your answer
         </Text>
-        <TextInput
+        <Input
           accessibilityLabel="Your answer to this poll"
           accessibilityHint={
             poll.isAnonymous
@@ -108,19 +109,10 @@ export function PollBallot({
           }
           editable={poll.canVote}
           multiline
-          numberOfLines={5}
+          rows={4}
           value={openResponse}
           onChangeText={onOpenResponseChange}
           placeholder="Write as much or as little as you like"
-          placeholderTextColor={tokens.color.text.placeholder}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-            color: tokens.color.text.primary,
-            minHeight: 120,
-            textAlignVertical: 'top',
-          }}
-          className="rounded-2xl border px-4 py-3 text-sm font-semibold"
         />
       </View>
     );

@@ -24,7 +24,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -51,6 +51,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 const APPEAL_MINIMUM = 20;
 
@@ -400,17 +401,14 @@ export default function CreatorVerificationScreen() {
               <CreatorCard>
                 {isAppealing ? (
                   <>
-                    <TextInput
+                    <Input
                       accessibilityLabel="Why are you appealing?"
                       accessibilityHint={`At least ${APPEAL_MINIMUM} characters`}
                       value={appealReason}
                       onChangeText={setAppealReason}
                       multiline
+                      rows={3}
                       placeholder="Tell the review team what they should reconsider, and why."
-                      placeholderTextColor={tokens.color.text.disabled}
-                      style={{ color: tokens.color.text.primary, minHeight: 100 }}
-                      className="text-sm font-medium leading-6"
-                      textAlignVertical="top"
                     />
 
                     <Button

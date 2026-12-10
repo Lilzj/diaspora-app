@@ -68,6 +68,7 @@ export function SimpleJobForm({
           onChangeText={(title) => onChange({ title })}
           maxLength={200}
           testID="simple-job-title"
+          className="mb-4"
         />
 
         <SectionLabel>Kind of work</SectionLabel>
@@ -90,6 +91,7 @@ export function SimpleJobForm({
             onChangeText={(people) => onChange({ people })}
             keyboardType="number-pad"
             testID="simple-job-people"
+            className="mb-4"
           />
         </View>
 
@@ -107,6 +109,7 @@ export function SimpleJobForm({
           onChangeText={(payAmount) => onChange({ payAmount })}
           keyboardType="numeric"
           testID="simple-job-pay"
+          className="mb-4"
         />
         <CurrencyNote currency={currencyForResidence(residenceCountry)} />
         <View className="mt-3 mb-6">
@@ -128,6 +131,7 @@ export function SimpleJobForm({
             onChangeText={(lengthAmount) => onChange({ lengthAmount })}
             keyboardType="number-pad"
             testID="simple-job-length"
+            className="mb-4"
           />
         </View>
         <View className="mb-6">
@@ -144,8 +148,8 @@ export function SimpleJobForm({
           value={form.details}
           onChangeText={(details) => onChange({ details })}
           multiline
-          className="h-24 py-3"
-          textAlignVertical="top"
+          className="mb-4"
+          rows={3}
           testID="simple-job-details"
         />
 

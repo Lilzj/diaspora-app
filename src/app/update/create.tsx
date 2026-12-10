@@ -58,13 +58,14 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocationStore, getActiveLocation, locationLabel, hasCoordinate } from '@/store/location';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon, type IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
@@ -72,7 +73,6 @@ import { useNotification } from '@/providers/notification-provider';
 import { createPost, POST_BODY_MAX_LENGTH } from '@/lib/api/community-social-api';
 import { useAlertCapabilities, usePostCategories } from '@/hooks/community-social';
 import type { CommunityPostCategory, CommunityPostUrgency } from '@/types/community-social';
-import { useThemeTokens } from '@/design-system';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
@@ -196,7 +196,6 @@ export default function CreateUpdateScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
-  const tokens = useThemeTokens();
   // Held for this session only, as it always was: see `device-drafts`.
   const { bannerVisible: draftBannerVisible, save, restore, discard: discardDraft, clear: clearDraft } =
     useDeviceDraft<UpdateDraftData>('update');
@@ -478,15 +477,15 @@ export default function CreateUpdateScreen() {
             {message.length}/{POST_BODY_MAX_LENGTH}
           </Text>
         </View>
-        <TextInput
+        <Input
           placeholder="Share what is happening. Include times, streets, and specific details so neighbors can plan..."
           value={message}
           onChangeText={setMessage}
           maxLength={500}
           multiline
-          className="bg-surface-background border border-subtle rounded-2xl p-4 min-h-[120px] text-sm leading-relaxed text-content-strong mb-5"
-          placeholderTextColor={tokens.color.text.placeholder}
-          textAlignVertical="top"
+          rows={4}
+          accessibilityLabel="Alert Message"
+          className="mb-5"
         />
 
         {/* Urgency levels picker */}

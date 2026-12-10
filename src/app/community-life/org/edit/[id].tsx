@@ -228,7 +228,7 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView className="flex-1 px-5 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View className="pb-8">
-            <Input label="Name" value={form.name} onChangeText={(value) => update('name', value)} maxLength={200} />
+            <Input label="Name" value={form.name} onChangeText={(value) => update('name', value)} maxLength={200} className="mb-4" />
             <Input
               label="Summary"
               placeholder="The one line shown in the directory"
@@ -236,16 +236,16 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
               onChangeText={(value) => update('summary', value)}
               maxLength={400}
               multiline
-              className="h-20 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={2}
             />
             <Input
               label="Description (optional)"
               value={form.description}
               onChangeText={(value) => update('description', value)}
               multiline
-              className="h-40 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={5}
             />
             <Input
               label="Mission (optional)"
@@ -253,8 +253,8 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
               onChangeText={(value) => update('mission', value)}
               maxLength={4000}
               multiline
-              className="h-24 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={3}
             />
 
             <SectionLabel>Type of organisation</SectionLabel>
@@ -275,14 +275,15 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
             )}
 
             <SectionLabel className="mt-6">How to reach you</SectionLabel>
-            <Input label="Phone (optional)" value={form.phone} onChangeText={(value) => update('phone', value)} keyboardType="phone-pad" />
-            <Input label="WhatsApp (optional)" value={form.whatsApp} onChangeText={(value) => update('whatsApp', value)} keyboardType="phone-pad" />
+            <Input label="Phone (optional)" value={form.phone} onChangeText={(value) => update('phone', value)} keyboardType="phone-pad" className="mb-4" />
+            <Input label="WhatsApp (optional)" value={form.whatsApp} onChangeText={(value) => update('whatsApp', value)} keyboardType="phone-pad" className="mb-4" />
             <Input
               label="Email (optional)"
               value={form.email}
               onChangeText={(value) => update('email', value)}
               keyboardType="email-address"
               autoCapitalize="none"
+              className="mb-4"
             />
             <Input
               label="Website (optional)"
@@ -291,6 +292,7 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
               onChangeText={(value) => update('website', value)}
               keyboardType="url"
               autoCapitalize="none"
+              className="mb-4"
             />
 
             <SectionLabel className="mt-2">Social media</SectionLabel>
@@ -303,6 +305,7 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
                 onChangeText={(value) => update(field.key, value)}
                 keyboardType="url"
                 autoCapitalize="none"
+                className="mb-4"
               />
             ))}
 

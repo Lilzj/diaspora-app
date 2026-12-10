@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
@@ -38,6 +38,7 @@ import { CommunityUnavailablePanel } from '@/components/community-directory/Comm
 import { governanceWriteError } from '@/components/community-directory/CommunityGovernanceEditor';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import type { CommunityInitiative, CommunityInitiativeUpdate } from '@/types/community-directory';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -133,12 +134,6 @@ export default function CommunityInitiativeRoute() {
       // Shown below from `postUpdate.error`, in the server's words or as
       // "may have been saved" where no answer arrived. The draft is kept.
     }
-  };
-
-  const inputStyle = {
-    color: tokens.color.text.primary,
-    borderColor: tokens.color.border.default,
-    backgroundColor: tokens.color.surface.background,
   };
 
   const visibleParticipants = participants.data ?? [];
@@ -327,26 +322,25 @@ export default function CommunityInitiativeRoute() {
                 <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
                   Post an update
                 </Text>
-                <TextInput
+                <Input
+                  size="sm"
                   accessibilityLabel="Update title"
                   value={title}
                   onChangeText={setTitle}
                   maxLength={140}
                   placeholder="Title"
-                  placeholderTextColor={tokens.color.text.placeholder}
-                  style={inputStyle}
-                  className="rounded-xl border px-3 py-2.5 text-xs font-bold mb-2"
+                  className="mb-2"
                 />
-                <TextInput
+                <Input
+                  size="sm"
                   accessibilityLabel="What has happened"
                   value={body}
                   onChangeText={setBody}
                   multiline
+                  rows={2}
                   maxLength={4000}
                   placeholder="What has happened"
-                  placeholderTextColor={tokens.color.text.placeholder}
-                  style={[inputStyle, { minHeight: 80, textAlignVertical: 'top' }]}
-                  className="rounded-xl border px-3 py-2.5 text-xs font-semibold mb-2"
+                  className="mb-2"
                 />
 
                 {stillNeeded.length > 0 ? (

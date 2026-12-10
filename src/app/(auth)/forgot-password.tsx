@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
-import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import { forgotPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { Icon } from '@/components/Icon';
@@ -39,8 +39,6 @@ import { Icon } from '@/components/Icon';
  * is wrong would be the one in large type.
  */
 export default function ForgotPasswordScreen() {
-  const { tokens } = useTheme();
-
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [acknowledgement, setAcknowledgement] = useState<string | null>(null);
@@ -141,26 +139,21 @@ export default function ForgotPasswordScreen() {
 
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
 
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="mail-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="email-input"
-              placeholder="you@example.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="emailAddress"
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="Email address"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-              onSubmitEditing={handleSubmit}
-              returnKeyType="go"
-            />
-          </View>
+          <Input
+            leadingIcon="mail-outline"
+            testID="email-input"
+            placeholder="you@example.com"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            accessibilityLabel="Email address"
+            onSubmitEditing={handleSubmit}
+            returnKeyType="go"
+          />
 
           {error ? (
             <View accessibilityRole="alert" className="mt-4">

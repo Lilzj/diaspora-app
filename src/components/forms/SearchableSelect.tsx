@@ -12,10 +12,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import { DropdownList } from '@/components/forms/DropdownList';
 import { Icon, type IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { palettes } from '@/design-system/tokens';
 
 export interface SelectOption {
@@ -119,12 +120,12 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
             <Text className="text-xs text-content-muted px-3 py-3">{unavailableMessage}</Text>
           ) : (
             <>
-              <TextInput
+              <Input
+                variant="search"
                 value={term}
                 onChangeText={setTerm}
                 placeholder={searchPlaceholder}
-                placeholderTextColor={palettes.neutral[400]}
-                className="bg-surface-background rounded-xl px-3 py-2.5 text-sm text-content-primary mb-1"
+                className="mb-1"
               />
               <DropdownList testID={testID ? `${testID}-list` : undefined}>
                 {visible.map((option) => {

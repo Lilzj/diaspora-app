@@ -22,6 +22,7 @@
     "faint": "rgb(var(--color-faint) / <alpha-value>)",
     "subtle": "rgb(var(--color-subtle) / <alpha-value>)",
     "line": "rgb(var(--color-line) / <alpha-value>)",
+    "focus": "rgb(var(--color-focus) / <alpha-value>)",
     "money": "rgb(var(--color-money) / <alpha-value>)",
     "selection": {
       "chip": "rgb(var(--color-selection-chip) / <alpha-value>)",

@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
@@ -26,6 +26,7 @@ import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import { AnalyticsHeader, AnalyticsSection } from '@/components/analytics';
 import type { AnalyticsDefinition } from '@/types/analytics';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 'ok' | 'partial' | 'gap' }> =
   {
@@ -91,34 +92,13 @@ export default function AnalyticsDefinitionsScreen() {
       <AnalyticsHeader title="What the figures mean" subtitle={`${counts.total} definitions`} />
 
       <View className="px-5 pt-4">
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="flex-row items-center rounded-full border px-3.5 py-2.5"
-        >
-          <Icon name="search" size="xs" tone="muted" />
-          <TextInput
-            accessibilityLabel="Search definitions"
-            placeholder="Search figures"
-            placeholderTextColor={tokens.color.text.placeholder}
-            value={query}
-            onChangeText={setQuery}
-            style={{ color: tokens.color.text.primary }}
-            className="flex-1 ml-2 text-[13px] font-semibold"
-          />
-          {query.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              onPress={() => setQuery('')}
-              hitSlop={8}
-            >
-              <Icon name="close-circle" size="xs" tone="muted" />
-            </Pressable>
-          ) : null}
-        </View>
+        <Input
+          variant="search"
+          accessibilityLabel="Search definitions"
+          placeholder="Search figures"
+          value={query}
+          onChangeText={setQuery}
+        />
 
         <Text
           accessible

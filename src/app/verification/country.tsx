@@ -29,12 +29,13 @@
 //     invented a filename. The route needs a storage key.
 
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -244,7 +245,7 @@ export default function CountryVerificationScreen() {
           whatever was typed, so "United Kingdom" was submitted as `UN`.
         */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Target Country</Text>
-        <TextInput
+        <Input
           value={country ? `${country.flag} ${country.name}` : countryQuery}
           onChangeText={(next) => {
             setCountryCode(null);
@@ -252,7 +253,7 @@ export default function CountryVerificationScreen() {
           }}
           placeholder="Start typing, e.g. United Kingdom"
           accessibilityLabel="Target country, required"
-          className="bg-surface-card border border-subtle rounded-2xl p-4 mb-2 text-xs font-semibold text-content-strong"
+          className="mb-2"
         />
 
         {countryMatches.length > 0 && (
@@ -343,13 +344,14 @@ export default function CountryVerificationScreen() {
 
         {/* Additional notes */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Optional Additional Notes</Text>
-        <TextInput
+        <Input
           value={additionalNotes}
           onChangeText={(next) => setAdditionalNotes(next.slice(0, SUPPORTING_NOTES_MAX_LENGTH))}
           placeholder="Mention details that may speed up your review..."
           accessibilityLabel="Additional notes, optional"
-          className="bg-surface-card border border-subtle rounded-2xl p-4 mb-6 text-xs font-semibold text-content-strong min-h-[60px]"
+          className="mb-6"
           multiline
+          rows={1}
         />
 
         {submitError !== null && (

@@ -11,9 +11,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import {
   Card,
   ChipRow,
@@ -223,35 +224,18 @@ export default function CreateCampaignScreen() {
           {label}
           {options.required ? ' *' : ''}
         </Text>
-        <TextInput
+        <Input
           accessibilityLabel={`${label}${options.required ? ', required' : ', optional'}`}
           accessibilityHint={options.hint}
           value={value}
           onChangeText={onChange}
           multiline={options.multiline}
-          numberOfLines={options.multiline ? 6 : 1}
+          rows={4}
           keyboardType={options.keyboard ?? 'default'}
           maxLength={options.maxLength}
           placeholder={options.hint}
-          placeholderTextColor={tokens.color.text.placeholder}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: isMissing ? tokens.color.border.error : tokens.color.border.default,
-            color: tokens.color.text.primary,
-            minHeight: options.multiline ? 132 : 48,
-            textAlignVertical: options.multiline ? 'top' : 'center',
-          }}
-          className="rounded-xl border px-4 py-3 text-sm font-semibold"
+          error={isMissing ? 'This one is needed.' : undefined}
         />
-        {isMissing ? (
-          <Text
-            style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-bold mt-1"
-            accessibilityLiveRegion="polite"
-          >
-            This one is needed.
-          </Text>
-        ) : null}
       </View>
     );
   };

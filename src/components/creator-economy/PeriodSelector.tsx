@@ -15,12 +15,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { PERIOD_LABELS, isRangeQueryable } from '@/lib/domain/creator-economy';
 import { ANALYTICS_PERIODS, type AnalyticsPeriod, type AnalyticsRange } from '@/types/creator-economy';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { Input } from '@/components/Input';
 import { Sheet } from '@/components/overlays/AppModal';
 
 export function PeriodSelector({
@@ -163,22 +164,16 @@ function DateField({
       >
         {label}
       </Text>
-      <TextInput
+      <Input
+        size="sm"
         accessibilityLabel={`${label} date, year dash month dash day`}
         value={value}
         onChangeText={onChange}
         placeholder="2026-01-31"
-        placeholderTextColor={tokens.color.text.disabled}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="numbers-and-punctuation"
         maxLength={10}
-        style={{
-          backgroundColor: tokens.color.surface.background,
-          borderColor: tokens.color.border.default,
-          color: tokens.color.text.primary,
-        }}
-        className="rounded-2xl border px-4 py-3.5 text-sm font-semibold"
       />
     </View>
   );

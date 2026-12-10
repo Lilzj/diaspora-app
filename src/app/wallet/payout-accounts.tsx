@@ -32,7 +32,6 @@ import {
   Linking,
   ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -40,6 +39,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import { AccessGate, FinancialErrorInline, StatusBadge } from '@/components/financial';
 import { FinancialPermissions } from '@/lib/domain/financial-access';
@@ -296,7 +296,7 @@ export default function PayoutAccountsScreen() {
                 still never asks for your bank details.
               </Text>
 
-              <TextInput
+              <Input
                 accessibilityLabel={`Enter ${identityHint}`}
                 value={identity}
                 onChangeText={setIdentity}
@@ -304,12 +304,7 @@ export default function PayoutAccountsScreen() {
                 autoCorrect={false}
                 keyboardType="email-address"
                 placeholder="name@example.com"
-                placeholderTextColor={tokens.color.text.placeholder}
-                style={{
-                  color: tokens.color.text.primary,
-                  borderColor: tokens.color.border.default,
-                }}
-                className="rounded-2xl border px-4 py-3 mt-3 text-sm font-semibold"
+                className="mt-3"
               />
 
               <View className="flex-row gap-2 mt-3">

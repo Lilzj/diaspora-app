@@ -42,6 +42,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
         placeholder="e.g. Spacious 2-Bed Flat Near City Centre"
         value={title}
         onChangeText={setTitle}
+        className="mb-4"
       />
 
       {/* Required by the server, and genuinely distinct from the
@@ -54,6 +55,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
         value={summary}
         onChangeText={setSummary}
         maxLength={200}
+        className="mb-4"
       />
 
       <Input
@@ -62,8 +64,8 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
         value={description}
         onChangeText={setDescription}
         multiline
-        numberOfLines={4}
-        className="h-24"
+        className="mb-4"
+        rows={3}
       />
 
       {/* Rooms count selects */}
@@ -151,6 +153,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
         placeholder="e.g. Non-smoking home, Quiet hours after 10 PM, No pets allowed"
         value={houseRulesText}
         onChangeText={setHouseRulesText}
+        className="mb-4"
       />
 
       {/* Lifestyle Match Badges Select checklist */}

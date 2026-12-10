@@ -20,9 +20,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -296,7 +297,7 @@ export default function MembershipApplyScreen() {
                       {question.label}
                       {question.required ? ' *' : ''}
                     </Text>
-                    <TextInput
+                    <Input
                       accessibilityLabel={`${question.label}${question.required ? ', required' : ', optional'}`}
                       accessibilityHint={question.hint}
                       value={value}
@@ -304,29 +305,10 @@ export default function MembershipApplyScreen() {
                         setAnswers((current) => ({ ...current, [question.id]: text }))
                       }
                       multiline={question.multiline}
-                      numberOfLines={question.multiline ? 4 : 1}
+                      rows={3}
                       placeholder={question.hint}
-                      placeholderTextColor={tokens.color.text.placeholder}
-                      style={{
-                        backgroundColor: tokens.color.surface.card,
-                        borderColor: isMissing
-                          ? tokens.color.border.error
-                          : tokens.color.border.default,
-                        color: tokens.color.text.primary,
-                        minHeight: question.multiline ? 96 : 48,
-                        textAlignVertical: question.multiline ? 'top' : 'center',
-                      }}
-                      className="rounded-xl border px-4 py-3 text-sm font-semibold"
+                      error={isMissing ? 'Please answer this before sending.' : undefined}
                     />
-                    {isMissing ? (
-                      <Text
-                        style={{ color: tokens.color.error.default }}
-                        className="text-[11px] font-bold mt-1"
-                        accessibilityLiveRegion="polite"
-                      >
-                        Please answer this before sending.
-                      </Text>
-                    ) : null}
                   </View>
                 );
               })}

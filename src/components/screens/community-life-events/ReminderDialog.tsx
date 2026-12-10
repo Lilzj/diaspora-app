@@ -2,10 +2,10 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TextInput } from 'react-native';
+import { View } from 'react-native';
 import { Dialog } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
-import { useThemeTokens } from '@/design-system';
+import { Input } from '@/components/Input';
 import type { EventsCalendar } from '@/components/screens/community-life-events/useEventsCalendar';
 
 interface ReminderDialogProps {
@@ -13,7 +13,6 @@ interface ReminderDialogProps {
 }
 
 export function ReminderDialog({ calendar }: ReminderDialogProps) {
-  const tokens = useThemeTokens();
   const {
     selectedDateStr, reminderModalOpen, setReminderModalOpen, reminderText, setReminderText,
     handleAddReminder,
@@ -45,15 +44,14 @@ export function ReminderDialog({ calendar }: ReminderDialogProps) {
         </View>
       }
     >
-      <TextInput
+      <Input
         placeholder="e.g. Call embassy to check visa status..."
-        placeholderTextColor={tokens.color.text.placeholder}
         value={reminderText}
         onChangeText={setReminderText}
         accessibilityLabel="Reminder"
-        className="bg-surface-background border border-subtle rounded-xl p-4 text-sm font-semibold"
-        style={{ color: tokens.color.text.primary, minHeight: 88, textAlignVertical: 'top' }}
         multiline
+        size="sm"
+        rows={3}
       />
     </Dialog>
   );

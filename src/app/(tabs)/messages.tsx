@@ -6,7 +6,7 @@
 import React, { useEffect, useCallback, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import {
-  View, Text, TouchableOpacity, TextInput, RefreshControl,
+  View, Text, TouchableOpacity, RefreshControl,
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,11 +24,12 @@ import { ConversationCard } from '@/components/conversation/ConversationCard';
 import { InboxFilterBar } from '@/components/conversation/InboxFilterBar';
 import { ConversationEmptyState } from '@/components/conversation/ConversationEmptyState';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
 import { Skeleton } from '@/components/Skeleton';
 import type { Conversation, InboxFilter } from '@/types/conversation';
-import { fixedColours, palettes, useThemeTokens } from '@/design-system';
+import { fixedColours, palettes } from '@/design-system';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 
 export default function MessagesScreen() {
@@ -36,7 +37,6 @@ export default function MessagesScreen() {
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
 
-  const tokens = useThemeTokens();
   const { showAlert } = useNotification();
   const { isAuthenticated } = useAuthStore();
   const {
@@ -222,26 +222,12 @@ export default function MessagesScreen() {
         </View>
 
         {/* Search */}
-        <View className="bg-surface-muted rounded-2xl flex-row items-center px-4 py-2.5 border border-subtle">
-          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search conversations..."
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={{ flex: 1, fontSize: 14, color: tokens.color.text.primary, padding: 0 }}
-          />
-          {searchQuery ? (
-            <TouchableOpacity
-              onPress={() => setSearchQuery('')}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-            >
-              <Icon name="close" size="xs" tone="faint" style={{ marginLeft: 4 }} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <Input
+          variant="search"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search conversations..."
+        />
       </View>
 
       {/* Filter bar */}

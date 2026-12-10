@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, TextInput } from 'react-native';
+import { View, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
-import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import {
   callingCodeForCountry,
   composeE164,
@@ -50,8 +50,6 @@ import {
  * on file is consistent with the country the member says they live in.
  */
 export default function PhoneScreen() {
-  const { tokens } = useTheme();
-
   const params = useLocalSearchParams<{
     fullName: string;
     email: string;
@@ -133,32 +131,28 @@ export default function PhoneScreen() {
             {residence.name} phone number
           </Text>
 
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            {/* Fixed, and visibly so. Not a disabled dropdown — there is nothing
-                to open, because the country of residence already answered this. */}
-            <View
-              className="flex-row items-center pr-3 border-r border-subtle"
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            >
-              <Text className="text-xl mr-1.5">{residence.flag}</Text>
-              <Text className="text-base font-semibold text-content-strong">{callingCode}</Text>
-            </View>
-
-            <TextInput
-              testID="national-number-input"
-              placeholder="7700 900123"
-              value={nationalNumber}
-              onChangeText={setNationalNumber}
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-              className="flex-1 text-base font-semibold pl-3"
-              accessibilityLabel={`Phone number in ${residence.name}, country code ${callingCode}`}
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-          </View>
+          <Input
+            leading={
+              // Fixed, and visibly so. Not a disabled dropdown — there is nothing
+              // to open, because the country of residence already answered this.
+              <View
+                className="flex-row items-center pr-3 border-r border-subtle"
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              >
+                <Text className="text-xl mr-1.5">{residence.flag}</Text>
+                <Text className="text-base font-semibold text-content-strong">{callingCode}</Text>
+              </View>
+            }
+            testID="national-number-input"
+            placeholder="7700 900123"
+            value={nationalNumber}
+            onChangeText={setNationalNumber}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            accessibilityLabel={`Phone number in ${residence.name}, country code ${callingCode}`}
+          />
 
           {/* Said plainly, because a member who wanted to use their old number
               deserves to know why they cannot rather than assuming the field is

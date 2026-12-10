@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router, useFocusEffect } from 'expo-router';
@@ -8,6 +8,7 @@ import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { useMyVerifications, useSubmitAppeal } from '@/hooks/trust';
 import { APPEAL_REASON_MIN_LENGTH, isAppealAlreadyOpenError, trustErrorMessage } from '@/lib/api/trust-api';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
@@ -404,13 +405,14 @@ export default function AccessGatewayScreen() {
                     <Text className="text-sm font-bold text-content-strong mb-3">Submit Appeal Request</Text>
                     
                     <Text className="text-xs text-content-faint font-bold uppercase mb-2">Appeal Explanation</Text>
-                    <TextInput
+                    <Input
                       value={appealExplanation}
                       onChangeText={setAppealExplanation}
                       placeholder="Detail why you believe the decision was incorrect..."
+                      accessibilityLabel="Appeal Explanation"
                       multiline
-                      numberOfLines={4}
-                      className="bg-surface-background border border-subtle rounded-2xl p-4 text-xs font-bold text-content-strong mb-4 min-h-[80px]"
+                      rows={2}
+                      className="mb-4"
                     />
 
                     {/* File picker simulation */}
@@ -548,13 +550,14 @@ export default function AccessGatewayScreen() {
                   <Text className="text-sm font-bold text-content-strong mb-3">Appeal this suspension</Text>
 
                   <Text className="text-xs text-content-faint font-bold uppercase mb-2">Why it is a mistake</Text>
-                  <TextInput
+                  <Input
                     value={appealExplanation}
                     onChangeText={setAppealExplanation}
                     placeholder="Tell us why you think this suspension is a mistake"
+                    accessibilityLabel="Why it is a mistake"
                     multiline
-                    numberOfLines={4}
-                    className="bg-surface-background border border-subtle rounded-2xl p-4 text-xs font-bold text-content-strong mb-4 min-h-[80px]"
+                    rows={2}
+                    className="mb-4"
                   />
 
                   <View className="flex-row gap-2">

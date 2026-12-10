@@ -257,16 +257,15 @@ export default function EditGuideScreen() {
         contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
-        <Input label="Title" value={title} onChangeText={setTitle} maxLength={GUIDE_TITLE_MAX_LENGTH} />
+        <Input label="Title" value={title} onChangeText={setTitle} maxLength={GUIDE_TITLE_MAX_LENGTH} className="mb-4" />
         <Input
           label="Summary (optional)"
           value={summary}
           onChangeText={setSummary}
           multiline
-          numberOfLines={3}
           maxLength={GUIDE_SUMMARY_MAX_LENGTH}
-          className="h-20"
-          textAlignVertical="top"
+          className="mb-4"
+          rows={2}
         />
 
         {/* The shared dropdown with search (14 Oct 2026); it was a chip wall. */}
@@ -287,6 +286,7 @@ export default function EditGuideScreen() {
           value={tagsText}
           onChangeText={setTagsText}
           autoCapitalize="none"
+          className="mb-4"
         />
 
         <Text className="mb-2 text-sm font-medium text-content-muted">Cover photo</Text>
@@ -327,6 +327,7 @@ export default function EditGuideScreen() {
               label={`Section ${sectionIndex + 1} title`}
               value={section.title}
               onChangeText={(text) => updateSection(section.sectionId, (s) => ({ ...s, title: text }))}
+              className="mb-4"
             />
             {section.blocks.map((block) => {
               const label = TEXT_KINDS[block.kind];
@@ -349,8 +350,8 @@ export default function EditGuideScreen() {
                     }))
                   }
                   multiline
-                  textAlignVertical="top"
-                  className="min-h-24"
+                  className="mb-4"
+                  rows={3}
                 />
               );
             })}

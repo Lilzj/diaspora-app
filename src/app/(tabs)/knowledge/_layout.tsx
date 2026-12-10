@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Slot, usePathname, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { FeatureGate } from '@/components/FeatureGate';
 import { Icon, type IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Tabs } from '@/components/Tabs';
 import { useThemeTokens } from '@/design-system';
@@ -112,26 +113,13 @@ export default function KnowledgeLayout() {
         </View>
 
         {/* Dedicated Search Input Bar */}
-        <View className="flex-row items-center h-12 bg-surface-background border border-subtle rounded-2xl px-4 mb-3">
-          <Icon name="search" size="xs" tone="faint" style={{ marginRight: 8 }} />
-          <TextInput
-            placeholder="Search guides, alerts, or contributors..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            className="flex-1 text-xs font-semibold text-content-strong h-full"
-            placeholderTextColor={tokens.color.text.placeholder}
-          />
-          {searchQuery ? (
-            <TouchableOpacity
-              onPress={() => setSearchQuery('')}
-              className="p-1"
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-            >
-              <Icon name="close" size="xs" tone="faint" />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <Input
+          variant="search"
+          placeholder="Search guides, alerts, or contributors..."
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          className="mb-3"
+        />
 
         {/* Filter Chips Horizontal Rows */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">

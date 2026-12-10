@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform, TextInput, Animated, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
@@ -659,22 +659,21 @@ export default function PostScreen() {
               <Text className="text-sm text-content-muted mb-6 leading-relaxed">
                 Provide foundational details about your service so that community members can discover your brand in directory searches.
               </Text>
-              
               <Input
                 label="Business or Service Name"
                 placeholder="e.g. Mama Afrika Kitchen"
                 value={businessName}
                 onChangeText={setBusinessName}
+                className="mb-4"
               />
-              
               <Input
                 label="Short Description"
                 placeholder="Describe your dishes, services, background or specialty..."
                 value={description}
                 onChangeText={setDescription}
                 multiline
-                numberOfLines={4}
-                className="h-28"
+                className="mb-4"
+                rows={3}
               />
 
               {/* One dropdown with search for every category in the app (14 Oct
@@ -732,6 +731,7 @@ export default function PostScreen() {
                 placeholder="e.g. Royal Road, next to the market"
                 value={addressLine}
                 onChangeText={setAddressLine}
+                className="mb-4"
               />
               <TouchableOpacity
                 disabled={isPinning}
@@ -758,6 +758,7 @@ export default function PostScreen() {
                 value={website}
                 onChangeText={setWebsite}
                 keyboardType="url"
+                className="mb-4"
               />
 
               {/* Expandable Social Links */}
@@ -779,24 +780,28 @@ export default function PostScreen() {
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
+                    className="mb-4"
                   />
                   <Input
                     label="Instagram Account"
                     placeholder="@mamaafrikakitchen"
                     value={instagram}
                     onChangeText={setInstagram}
+                    className="mb-4"
                   />
                   <Input
                     label="Facebook Page Url"
                     placeholder="facebook.com/mamaafrikakitchen"
                     value={facebook}
                     onChangeText={setFacebook}
+                    className="mb-4"
                   />
                   <Input
                     label="TikTok Handler"
                     placeholder="@mamaafrikacooking"
                     value={tiktok}
                     onChangeText={setTiktok}
+                    className="mb-4"
                   />
                 </View>
               )}
@@ -852,6 +857,7 @@ export default function PostScreen() {
                   placeholder="e.g. Men’s haircut, or Egusi soup"
                   value={newServiceName}
                   onChangeText={setNewServiceName}
+                  className="mb-4"
                 />
                 <View className="flex-row gap-3">
                   <View className="flex-1">
@@ -861,6 +867,7 @@ export default function PostScreen() {
                       value={newMinPrice}
                       onChangeText={setNewMinPrice}
                       keyboardType="numeric"
+                      className="mb-4"
                     />
                   </View>
                   <View className="flex-1">
@@ -870,6 +877,7 @@ export default function PostScreen() {
                       value={newMaxPrice}
                       onChangeText={setNewMaxPrice}
                       keyboardType="numeric"
+                      className="mb-4"
                     />
                   </View>
                 </View>
@@ -999,17 +1007,9 @@ export default function PostScreen() {
                   <View className="flex-row items-center">
                     {!dayItem.closed ? (
                       <View className="flex-row items-center">
-                        <TextInput
-                          value={dayItem.open}
-                          onChangeText={(v) => updateDayHour(idx, 'open', v)}
-                          className="bg-surface-muted border border-subtle rounded px-2 py-1 text-xs font-bold text-center w-12"
-                        />
+                        <Input size="sm" value={dayItem.open} onChangeText={(v) => updateDayHour(idx, 'open', v)} className="w-[76px]" />
                         <Text className="text-content-faint mx-1">—</Text>
-                        <TextInput
-                          value={dayItem.close}
-                          onChangeText={(v) => updateDayHour(idx, 'close', v)}
-                          className="bg-surface-muted border border-subtle rounded px-2 py-1 text-xs font-bold text-center w-12"
-                        />
+                        <Input size="sm" value={dayItem.close} onChangeText={(v) => updateDayHour(idx, 'close', v)} className="w-[76px]" />
                       </View>
                     ) : (
                       <Text className="text-xs font-bold text-content-faint">CLOSED</Text>

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   FlatList,
   ActivityIndicator,
   ScrollView,
@@ -21,12 +20,12 @@ import {
   UNKNOWN_LOCATION,
 } from '@/store/location';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { resolveAddress, suggestAddresses, type AddressSuggestion } from '@/lib/maps/address-search';
 import { newIdempotencyKey } from '@/lib/domain/idempotency';
 import { countryByCode } from '@/lib/platform/calling-code';
 import { useNotification } from '@/providers/notification-provider';
 import { ListState } from '@/components/ListState';
-import { useThemeTokens } from '@/design-system';
 import { useSavedPlaces, useSavePlace } from '@/hooks/saved-places';
 import { DEFAULT_SAVED_LABELS } from '@/lib/location/saved-places';
 import { palettes } from '@/design-system/tokens';
@@ -37,7 +36,6 @@ interface GlobalLocationSelectorProps {
 }
 
 export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelectorProps) {
-  const tokens = useThemeTokens();
   const store = useLocationStore();
 
   // The places the profile holds. Read only while the sheet is open: it is a
@@ -288,28 +286,15 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           )}
 
           {/* Search Input */}
-          <View className="flex-row items-center bg-surface-muted rounded-2xl h-14 px-4 mb-4 border border-subtle/50">
-            <Icon name="search" size="sm" tone="faint" style={{ marginRight: 12 }} />
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Search country, city, or neighborhood..."
-              placeholderTextColor={tokens.color.text.placeholder}
-              className="flex-1 text-sm font-semibold text-content-strong h-full"
-              autoCorrect={false}
-              accessibilityLabel="Location search input"
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity
-                onPress={() => setSearchQuery('')}
-                accessibilityRole="button"
-                accessibilityLabel="Clear search"
-                className="p-1"
-              >
-                <Icon name="close-circle" size="xs" tone="faint" />
-              </TouchableOpacity>
-            )}
-          </View>
+          <Input
+            variant="search"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search country, city, or neighborhood..."
+            autoCorrect={false}
+            accessibilityLabel="Location search input"
+            className="mb-4"
+          />
 
           {/* Lists Container */}
           <View className="flex-1">

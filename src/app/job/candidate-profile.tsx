@@ -220,6 +220,7 @@ export default function CandidateProfileScreen() {
             value={headline}
             onChangeText={setHeadline}
             maxLength={HEADLINE_MAX_LENGTH}
+            className="mb-4"
           />
 
           <Input
@@ -228,8 +229,8 @@ export default function CandidateProfileScreen() {
             value={summary}
             onChangeText={setSummary}
             multiline
-            className="h-32 py-3"
-            textAlignVertical="top"
+            className="mb-4"
+            rows={4}
           />
 
           <Input
@@ -239,6 +240,7 @@ export default function CandidateProfileScreen() {
             onChangeText={setCountryCode}
             autoCapitalize="characters"
             maxLength={2}
+            className="mb-4"
           />
 
           <Input
@@ -246,6 +248,7 @@ export default function CandidateProfileScreen() {
             placeholder="Manchester"
             value={cityName}
             onChangeText={setCityName}
+            className="mb-4"
           />
 
           {/* Neither field exists on the create request. Offering them on the
@@ -275,6 +278,7 @@ export default function CandidateProfileScreen() {
                   value={noticePeriodDays}
                   onChangeText={setNoticePeriodDays}
                   keyboardType="number-pad"
+                  className="mb-4"
                 />
               </View>
             </>

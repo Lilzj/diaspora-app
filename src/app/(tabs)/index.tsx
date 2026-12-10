@@ -32,12 +32,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ScrollView, View, Text, TextInput, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { Input } from '@/components/Input';
 import { SectionHeader } from '@/components/SectionHeader';
 import { seeAllDestination } from '@/lib/platform/see-all-routes';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -57,7 +58,6 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { feedbackFor, useHomeFeed, useRecommendationFeedback } from '@/hooks/recommendations';
 import { routeForRecommendation } from '@/lib/api/recommendations-api';
 import type { FeedSection, Recommendation } from '@/types/recommendations';
-import { fixedColours, useThemeTokens } from '@/design-system';
 import { readSearch } from '@/lib/platform/search-intent';
 import { resolveSearch } from '@/lib/platform/search-place';
 import { outsideMessage, searchAtHome, sentenceParams } from '@/lib/platform/search-sentence';
@@ -107,7 +107,6 @@ export default function HomeScreen() {
   // with plain rules (no AI), finds its place, and opens Discover on the right
   // tab, already filtered. See `lib/search-intent.ts` and `lib/search-place.ts`.
   // The examples rotate, and name the member's own town where the app knows it.
-  const tokens = useThemeTokens();
   const homeTown = activeLocation.cityName?.trim();
   const placeholders = [
     'Try “hair braiding near me”',
@@ -309,40 +308,30 @@ export default function HomeScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={refresh} />
         }
       >
-        {/* Styled High-Elevation Search Bar */}
+        {/* Search Bar */}
         <View className="px-6 my-4">
           <TourSpotlight spotlightKey="search_button" style={{ width: '100%' }}>
-            <View
-              className="w-full h-14 bg-surface-card rounded-2xl border border-faint flex-row items-center pl-4 pr-2"
-              style={{
-                shadowColor: fixedColours.black,
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.05,
-                shadowRadius: 10,
-                elevation: 4,
-              }}
-            >
-              <Icon name="search" size="sm" tone="faint" style={{ marginRight: 12 }} />
-              <TextInput
-                testID="home-search-input"
-                value={searchText}
-                onChangeText={changeSearchText}
-                placeholder={placeholders[placeholderIdx]}
-                placeholderTextColor={tokens.color.text.placeholder}
-                returnKeyType="search"
-                onSubmitEditing={submitSearch}
-                editable={!isReadingSearch}
-                autoCorrect={false}
-                accessibilityLabel="Search services, homes and jobs"
-                accessibilityHint="Type what you need and where, for example jobs near me"
-                className="flex-1 h-full text-sm font-semibold text-content-strong"
-              />
-              {isReadingSearch ? (
-                <ActivityIndicator className="px-3" />
-              ) : searchText.trim() ? (
-                <Button label="Search" size="sm" fullWidth={false} onPress={submitSearch} />
-              ) : null}
-            </View>
+            <Input
+              variant="search"
+              size="md"
+              testID="home-search-input"
+              value={searchText}
+              onChangeText={changeSearchText}
+              placeholder={placeholders[placeholderIdx]}
+              returnKeyType="search"
+              onSubmitEditing={submitSearch}
+              editable={!isReadingSearch}
+              autoCorrect={false}
+              accessibilityLabel="Search services, homes and jobs"
+              accessibilityHint="Type what you need and where, for example jobs near me"
+              trailing={
+                isReadingSearch ? (
+                  <ActivityIndicator className="px-3" />
+                ) : searchText.trim() ? (
+                  <Button label="Search" size="sm" fullWidth={false} onPress={submitSearch} />
+                ) : null
+              }
+            />
           </TourSpotlight>
 
           {outsideNotice ? (

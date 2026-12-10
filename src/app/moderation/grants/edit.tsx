@@ -8,18 +8,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
+import { Input } from '@/components/Input';
 import { ListError, type ListMessage } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Toggle } from '@/components/Toggle';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import { useAdminGrants, useGrantAdminActions } from '@/hooks/grant-admin';
 import { isGrantAdminRefusal } from '@/lib/creator/grant-admin-api';
@@ -54,21 +54,19 @@ function Field({
   placeholder?: string;
   testID?: string;
 }) {
-  const { tokens } = useTheme();
   return (
     <View className="mb-4">
       <Text className="text-xs font-bold text-content-primary mb-1.5">{label}</Text>
-      <TextInput
+      <Input
         testID={testID}
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
         multiline={multiline}
+        rows={2}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         placeholder={placeholder}
-        placeholderTextColor={tokens.color.text.placeholder}
-        style={{ color: tokens.color.text.primary, minHeight: multiline ? 88 : undefined, textAlignVertical: multiline ? 'top' : 'center' }}
-        className="bg-surface-card border border-subtle rounded-xl px-3.5 py-3 text-sm"
       />
       {hint ? <Text className="text-[11px] text-content-muted mt-1">{hint}</Text> : null}
     </View>

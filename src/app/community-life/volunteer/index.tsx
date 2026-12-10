@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -24,6 +24,7 @@ import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { VolunteerOpportunity } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 const CAUSES = [
   { value: '', label: 'All causes' },
@@ -105,25 +106,14 @@ export default function VolunteerListScreen() {
           }}
           className="border-b px-5 py-3"
         >
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.elevated,
-              borderColor: tokens.color.border.default,
-            }}
-            className="flex-row items-center rounded-full border px-4"
-          >
-            <Icon name="search" size="xs" tone="muted" />
-            <TextInput
-              accessibilityLabel="Search volunteer opportunities"
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Stewarding, teaching, driving…"
-              placeholderTextColor={tokens.color.text.placeholder}
-              returnKeyType="search"
-              style={{ color: tokens.color.text.primary, minHeight: 44 }}
-              className="flex-1 ml-2 text-sm font-semibold"
-            />
-          </View>
+          <Input
+            variant="search"
+            accessibilityLabel="Search volunteer opportunities"
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Stewarding, teaching, driving…"
+            returnKeyType="search"
+          />
         </View>
       }
       list={{

@@ -501,21 +501,20 @@ export default function CreateJobScreen() {
 
           {step === 1 ? (
             <View className="pb-8">
-              <Input
+              <Input className="mb-4"
                 label="Job title"
                 placeholder="Care assistant, Curepipe"
                 value={form.title}
                 onChangeText={(value) => update('title', value)}
                 maxLength={200}
               />
-              <Input
+              <Input className="mb-4"
                 label="Description"
                 placeholder="What the work is, the hours, and who you are looking for"
                 value={form.description}
                 onChangeText={(value) => update('description', value)}
                 multiline
-                className="h-32 py-3"
-                textAlignVertical="top"
+                rows={4}
               />
 
               <SectionLabel>Pay (optional)</SectionLabel>
@@ -525,7 +524,7 @@ export default function CreateJobScreen() {
               </Text>
               <View className="flex-row gap-2">
                 <View className="flex-1">
-                  <Input
+                  <Input className="mb-4"
                     label="From"
                     placeholder="18000"
                     value={form.payMinimum}
@@ -534,7 +533,7 @@ export default function CreateJobScreen() {
                   />
                 </View>
                 <View className="flex-1">
-                  <Input
+                  <Input className="mb-4"
                     label="To (optional)"
                     placeholder="22000"
                     value={form.payMaximum}
@@ -550,7 +549,7 @@ export default function CreateJobScreen() {
               </View>
 
               <View className="mt-6">
-                <Input
+                <Input className="mb-4"
                   label="How many people you are hiring"
                   placeholder="1"
                   value={form.vacancies}

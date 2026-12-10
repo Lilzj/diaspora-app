@@ -39,7 +39,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import {
@@ -56,6 +56,7 @@ import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CommunityEntityType, CommunitySearchResult } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 const TYPE_FILTERS: { value: CommunityEntityType | 'all'; label: string }[] = [
   { value: 'all', label: 'Everything' },
@@ -168,37 +169,16 @@ export default function CommunitySearchScreen() {
           }}
           className="border-b px-5 py-3"
         >
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.elevated,
-              borderColor: tokens.color.border.default,
-            }}
-            className="flex-row items-center rounded-full border px-4"
-          >
-            <Icon name="search" size="xs" tone="muted" />
-            <TextInput
-              accessibilityLabel="Search events, organisations, membership, fundraising, volunteering and polls"
-              accessibilityHint="Type at least two letters"
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Events, groups, causes, polls…"
-              placeholderTextColor={tokens.color.text.placeholder}
-              returnKeyType="search"
-              autoFocus
-              style={{ color: tokens.color.text.primary, minHeight: 44 }}
-              className="flex-1 ml-2 text-sm font-semibold"
-            />
-            {query.length > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Clear search"
-                hitSlop={14}
-                onPress={() => setQuery('')}
-              >
-                <Icon name="close-circle" size="xs" tone="muted" />
-              </Pressable>
-            ) : null}
-          </View>
+          <Input
+            variant="search"
+            accessibilityLabel="Search events, organisations, membership, fundraising, volunteering and polls"
+            accessibilityHint="Type at least two letters"
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Events, groups, causes, polls…"
+            returnKeyType="search"
+            autoFocus
+          />
         </View>
       }
     >

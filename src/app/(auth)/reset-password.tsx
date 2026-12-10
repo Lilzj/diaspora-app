@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
-import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import { forgotPassword, resetPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { meetsPasswordRules } from '@/lib/domain/password-policy';
@@ -24,7 +24,6 @@ import { Icon } from '@/components/Icon';
  * chose, which is also the only way to confirm it took.
  */
 export default function ResetPasswordScreen() {
-  const { tokens } = useTheme();
   const params = useLocalSearchParams<{ email?: string }>();
 
   const [email, setEmail] = useState(params.email ?? '');
@@ -146,43 +145,33 @@ export default function ResetPasswordScreen() {
           {/* Prefilled from the previous screen, and still editable: a member who
               mistyped their address there should not have to start over. */}
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="mail-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="email-input"
-              placeholder="you@example.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="Email address"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-          </View>
+          <Input
+            leadingIcon="mail-outline"
+            testID="email-input"
+            placeholder="you@example.com"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            accessibilityLabel="Email address"
+          />
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">
             Recovery code
           </Text>
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="keypad-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="code-input"
-              placeholder="123456"
-              value={code}
-              onChangeText={(next) => setCode(next.replace(/[^0-9]/g, '').slice(0, 6))}
-              keyboardType="number-pad"
-              autoComplete="sms-otp"
-              textContentType="oneTimeCode"
-              maxLength={6}
-              className="flex-1 text-base font-semibold ml-2 tracking-[8px]"
-              accessibilityLabel="Six-digit recovery code"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-          </View>
+          <Input
+            leadingIcon="keypad-outline"
+            testID="code-input"
+            placeholder="123456"
+            value={code}
+            onChangeText={(next) => setCode(next.replace(/[^0-9]/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            autoComplete="sms-otp"
+            textContentType="oneTimeCode"
+            maxLength={6}
+            accessibilityLabel="Six-digit recovery code"
+          />
 
           <View className="flex-row items-center justify-between mt-2">
             {resent ? (
@@ -213,64 +202,51 @@ export default function ResetPasswordScreen() {
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">
             New password
           </Text>
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="lock-closed-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="password-input"
-              placeholder="Your new password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!isPasswordVisible}
-              autoCapitalize="none"
-              autoComplete="new-password"
-              textContentType="newPassword"
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="New password"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-            <TouchableOpacity
-              testID="toggle-password"
-              onPress={() => setIsPasswordVisible((visible) => !visible)}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
-            >
-              <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size="xs" tone="muted" />
-            </TouchableOpacity>
-          </View>
+          <Input
+            leadingIcon="lock-closed-outline"
+            testID="password-input"
+            placeholder="Your new password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!isPasswordVisible}
+            autoCapitalize="none"
+            autoComplete="new-password"
+            textContentType="newPassword"
+            accessibilityLabel="New password"
+            trailing={
+              <TouchableOpacity
+                testID="toggle-password"
+                onPress={() => setIsPasswordVisible((visible) => !visible)}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+              >
+                <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size="sm" tone="muted" />
+              </TouchableOpacity>
+            }
+          />
 
           <PasswordRequirements password={password} />
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">
             Confirm new password
           </Text>
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="lock-closed-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="confirm-input"
-              placeholder="Type it again"
-              value={confirmation}
-              onChangeText={setConfirmation}
-              secureTextEntry={!isPasswordVisible}
-              autoCapitalize="none"
-              autoComplete="new-password"
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="Confirm new password"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-              onSubmitEditing={handleSubmit}
-              returnKeyType="go"
-            />
-          </View>
-
-          {/* Said as it happens rather than on submit. A mismatch the member can
-              see while both fields are still on screen costs nothing to fix. */}
-          {confirmation.length > 0 && !passwordsMatch ? (
-            <Text className="text-error-default text-xs font-semibold mt-2">
-              These two do not match.
-            </Text>
-          ) : null}
+          <Input
+            leadingIcon="lock-closed-outline"
+            testID="confirm-input"
+            placeholder="Type it again"
+            value={confirmation}
+            onChangeText={setConfirmation}
+            secureTextEntry={!isPasswordVisible}
+            autoCapitalize="none"
+            autoComplete="new-password"
+            accessibilityLabel="Confirm new password"
+            onSubmitEditing={handleSubmit}
+            returnKeyType="go"
+            // Said as it happens rather than on submit. A mismatch the member can
+            // see while both fields are still on screen costs nothing to fix.
+            error={confirmation.length > 0 && !passwordsMatch ? 'These two do not match.' : undefined}
+          />
 
           {error ? (
             <View accessibilityRole="alert" className="mt-4">

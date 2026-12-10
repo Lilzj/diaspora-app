@@ -45,6 +45,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
         value={rent}
         onChangeText={setRent}
         keyboardType="numeric"
+        className="mb-4"
       />
 
       <Input
@@ -53,6 +54,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
         value={deposit}
         onChangeText={setDeposit}
         keyboardType="numeric"
+        className="mb-4"
       />
 
       {/* Utility switches */}

@@ -49,6 +49,7 @@
     --color-faint:                243 244 248;    /* #F3F4F8 */
     --color-subtle:               229 231 239;    /* #E5E7EF */
     --color-line:                 200 204 216;    /* #C8CCD8 */
+    --color-focus:                15 17 23;       /* #0F1117 */
     --color-success:              21 128 61;      /* #15803D */
     --color-warning:              180 83 9;       /* #B45309 */
     --color-error:                185 28 28;      /* #B91C1C */
@@ -87,6 +88,7 @@
       --color-faint:                34 38 58;       /* #22263A */
       --color-subtle:               42 46 64;       /* #2A2E40 */
       --color-line:                 58 61 74;       /* #3A3D4A */
+      --color-focus:                245 246 250;    /* #F5F6FA */
       --color-success:              74 222 128;     /* #4ADE80 */
       --color-warning:              252 211 77;     /* #FCD34D */
       --color-error:                248 113 113;    /* #F87171 */

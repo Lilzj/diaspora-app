@@ -36,6 +36,7 @@ export function ContactStep({ contact }: ContactStepProps) {
         value={contactEmail}
         onChangeText={setContactEmail}
         keyboardType="email-address"
+        className="mb-4"
       />
 
       {/* Two options, not four, and the second one is "both". The

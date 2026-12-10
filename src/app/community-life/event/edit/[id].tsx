@@ -229,7 +229,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView className="flex-1 px-5 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View className="pb-8">
-            <Input label="Title" value={form.title} onChangeText={(value) => update('title', value)} maxLength={200} />
+            <Input label="Title" value={form.title} onChangeText={(value) => update('title', value)} maxLength={200} className="mb-4" />
             <Input
               label="Summary"
               placeholder="The one line shown on event cards"
@@ -237,16 +237,16 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
               onChangeText={(value) => update('summary', value)}
               maxLength={400}
               multiline
-              className="h-20 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={2}
             />
             <Input
               label="Description (optional)"
               value={form.description}
               onChangeText={(value) => update('description', value)}
               multiline
-              className="h-40 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={5}
             />
 
             <SectionLabel>Category</SectionLabel>
@@ -273,6 +273,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
                 value={form.capacity}
                 onChangeText={(value) => update('capacity', value)}
                 keyboardType="number-pad"
+                className="mb-4"
               />
               <Text className="text-xs text-content-muted -mt-2 mb-2 leading-relaxed">
                 Leave it empty for no limit.
@@ -287,14 +288,15 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
             />
 
             <SectionLabel className="mt-6">How to reach you</SectionLabel>
-            <Input label="Phone (optional)" value={form.phone} onChangeText={(value) => update('phone', value)} keyboardType="phone-pad" />
-            <Input label="WhatsApp (optional)" value={form.whatsApp} onChangeText={(value) => update('whatsApp', value)} keyboardType="phone-pad" />
+            <Input label="Phone (optional)" value={form.phone} onChangeText={(value) => update('phone', value)} keyboardType="phone-pad" className="mb-4" />
+            <Input label="WhatsApp (optional)" value={form.whatsApp} onChangeText={(value) => update('whatsApp', value)} keyboardType="phone-pad" className="mb-4" />
             <Input
               label="Email (optional)"
               value={form.email}
               onChangeText={(value) => update('email', value)}
               keyboardType="email-address"
               autoCapitalize="none"
+              className="mb-4"
             />
             <Input
               label="Website (optional)"
@@ -303,6 +305,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
               onChangeText={(value) => update('website', value)}
               keyboardType="url"
               autoCapitalize="none"
+              className="mb-4"
             />
 
             <SectionLabel className="mt-2">Photos</SectionLabel>

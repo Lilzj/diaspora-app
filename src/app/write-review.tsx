@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
-import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import {
   buildReviewRequest,
@@ -22,7 +22,6 @@ const MAX_LENGTH = 500;
 
 export default function WriteReviewScreen() {
   const queryClient = useQueryClient();
-  const { tokens } = useTheme();
   // `listingId` is the original provider-only parameter and is kept so existing
   // links still work. `subject` widens the screen to the two review routes that
   // shipped with the ratings work; without it, both were unreachable — the
@@ -147,17 +146,14 @@ export default function WriteReviewScreen() {
         </View>
 
         <Text className="text-sm font-medium text-content-muted mb-2">Your review (optional)</Text>
-        <TextInput
+        <Input
           value={body}
           onChangeText={setBody}
           placeholder="Tell others about your experience..."
-          placeholderTextColor={tokens.color.text.placeholder}
           accessibilityLabel="Your review"
           multiline
-          numberOfLines={5}
+          rows={4}
           maxLength={MAX_LENGTH}
-          className="bg-surface-background rounded-xl p-4 text-base text-content-primary h-32"
-          textAlignVertical="top"
         />
         <Text
           className="text-xs text-content-muted mt-1 text-right"

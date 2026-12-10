@@ -57,7 +57,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Animated, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Animated, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -74,7 +74,7 @@ import { useAuthStore } from '@/store/auth';
 import { countryByCode } from '@/lib/platform/calling-code';
 import { guideCountryOptions } from '@/lib/domain/guide-countries';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
-import { palettes, useThemeTokens } from '@/design-system';
+import { palettes } from '@/design-system';
 import { useGuideCategories, usePublishNewGuide } from '@/hooks/guides';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
@@ -121,7 +121,6 @@ const PREVIEW_CALLOUTS: { tag: string; icon: IconName; tone: 'success' | 'error'
 ];
 
 export default function CreateGuideScreen() {
-  const tokens = useThemeTokens();
   const { showAlert } = useNotification();
   const trustStore = useTrustStore();
 
@@ -710,6 +709,7 @@ export default function CreateGuideScreen() {
                 value={title}
                 onChangeText={setTitle}
                 maxLength={GUIDE_TITLE_MAX_LENGTH}
+                className="mb-4"
               />
 
               <Input
@@ -718,9 +718,9 @@ export default function CreateGuideScreen() {
                 value={summary}
                 onChangeText={setSummary}
                 multiline
-                numberOfLines={3}
                 maxLength={GUIDE_SUMMARY_MAX_LENGTH}
-                className="h-20"
+                className="mb-4"
+                rows={2}
               />
 
               <ImagePickerInput
@@ -768,7 +768,7 @@ export default function CreateGuideScreen() {
               )}
 
               {/* Formatting Toolbar */}
-              <View className="flex-row items-center border border-subtle bg-surface-muted rounded-t-2xl p-2.5 gap-2">
+              <View className="flex-row items-center border border-subtle bg-surface-muted rounded-2xl p-2.5 gap-2">
                 <TouchableOpacity onPress={() => insertTag('tip')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
                   <Icon name="bulb-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Tip</Text>
@@ -792,14 +792,13 @@ export default function CreateGuideScreen() {
               </View>
 
               {/* Guide Editor Input Text Area */}
-              <TextInput
+              <Input
                 placeholder="Write your long-form community guide. Use the toolbar above to structure callouts, tips, links and formatting..."
                 value={content}
                 onChangeText={setContent}
                 multiline
-                className="bg-surface-card border-x border-b border-subtle rounded-b-2xl p-4 min-h-[160px] text-sm leading-relaxed text-content-strong"
-                placeholderTextColor={tokens.color.text.placeholder}
-                textAlignVertical="top"
+                rows={5}
+                className="mt-2"
               />
 
               {/* Live Rich Render Preview */}

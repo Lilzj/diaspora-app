@@ -29,11 +29,12 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -369,19 +370,12 @@ export default function AutomationBuilderScreen() {
         ) : null}
 
         <Section title="Name">
-          <TextInput
+          <Input
             accessibilityLabel="Name for this automation"
             value={draft.name}
             onChangeText={(name) => setDraft((current) => ({ ...current, name }))}
             placeholder={trigger?.label ?? 'My automation'}
-            placeholderTextColor={tokens.color.text.placeholder}
             maxLength={80}
-            style={{
-              color: tokens.color.text.primary,
-              borderColor: tokens.color.surface.border,
-              backgroundColor: tokens.color.surface.card,
-            }}
-            className="rounded-xl border px-3.5 py-3 text-[13px] font-semibold"
           />
           {/* What it will be called if the member leaves this alone — the name
               that is actually sent. The box shows the same words as placeholder
@@ -808,7 +802,7 @@ function TemplateFields({
                 onChange={(next) => onChange(applyTemplateField(draft, field, next))}
               />
             ) : (
-              <TextInput
+              <Input
                 accessibilityLabel={field.label}
                 value={currentValue === null || currentValue === undefined ? '' : String(currentValue)}
                 onChangeText={(text) =>
@@ -827,13 +821,6 @@ function TemplateFields({
                 keyboardType={
                   field.valueKind === 'money' || field.valueKind === 'number' ? 'numeric' : 'default'
                 }
-                placeholderTextColor={tokens.color.text.placeholder}
-                style={{
-                  color: tokens.color.text.primary,
-                  borderColor: tokens.color.surface.border,
-                  backgroundColor: tokens.color.surface.card,
-                }}
-                className="rounded-xl border px-3.5 py-3 text-[13px] font-semibold"
               />
             )}
           </View>

@@ -7,9 +7,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import {
   Card,
   CommunityScreen,
@@ -91,20 +92,12 @@ export default function CampaignUpdateScreen() {
             >
               Title *
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="Update title, required"
               value={title}
               onChangeText={setTitle}
               maxLength={90}
               placeholder="Paperwork lodged with the High Commission"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-                color: tokens.color.text.primary,
-                minHeight: 48,
-              }}
-              className="rounded-xl border px-4 text-sm font-semibold"
             />
           </View>
 
@@ -116,22 +109,13 @@ export default function CampaignUpdateScreen() {
             >
               What has happened? *
             </Text>
-            <TextInput
+            <Input
               accessibilityLabel="Update body, required"
               value={body}
               onChangeText={setBody}
               multiline
-              numberOfLines={8}
+              rows={6}
               placeholder="Where the money has gone, what has been done, and what happens next."
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-                color: tokens.color.text.primary,
-                minHeight: 180,
-                textAlignVertical: 'top',
-              }}
-              className="rounded-xl border px-4 py-3 text-sm font-semibold"
             />
           </View>
 

@@ -340,8 +340,8 @@ export default function EditProviderScreen() {
       <ScreenHeader title="Edit business" showBack />
       <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 48 }}>
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About</Text>
-        <Input label="Business name" value={name} onChangeText={setName} />
-        <Input label="Description" value={description} onChangeText={setDescription} multiline />
+        <Input label="Business name" value={name} onChangeText={setName} className="mb-4" />
+        <Input label="Description" value={description} onChangeText={setDescription} multiline className="mb-4" />
         {/* The shared dropdown with search (14 Oct 2026). The business's own
             category is offered even when it is not a top-level one, so the field
             never shows blank for a provider filed under a sub-category. */}
@@ -366,8 +366,8 @@ export default function EditProviderScreen() {
 
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Contact</Text>
         <PhoneInputWithCode label="Phone number" value={phone} onChangePhone={setPhone} />
-        <Input label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-        <Input label="Website (optional)" value={website} onChangeText={setWebsite} keyboardType="url" autoCapitalize="none" />
+        <Input label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" className="mb-4" />
+        <Input label="Website (optional)" value={website} onChangeText={setWebsite} keyboardType="url" autoCapitalize="none" className="mb-4" />
 
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Where it is</Text>
         <TownPicker label="Town or city" value={cityName} onChange={(town) => {
@@ -376,7 +376,7 @@ export default function EditProviderScreen() {
           }}
           testID="provider-edit-town"
         />
-        <Input label="Street address (optional)" value={addressLine} onChangeText={setAddressLine} />
+        <Input label="Street address (optional)" value={addressLine} onChangeText={setAddressLine} className="mb-4" />
         <TouchableOpacity
           disabled={isPinning}
           onPress={() => void pinFromDevice()}
@@ -437,13 +437,13 @@ export default function EditProviderScreen() {
         {services.map((row, index) =>
           row.removed ? null : (
             <View key={row.serviceId ?? `new-${index}`} className="bg-surface-card border border-subtle rounded-2xl p-3 mb-3">
-              <Input label="Item or service" value={row.name} onChangeText={(value) => updateRow(index, { name: value })} />
+              <Input label="Item or service" value={row.name} onChangeText={(value) => updateRow(index, { name: value })} className="mb-4" />
               <View className="flex-row">
                 <View className="flex-1 mr-2">
-                  <Input label={`Price (${currency})`} value={row.minPrice} keyboardType="decimal-pad" onChangeText={(value) => updateRow(index, { minPrice: value })} />
+                  <Input label={`Price (${currency})`} value={row.minPrice} keyboardType="decimal-pad" onChangeText={(value) => updateRow(index, { minPrice: value })} className="mb-4" />
                 </View>
                 <View className="flex-1">
-                  <Input label="Up to (optional)" value={row.maxPrice} keyboardType="decimal-pad" onChangeText={(value) => updateRow(index, { maxPrice: value })} />
+                  <Input label="Up to (optional)" value={row.maxPrice} keyboardType="decimal-pad" onChangeText={(value) => updateRow(index, { maxPrice: value })} className="mb-4" />
                 </View>
               </View>
               <TouchableOpacity onPress={() => updateRow(index, { removed: true })} accessibilityRole="button" className="self-start">

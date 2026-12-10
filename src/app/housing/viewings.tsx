@@ -15,16 +15,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { useThemeTokens } from '@/design-system';
 import { useUpdateViewing, useViewings } from '@/hooks/housing-viewings';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import {
@@ -233,7 +233,6 @@ interface ViewingCardProps {
 }
 
 function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }: ViewingCardProps) {
-  const tokens = useThemeTokens();
   const moves = viewingMoves(viewing, side);
   const counterparty = viewingCounterparty(viewing, side);
 
@@ -341,25 +340,21 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
         <View className="border-t border-faint mt-4 pt-4">
           <DatePickerInput label="Day" value={date} onChangeDate={setDate} placeholder="Choose a day" />
           <Text className="text-xs font-bold text-content-secondary mb-2 mt-3 uppercase tracking-wider">Time</Text>
-          <TextInput
+          <Input
             value={time}
             onChangeText={setTime}
             placeholder="e.g. 14:30"
-            placeholderTextColor={tokens.color.text.placeholder}
             keyboardType="numbers-and-punctuation"
             accessibilityLabel="Time"
-            className="border border-subtle rounded-2xl px-4 py-3 text-sm text-content-primary bg-surface-background"
           />
           <Text className="text-xs font-bold text-content-secondary mb-2 mt-3 uppercase tracking-wider">
             Where to meet (optional)
           </Text>
-          <TextInput
+          <Input
             value={place}
             onChangeText={setPlace}
             placeholder="e.g. At the front gate"
-            placeholderTextColor={tokens.color.text.placeholder}
             accessibilityLabel="Where to meet"
-            className="border border-subtle rounded-2xl px-4 py-3 text-sm text-content-primary bg-surface-background"
           />
           <Text className="text-xs text-content-muted mt-2 leading-relaxed">
             Once you agree a time, {counterparty} can see the address of the home.

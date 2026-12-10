@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { CreatorDraft } from '@/types/creator';
 import { useCreatorDraftStore } from '@/store/creator-draft';
 import { ContentTypeChip } from './ContentTypeChip';
@@ -98,10 +99,12 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
       {/* Editable Title */}
       {isEditingTitle ? (
         <View className="flex-row items-center my-1 gap-2">
-          <TextInput
+          <Input
+            size="sm"
             value={titleText}
             onChangeText={setTitleText}
-            className="flex-1 bg-surface-background border border-primary-500 rounded-xl px-3 py-1.5 text-xs font-bold text-content-primary"
+            accessibilityLabel="Draft title"
+            className="flex-1"
             autoFocus
           />
           <Button label="Save" onPress={handleSaveRename} size="sm" fullWidth={false} />

@@ -18,7 +18,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -28,6 +27,7 @@ import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import type { CommunityType, ProposeCommunityInput } from '@/types/community-directory';
 import { useProposeCommunity } from '@/hooks/communities';
 import { communityTypeLabel } from '@/components/community-directory';
@@ -184,15 +184,12 @@ export default function StartCommunityScreen() {
           </View>
 
           {label('Name')}
-          <TextInput
+          <Input
             accessibilityLabel="Community name"
             value={name}
             onChangeText={setName}
             maxLength={NAME_MAX}
             placeholder="Nigerians in Leeds"
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={inputStyle}
-            className="rounded-xl border px-3 py-3 text-sm font-bold"
           />
 
           {label('What kind of community is it?')}
@@ -245,14 +242,13 @@ export default function StartCommunityScreen() {
                 </View>
               ) : (
                 <>
-                  <TextInput
+                  <Input
+                    variant="search"
+                    size="md"
                     accessibilityLabel="Search for a country"
                     value={countryQuery}
                     onChangeText={setCountryQuery}
                     placeholder="Search countries"
-                    placeholderTextColor={tokens.color.text.placeholder}
-                    style={inputStyle}
-                    className="rounded-xl border px-3 py-3 text-sm font-bold"
                   />
                   {matches.map((entry) => (
                     <TouchableOpacity
@@ -275,14 +271,12 @@ export default function StartCommunityScreen() {
               )}
 
               {type === 'RegionalDiaspora' ? (
-                <TextInput
+                <Input
                   accessibilityLabel="Region"
                   value={regionName}
                   onChangeText={setRegionName}
                   placeholder="West Africa"
-                  placeholderTextColor={tokens.color.text.placeholder}
-                  style={inputStyle}
-                  className="rounded-xl border px-3 py-3 text-sm font-bold mt-2"
+                  className="mt-2"
                 />
               ) : null}
             </>
@@ -314,15 +308,12 @@ export default function StartCommunityScreen() {
           ))}
 
           {label('Tagline (optional)')}
-          <TextInput
+          <Input
             accessibilityLabel="Tagline"
             value={tagline}
             onChangeText={setTagline}
             maxLength={TAGLINE_MAX}
             placeholder="One sentence about who it is for"
-            placeholderTextColor={tokens.color.text.placeholder}
-            style={inputStyle}
-            className="rounded-xl border px-3 py-3 text-sm font-bold"
           />
 
           {missing ? (

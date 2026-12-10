@@ -1,40 +1,28 @@
 import React from 'react';
-import { View, TextInput, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
-import { useThemeTokens } from '@/design-system';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { Input } from '@/components/Input';
 
 interface CreatorSearchBarProps {
   onOpenFilterModal: () => void;
 }
 
 export const CreatorSearchBar: React.FC<CreatorSearchBarProps> = ({ onOpenFilterModal }) => {
-  const tokens = useThemeTokens();
   const { filters, setSearchQuery, toggleMultiSelectMode, isMultiSelectMode } = useCreatorWorkspaceStore();
 
   return (
     <View className="flex-row items-center gap-2 mb-3">
-      <View className="flex-1 flex-row items-center bg-surface-card border border-subtle rounded-2xl px-3.5 py-2.5 shadow-sm">
-        <Icon name="search" size="xs" tone="muted" style={{ marginRight: 8 }} />
-        <TextInput
-          value={filters.searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search by title, location, tag, status..."
-          placeholderTextColor={tokens.color.text.placeholder}
-          className="flex-1 text-xs font-semibold text-content-primary p-0"
-        />
-        {filters.searchQuery.length > 0 && (
-          <TouchableOpacity
-            onPress={() => setSearchQuery('')}
-            accessibilityRole="button"
-            accessibilityLabel="Clear search"
-            className="p-1"
-          >
-            <Icon name="close" size="xs" tone="faint" />
-          </TouchableOpacity>
-        )}
-      </View>
+      <Input
+        variant="search"
+        value={filters.searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder="Search by title, location, tag, status..."
+        // The placeholder goes once something is typed; the field keeps a name.
+        accessibilityLabel="Search your content"
+        className="flex-1"
+      />
 
       {/* Filter Button */}
       <TouchableOpacity

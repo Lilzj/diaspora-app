@@ -20,12 +20,13 @@
 //   * One open appeal per target. A second is a 409.
 
 import React, { useState } from 'react';
-import { View, Text, TextInput } from 'react-native';
+import { View, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Input } from '@/components/Input';
 import { FilterChips } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { useMyAppeals, useSubmitAppeal } from '@/hooks/trust';
@@ -246,27 +247,27 @@ export default function AppealsScreen() {
                     with the field — so this form announced two unnamed inputs. It
                     matters more here than most: a restricted member's appeal is the
                     only route back into the product. */}
-                <TextInput
+                <Input
                   testID="appeal-reference"
                   value={targetId}
                   onChangeText={setTargetId}
                   placeholder="The verification or decision id you are appealing"
                   accessibilityLabel="Reference ID, required"
-                  className="bg-surface-background border border-subtle rounded-2xl p-4 text-xs font-bold text-content-strong mb-4"
+                  className="mb-4"
                 />
               </>
             )}
 
             <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Justification / Reason</Text>
-            <TextInput
+            <Input
               testID="appeal-reason"
               value={reason}
               onChangeText={setReason}
               multiline
-              numberOfLines={4}
+              rows={2}
               placeholder="Explain why this restriction should be reviewed..."
               accessibilityLabel="Justification or reason, required"
-              className="bg-surface-background border border-subtle rounded-2xl p-4 text-xs font-bold text-content-strong mb-2 min-h-[80px]"
+              className="mb-2"
             />
 
             {/* The server's floor, stated before the member hits it. */}

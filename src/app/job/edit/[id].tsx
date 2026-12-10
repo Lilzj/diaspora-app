@@ -180,14 +180,15 @@ function EditJobForm({ job }: { job: JobResponse }) {
               value={form.title}
               onChangeText={(value) => update('title', value)}
               maxLength={JOB_EDIT_LIMITS.maxTitle}
+              className="mb-4"
             />
             <Input
               label="Description"
               value={form.description}
               onChangeText={(value) => update('description', value)}
               multiline
-              className="h-40 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={5}
             />
             <Input
               label="Summary (optional)"
@@ -196,8 +197,8 @@ function EditJobForm({ job }: { job: JobResponse }) {
               onChangeText={(value) => update('summary', value)}
               maxLength={JOB_EDIT_LIMITS.maxSummary}
               multiline
-              className="h-20 py-3"
-              textAlignVertical="top"
+              className="mb-4"
+              rows={2}
             />
             <Text className="text-xs text-content-muted -mt-2 mb-5 leading-relaxed">
               Leave it empty and Diaspora uses the first sentence of the description.
@@ -221,6 +222,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
                   value={form.salaryMinimum}
                   onChangeText={(value) => update('salaryMinimum', value)}
                   keyboardType="numeric"
+                  className="mb-4"
                 />
               </View>
               <View className="flex-1">
@@ -229,6 +231,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
                   value={form.salaryMaximum}
                   onChangeText={(value) => update('salaryMaximum', value)}
                   keyboardType="numeric"
+                  className="mb-4"
                 />
               </View>
             </View>
@@ -249,6 +252,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
                 value={form.vacancyCount}
                 onChangeText={(value) => update('vacancyCount', value)}
                 keyboardType="number-pad"
+                className="mb-4"
               />
             </View>
 
@@ -262,6 +266,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
                   value={form.remotePolicy}
                   onChangeText={(value) => update('remotePolicy', value)}
                   maxLength={JOB_EDIT_LIMITS.maxRemotePolicy}
+                  className="mb-4"
                 />
               </View>
             ) : null}

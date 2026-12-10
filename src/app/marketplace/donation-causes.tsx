@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { Input } from '@/components/Input';
 import { FilterChips } from '@/components/Chip';
 import { ModalScreen } from '@/components/overlays/AppModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -17,7 +18,7 @@ import { ListState } from '@/components/ListState';
 import { useLocationStore } from '@/store/location';
 import type { DonationCause } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import { palettes, useThemeTokens } from '@/design-system';
+import { palettes } from '@/design-system';
 
 const SUPPORT_TYPES = ['Monetary', 'Goods / Items', 'Volunteer Service', 'Professional Skills', 'Food & Supplies'];
 
@@ -125,7 +126,6 @@ const URGENCY_TEXT: Record<string, string> = { // On the chip's Text: on its Vie
 };
 
 export default function DonationCausesScreen() {
-  const tokens = useThemeTokens();
   const insets = useSafeAreaInsets();
   // No `showAlert` on this screen any more. The only thing it announced was the
   // fabricated "Cause Submitted!", and there is now nothing here that completes
@@ -253,12 +253,11 @@ export default function DonationCausesScreen() {
 
       {/* Search bar */}
       <View className="px-4 mb-3">
-        <TextInput
+        <Input
+          variant="search"
           value={search}
           onChangeText={setSearch}
           placeholder="Search causes..."
-          placeholderTextColor={tokens.color.text.placeholder}
-          className="bg-surface-card border border-subtle rounded-2xl px-4 py-3 text-sm text-content-primary"
         />
       </View>
 

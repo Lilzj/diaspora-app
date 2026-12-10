@@ -26,11 +26,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { FilterChips, type FilterOption } from '@/components/Chip';
+import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { AddressSearchField } from '@/components/maps/AddressSearchField';
@@ -537,24 +538,18 @@ function AreaInsightsSection({
           className="mt-2"
         />
 
-        <TextInput
+        <Input
           value={body}
           onChangeText={(text) => {
             setBody(text);
             setSent(false);
           }}
           placeholder="Quiet after ten, buses every few minutes, a good market on Saturdays…"
-          placeholderTextColor={tokens.color.text.placeholder}
           multiline
+          rows={2}
           maxLength={AREA_INSIGHT_MAX_LENGTH}
           accessibilityLabel="What you know about this area"
-          style={{
-            color: tokens.color.text.primary,
-            borderColor: tokens.color.border.default,
-            minHeight: 72,
-            textAlignVertical: 'top',
-          }}
-          className="border rounded-2xl px-3 py-2 mt-3 text-sm"
+          className="mt-3"
           testID="area-insight-body"
         />
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-1 text-right">

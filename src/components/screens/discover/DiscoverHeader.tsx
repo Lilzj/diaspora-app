@@ -2,13 +2,12 @@
 // from Home was read as. Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { describeSentence } from '@/lib/platform/search-sentence';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { DiscoverPlaceHeader } from '@/components/explore/DiscoverPlaceHeader';
-import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
-import { useThemeTokens } from '@/design-system';
+import { Input } from '@/components/Input';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import type { DiscoverView } from '@/components/screens/discover/useDiscoverView';
 
@@ -18,7 +17,6 @@ interface DiscoverHeaderProps {
 }
 
 export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
-  const tokens = useThemeTokens();
   const {
     activeLocation, sentence, searchQuery, setSearchQuery, activeTab, clearSentence,
   } = search;
@@ -40,33 +38,19 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
           three of them run on this screen with a different `?tab=`, so the
           anchors are the screen's own controls rather than one per vertical. */}
       <TourSpotlight spotlightKey="discover_search">
-      <View className="flex-row items-center h-14 bg-surface-background border border-subtle rounded-2xl px-4">
-        <View className="mr-3">
-          <Icon name="search" size="sm" tone="faint" />
-        </View>
-        <TextInput
+        <Input
+          variant="search"
           placeholder={`Search ${activeTab.toLowerCase()} near you...`}
           value={searchQuery}
           onChangeText={setSearchQuery}
-          className="flex-1 text-sm font-semibold text-content-strong h-full"
-          placeholderTextColor={tokens.color.text.placeholder}
+          trailing={
+            <TourSpotlight spotlightKey="discover_filters">
+              <View className="border-l border-subtle pl-3">
+                <IconButton icon="options-outline" label="Filters and sort" onPress={() => setIsFilterModalOpen(true)} />
+              </View>
+            </TourSpotlight>
+          }
         />
-        {searchQuery ? (
-          <TouchableOpacity
-            onPress={() => setSearchQuery('')}
-            accessibilityRole="button"
-            accessibilityLabel="Clear search"
-            className="p-1 mr-1"
-          >
-            <Icon name="close" size="xs" tone="muted" />
-          </TouchableOpacity>
-        ) : null}
-        <TourSpotlight spotlightKey="discover_filters">
-          <View className="border-l border-subtle pl-3">
-            <IconButton icon="options-outline" label="Filters and sort" onPress={() => setIsFilterModalOpen(true)} />
-          </View>
-        </TourSpotlight>
-      </View>
       </TourSpotlight>
 
       {/* What a search sentence from Home was understood as (5 Nov 2026), so a

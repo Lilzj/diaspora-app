@@ -198,7 +198,8 @@ describe('a phone number is actually collected', () => {
     // none of them ever asked for one.
     const text = source('phone');
 
-    expect(text).toMatch(/<TextInput/);
+    // A field of either kind: every text field draws through `Input` since Wave 2e.
+    expect(text).toMatch(/<(?:TextInput|Input)\b/);
     expect(text).toMatch(/testID="national-number-input"/);
   });
 

@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
-import { useTheme } from '@/design-system';
+import { Input } from '@/components/Input';
 import { loginWithPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useAuthStore } from '@/store/auth';
@@ -44,7 +44,6 @@ import { Icon } from '@/components/Icon';
  * only shows it.
  */
 export default function LoginScreen() {
-  const { tokens } = useTheme();
   const adoptSession = useAuthStore((state) => state.adoptSession);
   const signOutReason = useAuthStore((state) => state.signOutReason);
 
@@ -192,26 +191,21 @@ export default function LoginScreen() {
 
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
 
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="mail-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="email-input"
-              placeholder="you@example.com"
-              value={email}
-              onChangeText={handleEmailChange}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="emailAddress"
-              className="flex-1 text-base font-semibold ml-2"
-              // The visible label is a sibling Text, which a screen reader does
-              // not associate with the field, so the field is named here too.
-              accessibilityLabel="Email address"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-            />
-          </View>
+          <Input
+            leadingIcon="mail-outline"
+            testID="email-input"
+            placeholder="you@example.com"
+            value={email}
+            onChangeText={handleEmailChange}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            // The visible label is a sibling Text, which a screen reader does
+            // not associate with the field, so the field is named here too.
+            accessibilityLabel="Email address"
+          />
           {/* Why Sign in is off, said where the problem is (19 Oct 2026): an
               address typed without its "@" left the button grey with no reason. */}
           {email.trim().length > 0 && !email.trim().includes('@') ? (
@@ -222,37 +216,34 @@ export default function LoginScreen() {
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">Password</Text>
 
-          <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Icon name="lock-closed-outline" size="xs" tone="muted" />
-            <TextInput
-              testID="password-input"
-              placeholder="Your password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!isPasswordVisible}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="current-password"
-              textContentType="password"
-              className="flex-1 text-base font-semibold ml-2"
-              accessibilityLabel="Password"
-              placeholderTextColor={tokens.color.text.placeholder}
-              style={{ color: tokens.color.text.primary }}
-              onSubmitEditing={handleSignIn}
-              returnKeyType="go"
-            />
-            {/* A password field with no way to see what was typed is the single
-                largest cause of "wrong password" on a phone keyboard. */}
-            <TouchableOpacity
-              testID="toggle-password"
-              onPress={() => setIsPasswordVisible((visible) => !visible)}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
-            >
-              <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size="xs" tone="muted" />
-            </TouchableOpacity>
-          </View>
+          <Input
+            leadingIcon="lock-closed-outline"
+            testID="password-input"
+            placeholder="Your password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!isPasswordVisible}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            textContentType="password"
+            accessibilityLabel="Password"
+            onSubmitEditing={handleSignIn}
+            returnKeyType="go"
+            trailing={
+              // A password field with no way to see what was typed is the single
+              // largest cause of "wrong password" on a phone keyboard.
+              <TouchableOpacity
+                testID="toggle-password"
+                onPress={() => setIsPasswordVisible((visible) => !visible)}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+              >
+                <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size="sm" tone="muted" />
+              </TouchableOpacity>
+            }
+          />
 
           <TouchableOpacity
             testID="forgot-password"

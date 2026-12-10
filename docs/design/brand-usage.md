@@ -34,6 +34,13 @@ this page writes them out.
 - **A selected state never uses the primary button's amber fill (OD-7).** A selected filter
   should not look like a button to press.
 
+### Focus
+
+- **A field in focus has a 2 px ink edge** (`border-focus`: near-black in light, near-white
+  in dark), 11:1 against its resting `line` edge. It was a 1 px amber edge at 1.98:1, under
+  the 3:1 a focus indicator needs (VI-082), and amber is reserved. The caret and the text
+  selection are ink too, never the system's accent.
+
 ### Status
 
 - **Text and icons:** `text-success-default`, `text-warning-default`, `text-error-default`,
@@ -80,6 +87,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `Button` | Every action with a word on it. | Variants `primary` (amber, near-black label), `outline`, `ghost` (a text action in link colour), `danger`, `neutral`. Sizes 40, 48 and 56 px. Sentence case, semibold. One disabled look for every variant: a muted fill and a label that still reads. |
 | `IconButton` | An action that is only an icon: a header action, close, send, the floating "+". | Round; a required label for screen readers; `primary` only for the one primary action. A toggle that is on takes the selected-chip fill. |
 | `Icon` | Every icon. Never an emoji or a text glyph (✓ ✕ ★ ▼), and never a raw `Ionicons`: none of them can take a colour role or follow the scheme. | Ionicons at 16, 20, 24, 32 or 48 px, in a colour role (`tone`). **16** beside words (rows, chips, metadata); **20** in a control or a bottom-navigation item; **24** for a header action, back or close; **32** and **48** only for an illustration that stands for a whole state. A size between two steps takes the smaller; nothing is smaller than 16. Never amber, except the active navigation item and brand moments. Hidden from screen readers unless it is labelled, so a control that is only an icon carries the label. Outline by default; the filled form for a status or a selected state. An emoji that only decorated a sentence is deleted, not replaced. Country flags stay emoji. |
+| `Input` | Every text field; `SearchBar` is its search variant. | A pill: 56 px for a form field, 48 px beside a default `Button`, in a sheet, a row or a dense editor, and a 64 px `amount` field for a money figure. A multiline field grows from `rows`, its corner half the single-line height. Focus is the ink edge; an error turns the edge red and says the message below; disabled is a muted fill with muted text. Placeholders in `content-muted`, text 16 px regular. `className` places it and never draws it; it takes no `style`. Labels are the screen's own. |
 | `Chip`, `FilterChips` | Filters and quick choices. | A pill; inverse when selected. |
 | `SegmentedControl` | Two to four views of one thing (Map, Both, List). | A raised neutral segment on a muted track. |
 | `Tabs` | The views of a screen. | The active tab underlined; its label the strongest text. |
@@ -102,6 +110,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `overlays.test.ts` | Any file but `AppModal.tsx` opens a React Native `Modal`, or the primitives' scrim is not the `scrim` token. |
 | `focused-status-bar.test.tsx` | A screen renders a `StatusBar` other than through `FocusedStatusBar`, or code outside `AppModal.tsx` sets the bar imperatively. |
 | `icons.test.ts` | An emoji or a glyph icon appears in `src/` outside tests (flags, ©, ® and ™ are let through, and two files are allowed with their reasons); anything but `Icon` imports `@expo/vector-icons`; an icon is amber outside its listed brand moments; or something pressable that is only an icon has no label. |
+| `inputs.test.ts` | A `TextInput` is drawn anywhere but `Input` (the code-entry boxes are allowed, with their reason); an `Input`'s `className` draws (a colour, edge, radius, height, padding or type); or the focus edge is under 3:1 against the resting edge or a surface, in either scheme. |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
 
 ## Owner decisions, 8 and 9 Dec 2026

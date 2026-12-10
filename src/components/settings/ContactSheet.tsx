@@ -22,10 +22,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
+import { Input } from '@/components/Input';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
@@ -151,22 +152,15 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
         Your message
       </Text>
 
-      <TextInput
+      <Input
+        size="sm"
         value={message}
         onChangeText={setMessage}
         placeholder={config.placeholder}
-        placeholderTextColor={tokens.color.text.placeholder}
         accessibilityLabel="Your message"
         multiline
-        numberOfLines={6}
-        style={{
-          color: tokens.color.text.primary,
-          backgroundColor: tokens.color.surface.background,
-          borderColor: tokens.color.border.default,
-          minHeight: 130,
-          textAlignVertical: 'top',
-        }}
-        className="rounded-2xl border px-3.5 py-3 text-[13px] font-medium mb-2"
+        rows={4}
+        className="mb-2"
       />
 
       <Text

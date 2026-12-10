@@ -925,7 +925,7 @@ export default function CreateListingScreen() {
                 />
               ) : null}
 
-              <Input
+              <Input className="mb-4"
                 label="Brand (Optional)"
                 placeholder="e.g. Apple, Nike, Samsung, IKEA"
                 value={brand}
@@ -959,21 +959,20 @@ export default function CreateListingScreen() {
                     : 'Describe the item you are giving away.'}
               </Text>
 
-              <Input
+              <Input className="mb-4"
                 label="Product Title"
                 placeholder="e.g. iPhone 13 Pro Max - 128GB Unlocked"
                 value={title}
                 onChangeText={setTitle}
               />
 
-              <Input
+              <Input className="mb-4"
                 label="Description"
                 placeholder="Write a clear, detailed description highlighting any key features, defects, size or dimensions..."
                 value={description}
                 onChangeText={setDescription}
                 multiline
-                numberOfLines={4}
-                className="h-24"
+                rows={3}
               />
 
               {isPriced && (
@@ -982,7 +981,7 @@ export default function CreateListingScreen() {
 
                   {wantsBudget ? (
                     <View className="mb-2">
-                      <Input
+                      <Input className="mb-4"
                         label="Your budget (up to)"
                         placeholder="e.g. 5000"
                         value={maxPrice}
@@ -992,7 +991,7 @@ export default function CreateListingScreen() {
                     </View>
                   ) : (
                     <>
-                      <Input
+                      <Input className="mb-4"
                         label="Price"
                         placeholder="e.g. 250"
                         value={price}
@@ -1042,7 +1041,7 @@ export default function CreateListingScreen() {
                   placeholder="e.g. 1"
                   value={quantity}
                   onChangeText={setQuantity}
-                  keyboardType="numeric"
+                  keyboardType="numeric" className="mb-4"
                 />
               )}
             </View>
@@ -1073,7 +1072,7 @@ export default function CreateListingScreen() {
                 testID="marketplace-town"
               />
 
-              <Input
+              <Input className="mb-4"
                 label="Nearby landmark (optional)"
                 placeholder="e.g. Opposite the library, 2 mins from the bus station"
                 value={landmark}
