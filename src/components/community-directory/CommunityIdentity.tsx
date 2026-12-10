@@ -32,10 +32,9 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useTheme } from '@/design-system';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName, type IconSize, type IconTone } from '@/components/Icon';
 import type {
   Community,
   CommunityAssociation,
@@ -56,7 +55,7 @@ import { CommunityAssociationNote } from './MultiCommunityGapNotice';
  * A community's visual mark.
  *
  * Falls back in a deliberate order: logo, then flag, then the community's own
- * Ionicons name, then a globe. The last two matter — a `RegionalDiaspora` has no
+ * icon name, then a globe. The last two matter — a `RegionalDiaspora` has no
  * flag by definition, and rendering a blank square for it would make the
  * country-less case look like a bug rather than a legitimate kind of community.
  */
@@ -104,10 +103,11 @@ export function CommunityAvatar({
         ) : community.origin.flag ? (
           <Text style={{ fontSize: size * 0.5 }}>{community.origin.flag}</Text>
         ) : (
-          <Ionicons
+          <Icon
             name={(community.identity.iconName as never) ?? 'globe-outline'}
-            size={size * 0.5}
-            color={accent}
+            size={avatarIconSize(size)}
+            tone="secondary"
+            color={community.identity.accentColor ?? undefined}
           />
         )}
       </View>
@@ -128,6 +128,18 @@ export function CommunityAvatar({
       ) : null}
     </View>
   );
+}
+
+/**
+ * The step for the glyph an avatar draws when it has no logo or flag: half the
+ * avatar's width, read against the icon scale. Callers pass 16 to 64.
+ */
+function avatarIconSize(size: number): IconSize {
+  const glyph = size * 0.5;
+  if (glyph <= 18) return 'xs';
+  if (glyph <= 22) return 'sm';
+  if (glyph <= 28) return 'md';
+  return glyph <= 40 ? 'lg' : 'xl';
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -250,10 +262,11 @@ export function CommunityBadge({
       {community.origin.flag ? (
         <Text style={{ fontSize: size === 'xs' ? 9 : 11 }}>{community.origin.flag}</Text>
       ) : (
-        <Ionicons
+        <Icon
           name={(community.identity.iconName as never) ?? 'globe-outline'}
-          size={size === 'xs' ? 9 : 11}
-          color={accent}
+          size="xs"
+          tone="secondary"
+          color={community.identity.accentColor ?? undefined}
         />
       )}
 
@@ -347,7 +360,7 @@ export function MembershipStatePill({
       }`}
       testID={`membership-state-pill-${state}`}
     >
-      <Ionicons name={style.icon} size={size === 'xs' ? 9 : 11} color={style.color} />
+      <Icon name={style.icon} size="xs" tone={style.iconTone} />
       <Text
         style={{ color: style.color }}
         className={`font-bold uppercase tracking-wider ml-1 ${
@@ -361,7 +374,7 @@ export function MembershipStatePill({
           <Text style={{ color: style.color }} className="text-[11px] font-bold mx-1">
             ·
           </Text>
-          <Ionicons name="star" size={size === 'xs' ? 8 : 10} color={style.color} />
+          <Icon name="star" size="xs" tone={style.iconTone} />
         </>
       ) : null}
     </View>
@@ -370,40 +383,49 @@ export function MembershipStatePill({
 
 type Tokens = ReturnType<typeof useTheme>['tokens'];
 
+/**
+ * `iconTone` is the role of `color`, except where `color` is teal or amber: an
+ * icon is neither unless it is money, a selection control or a brand moment.
+ */
 function pillStyleFor(
   state: CommunityMembershipState,
   tokens: Tokens
-): { color: string; surface: string; icon: keyof typeof Ionicons.glyphMap } {
+): { color: string; surface: string; icon: IconName; iconTone: IconTone } {
   switch (state) {
     case 'VerifiedMember':
       return {
         color: tokens.color.success.default,
         surface: tokens.color.success.surface,
         icon: 'shield-checkmark',
+        iconTone: 'success',
       };
     case 'Member':
       return {
         color: tokens.color.secondary[500],
         surface: tokens.color.neutral[100],
         icon: 'people',
+        iconTone: 'secondary',
       };
     case 'Following':
       return {
         color: tokens.color.info.default,
         surface: tokens.color.info.surface,
         icon: 'notifications',
+        iconTone: 'info',
       };
     case 'Interested':
       return {
         color: tokens.color.primary[600],
         surface: tokens.color.neutral[100],
         icon: 'bookmark',
+        iconTone: 'secondary',
       };
     case 'PendingApproval':
       return {
         color: tokens.color.warning.default,
         surface: tokens.color.warning.surface,
         icon: 'hourglass-outline',
+        iconTone: 'warning',
       };
     case 'Revoked':
     case 'Declined':
@@ -411,12 +433,14 @@ function pillStyleFor(
         color: tokens.color.error.default,
         surface: tokens.color.error.surface,
         icon: 'close-circle-outline',
+        iconTone: 'error',
       };
     case 'Left':
       return {
         color: tokens.color.text.placeholder,
         surface: tokens.color.neutral[100],
         icon: 'exit-outline',
+        iconTone: 'muted',
       };
     case 'Discovering':
     default:
@@ -424,6 +448,7 @@ function pillStyleFor(
         color: tokens.color.text.placeholder,
         surface: tokens.color.neutral[100],
         icon: 'eye-outline',
+        iconTone: 'muted',
       };
   }
 }
@@ -469,25 +494,29 @@ export function CommunityRoleBadge({
 
   if (role === 'Member') return null;
 
+  // `iconTone` is neutral where `color` is amber or teal, as in `pillStyleFor`.
   const config: Record<
     Exclude<CommunityRole, 'Member'>,
-    { label: string; icon: keyof typeof Ionicons.glyphMap; color: string; surface: string }
+    { label: string; icon: IconName; iconTone: IconTone; color: string; surface: string }
   > = {
     Moderator: {
       label: 'Moderator',
       icon: 'shield-half-outline',
+      iconTone: 'info',
       color: tokens.color.info.default,
       surface: tokens.color.info.surface,
     },
     Ambassador: {
       label: 'Ambassador',
       icon: 'ribbon-outline',
+      iconTone: 'secondary',
       color: tokens.color.primary[600],
       surface: tokens.color.neutral[100],
     },
     Administrator: {
       label: 'Admin',
       icon: 'construct-outline',
+      iconTone: 'secondary',
       color: tokens.color.secondary[500],
       surface: tokens.color.neutral[100],
     },
@@ -497,6 +526,7 @@ export function CommunityRoleBadge({
     Owner: {
       label: 'Owner',
       icon: 'key-outline',
+      iconTone: 'secondary',
       color: tokens.color.primary[700],
       surface: tokens.color.neutral[100],
     },
@@ -515,7 +545,7 @@ export function CommunityRoleBadge({
       }`}
       testID={`community-role-badge-${role}`}
     >
-      <Ionicons name={style.icon} size={size === 'xs' ? 9 : 11} color={style.color} />
+      <Icon name={style.icon} size="xs" tone={style.iconTone} />
       <Text
         style={{ color: style.color }}
         className={`font-bold uppercase tracking-wider ml-1 ${
@@ -610,7 +640,7 @@ export function CommunityRow({
           >
             {community.name}
           </Text>
-          {isPrimary ? <Ionicons name="star" size={12} color={tokens.color.text.primary} /> : null}
+          {isPrimary ? <Icon name="star" size="xs" tone="primary" /> : null}
         </View>
 
         <Text
@@ -654,7 +684,7 @@ export function CommunityRow({
         isSelected ? (
           <Icon name="checkmark" size="sm" tone="selection-control" />
         ) : onPress ? (
-          <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         ) : null
       )}
     </TouchableOpacity>

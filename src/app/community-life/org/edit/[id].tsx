@@ -28,7 +28,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
-import { Ionicons } from '@expo/vector-icons';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -380,7 +379,7 @@ function PhotoGrid({
               onPress={() => (isRemoved ? onRestoreExisting(ref.mediaId) : onRemoveExisting(ref.mediaId))}
               className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 items-center justify-center"
             >
-              <Ionicons name={isRemoved ? 'arrow-undo' : 'close'} size={16} color={fixedColours.white} />
+              <Icon name={isRemoved ? 'arrow-undo' : 'close'} size="xs" color={fixedColours.white} />
             </TouchableOpacity>
           </View>
         );
@@ -397,7 +396,7 @@ function PhotoGrid({
             onPress={() => onRemoveAdded(photo.mediaId)}
             className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 items-center justify-center"
           >
-            <Ionicons name="close" size={16} color={fixedColours.white} />
+            <Icon name="close" size="xs" color={fixedColours.white} />
           </TouchableOpacity>
         </View>
       ))}

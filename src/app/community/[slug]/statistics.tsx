@@ -22,7 +22,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import type { StatisticsPeriod } from '@/types/community-directory';
 import { useCommunity, useCommunityStatistics } from '@/hooks/communities';
@@ -70,7 +70,7 @@ export default function CommunityStatisticsScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
 
         {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
@@ -110,7 +110,7 @@ export default function CommunityStatisticsScreen() {
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={{ marginRight: 14 }}
         >
-          <Ionicons name="trending-up-outline" size={20} color={tokens.color.text.secondary} />
+          <Icon name="trending-up-outline" size="md" tone="secondary" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -120,7 +120,7 @@ export default function CommunityStatisticsScreen() {
           onPress={() => router.push('/community/compare')}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="git-compare-outline" size={20} color={tokens.color.text.secondary} />
+          <Icon name="git-compare-outline" size="md" tone="secondary" />
         </TouchableOpacity>
       </View>
 

@@ -11,9 +11,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -31,6 +30,7 @@ import { useCreatePoll, useMyOrganizations } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { PollAudience, PollVotingType } from '@/types/community-advanced';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Icon } from '@/components/Icon';
 
 const VOTING_TYPES: { value: PollVotingType; label: string }[] = [
   { value: 'SingleChoice', label: 'Choose one' },
@@ -238,12 +238,12 @@ export default function CreatePollScreen() {
                 <View className="mt-3">
                   {options.map((option, index) => (
                     <View key={index} className="flex-row items-center mb-2.5">
-                      <Ionicons
+                      <Icon
                         name={
                           votingType === 'MultipleChoice' ? 'square-outline' : 'radio-button-off'
                         }
-                        size={20}
-                        color={tokens.color.text.placeholder}
+                        size="sm"
+                        tone="muted"
                       />
                       <TextInput
                         accessibilityLabel={`Option ${index + 1}`}
@@ -265,15 +265,15 @@ export default function CreatePollScreen() {
                         className="flex-1 rounded-xl border px-3 ml-2.5 text-sm font-semibold"
                       />
                       {options.length > 2 ? (
-                        <Ionicons
-                          name="close-circle"
-                          size={20}
-                          color={tokens.color.text.placeholder}
+                        <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={`Remove option ${index + 1}`}
+                          hitSlop={12}
                           style={{ marginLeft: 8 }}
                           onPress={() => setOptions(options.filter((_, i) => i !== index))}
-                        />
+                        >
+                          <Icon name="close-circle" size="sm" tone="muted" />
+                        </Pressable>
                       ) : null}
                     </View>
                   ))}
@@ -432,12 +432,12 @@ export default function CreatePollScreen() {
                   {needsOptions ? (
                     filledOptions.map((option, index) => (
                       <View key={index} className="flex-row items-center mb-2">
-                        <Ionicons
+                        <Icon
                           name={
                             votingType === 'MultipleChoice' ? 'square-outline' : 'radio-button-off'
                           }
-                          size={16}
-                          color={tokens.color.text.placeholder}
+                          size="xs"
+                          tone="muted"
                         />
                         <Text
                           style={{ color: tokens.color.text.secondary }}

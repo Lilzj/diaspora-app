@@ -25,7 +25,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
 import { Card } from '@/components/community';
 import { Icon } from '@/components/Icon';
@@ -109,7 +108,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
           <>
             {granted.map((key) => (
               <View key={key} className="flex-row items-center py-0.5">
-                <Ionicons name="checkmark-circle" size={13} color={tokens.color.success.default} />
+                <Icon name="checkmark-circle" size="xs" tone="success" />
                 <Text
                   style={{ color: tokens.color.text.primary }}
                   className="text-[11px] font-bold ml-2"
@@ -120,7 +119,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
             ))}
             {withheld.map((key) => (
               <View key={key} className="flex-row items-center py-0.5">
-                <Ionicons name="close-circle-outline" size={13} color={tokens.color.text.placeholder} />
+                <Icon name="close-circle-outline" size="xs" tone="muted" />
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-semibold ml-2"
@@ -197,11 +196,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                 </Text>
               </View>
 
-              <Ionicons
-                name={isOpen ? 'chevron-up' : 'chevron-down'}
-                size={15}
-                color={tokens.color.text.placeholder}
-              />
+              <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
             </Pressable>
 
             {isOpen ? (
@@ -233,7 +228,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                 ) : (
                   entry.conventional.map((key) => (
                     <View key={key} className="flex-row items-center py-0.5">
-                      <Ionicons name="checkmark" size={12} color={tokens.color.text.secondary} />
+                      <Icon name="checkmark" size="xs" tone="secondary" />
                       <Text
                         style={{ color: tokens.color.text.secondary }}
                         className="text-[11px] font-semibold ml-2"

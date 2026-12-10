@@ -40,7 +40,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   AnnouncementCard,
@@ -62,12 +61,13 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { useAuthStore } from '@/store/auth';
 import type { Event } from '@/types/community-life';
+import { Icon, type IconName } from '@/components/Icon';
 
 /** A destination on the hub's quick grid. */
 interface Destination {
   key: string;
   label: string;
-  icon: string;
+  icon: IconName;
   route: string;
   /** The platform's count, or undefined where the list has not answered. */
   count?: number;
@@ -200,7 +200,7 @@ export default function CommunityLifeScreen() {
                 style={{ backgroundColor: tokens.color.neutral[100] }}
                 className="w-9 h-9 rounded-xl items-center justify-center"
               >
-                <Ionicons name={destination.icon as never} size={17} color={tokens.color.primary[600]} />
+                <Icon name={destination.icon} size="xs" tone="primary" />
               </View>
               {destination.count !== undefined && destination.count > 0 ? (
                 <View
@@ -480,7 +480,7 @@ export default function CommunityLifeScreen() {
                       style={{ backgroundColor: tokens.color.neutral[100] }}
                       className="w-10 h-10 rounded-xl items-center justify-center"
                     >
-                      <Ionicons name="business-outline" size={18} color={tokens.color.secondary[500]} />
+                      <Icon name="business-outline" size="xs" tone="primary" />
                     </View>
                     <View className="flex-1 ml-3">
                       <Text
@@ -497,7 +497,7 @@ export default function CommunityLifeScreen() {
                         {organization.role}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+                    <Icon name="chevron-forward" size="xs" tone="muted" />
                   </View>
                 </Card>
               </View>
@@ -556,13 +556,13 @@ function NearbyEventCard({ event }: { event: Event }) {
         {event.title}
       </Text>
       <View className="flex-row items-center mt-2">
-        <Ionicons name="calendar-outline" size={11} color={tokens.color.text.placeholder} />
+        <Icon name="calendar-outline" size="xs" tone="muted" />
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1">
           {event.date} · {event.time}
         </Text>
       </View>
       <View className="flex-row items-center mt-1">
-        <Ionicons name="location-outline" size={11} color={tokens.color.text.placeholder} />
+        <Icon name="location-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold ml-1 flex-1"

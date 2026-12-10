@@ -19,14 +19,14 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { BACKEND_GAPS, type BackendGapId } from '@/config/financial-gaps';
+import { Icon, type IconName } from '@/components/Icon';
 
-function iconFor(error: FinancialError): { name: string; tone: 'error' | 'warning' | 'info' } {
+function iconFor(error: FinancialError): { name: IconName; tone: 'error' | 'warning' | 'info' } {
   switch (error.kind) {
     case 'offline':
     case 'network':
@@ -84,7 +84,7 @@ function resolveAction(error: FinancialError, onRetry?: () => void): { label: st
 export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
   const { tokens } = useTheme();
   const { name, tone } = iconFor(error);
-  const { fg, bg } = useToneColours(tone);
+  const { bg } = useToneColours(tone);
   const resolved = action ?? resolveAction(error, onRetry);
 
   return (
@@ -93,7 +93,7 @@ export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
         style={{ backgroundColor: bg }}
         className="w-16 h-16 rounded-full items-center justify-center mb-5"
       >
-        <Ionicons name={name as never} size={30} color={fg} />
+        <Icon name={name} size="lg" tone={tone} />
       </View>
 
       <Text
@@ -135,7 +135,7 @@ export function FinancialErrorInline({ error, onRetry, action }: ErrorProps) {
       style={{ backgroundColor: bg, borderColor: `${fg}33` }}
       className="flex-row items-start rounded-2xl border p-4"
     >
-      <Ionicons name={name as never} size={20} color={fg} style={{ marginRight: 12, marginTop: 1 }} />
+      <Icon name={name} size="sm" tone={tone} style={{ marginRight: 12, marginTop: 1 }} />
       <View className="flex-1">
         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
           {error.message}
@@ -207,7 +207,7 @@ export function GapNotice({
       className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="flask-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -259,7 +259,7 @@ export function GapUnavailableView({ gapId }: { gapId: BackendGapId | string }) 
         style={{ backgroundColor: tokens.color.info.surface }}
         className="w-16 h-16 rounded-full items-center justify-center mb-5"
       >
-        <Ionicons name="shield-outline" size={30} color={tokens.color.info.default} />
+        <Icon name="shield-outline" size="lg" tone="info" />
       </View>
 
       <Text

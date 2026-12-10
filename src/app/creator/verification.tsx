@@ -25,7 +25,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -51,6 +50,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
+import { Icon } from '@/components/Icon';
 
 const APPEAL_MINIMUM = 20;
 
@@ -346,7 +346,7 @@ export default function CreatorVerificationScreen() {
                     }}
                     className="flex-row items-center px-4 py-3.5"
                   >
-                    <Ionicons
+                    <Icon
                       name={
                         item.status === 'Accepted'
                           ? 'checkmark-circle'
@@ -354,14 +354,8 @@ export default function CreatorVerificationScreen() {
                             ? 'close-circle'
                             : 'hourglass-outline'
                       }
-                      size={17}
-                      color={
-                        item.status === 'Accepted'
-                          ? tokens.color.success.default
-                          : item.status === 'Rejected'
-                            ? tokens.color.error.default
-                            : tokens.color.warning.default
-                      }
+                      size="xs"
+                      tone={item.status === 'Accepted' ? 'success' : item.status === 'Rejected' ? 'error' : 'warning'}
                     />
                     <View className="flex-1 ml-3">
                       <Text
@@ -389,12 +383,7 @@ export default function CreatorVerificationScreen() {
               style={{ backgroundColor: tokens.color.info.surface }}
               className="rounded-2xl p-4 mb-5 flex-row items-start"
             >
-              <Ionicons
-                name="time-outline"
-                size={16}
-                color={tokens.color.info.default}
-                style={{ marginTop: 1 }}
-              />
+              <Icon name="time-outline" size="xs" tone="info" style={{ marginTop: 1 }} />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
@@ -484,14 +473,14 @@ export default function CreatorVerificationScreen() {
               style={{ backgroundColor: tokens.color.surface.elevated }}
               className="rounded-2xl p-4 mb-6 flex-row items-center"
             >
-              <Ionicons name="refresh-outline" size={17} color={tokens.color.text.secondary} />
+              <Icon name="refresh-outline" size="xs" tone="secondary" />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[13px] font-bold ml-2.5 flex-1"
               >
                 Check again
               </Text>
-              <Ionicons name="chevron-forward" size={15} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </Pressable>
           ) : null}
         </View>

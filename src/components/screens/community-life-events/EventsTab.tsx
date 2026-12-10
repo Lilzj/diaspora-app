@@ -3,9 +3,7 @@
 
 import React from 'react';
 import { View, TouchableOpacity, Text, Share } from 'react-native';
-import { useThemeTokens } from '@/design-system';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { eventHost } from '@/lib/api/event-host';
 import { eventDistanceLabel } from '@/lib/domain/events-nearby';
@@ -25,7 +23,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { fixedColours } from '@/design-system/tokens';
 
 /**
  * What an empty event list should say, given what the search actually narrowed by.
@@ -93,7 +91,6 @@ interface EventsTabProps {
 }
 
 export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) {
-  const tokens = useThemeTokens();
   const {
     eventQuery, selectedEventCat, eventScope, eventRadiusKm, eventFree, eventTimeFilter, viewMode,
   } = eventSearch;
@@ -176,7 +173,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
             {/* Cover image area */}
             <View className="relative h-44 bg-surface-muted">
               <View className="w-full h-full justify-center items-center bg-subtle">
-                <Ionicons name="image" size={32} color={palettes.neutral[400]} />
+                <Icon name="image" size="lg" tone="faint" />
               </View>
               
               {/* Pricing Tag Overlay */}
@@ -198,19 +195,20 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
               <View className="absolute top-4 right-4 flex-row gap-2">
                 <TouchableOpacity
                   onPress={() => handleShareEvent(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Share ${item.title}`}
                   className="w-9 h-9 bg-surface-card/90 rounded-full items-center justify-center shadow"
                 >
-                  <Ionicons name="share-social-outline" size={17} color={tokens.color.text.secondary} />
+                  <Icon name="share-social-outline" size="xs" tone="secondary" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => handleSaveToggle(item.id, 'Event')}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Save ${item.title}`}
+                  accessibilityState={{ selected: isSaved(item.id) }}
                   className="w-9 h-9 bg-surface-card/90 rounded-full items-center justify-center shadow"
                 >
-                  <Ionicons
-                    name={isSaved(item.id) ? 'heart' : 'heart-outline'}
-                            size={18}
-                            color={isSaved(item.id) ? statusColours.error.solid : tokens.color.text.secondary}
-                  />
+                  <Icon name={isSaved(item.id) ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
                 </TouchableOpacity>
               </View>
                     </View>
@@ -244,7 +242,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
 
               <View className="flex-row items-center justify-between border-t border-faint pt-3">
                 <View className="flex-row items-center flex-1 mr-2">
-                  <Ionicons name="location-outline" size={13} color={palettes.neutral[500]} />
+                  <Icon name="location-outline" size="xs" tone="muted" />
                   <Text className="text-xs font-semibold text-content-muted ml-1 flex-shrink" numberOfLines={1}>
                     {[item.location?.areaName, item.location?.cityName]
                       .filter(Boolean)
@@ -266,7 +264,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                     {eventHost(item)?.name ?? ''}
                   </Text>
                   {eventHost(item)?.isVerified && (
-                    <Ionicons name="checkmark-circle" size={13} color={statusColours.success.solid} />
+                    <Icon name="checkmark-circle" size="xs" tone="success" />
                   )}
                 </View>
               </View>

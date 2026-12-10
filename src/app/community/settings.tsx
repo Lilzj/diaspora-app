@@ -35,7 +35,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import type {
   CommunityMembershipVisibility,
@@ -156,7 +156,7 @@ export default function CommunitySettingsScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
         <Text
           accessibilityRole="header"
@@ -234,7 +234,7 @@ export default function CommunitySettingsScreen() {
                 style={{ borderColor: tokens.color.border.default }}
                 className="flex-row items-center justify-center rounded-2xl border border-dashed p-2.5 mt-1"
               >
-                <Ionicons name="search" size={14} color={tokens.color.primary[600]} />
+                <Icon name="search" size="xs" tone="primary" />
                 <Text
                   style={{ color: tokens.color.primary[600] }}
                   className="text-[11px] font-bold ml-1.5"
@@ -325,7 +325,7 @@ export default function CommunitySettingsScreen() {
             <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
               All privacy settings
             </Text>
-            <Ionicons name="chevron-forward" size={13} color={tokens.color.primary[600]} />
+            <Icon name="chevron-forward" size="xs" tone="primary" />
           </TouchableOpacity>
         </SectionCard>
 
@@ -408,7 +408,7 @@ export default function CommunitySettingsScreen() {
             <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
               Channels, quiet hours and digest
             </Text>
-            <Ionicons name="chevron-forward" size={13} color={tokens.color.primary[600]} />
+            <Icon name="chevron-forward" size="xs" tone="primary" />
           </TouchableOpacity>
         </SectionCard>
 

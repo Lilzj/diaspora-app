@@ -13,7 +13,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { fixedColours } from '@/design-system/tokens';
 
@@ -73,14 +73,14 @@ export function QuickAction({
         }}
         className="w-14 h-14 rounded-2xl border items-center justify-center mb-2"
       >
-        <Ionicons name={icon as never} size={22} color={tokens.color.text.primary} />
+        <Icon name={icon as never} size="sm" tone="primary" />
 
         {isPreview ? (
           <View
             style={{ backgroundColor: tokens.color.warning.solid }}
             className="absolute -top-1 -right-1 w-4 h-4 rounded-full items-center justify-center"
           >
-            <Ionicons name="flask" size={9} color={fixedColours.white} />
+            <Icon name="flask" size="xs" color={fixedColours.white} />
           </View>
         ) : null}
       </View>

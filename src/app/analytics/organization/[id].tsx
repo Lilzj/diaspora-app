@@ -35,7 +35,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -72,7 +72,7 @@ export default function OrganizationAnalyticsScreen() {
             }
             className="flex-row items-center px-4 py-3.5"
           >
-            <Ionicons name="business-outline" size={17} color={tokens.color.text.secondary} />
+            <Icon name="business-outline" size="xs" tone="secondary" />
             <View className="flex-1 mx-3">
               <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
                 Organization dashboard
@@ -84,7 +84,7 @@ export default function OrganizationAnalyticsScreen() {
                 Members, events, giving and volunteering
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </Pressable>
         </View>
       </AnalyticsSection>

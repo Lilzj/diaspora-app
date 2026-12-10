@@ -14,7 +14,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -228,12 +227,7 @@ export default function ChallengeDetailScreen() {
               style={{ backgroundColor: tokens.color.warning.surface }}
               className="rounded-2xl p-4 mb-5 flex-row items-start"
             >
-              <Ionicons
-                name="information-circle-outline"
-                size={16}
-                color={tokens.color.warning.default}
-                style={{ marginTop: 1 }}
-              />
+              <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"

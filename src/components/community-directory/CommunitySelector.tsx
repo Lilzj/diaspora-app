@@ -41,11 +41,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
@@ -123,10 +122,10 @@ export function CommunityScopeChip({
       {single ? (
         <CommunityAvatar community={single} size={compact ? 16 : 20} />
       ) : (
-        <Ionicons
+        <Icon
           name={context.mode === 'ALL_COMMUNITIES' ? 'globe-outline' : 'people-circle-outline'}
-          size={compact ? 13 : 15}
-          color={tokens.color.text.secondary}
+          size="xs"
+          tone="secondary"
         />
       )}
 
@@ -138,12 +137,7 @@ export function CommunityScopeChip({
         {label}
       </Text>
 
-      <Ionicons
-        name="chevron-down"
-        size={compact ? 11 : 13}
-        color={tokens.color.text.placeholder}
-        style={{ marginLeft: 4 }}
-      />
+      <Icon name="chevron-down" size="xs" tone="muted" style={{ marginLeft: 4 }} />
     </TouchableOpacity>
   );
 }
@@ -272,7 +266,7 @@ export function CommunitySelectorSheet({
               }}
               className="flex-row items-center rounded-xl border px-3 py-2 mb-4"
             >
-              <Ionicons name="search" size={15} color={tokens.color.text.placeholder} />
+              <Icon name="search" size="xs" tone="muted" />
               <TextInput
                 accessible
                 accessibilityLabel="Search communities"
@@ -292,7 +286,7 @@ export function CommunitySelectorSheet({
                   accessibilityLabel="Clear the search"
                   onPress={() => setQuery('')}
                 >
-                  <Ionicons name="close-circle" size={15} color={tokens.color.text.placeholder} />
+                  <Icon name="close-circle" size="xs" tone="muted" />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -306,11 +300,7 @@ export function CommunitySelectorSheet({
                 }}
                 className="flex-row items-center rounded-2xl border p-3 mb-4"
               >
-                <Ionicons
-                  name="git-network-outline"
-                  size={18}
-                  color={tokens.color.secondary[500]}
-                />
+                <Icon name="git-network-outline" size="xs" tone="primary" />
                 <View className="flex-1 ml-2.5">
                   <Text
                     style={{ color: tokens.color.text.primary }}
@@ -477,7 +467,7 @@ function ModeRow({
   const { tokens } = useTheme();
   const label = communityModeLabel(mode, count);
 
-  const icon: keyof typeof Ionicons.glyphMap =
+  const icon: IconName =
     mode === 'ALL_COMMUNITIES'
       ? 'globe-outline'
       : mode === 'PRIMARY_COMMUNITY'
@@ -499,11 +489,7 @@ function ModeRow({
       className="flex-row items-center rounded-2xl border-2 p-3 mb-2"
       testID={`community-mode-row-${mode}`}
     >
-      <Ionicons
-        name={icon}
-        size={18}
-        color={isActive ? tokens.color.text.primary : tokens.color.text.secondary}
-      />
+      <Icon name={icon} size="xs" tone={isActive ? 'primary' : 'secondary'} />
       <Text
         style={{ color: tokens.color.text.primary }}
         className="text-sm font-bold ml-3 flex-1"
@@ -629,7 +615,7 @@ export function CommunityFilterBar({
             className="flex-row items-center rounded-full border px-3 py-1.5"
             testID="community-filter-chip-more"
           >
-            <Ionicons name="options-outline" size={13} color={tokens.color.text.secondary} />
+            <Icon name="options-outline" size="xs" tone="secondary" />
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold ml-1"

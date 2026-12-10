@@ -23,9 +23,9 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { PaymentSheet } from './PaymentSheet';
 import { useCanTransact, useCreatePaymentIntent, useCurrencies } from '@/hooks/financial';
 import { moneyFromMajor, toRequestAmount } from '@/lib/domain/money';
@@ -127,16 +127,12 @@ export function SubjectPaymentButton({
         }}
         className="flex-row items-center justify-center rounded-2xl py-3.5 px-4"
       >
-        <Ionicons
+        <Icon
           name="lock-closed"
-          size={14}
-          color={
-            isDisabled
-              ? tokens.color.text.disabled
-              : variant === 'primary'
-                ? fixedColours.white
-                : tokens.color.text.primary
-          }
+          size="xs"
+          tone={isDisabled ? 'faint' : 'primary'}
+          // White on the solid fill, as the label beside it.
+          color={!isDisabled && variant === 'primary' ? fixedColours.white : undefined}
         />
         <Text
           style={{

@@ -33,7 +33,7 @@
 
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import {
@@ -300,12 +300,7 @@ export function LeaderboardPanel({
             </Text>
 
             {target || onSelectRow ? (
-              <Ionicons
-                name="chevron-forward"
-                size={14}
-                color={tokens.color.text.placeholder}
-                style={{ marginLeft: 6 }}
-              />
+              <Icon name="chevron-forward" size="xs" tone="muted" style={{ marginLeft: 6 }} />
             ) : null}
           </View>
         );

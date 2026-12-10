@@ -18,7 +18,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
@@ -273,11 +273,7 @@ export default function CreatorAcademyScreen() {
               accessible
               accessibilityLabel={`You have finished ${completed.length} ${completed.length === 1 ? 'course' : 'courses'}.`}
             >
-              <Ionicons
-                name="checkmark-done-circle"
-                size={22}
-                color={tokens.color.success.default}
-              />
+              <Icon name="checkmark-done-circle" size="sm" tone="success" />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[13px] font-bold ml-2.5 flex-1"

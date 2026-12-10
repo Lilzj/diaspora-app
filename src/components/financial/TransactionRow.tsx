@@ -18,7 +18,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { AmountDisplay } from './AmountDisplay';
 import { StatusBadge } from './StatusBadge';
@@ -74,7 +74,7 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
         }}
         className="w-10 h-10 rounded-full items-center justify-center mr-3"
       >
-        <Ionicons name={icon as never} size={18} color={tokens.color.text.secondary} />
+        <Icon name={icon as never} size="xs" tone="secondary" />
       </View>
 
       <View className="flex-1 mr-3">
@@ -187,11 +187,7 @@ export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
           }}
           className="w-8 h-8 rounded-full items-center justify-center mr-3 mt-0.5"
         >
-          <Ionicons
-            name={isCredit ? 'arrow-down' : 'arrow-up'}
-            size={14}
-            color={isCredit ? tokens.color.success.default : tokens.color.text.secondary}
-          />
+          <Icon name={isCredit ? 'arrow-down' : 'arrow-up'} size="xs" tone={isCredit ? 'success' : 'secondary'} />
         </View>
 
         <View className="flex-1 mr-3">

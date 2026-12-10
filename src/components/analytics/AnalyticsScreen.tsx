@@ -42,11 +42,11 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
 import { FinancialErrorView } from '@/components/financial';
+import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import type { ScreenAvailability, ScreenLoad } from '@/components/layout/screen-groups';
 import type { AnalyticsDataset } from '@/types/analytics';
@@ -89,7 +89,7 @@ export function AnalyticsHeader({
           hitSlop={8}
           className="w-11 h-11 items-center justify-center"
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </Pressable>
       ) : (
         <View className="w-3" />
@@ -299,8 +299,6 @@ export function AnalyticsFetchingIndicator({ label }: { label: string }) {
 
 /** The header action that opens the export sheet. */
 export function ExportHeaderButton({ onPress }: { onPress: () => void }) {
-  const { tokens } = useTheme();
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -310,7 +308,7 @@ export function ExportHeaderButton({ onPress }: { onPress: () => void }) {
       className="w-11 h-11 items-center justify-center"
       style={{ marginRight: Platform.OS === 'android' ? 2 : 0 }}
     >
-      <Ionicons name="download-outline" size={20} color={tokens.color.text.primary} />
+      <Icon name="download-outline" size="md" tone="primary" />
     </Pressable>
   );
 }

@@ -20,7 +20,6 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { toLocalFile } from '@/hooks/media';
-import { Ionicons } from '@expo/vector-icons';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
 import type { LocalFile } from '@/types/media';
 import {
@@ -34,7 +33,7 @@ import { AddressSearchField } from '@/components/maps/AddressSearchField';
 import { resolveDeviceLocationProvider, resolveLocationPermissionProvider } from '@/lib/maps/providers/device-location';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
-import { fixedColours, palettes } from '@/design-system/tokens';
+import { fixedColours } from '@/design-system/tokens';
 
 const steps = ['Basics', 'Contact Info', 'Services & Menu', 'Photos', 'Business Hours', 'Preview'];
 
@@ -740,7 +739,7 @@ export default function PostScreen() {
                 accessibilityRole="button"
                 className="self-start flex-row items-center px-4 py-2.5 rounded-2xl bg-surface-background border border-subtle mb-2"
               >
-                <Ionicons name="locate-outline" size={16} color={palettes.primary[500]} />
+                <Icon name="locate-outline" size="xs" tone="secondary" />
                 <Text className="text-xs font-bold text-content-secondary ml-2">
                   {isPinning ? 'Finding you…' : pin ? 'Pin set: use my location again' : "I'm at the business: use my location"}
                 </Text>

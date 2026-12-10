@@ -38,7 +38,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -97,7 +97,7 @@ function RelatedRow({
   onPress,
   isLast = false,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
@@ -116,7 +116,7 @@ function RelatedRow({
       }}
       className="flex-row items-center px-4 py-3.5"
     >
-      <Ionicons name={icon} size={17} color={tokens.color.text.secondary} />
+      <Icon name={icon} size="xs" tone="secondary" />
       <View className="flex-1 mx-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
           {label}
@@ -128,7 +128,7 @@ function RelatedRow({
           {hint}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }

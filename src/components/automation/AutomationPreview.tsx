@@ -35,7 +35,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { SIMULATION_HEADING } from '@/lib/automation/simulation';
 import type { AutomationPreview, AutomationSimulation } from '@/types/automation';
@@ -134,7 +134,7 @@ export function BackendGapBanner({ gapIds }: BackendGapBannerProps) {
       testID="automation-backend-gap-banner"
     >
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name="construct-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="construct-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -201,7 +201,7 @@ export function AudienceCard({ audience }: AudienceCardProps) {
       testID="automation-audience-card"
     >
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name="people-outline" size={16} color={tokens.color.text.secondary} />
+        <Icon name="people-outline" size="xs" tone="secondary" />
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -481,12 +481,7 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
               accessibilityLabel={`${entry.label}. ${entry.reason}`}
               className="flex-row items-start py-2"
             >
-              <Ionicons
-                name="ellipse-outline"
-                size={14}
-                color={tokens.color.text.placeholder}
-                style={{ marginTop: 2 }}
-              />
+              <Icon name="ellipse-outline" size="xs" tone="muted" style={{ marginTop: 2 }} />
               <View className="flex-1 ml-2.5">
                 <Text
                   style={{ color: tokens.color.text.primary }}

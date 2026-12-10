@@ -19,7 +19,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { AmountDisplay } from '@/components/financial';
 import {
@@ -47,6 +46,7 @@ import { Card, CommunityStatusBadge, ProgressBar,
   CommunityCover,
 } from './CommunityPrimitives';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
+import { Icon } from '@/components/Icon';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
 
@@ -109,12 +109,7 @@ export function MembershipProgrammeCard({
               {programme.organizationName}
             </Text>
             {programme.isVerified ? (
-              <Ionicons
-                name="checkmark-circle"
-                size={15}
-                color={tokens.color.info.default}
-                accessibilityLabel="Verified organisation"
-              />
+              <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organisation" />
             ) : null}
           </View>
 
@@ -312,12 +307,10 @@ export function MembershipTierCard({
           <View className="mt-3">
             {tier.benefits.slice(0, 4).map((benefit) => (
               <View key={benefit.id} className="flex-row items-start mb-1.5">
-                <Ionicons
+                <Icon
                   name={benefit.isActive ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={13}
-                  color={
-                    benefit.isActive ? tokens.color.success.default : tokens.color.text.placeholder
-                  }
+                  size="xs"
+                  tone={benefit.isActive ? 'success' : 'muted'}
                   style={{ marginTop: 1.5 }}
                 />
                 <Text
@@ -338,7 +331,7 @@ export function MembershipTierCard({
 
         {reason ? (
           <View className="flex-row items-center mt-2">
-            <Ionicons name="lock-closed-outline" size={12} color={tokens.color.warning.default} />
+            <Icon name="lock-closed-outline" size="xs" tone="warning" />
             <Text
               style={{ color: tokens.color.warning.default }}
               className="text-[11px] font-bold ml-1 flex-1"
@@ -385,7 +378,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
               style={{ backgroundColor: tokens.color.neutral[100] }}
               className="flex-row items-center rounded-full px-2 py-0.5"
             >
-              <Ionicons name="repeat" size={10} color={tokens.color.secondary[600]} />
+              <Icon name="repeat" size="xs" tone="secondary" />
               <Text
                 style={{ color: tokens.color.secondary[600] }}
                 className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -547,7 +540,7 @@ export function CampaignCard({
         ) : null}
         {campaign.isVerified ? (
           <View className="flex-row items-center ml-2">
-            <Ionicons name="shield-checkmark" size={12} color={tokens.color.info.default} />
+            <Icon name="shield-checkmark" size="xs" tone="info" />
             <Text
               style={{ color: tokens.color.info.default }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -660,7 +653,7 @@ export function OpportunityCard({
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="w-12 h-12 rounded-xl items-center justify-center"
         >
-          <Ionicons name="hand-left-outline" size={20} color={tokens.color.secondary[500]} />
+          <Icon name="hand-left-outline" size="sm" tone="primary" />
         </View>
 
         <View className="flex-1 ml-3">
@@ -681,7 +674,7 @@ export function OpportunityCard({
           </Text>
 
           <View className="flex-row items-center mt-1.5">
-            <Ionicons name="location-outline" size={11} color={tokens.color.text.placeholder} />
+            <Icon name="location-outline" size="xs" tone="muted" />
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-semibold ml-0.5 flex-1"
@@ -751,7 +744,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
         <CommunityStatusBadge state={state} size="small" />
         {poll.isAnonymous ? (
           <View className="flex-row items-center ml-2">
-            <Ionicons name="eye-off-outline" size={11} color={tokens.color.text.placeholder} />
+            <Icon name="eye-off-outline" size="xs" tone="muted" />
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -762,7 +755,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
         ) : null}
         {poll.hasVoted ? (
           <View className="flex-row items-center ml-2">
-            <Ionicons name="checkmark-circle" size={11} color={tokens.color.success.default} />
+            <Icon name="checkmark-circle" size="xs" tone="success" />
             <Text
               style={{ color: tokens.color.success.default }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -813,13 +806,7 @@ export function AnnouncementCard({
     >
       <View className="flex-row items-center mb-1.5">
         {announcement.isPinned ? (
-          <Ionicons
-            name="pin"
-            size={12}
-            color={tokens.color.primary[500]}
-            style={{ marginRight: 4 }}
-            accessibilityLabel="Pinned"
-          />
+          <Icon name="pin" size="xs" tone="primary" style={{ marginRight: 4 }} accessibilityLabel="Pinned" />
         ) : null}
         <Text
           style={{ color: tokens.color.text.placeholder }}
@@ -907,12 +894,7 @@ export function RecommendationCard({
       ) : null}
 
       <View className="flex-row items-start mt-2">
-        <Ionicons
-          name="sparkles-outline"
-          size={11}
-          color={tokens.color.primary[500]}
-          style={{ marginTop: 1 }}
-        />
+        <Icon name="sparkles-outline" size="xs" tone="secondary" style={{ marginTop: 1 }} />
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-semibold ml-1 flex-1 leading-relaxed"

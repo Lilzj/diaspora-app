@@ -34,7 +34,6 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   useCommunity,
@@ -58,6 +57,7 @@ import {
 } from './CommunityGovernanceEditor';
 import { canPerform } from '@/lib/community/access';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon } from '@/components/Icon';
 
 export type GovernanceKind = 'rules' | 'moderators' | 'ambassadors';
 
@@ -186,7 +186,7 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
 
         {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
@@ -325,22 +325,14 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
                   }}
                   className="flex-row items-center rounded-2xl border p-3 mt-5"
                 >
-                  <Ionicons
-                    name="library-outline"
-                    size={17}
-                    color={tokens.color.text.secondary}
-                  />
+                  <Icon name="library-outline" size="xs" tone="secondary" />
                   <Text
                     style={{ color: tokens.color.text.primary }}
                     className="text-xs font-bold ml-3 flex-1"
                   >
                     Diaspora’s platform guidelines
                   </Text>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={15}
-                    color={tokens.color.text.placeholder}
-                  />
+                  <Icon name="chevron-forward" size="xs" tone="muted" />
                 </TouchableOpacity>
               </>
             ) : null}

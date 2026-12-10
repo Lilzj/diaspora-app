@@ -7,10 +7,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   CampaignCard,
@@ -23,6 +22,7 @@ import { ListState } from '@/components/ListState';
 import { useCampaigns, useCommunityAccess } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CampaignCategory, FundraisingCampaign } from '@/types/community-advanced';
+import { Icon } from '@/components/Icon';
 
 const CATEGORIES: { value: CampaignCategory | ''; label: string }[] = [
   { value: '', label: 'All causes' },
@@ -102,15 +102,15 @@ export default function CampaignListScreen() {
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       headerRight={
         access.canCreateCampaign ? (
-          <Ionicons
-            name="add"
-            size={24}
-            color={tokens.color.primary[500]}
+          <Pressable
             accessibilityRole="button"
             accessibilityLabel="Start a campaign"
+            hitSlop={10}
             style={{ marginRight: 12 }}
             onPress={() => router.push('/community-life/campaign/create')}
-          />
+          >
+            <Icon name="add" size="md" tone="primary" />
+          </Pressable>
         ) : undefined
       }
       sticky={
@@ -128,7 +128,7 @@ export default function CampaignListScreen() {
             }}
             className="flex-row items-center rounded-full border px-4"
           >
-            <Ionicons name="search" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="search" size="xs" tone="muted" />
             <TextInput
               accessibilityLabel="Search fundraising campaigns"
               value={query}

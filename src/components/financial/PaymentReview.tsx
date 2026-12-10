@@ -20,7 +20,7 @@
 
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { AmountDisplay } from './AmountDisplay';
 import { describeMoney, formatMoney, isZero } from '@/lib/domain/money';
@@ -91,7 +91,7 @@ export function ReviewDetailRow({
       </Text>
       <View className="flex-row items-center">
         {icon ? (
-          <Ionicons name={icon as never} size={15} color={tokens.color.text.primary} style={{ marginRight: 6 }} />
+          <Icon name={icon as never} size="xs" tone="primary" style={{ marginRight: 6 }} />
         ) : null}
         <Text
           style={{ color: tokens.color.text.primary }}

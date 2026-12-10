@@ -14,7 +14,7 @@ import React, { useEffect, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -194,7 +194,7 @@ export default function OpportunityScreen() {
             </Text>
 
             <View className="flex-row items-center mt-2">
-              <Ionicons name="business-outline" size={13} color={tokens.color.text.placeholder} />
+              <Icon name="business-outline" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold ml-1.5 flex-1"
@@ -203,12 +203,7 @@ export default function OpportunityScreen() {
                 {opportunity.organizationName} · {opportunity.cause}
               </Text>
               {opportunity.isVerified ? (
-                <Ionicons
-                  name="checkmark-circle"
-                  size={14}
-                  color={tokens.color.info.default}
-                  accessibilityLabel="Verified organisation"
-                />
+                <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organisation" />
               ) : null}
             </View>
 
@@ -294,12 +289,10 @@ export default function OpportunityScreen() {
                                 : `${shift.capacity - shift.filledCount} of ${shift.capacity} places left.`
                             }`}
                           >
-                            <Ionicons
+                            <Icon
                               name={shift.isFull ? 'lock-closed-outline' : 'time-outline'}
-                              size={16}
-                              color={
-                                shift.isFull ? tokens.color.warning.default : tokens.color.success.default
-                              }
+                              size="xs"
+                              tone={shift.isFull ? 'warning' : 'success'}
                             />
                             <View className="flex-1 ml-2.5">
                               <Text
@@ -368,14 +361,10 @@ export default function OpportunityScreen() {
                             accessibilityRole="text"
                             accessibilityLabel={`${requirement.label}. ${requirement.isMet ? 'You have this.' : 'Outstanding.'}`}
                           >
-                            <Ionicons
+                            <Icon
                               name={requirement.isMet ? 'checkmark-circle' : 'alert-circle-outline'}
-                              size={15}
-                              color={
-                                requirement.isMet
-                                  ? tokens.color.success.default
-                                  : tokens.color.warning.default
-                              }
+                              size="xs"
+                              tone={requirement.isMet ? 'success' : 'warning'}
                               style={{ marginTop: 1.5 }}
                             />
                             <Text

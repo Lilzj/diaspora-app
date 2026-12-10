@@ -16,7 +16,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -189,11 +189,7 @@ export default function FaqScreen() {
                     >
                       {item.q}
                     </Text>
-                    <Ionicons
-                      name={isOpen ? 'chevron-up' : 'chevron-down'}
-                      size={16}
-                      color={tokens.color.text.placeholder}
-                    />
+                    <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
                   </View>
 
                   {isOpen ? (

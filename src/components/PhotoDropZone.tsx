@@ -20,8 +20,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
-import { fixedColours, statusColours } from '@/design-system/tokens';
+import { fixedColours } from '@/design-system/tokens';
 import { Icon, type IconName } from './Icon';
 
 interface PhotoDropZoneProps {
@@ -133,7 +132,7 @@ export function PhotoDropZone({
           failing does not shift the rest of the step under the member's thumb. */}
       {error ? (
         <View className="flex-row items-start mt-2 mb-3">
-          <Ionicons name="alert-circle-outline" size={14} color={statusColours.error.solid} />
+          <Icon name="alert-circle-outline" size="xs" tone="error" />
           <Text className="text-[11px] font-semibold text-error-default ml-1.5 flex-1">{error}</Text>
         </View>
       ) : (

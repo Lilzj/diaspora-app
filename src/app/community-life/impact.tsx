@@ -18,7 +18,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -151,7 +151,7 @@ export default function CommunityImpactScreen() {
 
                   {realGiving.nonMonetaryCount > 0 ? (
                     <View className="flex-row items-center mt-2.5">
-                      <Ionicons name="hand-left-outline" size={13} color={tokens.color.text.placeholder} />
+                      <Icon name="hand-left-outline" size="xs" tone="muted" />
                       <Text
                         style={{ color: tokens.color.text.secondary }}
                         className="text-[11px] font-bold ml-1.5"

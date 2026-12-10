@@ -29,7 +29,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -56,6 +55,7 @@ import { presentPlacementStatus, presentPurchaseStatus } from '@/lib/domain/fina
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
+import { Icon, type IconName } from '@/components/Icon';
 
 export default function PromotionDetailScreen() {
   const { tokens } = useTheme();
@@ -326,7 +326,7 @@ export default function PromotionDetailScreen() {
               style={{ backgroundColor: tokens.color.neutral[100] }}
               className="w-12 h-12 rounded-2xl items-center justify-center"
             >
-              <Ionicons name={kind.icon as never} size={24} color={tokens.color.primary[600]} />
+              <Icon name={kind.icon as IconName} size="md" tone="primary" />
             </View>
             <StatusBadge status={status} />
           </View>
@@ -372,16 +372,11 @@ export default function PromotionDetailScreen() {
             style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
             className="flex-row items-center rounded-2xl border p-4 mt-3"
           >
-            <Ionicons
-              name={promotion.target.icon as never}
-              size={19}
-              color={tokens.color.text.secondary}
-              style={{ marginRight: 12 }}
-            />
+            <Icon name={promotion.target.icon as never} size="sm" tone="secondary" style={{ marginRight: 12 }} />
             <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold">
               See the {promotion.target.noun}
             </Text>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
 
@@ -592,7 +587,7 @@ function ActionButton({
   tone = 'default',
   isBusy = false,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
@@ -617,7 +612,7 @@ function ActionButton({
       }}
       className="flex-row items-center rounded-2xl border p-4"
     >
-      <Ionicons name={icon as never} size={19} color={colour} style={{ marginRight: 12 }} />
+      <Icon name={icon} size="sm" tone={tone === 'destructive' ? 'error' : 'primary'} style={{ marginRight: 12 }} />
       <View className="flex-1">
         <Text style={{ color: colour }} className="text-sm font-bold">
           {label}

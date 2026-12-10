@@ -2,10 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -52,7 +50,6 @@ import { backOr } from '@/lib/platform/navigation';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function TutorialReaderScreen() {
-  const tokens = useThemeTokens();
   // Read but not rendered — see the note above. Kept so the route's parameter
   // contract stays visible to anybody reading this file.
   useLocalSearchParams<{ id: string }>();
@@ -61,8 +58,8 @@ export default function TutorialReaderScreen() {
     <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
       {/* Top Navbar */}
       <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
+        <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back" className="mr-3">
+          <Icon name="arrow-back" size="md" tone="primary" />
         </TouchableOpacity>
         <Text className="text-sm font-bold text-content-primary tracking-tight">Tutorial</Text>
       </View>

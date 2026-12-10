@@ -19,16 +19,15 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { AmountDisplay, StatusBadge } from '@/components/financial';
 import { formatCount, formatPoints, presentEarningState } from '@/lib/domain/creator-economy';
 import { presentWithdrawalStatus } from '@/lib/domain/financial-status';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
-import { CreatorCard, CreatorStatusChip, useToneColours } from './CreatorPrimitives';
+import { CreatorCard, CreatorStatusChip, STATUS_ICON_TONES, useToneColours } from './CreatorPrimitives';
 import { SimulatedFigure } from './CreatorGapNotice';
 import type {
   CreatorEarning,
@@ -350,7 +349,7 @@ export function RevenueHeadline({
         </Text>
         {isAvailableReal ? (
           <View className="flex-row items-center bg-surface-card/20 rounded-full px-2 py-0.5">
-            <Ionicons name="shield-checkmark" size={10} color={fixedColours.white} />
+            <Icon name="shield-checkmark" size="xs" color={fixedColours.white} />
             <Text className="text-white text-[11px] font-bold uppercase tracking-widest ml-1">
               Your wallet
             </Text>
@@ -373,7 +372,7 @@ export function RevenueHeadline({
 
       {pending ? (
         <View className="flex-row items-center mt-3 bg-surface-card/15 rounded-2xl px-3 py-2.5">
-          <Ionicons name="hourglass-outline" size={14} color={fixedColours.white} />
+          <Icon name="hourglass-outline" size="xs" color={fixedColours.white} />
           <View className="ml-2 flex-1">
             <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest">
               Pending — not yet yours to withdraw
@@ -530,7 +529,7 @@ export function EarningRow({
         style={{ backgroundColor: colours.bg }}
         className="w-10 h-10 rounded-full items-center justify-center mr-3"
       >
-        <Ionicons name={presentation.icon as never} size={17} color={colours.fg} />
+        <Icon name={presentation.icon as IconName} size="xs" tone={STATUS_ICON_TONES[presentation.tone]} />
       </View>
 
       <View className="flex-1 mr-3">
@@ -903,7 +902,7 @@ export function RecommendationCard({
           >
             {recommendation.actionLabel}
           </Text>
-          <Ionicons name="arrow-forward" size={13} color={tokens.color.primary[500]} style={{ marginLeft: 4 }} />
+          <Icon name="arrow-forward" size="xs" tone="primary" style={{ marginLeft: 4 }} />
         </View>
       </Pressable>
 
@@ -915,7 +914,7 @@ export function RecommendationCard({
           hitSlop={10}
           className="absolute top-3 right-3"
         >
-          <Ionicons name="close" size={15} color={tokens.color.text.placeholder} />
+          <Icon name="close" size="xs" tone="muted" />
         </Pressable>
       ) : null}
     </View>
@@ -969,7 +968,7 @@ export function CreatorDirectoryCard({
               {creator.displayName}
             </Text>
             {creator.isVerifiedCreator ? (
-              <Ionicons name="checkmark-circle" size={14} color={tokens.color.primary[500]} />
+              <Icon name="checkmark-circle" size="xs" tone="success" />
             ) : null}
           </View>
 
@@ -1077,7 +1076,7 @@ export function LeaderboardRow({
             {entry.displayName}
           </Text>
           {entry.isVerifiedCreator ? (
-            <Ionicons name="checkmark-circle" size={12} color={tokens.color.primary[500]} />
+            <Icon name="checkmark-circle" size="xs" tone="success" />
           ) : null}
           {isViewer ? (
             <View

@@ -18,7 +18,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -158,7 +158,7 @@ export default function AttendeesScreen() {
                 style={{ backgroundColor: tokens.color.surface.elevated }}
                 className="w-10 h-10 rounded-full items-center justify-center"
               >
-                <Ionicons name="person-outline" size={17} color={tokens.color.text.placeholder} />
+                <Icon name="person-outline" size="xs" tone="muted" />
               </View>
 
               <View className="flex-1 ml-3">

@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
 import { AmountDisplay } from '@/components/financial';
@@ -35,11 +35,7 @@ export function CampaignSupporterRow({ supporter }: { supporter: CampaignSupport
         style={{ backgroundColor: tokens.color.surface.elevated }}
         className="w-9 h-9 rounded-full items-center justify-center"
       >
-        <Ionicons
-          name={supporter.isAnonymous ? 'eye-off-outline' : 'person-outline'}
-          size={15}
-          color={tokens.color.text.placeholder}
-        />
+        <Icon name={supporter.isAnonymous ? 'eye-off-outline' : 'person-outline'} size="xs" tone="muted" />
       </View>
       <View className="flex-1 ml-3">
         <Text

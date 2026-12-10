@@ -32,7 +32,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -389,7 +389,7 @@ function Fact({
   text,
   tone = 'default',
 }: {
-  icon: string;
+  icon: IconName;
   text: string;
   tone?: 'default' | 'warning';
 }) {
@@ -398,7 +398,7 @@ function Fact({
 
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={text} className="flex-row items-start py-1">
-      <Ionicons name={icon as never} size={14} color={colour} style={{ marginRight: 8, marginTop: 2 }} />
+      <Icon name={icon} size="xs" tone={tone === 'warning' ? 'warning' : 'secondary'} style={{ marginRight: 8, marginTop: 2 }} />
       <Text style={{ color: colour }} className="flex-1 text-xs font-semibold leading-relaxed">
         {text}
       </Text>

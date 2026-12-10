@@ -20,7 +20,6 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Icon } from '@/components/Icon';
 import { usePricing } from '@/providers/pricing-provider';
@@ -127,7 +126,7 @@ function PackageCard({
           style={{ backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.neutral[100] }}
           className="w-10 h-10 rounded-xl items-center justify-center mr-3"
         >
-          <Ionicons name={kind.icon as never} size={20} color={tokens.color.text.secondary} />
+          <Icon name={kind.icon as never} size="sm" tone="secondary" />
         </View>
 
         <View className="flex-1 mr-3">
@@ -284,7 +283,7 @@ function Metric({ icon, label }: { icon: string; label: string }) {
   const { tokens } = useTheme();
   return (
     <View className="flex-row items-center" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Ionicons name={icon as never} size={13} color={tokens.color.text.placeholder} />
+      <Icon name={icon as never} size="xs" tone="muted" />
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1">
         {label}
       </Text>

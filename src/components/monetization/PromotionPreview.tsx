@@ -19,10 +19,10 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import type { PromotionOption, PromotionTarget } from '@/types/monetization';
+import { Icon, type IconName } from '@/components/Icon';
 
 export interface PromotionPreviewProps {
   target: PromotionTarget;
@@ -83,7 +83,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
           className="rounded-lg border p-2.5 mb-2"
         >
           <View className="flex-row items-center">
-            <Ionicons name={kind.icon as never} size={13} color={tokens.color.primary[600]} />
+            <Icon name={kind.icon as IconName} size="xs" tone="secondary" />
             <Text
               style={{ color: tokens.color.primary[600] }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -138,12 +138,7 @@ function PreviewFact({ icon, text }: { icon: string; text: string }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Ionicons
-        name={icon as never}
-        size={14}
-        color={tokens.color.text.placeholder}
-        style={{ marginRight: 8, marginTop: 2 }}
-      />
+      <Icon name={icon as never} size="xs" tone="muted" style={{ marginRight: 8, marginTop: 2 }} />
       <Text
         style={{ color: tokens.color.text.secondary }}
         className="flex-1 text-xs font-semibold leading-relaxed"

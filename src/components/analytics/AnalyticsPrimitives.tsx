@@ -28,7 +28,7 @@
 
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -190,7 +190,7 @@ export type AnalyticsEmptyReason =
   | 'filtered-out';
 
 interface EmptyPresentation {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   title: string;
   body: string;
 }
@@ -328,7 +328,7 @@ export function AnalyticsRefusal({
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-16 h-16 rounded-full items-center justify-center mb-4"
       >
-        <Ionicons name="lock-closed-outline" size={24} color={tokens.color.text.placeholder} />
+        <Icon name="lock-closed-outline" size="md" tone="muted" />
       </View>
 
       <Text
@@ -375,7 +375,7 @@ export function WithheldMetricsNote({ count }: { count: number }) {
       accessibilityLabel={sentence}
       className="flex-row items-start mt-2"
     >
-      <Ionicons name="information-circle-outline" size={12} color={tokens.color.text.disabled} />
+      <Icon name="information-circle-outline" size="xs" tone="faint" />
       <Text
         style={{ color: tokens.color.text.disabled }}
         className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"

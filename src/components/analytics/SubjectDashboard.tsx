@@ -34,9 +34,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Linking, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import {
@@ -423,7 +423,7 @@ export function SubjectDashboard({
                   className="rounded-2xl border p-4 mb-2"
                 >
                   <View className="flex-row items-start">
-                    <Ionicons
+                    <Icon
                       name={
                         insight.tone === 'positive'
                           ? 'trending-up'
@@ -431,13 +431,13 @@ export function SubjectDashboard({
                             ? 'trending-down'
                             : 'information-circle-outline'
                       }
-                      size={16}
-                      color={
+                      size="xs"
+                      tone={
                         insight.tone === 'positive'
-                          ? tokens.color.success.default
+                          ? 'success'
                           : insight.tone === 'negative'
-                            ? tokens.color.warning.default
-                            : tokens.color.info.default
+                            ? 'warning'
+                            : 'info'
                       }
                     />
                     <View className="flex-1 ml-2.5">
@@ -492,7 +492,7 @@ export function SubjectDashboard({
               onPress={() => setDrillDown(null)}
               hitSlop={8}
             >
-              <Ionicons name="close" size={18} color={tokens.color.text.secondary} />
+              <Icon name="close" size="xs" tone="secondary" />
             </Pressable>
           }
         >

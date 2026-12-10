@@ -14,7 +14,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -40,6 +39,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { MonetizationPurchase, Placement } from '@/types/financial';
+import { Icon } from '@/components/Icon';
 
 export default function PurchasesScreen() {
   const { tokens } = useTheme();
@@ -201,7 +201,7 @@ function PlacementCard({ placement }: { placement: Placement }) {
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-10 h-10 rounded-full items-center justify-center mr-3"
       >
-        <Ionicons name="flash-outline" size={19} color={tokens.color.primary[600]} />
+        <Icon name="flash-outline" size="sm" tone="primary" />
       </View>
 
       <View className="flex-1 mr-3">
@@ -220,7 +220,7 @@ function PlacementCard({ placement }: { placement: Placement }) {
         </View>
       </View>
 
-      <Ionicons name="chevron-forward" size={17} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </TouchableOpacity>
   );
 }

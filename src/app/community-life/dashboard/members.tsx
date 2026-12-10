@@ -18,7 +18,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -89,11 +89,7 @@ export default function OrganizationMembersScreen() {
                 style={{ backgroundColor: tokens.color.surface.elevated }}
                 className="w-10 h-10 rounded-full items-center justify-center"
               >
-                <Ionicons
-                  name="person-outline"
-                  size={17}
-                  color={tokens.color.text.placeholder}
-                />
+                <Icon name="person-outline" size="xs" tone="muted" />
               </View>
 
               <View className="flex-1 ml-3">
@@ -106,12 +102,7 @@ export default function OrganizationMembersScreen() {
                     {member.displayName}
                   </Text>
                   {member.isVerified ? (
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={14}
-                      color={tokens.color.info.default}
-                      accessibilityLabel="Verified member"
-                    />
+                    <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified member" />
                   ) : null}
                 </View>
 
@@ -235,7 +226,7 @@ export default function OrganizationMembersScreen() {
               }}
               className="flex-row items-center rounded-full border px-4"
             >
-              <Ionicons name="search" size={16} color={tokens.color.text.placeholder} />
+              <Icon name="search" size="xs" tone="muted" />
               <TextInput
                 accessibilityLabel="Search members by name"
                 value={query}

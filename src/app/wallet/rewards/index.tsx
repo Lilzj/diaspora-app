@@ -12,7 +12,7 @@ import { describeRewardSource } from '@/lib/domain/reward-source';
 import { POINTS_ARE_NOT_XP, POINTS_CAN_CONVERT } from '@/lib/platform/reward-copy';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
@@ -386,7 +386,7 @@ function RewardRow({ entry }: { entry: RewardHistoryEntry }) {
         style={{ backgroundColor: isDark ? tokens.color.surface.elevated : tokens.color.neutral[100] }}
         className="w-10 h-10 rounded-full items-center justify-center mr-3"
       >
-        <Ionicons name={icon as never} size={18} color={tokens.color.text.secondary} />
+        <Icon name={icon as never} size="xs" tone="secondary" />
       </View>
 
       <View className="flex-1 mr-3">

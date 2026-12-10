@@ -24,13 +24,13 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import { BACKEND_GAPS } from '@/config/financial-gaps';
+import { Icon, type IconName } from '@/components/Icon';
 
 /** What genuinely protects a transaction on this platform today. */
 const REAL_PROTECTIONS = [
@@ -87,7 +87,7 @@ export default function ProtectionScreen() {
           accessibilityLabel="Diaspora does not hold your money in escrow. Payments go directly to the other party, so check who you are dealing with before you pay."
         >
           <View className="flex-row items-center mb-2">
-            <Ionicons name="information-circle-outline" size={18} color={tokens.color.warning.default} />
+            <Icon name="information-circle-outline" size="xs" tone="warning" />
             <Text
               style={{ color: tokens.color.warning.default }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -128,7 +128,7 @@ export default function ProtectionScreen() {
               accessibilityLabel={`${item.title}. ${item.body}`}
             >
               <View className="flex-row items-center mb-2">
-                <Ionicons name={item.icon as never} size={18} color={tokens.color.secondary[500]} />
+                <Icon name={item.icon as IconName} size="xs" tone="primary" />
                 <Text
                   style={{ color: tokens.color.text.primary }}
                   className="text-sm font-bold tracking-tight ml-2.5"

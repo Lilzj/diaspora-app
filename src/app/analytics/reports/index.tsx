@@ -14,7 +14,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -27,6 +26,7 @@ import {
   AnalyticsSkeleton,
 } from '@/components/analytics';
 import { ListState } from '@/components/ListState';
+import { Icon } from '@/components/Icon';
 import { describeRange } from '@/lib/analytics/time-range';
 
 type Scope = 'mine' | 'favorites';
@@ -64,7 +64,7 @@ export default function SavedReportsScreen() {
             hitSlop={8}
             className="w-11 h-11 items-center justify-center"
           >
-            <Ionicons name="add" size={22} color={tokens.color.text.primary} />
+            <Icon name="add" size="md" tone="primary" />
           </Pressable>
         }
       />
@@ -181,12 +181,10 @@ export default function SavedReportsScreen() {
                   hitSlop={8}
                   className="w-9 h-9 items-center justify-center"
                 >
-                  <Ionicons
+                  <Icon
                     name={report.isFavorite ? 'star' : 'star-outline'}
-                    size={17}
-                    color={
-                      report.isFavorite ? tokens.color.text.primary : tokens.color.text.placeholder
-                    }
+                    size="xs"
+                    tone={report.isFavorite ? 'primary' : 'muted'}
                   />
                 </Pressable>
 
@@ -198,11 +196,7 @@ export default function SavedReportsScreen() {
                     hitSlop={8}
                     className="w-9 h-9 items-center justify-center"
                   >
-                    <Ionicons
-                      name="trash-outline"
-                      size={16}
-                      color={tokens.color.text.placeholder}
-                    />
+                    <Icon name="trash-outline" size="xs" tone="muted" />
                   </Pressable>
                 ) : null}
               </View>

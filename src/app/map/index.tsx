@@ -23,8 +23,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { SearchBar } from '@/components/SearchBar';
 import {
   AlertFreshnessBanner,
@@ -356,7 +356,7 @@ export default function MapDiscoveryScreen() {
             style={{ width: 40, height: 40 }}
             className="items-center justify-center"
           >
-            <Ionicons name="arrow-back" size={20} color={tokens.color.text.primary} />
+            <Icon name="arrow-back" size="md" tone="primary" />
           </Pressable>
 
           <View className="flex-1">

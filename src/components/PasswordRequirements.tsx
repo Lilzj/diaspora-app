@@ -13,7 +13,7 @@
 
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 
 import { useTheme } from '@/design-system';
 import { PASSWORD_RULES } from '@/lib/domain/password-policy';
@@ -55,13 +55,7 @@ export function PasswordRequirements({ password, hasStartedTyping }: PasswordReq
 
         return (
           <View key={rule.key} className="flex-row items-center" style={{ gap: 8 }}>
-            <Ionicons
-              name={isMet ? 'checkmark-circle' : 'ellipse-outline'}
-              size={14}
-              // Unmet is muted, never the error colour: a rule you have not got
-              // to yet is not a mistake you have made.
-              color={isMet ? tokens.color.success.default : tokens.color.text.placeholder}
-            />
+            <Icon name={isMet ? 'checkmark-circle' : 'ellipse-outline'} size="xs" tone={isMet ? 'success' : 'muted'} />
             <Text
               style={{ color: isMet ? tokens.color.text.secondary : tokens.color.text.placeholder }}
               className="text-xs font-semibold"

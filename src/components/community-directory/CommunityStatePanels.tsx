@@ -26,13 +26,13 @@
 
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import type { CommunityUnavailableReason } from '@/types/community-directory';
 import { MultiCommunityGapNotice } from './MultiCommunityGapNotice';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 
 interface PanelCopy {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   title: string;
   body: string;
   /** The label for the action, or null where no action would help. */
@@ -237,14 +237,14 @@ export function CommunityUnavailablePanel({
 
   const copy = copyFor(reason, subject);
 
-  const tone =
+  const tone: { icon: IconTone; surface: string } =
     copy.tone === 'error'
-      ? { color: tokens.color.error.default, surface: tokens.color.error.surface }
+      ? { icon: 'error', surface: tokens.color.error.surface }
       : copy.tone === 'warning'
-        ? { color: tokens.color.warning.default, surface: tokens.color.warning.surface }
+        ? { icon: 'warning', surface: tokens.color.warning.surface }
         : copy.tone === 'info'
-          ? { color: tokens.color.info.default, surface: tokens.color.info.surface }
-          : { color: tokens.color.text.secondary, surface: tokens.color.neutral[100] };
+          ? { icon: 'info', surface: tokens.color.info.surface }
+          : { icon: 'secondary', surface: tokens.color.neutral[100] };
 
   const body = detail?.trim() ? detail.trim() : copy.body;
 
@@ -263,7 +263,7 @@ export function CommunityUnavailablePanel({
           style={{ backgroundColor: tone.surface }}
           className="w-12 h-12 rounded-2xl items-center justify-center mb-3"
         >
-          <Ionicons name={copy.icon} size={22} color={tone.color} />
+          <Icon name={copy.icon} size="sm" tone={tone.icon} />
         </View>
 
         <Text
@@ -337,7 +337,7 @@ export function CommunityOfflineBanner({ savedAt }: { savedAt?: string | null })
       className="flex-row items-center rounded-2xl border px-3 py-2"
       testID="community-offline-banner"
     >
-      <Ionicons name="cloud-offline-outline" size={14} color={tokens.color.warning.default} />
+      <Icon name="cloud-offline-outline" size="xs" tone="warning" />
       <Text
         style={{ color: tokens.color.text.secondary }}
         className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"

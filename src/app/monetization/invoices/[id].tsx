@@ -24,7 +24,7 @@
 
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -213,7 +213,7 @@ export default function InvoiceScreen() {
 
           {invoice.paidAt ? (
             <View className="flex-row items-center mt-4">
-              <Ionicons name="checkmark-circle" size={15} color={tokens.color.success.default} />
+              <Icon name="checkmark-circle" size="xs" tone="success" />
               <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold ml-1.5">
                 Paid on {new Date(invoice.paidAt).toLocaleDateString()}
               </Text>
@@ -239,11 +239,11 @@ export default function InvoiceScreen() {
             style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
             className="flex-row items-center rounded-2xl border p-4 mt-3"
           >
-            <Ionicons name="card-outline" size={18} color={tokens.color.text.secondary} style={{ marginRight: 12 }} />
+            <Icon name="card-outline" size="xs" tone="secondary" style={{ marginRight: 12 }} />
             <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold">
               See the payment
             </Text>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
       </ScrollEndScrollView>

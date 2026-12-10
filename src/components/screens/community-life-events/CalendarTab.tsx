@@ -4,7 +4,7 @@
 import React, { useMemo } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { toDateString } from '@/utils/calendar-date';
 import { ListState } from '@/components/ListState';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -13,7 +13,6 @@ import type { EventsCalendar } from '@/components/screens/community-life-events/
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
-import { palettes } from '@/design-system/tokens';
 
 interface CalendarTabProps {
   calendar: EventsCalendar;
@@ -201,7 +200,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
                 </Text>
                 <Text className="text-sm font-bold text-content-strong">{item.title}</Text>
               </View>
-              {item.type === 'Event' && <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />}
+              {item.type === 'Event' && <Icon name="chevron-forward" size="xs" tone="faint" />}
             </TouchableOpacity>
           ))}
         </ListState>

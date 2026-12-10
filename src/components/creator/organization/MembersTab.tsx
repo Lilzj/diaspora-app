@@ -38,7 +38,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Card, SecondaryButton, readableDate } from '@/components/community';
@@ -220,7 +219,7 @@ export function useMembersTab({
           }}
           className="flex-row items-center rounded-2xl border px-3.5 py-2.5 mb-3"
         >
-          <Ionicons name="search-outline" size={15} color={tokens.color.text.placeholder} />
+          <Icon name="search-outline" size="xs" tone="muted" />
           <TextInput
             value={search}
             onChangeText={onSearchChange}
@@ -240,7 +239,7 @@ export function useMembersTab({
               accessibilityLabel="Clear search"
               hitSlop={8}
             >
-              <Ionicons name="close-circle" size={16} color={tokens.color.text.placeholder} />
+              <Icon name="close-circle" size="xs" tone="muted" />
             </Pressable>
           ) : null}
         </View>
@@ -394,11 +393,7 @@ function MemberCard({
         </View>
 
         {capabilities.canManageMembers ? (
-          <Ionicons
-            name={isExpanded ? 'chevron-up' : 'chevron-down'}
-            size={15}
-            color={tokens.color.text.placeholder}
-          />
+          <Icon name={isExpanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
         ) : null}
       </Pressable>
 

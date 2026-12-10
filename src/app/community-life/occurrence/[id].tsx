@@ -15,7 +15,6 @@ import React, { useEffect, useMemo } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -49,6 +48,7 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Icon } from '@/components/Icon';
 
 export default function OccurrenceScreen() {
   const { showAlert } = useNotification();
@@ -184,7 +184,7 @@ export default function OccurrenceScreen() {
               style={{ backgroundColor: tokens.color.info.surface }}
               className="flex-row items-center rounded-full px-2.5 py-1"
             >
-              <Ionicons name="calendar" size={12} color={tokens.color.info.default} />
+              <Icon name="calendar" size="xs" tone="info" />
               <Text
                 style={{ color: tokens.color.info.default }}
                 className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -269,7 +269,7 @@ export default function OccurrenceScreen() {
                       style={{ backgroundColor: tokens.color.neutral[100] }}
                       className="w-10 h-10 rounded-xl items-center justify-center"
                     >
-                      <Ionicons name="repeat" size={18} color={tokens.color.secondary[500]} />
+                      <Icon name="repeat" size="xs" tone="primary" />
                     </View>
                     <View className="flex-1 ml-3">
                       <Text
@@ -286,7 +286,7 @@ export default function OccurrenceScreen() {
                         {series.recurrence.description ?? 'Repeats'} · {series.occurrenceCount} dates
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+                    <Icon name="chevron-forward" size="xs" tone="muted" />
                   </View>
                 </Card>
               </View>

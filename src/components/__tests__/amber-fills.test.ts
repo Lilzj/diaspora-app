@@ -187,8 +187,6 @@ const NOT_SELECTION: Allowance[] = [
   { file: 'components/conversation/MessageBubble.tsx', match: 'isCurrentUser', reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/financial/WalletBalance.tsx', match: 'isDark', reason: 'The wallet card changes identity between themes: Wave 3 (VI-078).' },
-  { file: 'components/monetization/LockedFeature.tsx', match: 'decision.isUpgradePath', reason: 'Amber lock and chevron icons: amber as an icon colour is Wave 4.' },
-  { file: 'components/ImagePickerInput.tsx', match: 'preview ?', reason: 'Amber placeholder icons in the upload tile: amber as an icon colour is Wave 4.' },
   { file: 'components/maps/MapResultList.tsx', match: 'marker.badge', reason: 'A result’s figure (a price, a job type, a date) in amber text: figures take one colour in Wave 3 (VI-076).' },
   { file: 'components/creator/ContentCard.tsx', match: 'item.price || item.salaryRange', reason: 'A price or salary in amber text: money takes one colour in Wave 3 (VI-076).' },
   { file: 'components/creator/PublishingIdentitySelector.tsx', match: 'identity.badgeText', reason: 'An identity badge: tags and status pills are a later Wave 2 PR.' },

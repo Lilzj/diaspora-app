@@ -15,7 +15,7 @@
 
 import React, { useCallback, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -425,7 +425,7 @@ function Action({
   tone = 'default',
   isBusy = false,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
@@ -450,7 +450,7 @@ function Action({
       }}
       className="flex-row items-center rounded-2xl border p-4"
     >
-      <Ionicons name={icon as never} size={19} color={colour} style={{ marginRight: 12 }} />
+      <Icon name={icon} size="sm" tone={tone === 'destructive' ? 'error' : 'primary'} style={{ marginRight: 12 }} />
       <View className="flex-1">
         <Text style={{ color: colour }} className="text-sm font-bold">
           {label}

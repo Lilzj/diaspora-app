@@ -27,7 +27,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { SearchBar } from '@/components/SearchBar';
 import { Chip } from '@/components/Chip';
@@ -190,7 +189,7 @@ export default function CommunityDiscoveryScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
 
         <View className="flex-1 ml-2">
@@ -221,7 +220,7 @@ export default function CommunityDiscoveryScreen() {
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           className="mr-4"
         >
-          <Ionicons name="add-circle-outline" size={24} color={tokens.color.primary[600]} />
+          <Icon name="add-circle-outline" size="md" tone="primary" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -231,7 +230,7 @@ export default function CommunityDiscoveryScreen() {
           onPress={() => router.push('/community/settings')}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="options-outline" size={22} color={tokens.color.text.secondary} />
+          <Icon name="options-outline" size="md" tone="secondary" />
         </TouchableOpacity>
       </View>
 
@@ -452,7 +451,7 @@ export default function CommunityDiscoveryScreen() {
               }}
               className="flex-row items-center rounded-2xl border p-3"
             >
-              <Ionicons name="git-compare-outline" size={18} color={tokens.color.secondary[500]} />
+              <Icon name="git-compare-outline" size="xs" tone="primary" />
               <View className="flex-1 ml-2.5">
                 <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                   Compare communities
@@ -464,7 +463,7 @@ export default function CommunityDiscoveryScreen() {
                   Put two or three side by side
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </TouchableOpacity>
 
             {directory.isSimulated ? (
@@ -476,7 +475,7 @@ export default function CommunityDiscoveryScreen() {
                 activeOpacity={0.8}
                 className="flex-row items-center justify-center py-3 mt-2"
               >
-                <Ionicons name="flask-outline" size={13} color={tokens.color.text.placeholder} />
+                <Icon name="flask-outline" size="xs" tone="muted" />
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold ml-1.5"

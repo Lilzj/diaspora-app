@@ -10,11 +10,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Card, CommunityScreen, PrimaryButton } from '@/components/community';
 import { ListState } from '@/components/ListState';
 import { useMyOrganizations } from '@/hooks/community-life';
+import { Icon } from '@/components/Icon';
 
 export default function OrganizationPickerScreen() {
   const { tokens } = useTheme();
@@ -57,7 +57,7 @@ export default function OrganizationPickerScreen() {
                     style={{ backgroundColor: tokens.color.neutral[100] }}
                     className="w-11 h-11 rounded-xl items-center justify-center"
                   >
-                    <Ionicons name="business-outline" size={19} color={tokens.color.secondary[500]} />
+                    <Icon name="business-outline" size="sm" tone="primary" />
                   </View>
                   <View className="flex-1 ml-3">
                     <Text
@@ -74,7 +74,7 @@ export default function OrganizationPickerScreen() {
                       {organization.role}
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={17} color={tokens.color.text.placeholder} />
+                  <Icon name="chevron-forward" size="xs" tone="muted" />
                 </View>
               </Card>
             </View>

@@ -9,7 +9,6 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useBookmarkStore } from '@/store/bookmarks';
 import { useSavedStore } from '@/store/saved';
-import { Ionicons } from '@expo/vector-icons';
 
 // Remediation Wave D-2b.
 //
@@ -416,10 +415,10 @@ export default function GuideReaderScreen() {
       <View className={`px-6 py-3.5 border-b border-faint flex-row justify-between items-center bg-surface-card ${getThemeBg()}`}>
         <View className="flex-row items-center flex-1 mr-3">
           <TouchableOpacity
-            onPress={() => backOr()}
+            onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
             className="w-9 h-9 items-center justify-center bg-surface-muted rounded-full mr-2.5 active:scale-95"
           >
-            <Ionicons name="arrow-back" size={20} color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[800]) : tokens.color.text.primary} />
+            <Icon name="arrow-back" size="md" tone="primary" color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[800]) : undefined} />
           </TouchableOpacity>
           <Text className={`text-sm font-bold tracking-tight ${getThemeTitleColor()} flex-1`} numberOfLines={1}>
             {guide.title}
@@ -436,22 +435,22 @@ export default function GuideReaderScreen() {
             accessibilityState={{ selected: isReadingMode }}
             className={`w-9 h-9 rounded-full items-center justify-center ${isReadingMode ? 'bg-selection-chip' : 'bg-surface-muted'}`}
           >
-            <Icon name="book-outline" size="xs" color={isReadingMode ? schemeColours[readingTheme === 'dark' ? 'dark' : 'light']['on-selection-chip'] : tokens.color.text.secondary} />
+            <Icon name="book-outline" size="md" color={isReadingMode ? schemeColours[readingTheme === 'dark' ? 'dark' : 'light']['on-selection-chip'] : tokens.color.text.secondary} />
           </TouchableOpacity>
           
           <TouchableOpacity
-            onPress={handleShare}
+            onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share guide"
             className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:scale-95"
           >
-            <Ionicons name="share-social-outline" size={16} color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : tokens.color.text.secondary} />
+            <Icon name="share-social-outline" size="md" tone="secondary" color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : undefined} />
           </TouchableOpacity>
           
           {!isAuthor ? (
             <TouchableOpacity
-              onPress={handleReport}
+              onPress={handleReport} accessibilityRole="button" accessibilityLabel="Report guide"
               className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:scale-95"
             >
-              <Ionicons name="alert-circle-outline" size={16} color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : tokens.color.text.secondary} />
+              <Icon name="alert-circle-outline" size="md" tone="secondary" color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : undefined} />
             </TouchableOpacity>
           ) : null}
         </View>

@@ -29,7 +29,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { formatDistance } from '@/utils/geo';
@@ -37,6 +36,7 @@ import { toKm } from '@/lib/maps/geo';
 import type { MapSearchResult, MapMarker } from '@/types/maps';
 import { CATEGORY_LABELS } from './MapPrimitives';
 import { SourceBadge } from './MapsGapNotice';
+import { Icon } from '@/components/Icon';
 
 export interface MapResultListProps {
   results: MapSearchResult[];
@@ -186,7 +186,7 @@ function MapResultRow({
             // §32/§39. A member navigating to an approximate point needs to know
             // they are being sent to a block and not to a door.
             <View className="flex-row items-center">
-              <Ionicons name="ellipse-outline" size={9} color={tokens.color.text.placeholder} />
+              <Icon name="ellipse-outline" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold ml-1"
@@ -285,7 +285,7 @@ export function MarkerCallout({
           className="rounded-full items-center justify-center"
           testID="marker-callout-close"
         >
-          <Ionicons name="close" size={15} color={tokens.color.text.secondary} />
+          <Icon name="close" size="xs" tone="secondary" />
         </Pressable>
       </View>
 
@@ -331,7 +331,7 @@ export function MarkerCallout({
             className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="marker-callout-navigate"
           >
-            <Ionicons name="navigate-outline" size={16} color={tokens.color.text.secondary} />
+            <Icon name="navigate-outline" size="xs" tone="secondary" />
           </Pressable>
         ) : null}
 
@@ -347,7 +347,7 @@ export function MarkerCallout({
             className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="marker-callout-save"
           >
-            <Ionicons name="bookmark-outline" size={16} color={tokens.color.text.secondary} />
+            <Icon name="bookmark-outline" size="xs" tone="secondary" />
           </Pressable>
         ) : null}
 
@@ -363,7 +363,7 @@ export function MarkerCallout({
             className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="marker-callout-share"
           >
-            <Ionicons name="share-outline" size={16} color={tokens.color.text.secondary} />
+            <Icon name="share-outline" size="xs" tone="secondary" />
           </Pressable>
         ) : null}
       </View>
@@ -391,7 +391,7 @@ export function MapEmptyState({
       accessibilityLabel="No results in this area. Try moving the map, zooming out, or clearing a filter."
       testID="map-empty-state"
     >
-      <Ionicons name="map-outline" size={30} color={tokens.color.text.placeholder} />
+      <Icon name="map-outline" size="lg" tone="muted" />
       <Text
         style={{ color: tokens.color.text.primary }}
         className="text-base font-bold mt-3 text-center"

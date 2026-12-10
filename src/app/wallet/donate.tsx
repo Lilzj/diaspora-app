@@ -16,7 +16,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -42,6 +41,7 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { useLocationStore } from '@/store/location';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import type { DonationCause, PaymentIntent, PaymentMethodKind } from '@/types/financial';
+import { Icon } from '@/components/Icon';
 
 const SUGGESTED = [5, 10, 25, 50];
 
@@ -202,7 +202,7 @@ export default function DonateScreen() {
             style={{ backgroundColor: tokens.color.neutral[100], borderColor: `${tokens.color.secondary[500]}33` }}
             className="flex-row items-center rounded-2xl border p-4 mt-4"
           >
-            <Ionicons name="people-outline" size={20} color={tokens.color.secondary[600]} />
+            <Icon name="people-outline" size="sm" tone="secondary" />
             <Text
               style={{ color: tokens.color.secondary[700] }}
               className="flex-1 text-xs font-bold leading-relaxed ml-3"
@@ -210,7 +210,7 @@ export default function DonateScreen() {
               {otherCauses.length} {otherCauses.length === 1 ? 'cause needs' : 'causes need'} goods, time
               or skills rather than money.
             </Text>
-            <Ionicons name="chevron-forward" size={17} color={tokens.color.secondary[600]} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
 
@@ -382,7 +382,7 @@ function CauseCard({
         </Text>
 
         {cause.isVerified ? (
-          <Ionicons name="shield-checkmark" size={15} color={tokens.color.success.default} />
+          <Icon name="shield-checkmark" size="xs" tone="success" />
         ) : null}
       </View>
 

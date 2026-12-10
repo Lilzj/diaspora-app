@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
@@ -11,6 +10,7 @@ import { isEmailChangeError } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { pendingExpiry } from '@/lib/domain/pending-email-change';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon } from '@/components/Icon';
 
 /**
  * Changes the email address a member signs in with (`PUT /auth/email`, served
@@ -111,7 +111,7 @@ export default function ChangeEmailScreen() {
         <ScreenHeader title="Change email" />
         <View className="flex-1 px-6 pt-4 justify-between">
           <View testID="email-change-sent" accessibilityRole="summary">
-            <Ionicons name="mail-outline" size={28} color={tokens.color.primary[500]} />
+            <Icon name="mail-outline" size="lg" tone="primary" />
             <Text className="text-base font-bold text-content-strong mt-3 leading-relaxed">
               {sent.from
                 ? `We sent a link to ${sent.to}; your sign-in stays ${sent.from} until you open it.`
@@ -155,7 +155,7 @@ export default function ChangeEmailScreen() {
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">New email address</Text>
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons name="mail-outline" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="mail-outline" size="xs" tone="muted" />
             <TextInput
               testID="new-email-input"
               placeholder="you@example.com"
@@ -178,7 +178,7 @@ export default function ChangeEmailScreen() {
 
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">Current password</Text>
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons name="lock-closed-outline" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="lock-closed-outline" size="xs" tone="muted" />
             <TextInput
               testID="current-password-input"
               placeholder="The password you use now"
@@ -206,11 +206,7 @@ export default function ChangeEmailScreen() {
             accessibilityRole="button"
             accessibilityLabel={isVisible ? 'Hide password' : 'Show password'}
           >
-            <Ionicons
-              name={isVisible ? 'eye-off-outline' : 'eye-outline'}
-              size={16}
-              color={tokens.color.text.placeholder}
-            />
+            <Icon name={isVisible ? 'eye-off-outline' : 'eye-outline'} size="xs" tone="muted" />
             <Text className="text-xs font-bold text-content-muted ml-2">
               {isVisible ? 'Hide password' : 'Show password'}
             </Text>

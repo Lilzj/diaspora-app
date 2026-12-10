@@ -15,11 +15,11 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   FinancialErrorInline,
@@ -128,7 +128,7 @@ export default function PlacementDetailScreen() {
             style={{ backgroundColor: tokens.color.neutral[100] }}
             className="w-16 h-16 rounded-full items-center justify-center mb-4"
           >
-            <Ionicons name="flash-outline" size={30} color={tokens.color.primary[600]} />
+            <Icon name="flash-outline" size="lg" tone="primary" />
           </View>
           <Text
             style={{ color: tokens.color.text.primary }}

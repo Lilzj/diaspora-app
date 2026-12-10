@@ -20,7 +20,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -48,6 +47,7 @@ import { toFinancialError, type FinancialError } from '@/lib/transport/financial
 import { useNotification } from '@/providers/notification-provider';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { RewardConversionPreview } from '@/types/financial-gaps';
+import { Icon } from '@/components/Icon';
 
 /**
  * The points a conversion leaves behind. The server takes the fewest points
@@ -217,7 +217,7 @@ export default function ConvertRewardsScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
         <ScreenHeader title="Convert points" showBack />
         <View className="flex-1 items-center justify-center px-8">
-          <Ionicons name="swap-horizontal-outline" size={40} color={tokens.color.text.placeholder} />
+          <Icon name="swap-horizontal-outline" size="xl" tone="muted" />
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-base font-bold tracking-tight mt-4 text-center"
@@ -439,12 +439,7 @@ export default function ConvertRewardsScreen() {
               />
             ) : (
               <View className="flex-row items-start">
-                <Ionicons
-                  name="alert-circle-outline"
-                  size={18}
-                  color={tokens.color.warning.default}
-                  style={{ marginRight: 10, marginTop: 1 }}
-                />
+                <Icon name="alert-circle-outline" size="xs" tone="warning" style={{ marginRight: 10, marginTop: 1 }} />
                 <Text
                   accessibilityLiveRegion="polite"
                   style={{ color: tokens.color.text.primary }}

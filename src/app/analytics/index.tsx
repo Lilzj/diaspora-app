@@ -26,7 +26,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -45,7 +45,7 @@ interface HubEntry {
   key: string;
   label: string;
   hint: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   route: string;
   /** Rendered only when true. See the header. */
   isVisible: boolean;
@@ -298,7 +298,7 @@ export default function AnalyticsHubScreen() {
                     }}
                     className="flex-row items-center px-4 py-3.5"
                   >
-                    <Ionicons name={entry.icon} size={18} color={tokens.color.text.secondary} />
+                    <Icon name={entry.icon} size="xs" tone="secondary" />
                     <View className="flex-1 mx-3">
                       <Text
                         style={{ color: tokens.color.text.primary }}
@@ -313,11 +313,7 @@ export default function AnalyticsHubScreen() {
                         {entry.hint}
                       </Text>
                     </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={16}
-                      color={tokens.color.text.placeholder}
-                    />
+                    <Icon name="chevron-forward" size="xs" tone="muted" />
                   </Pressable>
                 ))}
             </View>
@@ -330,7 +326,7 @@ export default function AnalyticsHubScreen() {
               style={{ backgroundColor: tokens.color.neutral[100] }}
               className="w-14 h-14 rounded-full items-center justify-center mb-3"
             >
-              <Ionicons name="bar-chart-outline" size={22} color={tokens.color.text.placeholder} />
+              <Icon name="bar-chart-outline" size="sm" tone="muted" />
             </View>
             <Text
               accessibilityRole="header"

@@ -1,9 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
 import { PlatformLocation, locationLabel } from '@/store/location';
 import { Button } from './Button';
-import { palettes, statusColours } from '@/design-system/tokens';
 
 interface CurrentLocationBannerProps {
   location: PlatformLocation;
@@ -23,7 +22,7 @@ export function CurrentLocationBanner({
       <View className="mx-6 my-2 bg-surface-muted border border-subtle rounded-2xl p-4 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
           <View className="bg-surface-muted p-2 rounded-xl mr-3">
-            <Ionicons name="airplane" size={18} color={statusColours.warning.solid} />
+            <Icon name="airplane" size="xs" tone="warning" />
           </View>
           <View className="flex-1">
             <Text className="text-xs font-bold text-warning-default uppercase tracking-wider">
@@ -44,7 +43,7 @@ export function CurrentLocationBanner({
       <View className="mx-6 my-2 bg-surface-muted/40 border border-subtle rounded-2xl p-4 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
           <View className="bg-surface-muted p-2 rounded-xl mr-3">
-            <Ionicons name="location-outline" size={18} color={palettes.neutral[500]} />
+            <Icon name="location-outline" size="xs" tone="muted" />
           </View>
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong uppercase tracking-wider">

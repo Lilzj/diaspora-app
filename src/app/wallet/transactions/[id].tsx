@@ -20,7 +20,7 @@
 
 import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -288,11 +288,11 @@ function SupportLink() {
       style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
       className="flex-row items-center rounded-2xl border px-4 py-3.5"
     >
-      <Ionicons name="help-circle-outline" size={19} color={tokens.color.text.secondary} />
+      <Icon name="help-circle-outline" size="sm" tone="secondary" />
       <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold tracking-tight ml-3">
         Something wrong with this?
       </Text>
-      <Ionicons name="chevron-forward" size={17} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </TouchableOpacity>
   );
 }

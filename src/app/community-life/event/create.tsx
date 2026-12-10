@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -17,7 +16,7 @@ import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
-import { palettes, useThemeTokens } from '@/design-system';
+import { palettes } from '@/design-system';
 import { defaultScheduleDate } from '@/utils/calendar-date';
 import {
   createEvent,
@@ -64,7 +63,6 @@ const RECURRENCE_FREQUENCIES: Record<string, string> = {
 };
 
 export default function CreateEventScreen() {
-  const tokens = useThemeTokens();
   const { showAlert } = useNotification();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -638,13 +636,13 @@ export default function CreateEventScreen() {
           <TouchableOpacity
             onPress={handleSaveDraft}
             disabled={isDraftSaving}
-            className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center"
+            className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center gap-1"
           >
             {isDraftSaving ? (
               <ActivityIndicator size="small" color={palettes.primary[500]} />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={13} color={tokens.color.text.secondary} className="mr-1" />
+                <Icon name="cloud-upload-outline" size="xs" tone="secondary" />
                 <Text className="text-[11px] font-bold text-content-tertiary">SAVE DRAFT</Text>
               </>
             )}
@@ -1095,7 +1093,7 @@ export default function CreateEventScreen() {
               {/* Card Preview Layout */}
               <View className="bg-surface-card rounded-3xl border border-subtle overflow-hidden shadow-md p-4">
                 <View className="h-32 bg-subtle rounded-2xl overflow-hidden justify-center items-center">
-                  <Ionicons name="sparkles" size={24} color={palettes.neutral[400]} />
+                  <Icon name="sparkles" size="md" tone="faint" />
                   <Text className="text-[11px] text-content-muted font-bold mt-1 uppercase">Image Preview Available</Text>
                 </View>
                 <View className="mt-3.5">

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
@@ -11,6 +10,7 @@ import { forgotPassword, resetPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { meetsPasswordRules } from '@/lib/domain/password-policy';
 import { PasswordRequirements } from '@/components/PasswordRequirements';
+import { Icon } from '@/components/Icon';
 
 /**
  * Completes account recovery with the code from `forgot-password`.
@@ -147,7 +147,7 @@ export default function ResetPasswordScreen() {
               mistyped their address there should not have to start over. */}
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons name="mail-outline" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="mail-outline" size="xs" tone="muted" />
             <TextInput
               testID="email-input"
               placeholder="you@example.com"
@@ -167,7 +167,7 @@ export default function ResetPasswordScreen() {
             Recovery code
           </Text>
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons name="keypad-outline" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="keypad-outline" size="xs" tone="muted" />
             <TextInput
               testID="code-input"
               placeholder="123456"
@@ -214,7 +214,7 @@ export default function ResetPasswordScreen() {
             New password
           </Text>
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons name="lock-closed-outline" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="lock-closed-outline" size="xs" tone="muted" />
             <TextInput
               testID="password-input"
               placeholder="Your new password"
@@ -236,11 +236,7 @@ export default function ResetPasswordScreen() {
               accessibilityRole="button"
               accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
             >
-              <Ionicons
-                name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}
-                size={18}
-                color={tokens.color.text.placeholder}
-              />
+              <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size="xs" tone="muted" />
             </TouchableOpacity>
           </View>
 
@@ -250,7 +246,7 @@ export default function ResetPasswordScreen() {
             Confirm new password
           </Text>
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons name="lock-closed-outline" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="lock-closed-outline" size="xs" tone="muted" />
             <TextInput
               testID="confirm-input"
               placeholder="Type it again"

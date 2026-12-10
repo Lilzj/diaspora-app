@@ -64,7 +64,6 @@
 
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { editorRouteFor } from '@/lib/creator/editor-route';
 import { useTheme } from '@/design-system';
@@ -419,7 +418,7 @@ export default function CreatorStudioScreen() {
                         {presentCreatorStatus(profile.data.status).description}
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color={tokens.color.text.placeholder} />
+                    <Icon name="chevron-forward" size="xs" tone="muted" />
                   </View>
 
                   {verification.verification && verification.verification.state !== 'Approved' ? (
@@ -430,10 +429,10 @@ export default function CreatorStudioScreen() {
                       style={{ backgroundColor: tokens.color.surface.elevated }}
                       className="flex-row items-center rounded-2xl p-3 mt-4"
                     >
-                      <Ionicons
+                      <Icon
                         name={presentVerificationState(verification.verification.state).icon as never}
-                        size={16}
-                        color={tokens.color.text.secondary}
+                        size="xs"
+                        tone="secondary"
                       />
                       <Text
                         style={{ color: tokens.color.text.primary }}
@@ -441,7 +440,7 @@ export default function CreatorStudioScreen() {
                       >
                         {presentVerificationState(verification.verification.state).description}
                       </Text>
-                      <Ionicons name="chevron-forward" size={14} color={tokens.color.text.placeholder} />
+                      <Icon name="chevron-forward" size="xs" tone="muted" />
                     </Pressable>
                   ) : null}
                 </Pressable>
@@ -811,7 +810,7 @@ function ProgrammeRow({
         style={{ backgroundColor: tokens.color.surface.elevated }}
         className="w-9 h-9 rounded-2xl items-center justify-center mr-3"
       >
-        <Ionicons name={icon as never} size={17} color={tokens.color.text.secondary} />
+        <Icon name={icon as never} size="xs" tone="secondary" />
       </View>
 
       <View className="flex-1 mr-2">
@@ -835,7 +834,7 @@ function ProgrammeRow({
         </View>
       ) : null}
 
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }

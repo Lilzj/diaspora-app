@@ -27,7 +27,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
 import type {
@@ -213,11 +213,7 @@ function MetricGroup({
               <CommunityMetricFigure metric={metric} />
               {metric.isRestricted ? (
                 <View className="flex-row items-center mt-1.5">
-                  <Ionicons
-                    name="lock-closed-outline"
-                    size={9}
-                    color={tokens.color.text.placeholder}
-                  />
+                  <Icon name="lock-closed-outline" size="xs" tone="muted" />
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-bold ml-1"
@@ -495,7 +491,7 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
       <View className="flex-row items-center mb-1.5">
         {notice.isPinned ? (
           <>
-            <Ionicons name="pin" size={11} color={tokens.color.info.default} />
+            <Icon name="pin" size="xs" tone="info" />
             <Text
               style={{ color: tokens.color.info.default }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1 mr-2"
@@ -829,7 +825,7 @@ export function CommunityReportCard({
       </View>
 
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name="flag-outline" size={11} color={tokens.color.text.placeholder} />
+        <Icon name="flag-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold ml-1"

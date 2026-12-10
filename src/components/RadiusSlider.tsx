@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { TouchableOpacity, Text, View, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { palettes } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 
@@ -34,7 +32,7 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
       >
         <View className="flex-row items-center">
           <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
-            <Ionicons name="navigate-outline" size={16} color={palettes.primary[500]} />
+            <Icon name="navigate-outline" size="xs" tone="primary" />
           </View>
           <View className="flex-col">
             <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
@@ -45,7 +43,7 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
             </Text>
           </View>
         </View>
-        <Ionicons name="chevron-down" size={20} color={palettes.neutral[400]} />
+        <Icon name="chevron-down" size="sm" tone="faint" />
       </TouchableOpacity>
 
       {/* Radius selector Bottom Sheet Modal */}

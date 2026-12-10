@@ -18,7 +18,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -53,6 +52,7 @@ import { presentSubscriptionStatus, presentWalletStatus } from '@/lib/domain/fin
 import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Icon } from '@/components/Icon';
 
 export default function WalletScreen() {
   const { tokens } = useTheme();
@@ -170,7 +170,7 @@ export default function WalletScreen() {
             accessibilityRole="button"
             accessibilityLabel="Statement"
           >
-            <Ionicons name="receipt-outline" size={21} color={tokens.color.text.primary} />
+            <Icon name="receipt-outline" size="md" tone="primary" />
           </TouchableOpacity>
         }
       />
@@ -355,7 +355,7 @@ export default function WalletScreen() {
             style={{ backgroundColor: tokens.color.neutral[100] }}
             className="w-10 h-10 rounded-full items-center justify-center mr-3"
           >
-            <Ionicons name="trending-up-outline" size={19} color={tokens.color.secondary[500]} />
+            <Icon name="trending-up-outline" size="sm" tone="money" />
           </View>
 
           <View className="flex-1">
@@ -367,7 +367,7 @@ export default function WalletScreen() {
             </Text>
           </View>
 
-          <Ionicons name="chevron-forward" size={18} color={tokens.color.text.placeholder} />
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         </TouchableOpacity>
 
         {/* ── Subscription ────────────────────────────────────────────── */}
@@ -385,7 +385,7 @@ export default function WalletScreen() {
               style={{ backgroundColor: tokens.color.neutral[100] }}
               className="w-10 h-10 rounded-full items-center justify-center mr-3"
             >
-              <Ionicons name="star-outline" size={19} color={tokens.color.primary[600]} />
+              <Icon name="star-outline" size="sm" tone="primary" />
             </View>
 
             <View className="flex-1">
@@ -398,7 +398,7 @@ export default function WalletScreen() {
               </Text>
             </View>
 
-            <Ionicons name="chevron-forward" size={18} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
 
@@ -492,11 +492,11 @@ function WalletLink({ icon, label, onPress }: { icon: string; label: string; onP
       style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
       className="flex-row items-center rounded-2xl border px-4 py-3.5"
     >
-      <Ionicons name={icon as never} size={19} color={tokens.color.text.secondary} />
+      <Icon name={icon as never} size="sm" tone="secondary" />
       <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold tracking-tight ml-3">
         {label}
       </Text>
-      <Ionicons name="chevron-forward" size={17} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </TouchableOpacity>
   );
 }
@@ -522,7 +522,7 @@ function NoWalletYet() {
         style={{ backgroundColor: tokens.color.info.surface }}
         className="w-14 h-14 rounded-full items-center justify-center mb-4"
       >
-        <Ionicons name="wallet-outline" size={26} color={tokens.color.info.default} />
+        <Icon name="wallet-outline" size="lg" tone="info" />
       </View>
 
       <Text

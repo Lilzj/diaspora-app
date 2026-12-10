@@ -33,7 +33,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -565,7 +565,7 @@ export default function AutomationBuilderScreen() {
               {simulator.isPending ? (
                 <ActivityIndicator size="small" color={tokens.color.text.primary} />
               ) : (
-                <Ionicons name="flask-outline" size={16} color={tokens.color.text.primary} />
+                <Icon name="flask-outline" size="xs" tone="primary" />
               )}
               <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
                 Test
@@ -649,12 +649,10 @@ function IssueList({ issues }: { issues: ReturnType<typeof validateDraft> }) {
           accessibilityLabel={`${issue.severity === 'error' ? 'Needs fixing' : 'Worth knowing'}. ${issue.message}`}
           className="flex-row items-start py-1"
         >
-          <Ionicons
+          <Icon
             name={issue.severity === 'error' ? 'alert-circle' : 'information-circle-outline'}
-            size={14}
-            color={
-              issue.severity === 'error' ? tokens.color.error.default : tokens.color.warning.default
-            }
+            size="xs"
+            tone={issue.severity === 'error' ? 'error' : 'warning'}
             style={{ marginTop: 1 }}
           />
           <Text
@@ -695,7 +693,7 @@ function AddConditionMenu({
         style={{ borderColor: tokens.color.surface.border }}
         className="rounded-2xl border border-dashed p-3.5 flex-row items-center justify-center"
       >
-        <Ionicons name="add" size={16} color={tokens.color.text.secondary} />
+        <Icon name="add" size="xs" tone="secondary" />
         <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-1">
           Add a condition
         </Text>

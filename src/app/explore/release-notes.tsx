@@ -4,9 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -50,14 +48,12 @@ import { backOr } from '@/lib/platform/navigation';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function ReleaseNotesScreen() {
-  const tokens = useThemeTokens();
-
   return (
     <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
       {/* Header */}
       <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-3">
-          <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
+        <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back" className="mr-3">
+          <Icon name="arrow-back" size="md" tone="primary" />
         </TouchableOpacity>
         <View>
           <Text className="text-xl font-bold text-content-primary tracking-tight">Release Notes</Text>

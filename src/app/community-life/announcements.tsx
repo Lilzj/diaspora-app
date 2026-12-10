@@ -16,10 +16,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   AnnouncementCard,
@@ -90,15 +90,15 @@ export default function AnnouncementsScreen() {
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       headerRight={
         canPublish && !isComposing ? (
-          <Ionicons
-            name="create-outline"
-            size={22}
-            color={tokens.color.primary[500]}
+          <Pressable
             accessibilityRole="button"
             accessibilityLabel="Write an announcement"
+            hitSlop={10}
             style={{ marginRight: 12 }}
             onPress={() => setIsComposing(true)}
-          />
+          >
+            <Icon name="create-outline" size="md" tone="primary" />
+          </Pressable>
         ) : undefined
       }
       footer={

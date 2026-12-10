@@ -38,7 +38,6 @@ import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'reac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { fixedColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -56,6 +55,7 @@ import {
   useWithdrawCommunityDeletion,
 } from '@/hooks/communities';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon } from '@/components/Icon';
 
 /** The platform's own bounds, echoed so the field can say so before the server does. */
 const MIN_REASON = 10;
@@ -208,7 +208,7 @@ export default function CommunityCloseScreen() {
               className="rounded-2xl border p-4"
             >
               <View className="flex-row items-center mb-2">
-                <Ionicons name="time-outline" size={18} color={tokens.color.warning.default} />
+                <Icon name="time-outline" size="xs" tone="warning" />
                 <Text
                   accessibilityRole="header"
                   style={{ color: tokens.color.text.primary }}
@@ -330,7 +330,7 @@ export default function CommunityCloseScreen() {
               style={{ borderColor: tokens.color.border.default }}
               className="flex-row items-center rounded-2xl border px-4 py-3 mt-3"
             >
-              <Ionicons name="swap-horizontal-outline" size={18} color={tokens.color.primary[600]} />
+              <Icon name="swap-horizontal-outline" size="xs" tone="primary" />
               <View className="flex-1 ml-3">
                 <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                   Hand it over instead

@@ -36,7 +36,6 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { Button } from '@/components/Button';
 import { Chip, FilterChips } from '@/components/Chip';
@@ -155,7 +154,7 @@ export default function AutomationCenterScreen() {
             onPress={() => router.push('/automation/settings' as never)}
             className="w-12 h-12 items-center justify-center"
           >
-            <Ionicons name="options-outline" size={20} color={tokens.color.text.primary} />
+            <Icon name="options-outline" size="md" tone="primary" />
           </Pressable>
         }
       />

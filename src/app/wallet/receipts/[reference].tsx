@@ -21,11 +21,11 @@
 
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   AmountDisplay,
@@ -89,7 +89,7 @@ export default function ReceiptScreen() {
             style={{ backgroundColor: tokens.color.info.surface }}
             className="w-16 h-16 rounded-full items-center justify-center mb-5"
           >
-            <Ionicons name="eye-off-outline" size={30} color={tokens.color.info.default} />
+            <Icon name="eye-off-outline" size="lg" tone="info" />
           </View>
 
           <Text
@@ -136,7 +136,7 @@ export default function ReceiptScreen() {
             style={{ backgroundColor: tokens.color.success.surface }}
             className="w-16 h-16 rounded-full items-center justify-center mb-5"
           >
-            <Ionicons name="heart" size={28} color={tokens.color.success.default} />
+            <Icon name="heart" size="lg" tone="success" />
           </View>
 
           {isDonation ? (

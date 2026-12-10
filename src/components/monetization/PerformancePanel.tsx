@@ -19,11 +19,11 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { MonetizationGapNotice } from './MonetizationGapNotice';
 import type { PerformanceMetric, PerformanceReport } from '@/types/monetization-gaps';
+import { Icon } from '@/components/Icon';
 
 export interface PerformancePanelProps {
   report: PerformanceReport | null;
@@ -72,7 +72,7 @@ export function PerformancePanel({
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="rounded-2xl px-4 py-6 items-center"
         >
-          <Ionicons name="stats-chart-outline" size={20} color={tokens.color.text.placeholder} />
+          <Icon name="stats-chart-outline" size="sm" tone="muted" />
 
           <Text
             style={{ color: tokens.color.text.secondary }}
@@ -116,7 +116,7 @@ export function PerformancePanel({
       {report.series.length > 1 ? <TrendChart series={report.series} /> : null}
 
       <View className="flex-row items-center">
-        <Ionicons name="time-outline" size={12} color={tokens.color.text.placeholder} />
+        <Icon name="time-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-semibold ml-1 flex-1 leading-relaxed"
@@ -197,10 +197,10 @@ function MetricTile({ metric }: { metric: PerformanceMetric }) {
 
       {change != null ? (
         <View className="flex-row items-center mt-1">
-          <Ionicons
+          <Icon
             name={change > 0 ? 'trending-up' : change < 0 ? 'trending-down' : 'remove'}
-            size={12}
-            color={changeTone}
+            size="xs"
+            tone={change > 0 ? 'success' : change < 0 ? 'error' : 'muted'}
           />
           <Text style={{ color: changeTone }} className="text-[11px] font-bold ml-1">
             {Math.abs(Math.round(change * 100))}%

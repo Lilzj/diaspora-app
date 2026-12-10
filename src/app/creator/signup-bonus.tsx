@@ -21,7 +21,6 @@
 
 import React, { useCallback, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { fixedColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -169,7 +168,7 @@ export default function SignupBonusScreen() {
                 }}
                 className="flex-row items-center rounded-2xl border p-4"
               >
-                <Ionicons name="sparkles-outline" size={17} color={tokens.color.text.secondary} />
+                <Icon name="sparkles-outline" size="xs" tone="secondary" />
                 <View className="flex-1 mx-3">
                   <Text
                     style={{ color: tokens.color.text.primary }}
@@ -186,7 +185,7 @@ export default function SignupBonusScreen() {
                       : 'Already in your balance'}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+                <Icon name="chevron-forward" size="xs" tone="muted" />
               </Pressable>
             </CreatorSection>
           ) : null}
@@ -197,12 +196,7 @@ export default function SignupBonusScreen() {
               style={{ backgroundColor: tokens.color.warning.surface }}
               className="rounded-2xl p-4 mt-5 flex-row items-start"
             >
-              <Ionicons
-                name="shield-outline"
-                size={16}
-                color={tokens.color.warning.default}
-                style={{ marginTop: 1 }}
-              />
+              <Icon name="shield-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"

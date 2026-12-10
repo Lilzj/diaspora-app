@@ -34,7 +34,6 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import type { CommunityId, CommunityRef } from '@/types/community-directory';
 import {
@@ -58,6 +57,7 @@ import {
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Toggle } from '@/components/Toggle';
+import { Icon, type IconName } from '@/components/Icon';
 
 type StepKey =
   | 'welcome'
@@ -318,7 +318,7 @@ export default function CommunityOnboardingScreen() {
                   style={{ borderColor: tokens.color.border.default }}
                   className="flex-row items-center justify-center rounded-2xl border border-dashed p-3 mt-1"
                 >
-                  <Ionicons name="search" size={15} color={tokens.color.primary[600]} />
+                  <Icon name="search" size="xs" tone="primary" />
                   <Text
                     style={{ color: tokens.color.primary[600] }}
                     className="text-xs font-bold ml-1.5"
@@ -384,7 +384,7 @@ export default function CommunityOnboardingScreen() {
               style={{ borderColor: tokens.color.border.default }}
               className="flex-row items-center justify-center rounded-2xl border border-dashed p-3 mt-1"
             >
-              <Ionicons name="add" size={15} color={tokens.color.primary[600]} />
+              <Icon name="add" size="xs" tone="primary" />
               <Text
                 style={{ color: tokens.color.primary[600] }}
                 className="text-xs font-bold ml-1.5"
@@ -457,14 +457,14 @@ export default function CommunityOnboardingScreen() {
               }}
               className="flex-row items-center rounded-2xl border p-3"
             >
-              <Ionicons name="options-outline" size={17} color={tokens.color.text.secondary} />
+              <Icon name="options-outline" size="xs" tone="secondary" />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-xs font-bold ml-3 flex-1"
               >
                 Set these in detail
               </Text>
-              <Ionicons name="chevron-forward" size={15} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </TouchableOpacity>
           </StepBody>
         ) : null}
@@ -533,7 +533,7 @@ function StepBody({
 }: {
   title: string;
   body: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   children?: React.ReactNode;
 }) {
   const { tokens } = useTheme();
@@ -544,7 +544,7 @@ function StepBody({
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-12 h-12 rounded-2xl items-center justify-center mb-3"
       >
-        <Ionicons name={icon} size={24} color={tokens.color.primary[600]} />
+        <Icon name={icon} size="md" tone="primary" />
       </View>
 
       <Text

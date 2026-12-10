@@ -29,7 +29,6 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import type { CommunityMembershipAction } from '@/types/community-directory';
 import {
@@ -66,8 +65,9 @@ import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 
-const SECTIONS: { domain: CommunityContentDomain; route: string; icon: keyof typeof Ionicons.glyphMap }[] =
+const SECTIONS: { domain: CommunityContentDomain; route: string; icon: IconName }[] =
   [
     { domain: 'guide', route: 'guides', icon: 'book-outline' },
     { domain: 'job', route: 'jobs', icon: 'briefcase-outline' },
@@ -210,7 +210,7 @@ export default function CommunityProfileScreen() {
             }}
             className="flex-row items-center rounded-2xl border px-3 py-3 mx-4 mb-3"
           >
-            <Ionicons name="time-outline" size={18} color={tokens.color.warning.default} />
+            <Icon name="time-outline" size="xs" tone="warning" />
             <View className="flex-1 ml-2.5">
               <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                 {closure.request.status === 'Approved'
@@ -224,7 +224,7 @@ export default function CommunityProfileScreen() {
                 Only you can see this. Everything here carries on as normal until then.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </TouchableOpacity>
         ) : null}
 
@@ -673,7 +673,7 @@ function ScreenHeader({ onBack, title }: { onBack: () => void; title: string }) 
         onPress={onBack}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       >
-        <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+        <Icon name="chevron-back" size="md" tone="primary" />
       </TouchableOpacity>
       <Text
         style={{ color: tokens.color.text.primary }}
@@ -730,7 +730,7 @@ function ActionButton({
   onPress,
 }: {
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   primary?: boolean;
   busy?: boolean;
   onPress: () => void;
@@ -757,7 +757,7 @@ function NavRow({
   badge,
   onPress,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   badge?: string;
   onPress: () => void;
@@ -777,7 +777,7 @@ function NavRow({
       }}
       className="flex-row items-center rounded-2xl border p-3 mb-2"
     >
-      <Ionicons name={icon} size={17} color={tokens.color.text.secondary} />
+      <Icon name={icon} size="xs" tone="secondary" />
       <Text
         style={{ color: tokens.color.text.primary }}
         className="text-xs font-bold ml-3 flex-1"
@@ -797,7 +797,7 @@ function NavRow({
           </Text>
         </View>
       ) : null}
-      <Ionicons name="chevron-forward" size={15} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </TouchableOpacity>
   );
 }

@@ -14,9 +14,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -31,12 +30,13 @@ import {
   useOrganizationDashboard,
 } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
+import { Icon, type IconName } from '@/components/Icon';
 
 interface DashboardLink {
   key: string;
   label: string;
   hint: string;
-  icon: string;
+  icon: IconName;
   route: string;
   badge?: number;
   allowed: boolean;
@@ -176,15 +176,15 @@ export default function OrganizationDashboardScreen() {
       }}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       headerRight={
-        <Ionicons
-          name="settings-outline"
-          size={22}
-          color={tokens.color.text.primary}
+        <Pressable
           accessibilityRole="button"
           accessibilityLabel="Organisation profile"
+          hitSlop={10}
           style={{ marginRight: 12 }}
           onPress={() => router.push(`/community-life/org/${id}` as never)}
-        />
+        >
+          <Icon name="settings-outline" size="md" tone="primary" />
+        </Pressable>
       }
     >
       {!dashboard ? (
@@ -243,11 +243,7 @@ export default function OrganizationDashboardScreen() {
                           style={{ backgroundColor: tokens.color.neutral[100] }}
                           className="w-10 h-10 rounded-xl items-center justify-center"
                         >
-                          <Ionicons
-                            name={link.icon as never}
-                            size={18}
-                            color={tokens.color.primary[600]}
-                          />
+                          <Icon name={link.icon} size="xs" tone="primary" />
                         </View>
 
                         <View className="flex-1 ml-3">
@@ -274,11 +270,7 @@ export default function OrganizationDashboardScreen() {
                           </View>
                         ) : null}
 
-                        <Ionicons
-                          name="chevron-forward"
-                          size={16}
-                          color={tokens.color.text.placeholder}
-                        />
+                        <Icon name="chevron-forward" size="xs" tone="muted" />
                       </View>
                     </Card>
                   </View>

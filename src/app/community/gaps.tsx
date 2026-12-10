@@ -19,7 +19,6 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import type { CommunityGap, CommunityGapPriority } from '@/config/multi-community-gaps';
 import { useMultiCommunityGaps } from '@/hooks/communities';
@@ -27,6 +26,7 @@ import { trackCommunityEvent } from '@/lib/community/analytics';
 import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon } from '@/components/Icon';
 
 const PRIORITY_ORDER: Record<CommunityGapPriority, number> = {
   critical: 0,
@@ -73,7 +73,7 @@ export default function MultiCommunityGapsScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
         <View className="flex-1 ml-2">
           <Text
@@ -157,11 +157,7 @@ export default function MultiCommunityGapsScreen() {
                 >
                   {flag}
                 </Text>
-                <Ionicons
-                  name={value ? 'checkmark-circle' : 'close-circle'}
-                  size={13}
-                  color={value ? tokens.color.success.default : tokens.color.text.placeholder}
-                />
+                <Icon name={value ? 'checkmark-circle' : 'close-circle'} size="xs" tone={value ? 'success' : 'muted'} />
               </View>
             ))}
           </View>
@@ -233,11 +229,7 @@ function GapCard({
         >
           {gap.id}
         </Text>
-        <Ionicons
-          name={isExpanded ? 'chevron-up' : 'chevron-down'}
-          size={14}
-          color={tokens.color.text.placeholder}
-        />
+        <Icon name={isExpanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
       </View>
 
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
@@ -251,10 +243,10 @@ function GapCard({
       </Text>
 
       <View className="flex-row items-center mt-2">
-        <Ionicons
+        <Icon
           name={gap.coverage === 'partial' ? 'git-branch-outline' : 'remove-circle-outline'}
-          size={11}
-          color={tokens.color.text.placeholder}
+          size="xs"
+          tone="muted"
         />
         <Text
           style={{ color: tokens.color.text.secondary }}

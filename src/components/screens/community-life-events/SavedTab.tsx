@@ -5,7 +5,6 @@ import React from 'react';
 import { View, TextInput, Text, TouchableOpacity } from 'react-native';
 import { useThemeTokens } from '@/design-system';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
 import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
@@ -14,7 +13,6 @@ import type { SavedItems } from '@/components/screens/community-life-events/useS
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
-import { palettes } from '@/design-system/tokens';
 
 interface SavedTabProps {
   saved: SavedItems;
@@ -31,8 +29,8 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
     <View className="p-5">
       
       {/* Search bar inside Saved Tab to search saved items */}
-      <View className="flex-row bg-surface-card border border-subtle h-11 rounded-2xl px-4 items-center shadow-sm mb-5">
-        <Ionicons name="search-outline" size={16} color={palettes.neutral[400]} className="mr-2" />
+      <View className="flex-row gap-2 bg-surface-card border border-subtle h-11 rounded-2xl px-4 items-center shadow-sm mb-5">
+        <Icon name="search-outline" size="xs" tone="faint" />
         <TextInput
           placeholder="Search saved events & followed hubs..."
           value={savedSearchQuery}
@@ -67,7 +65,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
             activeOpacity={0.9}
           >
             <View className="w-16 h-16 rounded-2xl bg-subtle mr-4 overflow-hidden justify-center items-center">
-              <Ionicons name="sparkles" size={24} color={palettes.neutral[500]} />
+              <Icon name="sparkles" size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-[11px] font-bold text-primary-500 uppercase">{evt.category}</Text>
@@ -81,7 +79,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
+            <Icon name="chevron-forward" size="xs" tone="faint" />
           </TouchableOpacity>
         ))}
       </ListState>
@@ -111,7 +109,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
             activeOpacity={0.9}
           >
             <View className="w-16 h-16 rounded-2xl bg-subtle mr-4 overflow-hidden justify-center items-center">
-              <Ionicons name="home" size={24} color={palettes.neutral[500]} />
+              <Icon name="home" size="md" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-[11px] font-bold text-primary-500 uppercase">{organizationKind(org)}</Text>
@@ -125,7 +123,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
+            <Icon name="chevron-forward" size="xs" tone="faint" />
           </TouchableOpacity>
         ))}
       </ListState>

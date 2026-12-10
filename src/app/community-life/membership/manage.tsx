@@ -23,7 +23,7 @@ import React, { useEffect, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -392,18 +392,14 @@ export default function MembershipManageScreen() {
                 <Card style={{ opacity: membershipGrantsBenefits(membership.status) ? 1 : 0.55 }}>
                   {membership.benefits.map((benefit) => (
                     <View key={benefit.id} className="flex-row items-start py-2">
-                      <Ionicons
+                      <Icon
                         name={
                           membershipGrantsBenefits(membership.status) && benefit.isActive
                             ? 'checkmark-circle'
                             : 'ellipse-outline'
                         }
-                        size={15}
-                        color={
-                          membershipGrantsBenefits(membership.status) && benefit.isActive
-                            ? tokens.color.success.default
-                            : tokens.color.text.placeholder
-                        }
+                        size="xs"
+                        tone={membershipGrantsBenefits(membership.status) && benefit.isActive ? 'success' : 'muted'}
                         style={{ marginTop: 1.5 }}
                       />
                       <Text

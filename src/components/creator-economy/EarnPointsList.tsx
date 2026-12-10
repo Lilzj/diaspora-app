@@ -11,7 +11,7 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { formatPoints } from '@/lib/domain/creator-economy';
@@ -110,7 +110,7 @@ export function EarnPointsList({ rules }: { rules: WireReputationRule[] }) {
                   {programme.description}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={14} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </Pressable>
           ))}
         </CreatorCard>

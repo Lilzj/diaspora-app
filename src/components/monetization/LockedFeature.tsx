@@ -21,13 +21,13 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { usePricing } from '@/providers/pricing-provider';
 import { canStartTrial, describeEntitlement } from '@/lib/domain/entitlements';
 import { GATED_FEATURES, type EntitlementDecision, type GatedFeature } from '@/types/monetization';
 import type { Subscription } from '@/types/financial';
+import { Icon, type IconName } from '@/components/Icon';
 
 export interface LockedFeatureProps {
   decision: EntitlementDecision;
@@ -115,12 +115,12 @@ export function LockedFeature({
             style={{ backgroundColor: tokens.color.neutral[100] }}
             className="w-11 h-11 rounded-2xl items-center justify-center mr-3"
           >
-            <Ionicons name={spec.icon as never} size={22} color={tokens.color.primary[600]} />
+            <Icon name={spec.icon as IconName} size="sm" tone="primary" />
           </View>
 
           <View className="flex-1">
             <View className="flex-row items-center">
-              <Ionicons name="lock-closed" size={12} color={tokens.color.text.placeholder} />
+              <Icon name="lock-closed" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -149,12 +149,7 @@ export function LockedFeature({
           <View className="mt-4" style={{ gap: 2 }}>
             {spec.includes.map((line) => (
               <View key={line} className="flex-row items-start py-1">
-                <Ionicons
-                  name="checkmark-circle"
-                  size={15}
-                  color={tokens.color.success.default}
-                  style={{ marginRight: 8, marginTop: 1 }}
-                />
+                <Icon name="checkmark-circle" size="xs" tone="success" style={{ marginRight: 8, marginTop: 1 }} />
                 <Text
                   style={{ color: tokens.color.text.secondary }}
                   className="flex-1 text-xs font-semibold leading-relaxed"
@@ -314,7 +309,7 @@ export function UpgradeNudge({
       style={{ backgroundColor: tokens.color.neutral[100] }}
       className="flex-row items-center rounded-2xl px-3.5 py-3"
     >
-      <Ionicons name="lock-closed" size={15} color={tokens.color.primary[600]} />
+      <Icon name="lock-closed" size="xs" tone="primary" />
       <Text
         style={{ color: tokens.color.text.primary }}
         className="flex-1 text-xs font-semibold leading-relaxed ml-2.5"
@@ -322,7 +317,7 @@ export function UpgradeNudge({
         {decision.reason ?? 'This is on a paid plan.'}
       </Text>
       {decision.isUpgradePath ? (
-        <Ionicons name="chevron-forward" size={15} color={tokens.color.primary[600]} />
+        <Icon name="chevron-forward" size="xs" tone="primary" />
       ) : null}
     </TouchableOpacity>
   );

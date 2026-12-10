@@ -33,7 +33,7 @@ import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import type { AssignableCommunityRole, CommunityMember } from '@/types/community-directory';
 import {
@@ -232,7 +232,7 @@ export default function CommunityMembersScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
 
         {record ? <CommunityAvatar community={record} size={28} /> : null}

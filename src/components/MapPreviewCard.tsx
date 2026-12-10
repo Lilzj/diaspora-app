@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Svg, { Circle, Line, Path, G } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
 import { PlatformLocation } from '@/store/location';
-import { fixedColours, useThemeTokens } from '@/design-system';
+import { fixedColours } from '@/design-system';
 import { DistanceBadge } from './DistanceBadge';
 import { Icon } from './Icon';
 
@@ -25,7 +24,6 @@ interface MapPreviewCardProps {
 }
 
 export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) {
-  const tokens = useThemeTokens();
   const [selectedPin, setSelectedPin] = useState<MapPin | null>(null);
 
   // SVG Dimension Constants
@@ -115,12 +113,8 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
                     {pin.priceText || pin.category}
                   </Text>
                 </View>
-                <Ionicons
-                  name="pin"
-                  size={18}
-                  color={isSelected ? tokens.color.selection.chip : '#4B5563'}
-                  style={{ marginTop: -3 }}
-                />
+                {/* Selected, the colour of the selected chip above it (`selection-chip` is `content-primary`). */}
+                <Icon name="pin" size="xs" tone={isSelected ? 'primary' : 'tertiary'} style={{ marginTop: -3 }} />
               </View>
             </TouchableOpacity>
           );
@@ -150,9 +144,11 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
             </View>
             <TouchableOpacity
               onPress={() => setSelectedPin(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
               className="p-1 bg-surface-muted rounded-full"
             >
-              <Ionicons name="close" size={14} color="#6B7280" />
+              <Icon name="close" size="xs" tone="muted" />
             </TouchableOpacity>
           </View>
 

@@ -28,7 +28,7 @@ import React, { useEffect, useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -306,7 +306,7 @@ export default function CampaignScreen() {
             </Text>
 
             <View className="flex-row items-center mt-2">
-              <Ionicons name="people-outline" size={13} color={tokens.color.text.placeholder} />
+              <Icon name="people-outline" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold ml-1.5 flex-1"
@@ -315,12 +315,7 @@ export default function CampaignScreen() {
                 {campaign.organizerName} · for {campaign.beneficiaryName}
               </Text>
               {campaign.isVerified ? (
-                <Ionicons
-                  name="shield-checkmark"
-                  size={14}
-                  color={tokens.color.info.default}
-                  accessibilityLabel="Verified campaign"
-                />
+                <Icon name="shield-checkmark" size="xs" tone="info" accessibilityLabel="Verified campaign" />
               ) : null}
             </View>
 
@@ -385,7 +380,7 @@ export default function CampaignScreen() {
 
               <View className="flex-row items-center justify-between mt-3">
                 <View className="flex-row items-center">
-                  <Ionicons name="people-outline" size={13} color={tokens.color.text.placeholder} />
+                  <Icon name="people-outline" size="xs" tone="muted" />
                   <Text
                     style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-bold ml-1.5"
@@ -397,7 +392,7 @@ export default function CampaignScreen() {
                 {campaign.progress.daysRemaining !== null &&
                 campaign.progress.daysRemaining !== undefined ? (
                   <View className="flex-row items-center">
-                    <Ionicons name="time-outline" size={13} color={tokens.color.text.placeholder} />
+                    <Icon name="time-outline" size="xs" tone="muted" />
                     <Text
                       style={{ color: tokens.color.text.secondary }}
                       className="text-[11px] font-bold ml-1.5"
@@ -644,14 +639,10 @@ export default function CampaignScreen() {
                       accessibilityRole="text"
                       accessibilityLabel={`${milestone.label}, ${milestone.target.symbol ?? ''}${milestone.target.amount}. ${milestone.isReached ? 'Reached.' : 'Not reached yet.'}`}
                     >
-                      <Ionicons
+                      <Icon
                         name={milestone.isReached ? 'checkmark-circle' : 'ellipse-outline'}
-                        size={17}
-                        color={
-                          milestone.isReached
-                            ? tokens.color.success.default
-                            : tokens.color.text.placeholder
-                        }
+                        size="xs"
+                        tone={milestone.isReached ? 'success' : 'muted'}
                       />
                       <Text
                         style={{ color: tokens.color.text.primary }}
@@ -737,18 +728,14 @@ export default function CampaignScreen() {
                           */}
                           {line.spent ? (
                             <View className="flex-row items-center mt-0.5">
-                              <Ionicons
+                              <Icon
                                 name={
                                   line.isPlatformVerified
                                     ? 'shield-checkmark'
                                     : 'information-circle-outline'
                                 }
-                                size={10}
-                                color={
-                                  line.isPlatformVerified
-                                    ? tokens.color.success.default
-                                    : tokens.color.text.placeholder
-                                }
+                                size="xs"
+                                tone={line.isPlatformVerified ? 'success' : 'muted'}
                               />
                               <Text
                                 style={{

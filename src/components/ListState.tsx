@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './Icon';
 
 import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
@@ -19,7 +19,7 @@ function spoken(title: string, message?: string | null): string {
 /** Something a list says in place of its rows, in the screen's own words. */
 export interface ListMessage {
   /** An Ionicons glyph: "calendar-outline". */
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   title: string;
   /** The sentence under the title. For an error, the server's own where it gave one. */
   message?: string | null;
@@ -52,7 +52,7 @@ export function ListEmpty({ icon = 'albums-outline', title, message, action, tes
           style={{ backgroundColor: tokens.color.surface.elevated }}
           className="w-14 h-14 rounded-full items-center justify-center mb-3"
         >
-          <Ionicons name={icon} size={24} color={tokens.color.text.placeholder} />
+          <Icon name={icon} size="md" tone="muted" />
         </View>
         <Text
           accessibilityRole="header"
@@ -105,7 +105,7 @@ export function ListError({
           style={{ backgroundColor: tokens.color.surface.elevated }}
           className="w-14 h-14 rounded-full items-center justify-center mb-3"
         >
-          <Ionicons name={icon} size={24} color={tokens.color.text.placeholder} />
+          <Icon name={icon} size="md" tone="muted" />
         </View>
         <Text
           style={{ color: tokens.color.text.primary }}

@@ -13,7 +13,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
 import { useCommunityEvents } from '@/hooks/community-life';
@@ -103,7 +103,7 @@ function CommunityEventRow({ event }: { event: Event }) {
       style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.surface.border }}
       className="rounded-2xl border p-3 mb-2 flex-row items-center"
     >
-      <Ionicons name="calendar-outline" size={20} color={tokens.color.text.secondary} />
+      <Icon name="calendar-outline" size="sm" tone="secondary" />
       <View className="flex-1 ml-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold" numberOfLines={1}>
           {event.title}
@@ -113,7 +113,7 @@ function CommunityEventRow({ event }: { event: Event }) {
           {where ? ` · ${where}` : ''}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </TouchableOpacity>
   );
 }

@@ -23,7 +23,6 @@
 
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -34,6 +33,7 @@ import type {
   MapDisplayMode,
   MapErrorKind,
 } from '@/types/maps';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LOCATION PERMISSION — §5
@@ -79,7 +79,7 @@ export function LocationPermissionCard({
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="w-9 h-9 rounded-full items-center justify-center mr-3"
         >
-          <Ionicons name={copy.icon} size={18} color={tokens.color.primary[500]} />
+          <Icon name={copy.icon} size="xs" tone="primary" />
         </View>
         <Text
           style={{ color: tokens.color.text.primary }}
@@ -155,7 +155,7 @@ function permissionCopy(
 ): {
   title: string;
   body: string;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   primary: 'request' | 'settings' | 'retry' | 'none';
 } {
   if (error === 'location-unavailable') {
@@ -285,11 +285,7 @@ export function MapErrorState({
       className={`rounded-3xl border items-center ${compact ? 'p-4' : 'p-6'}`}
       testID={`map-error-${kind}`}
     >
-      <Ionicons
-        name="cloud-offline-outline"
-        size={compact ? 22 : 30}
-        color={tokens.color.text.placeholder}
-      />
+      <Icon name="cloud-offline-outline" size={compact ? 'sm' : 'lg'} tone="muted" />
       <Text
         style={{ color: tokens.color.text.primary }}
         className={`${compact ? 'text-sm' : 'text-base'} font-bold mt-2 text-center`}
@@ -338,7 +334,7 @@ export function MapLoadingState({ label = 'Loading the map…' }: { label?: stri
 // MODE SWITCHER — §10, §11, §50
 // ═════════════════════════════════════════════════════════════════════════════
 
-const MODES: { id: MapDisplayMode; label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
+const MODES: { id: MapDisplayMode; label: string; icon: IconName }[] = [
   { id: 'map', label: 'Map', icon: 'map-outline' },
   { id: 'split', label: 'Both', icon: 'grid-outline' },
   { id: 'list', label: 'List', icon: 'list-outline' },
@@ -378,11 +374,7 @@ export function MapModeSwitcher({
             className="flex-1 flex-row items-center justify-center py-2 px-3 rounded-full"
             testID={`map-mode-${item.id}`}
           >
-            <Ionicons
-              name={item.icon}
-              size={14}
-              color={isActive ? tokens.color.text.primary : tokens.color.text.placeholder}
-            />
+            <Icon name={item.icon} size="xs" tone={isActive ? 'primary' : 'muted'} />
             <Text
               style={{
                 color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
@@ -413,7 +405,7 @@ export const CATEGORY_LABELS: Record<DiscoveryCategory, string> = {
   alert: 'Alerts',
 };
 
-const CATEGORY_ICONS: Record<DiscoveryCategory, React.ComponentProps<typeof Ionicons>['name']> = {
+const CATEGORY_ICONS: Record<DiscoveryCategory, IconName> = {
   housing: 'home-outline',
   marketplace: 'pricetag-outline',
   job: 'briefcase-outline',
@@ -491,8 +483,6 @@ export function MapControls({
   canRecentre: boolean;
   hasLayers?: boolean;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <View className="absolute right-4 top-4 gap-2" testID="map-controls">
       {canRecentre ? (
@@ -500,7 +490,8 @@ export function MapControls({
           icon={followUser ? 'navigate' : 'navigate-outline'}
           label={followUser ? 'Stop following your position' : 'Centre the map on your position'}
           onPress={onRecentre}
-          tint={followUser ? tokens.color.primary[500] : tokens.color.text.secondary}
+          // Following is the filled arrow, darker: a state, so not amber (OD-2).
+          tone={followUser ? 'primary' : 'secondary'}
           testID="map-recentre"
         />
       ) : null}
@@ -510,7 +501,7 @@ export function MapControls({
           icon="layers-outline"
           label="Choose a map layer"
           onPress={onOpenLayers}
-          tint={tokens.color.text.secondary}
+          tone="secondary"
           testID="map-layers"
         />
       ) : null}
@@ -519,14 +510,14 @@ export function MapControls({
         icon="add"
         label="Zoom in"
         onPress={onZoomIn}
-        tint={tokens.color.text.secondary}
+        tone="secondary"
         testID="map-zoom-in"
       />
       <ControlButton
         icon="remove"
         label="Zoom out"
         onPress={onZoomOut}
-        tint={tokens.color.text.secondary}
+        tone="secondary"
         testID="map-zoom-out"
       />
     </View>
@@ -537,13 +528,13 @@ function ControlButton({
   icon,
   label,
   onPress,
-  tint,
+  tone,
   testID,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   label: string;
   onPress: () => void;
-  tint: string;
+  tone: IconTone;
   testID?: string;
 }) {
   const { tokens } = useTheme();
@@ -564,7 +555,7 @@ function ControlButton({
       className="rounded-full border items-center justify-center"
       testID={testID}
     >
-      <Ionicons name={icon} size={19} color={tint} />
+      <Icon name={icon} size="sm" tone={tone} />
     </Pressable>
   );
 }
@@ -607,7 +598,7 @@ export function SearchThisAreaButton({
         {isFetching ? (
           <ActivityIndicator size="small" color={tokens.color.primary[500]} />
         ) : (
-          <Ionicons name="search" size={14} color={tokens.color.text.secondary} />
+          <Icon name="search" size="xs" tone="secondary" />
         )}
         <Text
           style={{ color: tokens.color.text.primary }}
@@ -697,7 +688,7 @@ export function PrimaryButton({
 }: {
   label: string;
   onPress: () => void;
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   disabled?: boolean;
 }) {
   return (
@@ -719,7 +710,7 @@ export function SecondaryButton({
 }: {
   label: string;
   onPress: () => void;
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   /** Previously absent, so a disabled secondary action stayed tappable. */
   disabled?: boolean;
 }) {

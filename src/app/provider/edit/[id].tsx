@@ -22,7 +22,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
-import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -56,7 +55,8 @@ import {
   resolveLocationPermissionProvider,
 } from '@/lib/maps/providers/device-location';
 import type { LocalFile } from '@/types/media';
-import { palettes, statusColours } from '@/design-system/tokens';
+import { palettes } from '@/design-system/tokens';
+import { Icon } from '@/components/Icon';
 
 interface ServiceRow {
   /** Null for a row the owner is adding. */
@@ -383,7 +383,7 @@ export default function EditProviderScreen() {
           accessibilityRole="button"
           className="self-start flex-row items-center px-4 py-2.5 rounded-2xl bg-surface-card border border-subtle mb-1"
         >
-          <Ionicons name="locate-outline" size={16} color={palettes.primary[500]} />
+          <Icon name="locate-outline" size="xs" tone="secondary" />
           <Text className="text-xs font-bold text-content-secondary ml-2">
             {isPinning ? 'Finding you…' : "I'm at the business: use my location"}
           </Text>
@@ -405,7 +405,7 @@ export default function EditProviderScreen() {
                 accessibilityLabel="Remove this photo"
                 className="absolute -top-2 -right-2 bg-surface-card rounded-full"
               >
-                <Ionicons name="close-circle" size={22} color={statusColours.error.solid} />
+                <Icon name="close-circle" size="sm" tone="error" />
               </TouchableOpacity>
             </View>
           ))}
@@ -418,7 +418,7 @@ export default function EditProviderScreen() {
                 accessibilityLabel="Remove this new photo"
                 className="absolute -top-2 -right-2 bg-surface-card rounded-full"
               >
-                <Ionicons name="close-circle" size={22} color={statusColours.error.solid} />
+                <Icon name="close-circle" size="sm" tone="error" />
               </TouchableOpacity>
             </View>
           ))}
@@ -427,7 +427,7 @@ export default function EditProviderScreen() {
             accessibilityRole="button"
             className="w-24 h-[72px] rounded-xl border border-dashed border-subtle items-center justify-center mb-3"
           >
-            <Ionicons name="add" size={22} color={palettes.neutral[400]} />
+            <Icon name="add" size="sm" tone="faint" />
             <Text className="text-[11px] font-bold text-content-muted">Add photo</Text>
           </TouchableOpacity>
         </View>

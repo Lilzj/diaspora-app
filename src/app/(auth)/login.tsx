@@ -6,11 +6,11 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
-import { Ionicons } from '@expo/vector-icons';
 import { loginWithPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
+import { Icon } from '@/components/Icon';
 
 /**
  * Sign in with an email address and a password.
@@ -193,13 +193,7 @@ export default function LoginScreen() {
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
 
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons
-              name="mail-outline"
-              size={18}
-              color={tokens.color.text.placeholder}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
+            <Icon name="mail-outline" size="xs" tone="muted" />
             <TextInput
               testID="email-input"
               placeholder="you@example.com"
@@ -229,13 +223,7 @@ export default function LoginScreen() {
           <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">Password</Text>
 
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons
-              name="lock-closed-outline"
-              size={18}
-              color={tokens.color.text.placeholder}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
+            <Icon name="lock-closed-outline" size="xs" tone="muted" />
             <TextInput
               testID="password-input"
               placeholder="Your password"
@@ -262,11 +250,7 @@ export default function LoginScreen() {
               accessibilityRole="button"
               accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
             >
-              <Ionicons
-                name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}
-                size={18}
-                color={tokens.color.text.placeholder}
-              />
+              <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size="xs" tone="muted" />
             </TouchableOpacity>
           </View>
 

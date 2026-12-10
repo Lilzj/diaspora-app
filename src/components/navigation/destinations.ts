@@ -9,40 +9,34 @@
  * here, so a change to the navigation model can only be made in one place.
  */
 
-import type { ComponentProps } from 'react';
-import type { Ionicons } from '@expo/vector-icons';
-
-/**
- * The glyphs Ionicons actually has.
- *
- * These were `string`, and both surfaces cast them to `any` at the `<Ionicons>`
- * call. A misspelt glyph renders as nothing at all -- no warning, no fallback
- * -- so it survives review and shows up as a missing icon on a device.
- */
-type IoniconName = ComponentProps<typeof Ionicons>['name'];
+import type { IconName, IconSize } from '@/components/Icon';
 
 export type TabKey = 'home' | 'discover' | 'create' | 'messages' | 'knowledge' | 'profile';
 
 export interface NavDestination {
   key: TabKey;
   label: string;
-  /** Icon shown when the destination is selected. */
-  icon: IoniconName;
+  /**
+   * Icon shown when the destination is selected. These were `string`, cast to
+   * `any` at the call; a misspelt glyph renders as nothing at all, with no
+   * warning, so it survived review and showed up as a missing icon on a device.
+   */
+  icon: IconName;
   /** Icon shown when it is not — the shape change is what carries the state
    *  for members who cannot distinguish the active tint. */
-  iconOutline: IoniconName;
+  iconOutline: IconName;
   route: string;
-  /** Create is the primary action, so it renders slightly larger. */
-  iconSize: number;
+  /** Create is the primary action, so it renders one step larger. */
+  iconSize: IconSize;
 }
 
 export const NAV_DESTINATIONS: readonly NavDestination[] = [
-  { key: 'home', label: 'Home', icon: 'home', iconOutline: 'home-outline', route: '/(tabs)', iconSize: 22 },
-  { key: 'discover', label: 'Discover', icon: 'search', iconOutline: 'search-outline', route: '/(tabs)/discover', iconSize: 22 },
-  { key: 'create', label: 'Create', icon: 'add-circle', iconOutline: 'add-circle-outline', route: '/(tabs)/create', iconSize: 26 },
-  { key: 'messages', label: 'Messages', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline', route: '/(tabs)/messages', iconSize: 22 },
-  { key: 'knowledge', label: 'Knowledge', icon: 'book', iconOutline: 'book-outline', route: '/(tabs)/knowledge', iconSize: 22 },
-  { key: 'profile', label: 'Profile', icon: 'person', iconOutline: 'person-outline', route: '/(tabs)/profile', iconSize: 22 },
+  { key: 'home', label: 'Home', icon: 'home', iconOutline: 'home-outline', route: '/(tabs)', iconSize: 'sm' },
+  { key: 'discover', label: 'Discover', icon: 'search', iconOutline: 'search-outline', route: '/(tabs)/discover', iconSize: 'sm' },
+  { key: 'create', label: 'Create', icon: 'add-circle', iconOutline: 'add-circle-outline', route: '/(tabs)/create', iconSize: 'md' },
+  { key: 'messages', label: 'Messages', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline', route: '/(tabs)/messages', iconSize: 'sm' },
+  { key: 'knowledge', label: 'Knowledge', icon: 'book', iconOutline: 'book-outline', route: '/(tabs)/knowledge', iconSize: 'sm' },
+  { key: 'profile', label: 'Profile', icon: 'person', iconOutline: 'person-outline', route: '/(tabs)/profile', iconSize: 'sm' },
 ] as const;
 
 /** Height of the navigation bar's content, excluding the bottom safe-area inset. */

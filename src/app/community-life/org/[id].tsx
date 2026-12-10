@@ -4,14 +4,13 @@ import { View, Text, ScrollView, TouchableOpacity, Linking, ActivityIndicator, A
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ReportModal } from '@/components/ReportModal';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { mediaImageUrl } from '@/lib/platform/media-url';
 import { useSavedStore } from '@/store/saved';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
-import { palettes, statusColours, useTheme } from '@/design-system';
+import { palettes, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Tabs } from '@/components/Tabs';
@@ -633,7 +632,7 @@ export default function OrgProfileScreen() {
   if (errorMsg || !org) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Ionicons name="warning" size={48} color={statusColours.error.solid} />
+        <Icon name="warning" size="xl" tone="error" />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Hub Profile Not Found'}</Text>
         <Button label="Back to directory" onPress={() => backOr()} fullWidth={false} className="mt-6" />
       </SafeAreaView>
@@ -645,8 +644,9 @@ export default function OrgProfileScreen() {
       
       {/* Top Navbar */}
       <View className="bg-surface-card px-6 py-4 flex-row justify-between items-center border-b border-faint shadow-sm z-10">
-        <TouchableOpacity onPress={() => backOr()} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-          <Ionicons name="arrow-back" size={20} color={tokens.color.text.primary} />
+        <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
+          className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
+          <Icon name="arrow-back" size="md" tone="primary" />
         </TouchableOpacity>
         <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Community Hub</Text>
         <Button
@@ -701,8 +701,8 @@ export default function OrgProfileScreen() {
               {org.organizationTypeName ?? org.organizationTypeKey}
             </Text>
             {org.isVerified && (
-              <View className="bg-surface-muted px-2.5 py-0.5 rounded flex-row items-center border border-subtle">
-                <Ionicons name="checkmark-circle" size={10} color={statusColours.success.solid} className="mr-0.5" />
+              <View className="bg-surface-muted px-2.5 py-0.5 rounded flex-row items-center gap-0.5 border border-subtle">
+                <Icon name="checkmark-circle" size="xs" tone="success" />
                 <Text className="text-[11px] font-bold text-success-default uppercase">Verified Hub</Text>
               </View>
             )}
@@ -762,7 +762,7 @@ export default function OrgProfileScreen() {
                     onPress={() => handleSocialLink(url ?? undefined)}
                     className="w-9 h-9 bg-surface-background rounded-xl items-center justify-center border border-subtle"
                   >
-                    <Ionicons name={icon} size={16} color={colour} />
+                    <Icon name={icon} size="xs" color={colour} />
                   </TouchableOpacity>
                 ))}
             </View>
@@ -783,7 +783,7 @@ export default function OrgProfileScreen() {
         {canManage && org.status === 'Draft' ? (
           <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
-              <Ionicons name="eye-off-outline" size={16} color={palettes.primary[500]} />
+              <Icon name="eye-off-outline" size="xs" tone="strong" />
               <Text className="text-xs font-bold text-content-strong ml-2 uppercase tracking-widest">
                 Draft
               </Text>
@@ -829,12 +829,11 @@ export default function OrgProfileScreen() {
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">This organisation</Text>
 
           <View className="flex-row items-center justify-between mb-3">
-            <View className="flex-row items-center">
-              <Ionicons
+            <View className="flex-row items-center gap-1">
+              <Icon
                 name={org.isVerified ? 'shield-checkmark' : 'shield-outline'}
-                size={16}
-                color={org.isVerified ? statusColours.success.solid : palettes.neutral[400]}
-                className="mr-1"
+                size="xs"
+                tone={org.isVerified ? 'success' : 'faint'}
               />
               <Text className="text-sm font-bold text-content-primary">
                 {org.isVerified ? 'Verified by Diaspora' : 'Not yet verified'}
@@ -981,7 +980,7 @@ export default function OrgProfileScreen() {
                     {org.leaders.map((leader, idx) => (
                       <View key={idx} className="flex-row items-center bg-surface-card border border-subtle p-3 rounded-2xl flex-1 shadow-sm">
                         <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3 overflow-hidden">
-                          <Ionicons name="person" size={16} color={palettes.neutral[500]} />
+                          <Icon name="person" size="xs" tone="muted" />
                         </View>
                         <View>
                           <Text className="text-xs font-bold text-content-strong">{leader.name}</Text>
@@ -1098,7 +1097,7 @@ export default function OrgProfileScreen() {
                         </Text>
                       </View>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color={palettes.neutral[300]} />
+                    <Icon name="chevron-forward" size="xs" tone="faint" />
                   </TouchableOpacity>
                 ))
               ) : (
@@ -1143,11 +1142,11 @@ export default function OrgProfileScreen() {
                     onPress={() => router.push(`/guide/${item.guideId}` as never)}
                     className="bg-surface-card border border-subtle rounded-2xl p-4 mb-2 flex-row items-center"
                   >
-                    <Ionicons name="book-outline" size={18} color={tokens.color.text.secondary} />
+                    <Icon name="book-outline" size="xs" tone="secondary" />
                     <Text className="text-[13px] font-bold text-content-strong ml-3 flex-1">
                       {item.title ?? 'Untitled guide'}
                     </Text>
-                    <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+                    <Icon name="chevron-forward" size="xs" tone="muted" />
                   </TouchableOpacity>
                 ))
               ) : (
@@ -1246,7 +1245,7 @@ export default function OrgProfileScreen() {
               accessibilityLabel={`Edit ${org.name}`}
               className="flex-row items-center justify-center py-4 mt-2"
             >
-              <Ionicons name="create-outline" size={16} color={tokens.color.text.brand} />
+              <Icon name="create-outline" size="xs" tone="primary" />
               <Text style={{ color: tokens.color.text.brand }} className="text-sm font-bold ml-2">
                 Edit organisation
               </Text>
@@ -1264,7 +1263,7 @@ export default function OrgProfileScreen() {
               accessibilityLabel={`Report ${org.name}`}
               className="flex-row items-center justify-center py-4 mt-2"
             >
-              <Ionicons name="flag-outline" size={14} color={tokens.color.text.placeholder} />
+              <Icon name="flag-outline" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold ml-2"
@@ -1350,9 +1349,10 @@ export default function OrgProfileScreen() {
         {org.contact?.website ? (
           <TouchableOpacity
             onPress={() => Linking.openURL(org.contact?.website ?? '')}
+            accessibilityRole="button" accessibilityLabel="Open website"
             className="w-12 h-12 border border-subtle rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
           >
-            <Ionicons name="globe-outline" size={18} color={tokens.color.text.secondary} />
+            <Icon name="globe-outline" size="xs" tone="secondary" />
           </TouchableOpacity>
         ) : null}
       </Animated.View>

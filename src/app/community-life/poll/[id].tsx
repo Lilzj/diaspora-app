@@ -22,7 +22,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -207,7 +207,7 @@ export default function PollScreen() {
 
           <View className="flex-row items-center mt-3 flex-wrap">
             <View className="flex-row items-center mr-4 mb-1">
-              <Ionicons name="people-outline" size={13} color={tokens.color.text.placeholder} />
+              <Icon name="people-outline" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold ml-1"
@@ -217,7 +217,7 @@ export default function PollScreen() {
             </View>
             {poll.isAnonymous ? (
               <View className="flex-row items-center mr-4 mb-1">
-                <Ionicons name="eye-off-outline" size={13} color={tokens.color.text.placeholder} />
+                <Icon name="eye-off-outline" size="xs" tone="muted" />
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold ml-1"
@@ -228,7 +228,7 @@ export default function PollScreen() {
             ) : null}
             {poll.closesAt ? (
               <View className="flex-row items-center mb-1">
-                <Ionicons name="time-outline" size={13} color={tokens.color.text.placeholder} />
+                <Icon name="time-outline" size="xs" tone="muted" />
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold ml-1"

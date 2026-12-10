@@ -31,7 +31,7 @@
 
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -187,7 +187,7 @@ export default function WalletAnalyticsScreen() {
           style={{ backgroundColor: tokens.color.warning.surface }}
           className="rounded-2xl p-4 mb-6 flex-row items-start"
         >
-          <Ionicons name="information-circle-outline" size={16} color={tokens.color.warning.default} />
+          <Icon name="information-circle-outline" size="xs" tone="warning" />
           <View className="flex-1 ml-2.5">
             <Text
               style={{ color: tokens.color.text.primary }}

@@ -5,7 +5,6 @@ import React from 'react';
 import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { useThemeTokens } from '@/design-system';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import type { OrgCategory } from '@/types/community-life';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
@@ -22,7 +21,6 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
-import { palettes } from '@/design-system/tokens';
 
 const ORG_CATEGORIES: OrgCategory[] = [
   'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
@@ -55,8 +53,8 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
     <View className="p-5">
       
       {/* Search Bar */}
-      <View className="flex-row bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm mb-4">
-        <Ionicons name="search-outline" size={18} color={palettes.neutral[400]} className="mr-2" />
+      <View className="flex-row gap-2 bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm mb-4">
+        <Icon name="search-outline" size="xs" tone="faint" />
         <TextInput
           placeholder={`Search hubs, lawyers, accountants in ${placeName}...`}
           value={dirQuery}
@@ -104,7 +102,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
               activeOpacity={0.9}
             >
               <View className="w-16 h-16 rounded-2xl bg-surface-muted justify-center items-center mr-4 overflow-hidden border border-subtle">
-                <Ionicons name="home" size={24} color={palettes.neutral[500]} />
+                <Icon name="home" size="md" tone="muted" />
               </View>
 
               <View className="flex-1 mr-2">

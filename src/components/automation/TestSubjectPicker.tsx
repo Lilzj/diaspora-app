@@ -31,7 +31,7 @@
 
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
@@ -140,11 +140,7 @@ export function TestSubjectPicker({
             borderColor: tokens.color.surface.border }}
         >
           <View className="mb-1 flex-row items-center">
-            <Ionicons
-              name={context.isObservable ? 'eye-outline' : 'help-circle-outline'}
-              size={14}
-              color={tokens.color.text.secondary}
-            />
+            <Icon name={context.isObservable ? 'eye-outline' : 'help-circle-outline'} size="xs" tone="secondary" />
             <Text className="ml-1 text-xs font-medium" style={{ color: tokens.color.text.primary }}>
               {context.summary}
             </Text>

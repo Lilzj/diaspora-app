@@ -9,11 +9,11 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { formatCount } from '@/lib/domain/creator-economy';
 import { formatRelativeTime } from '@/utils/format';
 import type { CreatorContentPerformance } from '@/types/creator-economy';
+import { Icon } from '@/components/Icon';
 
 /**
  * One of the member's items, with its figures.
@@ -76,7 +76,7 @@ export function ContentPerformanceCard({
             style={{ backgroundColor: tokens.color.neutral[100] }}
             className="flex-row items-center rounded-full px-2 py-0.5"
           >
-            <Ionicons name="megaphone" size={9} color={tokens.color.primary[600]} />
+            <Icon name="megaphone" size="xs" tone="secondary" />
             <Text
               style={{ color: tokens.color.primary[600] }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -87,12 +87,7 @@ export function ContentPerformanceCard({
         ) : null}
 
         {route ? (
-          <Ionicons
-            name="chevron-forward"
-            size={16}
-            color={tokens.color.text.placeholder}
-            style={{ marginLeft: 6, marginTop: 1 }}
-          />
+          <Icon name="chevron-forward" size="xs" tone="muted" style={{ marginLeft: 6, marginTop: 1 }} />
         ) : null}
       </View>
 

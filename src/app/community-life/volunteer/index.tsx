@@ -7,10 +7,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   ChipRow,
@@ -24,6 +23,7 @@ import { useOpportunities } from '@/hooks/community-life';
 import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { VolunteerOpportunity } from '@/types/community-advanced';
+import { Icon } from '@/components/Icon';
 
 const CAUSES = [
   { value: '', label: 'All causes' },
@@ -87,15 +87,15 @@ export default function VolunteerListScreen() {
       subtitle={city && useCity ? `Around ${city}` : 'Everywhere'}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       headerRight={
-        <Ionicons
-          name="person-circle-outline"
-          size={24}
-          color={tokens.color.primary[500]}
+        <Pressable
           accessibilityRole="button"
           accessibilityLabel="My volunteering"
+          hitSlop={10}
           style={{ marginRight: 12 }}
           onPress={() => router.push('/community-life/volunteer/dashboard')}
-        />
+        >
+          <Icon name="person-circle-outline" size="md" tone="primary" />
+        </Pressable>
       }
       sticky={
         <View
@@ -112,7 +112,7 @@ export default function VolunteerListScreen() {
             }}
             className="flex-row items-center rounded-full border px-4"
           >
-            <Ionicons name="search" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="search" size="xs" tone="muted" />
             <TextInput
               accessibilityLabel="Search volunteer opportunities"
               value={query}

@@ -20,7 +20,7 @@
 
 import React from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
@@ -68,6 +68,20 @@ export function useToneColours(tone: StatusTone): { fg: string; bg: string } {
   }
 }
 
+/**
+ * The icon tone for each tone. A status keeps its colour, and a neutral icon
+ * takes the secondary role its `fg` is. `brand` would be amber, which an icon
+ * never is (OD-2), so a brand icon takes the primary role.
+ */
+export const STATUS_ICON_TONES: Record<StatusTone, IconTone> = {
+  neutral: 'secondary',
+  info: 'info',
+  success: 'success',
+  warning: 'warning',
+  error: 'error',
+  brand: 'primary',
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Status chip
 // ─────────────────────────────────────────────────────────────────────────────
@@ -97,7 +111,7 @@ export function CreatorStatusChip({
       style={{ backgroundColor: colours.bg }}
       className={`flex-row items-center self-start rounded-full ${isSmall ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
     >
-      <Ionicons name={presentation.icon as never} size={isSmall ? 10 : 12} color={colours.fg} />
+      <Icon name={presentation.icon as IconName} size="xs" tone={STATUS_ICON_TONES[presentation.tone]} />
       <Text
         style={{ color: colours.fg }}
         className={`font-bold uppercase tracking-wider ml-1 ${isSmall ? 'text-[11px]' : 'text-[11px]'}`}
@@ -189,10 +203,10 @@ export function StatTile({
       {change ? (
         <View className="flex-row items-center mt-1">
           {change.text !== 'No change' ? (
-            <Ionicons
+            <Icon
               name={change.text.startsWith('+') ? 'arrow-up' : 'arrow-down'}
-              size={10}
-              color={changeColours.fg}
+              size="xs"
+              tone={STATUS_ICON_TONES[change.tone]}
             />
           ) : null}
           <Text
@@ -349,10 +363,10 @@ function RequirementRow({
         style={{ backgroundColor: colours.bg }}
         className="w-6 h-6 rounded-full items-center justify-center mr-3 mt-0.5"
       >
-        <Ionicons
+        <Icon
           name={requirement.isMet ? 'checkmark' : 'ellipse-outline'}
-          size={13}
-          color={colours.fg}
+          size="xs"
+          tone={STATUS_ICON_TONES[tone]}
         />
       </View>
 
@@ -551,7 +565,7 @@ export function QuickAction({
         style={{ backgroundColor: colours.bg }}
         className="w-10 h-10 rounded-full items-center justify-center mb-2"
       >
-        <Ionicons name={icon as never} size={18} color={colours.fg} />
+        <Icon name={icon as IconName} size="xs" tone={STATUS_ICON_TONES[tone]} />
       </View>
 
       <Text
