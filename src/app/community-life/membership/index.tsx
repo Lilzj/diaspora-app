@@ -15,10 +15,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   ChipRow,
@@ -32,6 +31,7 @@ import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { OrgCategory } from '@/types/community-life';
 import type { MembershipProgramme } from '@/types/community-advanced';
+import { Icon } from '@/components/Icon';
 
 const CATEGORIES: { value: OrgCategory | 'All'; label: string }[] = [
   { value: 'All', label: 'All' },
@@ -123,7 +123,7 @@ export default function MembershipDiscoveryScreen() {
             }}
             className="flex-row items-center rounded-full border px-4"
           >
-            <Ionicons name="search" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="search" size="xs" tone="muted" />
             <TextInput
               accessibilityLabel="Search communities with membership"
               accessibilityHint="Type an organisation name or a keyword"
@@ -136,14 +136,14 @@ export default function MembershipDiscoveryScreen() {
               className="flex-1 ml-2 text-sm font-semibold"
             />
             {query.length > 0 ? (
-              <Ionicons
-                name="close-circle"
-                size={16}
-                color={tokens.color.text.placeholder}
+              <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Clear search"
+                hitSlop={14}
                 onPress={() => setQuery('')}
-              />
+              >
+                <Icon name="close-circle" size="xs" tone="muted" />
+              </Pressable>
             ) : null}
           </View>
         </View>

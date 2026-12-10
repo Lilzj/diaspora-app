@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
@@ -98,7 +98,7 @@ export default function ChangePasswordScreen() {
     <>
       <Text className="text-sm font-semibold text-content-secondary mb-2 mt-5">{label}</Text>
       <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-        <Ionicons name="lock-closed-outline" size={18} color={tokens.color.text.placeholder} />
+        <Icon name="lock-closed-outline" size="xs" tone="muted" />
         <TextInput
           testID={testID}
           placeholder={placeholder}
@@ -173,11 +173,7 @@ export default function ChangePasswordScreen() {
             accessibilityRole="button"
             accessibilityLabel={isVisible ? 'Hide passwords' : 'Show passwords'}
           >
-            <Ionicons
-              name={isVisible ? 'eye-off-outline' : 'eye-outline'}
-              size={16}
-              color={tokens.color.text.placeholder}
-            />
+            <Icon name={isVisible ? 'eye-off-outline' : 'eye-outline'} size="xs" tone="muted" />
             <Text className="text-xs font-bold text-content-muted ml-2">
               {isVisible ? 'Hide passwords' : 'Show passwords'}
             </Text>

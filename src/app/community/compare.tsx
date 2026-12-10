@@ -26,7 +26,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import type { CommunityId, CommunityRef, StatisticsPeriod } from '@/types/community-directory';
 import { useCommunityComparison, useCommunityContext } from '@/hooks/communities';
@@ -107,7 +107,7 @@ export default function CommunityCompareScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
 
         <View className="flex-1 ml-2">
@@ -163,7 +163,7 @@ export default function CommunityCompareScreen() {
                 onPress={() => remove(ref.id)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons name="close-circle" size={19} color={tokens.color.text.placeholder} />
+                <Icon name="close-circle" size="sm" tone="muted" />
               </TouchableOpacity>
             </View>
           ))}
@@ -178,7 +178,7 @@ export default function CommunityCompareScreen() {
               style={{ borderColor: tokens.color.border.default }}
               className="flex-row items-center justify-center rounded-2xl border border-dashed p-3"
             >
-              <Ionicons name="add" size={17} color={tokens.color.primary[600]} />
+              <Icon name="add" size="xs" tone="primary" />
               <Text
                 style={{ color: tokens.color.primary[600] }}
                 className="text-xs font-bold ml-1.5"

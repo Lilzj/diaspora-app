@@ -22,7 +22,7 @@
 import React, { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -245,14 +245,10 @@ export default function MembershipApplyScreen() {
                 <Card>
                   {tier.benefits.map((benefit) => (
                     <View key={benefit.id} className="flex-row items-start py-2">
-                      <Ionicons
+                      <Icon
                         name={benefit.isActive ? 'checkmark-circle' : 'ellipse-outline'}
-                        size={15}
-                        color={
-                          benefit.isActive
-                            ? tokens.color.success.default
-                            : tokens.color.text.placeholder
-                        }
+                        size="xs"
+                        tone={benefit.isActive ? 'success' : 'muted'}
                         style={{ marginTop: 1.5 }}
                       />
                       <View className="flex-1 ml-2">

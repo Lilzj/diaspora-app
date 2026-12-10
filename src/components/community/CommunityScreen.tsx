@@ -35,7 +35,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
@@ -82,7 +82,7 @@ export function CommunityHeader({
           hitSlop={8}
           className="w-11 h-11 items-center justify-center"
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </Pressable>
       ) : (
         <View className="w-3" />

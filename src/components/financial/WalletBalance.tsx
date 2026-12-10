@@ -20,8 +20,8 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { AmountDisplay, LabelledAmount } from './AmountDisplay';
 import { StatusBadge } from './StatusBadge';
 import { Skeleton } from '@/components/Skeleton';
@@ -55,10 +55,12 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
       {/* Header: which wallet, and whether it can be used at all */}
       <View className="flex-row items-center justify-between mb-4">
         <View className="flex-row items-center">
-          <Ionicons
+          <Icon
             name="wallet-outline"
-            size={16}
-            color={isDark ? tokens.color.text.secondary : 'rgba(255,255,255,0.75)'}
+            size="xs"
+            tone="secondary"
+            // On the light scheme's solid teal fill, the label's translucent white.
+            color={isDark ? undefined : 'rgba(255,255,255,0.75)'}
           />
           <Text
             style={{ color: isDark ? tokens.color.text.secondary : 'rgba(255,255,255,0.75)' }}
@@ -165,10 +167,11 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           >
             View statement
           </Text>
-          <Ionicons
+          <Icon
             name="chevron-forward"
-            size={13}
-            color={isDark ? tokens.color.primary[400] : fixedColours.white}
+            size="xs"
+            tone="primary"
+            color={isDark ? undefined : fixedColours.white}
           />
         </TouchableOpacity>
       ) : null}

@@ -20,7 +20,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -170,12 +170,7 @@ export default function MembershipProgrammeScreen() {
                   {programme.organizationName}
                 </Text>
                 {programme.isVerified ? (
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={17}
-                    color={tokens.color.info.default}
-                    accessibilityLabel="Verified organisation"
-                  />
+                  <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organisation" />
                 ) : null}
               </View>
               <Text
@@ -268,14 +263,10 @@ export default function MembershipProgrammeScreen() {
                       accessibilityRole="text"
                       accessibilityLabel={`${requirement.label}. ${requirement.isMet ? 'Complete.' : 'Outstanding.'}`}
                     >
-                      <Ionicons
+                      <Icon
                         name={requirement.isMet ? 'checkmark-circle' : 'alert-circle-outline'}
-                        size={16}
-                        color={
-                          requirement.isMet
-                            ? tokens.color.success.default
-                            : tokens.color.warning.default
-                        }
+                        size="xs"
+                        tone={requirement.isMet ? 'success' : 'warning'}
                         style={{ marginTop: 1 }}
                       />
                       <View className="flex-1 ml-2">

@@ -23,12 +23,12 @@
 
 import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { Chip, FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { AmountInput, useParsedAmount } from '@/components/financial';
 import { fromMinorUnits } from '@/lib/domain/money';
 import type { CurrencyFact, MonetizationProduct, Money } from '@/types/financial';
@@ -490,10 +490,10 @@ function ReachEstimate({
       className="rounded-2xl border p-4"
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons
+        <Icon
           name={tone === 'warning' ? 'alert-circle-outline' : 'people-outline'}
-          size={15}
-          color={tone === 'warning' ? tokens.color.warning.default : tokens.color.info.default}
+          size="xs"
+          tone={tone === 'warning' ? 'warning' : 'info'}
         />
         <Text
           style={{ color: tone === 'warning' ? tokens.color.warning.default : tokens.color.info.default }}

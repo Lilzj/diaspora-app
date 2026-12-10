@@ -27,7 +27,6 @@ import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { useGuideCategories } from '@/hooks/guides';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -54,6 +53,7 @@ import { formatCount, presentCreatorStatus } from '@/lib/domain/creator-economy'
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { profileFieldFor, requirementRoute, type ProfileField } from '@/lib/creator/profile-fields';
+import { Icon } from '@/components/Icon';
 
 const BIO_LIMIT = 600;
 
@@ -284,7 +284,7 @@ export default function CreatorProfileScreen() {
                   }}
                   className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full border items-center justify-center"
                 >
-                  <Ionicons name="camera-outline" size={11} color={tokens.color.text.secondary} />
+                  <Icon name="camera-outline" size="xs" tone="secondary" />
                 </View>
               </Pressable>
 
@@ -348,11 +348,7 @@ export default function CreatorProfileScreen() {
                   >
                     {user.phone}
                   </Text>
-                  <Ionicons
-                    name="lock-closed-outline"
-                    size={12}
-                    color={tokens.color.text.disabled}
-                  />
+                  <Icon name="lock-closed-outline" size="xs" tone="faint" />
                 </View>
               </View>
             ) : null}
@@ -429,7 +425,7 @@ export default function CreatorProfileScreen() {
                 <Image source={{ uri: profile.coverImageUrl }} style={{ width: '100%', height: 140 }} contentFit="cover" />
               ) : (
                 <View style={{ height: 140 }} className="items-center justify-center">
-                  <Ionicons name="image-outline" size={26} color={tokens.color.text.secondary} />
+                  <Icon name="image-outline" size="lg" tone="secondary" />
                   <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold mt-1.5">
                     Add a cover image
                   </Text>
@@ -675,7 +671,7 @@ function LinkRow({
       }}
       className="flex-row items-center px-4 py-3.5"
     >
-      <Ionicons name={icon as never} size={17} color={tokens.color.text.secondary} />
+      <Icon name={icon as never} size="xs" tone="secondary" />
       <View className="flex-1 mx-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
           {label}
@@ -687,7 +683,7 @@ function LinkRow({
           {hint}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }

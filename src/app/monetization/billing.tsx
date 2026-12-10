@@ -29,7 +29,7 @@
 
 import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
@@ -340,7 +340,7 @@ export default function BillingScreen() {
                           style={{ backgroundColor: tokens.color.neutral[100] }}
                           className="w-9 h-9 rounded-xl items-center justify-center mr-3"
                         >
-                          <Ionicons
+                          <Icon
                             name={
                               (charge.kind === 'subscription'
                                 ? 'ribbon-outline'
@@ -348,8 +348,8 @@ export default function BillingScreen() {
                                   ? 'albums-outline'
                                   : 'megaphone-outline') as never
                             }
-                            size={17}
-                            color={tokens.color.text.secondary}
+                            size="xs"
+                            tone="secondary"
                           />
                         </View>
 
@@ -408,12 +408,7 @@ export default function BillingScreen() {
                       }}
                       className="flex-row items-center px-4 py-3.5"
                     >
-                      <Ionicons
-                        name="return-down-back-outline"
-                        size={18}
-                        color={tokens.color.success.default}
-                        style={{ marginRight: 12 }}
-                      />
+                      <Icon name="return-down-back-outline" size="xs" tone="success" style={{ marginRight: 12 }} />
                       <View className="flex-1">
                         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold">
                           Refunded
@@ -497,12 +492,7 @@ export default function BillingScreen() {
                         }}
                         className="flex-row items-center px-4 py-3.5"
                       >
-                        <Ionicons
-                          name={described.icon as never}
-                          size={18}
-                          color={tokens.color.text.secondary}
-                          style={{ marginRight: 12 }}
-                        />
+                        <Icon name={described.icon as never} size="xs" tone="secondary" style={{ marginRight: 12 }} />
                         <View className="flex-1">
                           <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold">
                             {described.label}

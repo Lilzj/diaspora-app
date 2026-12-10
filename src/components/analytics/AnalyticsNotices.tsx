@@ -38,7 +38,6 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { ANALYTICS_GAPS, areAnalyticsGapsEnabled } from '@/config/analytics-gaps';
 import { formatRelativeTime } from '@/utils/format';
@@ -49,6 +48,7 @@ import type {
   DataFreshness,
   DataSource,
 } from '@/types/analytics';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -106,7 +106,7 @@ export function AnalyticsGapNotice({ gapKey, compact = false, detail }: Analytic
       testID={`analytics-gap-notice-${gapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="flask-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -157,7 +157,7 @@ export function AnalyticsGapUnavailable({ gapKey }: { gapKey: string }) {
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-16 h-16 rounded-full items-center justify-center mb-4"
       >
-        <Ionicons name="bar-chart-outline" size={26} color={tokens.color.text.placeholder} />
+        <Icon name="bar-chart-outline" size="lg" tone="muted" />
       </View>
 
       <Text
@@ -186,7 +186,7 @@ export function AnalyticsGapUnavailable({ gapKey }: { gapKey: string }) {
 
 interface StatusPresentation {
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   tone: 'neutral' | 'info' | 'warning' | 'error' | 'success';
   /** A whole sentence for a screen reader. Never a fragment. */
   spoken: string;
@@ -284,6 +284,8 @@ export function DataStatusBadge({
             ? tokens.color.info.surface
             : tokens.color.neutral[100];
 
+  const iconTone: IconTone = presentation.tone === 'neutral' ? 'muted' : presentation.tone;
+
   return (
     <View
       accessible
@@ -294,7 +296,7 @@ export function DataStatusBadge({
       testID={`analytics-status-${status}`}
     >
       {/* The icon is the second channel and the label is the third. §55. */}
-      <Ionicons name={presentation.icon} size={compact ? 10 : 12} color={colour} />
+      <Icon name={presentation.icon} size="xs" tone={iconTone} />
       <Text
         style={{ color: colour }}
         className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
@@ -335,23 +337,26 @@ export function MetricProvenance({
   const isOrdinary = source === 'backend' && computation === 'server-aggregate';
   if (isOrdinary) return null;
 
-  const { label, icon, colour } =
+  const { label, icon, colour, tone } =
     source === 'simulated'
       ? {
           label: 'Simulated',
           icon: 'flask-outline' as const,
           colour: tokens.color.warning.default,
+          tone: 'warning' as const,
         }
       : computation === 'client-derived'
         ? {
             label: 'Worked out on your phone',
             icon: 'phone-portrait-outline' as const,
             colour: tokens.color.info.default,
+            tone: 'info' as const,
           }
         : {
             label: 'Estimated',
             icon: 'analytics-outline' as const,
             colour: tokens.color.info.default,
+            tone: 'info' as const,
           };
 
   return (
@@ -363,7 +368,7 @@ export function MetricProvenance({
       {/* Hidden from the screen reader deliberately: `describeMetric()` already
           puts this sentence into the card's own accessibility label, and
           announcing it twice makes every tile read like a disclaimer. */}
-      <Ionicons name={icon} size={compact ? 9 : 10} color={colour} />
+      <Icon name={icon} size="xs" tone={tone} />
       <Text
         style={{ color: colour }}
         className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
@@ -414,7 +419,7 @@ export function FreshnessIndicator({
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={spoken} className="mt-3">
       <View className="flex-row items-center flex-wrap">
-        <Ionicons name="time-outline" size={11} color={tokens.color.text.disabled} />
+        <Icon name="time-outline" size="xs" tone="faint" />
         <Text
           style={{ color: tokens.color.text.disabled }}
           className="text-[11px] font-bold ml-1.5"
@@ -480,7 +485,7 @@ export function SuppressedValue({ compact = false }: { compact?: boolean }) {
       accessibilityLabel="Too few to report. This figure is withheld because the group it covers is small enough that publishing it could identify individuals."
       className="flex-row items-center"
     >
-      <Ionicons name="eye-off-outline" size={compact ? 12 : 14} color={tokens.color.text.placeholder} />
+      <Icon name="eye-off-outline" size="xs" tone="muted" />
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className={`${compact ? 'text-[11px]' : 'text-xs'} font-bold ml-1.5`}

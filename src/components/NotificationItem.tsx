@@ -33,7 +33,6 @@ import Reanimated, {
   useAnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import { relativeTime } from '@/components/community-social';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon, type IconName } from './Icon';
@@ -102,7 +101,7 @@ function DeleteAction({
       className="bg-red-500 justify-center items-center w-20 h-full flex-row"
     >
       <Reanimated.View style={[{ alignItems: 'center' }, iconStyle]}>
-        <Ionicons name="trash-outline" size={18} color={fixedColours.white} />
+        <Icon name="trash-outline" size="xs" color={fixedColours.white} />
         <Text className="text-[11px] font-bold text-white mt-1 uppercase tracking-wider">
           Delete
         </Text>

@@ -1,8 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { formatDistance, getCommuteTimeEstimate } from '@/utils/geo';
-import { palettes } from '@/design-system/tokens';
 import { Icon, type IconTone } from './Icon';
 
 interface DistanceBadgeProps {
@@ -51,10 +49,10 @@ export function DistanceBadge({
       </View>
       {showCommuteTime && distanceKm > 0 && (
         <View className="flex-row items-center bg-surface-background px-2 py-0.5 rounded border border-subtle">
-          <Ionicons
+          <Icon
             name={commuteMode === 'walk' ? 'walk' : commuteMode === 'transit' ? 'bus' : 'car'}
-            size={10}
-            color={palettes.neutral[500]}
+            size="xs"
+            tone="muted"
           />
           <Text className="text-[11px] font-bold text-content-muted ml-1">
             {getCommuteTimeEstimate(distanceKm, commuteMode)}

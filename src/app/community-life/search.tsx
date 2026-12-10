@@ -39,9 +39,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -56,6 +55,7 @@ import { useCommunitySearch } from '@/hooks/community-life';
 import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CommunityEntityType, CommunitySearchResult } from '@/types/community-advanced';
+import { Icon } from '@/components/Icon';
 
 const TYPE_FILTERS: { value: CommunityEntityType | 'all'; label: string }[] = [
   { value: 'all', label: 'Everything' },
@@ -175,7 +175,7 @@ export default function CommunitySearchScreen() {
             }}
             className="flex-row items-center rounded-full border px-4"
           >
-            <Ionicons name="search" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="search" size="xs" tone="muted" />
             <TextInput
               accessibilityLabel="Search events, organisations, membership, fundraising, volunteering and polls"
               accessibilityHint="Type at least two letters"
@@ -189,14 +189,14 @@ export default function CommunitySearchScreen() {
               className="flex-1 ml-2 text-sm font-semibold"
             />
             {query.length > 0 ? (
-              <Ionicons
-                name="close-circle"
-                size={16}
-                color={tokens.color.text.placeholder}
+              <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Clear search"
+                hitSlop={14}
                 onPress={() => setQuery('')}
-              />
+              >
+                <Icon name="close-circle" size="xs" tone="muted" />
+              </Pressable>
             ) : null}
           </View>
         </View>
@@ -337,11 +337,7 @@ export default function CommunitySearchScreen() {
                         style={{ backgroundColor: tokens.color.surface.elevated }}
                         className="w-10 h-10 rounded-xl items-center justify-center"
                       >
-                        <Ionicons
-                          name={TYPE_ICON[row.entityType] as never}
-                          size={17}
-                          color={tokens.color.text.placeholder}
-                        />
+                        <Icon name={TYPE_ICON[row.entityType] as never} size="xs" tone="muted" />
                       </View>
 
                       <View className="flex-1 ml-3">

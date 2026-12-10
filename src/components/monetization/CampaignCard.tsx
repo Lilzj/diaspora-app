@@ -15,7 +15,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { StatusBadge } from '@/components/financial';
 import { usePricing } from '@/providers/pricing-provider';
@@ -90,7 +90,7 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
           {pricing.format(campaign.spend)} of {pricing.format(campaign.budget)}
         </Text>
         <View className="flex-row items-center">
-          <Ionicons name="calendar-outline" size={12} color={tokens.color.text.placeholder} />
+          <Icon name="calendar-outline" size="xs" tone="muted" />
           <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1">
             {new Date(campaign.endsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
           </Text>

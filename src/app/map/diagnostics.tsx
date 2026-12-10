@@ -20,7 +20,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { getProviderStatus } from '@/lib/maps/providers/registry';

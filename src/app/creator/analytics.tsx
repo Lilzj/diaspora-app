@@ -30,7 +30,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import Svg, { Polyline } from 'react-native-svg';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
@@ -63,6 +62,7 @@ import type {
   CreatorMetric,
   CreatorMetricSeries,
 } from '@/types/creator-economy';
+import { Icon } from '@/components/Icon';
 
 /**
  * The content-type chips above "Your content", with the words a member reads.
@@ -380,7 +380,7 @@ export default function CreatorAnalyticsScreen() {
                 onPress={() => setOpenMetric(null)}
                 hitSlop={10}
               >
-                <Ionicons name="close" size={17} color={tokens.color.text.secondary} />
+                <Icon name="close" size="xs" tone="secondary" />
               </Pressable>
             </View>
           </View>
@@ -531,7 +531,7 @@ function RelatedRow({
       }}
       className="flex-row items-center px-4 py-3.5"
     >
-      <Ionicons name={icon as never} size={17} color={tokens.color.text.secondary} />
+      <Icon name={icon as never} size="xs" tone="secondary" />
       <View className="flex-1 mx-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
           {label}
@@ -543,7 +543,7 @@ function RelatedRow({
           {hint}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }

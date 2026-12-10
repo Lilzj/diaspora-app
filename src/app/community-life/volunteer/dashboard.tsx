@@ -12,7 +12,6 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -34,6 +33,7 @@ import {
   useVolunteerHours,
 } from '@/hooks/community-life';
 import { describeVolunteerApplication, describeVolunteerAssignment } from '@/lib/domain/community-state';
+import { Icon } from '@/components/Icon';
 
 type Tab = 'applications' | 'assignments' | 'impact';
 
@@ -268,11 +268,7 @@ export default function VolunteerDashboardScreen() {
                               {assignment.endTime}
                             </Text>
                             <View className="flex-row items-center mt-1">
-                              <Ionicons
-                                name="location-outline"
-                                size={11}
-                                color={tokens.color.text.placeholder}
-                              />
+                              <Icon name="location-outline" size="xs" tone="muted" />
                               <Text
                                 style={{ color: tokens.color.text.placeholder }}
                                 className="text-[11px] font-semibold ml-0.5"
@@ -398,11 +394,7 @@ export default function VolunteerDashboardScreen() {
                               style={{ backgroundColor: tokens.color.neutral[100] }}
                               className="w-10 h-10 rounded-xl items-center justify-center"
                             >
-                              <Ionicons
-                                name="ribbon-outline"
-                                size={18}
-                                color={tokens.color.primary[600]}
-                              />
+                              <Icon name="ribbon-outline" size="xs" tone="primary" />
                             </View>
                             <View className="flex-1 ml-3">
                               <Text

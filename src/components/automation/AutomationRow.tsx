@@ -21,7 +21,7 @@
 
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { describeSchedule } from '@/lib/automation/schedule';
@@ -121,7 +121,7 @@ export const AutomationRow = memo(function AutomationRow({
           ) : null}
         </View>
 
-        <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+        <Icon name="chevron-forward" size="xs" tone="muted" />
       </View>
 
       {/* Badges are `importantForAccessibility="no-hide-descendants"` because the
@@ -244,7 +244,7 @@ export const SavedSearchRow = memo(function SavedSearchRow({
               {SUBJECT_LABELS[subject] ?? subject} · {querySummary}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         </View>
       </Pressable>
 
@@ -256,10 +256,10 @@ export const SavedSearchRow = memo(function SavedSearchRow({
         onPress={onToggleAlerts}
         className="flex-row items-center mt-3"
       >
-        <Ionicons
+        <Icon
           name={alertsEnabled ? 'notifications' : 'notifications-off-outline'}
-          size={14}
-          color={alertsEnabled ? tokens.color.success.default : tokens.color.text.placeholder}
+          size="xs"
+          tone={alertsEnabled ? 'success' : 'muted'}
         />
         <Text
           style={{

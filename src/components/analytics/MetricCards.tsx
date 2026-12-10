@@ -31,7 +31,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useAnalyticsDefinitions } from '@/hooks/analytics';
@@ -146,7 +146,7 @@ export function MetricCard({
           <View className="flex-row items-center justify-between mt-0.5">
             <ComparisonPill metric={metric} compact={compact} />
             {onDrillDown ? (
-              <Ionicons name="chevron-forward" size={12} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             ) : null}
           </View>
         </>

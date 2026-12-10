@@ -15,7 +15,6 @@
 
 import React, { useCallback, useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -38,6 +37,7 @@ import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { Promotion } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { Icon } from '@/components/Icon';
 
 export default function MonetizationHomeScreen() {
   const { tokens } = useTheme();
@@ -216,7 +216,7 @@ export default function MonetizationHomeScreen() {
                 )}
               </View>
 
-              <Ionicons name="chevron-forward" size={18} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </View>
 
             {subscription?.currentPeriodEnd ? (
@@ -224,7 +224,7 @@ export default function MonetizationHomeScreen() {
                 style={{ borderTopColor: tokens.color.border.default }}
                 className="flex-row items-center border-t mt-4 pt-3"
               >
-                <Ionicons name="refresh-outline" size={13} color={tokens.color.text.placeholder} />
+                <Icon name="refresh-outline" size="xs" tone="muted" />
                 <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1.5">
                   {subscription.cancelAtPeriodEnd ? 'Ends' : 'Renews'}{' '}
                   {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
@@ -340,12 +340,7 @@ export default function MonetizationHomeScreen() {
                   className="rounded-2xl border p-4"
                 >
                   <View className="flex-row items-start">
-                    <Ionicons
-                      name="sparkles-outline"
-                      size={17}
-                      color={tokens.color.primary[500]}
-                      style={{ marginRight: 10, marginTop: 1 }}
-                    />
+                    <Icon name="sparkles-outline" size="xs" tone="primary" style={{ marginRight: 10, marginTop: 1 }} />
                     <View className="flex-1">
                       <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                         {recommendation.title}

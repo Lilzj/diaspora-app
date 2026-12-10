@@ -28,7 +28,6 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -62,6 +61,7 @@ import type {
   AutomationSimulation,
 } from '@/types/automation';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon } from '@/components/Icon';
 
 export default function AutomationDetailScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -295,18 +295,9 @@ export default function AutomationDetailScreen() {
                 accessibilityLabel={`${entry.action} by ${entry.actorLabel}${entry.provenance === 'local' ? ', on this device, not yet confirmed' : ''}`}
                 className="flex-row items-center py-2"
               >
-                <Ionicons
-                  name="ellipse"
-                  size={6}
-                  color={
-                    // §51: a locally-known change is visually distinct until
-                    // the server confirms it. Mixing the two would make the
-                    // trail worse than useless.
-                    entry.provenance === 'local'
-                      ? tokens.color.text.placeholder
-                      : tokens.color.primary[500]
-                  }
-                />
+                {/* A dot, not an icon: the scale starts at 16 px. §51: a locally-known change is visually distinct
+                    until the server confirms it. Mixing the two would make the trail worse than useless. */}
+                <View className={`w-1.5 h-1.5 rounded-full ${entry.provenance === 'local' ? 'bg-content-muted' : 'bg-content-primary'}`} />
                 <Text
                   style={{ color: tokens.color.text.primary }}
                   className="text-[11px] font-bold ml-2.5 capitalize"
@@ -368,7 +359,7 @@ export default function AutomationDetailScreen() {
           {simulator.isPending ? (
             <ActivityIndicator size="small" color={tokens.color.text.primary} />
           ) : (
-            <Ionicons name="flask-outline" size={16} color={tokens.color.text.primary} />
+            <Icon name="flask-outline" size="xs" tone="primary" />
           )}
           <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
             Test

@@ -4,7 +4,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -58,14 +57,14 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
             <TouchableOpacity
               key={item.id}
               onPress={() => setSelectedMapEvent(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${item.title}`}
+              accessibilityState={{ selected: isSelected }}
               className="absolute w-8 h-8 items-center justify-center"
               style={{ top: pos.top, left: pos.left }}
             >
-              <Ionicons
-                name="pin"
-                size={isSelected ? 32 : 24}
-                color={isSelected ? '#EF4444' : '#F59300'}
-              />
+              {/* Neutral, larger and darker when chosen: a selection is never amber or red (OD-7). */}
+              <Icon name="pin" size={isSelected ? 'lg' : 'md'} tone={isSelected ? 'primary' : 'tertiary'} />
             </TouchableOpacity>
           );
         })}
@@ -92,7 +91,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
           </View>
         )}
       </View>
-      <Text className="text-[11px] text-content-faint font-bold text-center">Tap red markers to view event callouts</Text>
+      <Text className="text-[11px] text-content-faint font-bold text-center">Tap a marker to view the event</Text>
     </View>
   );
 }

@@ -28,11 +28,11 @@
 
 import React from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { CommunityPoll, PollOption, PollResult } from '@/types/community-advanced';
 import { ProgressBar } from './CommunityPrimitives';
+import { Icon } from '@/components/Icon';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Voting
@@ -210,7 +210,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
         style={{ backgroundColor: tokens.color.surface.elevated }}
         className="rounded-2xl p-4 items-center"
       >
-        <Ionicons name="lock-closed-outline" size={20} color={tokens.color.text.placeholder} />
+        <Icon name="lock-closed-outline" size="sm" tone="muted" />
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-xs font-semibold text-center mt-2 leading-relaxed"
@@ -228,10 +228,10 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
           <View className="flex-row items-center justify-between mb-1.5">
             <View className="flex-row items-center flex-1 pr-3">
               {option.isMyChoice ? (
-                <Ionicons
+                <Icon
                   name="checkmark-circle"
-                  size={13}
-                  color={tokens.color.primary[500]}
+                  size="xs"
+                  tone="selection-control"
                   style={{ marginRight: 5 }}
                   accessibilityLabel="Your choice"
                 />
@@ -277,7 +277,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
         className="flex-row items-center pt-2"
         style={{ borderTopWidth: 1, borderTopColor: tokens.color.border.default }}
       >
-        <Ionicons name="people-outline" size={13} color={tokens.color.text.placeholder} />
+        <Icon name="people-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold ml-1.5"

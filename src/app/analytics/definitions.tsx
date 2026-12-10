@@ -18,7 +18,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
@@ -26,6 +25,7 @@ import { useAnalyticsDefinitions } from '@/hooks/analytics';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import { AnalyticsHeader, AnalyticsSection } from '@/components/analytics';
 import type { AnalyticsDefinition } from '@/types/analytics';
+import { Icon } from '@/components/Icon';
 
 const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 'ok' | 'partial' | 'gap' }> =
   {
@@ -98,7 +98,7 @@ export default function AnalyticsDefinitionsScreen() {
           }}
           className="flex-row items-center rounded-full border px-3.5 py-2.5"
         >
-          <Ionicons name="search" size={16} color={tokens.color.text.placeholder} />
+          <Icon name="search" size="xs" tone="muted" />
           <TextInput
             accessibilityLabel="Search definitions"
             placeholder="Search figures"
@@ -115,7 +115,7 @@ export default function AnalyticsDefinitionsScreen() {
               onPress={() => setQuery('')}
               hitSlop={8}
             >
-              <Ionicons name="close-circle" size={16} color={tokens.color.text.placeholder} />
+              <Icon name="close-circle" size="xs" tone="muted" />
             </Pressable>
           ) : null}
         </View>
@@ -204,11 +204,7 @@ export default function AnalyticsDefinitionsScreen() {
                           {status.label}
                         </Text>
                       </View>
-                      <Ionicons
-                        name={isOpen ? 'chevron-up' : 'chevron-down'}
-                        size={15}
-                        color={tokens.color.text.placeholder}
-                      />
+                      <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
                     </View>
 
                     {isOpen ? (

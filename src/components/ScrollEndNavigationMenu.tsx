@@ -13,11 +13,11 @@ import {
 import type { FlatListProps, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConversationStore, selectTotalUnread } from '@/store/conversation';
 import { useTheme } from '@/design-system';
 import { CountBadge } from './CountBadge';
+import { Icon } from './Icon';
 import {
   NAV_DESTINATIONS,
   NAV_BAR_HEIGHT,
@@ -142,7 +142,7 @@ export function ScrollEndNavigationMenu({ visible, activeTab }: ScrollEndNavigat
             }}
           >
             <View style={{ position: 'relative' }}>
-              <Ionicons
+              <Icon
                 name={iconName}
                 size={item.iconSize}
                 color={isActive ? nav.activeIcon : nav.inactive}

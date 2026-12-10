@@ -19,7 +19,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import type { PriceView } from '@/lib/domain/pricing';
 
@@ -93,7 +93,7 @@ export function PriceTag({ price, size = 'medium', align = 'left', hideNote = fa
           style={{ backgroundColor: tokens.color.success.surface }}
           className="flex-row items-center self-start rounded-full px-2 py-0.5 mt-1"
         >
-          <Ionicons name="pricetag" size={10} color={tokens.color.success.default} />
+          <Icon name="pricetag" size="xs" tone="success" />
           <Text
             style={{ color: tokens.color.success.default }}
             className="text-[11px] font-bold uppercase tracking-wider ml-1"

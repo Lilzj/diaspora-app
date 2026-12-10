@@ -39,7 +39,6 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
@@ -52,6 +51,7 @@ import {
   type AutomationStatus,
   type AutomationSupportStatus,
 } from '@/types/automation';
+import { Icon, type IconTone } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE — §55 · §77
@@ -103,7 +103,7 @@ export function AutomationGapNotice({ gapKey, compact = false, detail }: Automat
       testID={`automation-gap-notice-${gapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="construct-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="construct-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -161,7 +161,7 @@ export function SimulationMarker({ subject = 'This', compact = false }: Simulati
       className={`flex-row items-center rounded-full ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
       testID="automation-simulation-marker"
     >
-      <Ionicons name="flask-outline" size={compact ? 10 : 12} color={tokens.color.info.default} />
+      <Icon name="flask-outline" size="xs" tone="info" />
       <Text
         style={{ color: tokens.color.info.default }}
         className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
@@ -194,6 +194,15 @@ function toneColors(
       return { text: tokens.color.text.placeholder, surface: tokens.color.surface.background };
   }
 }
+
+/** The icon tone for a presentation tone: the role `toneColors` gives its text. */
+const TONE_ICON: Record<AutomationStatePresentation['tone'], IconTone> = {
+  positive: 'success',
+  caution: 'warning',
+  critical: 'error',
+  neutral: 'info',
+  muted: 'muted',
+};
 
 export interface AutomationStatusBadgeProps {
   status: AutomationStatus;
@@ -392,7 +401,7 @@ export function AutomationErrorNotice({
       testID="automation-error-notice"
     >
       <View className="flex-row items-start">
-        <Ionicons name={icon} size={18} color={colors.text} />
+        <Icon name={icon} size="xs" tone={TONE_ICON[tone]} />
         <View className="flex-1 ml-2">
           <Text
             style={{ color: tokens.color.text.primary }}
@@ -478,11 +487,7 @@ export function DependencyList({
         const isGap = dependency.state === 'gap';
         const isMissing = dependency.state === 'missing';
 
-        const color = isMissing
-          ? tokens.color.warning.default
-          : isGap
-            ? tokens.color.text.placeholder
-            : tokens.color.success.default;
+        const tone: IconTone = isMissing ? 'warning' : isGap ? 'muted' : 'success';
 
         const icon = isMissing
           ? 'alert-circle-outline'
@@ -502,7 +507,7 @@ export function DependencyList({
             accessibilityLabel={`${stateWord}. ${dependency.label}. ${dependency.detail}`}
             className="flex-row items-start py-2.5"
           >
-            <Ionicons name={icon} size={16} color={color} style={{ marginTop: 1 }} />
+            <Icon name={icon} size="xs" tone={tone} style={{ marginTop: 1 }} />
 
             <View className="flex-1 ml-2.5">
               <Text

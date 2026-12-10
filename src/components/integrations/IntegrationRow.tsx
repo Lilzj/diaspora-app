@@ -19,7 +19,7 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { accessibilityLabelFor, isBlockedByBuild } from '@/lib/integrations/status';
 import { IntegrationStatusBadge } from './IntegrationNotices';
@@ -85,7 +85,7 @@ export function IntegrationRow({
         {/* No chevron on a row that leads to an explanation rather than to a
             choice. A disclosure arrow promises somewhere to go. */}
         {isBlockedByBuild(connection.status) ? null : (
-          <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         )}
       </View>
     </Pressable>

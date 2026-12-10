@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { backOr } from '@/lib/platform/navigation';
 import { describeCapacity, describeDoor, rsvpActionLabel } from '@/lib/domain/event-capacity';
@@ -42,7 +41,7 @@ import type { Event, RSVPStatus } from '@/types/community-life';
 // Frontend Phase 18 — §12's reminder, as a contextual entry point rather than
 // a second automation surface. See the comment at the call site.
 import { EventReminderButton } from '@/components/automation';
-import { palettes, statusColours, useTheme } from '@/design-system';
+import { palettes, useTheme } from '@/design-system';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
@@ -498,7 +497,7 @@ export default function EventDetailScreen() {
   if (errorMsg || !event) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Ionicons name="warning" size={48} color={statusColours.error.solid} />
+        <Icon name="warning" size="xl" tone="error" />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Event Not Found'}</Text>
         <Text className="text-xs text-content-faint mt-1.5 text-center leading-relaxed">
           {unreachable
@@ -527,20 +526,20 @@ export default function EventDetailScreen() {
       
       {/* Top Navbar */}
       <View className="bg-surface-card px-6 py-4 flex-row justify-between items-center border-b border-faint shadow-sm z-10">
-        <TouchableOpacity onPress={() => backOr('/community-life/events')} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-          <Ionicons name="arrow-back" size={20} color={tokens.color.text.primary} />
+        <TouchableOpacity onPress={() => backOr('/community-life/events')} accessibilityRole="button" accessibilityLabel="Go back"
+          className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
+          <Icon name="arrow-back" size="md" tone="primary" />
         </TouchableOpacity>
         <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Event Details</Text>
         <View className="flex-row gap-2">
-          <TouchableOpacity onPress={handleShare} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-            <Ionicons name="share-social-outline" size={18} color={tokens.color.text.primary} />
+          <TouchableOpacity onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share event"
+            className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
+            <Icon name="share-social-outline" size="md" tone="primary" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleSaveToggle} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-            <Ionicons
-              name={saved ? 'heart' : 'heart-outline'}
-              size={18}
-              color={saved ? statusColours.error.solid : tokens.color.text.secondary}
-            />
+          <TouchableOpacity onPress={handleSaveToggle} accessibilityRole="button" accessibilityLabel="Save event"
+            accessibilityState={{ selected: saved }}
+            className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
+            <Icon name={saved ? 'heart' : 'heart-outline'} size="md" tone="primary" />
           </TouchableOpacity>
         </View>
       </View>
@@ -616,7 +615,7 @@ export default function EventDetailScreen() {
           <View className="mt-4 gap-3">
             <View className="flex-row items-center">
               <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
-                <Ionicons name="calendar-outline" size={16} color={palettes.primary[500]} />
+                <Icon name="calendar-outline" size="xs" tone="strong" />
               </View>
               <View>
                 <Text className="text-xs font-bold text-content-strong">
@@ -633,7 +632,7 @@ export default function EventDetailScreen() {
 
             <View className="flex-row items-center">
               <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
-                <Ionicons name="location-outline" size={16} color={palettes.primary[500]} />
+                <Icon name="location-outline" size="xs" tone="strong" />
               </View>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-strong">{event.location.addressLine}</Text>
@@ -664,16 +663,16 @@ export default function EventDetailScreen() {
           */}
           {event.capacity ? (
             <View className="flex-row gap-2.5 mt-4 pt-3.5 border-t border-faint flex-wrap">
-              <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center">
-                <Ionicons name="people-outline" size={13} color={palettes.neutral[500]} className="mr-1" />
+              <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center gap-1">
+                <Icon name="people-outline" size="xs" tone="muted" />
                 <Text className="text-[11px] font-bold text-content-muted uppercase">
                   {event.capacity.goingCount === 1 ? '1 going' : `${event.capacity.goingCount} going`}
                 </Text>
               </View>
 
               {event.capacity.waitlistCount > 0 ? (
-                <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center">
-                  <Ionicons name="hourglass-outline" size={13} color={palettes.neutral[500]} className="mr-1" />
+                <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center gap-1">
+                  <Icon name="hourglass-outline" size="xs" tone="muted" />
                   <Text className="text-[11px] font-bold text-content-muted uppercase">
                     {event.capacity.waitlistCount} waiting
                   </Text>
@@ -681,8 +680,8 @@ export default function EventDetailScreen() {
               ) : null}
 
               {event.capacity.maximum != null ? (
-                <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center">
-                  <Ionicons name="bookmark-outline" size={13} color={palettes.neutral[500]} className="mr-1" />
+                <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center gap-1">
+                  <Icon name="bookmark-outline" size="xs" tone="muted" />
                   <Text className="text-[11px] font-bold text-content-muted uppercase">
                     {event.capacity.isFull
                       ? 'Full'
@@ -714,12 +713,12 @@ export default function EventDetailScreen() {
             className="flex-row items-center justify-between bg-surface-card border-b border-faint px-6 py-4 mb-3 active:bg-surface-muted"
           >
             <View className="flex-row items-center">
-              <Ionicons name="people-outline" size={16} color={palettes.neutral[500]} />
+              <Icon name="people-outline" size="xs" tone="muted" />
               <Text className="text-xs font-bold text-content-secondary ml-2">Who is coming</Text>
             </View>
             <View className="flex-row items-center">
               <Text className="text-[11px] font-bold text-content-muted mr-1">Check people in</Text>
-              <Ionicons name="chevron-forward" size={14} color={palettes.neutral[400]} />
+              <Icon name="chevron-forward" size="xs" tone="faint" />
             </View>
           </TouchableOpacity>
         ) : null}
@@ -739,7 +738,7 @@ export default function EventDetailScreen() {
         {isOrganiser && event.status === 'Draft' ? (
           <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
-              <Ionicons name="eye-off-outline" size={16} color={palettes.primary[500]} />
+              <Icon name="eye-off-outline" size="xs" tone="strong" />
               <Text className="text-xs font-bold text-content-strong ml-2 uppercase tracking-widest">
                 Draft
               </Text>
@@ -1002,7 +1001,7 @@ export default function EventDetailScreen() {
             activeOpacity={0.8}
           >
             <View className="w-12 h-12 rounded-2xl bg-surface-muted items-center justify-center border border-subtle mr-4 overflow-hidden">
-              <Ionicons name={host?.type === 'Organization' ? 'home' : 'person'} size={20} color={palettes.neutral[500]} />
+              <Icon name={host?.type === 'Organization' ? 'home' : 'person'} size="sm" tone="muted" />
             </View>
             <View className="flex-1">
               <Text className="text-sm font-bold text-content-primary leading-snug">{host?.name}</Text>
@@ -1011,8 +1010,8 @@ export default function EventDetailScreen() {
               </Text>
             </View>
             {host?.isVerified && (
-              <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded flex-row items-center">
-                <Ionicons name="checkmark-circle" size={10} color={statusColours.success.solid} className="mr-0.5" />
+              <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded flex-row items-center gap-0.5">
+                <Icon name="checkmark-circle" size="xs" tone="success" />
                 <Text className="text-[11px] font-bold text-success-default uppercase">Verified</Text>
               </View>
             )}
@@ -1037,7 +1036,7 @@ export default function EventDetailScreen() {
           </Text>
           
           <View className="h-32 bg-surface-muted rounded-2xl overflow-hidden justify-center items-center border border-subtle">
-            <Ionicons name="map" size={32} color={palettes.neutral[400]} />
+            <Icon name="map" size="lg" tone="faint" />
             <Text className="text-xs text-content-muted font-bold mt-2">Mini-Map Preview</Text>
             {/* `|| 51.5` / `|| -0.1` is central London. An event whose venue has
               * no coordinates was therefore shown a specific latitude and
@@ -1090,7 +1089,7 @@ export default function EventDetailScreen() {
               accessibilityLabel={`Get directions to ${event.title}`}
               className="flex-1 items-center justify-center bg-surface-background border border-subtle py-3 rounded-2xl active:bg-surface-muted"
             >
-              <Ionicons name="navigate-outline" size={16} color={tokens.color.text.secondary} />
+              <Icon name="navigate-outline" size="xs" tone="secondary" />
               <Text className="text-[11px] font-bold text-content-secondary mt-1">Directions</Text>
             </TouchableOpacity>
 
@@ -1104,7 +1103,7 @@ export default function EventDetailScreen() {
               accessibilityLabel={`Add ${event.title} to a calendar`}
               className="flex-1 items-center justify-center bg-surface-background border border-subtle py-3 rounded-2xl active:bg-surface-muted"
             >
-              <Ionicons name="calendar-outline" size={16} color={tokens.color.text.secondary} />
+              <Icon name="calendar-outline" size="xs" tone="secondary" />
               <Text className="text-[11px] font-bold text-content-secondary mt-1">Calendar</Text>
             </TouchableOpacity>
 
@@ -1160,7 +1159,7 @@ export default function EventDetailScreen() {
             accessibilityLabel="Edit this event"
             className="flex-row items-center justify-center py-4 mt-2"
           >
-            <Ionicons name="create-outline" size={16} color={tokens.color.text.brand} />
+            <Icon name="create-outline" size="xs" tone="primary" />
             <Text style={{ color: tokens.color.text.brand }} className="text-sm font-bold ml-2">
               Edit event
             </Text>
@@ -1222,9 +1221,10 @@ export default function EventDetailScreen() {
         {event?.contact?.website && (
           <TouchableOpacity
             onPress={handleWebsite}
+            accessibilityRole="button" accessibilityLabel="Open website"
             className="w-12 h-12 border border-subtle rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
           >
-            <Ionicons name="globe-outline" size={18} color={tokens.color.text.secondary} />
+            <Icon name="globe-outline" size="xs" tone="secondary" />
           </TouchableOpacity>
         )}
       </Animated.View>

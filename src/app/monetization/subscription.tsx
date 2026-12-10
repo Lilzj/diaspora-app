@@ -17,7 +17,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -338,7 +338,7 @@ export default function SubscriptionScreen() {
                   style={{ borderColor: `${tokens.color.error.default}44`, opacity: cancel.isPending ? 0.6 : 1 }}
                   className="flex-row items-center justify-center rounded-2xl border py-3.5 mt-3"
                 >
-                  <Ionicons name="close-circle-outline" size={17} color={tokens.color.error.default} />
+                  <Icon name="close-circle-outline" size="xs" tone="error" />
                   <Text style={{ color: tokens.color.error.default }} className="text-sm font-bold ml-2">
                     Cancel plan
                   </Text>

@@ -11,8 +11,8 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import type { StatusPresentation, StatusTone } from '@/lib/domain/financial-status';
 
 interface StatusBadgeProps {
@@ -43,10 +43,24 @@ export function useStatusColours(tone: StatusTone) {
   }
 }
 
+/** The tone a status icon takes: the role `useStatusColours` gives the foreground. */
+export function statusIconTone(tone: StatusTone): IconTone {
+  switch (tone) {
+    case 'positive':
+      return 'success';
+    case 'negative':
+      return 'error';
+    case 'warning':
+      return 'warning';
+    case 'pending':
+      return 'info';
+    default:
+      return 'secondary';
+  }
+}
+
 export function StatusBadge({ status, size = 'md', iconless = false }: StatusBadgeProps) {
   const { foreground, background } = useStatusColours(status.tone);
-
-  const iconSize = size === 'sm' ? 12 : 14;
 
   return (
     <View
@@ -62,10 +76,10 @@ export function StatusBadge({ status, size = 'md', iconless = false }: StatusBad
       }`}
     >
       {!iconless ? (
-        <Ionicons
-          name={status.icon as never}
-          size={iconSize}
-          color={foreground}
+        <Icon
+          name={status.icon as IconName}
+          size="xs"
+          tone={statusIconTone(status.tone)}
           style={{ marginRight: 4 }}
         />
       ) : null}
@@ -101,7 +115,12 @@ export function StatusBanner({
       style={{ backgroundColor: background }}
       className="flex-row items-start rounded-2xl p-4"
     >
-      <Ionicons name={status.icon as never} size={22} color={foreground} style={{ marginRight: 12 }} />
+      <Icon
+        name={status.icon as IconName}
+        size="sm"
+        tone={statusIconTone(status.tone)}
+        style={{ marginRight: 12 }}
+      />
       <View className="flex-1">
         <Text style={{ color: foreground }} className="text-sm font-bold tracking-tight">
           {status.label}

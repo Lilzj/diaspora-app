@@ -28,7 +28,7 @@
 
 import React, { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -135,7 +135,7 @@ export default function AnalyticsScreen() {
             }}
             className="flex-row items-center rounded-2xl border p-4"
           >
-            <Ionicons name="trending-up-outline" size={18} color={tokens.color.text.secondary} />
+            <Icon name="trending-up-outline" size="xs" tone="secondary" />
             <View className="flex-1 mx-3">
               <Text
                 style={{ color: tokens.color.text.primary }}
@@ -150,7 +150,7 @@ export default function AnalyticsScreen() {
                 Shown, tapped, actions and spend
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </Pressable>
         </MonetizationSection>
 
@@ -308,7 +308,7 @@ export default function AnalyticsScreen() {
                               {subject.engagements.toLocaleString()} interactions
                             </Text>
                           </View>
-                          <Ionicons name="chevron-forward" size={15} color={tokens.color.text.placeholder} />
+                          <Icon name="chevron-forward" size="xs" tone="muted" />
                         </View>
                       ))}
                     </View>

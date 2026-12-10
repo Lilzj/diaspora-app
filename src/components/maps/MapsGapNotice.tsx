@@ -31,7 +31,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { MAPS_GAPS, areMapsGapsEnabled } from '@/config/maps-gaps';
 import { MAP_PROVIDER_GAPS } from '@/config/map-provider-gaps';
@@ -77,7 +77,7 @@ export function MapsGapNotice({ gapKey, compact = false, detail }: MapsGapNotice
       testID={`maps-gap-notice-${gapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="flask-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -149,7 +149,7 @@ export function MapProviderNotice({
       testID={`map-provider-notice-${providerGapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="map-outline" size={16} color={tokens.color.info.default} />
+        <Icon name="map-outline" size="xs" tone="info" />
         <Text
           style={{ color: tokens.color.info.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -300,7 +300,7 @@ export function FreshnessNote({
       testID="freshness-note"
     >
       <View className="flex-row items-center flex-wrap">
-        <Ionicons name="time-outline" size={11} color={tokens.color.text.placeholder} />
+        <Icon name="time-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold ml-1"
@@ -389,7 +389,7 @@ export function EstimateQualifier({
       className="flex-row items-start mt-1.5"
       testID="estimate-qualifier"
     >
-      <Ionicons name="information-circle-outline" size={12} color={tokens.color.text.placeholder} />
+      <Icon name="information-circle-outline" size="xs" tone="muted" />
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-semibold leading-relaxed ml-1 flex-1"

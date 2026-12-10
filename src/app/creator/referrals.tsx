@@ -22,7 +22,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { fixedColours, useTheme } from '@/design-system';
@@ -213,14 +213,14 @@ export default function CreatorReferralsScreen() {
               }}
               className="flex-row items-center rounded-2xl border p-4 mb-6"
             >
-              <Ionicons name="sparkles-outline" size={17} color={tokens.color.text.secondary} />
+              <Icon name="sparkles-outline" size="xs" tone="secondary" />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[13px] font-bold ml-3 flex-1"
               >
                 Referral points land in your rewards balance
               </Text>
-              <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </Pressable>
           </View>
         ) : null,
@@ -265,7 +265,7 @@ export default function CreatorReferralsScreen() {
 
             {typeof data.totalPointsEarned === 'number' && data.totalPointsEarned > 0 ? (
               <View className="flex-row items-center mt-4 pt-4 border-t border-white/20">
-                <Ionicons name="sparkles-outline" size={15} color={fixedColours.white} />
+                <Icon name="sparkles-outline" size="xs" color={fixedColours.white} />
                 <Text className="text-white text-[12px] font-bold ml-2">
                   {formatPoints(data.totalPointsEarned)} earned so far
                 </Text>
@@ -278,12 +278,7 @@ export default function CreatorReferralsScreen() {
               style={{ backgroundColor: tokens.color.warning.surface }}
               className="rounded-2xl p-3.5 mt-4 flex-row items-start"
             >
-              <Ionicons
-                name="information-circle-outline"
-                size={15}
-                color={tokens.color.warning.default}
-                style={{ marginTop: 1 }}
-              />
+              <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
@@ -319,7 +314,7 @@ export default function CreatorReferralsScreen() {
                   style={{ backgroundColor: tokens.color.info.surface }}
                   className="flex-row items-center rounded-xl p-3 mt-3.5"
                 >
-                  <Ionicons name="hourglass-outline" size={15} color={tokens.color.info.default} />
+                  <Icon name="hourglass-outline" size="xs" tone="info" />
                   <Text
                     style={{ color: tokens.color.text.primary }}
                     className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"

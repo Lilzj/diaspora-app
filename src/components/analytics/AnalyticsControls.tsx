@@ -32,7 +32,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
@@ -121,7 +120,7 @@ export function RangePicker({
             before the comparison means anything. */}
         {range.isDeviceTimezone ? (
           <View className="flex-row items-center ml-2">
-            <Ionicons name="globe-outline" size={10} color={tokens.color.text.disabled} />
+            <Icon name="globe-outline" size="xs" tone="faint" />
             <Text
               style={{ color: tokens.color.text.disabled }}
               className="text-[11px] font-bold ml-1"
@@ -194,7 +193,7 @@ function CustomRangeSheet({
           style={{ backgroundColor: tokens.color.error.surface }}
           className="rounded-xl p-3 mt-3 flex-row items-start"
         >
-          <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
+          <Icon name="alert-circle" size="xs" tone="error" />
           <Text
             style={{ color: tokens.color.error.default }}
             className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"
@@ -333,10 +332,10 @@ export function AnalyticsFilterBar({
               >
                 {summary}
               </Text>
-              <Ionicons
+              <Icon
                 name="chevron-down"
-                size={11}
-                color={isActive ? tokens.color.selection.onChip : tokens.color.text.placeholder}
+                size="xs"
+                tone={isActive ? 'on-selection-chip' : 'muted'}
                 style={{ marginLeft: 4 }}
               />
             </Pressable>
@@ -546,7 +545,7 @@ export function ExportSheet({
           className="rounded-xl p-3.5"
         >
           <View className="flex-row items-center mb-1">
-            <Ionicons name="alert-circle" size={14} color={tokens.color.error.default} />
+            <Icon name="alert-circle" size="xs" tone="error" />
             <Text
               style={{ color: tokens.color.error.default }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -580,7 +579,7 @@ export function ExportSheet({
           className="rounded-xl p-3.5"
         >
           <View className="flex-row items-center mb-1">
-            <Ionicons name="checkmark-circle" size={14} color={tokens.color.success.default} />
+            <Icon name="checkmark-circle" size="xs" tone="success" />
             <Text
               style={{ color: tokens.color.success.default }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -614,7 +613,7 @@ export function ExportSheet({
           style={{ backgroundColor: tokens.color.info.surface }}
           className="rounded-xl p-3.5 flex-row items-center"
         >
-          <Ionicons name="hourglass-outline" size={16} color={tokens.color.info.default} />
+          <Icon name="hourglass-outline" size="xs" tone="info" />
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-[12px] font-semibold ml-2.5 flex-1 leading-relaxed"
@@ -637,11 +636,7 @@ export function ExportSheet({
               style={{ borderColor: tokens.color.border.default }}
               className="flex-row items-center rounded-2xl border p-3.5"
             >
-              <Ionicons
-                name="download-outline"
-                size={18}
-                color={tokens.color.text.secondary}
-              />
+              <Icon name="download-outline" size="xs" tone="secondary" />
               <View className="flex-1 ml-3">
                 <Text
                   style={{ color: tokens.color.text.primary }}
@@ -656,11 +651,7 @@ export function ExportSheet({
                   {option.hint}
                 </Text>
               </View>
-              <Ionicons
-                name="chevron-forward"
-                size={14}
-                color={tokens.color.text.placeholder}
-              />
+              <Icon name="chevron-forward" size="xs" tone="muted" />
             </Pressable>
           ))}
           <Text

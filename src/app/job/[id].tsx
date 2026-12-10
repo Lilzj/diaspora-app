@@ -25,7 +25,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Share, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
@@ -398,11 +397,7 @@ export default function JobDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={saved ? 'Remove from saved' : 'Save this job'}
               >
-                <Ionicons
-                  name={saved ? 'heart' : 'heart-outline'}
-                  size={22}
-                  color={saved ? tokens.color.error.default : tokens.color.text.primary}
-                />
+                <Icon name={saved ? 'heart' : 'heart-outline'} size="md" tone="primary" />
               </TouchableOpacity>
             ) : null}
             <TouchableOpacity
@@ -411,7 +406,7 @@ export default function JobDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Share this job"
             >
-              <Ionicons name="share-outline" size={22} color={tokens.color.text.primary} />
+              <Icon name="share-outline" size="md" tone="primary" />
             </TouchableOpacity>
           </View>
         }
@@ -449,7 +444,7 @@ export default function JobDetailScreen() {
 
           {place ? (
             <View className="flex-row items-center mt-3">
-              <Ionicons name="location-outline" size={16} color={tokens.color.text.secondary} />
+              <Icon name="location-outline" size="xs" tone="secondary" />
               <Text className="text-sm font-semibold text-content-secondary ml-1.5 flex-1">
                 {place} · {WORKPLACE_LABELS[job.workArrangement.workplaceType] ?? job.workArrangement.workplaceType}
               </Text>
@@ -457,20 +452,20 @@ export default function JobDetailScreen() {
           ) : null}
 
           <View className="flex-row items-center mt-2">
-            <Ionicons name="cash-outline" size={16} color={tokens.color.text.secondary} />
+            <Icon name="cash-outline" size="xs" tone="secondary" />
             <Text className="text-lg font-bold text-content-primary ml-1.5 flex-1">{describeSalary(job.salary)}</Text>
           </View>
 
           {schedule ? (
             <View className="flex-row items-center mt-2">
-              <Ionicons name="calendar-outline" size={16} color={tokens.color.text.secondary} />
+              <Icon name="calendar-outline" size="xs" tone="secondary" />
               <Text className="text-sm font-semibold text-content-secondary ml-1.5 flex-1">{schedule}</Text>
             </View>
           ) : null}
 
           {isSimple && places ? (
             <View className="flex-row items-center mt-2">
-              <Ionicons name="people-outline" size={16} color={tokens.color.text.secondary} />
+              <Icon name="people-outline" size="xs" tone="secondary" />
               <Text className="text-sm font-semibold text-content-secondary ml-1.5 flex-1">{places}</Text>
             </View>
           ) : null}

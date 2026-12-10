@@ -21,7 +21,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -32,6 +31,7 @@ import { ListState } from '@/components/ListState';
 import { useCreatorDirectory } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { PublicCreator } from '@/types/creator-economy';
+import { Icon } from '@/components/Icon';
 
 const CATEGORIES = [
   { key: 'all', label: 'Everyone' },
@@ -114,7 +114,7 @@ export default function CreatorDiscoverScreen() {
             }}
             className="flex-row items-center rounded-2xl border px-3.5 mb-3"
           >
-            <Ionicons name="search" size={17} color={tokens.color.text.placeholder} />
+            <Icon name="search" size="xs" tone="muted" />
             <TextInput
               accessibilityLabel="Search creators by name or what they write about"
               value={query}
@@ -136,7 +136,7 @@ export default function CreatorDiscoverScreen() {
                 }}
                 hitSlop={8}
               >
-                <Ionicons name="close-circle" size={17} color={tokens.color.text.placeholder} />
+                <Icon name="close-circle" size="xs" tone="muted" />
               </Pressable>
             ) : null}
           </View>

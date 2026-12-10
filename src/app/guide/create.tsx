@@ -74,7 +74,6 @@ import { useAuthStore } from '@/store/auth';
 import { countryByCode } from '@/lib/platform/calling-code';
 import { guideCountryOptions } from '@/lib/domain/guide-countries';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
-import { Ionicons } from '@expo/vector-icons';
 import { palettes, useThemeTokens } from '@/design-system';
 import { useGuideCategories, usePublishNewGuide } from '@/hooks/guides';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';

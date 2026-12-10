@@ -25,7 +25,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
@@ -391,11 +391,7 @@ export default function RoutePlanningScreen() {
               >
                 Step by step
               </Text>
-              <Ionicons
-                name={showSteps ? 'chevron-up' : 'chevron-down'}
-                size={16}
-                color={tokens.color.text.placeholder}
-              />
+              <Icon name={showSteps ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
             </Pressable>
 
             {showSteps ? (

@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -77,25 +76,25 @@ function ToastComponent({ type, title, message, duration = 3000, onPress, onDism
   const typeConfig = {
     success: {
       icon: 'checkmark-circle' as const,
-      color: tokens.color.success.default,
+      tone: 'success' as const,
       bgColor: isDark ? tokens.color.success.surface : '#F0FDF4',
       borderColor: isDark ? tokens.color.success.default + '40' : '#DCFCE7',
     },
     error: {
       icon: 'close-circle' as const,
-      color: tokens.color.error.default,
+      tone: 'error' as const,
       bgColor: isDark ? tokens.color.error.surface : '#FEF2F2',
       borderColor: isDark ? tokens.color.error.default + '40' : '#FEE2E2',
     },
     warning: {
       icon: 'warning' as const,
-      color: tokens.color.warning.default,
+      tone: 'warning' as const,
       bgColor: isDark ? tokens.color.warning.surface : '#FFFBEB',
       borderColor: isDark ? tokens.color.warning.default + '40' : '#FEF3C7',
     },
     info: {
       icon: 'information-circle' as const,
-      color: tokens.color.info.default,
+      tone: 'info' as const,
       bgColor: isDark ? tokens.color.info.surface : '#EFF6FF',
       borderColor: isDark ? tokens.color.info.default + '40' : '#DBEAFE',
     },
@@ -153,7 +152,7 @@ function ToastComponent({ type, title, message, duration = 3000, onPress, onDism
       ]}
       className="border rounded-2xl mx-5 p-4 flex-row items-start"
     >
-      <Ionicons name={typeConfig.icon} size={24} color={typeConfig.color} className="mr-3 mt-0.5" />
+      <Icon name={typeConfig.icon} size="md" tone={typeConfig.tone} style={{ marginRight: 12, marginTop: 2 }} />
       <TouchableOpacity
         className="flex-1 mr-2"
         disabled={!onPress}
@@ -178,8 +177,8 @@ function ToastComponent({ type, title, message, duration = 3000, onPress, onDism
           </Text>
         ) : null}
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => dismiss()} className="p-1">
-        <Ionicons name="close" size={18} color={tokens.color.text.placeholder} />
+      <TouchableOpacity onPress={() => dismiss()} accessibilityRole="button" accessibilityLabel="Dismiss" className="p-1">
+        <Icon name="close" size="xs" tone="muted" />
       </TouchableOpacity>
     </Animated.View>
   );

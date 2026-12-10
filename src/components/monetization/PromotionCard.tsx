@@ -17,7 +17,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { StatusBadge } from '@/components/financial';
@@ -73,11 +73,7 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="w-10 h-10 rounded-xl items-center justify-center mr-3"
         >
-          <Ionicons
-            name={(promotion.target?.icon ?? kind.icon) as never}
-            size={19}
-            color={tokens.color.text.secondary}
-          />
+          <Icon name={(promotion.target?.icon ?? kind.icon) as never} size="sm" tone="secondary" />
         </View>
 
         <View className="flex-1 mr-2">
@@ -110,12 +106,7 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
               {pricing.format(promotion.paid)}
             </Text>
           ) : null}
-          <Ionicons
-            name="chevron-forward"
-            size={16}
-            color={tokens.color.text.placeholder}
-            style={{ marginTop: 6 }}
-          />
+          <Icon name="chevron-forward" size="xs" tone="muted" style={{ marginTop: 6 }} />
         </View>
       </View>
 
@@ -123,11 +114,7 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
         style={{ borderTopColor: tokens.color.border.default }}
         className="flex-row items-center border-t mt-3 pt-2.5"
       >
-        <Ionicons
-          name={timing.icon as never}
-          size={13}
-          color={promotion.isExpiringSoon ? tokens.color.warning.default : tokens.color.text.placeholder}
-        />
+        <Icon name={timing.icon as never} size="xs" tone={promotion.isExpiringSoon ? 'warning' : 'muted'} />
         <Text
           style={{
             color: promotion.isExpiringSoon ? tokens.color.warning.default : tokens.color.text.placeholder,
@@ -226,7 +213,7 @@ export function ExpiringPromotionCard({
       className="rounded-2xl border p-4"
     >
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name="alarm-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="alarm-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"

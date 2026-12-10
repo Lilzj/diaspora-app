@@ -28,7 +28,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -419,7 +419,7 @@ export default function CreatorRevenueScreen() {
                   style={{ backgroundColor: tokens.color.info.surface }}
                   className="flex-row items-center rounded-xl p-3 mt-4"
                 >
-                  <Ionicons name="sync-outline" size={15} color={tokens.color.info.default} />
+                  <Icon name="sync-outline" size="xs" tone="info" />
                   <Text
                     style={{ color: tokens.color.text.primary }}
                     className="text-[11px] font-semibold ml-2 flex-1"
@@ -439,11 +439,7 @@ export default function CreatorRevenueScreen() {
                   style={{ backgroundColor: tokens.color.surface.elevated }}
                   className="flex-row items-center rounded-xl p-3 mt-2"
                 >
-                  <Ionicons
-                    name="arrow-undo-outline"
-                    size={15}
-                    color={tokens.color.text.placeholder}
-                  />
+                  <Icon name="arrow-undo-outline" size="xs" tone="muted" />
                   <Text
                     style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-semibold ml-2 flex-1"
@@ -568,7 +564,7 @@ function WalletLink({
       }}
       className="flex-row items-center px-4 py-3.5"
     >
-      <Ionicons name={icon as never} size={17} color={tokens.color.text.secondary} />
+      <Icon name={icon as never} size="xs" tone="secondary" />
       <View className="flex-1 mx-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
           {label}
@@ -580,7 +576,7 @@ function WalletLink({
           {hint}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }

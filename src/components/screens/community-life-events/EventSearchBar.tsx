@@ -4,10 +4,9 @@
 import React from 'react';
 import { View, TextInput, TouchableOpacity } from 'react-native';
 import { useThemeTokens } from '@/design-system';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
-import { palettes } from '@/design-system/tokens';
 
 interface EventSearchBarProps {
   eventSearch: EventSearch;
@@ -21,8 +20,8 @@ export function EventSearchBar({ eventSearch, place }: EventSearchBarProps) {
 
   return (
     <View className="flex-row gap-3 mb-4">
-      <View className="flex-1 flex-row bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm">
-        <Ionicons name="search-outline" size={18} color={palettes.neutral[400]} className="mr-2" />
+      <View className="flex-1 flex-row gap-2 bg-surface-card border border-subtle h-12 rounded-2xl px-4 items-center shadow-sm">
+        <Icon name="search-outline" size="xs" tone="faint" />
         <TextInput
           placeholder={`Search events in ${placeName}...`}
           value={eventQuery}
@@ -38,9 +37,12 @@ export function EventSearchBar({ eventSearch, place }: EventSearchBarProps) {
           setViewMode(viewMode === 'list' ? 'map' : 'list');
           setSelectedMapEvent(null);
         }}
+        accessibilityRole="button"
+        accessibilityLabel="Show events on a map"
+        accessibilityState={{ selected: viewMode === 'map' }}
         className="bg-surface-card border border-subtle w-12 h-12 rounded-2xl items-center justify-center shadow-sm"
       >
-        <Ionicons name={viewMode === 'list' ? 'map-outline' : 'list-outline'} size={20} color={tokens.color.text.secondary} />
+        <Icon name={viewMode === 'list' ? 'map-outline' : 'list-outline'} size="sm" tone="secondary" />
       </TouchableOpacity>
     </View>
   );

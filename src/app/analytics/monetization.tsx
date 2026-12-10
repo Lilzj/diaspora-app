@@ -29,7 +29,7 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -150,11 +150,11 @@ export default function PromotionsAnalyticsScreen() {
           style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
           className="flex-row items-center rounded-2xl border p-4"
         >
-          <Ionicons name="megaphone-outline" size={18} color={tokens.color.text.secondary} />
+          <Icon name="megaphone-outline" size="xs" tone="secondary" />
           <Text style={{ color: tokens.color.text.primary }} className="flex-1 mx-3 text-[13px] font-bold">
             Your campaigns, one at a time
           </Text>
-          <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         </Pressable>
       </MonetizationSection>
     </>

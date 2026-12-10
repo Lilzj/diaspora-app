@@ -17,7 +17,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
@@ -203,11 +203,7 @@ function GapRow({
             </Text>
           </View>
         </View>
-        <Ionicons
-          name={isOpen ? 'chevron-up' : 'chevron-down'}
-          size={15}
-          color={tokens.color.text.placeholder}
-        />
+        <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
       </View>
 
       {isOpen ? (

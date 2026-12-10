@@ -18,7 +18,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -138,12 +138,7 @@ export default function SponsoredContentScreen() {
             style={{ backgroundColor: tokens.color.warning.surface }}
             className="rounded-2xl p-3.5 mt-4 flex-row items-start"
           >
-            <Ionicons
-              name="information-circle-outline"
-              size={15}
-              color={tokens.color.warning.default}
-              style={{ marginTop: 1 }}
-            />
+            <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
             <Text
               style={{ color: tokens.color.text.primary }}
               className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
@@ -408,7 +403,7 @@ function ManageRow({
       }}
       className="flex-row items-center px-4 py-3.5"
     >
-      <Ionicons name={icon as never} size={17} color={tokens.color.text.secondary} />
+      <Icon name={icon as never} size="xs" tone="secondary" />
       <View className="flex-1 mx-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
           {label}
@@ -420,7 +415,7 @@ function ManageRow({
           {hint}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }

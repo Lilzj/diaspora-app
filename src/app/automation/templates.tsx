@@ -46,7 +46,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
@@ -247,7 +247,7 @@ export default function AutomationTemplatesScreen() {
           style={{ borderColor: tokens.color.surface.border }}
           className="rounded-2xl border p-4 flex-row items-center"
         >
-          <Ionicons name="construct-outline" size={18} color={tokens.color.text.secondary} />
+          <Icon name="construct-outline" size="xs" tone="secondary" />
           <View className="flex-1 ml-3">
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
               Build one from scratch
@@ -259,7 +259,7 @@ export default function AutomationTemplatesScreen() {
               Choose your own trigger, conditions and actions
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+          <Icon name="chevron-forward" size="xs" tone="muted" />
         </Pressable>
       </ScrollEndScrollView>
     </SafeAreaView>
@@ -322,7 +322,7 @@ function TemplateCard({
             {template.description}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+        <Icon name="chevron-forward" size="xs" tone="muted" />
       </View>
 
       <View className="flex-row items-center mt-3" importantForAccessibility="no-hide-descendants">

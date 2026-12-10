@@ -32,7 +32,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/overlays/AppModal';
@@ -50,6 +49,7 @@ import { IntegrationErrorNotice, SimulationMarker } from './IntegrationNotices';
 import { PermissionRecovery } from './IntegrationConsent';
 import type { Event } from '@/types/community-life';
 import type { CalendarRef, IntegrationProviderId } from '@/types/integrations';
+import { Icon } from '@/components/Icon';
 
 export interface AddToCalendarSheetProps {
   visible: boolean;
@@ -413,7 +413,7 @@ function CalendarRow({
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </Pressable>
   );
 }
@@ -457,10 +457,10 @@ function ExportResult({ outcome, onClose }: { outcome: ExportOutcome; onClose: (
         style={{ backgroundColor: tokens.color.success.surface }}
         className="w-14 h-14 rounded-full items-center justify-center mb-3"
       >
-        <Ionicons
+        <Icon
           name={outcome.kind === 'skipped' ? 'information-circle' : 'checkmark-circle'}
-          size={28}
-          color={tokens.color.success.default}
+          size="lg"
+          tone="success"
         />
       </View>
       <Text

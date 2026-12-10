@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 
@@ -113,7 +113,7 @@ export function MonetizationRow({
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-9 h-9 rounded-xl items-center justify-center mr-3"
       >
-        <Ionicons name={icon as never} size={18} color={tokens.color.text.secondary} />
+        <Icon name={icon as never} size="xs" tone="secondary" />
       </View>
 
       <View className="flex-1 mr-2">
@@ -158,7 +158,7 @@ export function MonetizationRow({
         </View>
       ) : null}
 
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+      <Icon name="chevron-forward" size="xs" tone="muted" />
     </TouchableOpacity>
   );
 }

@@ -22,8 +22,8 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
+import { Icon } from '@/components/Icon';
 import { useSubjectPlacements } from '@/hooks/financial';
 import type { MonetizationSubjectType } from '@/types/financial';
 
@@ -59,12 +59,7 @@ export function PromotedBadge({ subjectType, subjectId, size = 'sm' }: PromotedB
         size === 'sm' ? 'px-2 py-0.5' : 'px-2.5 py-1'
       }`}
     >
-      <Ionicons
-        name="megaphone-outline"
-        size={size === 'sm' ? 10 : 12}
-        color={tokens.color.text.secondary}
-        style={{ marginRight: 3 }}
-      />
+      <Icon name="megaphone-outline" size="xs" tone="secondary" style={{ marginRight: 3 }} />
       <Text
         style={{ color: tokens.color.text.secondary }}
         className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[11px]' : 'text-[11px]'}`}

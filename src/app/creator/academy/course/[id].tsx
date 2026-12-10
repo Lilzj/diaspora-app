@@ -15,7 +15,6 @@
 
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -132,11 +131,7 @@ export default function CourseDetailScreen() {
             hitSlop={8}
             className="w-11 h-11 items-center justify-center"
           >
-            <Ionicons
-              name={course.isSaved ? 'bookmark' : 'bookmark-outline'}
-              size={20}
-              color={tokens.color.text.primary}
-            />
+            <Icon name={course.isSaved ? 'bookmark' : 'bookmark-outline'} size="md" tone="primary" />
           </Pressable>
         ) : undefined
       }
@@ -197,7 +192,7 @@ export default function CourseDetailScreen() {
                 style={{ backgroundColor: tokens.color.neutral[100] }}
                 className="flex-row items-center rounded-xl p-3 mt-4"
               >
-                <Ionicons name="ribbon-outline" size={15} color={tokens.color.primary[600]} />
+                <Icon name="ribbon-outline" size="xs" tone="secondary" />
                 <Text
                   style={{ color: tokens.color.primary[600] }}
                   className="text-[11px] font-bold ml-2 flex-1"
@@ -235,11 +230,7 @@ export default function CourseDetailScreen() {
                     >
                       {entry.title}
                     </Text>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={16}
-                      color={tokens.color.text.placeholder}
-                    />
+                    <Icon name="chevron-forward" size="xs" tone="muted" />
                   </Pressable>
                 ))}
               </CreatorCard>
@@ -280,7 +271,7 @@ export default function CourseDetailScreen() {
               accessible
               accessibilityLabel="You have finished this course."
             >
-              <Ionicons name="checkmark-done-circle" size={22} color={tokens.color.success.default} />
+              <Icon name="checkmark-done-circle" size="sm" tone="success" />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[13px] font-bold ml-2.5 flex-1"

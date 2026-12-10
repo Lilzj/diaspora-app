@@ -22,12 +22,12 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useSubjectPromotion } from '@/hooks/monetization';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PROMOTION_TARGETS, type PromotionTargetKey } from '@/types/monetization';
+import { Icon } from '@/components/Icon';
 
 export interface PromoteEntryProps {
   /** Which vertical this is. Decides the verb, the noun and the wire subject type. */
@@ -87,10 +87,10 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
         }}
         className="flex-row items-center rounded-2xl border p-4"
       >
-        <Ionicons
+        <Icon
           name={promotion.isExpiringSoon ? 'alarm-outline' : 'checkmark-circle'}
-          size={20}
-          color={promotion.isExpiringSoon ? tokens.color.warning.default : tokens.color.success.default}
+          size="sm"
+          tone={promotion.isExpiringSoon ? 'warning' : 'success'}
           style={{ marginRight: 12 }}
         />
 
@@ -110,7 +110,7 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
           </Text>
         </View>
 
-        <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+        <Icon name="chevron-forward" size="xs" tone="muted" />
       </TouchableOpacity>
     );
   }
@@ -130,7 +130,7 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
         style={{ backgroundColor: tokens.color.neutral[100] }}
         className="w-10 h-10 rounded-xl items-center justify-center mr-3"
       >
-        <Ionicons name="trending-up-outline" size={20} color={tokens.color.primary[600]} />
+        <Icon name="trending-up-outline" size="sm" tone="primary" />
       </View>
 
       <View className="flex-1 mr-2">
@@ -145,7 +145,7 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
         </Text>
       </View>
 
-      <Ionicons name="chevron-forward" size={16} color={tokens.color.primary[600]} />
+      <Icon name="chevron-forward" size="xs" tone="primary" />
     </TouchableOpacity>
   );
 }

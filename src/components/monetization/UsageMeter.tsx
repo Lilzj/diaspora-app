@@ -26,7 +26,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/entitlements';
 import { SimulatedFigureBadge } from './MonetizationGapNotice';
@@ -143,7 +143,7 @@ export function UsageMeter({ usage, isSimulated = false }: UsageMeterProps) {
           <View className="flex-row items-center justify-between mt-2">
             {usage.isAtLimit ? (
               <View className="flex-row items-center flex-1 mr-2">
-                <Ionicons name="alert-circle" size={13} color={tokens.color.warning.default} />
+                <Icon name="alert-circle" size="xs" tone="warning" />
                 <Text
                   style={{ color: tokens.color.warning.default }}
                   className="text-[11px] font-bold ml-1 flex-1"
@@ -221,12 +221,7 @@ export function EntitlementList({
             }}
             className="flex-row items-center px-4 py-3.5"
           >
-            <Ionicons
-              name="checkmark-circle"
-              size={18}
-              color={tokens.color.success.default}
-              style={{ marginRight: 12 }}
-            />
+            <Icon name="checkmark-circle" size="xs" tone="success" style={{ marginRight: 12 }} />
             <View className="flex-1 mr-2">
               <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                 {described.label}

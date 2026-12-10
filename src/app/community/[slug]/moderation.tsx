@@ -47,7 +47,6 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -72,6 +71,7 @@ import {
   CommunityUnavailablePanel,
 } from '@/components/community-directory';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon, type IconName } from '@/components/Icon';
 
 const STATUS_TABS: (CommunityReportStatus | 'All')[] = [
   'Open',
@@ -81,7 +81,7 @@ const STATUS_TABS: (CommunityReportStatus | 'All')[] = [
   'All',
 ];
 
-const DECISIONS: { value: CommunityModerationDecision; label: string; icon: keyof typeof Ionicons.glyphMap }[] =
+const DECISIONS: { value: CommunityModerationDecision; label: string; icon: IconName }[] =
   [
     { value: 'dismiss', label: 'Dismiss', icon: 'close-outline' },
     { value: 'remove-content', label: 'Remove', icon: 'trash-outline' },
@@ -169,11 +169,7 @@ export default function CommunityModerationScreen() {
                       {busy ? (
                         <ActivityIndicator size="small" color={tokens.color.text.secondary} />
                       ) : (
-                        <Ionicons
-                          name={decision.icon}
-                          size={12}
-                          color={tokens.color.text.secondary}
-                        />
+                        <Icon name={decision.icon} size="xs" tone="secondary" />
                       )}
                       <Text
                         style={{ color: tokens.color.text.primary }}
@@ -206,7 +202,7 @@ export default function CommunityModerationScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
 
         {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}

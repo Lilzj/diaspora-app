@@ -23,16 +23,16 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { formatRelativeTime } from '@/utils/format';
 import { alertKindLabel } from '@/lib/maps/markers';
 import type { AlertArea, AlertSeverity, CommunityAlert } from '@/types/maps';
+import { Icon, type IconName } from '@/components/Icon';
 
 const SEVERITY_META: Record<
   AlertSeverity,
-  { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; tone: 'error' | 'warning' | 'info' }
+  { label: string; icon: IconName; tone: 'error' | 'warning' | 'info' }
 > = {
   critical: { label: 'Emergency', icon: 'alert-circle', tone: 'error' },
   high: { label: 'Urgent', icon: 'warning', tone: 'error' },
@@ -53,7 +53,7 @@ export function AlertSeverityBadge({ severity }: { severity: AlertSeverity }) {
       accessibilityRole="text"
       accessibilityLabel={`${meta.label} alert`}
     >
-      <Ionicons name={meta.icon} size={11} color={tone.default} />
+      <Icon name={meta.icon} size="xs" tone={meta.tone} />
       <Text
         style={{ color: tone.default }}
         className="text-[11px] font-bold uppercase tracking-wider ml-1"
@@ -175,7 +175,7 @@ export function AlertCard({
         </Text>
         {alert.confirmationCount ? (
           <View className="flex-row items-center">
-            <Ionicons name="checkmark-circle" size={10} color={tokens.color.success.default} />
+            <Icon name="checkmark-circle" size="xs" tone="success" />
             <Text
               style={{ color: tokens.color.success.default }}
               className="text-[11px] font-bold ml-0.5"
@@ -258,7 +258,7 @@ export function AlertAreaNote({
         accessibilityLabel={`The person who reported this did not say how large an area it affects. It was reported near ${areaName}.`}
         testID="alert-area-unknown"
       >
-        <Ionicons name="location-outline" size={13} color={tokens.color.text.placeholder} />
+        <Icon name="location-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-semibold leading-relaxed ml-1.5 flex-1"
@@ -282,7 +282,7 @@ export function AlertAreaNote({
       }
       testID="alert-area-note"
     >
-      <Ionicons name="radio-outline" size={13} color={tokens.color.warning.default} />
+      <Icon name="radio-outline" size="xs" tone="warning" />
       <Text
         style={{ color: tokens.color.text.secondary }}
         className="text-[11px] font-semibold leading-relaxed ml-1.5 flex-1"
@@ -352,7 +352,7 @@ export function AlertDetailPanel({
               : ' Not yet confirmed by anyone else.'
           }`}
         >
-          <Ionicons name="person-outline" size={13} color={tokens.color.text.placeholder} />
+          <Icon name="person-outline" size="xs" tone="muted" />
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-semibold leading-relaxed ml-1.5 flex-1"
@@ -371,7 +371,7 @@ export function AlertDetailPanel({
             accessibilityRole="text"
             accessibilityLabel={`This alert stops showing ${formatRelativeTime(alert.expiresAt)}.`}
           >
-            <Ionicons name="time-outline" size={13} color={tokens.color.text.placeholder} />
+            <Icon name="time-outline" size="xs" tone="muted" />
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-semibold leading-relaxed ml-1.5 flex-1"
@@ -406,7 +406,7 @@ export function AlertDetailPanel({
             className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="alert-share"
           >
-            <Ionicons name="share-outline" size={16} color={tokens.color.text.secondary} />
+            <Icon name="share-outline" size="xs" tone="secondary" />
           </Pressable>
         ) : null}
 
@@ -422,7 +422,7 @@ export function AlertDetailPanel({
             className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="alert-save"
           >
-            <Ionicons name="bookmark-outline" size={16} color={tokens.color.text.secondary} />
+            <Icon name="bookmark-outline" size="xs" tone="secondary" />
           </Pressable>
         ) : null}
       </View>
@@ -435,7 +435,7 @@ export function AlertDetailPanel({
           accessibilityLabel={`This alert has no exact pin. It is shown at the centre of ${alert.cityName || alert.areaName}, the place its author named.`}
           testID="alert-location-approximate"
         >
-          <Ionicons name="navigate-circle-outline" size={13} color={tokens.color.text.placeholder} />
+          <Icon name="navigate-circle-outline" size="xs" tone="muted" />
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-semibold leading-relaxed ml-1.5 flex-1"
@@ -490,11 +490,7 @@ export function AlertFreshnessBanner({
       accessibilityLabel={text}
       testID="alert-freshness-banner"
     >
-      <Ionicons
-        name={isOffline ? 'cloud-offline-outline' : 'sync-outline'}
-        size={12}
-        color={tone.default}
-      />
+      <Icon name={isOffline ? 'cloud-offline-outline' : 'sync-outline'} size="xs" tone={isOffline ? 'warning' : 'info'} />
       <Text style={{ color: tone.default }} className="text-[11px] font-bold ml-1.5 flex-1">
         {text}
       </Text>

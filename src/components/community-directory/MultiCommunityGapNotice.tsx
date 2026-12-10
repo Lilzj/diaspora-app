@@ -31,7 +31,6 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Icon } from '@/components/Icon';
 import {
@@ -101,7 +100,7 @@ export function MultiCommunityGapNotice({
       testID={`multi-community-gap-notice-${gapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="flask-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -226,12 +225,7 @@ export function CommunityScopeNote({
       testID="community-scope-note"
     >
       <View className="flex-row items-start">
-        <Ionicons
-          name="funnel-outline"
-          size={13}
-          color={tokens.color.info.default}
-          style={{ marginTop: 1 }}
-        />
+        <Icon name="funnel-outline" size="xs" tone="info" style={{ marginTop: 1 }} />
         <View className="ml-2 flex-1">
           {sentences.map((sentence, index) => (
             <Text
@@ -394,7 +388,7 @@ export function CommunityFreshnessNote({
       testID="community-freshness-note"
     >
       <View className="flex-row items-center flex-wrap">
-        <Ionicons name="time-outline" size={11} color={tokens.color.text.placeholder} />
+        <Icon name="time-outline" size="xs" tone="muted" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold ml-1 flex-1"
@@ -493,7 +487,7 @@ export function CommunityAssociationNote({
       className="flex-row items-start mt-1"
       testID={`community-association-note-${basis}`}
     >
-      <Ionicons name="information-circle-outline" size={11} color={tokens.color.text.placeholder} />
+      <Icon name="information-circle-outline" size="xs" tone="muted" />
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-semibold leading-relaxed ml-1 flex-1"

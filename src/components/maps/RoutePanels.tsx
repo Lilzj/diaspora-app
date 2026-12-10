@@ -20,7 +20,7 @@
 
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import type {
   NavigationState,
@@ -61,7 +61,7 @@ export function formatClock(iso?: string): string {
 
 const MODE_META: Record<
   TravelMode,
-  { label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }
+  { label: string; icon: IconName }
 > = {
   walking: { label: 'Walk', icon: 'walk-outline' },
   cycling: { label: 'Cycle', icon: 'bicycle-outline' },
@@ -120,11 +120,7 @@ export function TravelModeSwitcher({
             className="flex-1 items-center py-2.5 rounded-xl"
             testID={`travel-mode-${item}`}
           >
-            <Ionicons
-              name={MODE_META[item].icon}
-              size={17}
-              color={isActive ? tokens.color.text.primary : tokens.color.text.placeholder}
-            />
+            <Icon name={MODE_META[item].icon} size="xs" tone={isActive ? 'primary' : 'muted'} />
             <Text
               style={{
                 color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder,
@@ -168,7 +164,7 @@ export function TravelEstimateRow({
   const body = (
     <>
       <View className="flex-row items-center">
-        <Ionicons name={meta.icon} size={16} color={tokens.color.text.secondary} />
+        <Icon name={meta.icon} size="xs" tone="secondary" />
         <Text
           style={{ color: tokens.color.text.primary }}
           className="text-sm font-bold ml-2"
@@ -411,11 +407,7 @@ function TransitLeg({ segment, isLast }: { segment: RouteSegment; isLast: boolea
 
       <View className="flex-1 pb-4">
         <View className="flex-row items-center">
-          <Ionicons
-            name={isRide ? 'bus-outline' : 'walk-outline'}
-            size={14}
-            color={tokens.color.text.secondary}
-          />
+          <Icon name={isRide ? 'bus-outline' : 'walk-outline'} size="xs" tone="secondary" />
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-xs font-bold ml-1.5"

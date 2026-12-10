@@ -7,9 +7,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   Card,
@@ -309,14 +309,14 @@ export default function CreateOpportunityScreen() {
                       Shift {index + 1}
                     </Text>
                     {shifts.length > 1 ? (
-                      <Ionicons
-                        name="trash-outline"
-                        size={16}
-                        color={tokens.color.error.default}
+                      <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`Remove shift ${index + 1}`}
+                        hitSlop={14}
                         onPress={() => setShifts(shifts.filter((_, i) => i !== index))}
-                      />
+                      >
+                        <Icon name="trash-outline" size="xs" tone="error" />
+                      </Pressable>
                     ) : null}
                   </View>
 

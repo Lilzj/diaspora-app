@@ -31,7 +31,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
 import { useTheme } from '@/design-system';
@@ -39,6 +38,7 @@ import { useReminders, useSavedSearchMutations } from '@/hooks/automation';
 import { REMINDER_OFFSETS } from '@/lib/automation/schedule';
 import { AutomationError } from '@/lib/automation/errors';
 import type { SavedSearchSubject } from '@/types/automation';
+import { Icon } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // EVENT REMINDER — §12
@@ -160,11 +160,11 @@ export function EventReminderButton({
         className="rounded-2xl px-4 py-3 mt-2"
       >
         <View className="flex-row items-center">
-          <Ionicons
+          <Icon
             // Not a tick unless it is genuinely scheduled. See the file header.
             name={isScheduled ? 'checkmark-circle' : 'bookmark'}
-            size={15}
-            color={isScheduled ? tokens.color.success.default : tokens.color.text.secondary}
+            size="xs"
+            tone={isScheduled ? 'success' : 'secondary'}
           />
           <Text
             style={{ color: tokens.color.text.primary }}
@@ -216,7 +216,7 @@ export function EventReminderButton({
         }
         testID="event-reminder-button"
       >
-        <Ionicons name="alarm-outline" size={compact ? 16 : 15} color={tokens.color.text.secondary} />
+        <Icon name="alarm-outline" size="xs" tone="secondary" />
         <Text
           style={{ color: tokens.color.text.secondary }}
           className={compact ? 'text-[11px] font-bold mt-1' : 'text-xs font-bold ml-1.5'}
@@ -375,7 +375,7 @@ export function SaveSearchButton({
         className="rounded-2xl px-4 py-3"
       >
         <View className="flex-row items-center">
-          <Ionicons name="bookmark" size={15} color={tokens.color.text.secondary} />
+          <Icon name="bookmark" size="xs" tone="secondary" />
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-xs font-bold ml-1.5 flex-1"
@@ -416,7 +416,7 @@ export function SaveSearchButton({
         {mutations.create.isPending ? (
           <ActivityIndicator size="small" color={tokens.color.text.secondary} />
         ) : (
-          <Ionicons name="bookmark-outline" size={15} color={tokens.color.text.secondary} />
+          <Icon name="bookmark-outline" size="xs" tone="secondary" />
         )}
         <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-1.5">
           Save this search

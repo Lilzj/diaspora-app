@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-10",
   "accepted": [
     {
       "id": "GHSA-27p8-2357-5qqv",
@@ -20,6 +20,15 @@
       "tracked": "FSEC-001"
     },
     {
+      "id": "GHSA-2xp8-p559-r942",
+      "package": "css-what",
+      "severity": "moderate",
+      "title": "css-what: Deeply nested selectors overflow the parser call stack",
+      "reachedVia": "react-native-svg",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and css-what are not in the bundle and no selector is ever parsed. The first patched release is css-what 8.1.0, which is ESM-only and two majors past css-select 5's ^6.1.0, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 10 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
       "id": "GHSA-3g3m-2fjr-6pw4",
       "package": "glob",
       "severity": "moderate",
@@ -35,6 +44,15 @@
       "title": "xmldom: Attribute name injection via setAttribute() bypasses requireWellFormed",
       "reachedVia": "expo-sharing",
       "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-4x64-245j-54h4",
+      "package": "css-what",
+      "severity": "moderate",
+      "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+      "reachedVia": "react-native-svg",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and css-what are not in the bundle and no selector is ever parsed. The first patched release is css-what 8.1.0, which is ESM-only and two majors past css-select 5's ^6.1.0, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 10 December 2026.",
       "tracked": "FSEC-001"
     },
     {
@@ -98,6 +116,15 @@
       "title": "xmldom: Quadratic-memory consumption",
       "reachedVia": "expo-sharing",
       "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-9j36-46c5-8qff",
+      "package": "css-what",
+      "severity": "moderate",
+      "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+      "reachedVia": "react-native-svg",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and css-what are not in the bundle and no selector is ever parsed. The first patched release is css-what 8.1.0, which is ESM-only and two majors past css-select 5's ^6.1.0, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 10 December 2026.",
       "tracked": "FSEC-001"
     },
     {

@@ -30,7 +30,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import Constants from 'expo-constants';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -97,11 +97,7 @@ export default function AutomationSettingsScreen() {
 
               {(support?.enabledChannels ?? []).map((channel) => (
                 <View key={channel} className="flex-row items-center py-1.5">
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={16}
-                    color={tokens.color.success.default}
-                  />
+                  <Icon name="checkmark-circle" size="xs" tone="success" />
                   <Text
                     style={{ color: tokens.color.text.primary }}
                     className="text-xs font-bold ml-2"
@@ -288,10 +284,10 @@ function CapabilityRow({
       accessibilityLabel={`${label}. ${available ? 'Ready' : 'Still being built'}.`}
       className="flex-row items-center py-2"
     >
-      <Ionicons
+      <Icon
         name={available ? 'checkmark-circle' : 'construct-outline'}
-        size={16}
-        color={available ? tokens.color.success.default : tokens.color.text.placeholder}
+        size="xs"
+        tone={available ? 'success' : 'muted'}
       />
 
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-2 flex-1">

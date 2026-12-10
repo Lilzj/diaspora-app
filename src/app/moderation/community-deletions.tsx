@@ -32,7 +32,7 @@ import { ActivityIndicator, RefreshControl, Text, TextInput, TouchableOpacity, V
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -318,7 +318,7 @@ export default function CommunityDeletionReviewScreen() {
                         style={{ borderColor: tokens.color.error.default }}
                         className="flex-1 flex-row items-center justify-center rounded-xl border px-4 py-2.5 mr-2"
                       >
-                        <Ionicons name="trash-outline" size={14} color={tokens.color.error.default} />
+                        <Icon name="trash-outline" size="xs" tone="error" />
                         <Text
                           style={{ color: tokens.color.error.default }}
                           className="text-xs font-bold ml-1.5"

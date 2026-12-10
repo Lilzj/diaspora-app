@@ -36,8 +36,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/design-system';
+import { useSchemeColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/overlays/AppModal';
 import { SimulationMarker } from './IntegrationNotices';
@@ -46,6 +45,7 @@ import type {
   IntegrationMode,
   IntegrationPermission,
 } from '@/types/integrations';
+import { Icon, iconToneColour, type IconName, type IconTone } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PERMISSION EXPLAINER — §36
@@ -153,21 +153,21 @@ export function ConsentSheet({
 
       <ConsentBlock
         icon="eye-outline"
-        tone={tokens.color.info.default}
+        tone="info"
         title="What Diaspora will access"
         items={consent.accesses}
       />
 
       <ConsentBlock
         icon="help-circle-outline"
-        tone={tokens.color.info.default}
+        tone="info"
         title="Why"
         items={consent.reasons}
       />
 
       <ConsentBlock
         icon="save-outline"
-        tone={tokens.color.text.secondary}
+        tone="secondary"
         title="What Diaspora keeps"
         items={consent.stores}
       />
@@ -175,7 +175,7 @@ export function ConsentSheet({
       {/* Equal weight, its own block. See the file header. */}
       <ConsentBlock
         icon="shield-checkmark-outline"
-        tone={tokens.color.success.default}
+        tone="success"
         title="What Diaspora never keeps"
         items={consent.doesNotStore}
       />
@@ -222,21 +222,22 @@ function ConsentBlock({
   title,
   items,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  tone: string;
+  icon: IconName;
+  tone: IconTone;
   title: string;
   items: string[];
 }) {
   const { tokens } = useTheme();
+  const colours = useSchemeColours();
 
   if (items.length === 0) return null;
 
   return (
     <View className="mb-4" accessible accessibilityRole="text" accessibilityLabel={`${title}: ${items.join('. ')}`}>
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name={icon} size={14} color={tone} />
+        <Icon name={icon} size="xs" tone={tone} />
         <Text
-          style={{ color: tone }}
+          style={{ color: iconToneColour(colours, tone) }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
         >
           {title}

@@ -44,8 +44,8 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { LayoutChangeEvent, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { describeSeries, formatValue } from '@/lib/analytics/format';
 import { describeBucket } from '@/lib/analytics/time-range';
@@ -561,10 +561,10 @@ export function ChartCard({
           hitSlop={8}
           className="flex-row items-center"
         >
-          <Ionicons
+          <Icon
             name={isTableOpen ? 'bar-chart-outline' : 'list-outline'}
-            size={14}
-            color={tokens.color.primary[500]}
+            size="xs"
+            tone="primary"
           />
           <Text
             style={{ color: tokens.color.primary[500] }}

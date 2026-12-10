@@ -37,12 +37,12 @@ import React, { useCallback, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
 
 import { useMediaUpload, toLocalFile } from '@/hooks/media';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
 import type { MediaKind, MediaOwnerType } from '@/types/media';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { fixedColours, palettes } from '@/design-system/tokens';
+import { Icon } from './Icon';
 
 interface ImagePickerInputProps {
   label: string;
@@ -238,7 +238,7 @@ export function ImagePickerInput({
                 </>
               ) : (
                 <>
-                  <Ionicons name="camera-outline" size={24} color={fixedColours.white} />
+                  <Icon name="camera-outline" size="md" color={fixedColours.white} />
                   <Text className="text-white text-[11px] font-bold mt-1 uppercase">
                     Change Photo
                   </Text>
@@ -262,10 +262,10 @@ export function ImagePickerInput({
             {busy ? (
               <ActivityIndicator color={palettes.primary[500]} />
             ) : circle ? (
-              <Ionicons name={allowCamera ? 'camera-outline' : 'images-outline'} size={30} color={palettes.primary[500]} />
+              <Icon name={allowCamera ? 'camera-outline' : 'images-outline'} size="lg" tone="muted" />
             ) : (
               <>
-                <Ionicons name={allowCamera ? 'camera-outline' : 'images-outline'} size={28} color={palettes.primary[500]} />
+                <Icon name={allowCamera ? 'camera-outline' : 'images-outline'} size="lg" tone="muted" />
                 <Text className="text-xs font-bold text-content-muted mt-2">
                   {allowCamera ? 'Tap to Add Photo' : 'Tap to Select Photo'}
                 </Text>
@@ -295,7 +295,7 @@ export function ImagePickerInput({
           different next step from the member. */}
       {upload.phase === 'failed' && upload.error ? (
         <View className={`flex-row items-start mt-2 ${circle ? 'justify-center px-4' : ''}`}>
-          <Ionicons name="alert-circle-outline" size={14} color={statusColours.error.solid} />
+          <Icon name="alert-circle-outline" size="xs" tone="error" />
           <Text
             className={`text-[11px] font-semibold text-error-default ml-1.5 ${circle ? 'text-center' : 'flex-1'}`}
           >

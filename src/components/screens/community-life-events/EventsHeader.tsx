@@ -3,28 +3,29 @@
 
 import React from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
-import { useThemeTokens } from '@/design-system';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { backOr } from '@/lib/platform/navigation';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
-import { palettes } from '@/design-system/tokens';
 
 interface EventsHeaderProps {
   place: EventsPlace;
 }
 
 export function EventsHeader({ place }: EventsHeaderProps) {
-  const tokens = useThemeTokens();
   const { selectedLocation, placeName, setIsLocationModalOpen } = place;
 
   return (
     <View className="bg-surface-card border-b border-faint px-6 py-4 flex-row items-center justify-between shadow-sm z-10">
       <View className="flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-3 p-1">
-          <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
+        <TouchableOpacity
+          onPress={() => backOr()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          className="mr-3 p-1"
+        >
+          <Icon name="arrow-back" size="md" tone="primary" />
         </TouchableOpacity>
         <View>
           <Text className="text-xl font-bold text-content-primary tracking-tight">Community Life</Text>
@@ -38,7 +39,7 @@ export function EventsHeader({ place }: EventsHeaderProps) {
             <Text className="text-xs font-bold text-primary-500">
               {placeName} {selectedLocation.flag}
             </Text>
-            <Ionicons name="chevron-down" size={12} color={palettes.primary[500]} />
+            <Icon name="chevron-down" size="xs" tone="secondary" />
           </TouchableOpacity>
         </View>
       </View>

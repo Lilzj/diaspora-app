@@ -98,13 +98,13 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
     >
       {/* Header row */}
       <View className="flex-row justify-between items-center mb-4 border-b border-faint pb-2">
-        <TouchableOpacity onPress={prevMonth} className="p-2">
+        <TouchableOpacity onPress={prevMonth} className="p-2" accessibilityRole="button" accessibilityLabel="Previous month">
           <Icon name="chevron-back" size="xs" tone="muted" />
         </TouchableOpacity>
         <Text className="text-sm font-bold text-content-primary">
           {monthsList[calendarMonth]} {calendarYear}
         </Text>
-        <TouchableOpacity onPress={nextMonth} className="p-2">
+        <TouchableOpacity onPress={nextMonth} className="p-2" accessibilityRole="button" accessibilityLabel="Next month">
           <Icon name="chevron-forward" size="xs" tone="muted" />
         </TouchableOpacity>
       </View>

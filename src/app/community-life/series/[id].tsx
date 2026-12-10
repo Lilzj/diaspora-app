@@ -22,7 +22,6 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import {
@@ -46,6 +45,7 @@ import { describeSeries } from '@/lib/domain/community-state';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { publishEventSeries } from '@/lib/api/community-life-api';
 import type { EventOccurrence } from '@/types/community-advanced';
+import { Icon } from '@/components/Icon';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
@@ -280,7 +280,7 @@ export default function SeriesDetailScreen() {
                 style={{ backgroundColor: tokens.color.neutral[100] }}
                 className="flex-row items-center rounded-full px-2.5 py-1"
               >
-                <Ionicons name="repeat" size={12} color={tokens.color.secondary[600]} />
+                <Icon name="repeat" size="xs" tone="secondary" />
                 <Text
                   style={{ color: tokens.color.secondary[600] }}
                   className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -321,7 +321,7 @@ export default function SeriesDetailScreen() {
             ) : null}
 
             <View className="flex-row items-center mt-2">
-              <Ionicons name="person-outline" size={13} color={tokens.color.text.placeholder} />
+              <Icon name="person-outline" size="xs" tone="muted" />
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold ml-1.5 flex-1"
@@ -330,12 +330,7 @@ export default function SeriesDetailScreen() {
                 {series.organizerName}
               </Text>
               {series.organizerIsVerified ? (
-                <Ionicons
-                  name="checkmark-circle"
-                  size={13}
-                  color={tokens.color.info.default}
-                  accessibilityLabel="Verified organiser"
-                />
+                <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organiser" />
               ) : null}
             </View>
 

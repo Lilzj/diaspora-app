@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -19,7 +18,7 @@ import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
-import { palettes, statusColours, useThemeTokens } from '@/design-system';
+import { palettes } from '@/design-system';
 import { useLocationStore, getActiveLocation } from '@/store/location';
 import { useAuthStore } from '@/store/auth';
 import { toOrganizationTypeKey } from '@/lib/domain/community-life-catalogue';
@@ -64,7 +63,6 @@ const MEMBERSHIP_POLICIES = [
 ] as const;
 
 export default function CreateOrgScreen() {
-  const tokens = useThemeTokens();
   const { showAlert } = useNotification();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -393,13 +391,13 @@ export default function CreateOrgScreen() {
           <TouchableOpacity
             onPress={handleSaveDraft}
             disabled={isDraftSaving}
-            className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center"
+            className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center gap-1"
           >
             {isDraftSaving ? (
               <ActivityIndicator size="small" color={palettes.primary[500]} />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={13} color={tokens.color.text.secondary} className="mr-1" />
+                <Icon name="cloud-upload-outline" size="xs" tone="secondary" />
                 <Text className="text-[11px] font-bold text-content-tertiary">SAVE DRAFT</Text>
               </>
             )}
@@ -655,7 +653,7 @@ export default function CreateOrgScreen() {
               </View>
 
               <View className="bg-surface-background border border-subtle border-dashed rounded-2xl p-6 items-center justify-center mt-2">
-                <Ionicons name="shield-checkmark-outline" size={32} color={statusColours.success.solid} />
+                <Icon name="shield-checkmark-outline" size="lg" tone="success" />
                 <Text className="text-xs font-bold text-content-secondary mt-2">
                   Verification is reviewed by hand
                 </Text>
@@ -676,7 +674,7 @@ export default function CreateOrgScreen() {
 
               <View className="bg-surface-card border border-subtle rounded-3xl p-4 shadow-sm flex-row items-center">
                 <View className="w-12 h-12 rounded-2xl bg-subtle justify-center items-center mr-3">
-                  <Ionicons name="home" size={20} color={palettes.neutral[500]} />
+                  <Icon name="home" size="sm" tone="muted" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-[11px] font-bold text-primary-500 uppercase">{organizationTypeName(formData.category)}</Text>

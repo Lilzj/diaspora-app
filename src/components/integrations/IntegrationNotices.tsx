@@ -35,7 +35,6 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { INTEGRATION_GAPS } from '@/config/integration-gaps';
 import { INTEGRATION_PROVIDER_GAPS } from '@/config/integration-provider-gaps';
@@ -47,6 +46,7 @@ import {
   statusLabel,
 } from '@/lib/integrations/status';
 import type { IntegrationMode, IntegrationStatus } from '@/types/integrations';
+import { Icon } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -90,7 +90,7 @@ export function IntegrationGapNotice({ gapKey, compact = false, detail }: Integr
       testID={`integration-gap-notice-${gapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="construct-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="construct-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -166,7 +166,7 @@ export function ProviderGapNotice({
       testID={`provider-gap-notice-${gapKey}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="phone-portrait-outline" size={16} color={tokens.color.info.default} />
+        <Icon name="phone-portrait-outline" size="xs" tone="info" />
         <Text
           style={{ color: tokens.color.info.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -222,7 +222,7 @@ export function SimulationMarker({ mode, compact = false }: { mode: IntegrationM
       className={`flex-row items-center rounded-full border ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'} self-start`}
       testID="integration-simulation-marker"
     >
-      <Ionicons name="flask-outline" size={compact ? 10 : 12} color={tokens.color.warning.default} />
+      <Icon name="flask-outline" size="xs" tone="warning" />
       <Text
         style={{ color: tokens.color.warning.default }}
         className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
@@ -336,7 +336,7 @@ export function IntegrationErrorNotice({
       testID="integration-error-notice"
     >
       <View className="flex-row items-start">
-        <Ionicons name="alert-circle-outline" size={18} color={tokens.color.error.default} />
+        <Icon name="alert-circle-outline" size="xs" tone="error" />
         <View className="flex-1 ml-2">
           <Text
             style={{ color: tokens.color.text.primary }}

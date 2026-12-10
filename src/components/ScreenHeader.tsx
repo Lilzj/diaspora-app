@@ -1,9 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
+import { Icon } from './Icon';
 
 interface ScreenHeaderProps {
   title?: string;
@@ -20,7 +19,6 @@ interface ScreenHeaderProps {
  * sit inside a `SafeAreaView`, so adding one here would double-pad them.
  */
 export function ScreenHeader({ title, showBack = true, onBack, rightAction, transparent }: ScreenHeaderProps) {
-  const { tokens } = useTheme();
   const handleBack = onBack || (() => backOr());
 
   return (
@@ -35,7 +33,7 @@ export function ScreenHeader({ title, showBack = true, onBack, rightAction, tran
           {/* Was the text character "←", which ignored the icon set every other
               back affordance in the app uses and scaled with the font setting
               rather than with the icon scale. */}
-          <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="arrow-back" size="md" tone="primary" />
         </TouchableOpacity>
       ) : (
         <View className="w-12" />

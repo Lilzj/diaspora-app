@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
@@ -18,8 +18,9 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
 
   return (
     <View className="bg-warning-solid px-6 py-2 flex-row justify-between items-center z-20">
-      <View className="flex-row items-center">
-        <Ionicons name="cloud-offline-outline" size={16} color={fixedColours.white} className="mr-2" />
+      <View className="flex-row items-center gap-2">
+        {/* White on the solid warning fill, the same in either scheme. */}
+        <Icon name="cloud-offline-outline" size="xs" color={fixedColours.white} />
         {/*
           Was "Offline Mode (Using Cached Data)". There is no cache: the
           lists live in `useState` and are empty on a cold start. The banner

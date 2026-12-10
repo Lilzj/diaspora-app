@@ -13,7 +13,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
@@ -186,7 +186,7 @@ function PaymentRow({ payment }: { payment: PaymentIntent }) {
         style={{ backgroundColor: isDark ? tokens.color.surface.elevated : tokens.color.neutral[100] }}
         className="w-10 h-10 rounded-full items-center justify-center mr-3"
       >
-        <Ionicons name={method.icon as never} size={18} color={tokens.color.text.secondary} />
+        <Icon name={method.icon as never} size="xs" tone="secondary" />
       </View>
 
       <View className="flex-1 mr-3">

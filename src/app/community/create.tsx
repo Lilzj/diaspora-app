@@ -25,7 +25,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import type { CommunityType, ProposeCommunityInput } from '@/types/community-directory';
@@ -153,7 +153,7 @@ export default function StartCommunityScreen() {
           onPress={() => backOr()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </TouchableOpacity>
         <Text
           accessibilityRole="header"
@@ -240,7 +240,7 @@ export default function StartCommunityScreen() {
                       setCountryQuery('');
                     }}
                   >
-                    <Ionicons name="close-circle" size={18} color={tokens.color.text.placeholder} />
+                    <Icon name="close-circle" size="xs" tone="muted" />
                   </TouchableOpacity>
                 </View>
               ) : (

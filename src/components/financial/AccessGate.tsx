@@ -21,13 +21,13 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import type { AccessRefusal } from '@/lib/domain/financial-access';
+import { Icon, type IconName } from '@/components/Icon';
 
-const ICONS: Record<string, string> = {
+const ICONS: Record<string, IconName> = {
   signedOut: 'log-in-outline',
   restricted: 'shield-outline',
   unverified: 'shield-checkmark-outline',
@@ -86,7 +86,7 @@ export function AccessGate({
         style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
         className="flex-row items-start rounded-2xl border p-4"
       >
-        <Ionicons name={icon as never} size={20} color={tokens.color.info.default} style={{ marginRight: 12, marginTop: 1 }} />
+        <Icon name={icon} size="sm" tone="info" style={{ marginRight: 12, marginTop: 1 }} />
         <View className="flex-1">
           <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
             {heading}
@@ -123,7 +123,7 @@ export function AccessGate({
         style={{ backgroundColor: tokens.color.info.surface }}
         className="w-16 h-16 rounded-full items-center justify-center mb-5"
       >
-        <Ionicons name={icon as never} size={30} color={tokens.color.info.default} />
+        <Icon name={icon} size="lg" tone="info" />
       </View>
 
       <Text

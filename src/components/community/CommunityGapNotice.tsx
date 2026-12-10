@@ -33,10 +33,10 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { COMMUNITY_GAPS, areCommunityGapsEnabled } from '@/config/community-gaps';
 import type { DataSource, Sourced } from '@/types/community-advanced';
+import { Icon } from '@/components/Icon';
 
 export interface CommunityGapNoticeProps {
   /** A key from `COMMUNITY_GAPS`. An unknown key renders nothing. */
@@ -86,7 +86,7 @@ export function CommunityGapNotice({ gapKey, compact = false, detail }: Communit
       className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="flask-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -153,7 +153,7 @@ export function PartlyRealNotice({
       className="rounded-2xl border p-4"
     >
       <View className="flex-row items-center mb-2">
-        <Ionicons name="git-merge-outline" size={16} color={tokens.color.info.default} />
+        <Icon name="git-merge-outline" size="xs" tone="info" />
         <Text
           style={{ color: tokens.color.info.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -163,12 +163,7 @@ export function PartlyRealNotice({
       </View>
 
       <View className="flex-row items-start mb-1.5">
-        <Ionicons
-          name="checkmark-circle"
-          size={13}
-          color={tokens.color.success.default}
-          style={{ marginTop: 1.5 }}
-        />
+        <Icon name="checkmark-circle" size="xs" tone="success" style={{ marginTop: 1.5 }} />
         <Text
           style={{ color: tokens.color.text.primary }}
           className="text-xs font-semibold leading-relaxed ml-1.5 flex-1"
@@ -179,7 +174,7 @@ export function PartlyRealNotice({
       </View>
 
       <View className="flex-row items-start">
-        <Ionicons name="flask" size={13} color={tokens.color.warning.default} style={{ marginTop: 1.5 }} />
+        <Icon name="flask" size="xs" tone="warning" style={{ marginTop: 1.5 }} />
         <Text
           style={{ color: tokens.color.text.primary }}
           className="text-xs font-semibold leading-relaxed ml-1.5 flex-1"
@@ -218,7 +213,7 @@ export function SimulatedFigure({ label = 'Simulated' }: { label?: string }) {
       style={{ backgroundColor: tokens.color.warning.surface }}
       className="flex-row items-center self-start rounded-full px-2 py-0.5"
     >
-      <Ionicons name="flask-outline" size={10} color={tokens.color.warning.default} />
+      <Icon name="flask-outline" size="xs" tone="warning" />
       <Text
         style={{ color: tokens.color.warning.default }}
         className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -242,7 +237,7 @@ export function VerifiedFigure({ label = 'Verified' }: { label?: string }) {
       style={{ backgroundColor: tokens.color.success.surface }}
       className="flex-row items-center self-start rounded-full px-2 py-0.5"
     >
-      <Ionicons name="shield-checkmark-outline" size={10} color={tokens.color.success.default} />
+      <Icon name="shield-checkmark-outline" size="xs" tone="success" />
       <Text
         style={{ color: tokens.color.success.default }}
         className="text-[11px] font-bold uppercase tracking-widest ml-1"
@@ -318,7 +313,7 @@ export function CommunityGapUnavailable({ gapKey }: { gapKey: string }) {
         style={{ backgroundColor: tokens.color.surface.elevated }}
         className="w-16 h-16 rounded-full items-center justify-center mb-4"
       >
-        <Ionicons name="construct-outline" size={26} color={tokens.color.text.placeholder} />
+        <Icon name="construct-outline" size="lg" tone="muted" />
       </View>
 
       <Text
@@ -353,7 +348,7 @@ export function PeriodicUpdateNote({ what = 'This figure' }: { what?: string }) 
 
   return (
     <View className="flex-row items-center mt-1.5" accessible accessibilityRole="text">
-      <Ionicons name="time-outline" size={11} color={tokens.color.text.placeholder} />
+      <Icon name="time-outline" size="xs" tone="muted" />
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-semibold ml-1"

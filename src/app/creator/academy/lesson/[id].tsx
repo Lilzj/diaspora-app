@@ -20,7 +20,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { fixedColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -158,7 +158,7 @@ export default function LessonViewerScreen() {
                 style={{ backgroundColor: tokens.color.success.default }}
                 className="rounded-full py-4 items-center flex-row justify-center"
               >
-                <Ionicons name="checkmark" size={16} color={fixedColours.white} style={{ marginRight: 6 }} />
+                <Icon name="checkmark" size="xs" color={fixedColours.white} style={{ marginRight: 6 }} />
                 <Text className="text-white text-xs font-bold uppercase tracking-wider">
                   {actions.completeLesson.isPending
                     ? 'Saving…'
@@ -218,7 +218,7 @@ export default function LessonViewerScreen() {
               accessible
               accessibilityLabel="You have already completed this lesson."
             >
-              <Ionicons name="checkmark-circle" size={16} color={tokens.color.success.default} />
+              <Icon name="checkmark-circle" size="xs" tone="success" />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[12px] font-bold ml-2"

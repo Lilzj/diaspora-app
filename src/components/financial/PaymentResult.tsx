@@ -22,11 +22,11 @@
 
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
 import { AmountDisplay } from './AmountDisplay';
-import { StatusBadge, useStatusColours } from './StatusBadge';
+import { StatusBadge, statusIconTone, useStatusColours } from './StatusBadge';
 import { presentPaymentStatus, presentRefundStatus, describeRefundReason } from '@/lib/domain/financial-status';
 import { describeMoney, isZero } from '@/lib/domain/money';
 import { formatRelativeTime } from '@/utils/format';
@@ -68,7 +68,7 @@ export function PaymentPendingView({
     >
       <View style={{ backgroundColor: bg }} className="w-20 h-20 rounded-full items-center justify-center mb-6">
         {hasTimedOut ? (
-          <Ionicons name="hourglass-outline" size={34} color={fg} />
+          <Icon name="hourglass-outline" size="lg" tone="info" />
         ) : (
           <ActivityIndicator size="large" color={fg} />
         )}
@@ -139,7 +139,7 @@ export function PaymentResultView({
 }: PaymentResultProps) {
   const { tokens } = useTheme();
   const status = presentPaymentStatus(payment.status);
-  const { foreground, background } = useStatusColours(status.tone);
+  const { background } = useStatusColours(status.tone);
 
   const succeeded = status.isSettled && payment.status !== 'Refunded';
 
@@ -173,7 +173,7 @@ export function PaymentResultView({
       accessibilityLabel={`${headline}. ${describeMoney(payment.amount)}. ${body}`}
     >
       <View style={{ backgroundColor: background }} className="w-20 h-20 rounded-full items-center justify-center mb-6">
-        <Ionicons name={status.icon as never} size={36} color={foreground} />
+        <Icon name={status.icon as IconName} size="lg" tone={statusIconTone(status.tone)} />
       </View>
 
       <Text

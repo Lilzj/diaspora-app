@@ -17,9 +17,8 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScreenScrollView } from '@/components/layout/bottom-inset';
 import { useTheme, type ThemePreference } from '@/design-system';
@@ -28,7 +27,7 @@ interface Option {
   value: ThemePreference;
   label: string;
   description: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
 }
 
 const OPTIONS: Option[] = [
@@ -101,11 +100,7 @@ export default function AppearanceSettingsScreen() {
                   }}
                   className="w-10 h-10 rounded-xl items-center justify-center mr-3"
                 >
-                  <Ionicons
-                    name={option.icon}
-                    size={18}
-                    color={selected ? tokens.color.text.primary : tokens.color.text.secondary}
-                  />
+                  <Icon name={option.icon} size="xs" tone={selected ? 'primary' : 'secondary'} />
                 </View>
 
                 <View className="flex-1 mr-3">

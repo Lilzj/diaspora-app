@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, FlatList, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { palettes } from '@/design-system/tokens';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
@@ -139,7 +137,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
         <Text className={`text-sm font-semibold ${value ? 'text-content-strong' : 'text-content-faint'}`}>
           {value || placeholder}
         </Text>
-        <Ionicons name="calendar-outline" size={18} color={palettes.primary[500]} />
+        <Icon name="calendar-outline" size="xs" tone="muted" />
       </TouchableOpacity>
 
       <Dialog

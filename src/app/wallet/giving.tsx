@@ -15,7 +15,6 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -41,6 +40,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { Contribution, Donation } from '@/types/financial';
+import { Icon } from '@/components/Icon';
 
 /** The four non-monetary kinds, in the words the donation screen already uses. */
 function describeContributionKind(kind: string): string {
@@ -117,7 +117,7 @@ export default function GivingScreen() {
             accessibilityRole="button"
             accessibilityLabel="Give to a cause"
           >
-            <Ionicons name="add" size={22} color={tokens.color.text.primary} />
+            <Icon name="add" size="md" tone="primary" />
           </TouchableOpacity>
         }
       />
@@ -477,7 +477,7 @@ function AnonymousNote() {
       accessibilityLabel="Anonymous gifts do not appear here. When you give anonymously, Diaspora stores no record of who you are, so your receipt reference is the only way to identify it."
     >
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name="eye-off-outline" size={15} color={tokens.color.text.secondary} />
+        <Icon name="eye-off-outline" size="xs" tone="secondary" />
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"

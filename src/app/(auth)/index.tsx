@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { Button } from '@/components/Button';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
@@ -14,7 +14,7 @@ import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 interface FeatureColumnProps {
   name: string;
   subtext: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   iconBg: string;
 }
 
@@ -27,7 +27,7 @@ const FeatureColumn = ({ name, subtext, icon, iconBg }: FeatureColumnProps) => (
         style={{ backgroundColor: iconBg }}
         className="w-6 h-6 rounded-full items-center justify-center mr-2"
       >
-        <Ionicons name={icon} size={13} color={fixedColours.white} />
+        <Icon name={icon} size="xs" color={fixedColours.white} />
       </View>
       <Text className="text-sm font-bold text-content-strong">{name}</Text>
     </View>

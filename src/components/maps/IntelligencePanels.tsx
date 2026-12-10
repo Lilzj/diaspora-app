@@ -30,7 +30,6 @@
 
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
 import type {
@@ -46,6 +45,7 @@ import type {
 } from '@/types/maps';
 import { FreshnessNote, SourcedFigure } from './MapsGapNotice';
 import { HEAT_GRADIENT, WITHHELD_FILL, WITHHELD_STROKE } from '@/lib/maps/heat-shapes';
+import { Icon } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -545,7 +545,7 @@ function LayerNoteClose({ label, onPress }: { label: string; onPress: () => void
       className="rounded-full items-center justify-center ml-2"
       testID="heat-layer-note-close"
     >
-      <Ionicons name="close" size={15} color={tokens.color.text.secondary} />
+      <Icon name="close" size="xs" tone="secondary" />
     </Pressable>
   );
 }
@@ -679,14 +679,10 @@ export function ScoreDimensionRow({ dimension }: { dimension: ScoreDimension }) 
 
         <View className="flex-row items-center">
           {dimension.trend && dimension.trend.direction !== 'flat' ? (
-            <Ionicons
+            <Icon
               name={dimension.trend.direction === 'up' ? 'trending-up' : 'trending-down'}
-              size={11}
-              color={
-                dimension.trend.direction === 'up'
-                  ? tokens.color.success.default
-                  : tokens.color.error.default
-              }
+              size="xs"
+              tone={dimension.trend.direction === 'up' ? 'success' : 'error'}
             />
           ) : null}
           <Text

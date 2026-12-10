@@ -28,7 +28,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -71,7 +71,7 @@ export default function CommunityAnalyticsScreen() {
             style={{ borderBottomColor: tokens.color.border.default, borderBottomWidth: 1 }}
             className="flex-row items-center px-4 py-3.5"
           >
-            <Ionicons name="stats-chart-outline" size={17} color={tokens.color.text.secondary} />
+            <Icon name="stats-chart-outline" size="xs" tone="secondary" />
             <View className="flex-1 mx-3">
               <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
                 Community statistics
@@ -83,7 +83,7 @@ export default function CommunityAnalyticsScreen() {
                 The snapshot view, with per-figure sources
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </Pressable>
 
           <Pressable
@@ -92,7 +92,7 @@ export default function CommunityAnalyticsScreen() {
             onPress={() => router.push('/community/compare')}
             className="flex-row items-center px-4 py-3.5"
           >
-            <Ionicons name="git-compare-outline" size={17} color={tokens.color.text.secondary} />
+            <Icon name="git-compare-outline" size="xs" tone="secondary" />
             <View className="flex-1 mx-3">
               <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
                 Compare communities
@@ -104,7 +104,7 @@ export default function CommunityAnalyticsScreen() {
                 Side by side, with no winner declared
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={tokens.color.text.placeholder} />
+            <Icon name="chevron-forward" size="xs" tone="muted" />
           </Pressable>
         </View>
       </AnalyticsSection>

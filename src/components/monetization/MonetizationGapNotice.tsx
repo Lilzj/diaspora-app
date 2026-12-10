@@ -21,7 +21,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { MONETIZATION_GAPS, areMonetizationGapsEnabled } from '@/config/monetization-gaps';
 
@@ -66,7 +66,7 @@ export function MonetizationGapNotice({ gapKey, compact = false, detail }: Monet
       className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="flask-outline" size={16} color={tokens.color.warning.default} />
+        <Icon name="flask-outline" size="xs" tone="warning" />
         <Text
           style={{ color: tokens.color.warning.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -110,7 +110,7 @@ export function SimulatedFigureBadge({ label = 'Simulated' }: { label?: string }
       style={{ backgroundColor: tokens.color.warning.surface }}
       className="flex-row items-center self-start rounded-full px-2 py-0.5"
     >
-      <Ionicons name="flask-outline" size={10} color={tokens.color.warning.default} />
+      <Icon name="flask-outline" size="xs" tone="warning" />
       <Text
         style={{ color: tokens.color.warning.default }}
         className="text-[11px] font-bold uppercase tracking-widest ml-1"

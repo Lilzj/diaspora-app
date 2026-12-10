@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import { forgotPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
+import { Icon } from '@/components/Icon';
 
 /**
  * Starts account recovery.
@@ -88,7 +88,7 @@ export default function ForgotPasswordScreen() {
             <View className="w-16 h-16 rounded-full bg-surface-muted items-center justify-center mb-6">
               {/* Neutral by intent — a chat bubble or an envelope would name a
                   channel this screen does not choose. */}
-              <Ionicons name="shield-checkmark-outline" size={28} color={tokens.color.text.primary} />
+              <Icon name="shield-checkmark-outline" size="lg" tone="primary" />
             </View>
 
             <Text className="text-3xl font-bold text-content-primary mb-3 tracking-tight">
@@ -142,13 +142,7 @@ export default function ForgotPasswordScreen() {
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
 
           <View className="flex-row items-center border border-subtle rounded-2xl bg-surface-background px-4 h-14">
-            <Ionicons
-              name="mail-outline"
-              size={18}
-              color={tokens.color.text.placeholder}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
+            <Icon name="mail-outline" size="xs" tone="muted" />
             <TextInput
               testID="email-input"
               placeholder="you@example.com"

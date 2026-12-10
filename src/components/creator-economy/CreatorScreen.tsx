@@ -36,11 +36,11 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { AccessGate, FinancialErrorView } from '@/components/financial';
 import { ListState } from '@/components/ListState';
 import type { CreatorRefusal } from '@/lib/domain/creator-access';
@@ -83,7 +83,7 @@ export function CreatorHeader({
           hitSlop={8}
           className="w-11 h-11 items-center justify-center"
         >
-          <Ionicons name="chevron-back" size={24} color={tokens.color.text.primary} />
+          <Icon name="chevron-back" size="md" tone="primary" />
         </Pressable>
       ) : (
         <View className="w-3" />
@@ -326,10 +326,10 @@ function CreatorRefusalView({ refusal }: { refusal: CreatorRefusal }) {
         }}
         className="w-16 h-16 rounded-full items-center justify-center mb-4"
       >
-        <Ionicons
+        <Icon
           name={isSuspended ? 'ban-outline' : 'alert-circle-outline'}
-          size={26}
-          color={isSuspended ? tokens.color.error.default : tokens.color.warning.default}
+          size="lg"
+          tone={isSuspended ? 'error' : 'warning'}
         />
       </View>
 

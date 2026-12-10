@@ -36,7 +36,6 @@
 
 import React, { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { FAILURE_RECOVERY } from '@/lib/automation/errors';
@@ -47,6 +46,7 @@ import {
   type AutomationRun,
 } from '@/types/automation';
 import { RunStatusBadge, SimulationMarker } from './AutomationNotices';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // RUN ROW — §36
@@ -109,7 +109,7 @@ export const RunRow = memo(function RunRow({
           </Text>
         </View>
 
-        <Ionicons name="chevron-forward" size={14} color={tokens.color.text.placeholder} />
+        <Icon name="chevron-forward" size="xs" tone="muted" />
       </View>
 
       <View
@@ -175,7 +175,7 @@ export function DeduplicationNotice() {
       testID="automation-deduplication-notice"
     >
       <View className="flex-row items-center mb-1">
-        <Ionicons name="shield-checkmark-outline" size={16} color={tokens.color.info.default} />
+        <Icon name="shield-checkmark-outline" size="xs" tone="info" />
         <Text
           style={{ color: tokens.color.info.default }}
           className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
@@ -202,7 +202,6 @@ export function DeduplicationNotice() {
 function ConditionOutcomeRow({ outcome }: { outcome: AutomationConditionOutcome }) {
   const { tokens } = useTheme();
 
-  const color = outcome.matched ? tokens.color.success.default : tokens.color.text.placeholder;
   const word = outcome.matched ? 'Matched' : 'Did not match';
 
   return (
@@ -212,10 +211,10 @@ function ConditionOutcomeRow({ outcome }: { outcome: AutomationConditionOutcome 
       accessibilityLabel={`${outcome.label}. ${word}. ${outcome.explanation}`}
       className="flex-row items-start py-2.5"
     >
-      <Ionicons
+      <Icon
         name={outcome.matched ? 'checkmark-circle' : 'close-circle-outline'}
-        size={16}
-        color={color}
+        size="xs"
+        tone={outcome.matched ? 'success' : 'muted'}
         style={{ marginTop: 1 }}
       />
 
@@ -258,6 +257,8 @@ function ActionOutcomeRow({ outcome }: { outcome: AutomationActionOutcome }) {
       : presentation.tone === 'critical'
         ? tokens.color.error.default
         : tokens.color.text.placeholder;
+  const iconTone: IconTone =
+    presentation.tone === 'positive' ? 'success' : presentation.tone === 'critical' ? 'error' : 'muted';
 
   const detail =
     outcome.suppressionReason ??
@@ -271,7 +272,7 @@ function ActionOutcomeRow({ outcome }: { outcome: AutomationActionOutcome }) {
       accessibilityLabel={`${outcome.label}. ${presentation.label}.${detail ? ` ${detail}` : ''}`}
       className="flex-row items-start py-2.5"
     >
-      <Ionicons name={presentation.icon} size={16} color={color} style={{ marginTop: 1 }} />
+      <Icon name={presentation.icon} size="xs" tone={iconTone} style={{ marginTop: 1 }} />
 
       <View className="flex-1 ml-2.5">
         <Text
@@ -307,7 +308,7 @@ function ActionOutcomeRow({ outcome }: { outcome: AutomationActionOutcome }) {
  */
 const ACTION_OUTCOME_PRESENTATION: Record<
   AutomationActionOutcome['status'],
-  { label: string; tone: 'positive' | 'critical' | 'muted'; icon: keyof typeof Ionicons.glyphMap }
+  { label: string; tone: 'positive' | 'critical' | 'muted'; icon: IconName }
 > = {
   succeeded: { label: 'Done', tone: 'positive', icon: 'checkmark-circle' },
   failed: { label: 'Did not work', tone: 'critical', icon: 'alert-circle' },

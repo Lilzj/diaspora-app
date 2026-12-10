@@ -21,10 +21,9 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { clampPercentage } from '@/lib/domain/creator-economy';
 import { CreatorCard, useToneColours } from './CreatorPrimitives';
@@ -121,10 +120,10 @@ export function CourseCard({
             hitSlop={10}
             className="ml-2"
           >
-            <Ionicons
+            <Icon
               name={course.isSaved ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={course.isSaved ? tokens.color.text.primary : tokens.color.text.placeholder}
+              size="xs"
+              tone={course.isSaved ? 'primary' : 'muted'}
             />
           </Pressable>
         ) : null}
@@ -149,7 +148,7 @@ export function CourseCard({
       <View className="flex-row items-center mt-3">
         {course.awardsCertificate ? (
           <View className="flex-row items-center mr-3">
-            <Ionicons name="ribbon-outline" size={12} color={tokens.color.primary[500]} />
+            <Icon name="ribbon-outline" size="xs" tone="secondary" />
             <Text
               style={{ color: tokens.color.primary[500] }}
               className="text-[11px] font-bold ml-1"
@@ -161,7 +160,7 @@ export function CourseCard({
 
         {isComplete ? (
           <View className="flex-row items-center">
-            <Ionicons name="checkmark-circle" size={12} color={tokens.color.success.default} />
+            <Icon name="checkmark-circle" size="xs" tone="success" />
             <Text
               style={{ color: tokens.color.success.default }}
               className="text-[11px] font-bold ml-1"
@@ -271,7 +270,7 @@ export function LessonCard({
         className="w-8 h-8 rounded-full items-center justify-center mr-3"
       >
         {lesson.isComplete ? (
-          <Ionicons name="checkmark" size={15} color={colours.fg} />
+          <Icon name="checkmark" size="xs" tone="success" />
         ) : (
           <Text style={{ color: colours.fg }} className="text-[11px] font-bold">
             {index + 1}
@@ -288,11 +287,7 @@ export function LessonCard({
           {lesson.title}
         </Text>
         <View className="flex-row items-center mt-0.5">
-          <Ionicons
-            name={(LESSON_ICONS[String(lesson.kind)] ?? 'document-outline') as never}
-            size={11}
-            color={tokens.color.text.placeholder}
-          />
+          <Icon name={(LESSON_ICONS[String(lesson.kind)] ?? 'document-outline') as never} size="xs" tone="muted" />
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold ml-1"
@@ -302,11 +297,7 @@ export function LessonCard({
         </View>
       </View>
 
-      <Ionicons
-        name={isLocked ? 'lock-closed-outline' : 'chevron-forward'}
-        size={16}
-        color={tokens.color.text.placeholder}
-      />
+      <Icon name={isLocked ? 'lock-closed-outline' : 'chevron-forward'} size="xs" tone="muted" />
     </Pressable>
   );
 }
@@ -390,12 +381,12 @@ function LessonBlockView({
       );
 
     case 'callout': {
-      const palette =
+      const palette: { fg: string; bg: string; icon: IconName; tone: IconTone } =
         block.tone === 'success'
-          ? { fg: tokens.color.success.default, bg: tokens.color.success.surface, icon: 'checkmark-circle-outline' }
+          ? { fg: tokens.color.success.default, bg: tokens.color.success.surface, icon: 'checkmark-circle-outline', tone: 'success' }
           : block.tone === 'warning'
-            ? { fg: tokens.color.warning.default, bg: tokens.color.warning.surface, icon: 'alert-circle-outline' }
-            : { fg: tokens.color.info.default, bg: tokens.color.info.surface, icon: 'information-circle-outline' };
+            ? { fg: tokens.color.warning.default, bg: tokens.color.warning.surface, icon: 'alert-circle-outline', tone: 'warning' }
+            : { fg: tokens.color.info.default, bg: tokens.color.info.surface, icon: 'information-circle-outline', tone: 'info' };
 
       return (
         <View
@@ -405,7 +396,7 @@ function LessonBlockView({
           className="rounded-2xl border p-4 my-3"
         >
           <View className="flex-row items-center mb-1.5">
-            <Ionicons name={palette.icon as never} size={15} color={palette.fg} />
+            <Icon name={palette.icon} size="xs" tone={palette.tone} />
             {block.title ? (
               <Text
                 style={{ color: palette.fg }}
@@ -433,12 +424,7 @@ function LessonBlockView({
         >
           {block.items.map((item, index) => (
             <View key={index} className="flex-row items-start mb-2.5 last:mb-0">
-              <Ionicons
-                name="square-outline"
-                size={15}
-                color={tokens.color.text.placeholder}
-                style={{ marginTop: 2 }}
-              />
+              <Icon name="square-outline" size="xs" tone="muted" style={{ marginTop: 2 }} />
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-[13px] font-semibold leading-6 ml-2.5 flex-1"
@@ -501,7 +487,7 @@ function LessonBlockView({
               </Text>
             ) : null}
           </View>
-          <Ionicons name="arrow-forward" size={16} color={tokens.color.primary[500]} />
+          <Icon name="arrow-forward" size="xs" tone="primary" />
         </Pressable>
       );
 
@@ -570,10 +556,10 @@ export function QuizView({
           style={{ backgroundColor: resultColours.bg }}
           className="rounded-2xl p-4 mb-5 flex-row items-center"
         >
-          <Ionicons
+          <Icon
             name={result.passed ? 'checkmark-circle' : 'refresh-circle'}
-            size={26}
-            color={resultColours.fg}
+            size="md"
+            tone={result.passed ? 'success' : 'warning'}
           />
           <View className="ml-3 flex-1">
             <Text style={{ color: resultColours.fg }} className="text-sm font-bold">
@@ -655,10 +641,10 @@ export function QuizView({
                   </Text>
 
                   {showMark ? (
-                    <Ionicons
+                    <Icon
                       name={isRight ? 'checkmark-circle' : 'close-circle'}
-                      size={17}
-                      color={isRight ? tokens.color.success.default : tokens.color.error.default}
+                      size="xs"
+                      tone={isRight ? 'success' : 'error'}
                     />
                   ) : null}
                 </Pressable>
@@ -726,7 +712,7 @@ export function CertificateCard({ certificate }: { certificate: CreatorCertifica
       className="rounded-3xl p-5 mb-3"
     >
       <View className="flex-row items-center mb-4">
-        <Ionicons name="ribbon" size={20} color={fixedColours.white} />
+        <Icon name="ribbon" size="sm" color={fixedColours.white} />
         <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest ml-2">
           Certificate of completion
         </Text>

@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { useConversationStore, selectTotalUnread } from '@/store/conversation';
 import { fixedColours, useTheme } from '@/design-system';
 import { CountBadge } from '@/components/CountBadge';
+import { Icon } from '@/components/Icon';
 import {
   NAV_DESTINATIONS,
   NAV_BAR_HEIGHT,
@@ -88,14 +88,15 @@ export default function TabLayout() {
                   : dest.label,
               tabBarIcon: ({ color, focused }) => {
                 const icon = (
-                  <Ionicons
+                  <Icon
                     name={focused ? dest.icon : dest.iconOutline}
                     size={dest.iconSize}
                     // `color` is the active/inactive tint resolved by the
-                    // navigator, so the icon follows the same tokens.
+                    // navigator, so the icon follows the same tokens. The active
+                    // item is one of amber's reserved uses (OD-2).
                     // React Native 0.88 types this `color` as its own internal
-                    // ColorValue, which @expo/vector-icons does not accept. The
-                    // navigator resolves it from the theme and passes a string.
+                    // ColorValue, which Icon does not accept. The navigator
+                    // resolves it from the theme and passes a string.
                     color={focused ? nav.activeIcon : (color as string)}
                   />
                 );

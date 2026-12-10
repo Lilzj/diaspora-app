@@ -3,14 +3,12 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useExploreStore } from '@/store/explore';
 import { FEATURE_TOURS } from '@/config/featureRegistry';
 import { WelcomeModal } from '@/components/explore/WelcomeModal';
 import { useLaunchTour } from '@/components/explore/useLaunchTour';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { useThemeTokens } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -71,7 +69,6 @@ import { backOr } from '@/lib/platform/navigation';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function ExploreDashboardScreen() {
-  const tokens = useThemeTokens();
   const launchTour = useLaunchTour();
   const store = useExploreStore();
 
@@ -97,8 +94,8 @@ export default function ExploreDashboardScreen() {
       {/* Page Header */}
       <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center justify-between">
         <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => backOr()} className="mr-3">
-            <Ionicons name="arrow-back" size={24} color={tokens.color.text.primary} />
+          <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back" className="mr-3">
+            <Icon name="arrow-back" size="md" tone="primary" />
           </TouchableOpacity>
           <View>
             <Text className="text-xl font-bold text-content-primary tracking-tight">Explore Diaspora</Text>

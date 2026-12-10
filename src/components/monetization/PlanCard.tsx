@@ -19,10 +19,9 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Chip as SelectableChip } from '@/components/Chip';
-import type { IconName } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/entitlements';
 import { pricePerMonth } from '@/lib/domain/pricing';
@@ -167,12 +166,7 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
 
           return (
             <View key={entitlement.key} className="flex-row items-center py-1">
-              <Ionicons
-                name="checkmark"
-                size={15}
-                color={isNew ? tokens.color.primary[500] : tokens.color.success.default}
-                style={{ marginRight: 8 }}
-              />
+              <Icon name="checkmark" size="xs" tone="success" style={{ marginRight: 8 }} />
               <Text
                 style={{ color: tokens.color.text.secondary }}
                 className="flex-1 text-xs font-semibold"

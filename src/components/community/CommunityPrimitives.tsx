@@ -25,7 +25,6 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 import { useMediaAsset } from '@/hooks/media';
@@ -36,6 +35,7 @@ import type { StateDescriptor, StateTone } from '@/lib/domain/community-state';
 import type { Money } from '@/types/financial';
 import type { Sourced } from '@/types/community-advanced';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
+import { Icon, type IconTone } from '@/components/Icon';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Media
@@ -95,11 +95,7 @@ export function CommunityCover({
       style={{ height, borderRadius: radius, backgroundColor: tokens.color.surface.elevated }}
       className="w-full items-center justify-center"
     >
-      <Ionicons
-        name={isLoading ? 'ellipsis-horizontal' : 'image-outline'}
-        size={22}
-        color={tokens.color.text.placeholder}
-      />
+      <Icon name={isLoading ? 'ellipsis-horizontal' : 'image-outline'} size="sm" tone="muted" />
     </View>
   );
 }
@@ -125,6 +121,15 @@ export function useToneColours(tone: StateTone): { fg: string; bg: string } {
       return { fg: tokens.color.text.secondary, bg: tokens.color.surface.elevated };
   }
 }
+
+/** The icon's tone for each state tone: the role of the `fg` its words are drawn in. */
+const STATE_ICON_TONE: Record<StateTone, IconTone> = {
+  positive: 'success',
+  caution: 'warning',
+  negative: 'error',
+  progress: 'info',
+  neutral: 'secondary',
+};
 
 /**
  * A lifecycle state, rendered.
@@ -152,7 +157,7 @@ export function CommunityStatusBadge({
       style={{ backgroundColor: bg }}
       className={`flex-row items-center self-start rounded-full ${isSmall ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
     >
-      <Ionicons name={state.icon as never} size={isSmall ? 11 : 13} color={fg} />
+      <Icon name={state.icon as never} size="xs" tone={STATE_ICON_TONE[state.tone]} />
       <Text
         style={{ color: fg }}
         className={`${isSmall ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
@@ -183,7 +188,7 @@ export function CommunityStatusPanel({
       accessibilityLabel={`${state.label}. ${state.detail}${extra ? ` ${extra}` : ''}`}
     >
       <View className="flex-row items-center mb-1.5">
-        <Ionicons name={state.icon as never} size={16} color={fg} />
+        <Icon name={state.icon as never} size="xs" tone={STATE_ICON_TONE[state.tone]} />
         <Text style={{ color: fg }} className="text-[11px] font-bold uppercase tracking-widest ml-1.5">
           {state.label}
         </Text>
@@ -299,12 +304,7 @@ export function Stat({
       className="flex-1 rounded-2xl border p-3.5"
     >
       {icon ? (
-        <Ionicons
-          name={icon as never}
-          size={16}
-          color={tokens.color.text.placeholder}
-          style={{ marginBottom: 6 }}
-        />
+        <Icon name={icon as never} size="xs" tone="muted" style={{ marginBottom: 6 }} />
       ) : null}
 
       {money ? (
@@ -597,12 +597,7 @@ export function InlineRefusal({ reason, icon = 'information-circle-outline' }: {
       style={{ backgroundColor: tokens.color.surface.elevated }}
       className="flex-row items-start rounded-xl p-3"
     >
-      <Ionicons
-        name={icon as never}
-        size={15}
-        color={tokens.color.text.placeholder}
-        style={{ marginTop: 1 }}
-      />
+      <Icon name={icon as never} size="xs" tone="muted" style={{ marginTop: 1 }} />
       <Text
         style={{ color: tokens.color.text.secondary }}
         className="text-xs font-semibold leading-relaxed ml-2 flex-1"
@@ -656,12 +651,7 @@ export function DetailRow({
       accessibilityLabel={typeof value === 'string' ? `${label}: ${value}` : label}
     >
       {icon ? (
-        <Ionicons
-          name={icon as never}
-          size={15}
-          color={tokens.color.text.placeholder}
-          style={{ marginTop: 2, marginRight: 10 }}
-        />
+        <Icon name={icon as never} size="xs" tone="muted" style={{ marginTop: 2, marginRight: 10 }} />
       ) : null}
 
       <Text style={{ color: tokens.color.text.placeholder }} className="text-xs font-bold w-28">

@@ -18,11 +18,11 @@
 
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlementValue } from '@/lib/domain/entitlements';
 import type { PlanComparisonRow, SubscriptionPlan } from '@/types/monetization';
+import { Icon } from '@/components/Icon';
 
 const FIRST_COLUMN = 148;
 const PLAN_COLUMN = 116;
@@ -150,7 +150,7 @@ export function PlanComparisonTable({
                     className="items-center justify-center py-3 px-2"
                   >
                     {!included ? (
-                      <Ionicons name="remove" size={16} color={tokens.color.text.disabled} />
+                      <Icon name="remove" size="xs" tone="faint" />
                     ) : value ? (
                       <Text
                         style={{ color: tokens.color.text.primary }}
@@ -160,7 +160,7 @@ export function PlanComparisonTable({
                         {describeEntitlementValue(value)}
                       </Text>
                     ) : (
-                      <Ionicons name="checkmark" size={17} color={tokens.color.success.default} />
+                      <Icon name="checkmark" size="xs" tone="success" />
                     )}
                   </View>
                 );
@@ -187,12 +187,7 @@ export function PlanComparisonTable({
           <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
             {showShared ? 'Hide' : `Show ${shared.length} more`} every plan includes
           </Text>
-          <Ionicons
-            name={showShared ? 'chevron-up' : 'chevron-down'}
-            size={15}
-            color={tokens.color.primary[600]}
-            style={{ marginLeft: 4 }}
-          />
+          <Icon name={showShared ? 'chevron-up' : 'chevron-down'} size="xs" tone="primary" style={{ marginLeft: 4 }} />
         </TouchableOpacity>
       ) : null}
     </View>

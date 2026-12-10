@@ -15,7 +15,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { CreatorCard, CreatorScreen, CreatorSection } from '@/components/creator-economy';
 import {
@@ -167,11 +167,7 @@ function GapRow({
             </Text>
           </View>
 
-          <Ionicons
-            name={isOpen ? 'chevron-up' : 'chevron-down'}
-            size={16}
-            color={tokens.color.text.placeholder}
-          />
+          <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
         </View>
       </Pressable>
 

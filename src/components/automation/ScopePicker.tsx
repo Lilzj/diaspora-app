@@ -31,7 +31,7 @@
 
 import React from 'react';
 import { ScrollView, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@/components/Icon';
 
 import { Chip } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
@@ -40,7 +40,7 @@ import type { AutomationOwnerKind } from '@/types/automation';
 /** How each scope reads, and what it means. One place, so screens agree. */
 export const SCOPE_PRESENTATION: Record<
   AutomationOwnerKind,
-  { label: string; description: string; icon: keyof typeof Ionicons.glyphMap }
+  { label: string; description: string; icon: IconName }
 > = {
   user: {
     label: 'For me',

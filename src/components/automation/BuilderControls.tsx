@@ -32,10 +32,10 @@
 
 import React, { memo, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/design-system';
 import { Chip, FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Icon } from '@/components/Icon';
 import { allCountries } from '@/lib/reference/countries';
 import {
   resolvePartSupport,
@@ -250,7 +250,7 @@ export function ConditionEditor({
           onPress={onRemove}
           hitSlop={8}
         >
-          <Ionicons name="close-circle" size={20} color={tokens.color.text.placeholder} />
+          <Icon name="close-circle" size="sm" tone="muted" />
         </Pressable>
       </View>
 
@@ -543,7 +543,7 @@ export function CountryValueEditor({
                   onPress={() => remove(code)}
                   hitSlop={8}
                 >
-                  <Ionicons name="close-circle" size={16} color={tokens.color.text.placeholder} />
+                  <Icon name="close-circle" size="xs" tone="muted" />
                 </Pressable>
               </View>
             );

@@ -16,7 +16,6 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -63,7 +62,7 @@ export function RewardPill({ reward }: { reward: CreatorMilestoneReward }) {
       style={{ backgroundColor: colours.bg }}
       className="flex-row items-center self-start rounded-full px-2.5 py-1"
     >
-      <Ionicons
+      <Icon
         name={
           reward.kind === 'money'
             ? 'cash-outline'
@@ -71,8 +70,8 @@ export function RewardPill({ reward }: { reward: CreatorMilestoneReward }) {
               ? 'ribbon-outline'
               : 'sparkles-outline'
         }
-        size={12}
-        color={colours.fg}
+        size="xs"
+        tone="primary"
       />
 
       <Text style={{ color: colours.fg }} className="text-[11px] font-bold ml-1">
@@ -305,12 +304,7 @@ export function ChallengeCard({
           style={{ backgroundColor: tokens.color.warning.surface }}
           className="rounded-xl p-2.5 mt-3 flex-row items-start"
         >
-          <Ionicons
-            name="information-circle-outline"
-            size={13}
-            color={tokens.color.warning.default}
-            style={{ marginTop: 1 }}
-          />
+          <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"
@@ -347,7 +341,7 @@ export function ChallengeTaskRow({
         style={{ backgroundColor: colours.bg }}
         className="w-6 h-6 rounded-full items-center justify-center mr-3 mt-0.5"
       >
-        <Ionicons name={task.isComplete ? 'checkmark' : 'ellipse-outline'} size={13} color={colours.fg} />
+        <Icon name={task.isComplete ? 'checkmark' : 'ellipse-outline'} size="xs" tone={task.isComplete ? 'success' : 'secondary'} />
       </View>
 
       <View className="flex-1">
@@ -469,14 +463,10 @@ export function GrantCard({
 
       <View className="flex-row items-center justify-between mt-3.5">
         <View className="flex-row items-center">
-          <Ionicons
+          <Icon
             name={metCount === grant.requirements.length ? 'checkmark-circle' : 'ellipse-outline'}
-            size={13}
-            color={
-              metCount === grant.requirements.length
-                ? tokens.color.success.default
-                : tokens.color.text.placeholder
-            }
+            size="xs"
+            tone={metCount === grant.requirements.length ? 'success' : 'muted'}
           />
           <Text
             style={{ color: tokens.color.text.secondary }}
@@ -520,12 +510,7 @@ export function GrantCard({
           style={{ backgroundColor: tokens.color.warning.surface }}
           className="rounded-xl p-2.5 mt-3 flex-row items-start"
         >
-          <Ionicons
-            name="information-circle-outline"
-            size={13}
-            color={tokens.color.warning.default}
-            style={{ marginTop: 1 }}
-          />
+          <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"
