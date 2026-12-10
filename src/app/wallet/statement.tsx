@@ -91,7 +91,7 @@ export default function StatementScreen() {
 
   if (!refusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Statement" showBack />
         <AccessGate refusal={refusal} />
       </SafeAreaView>
@@ -101,7 +101,7 @@ export default function StatementScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Statement" showBack />
 

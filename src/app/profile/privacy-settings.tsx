@@ -64,7 +64,6 @@
 
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -83,7 +82,7 @@ function Fact({ title, detail }: { title: string; detail: string }) {
 
 export default function PrivacySettingsScreen() {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Privacy" />
 
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}>
@@ -163,6 +162,6 @@ export default function PrivacySettingsScreen() {
         </Text>
 
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

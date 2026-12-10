@@ -6,7 +6,6 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
 import { NotificationItem } from '@/components/NotificationItem';
 import { ListEmpty, ListState } from '@/components/ListState';
 import {
@@ -129,18 +128,13 @@ export default function NotificationsScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-surface-background" edges={['left', 'right']}>
       <ScreenHeader
         title="Notifications"
         showBack
-        rightAction={
-          <IconButton
-            icon="settings-outline"
-            label="Notification settings"
-            size="lg"
-            onPress={() => router.push('/settings/notifications')}
-          />
-        }
+        actions={[
+          { icon: 'settings-outline', label: 'Notification settings', onPress: () => router.push('/settings/notifications') },
+        ]}
       />
 
       {/* No "Delete all": there is no route for it, and one request per row

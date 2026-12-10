@@ -28,7 +28,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
@@ -173,12 +172,12 @@ export default function CandidateProfileScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Work profile" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={palettes.primary[500]} size="large" />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -186,18 +185,18 @@ export default function CandidateProfileScreen() {
   // `already-exists` for a member who has one, or save blanks over it.
   if (loadError) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Work profile" />
         <View className="px-5 pt-6">
           <Text className="text-sm text-content-muted mb-4">{loadError}</Text>
           <Button label="Try again" onPress={refresh} />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Work profile" />
 
       <ScrollView
@@ -315,7 +314,7 @@ export default function CandidateProfileScreen() {
           </View>
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

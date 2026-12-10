@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { ScreenHeader, type HeaderTextAction } from '@/components/ScreenHeader';
 
 interface WizardProgressProps {
   /** The wizard, in the member's words: "List a home", "Register Hub". */
@@ -62,19 +62,22 @@ interface WizardHeaderProps {
   showBack?: boolean;
   /** As `ScreenHeader`: a wizard that steps back before it leaves says so here. */
   onBack?: () => void;
-  /** As `ScreenHeader`: "Save & Exit", "Save draft", "Cancel". */
-  rightAction?: React.ReactNode;
+  /** As `ScreenHeader`: "Save & Exit", "Save draft", "Cancel", "Skip". */
+  textAction?: HeaderTextAction;
 }
 
 /**
- * The top of every step wizard: where the member is, then the step's own title.
+ * The top of every step wizard: the step's own title, then where the member is.
  * `WizardFooter` is the bottom, and between the two each wizard draws its step.
+ *
+ * The header comes first because it owns the status bar's inset (Wave 2f). The
+ * progress used to sit above it, where it would now be drawn under the clock.
  */
-export function WizardHeader({ name, steps, step, showBack, onBack, rightAction }: WizardHeaderProps) {
+export function WizardHeader({ name, steps, step, showBack, onBack, textAction }: WizardHeaderProps) {
   return (
     <>
+      <ScreenHeader title={steps[step]} showBack={showBack} onBack={onBack} textAction={textAction} />
       <WizardProgress name={name} step={step} total={steps.length} />
-      <ScreenHeader title={steps[step]} showBack={showBack} onBack={onBack} rightAction={rightAction} />
     </>
   );
 }

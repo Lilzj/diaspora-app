@@ -181,7 +181,7 @@ export default function LandlordProfileScreen() {
   const joined = memberSinceLabel(landlord.memberSince);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Landlord" showBack />
 
       <ScrollEndScrollView
@@ -323,6 +323,6 @@ export default function LandlordProfileScreen() {
           )}
         </View>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

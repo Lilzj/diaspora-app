@@ -141,22 +141,19 @@ export default function AutomationCenterScreen() {
     // count the gesture bar twice.
     <SafeAreaView
       className="flex-1"
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
       style={{ backgroundColor: tokens.color.surface.background }}
     >
       <ScreenHeader
         title="Automations"
         showBack
-        rightAction={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Automation settings"
-            onPress={() => router.push('/automation/settings' as never)}
-            className="w-12 h-12 items-center justify-center"
-          >
-            <Icon name="options-outline" size="md" tone="primary" />
-          </Pressable>
-        }
+        actions={[
+          {
+            icon: 'settings-outline',
+            label: 'Automation settings',
+            onPress: () => router.push('/automation/settings' as never),
+          },
+        ]}
       />
 
       <View className="px-4">

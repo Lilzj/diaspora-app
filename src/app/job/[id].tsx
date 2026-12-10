@@ -26,7 +26,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Share, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 
 import { Button } from '@/components/Button';
@@ -34,7 +33,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { JobCard } from '@/components/JobCard';
 import { ReportModal } from '@/components/ReportModal';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { ScreenHeader, type HeaderAction } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { PromoteEntry } from '@/components/monetization';
 import { useTheme } from '@/design-system';
@@ -116,13 +115,13 @@ export default function JobDetailScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Job" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={tokens.color.primary[500]} />
           <Text className="text-sm font-semibold text-content-muted mt-3">Loading this job…</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -131,7 +130,7 @@ export default function JobDetailScreen() {
   // a live job had been removed.
   if (loadError) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Job" />
         <EmptyState
           icon="warning-outline"
@@ -139,13 +138,13 @@ export default function JobDetailScreen() {
           description={`${loadError} Check your connection and try again.`}
           action={<Button label="Try again" onPress={() => void refresh()} />}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (isNotFound || !job) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Job" />
         <EmptyState
           icon="search"
@@ -153,7 +152,7 @@ export default function JobDetailScreen() {
           description="It may have been removed, or the link may be wrong."
           action={<Button label="Go back" variant="outline" onPress={() => backOr()} />}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -383,33 +382,23 @@ export default function JobDetailScreen() {
   const website = job.employer.websiteUrl?.trim();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader
         title="Job"
-        rightAction={
-          <View className="flex-row items-center">
-            {/* Saving is a job seeker's bookmark. The team keeps its own jobs
-                under My jobs. */}
-            {!onTeam ? (
-              <TouchableOpacity
-                onPress={handleSaveToggle}
-                className="w-11 h-11 items-center justify-center"
-                accessibilityRole="button"
-                accessibilityLabel={saved ? 'Remove from saved' : 'Save this job'}
-              >
-                <Icon name={saved ? 'heart' : 'heart-outline'} size="md" tone="primary" />
-              </TouchableOpacity>
-            ) : null}
-            <TouchableOpacity
-              onPress={handleShare}
-              className="w-11 h-11 items-center justify-center"
-              accessibilityRole="button"
-              accessibilityLabel="Share this job"
-            >
-              <Icon name="share-outline" size="md" tone="primary" />
-            </TouchableOpacity>
-          </View>
-        }
+        actions={[
+          // Saving is a job seeker's bookmark. The team keeps its own jobs under My jobs.
+          ...(onTeam
+            ? []
+            : [
+                {
+                  icon: saved ? 'heart' : 'heart-outline',
+                  label: saved ? 'Remove from saved' : 'Save this job',
+                  selected: saved,
+                  onPress: handleSaveToggle,
+                } satisfies HeaderAction,
+              ]),
+          { icon: 'share-outline', label: 'Share this job', onPress: handleShare },
+        ]}
       />
 
       <ScrollEndScrollView refreshControl={refreshControl} className="flex-1" showsVerticalScrollIndicator={false} activeTab="discover">
@@ -763,7 +752,7 @@ export default function JobDetailScreen() {
         contentType="Job"
         contentId={job.jobId}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

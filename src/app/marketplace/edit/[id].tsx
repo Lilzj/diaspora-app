@@ -32,7 +32,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -346,18 +345,18 @@ export default function EditMarketplaceListingScreen() {
 
   if (query.isLoading || (listing && !form)) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (query.isError || !listing || !form) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-base font-bold text-content-strong text-center mb-2">
@@ -368,13 +367,13 @@ export default function EditMarketplaceListingScreen() {
           </Text>
           <Button label="Try again" variant="outline" onPress={() => void query.refetch()} />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (!canManage) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-base font-bold text-content-strong text-center mb-2">
@@ -384,14 +383,14 @@ export default function EditMarketplaceListingScreen() {
             This listing belongs to another member.
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // ── The form ───────────────────────────────────────────────────────────────
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
@@ -564,6 +563,6 @@ export default function EditMarketplaceListingScreen() {
           />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

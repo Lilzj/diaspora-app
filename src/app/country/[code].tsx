@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useLocalSearchParams, router } from 'expo-router';
 import { countryByCode } from '@/lib/platform/calling-code';
 import { countryFlagEmoji } from '@/lib/api/knowledge-countries-api';
@@ -47,7 +48,6 @@ import { useCommunityFeed } from '@/hooks/community-social';
 import { backOr } from '@/lib/platform/navigation';
 
 import { Icon } from '@/components/Icon';
-import { fixedColours } from '@/design-system/tokens';
 export default function CountryPageScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   // Any country, from the ISO list (21 Oct 2026). The page read a fixture of
@@ -67,6 +67,8 @@ export default function CountryPageScreen() {
   // Both above the early return, for the same reason.
   const trending = useTrendingGuides({ countryCode: code, limit: 5, enabled: Boolean(code) });
   const intelligence = useCountryIntelligence(code);
+  // The status bar's height, for the hero's text alone: the header pads its own.
+  const insetTop = React.useContext(SafeAreaInsetsContext)?.top ?? 0;
 
   if (!country) {
     return (
@@ -80,25 +82,15 @@ export default function CountryPageScreen() {
   }
 
   return (
-    // `edges={['top']}` rather than a bare `View`: this screen draws a full-bleed
-    // hero behind its header, so it opted out of the safe area entirely and put
-    // the back button at a hardcoded `top-12`. That is the status bar's height
-    // on some phones and not others — on the device capture the clock sits on
-    // top of the stats cards. The hero still bleeds; only the controls move.
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Back navigation toggle */}
-      <View className="absolute top-4 left-6 z-10">
-        <TouchableOpacity
-          onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
-          className="bg-black/40 rounded-full w-10 h-10 items-center justify-center"
-        >
-          <Icon name="arrow-back" size="md" color={fixedColours.white} />
-        </TouchableOpacity>
-      </View>
-
+    // The hero runs up under the status bar and the header floats over it. The
+    // back button sat at a hardcoded `top-4` inside a padded container, which put
+    // it over the clock on the device capture (VI-055); the header pads the status
+    // bar itself, so the container no longer does.
+    <View className="flex-1 bg-surface-background">
       <CountryPageList countryCode={country.code}>
-        {/* The country itself; its real figures are in Official Information below. */}
-        <View className="bg-surface-card px-6 pt-16 pb-6 border-b border-faint">
+        {/* The country itself; its real figures are in Official Information below.
+            Its text starts below the status bar and the header's 56 dp bar. */}
+        <View className="bg-surface-card px-6 pb-6 border-b border-faint" style={{ paddingTop: insetTop + 64 }}>
           <Text className="text-4xl">{countryFlagEmoji(country.code)}</Text>
           <Text className="text-2xl font-bold text-content-primary mt-2">{country.name}</Text>
           <Text className="text-xs text-content-muted mt-1">
@@ -286,7 +278,9 @@ export default function CountryPageScreen() {
           )}
         </View>
       </CountryPageList>
-    </SafeAreaView>
+
+      <ScreenHeader transparent />
+    </View>
   );
 }
 

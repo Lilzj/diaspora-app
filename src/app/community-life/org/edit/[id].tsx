@@ -23,7 +23,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
@@ -123,10 +122,10 @@ export default function EditOrganizationScreen() {
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit organisation" showBack onBack={() => backOr()} />
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -222,7 +221,7 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit organisation" showBack onBack={() => backOr(`/community-life/org/${organizationId}`)} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -337,7 +336,7 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
           />
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

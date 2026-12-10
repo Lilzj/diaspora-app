@@ -6,11 +6,9 @@
 // that once here rather than thirty times has three consequences that matter
 // more than the saved lines:
 //
-//   **Dark mode actually works.** The shared `<ScreenHeader>` is hard-coded
-//   `bg-surface-card`, which is fine on the surfaces it was written for and wrong on a
-//   dark background. This shell draws its own header from tokens, so §46 holds
-//   on every community screen rather than on the ones somebody remembered to
-//   check.
+//   **One header.** The shell draws the shared `<ScreenHeader>`, with the
+//   subtitle. It drew its own copy until Wave 2f (VI-009), from when the shared
+//   one could not follow dark mode; since Wave 1 every class follows the scheme.
 //
 //   **A refusal cannot be forgotten.** The access refusal and the release-build
 //   refusal are handled by the shell, before the screen's own content renders.
@@ -29,13 +27,10 @@ import React from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   RefreshControl,
   ScrollView,
-  Text,
   View,
 } from 'react-native';
-import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
@@ -48,70 +43,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import type { ScreenAvailability, ScreenLoad } from '@/components/layout/screen-groups';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenListBody, type ScreenList } from '@/components/layout/screen-list';
-import { backOr } from '@/lib/platform/navigation';
-
-/** A themed header. Tokens rather than `bg-surface-card`, so dark mode is real. */
-export function CommunityHeader({
-  title,
-  subtitle,
-  showBack = true,
-  onBack,
-  right,
-}: {
-  title: string;
-  subtitle?: string;
-  showBack?: boolean;
-  onBack?: () => void;
-  right?: React.ReactNode;
-}) {
-  const { tokens } = useTheme();
-
-  return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderBottomColor: tokens.color.border.default,
-      }}
-      className="flex-row items-center border-b px-2 py-2.5"
-    >
-      {showBack ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={onBack ?? (() => backOr())}
-          hitSlop={8}
-          className="w-11 h-11 items-center justify-center"
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </Pressable>
-      ) : (
-        <View className="w-3" />
-      )}
-
-      <View className="flex-1 mx-1">
-        <Text
-          accessibilityRole="header"
-          style={{ color: tokens.color.text.primary }}
-          className="text-base font-bold tracking-tight"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-semibold"
-            numberOfLines={1}
-          >
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-
-      {right ?? <View className="w-11" />}
-    </View>
-  );
-}
+import { ScreenHeader, type HeaderAction } from '@/components/ScreenHeader';
 
 /** Whether a community screen's feature is here at all (FSOLID-005). */
 export interface CommunityAvailability extends ScreenAvailability {
@@ -149,7 +81,8 @@ export interface CommunityScreenProps<T = unknown> {
   availability?: CommunityAvailability;
   /** What the screen's data is doing. */
   load?: ScreenLoad;
-  headerRight?: React.ReactNode;
+  /** Icon actions on the right of the header. */
+  headerActions?: HeaderAction[];
   showBack?: boolean;
   /** Rendered outside the scroll view, pinned under the header. */
   sticky?: React.ReactNode;
@@ -178,7 +111,7 @@ export function CommunityScreen<T = unknown>({
   subtitle,
   availability = {},
   load = {},
-  headerRight,
+  headerActions,
   showBack = true,
   sticky,
   footer,
@@ -213,9 +146,9 @@ export function CommunityScreen<T = unknown>({
   const frame = (content: React.ReactNode) => (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <CommunityHeader title={title} subtitle={subtitle} showBack={showBack} right={headerRight} />
+      <ScreenHeader title={title} subtitle={subtitle} showBack={showBack} actions={headerActions} />
       {content}
     </SafeAreaView>
   );

@@ -16,7 +16,7 @@ export default function AboutSettingsScreen() {
   const bottomInset = useBottomInset();
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="About" />
       <ScrollEndScrollView className="flex-1 px-4 pt-4"
         contentContainerStyle={{ paddingBottom: bottomInset }}>

@@ -27,6 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import type { CommunityId, CommunityRef, StatisticsPeriod } from '@/types/community-directory';
 import { useCommunityComparison, useCommunityContext } from '@/hooks/communities';
@@ -41,7 +42,6 @@ import {
   StatisticsPeriodSelector,
   communityOriginLabel,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 
 /** Three. See the header. */
 const MAX_COMPARED = 3;
@@ -98,33 +98,10 @@ export default function CommunityCompareScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="Compare communities" subtitle={`Up to ${MAX_COMPARED}, side by side`} />
 
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-lg font-bold"
-          >
-            Compare communities
-          </Text>
-          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
-            Up to {MAX_COMPARED}, side by side
-          </Text>
-        </View>
-      </View>
-
-      <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}>
+      <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
         {/* Chosen communities */}
         <View className="mb-4">
           <Text

@@ -33,7 +33,6 @@ import React, { useCallback, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { ListEmpty, ListState } from '@/components/ListState';
@@ -111,7 +110,7 @@ export default function BlockedUsersScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Blocked Users" showBack />
 
       {/* Still three states, now drawn by the shared list state (FARCH-007, 27 Nov
@@ -168,6 +167,6 @@ export default function BlockedUsersScreen() {
           )}
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }

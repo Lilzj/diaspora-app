@@ -53,7 +53,7 @@ import { RatingDisplay } from '@/components/RatingDisplay';
 import { ReviewCard } from '@/components/ReviewCard';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { fixedColours } from '@/design-system';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ReportModal } from '@/components/ReportModal';
 import { ProviderNotificationModal } from '@/components/ProviderNotificationModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -297,52 +297,15 @@ export default function ProviderDetailScreen() {
   const handleShare = () => Share.share({ message: `Check out ${provider.name} on Diaspora!` });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScrollEndScrollView
         showsVerticalScrollIndicator={false}
         activeTab="discover"
         onBottomNavVisibilityChange={setIsBottomNavVisible}
         contentContainerStyle={{ paddingBottom: isBottomNavVisible ? 160 : 100 }}
       >
-        {/* Cover */}
-        <View className="relative">
-          <ProviderImage media={provider.coverMedia} width="100%" height={300} />
-          <View className="absolute top-0 left-0 right-0">
-            <SafeAreaView edges={['top']}>
-              <View className="flex-row items-center justify-between px-4 pt-2">
-                <TouchableOpacity
-                  onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
-                  className="w-10 h-10 rounded-full bg-black/30 items-center justify-center"
-                >
-                  <Icon name="arrow-back" size="md" color={fixedColours.white} />
-                </TouchableOpacity>
-                <View className="flex-row">
-                  <TouchableOpacity
-                    onPress={handleToggleSave}
-                    disabled={savePending}
-                    accessibilityRole="button"
-                    accessibilityLabel={isSaved ? 'Remove from saved' : 'Save this business'}
-                    className="w-10 h-10 rounded-full bg-black/30 items-center justify-center mr-2"
-                  >
-                    <Icon
-                      name={isSaved ? 'heart' : 'heart-outline'}
-                      size="sm"
-                      color={fixedColours.white}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={handleShare}
-                    accessibilityRole="button"
-                    accessibilityLabel="Share this business"
-                    className="w-10 h-10 rounded-full bg-black/30 items-center justify-center"
-                  >
-                    <Icon name="share-outline" size="sm" color={fixedColours.white} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </SafeAreaView>
-          </View>
-        </View>
+        {/* Cover. It runs up under the status bar; the header floats over it. */}
+        <ProviderImage media={provider.coverMedia} width="100%" height={300} />
 
         <View className="bg-surface-card rounded-t-3xl -mt-6 pt-6 px-6">
           {/* Title & verification. `verification.isVerified` is the server's own
@@ -589,6 +552,21 @@ export default function ProviderDetailScreen() {
         providerId={provider.providerId}
         providerName={provider.name}
       />
-    </SafeAreaView>
+      {/* Last, so it floats over the cover. No title: the page names the business. */}
+      <ScreenHeader
+        transparent
+        showBack
+        actions={[
+          {
+            icon: isSaved ? 'heart' : 'heart-outline',
+            label: isSaved ? 'Remove from saved' : 'Save this business',
+            selected: isSaved,
+            disabled: savePending,
+            onPress: handleToggleSave,
+          },
+          { icon: 'share-outline', label: 'Share this business', onPress: handleShare },
+        ]}
+      />
+    </View>
   );
 }

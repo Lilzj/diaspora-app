@@ -23,7 +23,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
@@ -205,17 +204,17 @@ export default function RoutePlanningScreen() {
 
   if (!destination) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
+      <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
         <ScreenHeader title="Directions" />
         <View className="px-4 pt-4">
           <MapErrorState kind="invalid-coordinates" />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
+    <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Directions" />
 
       <View style={{ height: 260 }}>
@@ -424,6 +423,6 @@ export default function RoutePlanningScreen() {
           </View>
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

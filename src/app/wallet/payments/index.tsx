@@ -72,7 +72,7 @@ export default function PaymentHistoryScreen() {
 
   if (!refusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Payments" showBack />
         <AccessGate refusal={refusal} />
       </SafeAreaView>
@@ -84,7 +84,7 @@ export default function PaymentHistoryScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Payments" showBack />
 

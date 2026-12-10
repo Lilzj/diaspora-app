@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Linking } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -224,23 +224,19 @@ export default function DonationCausesScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader
         title="Charitable Causes"
         showBack
-        rightAction={
+        textAction={{
           // "Post a Cause" described a submission this screen could not make.
           // "Raise a cause" describes what the sheet behind it now does:
           // explains where causes come from, and opens the campaign flow that
-          // creates one.
-          <Button
-            label="Raise a cause"
-            icon="add"
-            size="sm"
-            fullWidth={false}
-            onPress={() => setPostCauseVisible(true)}
-          />
-        }
+          // creates one. A quiet word rather than an amber button (Wave 2f):
+          // this screen is for supporting causes, and raising one is a step away.
+          label: 'Raise a cause',
+          onPress: () => setPostCauseVisible(true),
+        }}
       />
 
       {/* Hero Banner */}
@@ -570,6 +566,6 @@ export default function DonationCausesScreen() {
           </>
         )}
       </ModalScreen>
-    </SafeAreaView>
+    </View>
   );
 }

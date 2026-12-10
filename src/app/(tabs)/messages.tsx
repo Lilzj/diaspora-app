@@ -6,7 +6,7 @@
 import React, { useEffect, useCallback, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import {
-  View, Text, TouchableOpacity, RefreshControl,
+  View, Text, RefreshControl,
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,9 +27,10 @@ import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Skeleton } from '@/components/Skeleton';
 import type { Conversation, InboxFilter } from '@/types/conversation';
-import { fixedColours, palettes } from '@/design-system';
+import { palettes } from '@/design-system';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 
 export default function MessagesScreen() {
@@ -185,43 +186,27 @@ export default function MessagesScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Header */}
-      <View className="bg-surface-card px-4 py-4 border-b border-faint"
-        style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 }}>
-        <View className="flex-row items-center justify-between mb-3">
-          <View>
-            <Text className="text-xl font-bold text-content-primary">Messages</Text>
-            {totalUnread > 0 && (
-              <Text className="text-xs font-semibold text-warning-default">{totalUnread} unread</Text>
-            )}
-          </View>
-          <View className="flex-row gap-2">
-            {requests.length > 0 && (
-              <TouchableOpacity
-                onPress={() => router.push('/conversation/request')}
-                className="flex-row items-center gap-1 bg-surface-muted border border-subtle rounded-xl px-3 py-2"
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`Message requests, ${requests.length}`}
-              >
-                <Icon name="mail-unread-outline" size="xs" tone="warning" />
-                <Text className="text-xs font-bold text-warning-default">{requests.length}</Text>
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              onPress={() => router.push('/conversation/archived')}
-              className="w-10 h-10 bg-surface-muted border border-subtle rounded-full items-center justify-center"
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="Archived conversations"
-            >
-              <Icon name="archive-outline" size="xs" tone="primary" />
-            </TouchableOpacity>
-          </View>
-        </View>
+    <View className="flex-1 bg-surface-background">
+      {/* The request count is in the action's label, and shown on the Requests filter below. */}
+      <ScreenHeader
+        variant="large"
+        title="Messages"
+        subtitle={totalUnread > 0 ? `${totalUnread} unread` : undefined}
+        showBack={false}
+        actions={[
+          ...(requests.length > 0
+            ? [{
+                icon: 'mail-unread-outline' as const,
+                label: `Message requests, ${requests.length}`,
+                onPress: () => router.push('/conversation/request'),
+              }]
+            : []),
+          { icon: 'archive-outline', label: 'Archived conversations', onPress: () => router.push('/conversation/archived') },
+        ]}
+      />
 
-        {/* Search */}
+      {/* Search */}
+      <View className="px-4 pb-3">
         <Input
           variant="search"
           value={searchQuery}
@@ -297,6 +282,6 @@ export default function MessagesScreen() {
           ItemSeparatorComponent={undefined}
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }

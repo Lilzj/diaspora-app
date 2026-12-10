@@ -28,7 +28,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
@@ -169,15 +168,11 @@ export default function TrustCenterScreen() {
   const accountState = user?.accountState || 'LimitedAccess';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <ScreenHeader 
-        title="Trust & Safety Center" 
-        showBack 
-        rightAction={
-          <TouchableOpacity onPress={() => router.push('/profile/community-guidelines')} className="p-2">
-            <Text className="text-xs font-bold text-primary-500 uppercase">Guidelines</Text>
-          </TouchableOpacity>
-        }
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader
+        title="Trust & Safety Center"
+        showBack
+        actions={[{ icon: 'book-outline', label: 'Community guidelines', onPress: () => router.push('/profile/community-guidelines') }]}
       />
 
       <ScrollEndScrollView className="flex-1" showsVerticalScrollIndicator={false} activeTab="profile">
@@ -521,6 +516,6 @@ export default function TrustCenterScreen() {
         </View>
 
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

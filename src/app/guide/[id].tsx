@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, TouchableOpacity, FlatList, Share, ScrollView, KeyboardAvoidingView, ActivityIndicator, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, StyleSheet, FlatList, Share, ScrollView, KeyboardAvoidingView, ActivityIndicator, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
 import { readingThemeStyle } from '@/components/guides/reading-theme';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -70,11 +70,11 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
-import { Icon, iconToneColour, type IconTone } from '@/components/Icon';
+import { Icon, iconToneColour, type IconName, type IconTone } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
-import { fixedColours, palettes, schemeColours, useThemeTokens } from '@/design-system';
+import { palettes, schemeColours } from '@/design-system';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -84,7 +84,8 @@ export default function GuideReaderScreen() {
   // The author removes their guide and never reports it (13 Oct 2026). The
   // guide's `authorId` is a real user id, unlike a listing's seller id.
   const viewerId = useAuthStore((state) => state.user?.userId ?? null);
-  const tokens = useThemeTokens();
+  // The reader's bar pads the status bar itself, as ScreenHeader does.
+  const insetTop = React.useContext(SafeAreaInsetsContext)?.top ?? 0;
   const { id } = useLocalSearchParams<{ id: string }>();
 
   /**
@@ -400,7 +401,7 @@ export default function GuideReaderScreen() {
     // In reading mode the theme's scheme for the whole screen, its status bar included.
     <View style={[{ flex: 1 }, reading.vars]}>
     <FocusedStatusBar style={reading.statusBar} />
-    <SafeAreaView className={`flex-1 relative ${getThemeBg()}`} edges={['top']}>
+    <View className={`flex-1 relative ${getThemeBg()}`}>
 
       {/* Sticky Table of Contents Button (Bottom-Right) */}
       <TouchableOpacity
@@ -411,48 +412,18 @@ export default function GuideReaderScreen() {
         <Icon name="list-outline" size="sm" {...readerTone('inverse')} />
       </TouchableOpacity>
 
-      {/* Sticky Header Navigation Bar */}
-      <View className={`px-6 py-3.5 border-b border-faint flex-row justify-between items-center bg-surface-card ${getThemeBg()}`}>
-        <View className="flex-row items-center flex-1 mr-3">
-          <TouchableOpacity
-            onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
-            className="w-9 h-9 items-center justify-center bg-surface-muted rounded-full mr-2.5 active:scale-95"
-          >
-            <Icon name="arrow-back" size="md" tone="primary" color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[800]) : undefined} />
-          </TouchableOpacity>
-          <Text className={`text-sm font-bold tracking-tight ${getThemeTitleColor()} flex-1`} numberOfLines={1}>
+      {/* The reader's own bar, not ScreenHeader: in reading mode its page, title and icons take
+          the reading theme, and an IconButton's icon takes the app's scheme (VI-085). Drawn to the
+          same measure, 48 dp buttons in a 56 dp bar, and it pads the status bar itself. */}
+      <View style={{ paddingTop: insetTop, borderBottomWidth: StyleSheet.hairlineWidth }} className={`border-subtle ${getThemeBg()}`}>
+        <View className="min-h-14 flex-row items-center px-2">
+          <ReaderButton icon="arrow-back" label="Go back" onPress={() => backOr()} tone={readerTone('primary')} />
+          <Text accessibilityRole="header" className={`flex-1 px-2 text-heading-md font-semibold ${getThemeTitleColor()}`} numberOfLines={1}>
             {guide.title}
           </Text>
-        </View>
-        
-        <View className="flex-row items-center gap-2">
-          {/* On, the selected-chip fill, never amber (OD-7). Not an `IconButton`: the reader's
-              `vars` reach classes but not an icon's colour prop, so the colour is chosen here. */}
-          <TouchableOpacity
-            onPress={() => setIsReadingMode(!isReadingMode)}
-            accessibilityRole="button"
-            accessibilityLabel="Reading mode"
-            accessibilityState={{ selected: isReadingMode }}
-            className={`w-9 h-9 rounded-full items-center justify-center ${isReadingMode ? 'bg-selection-chip' : 'bg-surface-muted'}`}
-          >
-            <Icon name="book-outline" size="md" color={isReadingMode ? schemeColours[readingTheme === 'dark' ? 'dark' : 'light']['on-selection-chip'] : tokens.color.text.secondary} />
-          </TouchableOpacity>
-          
-          <TouchableOpacity
-            onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share guide"
-            className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:scale-95"
-          >
-            <Icon name="share-social-outline" size="md" tone="secondary" color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : undefined} />
-          </TouchableOpacity>
-          
-          {!isAuthor ? (
-            <TouchableOpacity
-              onPress={handleReport} accessibilityRole="button" accessibilityLabel="Report guide"
-              className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center active:scale-95"
-            >
-              <Icon name="alert-circle-outline" size="md" tone="secondary" color={isReadingMode ? (readingTheme === 'dark' ? fixedColours.white : palettes.neutral[600]) : undefined} />
-            </TouchableOpacity>
-          ) : null}
+          <ReaderButton icon="book-outline" label="Reading mode" selected={isReadingMode} onPress={() => setIsReadingMode(!isReadingMode)} tone={readerTone(isReadingMode ? 'on-selection-chip' : 'primary')} />
+          <ReaderButton icon="share-social-outline" label="Share guide" onPress={handleShare} tone={readerTone('primary')} />
+          {!isAuthor ? <ReaderButton icon="alert-circle-outline" label="Report guide" onPress={handleReport} tone={readerTone('primary')} /> : null}
         </View>
       </View>
 
@@ -972,7 +943,32 @@ export default function GuideReaderScreen() {
           })
         }
       />
-    </SafeAreaView>
     </View>
+    </View>
+  );
+}
+
+/**
+ * A button on the reader's bar: `IconButton`'s ghost `lg`, 48 dp with a 24 px icon, and on, the
+ * selected-chip fill, never amber (OD-7). Its own because the icon takes the reading theme's
+ * colour (`readerTone`), which `IconButton` cannot be given.
+ */
+function ReaderButton({ icon, label, onPress, tone, selected }: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  tone: { tone: IconTone; color?: string };
+  selected?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      className={`w-12 h-12 rounded-full items-center justify-center ${selected ? 'bg-selection-chip' : 'active:bg-surface-muted'}`}
+    >
+      <Icon name={icon} size="md" {...tone} />
+    </Pressable>
   );
 }

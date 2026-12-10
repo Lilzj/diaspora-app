@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Slot, usePathname, router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useKnowledgeSearchStore } from '@/store/knowledge-search';
 import { Button } from '@/components/Button';
@@ -10,6 +9,7 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { Icon, type IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Sheet } from '@/components/overlays/AppModal';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Tabs } from '@/components/Tabs';
 import { useThemeTokens } from '@/design-system';
 import { useGuideCategories } from '@/hooks/guides';
@@ -100,18 +100,16 @@ export default function KnowledgeLayout() {
 
   return (
     <FeatureGate featureName="Knowledge Hub">
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
-      {/* Search Header */}
-      <View className="px-6 pt-4 pb-2">
-        <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-2xl font-bold text-content-primary tracking-tight">Knowledge Hub</Text>
-          {(searchQuery || selectedCountry || selectedCategory) && (
-            <TouchableOpacity onPress={resetFilters} className="bg-surface-muted px-2.5 py-1 rounded-lg">
-              <Text className="text-[11px] font-bold text-content-muted uppercase">Clear All</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+      <View className="flex-1 bg-surface-card">
+      <ScreenHeader
+        variant="large"
+        title="Knowledge Hub"
+        showBack={false}
+        textAction={searchQuery || selectedCountry || selectedCategory ? { label: 'Clear all', onPress: resetFilters } : undefined}
+      />
 
+      {/* Search Header */}
+      <View className="px-6 pb-2">
         {/* Dedicated Search Input Bar */}
         <Input
           variant="search"
@@ -288,7 +286,7 @@ export default function KnowledgeLayout() {
           ))}
         </ScrollView>
       </Sheet>
-      </SafeAreaView>
+      </View>
     </FeatureGate>
   );
 }

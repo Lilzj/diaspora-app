@@ -80,6 +80,16 @@ export default function PhoneVerificationScreen() {
     .filter((field) => !field.ok)
     .map((field) => field.label);
 
+  /** Each step's title, in the header: one title per screen (VI-041), not a bar title over a large one. */
+  const header: Record<Step, { title: string; subtitle?: string }> = {
+    display: { title: 'Your phone number' },
+    request: {
+      title: 'Change your number',
+      subtitle: 'We will send a 6-digit code by SMS to confirm you can receive messages on the new number.',
+    },
+    verify: { title: 'Enter the code', subtitle: `Enter the 6-digit code sent to ${phoneNumber}` },
+  };
+
   /**
    * A number that is there and will not do.
    *
@@ -124,8 +134,8 @@ export default function PhoneVerificationScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
-      <ScreenHeader title="Phone Verification" showBack />
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader variant="large" title={header[step].title} subtitle={header[step].subtitle} />
 
       {/* A plain ScrollView is not enough on Android 15+: the window never
           resizes for the keyboard, so the viewport stays full height and the
@@ -133,9 +143,6 @@ export default function PhoneVerificationScreen() {
       <KeyboardAwareScrollView className="flex-1 p-6" contentContainerStyle={{ paddingBottom: 40 }}>
         {step === 'display' ? (
           <View>
-            <Text className="text-2xl font-bold text-content-primary tracking-tight mb-2">
-              Your phone number
-            </Text>
             <Text className="text-sm text-content-muted leading-relaxed mb-6">
               Your number is how you sign in. It also secures your sessions and is required before
               you can post jobs or sell in the marketplace.
@@ -161,12 +168,6 @@ export default function PhoneVerificationScreen() {
 
         {step === 'request' ? (
           <View>
-            <Text className="text-2xl font-bold text-content-primary mb-2">Change your number</Text>
-            <Text className="text-sm text-content-muted mb-6 leading-relaxed">
-              We will send a 6-digit code by SMS to confirm you can receive messages on the new
-              number.
-            </Text>
-
             <PhoneInputWithCode
               label="New phone number"
               value={phoneNumber}
@@ -202,12 +203,6 @@ export default function PhoneVerificationScreen() {
 
         {step === 'verify' ? (
           <View>
-            <Text className="text-2xl font-bold text-content-primary mb-2">Enter the code</Text>
-            <Text className="text-sm text-content-muted mb-6 leading-relaxed">
-              Enter the 6-digit code sent to{' '}
-              <Text className="font-bold text-content-strong">{phoneNumber}</Text>
-            </Text>
-
             <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
               Verification code
             </Text>

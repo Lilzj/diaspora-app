@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { router } from 'expo-router';
 import { backOr } from '@/lib/platform/navigation';
 
@@ -49,17 +49,8 @@ import { backOr } from '@/lib/platform/navigation';
 
 export default function ReleaseNotesScreen() {
   return (
-    <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
-      {/* Header */}
-      <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back" className="mr-3">
-          <Icon name="arrow-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <View>
-          <Text className="text-xl font-bold text-content-primary tracking-tight">Release Notes</Text>
-          <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider">What&apos;s New</Text>
-        </View>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Release Notes" subtitle="What's New" />
 
       <ScrollEndScrollView className="flex-1 px-6 pt-5" showsVerticalScrollIndicator={false}>
         <View className="items-center bg-surface-card rounded-3xl border border-subtle p-6 py-10">
@@ -87,6 +78,6 @@ export default function ReleaseNotesScreen() {
 
         <View className="h-2" />
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -23,10 +23,11 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
 import { useAnalyticsDefinitions } from '@/hooks/analytics';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
-import { AnalyticsHeader, AnalyticsSection } from '@/components/analytics';
+import { AnalyticsSection } from '@/components/analytics';
 import type { AnalyticsDefinition } from '@/types/analytics';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { ScreenHeader } from '@/components/ScreenHeader';
 
 const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 'ok' | 'partial' | 'gap' }> =
   {
@@ -87,9 +88,9 @@ export default function AnalyticsDefinitionsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <AnalyticsHeader title="What the figures mean" subtitle={`${counts.total} definitions`} />
+      <ScreenHeader title="What the figures mean" subtitle={`${counts.total} definitions`} showBack />
 
       <View className="px-5 pt-4">
         <Input

@@ -132,7 +132,7 @@ export default function CommunityDeletionReviewScreen() {
   };
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <ScreenHeader onBack={() => backOr()} title="Communities asked to close" />
 
       <ScrollEndScrollView

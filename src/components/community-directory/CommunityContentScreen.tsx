@@ -18,10 +18,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import { useCommunity, useCommunityContext } from '@/hooks/communities';
@@ -30,9 +30,8 @@ import { trackCommunityEvent } from '@/lib/community/analytics';
 import { CommunityContentSection, DOMAIN_LABELS } from './CommunityContentSection';
 import { CommunityFilterBar } from './CommunitySelector';
 import { CommunityOfflineBanner, CommunityUnavailablePanel } from './CommunityStatePanels';
-import { CommunityAvatar, communityOriginLabel } from './CommunityIdentity';
+import { communityOriginLabel } from './CommunityIdentity';
 import { MultiCommunityGapNotice } from './MultiCommunityGapNotice';
-import { backOr } from '@/lib/platform/navigation';
 
 /** Which §63 event each domain emits when its list is opened. */
 const DOMAIN_EVENTS: Record<CommunityContentDomain, Parameters<typeof trackCommunityEvent>[0]> = {
@@ -67,41 +66,11 @@ export function CommunityContentScreen({ domain }: { domain: CommunityContentDom
   const canProject = Boolean(community.data?.origin.countryCode);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      {/* Header */}
-      <View className="flex-row items-center px-4 pt-2 pb-2">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-
-        {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-            numberOfLines={1}
-          >
-            {labels.title}
-          </Text>
-          {community.data ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {community.data.name} · {communityOriginLabel(community.data)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader
+        title={labels.title}
+        subtitle={community.data ? `${community.data.name} · ${communityOriginLabel(community.data)}` : undefined}
+      />
 
       {/* §15's one filter model, on every scoped list. */}
       <CommunityFilterBar compact />

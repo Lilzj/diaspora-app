@@ -19,7 +19,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { getProviderStatus } from '@/lib/maps/providers/registry';
@@ -42,7 +41,7 @@ export default function MapDiagnosticsScreen() {
   const flags = getMapFeatureFlags();
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
+    <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Map diagnostics" />
 
       <View
@@ -229,7 +228,7 @@ export default function MapDiagnosticsScreen() {
             ))
           : null}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

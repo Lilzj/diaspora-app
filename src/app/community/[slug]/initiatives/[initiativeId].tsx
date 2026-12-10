@@ -20,7 +20,7 @@ import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import {
   useCommunity,
@@ -140,29 +140,14 @@ export default function CommunityInitiativeRoute() {
   const unnamed = item ? Math.max(0, item.participantCount - visibleParticipants.length) : 0;
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr(`/community/${slug}/initiatives`)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <Text
-          accessibilityRole="header"
-          style={{ color: tokens.color.text.primary }}
-          className="text-base font-bold ml-2 flex-1"
-          numberOfLines={1}
-        >
-          {item?.title ?? 'Initiative'}
-        </Text>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader
+        title={item?.title ?? 'Initiative'}
+        onBack={() => backOr(`/community/${slug}/initiatives`)}
+      />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 48 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
         {community.isLoading || initiative.isLoading ? (

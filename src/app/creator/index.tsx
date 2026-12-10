@@ -47,10 +47,10 @@
 // ── The header ───────────────────────────────────────────────────────────────
 //
 // The profile icon that used to sit top-right is gone; it opened the creator
-// profile, which is what the Profile tab is for, and the header now carries
-// Studio's content-health badge instead. That badge is the one thing on this
-// screen that is genuinely urgent, and it was previously two taps away on a
-// route most members never found.
+// profile, which is what the Profile tab is for. Studio's content-health badge
+// took its place, and since Wave 2f heads Overview instead: a score is not a
+// header action. It is the one thing on this screen that is genuinely urgent,
+// and it was previously two taps away on a route most members never found.
 //
 // ── What this merge deliberately did not do ──────────────────────────────────
 //
@@ -277,36 +277,6 @@ export default function CreatorStudioScreen() {
       // The Workspace timeline pages, so the screen is one FlashList (FARCH-004).
       list={{ ...workspace.list }}
       showBack
-      // ── The health badge only appears when something was assessed ──────
-      //
-      // `getHealthStats()` reads `store/content-management`, which is now filled
-      // from the four `/mine` routes rather than from `mockCreatorContent`. An
-      // empty list used to score **100**, and this badge rendered that as a
-      // green "100%" beside the title: a perfect audit of nothing, on every
-      // account, for members who had published nothing.
-      //
-      // The gate is `assessed`, not `items.length`. Now that the list is real,
-      // a member with published items and no health data would otherwise be
-      // graded 0% — a failing mark for content nothing examined, which is the
-      // same fabrication pointing the other way. Nothing computes content
-      // health on this platform, so in practice this badge does not appear.
-      headerRight={
-        healthStats.assessed > 0 ? (
-          <ContentHealthBadge
-            score={healthStats.overallScore}
-            status={
-              healthStats.actionRequired > 0
-                ? 'action_required'
-                : healthStats.needsAttention > 0
-                  ? 'needs_attention'
-                  : 'healthy'
-            }
-            recommendationCount={healthStats.needsAttention + healthStats.actionRequired}
-            onPress={() => setHealthCentreOpen(true)}
-            showDetails={false}
-          />
-        ) : undefined
-      }
       sticky={
         <View
           style={{
@@ -344,6 +314,31 @@ export default function CreatorStudioScreen() {
     >
       <View className="px-5 pt-5">
         {/* ═══ OVERVIEW ═════════════════════════════════════════════════════ */}
+        {/* ── Content health ───────────────────────────────────────────────
+            A score, not an action, so it heads Overview rather than the header
+            (Wave 2f). Gated on `assessed`, not `items.length`: the store behind
+            `getHealthStats()` is filled from the four `/mine` routes, an empty
+            list once scored a green "100%" (a perfect audit of nothing), and
+            content nothing examined would be graded 0%, the same fabrication
+            pointing the other way. Nothing computes content health on this
+            platform, so in practice this does not appear. */}
+        {section === 'overview' && healthStats.assessed > 0 ? (
+          <View className="items-start mb-4">
+            <ContentHealthBadge
+              score={healthStats.overallScore}
+              status={
+                healthStats.actionRequired > 0
+                  ? 'action_required'
+                  : healthStats.needsAttention > 0
+                    ? 'needs_attention'
+                    : 'healthy'
+              }
+              recommendationCount={healthStats.needsAttention + healthStats.actionRequired}
+              onPress={() => setHealthCentreOpen(true)}
+              showDetails={false}
+            />
+          </View>
+        ) : null}
         {/* ── What this used to claim, and why it was wrong ────────────────
             It rendered `<CreatorGapUnavailable gapKey="profile" />`, which draws
             *"Creator profile and status projection — Diaspora cannot do this

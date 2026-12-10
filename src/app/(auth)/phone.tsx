@@ -93,8 +93,8 @@ export default function PhoneScreen() {
    */
   if (!residence || !callingCode) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card">
-        <ScreenHeader title="Your phone number" showBack />
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+        <ScreenHeader variant="large" title="Your phone number" />
         <View className="px-6 pt-4" accessibilityRole="alert">
           <Text className="text-error-default text-sm font-semibold">
             We do not have your country of residence yet.
@@ -108,8 +108,15 @@ export default function PhoneScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="Your phone number" showBack />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      {/* The number is **not** how you sign in — that is the email address and
+          password collected on the previous step. A line here survived the move and
+          told every new member the wrong thing about their own credential. */}
+      <ScreenHeader
+        variant="large"
+        title="Your phone number"
+        subtitle="We'll send a verification code to this number to confirm you can receive messages on it."
+      />
 
       {/* The scroll container is what keeps the Continue button reachable when
           the keyboard is open — see the note on `login.tsx`, where its absence
@@ -118,15 +125,7 @@ export default function PhoneScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6">
-          <Text className="text-base text-content-muted mb-8 leading-relaxed">
-            {/* It is **not** how you sign in — that is the email address and password
-                collected on the previous step. This line survived the move and told
-                every new member the wrong thing about their own credential. */}
-            We'll send a verification code to this number to confirm you can receive
-            messages on it.
-          </Text>
-
+        <View className="px-6 pt-5">
           <Text className="text-sm font-semibold text-content-secondary mb-2">
             {residence.name} phone number
           </Text>

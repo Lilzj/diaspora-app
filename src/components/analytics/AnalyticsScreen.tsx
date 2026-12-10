@@ -7,8 +7,9 @@
 // consequences that matter more than the saved lines — the same three
 // `CreatorScreen` found in Phase 7, plus one specific to this phase:
 //
-//   **Dark mode actually works.** The shared `<ScreenHeader>` is hard-coded
-//   `bg-surface-card`. This shell draws its own header from tokens.
+//   **One header.** The shell draws the shared `<ScreenHeader>`, with the
+//   subtitle. It drew its own copy until Wave 2f (VI-009), from when the shared
+//   one could not follow dark mode; since Wave 1 every class follows the scheme.
 //
 //   **A refusal cannot be forgotten.** The access refusal and the release-build
 //   refusal are handled before the screen's own content renders, so a screen
@@ -35,8 +36,6 @@
 import React from 'react';
 import {
   ActivityIndicator,
-  Platform,
-  Pressable,
   RefreshControl,
   ScrollView,
   Text,
@@ -46,7 +45,6 @@ import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
 import { FinancialErrorView } from '@/components/financial';
-import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import type { ScreenAvailability, ScreenLoad } from '@/components/layout/screen-groups';
 import type { AnalyticsDataset } from '@/types/analytics';
@@ -55,70 +53,7 @@ import { AnalyticsGapUnavailable, AnalyticsProvenanceHeader, hasSuppressedMetric
 import { AnalyticsRefusal, AnalyticsSkeleton } from './AnalyticsPrimitives';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
-import { backOr } from '@/lib/platform/navigation';
-
-/** A themed header. Tokens rather than `bg-surface-card`, so dark mode is real. */
-export function AnalyticsHeader({
-  title,
-  subtitle,
-  showBack = true,
-  onBack,
-  right,
-}: {
-  title: string;
-  subtitle?: string;
-  showBack?: boolean;
-  onBack?: () => void;
-  right?: React.ReactNode;
-}) {
-  const { tokens } = useTheme();
-
-  return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderBottomColor: tokens.color.border.default,
-      }}
-      className="flex-row items-center border-b px-2 py-2.5"
-    >
-      {showBack ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={onBack ?? (() => backOr())}
-          hitSlop={8}
-          className="w-11 h-11 items-center justify-center"
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </Pressable>
-      ) : (
-        <View className="w-3" />
-      )}
-
-      <View className="flex-1 mx-1">
-        <Text
-          accessibilityRole="header"
-          style={{ color: tokens.color.text.primary }}
-          className="text-base font-bold tracking-tight"
-          numberOfLines={1}
-        >
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-semibold"
-            numberOfLines={1}
-          >
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-
-      {right ?? <View className="w-11" />}
-    </View>
-  );
-}
+import { ScreenHeader, type HeaderAction } from '@/components/ScreenHeader';
 
 export interface AnalyticsScreenProps {
   title: string;
@@ -138,7 +73,8 @@ export interface AnalyticsScreenProps {
   timezoneNote?: string | null;
   /** What the screen's data is doing. */
   load?: ScreenLoad;
-  headerRight?: React.ReactNode;
+  /** Icon actions on the right of the header. */
+  headerActions?: HeaderAction[];
   showBack?: boolean;
   /** Rendered outside the scroll view, pinned under the header. */
   sticky?: React.ReactNode;
@@ -153,7 +89,7 @@ export function AnalyticsScreen({
   availability = {},
   timezoneNote,
   load = {},
-  headerRight,
+  headerActions,
   scrollEndNavigation,
   showBack = true,
   sticky,
@@ -173,9 +109,9 @@ export function AnalyticsScreen({
   const frame = (content: React.ReactNode) => (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <AnalyticsHeader title={title} subtitle={subtitle} showBack={showBack} right={headerRight} />
+      <ScreenHeader title={title} subtitle={subtitle} showBack={showBack} actions={headerActions} />
       {content}
     </SafeAreaView>
   );
@@ -294,21 +230,5 @@ export function AnalyticsFetchingIndicator({ label }: { label: string }) {
         Updating {label}…
       </Text>
     </View>
-  );
-}
-
-/** The header action that opens the export sheet. */
-export function ExportHeaderButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Export these figures"
-      onPress={onPress}
-      hitSlop={8}
-      className="w-11 h-11 items-center justify-center"
-      style={{ marginRight: Platform.OS === 'android' ? 2 : 0 }}
-    >
-      <Icon name="download-outline" size="md" tone="primary" />
-    </Pressable>
   );
 }

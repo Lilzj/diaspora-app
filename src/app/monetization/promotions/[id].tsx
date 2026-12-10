@@ -540,7 +540,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title={title} showBack />
       {children}

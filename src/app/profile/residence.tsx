@@ -22,7 +22,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -30,14 +29,13 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ListState } from '@/components/ListState';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useNotification } from '@/providers/notification-provider';
 import { useResidenceEditor, useResidenceTimeline } from '@/hooks/residence';
 import { toIsoDay, type ResidenceWire } from '@/lib/location/residence';
 import { allCountries } from '@/lib/reference/countries';
 import { clearSightings, dismissSuggestion, suggestRelocation } from '@/lib/location/relocation-hint';
-import { backOr } from '@/lib/platform/navigation';
 
-import { Icon } from '@/components/Icon';
 type Mode = 'idle' | 'moving' | 'adding' | 'leaving';
 
 export default function ResidenceScreen() {
@@ -239,13 +237,8 @@ export default function ResidenceScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <Text className="text-2xl font-bold text-content-primary tracking-tight">Where you live</Text>
-      </View>
+    <View className="flex-1 bg-surface-card">
+      <ScreenHeader title="Where you live" />
 
       <KeyboardAwareScrollView
         className="flex-1"
@@ -462,7 +455,7 @@ export default function ResidenceScreen() {
           )}
         </ListState>
       </KeyboardAwareScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

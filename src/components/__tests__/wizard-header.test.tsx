@@ -7,7 +7,6 @@
  * step's own title.
  */
 import React from 'react';
-import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/design-system';
@@ -51,28 +50,35 @@ describe('WizardProgress', () => {
 });
 
 describe('WizardHeader', () => {
-  it('heads the screen with the step on it, under where the member is', () => {
+  it('heads the screen with the step on it, above where the member is', () => {
     themed(<WizardHeader name="Post a job" steps={STEPS} step={2} />);
 
     expect(screen.getByText('Where the work is')).toBeTruthy();
     expect(screen.getByText('Step 3 of 4')).toBeTruthy();
     expect(screen.queryByText('Details and pay')).toBeNull();
+
+    // The header owns the status bar's inset (Wave 2f), so it comes first: the
+    // progress above it would be drawn under the clock.
+    const drawn = JSON.stringify(screen.toJSON());
+    expect(drawn.indexOf('Where the work is')).toBeLessThan(drawn.indexOf('Step 3 of 4'));
   });
 
-  it('hands back and the right action to the screen header', () => {
+  it('hands back and the word action to the screen header', () => {
     const onBack = jest.fn();
+    const onSave = jest.fn();
     themed(
       <WizardHeader
         name="Register Hub"
         steps={STEPS}
         step={1}
         onBack={onBack}
-        rightAction={<Text>Save draft</Text>}
+        textAction={{ label: 'Save draft', onPress: onSave }}
       />
     );
 
     fireEvent.press(screen.getByLabelText('Go back'));
     expect(onBack).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Save draft')).toBeTruthy();
+    fireEvent.press(screen.getByText('Save draft'));
+    expect(onSave).toHaveBeenCalledTimes(1);
   });
 });

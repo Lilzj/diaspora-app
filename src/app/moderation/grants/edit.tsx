@@ -9,7 +9,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button } from '@/components/Button';
@@ -167,31 +166,31 @@ export default function GrantEditScreen() {
 
   if (id && isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit grant" />
         <View className="items-center py-16">
           <ActivityIndicator />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (id && !existing) {
     const { message, canRetry } = whyNotOpened(isRead, error);
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit grant" />
         <ListError
           {...message}
           onRetry={canRetry ? () => void refetch() : undefined}
           action={{ label: 'Back to grants', onPress: () => backOr('/moderation/grants') }}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={existing ? 'Edit grant' : 'New grant'} />
       <ScrollEndScrollView
         className="flex-1 px-5 pt-4"
@@ -332,6 +331,6 @@ export default function GrantEditScreen() {
           <Text className="text-xs font-bold text-content-muted">Cancel</Text>
         </TouchableOpacity>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

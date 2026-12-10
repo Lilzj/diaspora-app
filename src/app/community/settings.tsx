@@ -36,6 +36,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import type {
   CommunityMembershipVisibility,
@@ -56,7 +57,6 @@ import {
   MembershipStatePill,
   MultiCommunityGapNotice,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Toggle } from '@/components/Toggle';
@@ -147,28 +147,11 @@ export default function CommunitySettingsScreen() {
   }, [context.availableCommunities, context.interestedCommunityIds, context.myCommunityIds]);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <Text
-          accessibilityRole="header"
-          style={{ color: tokens.color.text.primary }}
-          className="text-lg font-bold ml-2 flex-1"
-        >
-          Community settings
-        </Text>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="Community settings" />
 
       <ScrollEndScrollView
-        endNavigation={false} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}>
+        endNavigation={false} contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
         {/* My communities */}
         <SectionCard
           title="My communities"

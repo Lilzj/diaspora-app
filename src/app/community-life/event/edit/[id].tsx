@@ -26,7 +26,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
@@ -133,10 +132,10 @@ export default function EditEventScreen() {
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit event" showBack onBack={() => backOr()} />
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -223,7 +222,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit event" showBack onBack={() => backOr(`/community-life/event/${eventId}`)} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -336,7 +335,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
           />
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

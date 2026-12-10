@@ -106,7 +106,7 @@ export default function ChangeEmailScreen() {
 
   if (sent) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Change email" />
         <View className="flex-1 px-6 pt-4 justify-between">
           <View testID="email-change-sent" accessibilityRole="summary">
@@ -131,7 +131,7 @@ export default function ChangeEmailScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Change email" />
 
       <KeyboardAwareScrollView

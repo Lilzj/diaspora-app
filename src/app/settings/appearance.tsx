@@ -56,7 +56,7 @@ export default function AppearanceSettingsScreen() {
 
   return (
     <SafeAreaView
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
       className="flex-1"
       style={{ backgroundColor: tokens.color.surface.background }}
     >

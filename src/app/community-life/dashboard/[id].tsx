@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import {
@@ -175,17 +175,11 @@ export default function OrganizationDashboardScreen() {
         gapDetail: "Organisation roles, dashboards and analytics are simulated. Diaspora's backend has no membership edge between a person and an organisation, so it cannot yet say who is allowed to approve a member.",
       }}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
-      headerRight={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Organisation profile"
-          hitSlop={10}
-          style={{ marginRight: 12 }}
-          onPress={() => router.push(`/community-life/org/${id}` as never)}
-        >
-          <Icon name="settings-outline" size="md" tone="primary" />
-        </Pressable>
-      }
+      // The organisation's building, as on the hub's Organisations tile: this
+      // opens its public page. It was a gear, which promised settings.
+      headerActions={[
+        { icon: 'business-outline', label: 'Organisation profile', onPress: () => router.push(`/community-life/org/${id}` as never) },
+      ]}
     >
       {!dashboard ? (
         <EmptyState

@@ -621,20 +621,19 @@ export default function PostScreen() {
   const currencySymbol = symbolFor(currency);
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
         name="Create Provider Listing"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}
-        rightAction={
-          <TouchableOpacity onPress={() => {
-              showToast({ type: 'success', title: 'Draft saved', message: 'It is on this phone. Find it in Creator Studio, under Drafts.' });
-              router.replace('/(tabs)');
-            }} className="p-2">
-            <Text className="text-xs font-bold text-content-faint uppercase">Save & Exit</Text>
-          </TouchableOpacity>
-        }
+        textAction={{
+          label: 'Save & exit',
+          onPress: () => {
+            showToast({ type: 'success', title: 'Draft saved', message: 'It is on this phone. Find it in Creator Studio, under Drafts.' });
+            router.replace('/(tabs)');
+          },
+        }}
       />
 
       <KeyboardAvoidingView

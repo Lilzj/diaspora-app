@@ -87,7 +87,7 @@ export default function MonetizationHomeScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
         <ScreenHeader title="Grow" showBack />
         <AccessGate refusal={readRefusal} />
@@ -99,7 +99,7 @@ export default function MonetizationHomeScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
         <ScreenHeader title="Grow" showBack />
         <FinancialErrorView error={error as FinancialError} onRetry={refetch} />
@@ -114,7 +114,7 @@ export default function MonetizationHomeScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Grow" showBack />
 

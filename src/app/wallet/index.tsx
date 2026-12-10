@@ -119,7 +119,7 @@ export default function WalletScreen() {
 
   if (!readRefusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Wallet" showBack />
         <AccessGate refusal={readRefusal} />
       </SafeAreaView>
@@ -158,21 +158,12 @@ export default function WalletScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader
         title="Wallet"
         showBack
-        rightAction={
-          <TouchableOpacity
-            onPress={() => router.push('/wallet/statement')}
-            className="w-12 h-12 items-center justify-center"
-            accessibilityRole="button"
-            accessibilityLabel="Statement"
-          >
-            <Icon name="receipt-outline" size="md" tone="primary" />
-          </TouchableOpacity>
-        }
+        actions={[{ icon: 'receipt-outline', label: 'Statement', onPress: () => router.push('/wallet/statement') }]}
       />
 
       <ScrollEndScrollView

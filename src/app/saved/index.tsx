@@ -18,14 +18,13 @@
 
 import React, { useEffect } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useBookmarkedGuides } from '@/hooks/guides';
-import { backOr } from '@/lib/platform/navigation';
 import { useSavedStore } from '@/store/saved';
 import { SAVED_COLLECTION_CONFIG, type SavedContentType } from '@/types/saved';
 
@@ -70,18 +69,8 @@ export default function SavedScreen() {
   const isBusy = (!isLoaded && isLoading) || guides.isLoading;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity
-          onPress={() => backOr()}
-          className="mr-4"
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-        >
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <Text className="text-2xl font-bold text-content-primary tracking-tight">Saved</Text>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Saved" />
 
       <ScrollEndScrollView
         className="flex-1 px-6 pt-5"
@@ -131,6 +120,6 @@ export default function SavedScreen() {
           );
         })}
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

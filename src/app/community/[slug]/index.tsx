@@ -63,7 +63,7 @@ import {
 } from '@/components/community-directory';
 import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { backOr } from '@/lib/platform/navigation';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 
@@ -162,8 +162,8 @@ export default function CommunityProfileScreen() {
 
   if (!community.data || community.unavailable) {
     return (
-      <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-        <ScreenHeader onBack={() => backOr()} title="Community" />
+      <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+        <ScreenHeader title="Community" />
         <CommunityUnavailablePanel
           reason={community.unavailable ?? 'not-found'}
           subject="this community"
@@ -186,10 +186,10 @@ export default function CommunityProfileScreen() {
   const showModerationLink = canPerform('view-moderation-queue', capabilities.data);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <ScreenHeader onBack={() => backOr()} title={record.name} />
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title={record.name} />
 
-      <ScrollEndScrollView contentContainerStyle={{ paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>
         {!isOnline ? (
           <View className="px-4 mb-3">
             <CommunityOfflineBanner savedAt={context.hydratedFrom} />
@@ -660,31 +660,6 @@ export default function CommunityProfileScreen() {
 // ═════════════════════════════════════════════════════════════════════════════
 // Local pieces
 // ═════════════════════════════════════════════════════════════════════════════
-
-function ScreenHeader({ onBack, title }: { onBack: () => void; title: string }) {
-  const { tokens } = useTheme();
-
-  return (
-    <View className="flex-row items-center px-4 pt-2 pb-3">
-      <TouchableOpacity
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        onPress={onBack}
-        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-      >
-        <Icon name="chevron-back" size="md" tone="primary" />
-      </TouchableOpacity>
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold ml-2 flex-1"
-        numberOfLines={1}
-      >
-        {title}
-      </Text>
-    </View>
-  );
-}
 
 function SectionHeading({
   title,

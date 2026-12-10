@@ -66,7 +66,7 @@ export default function VisaAdvisoryScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={`Entering ${advisory.countryCode}`} showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
@@ -216,7 +216,7 @@ export default function VisaAdvisoryScreen() {
           ) : null}
         </View>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

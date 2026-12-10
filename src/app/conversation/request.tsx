@@ -4,7 +4,6 @@
 
 import React, { useEffect } from 'react';
 import { View, Text, FlatList } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ConversationRequestCard } from '@/components/conversation/ConversationRequestCard';
 import { ConversationEmptyState } from '@/components/conversation/ConversationEmptyState';
@@ -27,7 +26,7 @@ export default function ConversationRequestsScreen() {
   }, [loadRequests]);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader
         title="Message Requests"
         showBack
@@ -68,6 +67,6 @@ export default function ConversationRequestsScreen() {
           showsVerticalScrollIndicator={false}
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }

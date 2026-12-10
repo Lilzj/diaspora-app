@@ -78,8 +78,8 @@ export default function ForgotPasswordScreen() {
 
   if (acknowledgement !== null) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card">
-        <ScreenHeader title="" />
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+        <ScreenHeader variant="large" title="Your code is on its way" />
 
         <View className="flex-1 px-6 justify-between">
           <View className="pt-4">
@@ -88,10 +88,6 @@ export default function ForgotPasswordScreen() {
                   channel this screen does not choose. */}
               <Icon name="shield-checkmark-outline" size="lg" tone="primary" />
             </View>
-
-            <Text className="text-3xl font-bold text-content-primary mb-3 tracking-tight">
-              Your code is on its way
-            </Text>
 
             {/* The server's sentence, verbatim. It names the channel and hedges
                 on whether the account exists; both of those are deliberate. */}
@@ -121,22 +117,18 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="" />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader
+        variant="large"
+        title="Reset your password"
+        subtitle="Enter the email address you registered with, and we will send you a recovery code."
+      />
 
       <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6">
-          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
-            Reset your password
-          </Text>
-          <Text className="text-base text-content-muted mb-8 leading-relaxed">
-            Enter the email address you registered with, and we will send you a recovery
-            code.
-          </Text>
-
+        <View className="px-6 pt-5">
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
 
           <Input

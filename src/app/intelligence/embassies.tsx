@@ -22,7 +22,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { FilterChips } from '@/components/Chip';
@@ -61,7 +60,7 @@ export default function EmbassyDirectoryScreen() {
   });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Embassies & consulates" showBack />
 
       <View className="px-6 pt-3 pb-2 bg-surface-card border-b border-faint">
@@ -137,7 +136,7 @@ export default function EmbassyDirectoryScreen() {
           }
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }
 

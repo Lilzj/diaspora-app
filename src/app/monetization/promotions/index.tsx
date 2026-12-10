@@ -56,7 +56,7 @@ export default function PromotionsScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
         <ScreenHeader title="Your promotions" showBack />
         <FinancialErrorView error={error} onRetry={refetch} />
@@ -67,7 +67,7 @@ export default function PromotionsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Your promotions" showBack />
 

@@ -18,11 +18,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import type { StatisticsPeriod } from '@/types/community-directory';
 import { useCommunity, useCommunityStatistics } from '@/hooks/communities';
@@ -30,13 +30,11 @@ import { useConnectivityStore } from '@/lib/platform/connectivity';
 import { trackCommunityEvent } from '@/lib/community/analytics';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import {
-  CommunityAvatar,
   CommunityStatisticsPanel,
   CommunityUnavailablePanel,
   StatisticsPeriodSelector,
   communityOriginLabel,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 
 export default function CommunityStatisticsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -61,70 +59,30 @@ export default function CommunityStatisticsScreen() {
   }, [community.data, period]);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader
+        title="In numbers"
+        subtitle={community.data ? `${community.data.name} · ${communityOriginLabel(community.data)}` : undefined}
+        actions={[
+          // Frontend Phase 15. The same figures over time — trends, comparison
+          // baselines and drill-down, which this snapshot shape has no room for.
+          // One request feeds both screens through `lib/analytics/adapters.ts`, so
+          // the member count here and there is the same number.
+          {
+            icon: 'trending-up-outline',
+            label: 'See how these figures changed over time',
+            onPress: () =>
+              router.push(community.data?.id ? `/analytics/community/${community.data.id}` : '/analytics'),
+          },
+          {
+            icon: 'git-compare-outline',
+            label: 'Compare with other communities',
+            onPress: () => router.push('/community/compare'),
+          },
+        ]}
+      />
 
-        {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-          >
-            In numbers
-          </Text>
-          {community.data ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {community.data.name} · {communityOriginLabel(community.data)}
-            </Text>
-          ) : null}
-        </View>
-
-        {/* Frontend Phase 15. The same figures over time — trends, comparison
-            baselines and drill-down, which this snapshot shape has no room for.
-            One request feeds both screens through `lib/analytics/adapters.ts`, so
-            the member count here and there is the same number. */}
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="See how these figures changed over time"
-          onPress={() =>
-            router.push(
-              community.data?.id ? `/analytics/community/${community.data.id}` : '/analytics'
-            )
-          }
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          style={{ marginRight: 14 }}
-        >
-          <Icon name="trending-up-outline" size="md" tone="secondary" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Compare with other communities"
-          onPress={() => router.push('/community/compare')}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="git-compare-outline" size="md" tone="secondary" />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}>
+      <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
         <View className="mb-4">
           <Text
             accessibilityRole="header"

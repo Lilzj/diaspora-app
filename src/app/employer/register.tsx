@@ -36,7 +36,6 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
@@ -170,7 +169,7 @@ export default function RegisterEmployerScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Register an employer" />
 
       <ScrollView
@@ -285,6 +284,6 @@ export default function RegisterEmployerScreen() {
           ) : null}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

@@ -33,18 +33,16 @@
 
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ListState } from '@/components/ListState';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useGuide, useGuideVersionDiff, useGuideVersions } from '@/hooks/guides';
 import { guideKeys } from '@/lib/api/guides-api';
-import { backOr } from '@/lib/platform/navigation';
 
-import { Icon } from '@/components/Icon';
 export default function GuideVersionsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
@@ -66,18 +64,8 @@ export default function GuideVersionsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <View className="flex-1">
-          <Text className="text-xl font-bold text-content-primary" numberOfLines={1}>
-            {guide?.title ?? 'Guide'}
-          </Text>
-          <Text className="text-sm text-content-muted">Version History</Text>
-        </View>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title={guide?.title ?? 'Guide'} subtitle="Version History" />
 
       <ScrollEndScrollView className="flex-1 p-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
         {/* The header stays while the history loads, and a failed read is said
@@ -202,7 +190,7 @@ export default function GuideVersionsScreen() {
           })}
         </ListState>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

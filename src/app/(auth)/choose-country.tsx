@@ -155,13 +155,14 @@ export default function ChooseCountryScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="Where do you live?" />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader
+        variant="large"
+        title="Where do you live?"
+        subtitle="Select the country you currently live in so we can show you relevant services."
+      />
 
       <View className="px-6 mb-4">
-        <Text className="text-content-muted text-base mb-4">
-          Select the country you currently live in so we can show you relevant services.
-        </Text>
         <SearchBar
           value={search}
           onChangeText={setSearch}

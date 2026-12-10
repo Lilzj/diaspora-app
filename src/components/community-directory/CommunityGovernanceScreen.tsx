@@ -43,7 +43,7 @@ import {
   useCommunityRules,
 } from '@/hooks/communities';
 import { trackCommunityEvent } from '@/lib/community/analytics';
-import { CommunityAvatar, communityOriginLabel } from './CommunityIdentity';
+import { communityOriginLabel } from './CommunityIdentity';
 import {
   CommunityNoticeCard,
   CommunityRoleHolderCard,
@@ -56,7 +56,7 @@ import {
   CommunityRuleControls,
 } from './CommunityGovernanceEditor';
 import { canPerform } from '@/lib/community/access';
-import { backOr } from '@/lib/platform/navigation';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 
 export type GovernanceKind = 'rules' | 'moderators' | 'ambassadors';
@@ -177,42 +177,14 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
     : active.unavailable !== 'feature-disabled' && !active.isError && !isEmpty;
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-
-        {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-          >
-            {copy.title}
-          </Text>
-          {community.data ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {community.data.name} · {communityOriginLabel(community.data)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader
+        title={copy.title}
+        subtitle={community.data ? `${community.data.name} · ${communityOriginLabel(community.data)}` : undefined}
+      />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 48 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
         <Text

@@ -46,7 +46,7 @@ export default function CalendarIntegrationScreen() {
   const providers = resolveCalendarProviders();
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Calendar" showBack />
 
       <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>

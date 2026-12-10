@@ -4,8 +4,7 @@
 
 import React, { useEffect } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { FlatList } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, View } from 'react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ConversationCard } from '@/components/conversation/ConversationCard';
 import { ConversationEmptyState } from '@/components/conversation/ConversationEmptyState';
@@ -42,7 +41,7 @@ export default function ArchivedConversationsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Archived" showBack />
 
       {/* Read from the inbox, which can be loading or have failed: neither is "nothing
@@ -68,6 +67,6 @@ export default function ArchivedConversationsScreen() {
           showsVerticalScrollIndicator={false}
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }

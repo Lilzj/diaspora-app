@@ -35,13 +35,14 @@ export default function ChooseOriginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="Country of Origin" />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader
+        variant="large"
+        title="Country of Origin"
+        subtitle="Where are you originally from? This helps us personalise your experience."
+      />
 
       <View className="px-6 mb-4">
-        <Text className="text-content-muted text-base mb-4">
-          Where are you originally from? This helps us personalise your experience.
-        </Text>
         <SearchBar
           value={search}
           onChangeText={setSearch}

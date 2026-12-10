@@ -36,6 +36,7 @@ import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -214,15 +215,8 @@ export default function CountryVerificationScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-background">
-      
-      {/* Top Header */}
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <Text className="text-2xl font-bold text-content-primary tracking-tight">Verify Residency</Text>
-      </View>
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-background">
+      <ScreenHeader variant="large" title="Verify Residency" />
 
       {/* The address and evidence fields sit low in this form; with a plain
           ScrollView the keyboard covered them and the submit button. */}

@@ -103,15 +103,14 @@ export default function RegisterScreen() {
     fullName.trim() !== '' && email.trim() !== '' && meetsPasswordRules(password);
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="" showBack={true} />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader variant="large" title="Join your community" />
 
       <KeyboardAvoidingView
         behavior="padding"
         className="flex-1"
       >
         <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">
-          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">Join your community</Text>
           <Text className="text-base text-content-muted mb-8 leading-relaxed">
             Welcome to Diaspora! Let's get your profile set up so you can find verified local services, read trusted guides, and connect with other residents.
           </Text>

@@ -99,7 +99,7 @@ export default function DeleteAccountScreen() {
   // ── After ──────────────────────────────────────────────────────────────────
   if (receipt) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-background">
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Account deleted" />
         <ScrollEndScrollView
           className="flex-1 px-4 pt-4"
@@ -140,7 +140,7 @@ export default function DeleteAccountScreen() {
 
   // ── Before ─────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Delete Account" />
       <ScrollEndScrollView
         className="flex-1 px-4 pt-4"

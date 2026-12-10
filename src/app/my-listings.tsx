@@ -201,7 +201,7 @@ export default function MyListingsScreen() {
   const listings = data?.items ?? [];
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="My Listings" />
 
       {/* Nothing shown and a read left unanswered is an error, never "No listings

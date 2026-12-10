@@ -266,7 +266,7 @@ export default function WithdrawScreen() {
   // screen that refuses every amount.
   if (!payouts.isLoading && !payouts.isAvailable) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
         <View className="px-5 pt-6">
           <View
@@ -293,7 +293,7 @@ export default function WithdrawScreen() {
 
   if (!payRefusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
         <AccessGate refusal={payRefusal} />
       </SafeAreaView>
@@ -306,7 +306,7 @@ export default function WithdrawScreen() {
     const status = presentWithdrawalStatus(withdrawal.status);
 
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
 
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
@@ -358,7 +358,7 @@ export default function WithdrawScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Withdraw" showBack />
 

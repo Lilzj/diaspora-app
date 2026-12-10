@@ -47,13 +47,13 @@ import { describeRange } from '@/lib/analytics/time-range';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import {
   AnalyticsChipRow,
-  AnalyticsHeader,
   AnalyticsSection,
   ChartCard,
   ComparisonPicker,
   MetricGrid,
   RangePicker,
 } from '@/components/analytics';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import type {
   AnalyticsMetricKey,
   AnalyticsSubject,
@@ -187,11 +187,12 @@ export default function ReportBuilderScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <AnalyticsHeader
+      <ScreenHeader
         title={reportId ? 'Edit report' : 'Build a report'}
         subtitle="Pick what you want to see"
+        showBack
       />
 
       {/* The report name is typed near the top and the save control sits well

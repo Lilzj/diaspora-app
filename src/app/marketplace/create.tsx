@@ -771,7 +771,7 @@ export default function CreateListingScreen() {
 
   if (maySell === false) {
     return (
-      <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Sell an item" />
         <ScrollView className="flex-1 px-6 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Selling is locked for now</Text>
@@ -786,20 +786,19 @@ export default function CreateListingScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
         name="Post Marketplace Listing"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}
-        rightAction={
-          <TouchableOpacity onPress={() => {
-              showToast({ type: 'success', title: 'Draft saved', message: 'It is on this phone. Find it in Creator Studio, under Drafts.' });
-              backOr();
-            }} className="p-2">
-            <Text className="text-xs font-bold text-content-faint uppercase">Save & Exit</Text>
-          </TouchableOpacity>
-        }
+        textAction={{
+          label: 'Save & exit',
+          onPress: () => {
+            showToast({ type: 'success', title: 'Draft saved', message: 'It is on this phone. Find it in Creator Studio, under Drafts.' });
+            backOr();
+          },
+        }}
       />
 
       <KeyboardAvoidingView

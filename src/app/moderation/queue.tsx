@@ -54,20 +54,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text, TouchableOpacity, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, RefreshControl } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 
 import { ListState } from '@/components/ListState';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Skeleton } from '@/components/Skeleton';
 import { humanise, relativeTime } from '@/components/community-social';
 import { useModerationQueue } from '@/hooks/community-social';
 import { queueRowLastReportedAt, queueRowReasons } from '@/lib/api/community-social-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { backOr } from '@/lib/platform/navigation';
 
-import { Icon } from '@/components/Icon';
 /** The literal the server sends for content that has already gone. */
 const REMOVED_TITLE = '(removed)';
 
@@ -79,19 +77,8 @@ export default function ModerationQueueScreen() {
 
   const queue = useModerationQueue();
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          className="mr-4"
-        >
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <Text className="text-xl font-bold text-content-primary">Moderator queue</Text>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Moderator queue" />
 
       <ScrollEndScrollView
         className="flex-1 p-6"
@@ -192,7 +179,7 @@ export default function ModerationQueueScreen() {
 
         <View className="h-8" />
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

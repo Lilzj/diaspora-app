@@ -609,7 +609,7 @@ export default function CreateGuideScreen() {
 
   if (mayPublish === false) {
     return (
-      <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Write a guide" />
         <ScrollView className="flex-1 px-6 pt-6">
           <Text className="text-lg font-bold text-content-primary mb-2">Publishing guides is locked for now</Text>
@@ -625,17 +625,13 @@ export default function CreateGuideScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
         name="Create Community Guide"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}
-        rightAction={
-          <TouchableOpacity onPress={() => router.replace('/(tabs)/knowledge/guides')} className="p-2">
-            <Text className="text-xs font-bold text-content-faint uppercase">Save & Exit</Text>
-          </TouchableOpacity>
-        }
+        textAction={{ label: 'Save & exit', onPress: () => router.replace('/(tabs)/knowledge/guides') }}
       />
 
       <KeyboardAvoidingView

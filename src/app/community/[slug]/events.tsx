@@ -6,19 +6,17 @@
 // assemble events for a community covering more than one country at all.
 
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 
 import { useTheme } from '@/design-system';
 import { useCommunity } from '@/hooks/communities';
 import {
-  CommunityAvatar,
   CommunityEventsSection,
   CommunityUnavailablePanel,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 
 export default function CommunityEventsRoute() {
   const { tokens } = useTheme();
@@ -26,42 +24,10 @@ export default function CommunityEventsRoute() {
   const community = useCommunity(slug);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-2">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="Events" subtitle={community.data ? `Posted in ${community.data.name}` : undefined} />
 
-        {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-            numberOfLines={1}
-          >
-            Events
-          </Text>
-          {community.data ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              Posted in {community.data.name}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      <ScrollView contentContainerStyle={{ paddingBottom: 48, paddingTop: 8 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 48, paddingTop: 16 }}>
         {community.isLoading ? (
           <CommunityUnavailablePanel reason="loading" subject="events" />
         ) : community.unavailable ? (

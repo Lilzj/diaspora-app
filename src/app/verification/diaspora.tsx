@@ -362,26 +362,22 @@ export default function DiasporaVerificationWizard() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
-      {/* Offline Status warning header */}
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
+      <WizardHeader
+        name="Diaspora Verification"
+        steps={STEPS}
+        step={step}
+        onBack={prevStep}
+        textAction={{ label: 'Cancel', onPress: () => backOr() }}
+      />
+
+      {/* Offline Status warning, under the header: the header owns the status bar's inset */}
       {!isOnline && (
         <View className="bg-red-500 py-2 px-6 flex-row items-center justify-center gap-1">
           <Icon name="warning" size="xs" color={fixedColours.white} />
           <Text className="text-white text-xs font-bold uppercase tracking-wider">Network Offline · Draft Saving Locally</Text>
         </View>
       )}
-
-      <WizardHeader
-        name="Diaspora Verification"
-        steps={STEPS}
-        step={step}
-        onBack={prevStep}
-        rightAction={
-          <TouchableOpacity onPress={() => backOr()} className="p-2">
-            <Text className="text-xs font-bold text-content-faint uppercase">Cancel</Text>
-          </TouchableOpacity>
-        }
-      />
 
       <KeyboardAvoidingView
         behavior="padding"
@@ -765,7 +761,7 @@ function ExistingSubmission({ status, submittedAt }: { status: VerificationStatu
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Diaspora Verification" />
       <View className="flex-1 px-6 justify-center">
         <Icon name={approved ? 'checkmark-circle' : 'hourglass-outline'} size="xl" tone={approved ? 'success' : 'primary'} style={{ alignSelf: 'center', marginBottom: 16 }} />

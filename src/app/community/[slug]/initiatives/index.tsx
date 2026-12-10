@@ -21,7 +21,7 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import {
   useCommunity,
@@ -30,13 +30,12 @@ import {
 } from '@/hooks/communities';
 import { canPerform } from '@/lib/community/access';
 import { trackCommunityEvent } from '@/lib/community/analytics';
-import { CommunityAvatar, communityOriginLabel } from '@/components/community-directory/CommunityIdentity';
+import { communityOriginLabel } from '@/components/community-directory/CommunityIdentity';
 import { CommunityInitiativeCard } from '@/components/community-directory/CommunityPanels';
 import { CommunityUnavailablePanel } from '@/components/community-directory/CommunityStatePanels';
 import { ListState } from '@/components/ListState';
 import { Chip } from '@/components/Chip';
 import type { CommunityInitiativeStatus } from '@/types/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 
 const FILTERS: { value: CommunityInitiativeStatus | undefined; label: string }[] = [
   { value: undefined, label: 'All' },
@@ -67,41 +66,13 @@ export default function CommunityInitiativesRoute() {
   const readError = initiatives.error as { message?: string } | null;
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader
+        title="Initiatives"
+        subtitle={community.data ? `${community.data.name} · ${communityOriginLabel(community.data)}` : undefined}
+      />
 
-        {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-          >
-            Initiatives
-          </Text>
-          {community.data ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {community.data.name} · {communityOriginLabel(community.data)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 48 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-semibold leading-relaxed mb-4"

@@ -60,7 +60,7 @@ export default function MyTransactionsScreen() {
         : 'We could not reach your tenancies just now. Any purchases are shown below.';
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Purchases & tenancies" />
 
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>

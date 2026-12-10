@@ -185,7 +185,7 @@ export default function AppealsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Policy Appeals" />
 
       {/* The appeal body is a multiline field near the bottom of the form; with

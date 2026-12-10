@@ -14,7 +14,7 @@ export default function OriginSettingsScreen() {
   const [selected, setSelected] = useState('CI');
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Origin Country" />
       <ScrollEndFlatList
         data={allCountries}

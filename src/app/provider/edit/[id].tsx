@@ -169,7 +169,7 @@ export default function EditProviderScreen() {
 
   if (!provider || provider.viewerState?.canManage !== true) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-background">
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit business" showBack />
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-base font-bold text-content-primary text-center">
@@ -336,7 +336,7 @@ export default function EditProviderScreen() {
     setServices((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit business" showBack />
       <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 48 }}>
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About</Text>
@@ -471,6 +471,6 @@ export default function EditProviderScreen() {
           onPress={() => void save()}
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

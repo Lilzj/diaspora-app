@@ -22,11 +22,11 @@ import { useAnalyticsReports, useReportMutations } from '@/hooks/analytics';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import {
   AnalyticsChipRow,
-  AnalyticsHeader,
   AnalyticsSkeleton,
 } from '@/components/analytics';
 import { ListState } from '@/components/ListState';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { describeRange } from '@/lib/analytics/time-range';
 
 type Scope = 'mine' | 'favorites';
@@ -51,22 +51,15 @@ export default function SavedReportsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <AnalyticsHeader
+      <ScreenHeader
         title="Reports"
         subtitle="Questions you have saved"
-        right={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Build a new report"
-            onPress={() => router.push('/analytics/reports/build')}
-            hitSlop={8}
-            className="w-11 h-11 items-center justify-center"
-          >
-            <Icon name="add" size="md" tone="primary" />
-          </Pressable>
-        }
+        showBack
+        actions={[
+          { icon: 'add', label: 'Build a new report', onPress: () => router.push('/analytics/reports/build') },
+        ]}
       />
 
       <View

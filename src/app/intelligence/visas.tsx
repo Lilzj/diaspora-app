@@ -26,7 +26,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
@@ -84,7 +83,7 @@ export default function VisaAdvisoriesScreen() {
 
   if (!country) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Entry rules" showBack />
         <View className="flex-1 items-center justify-center p-6">
           <Icon name="id-card-outline" size="xl" tone="primary" style={{ marginBottom: 8 }} />
@@ -96,7 +95,7 @@ export default function VisaAdvisoriesScreen() {
             the rules for it.
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -112,7 +111,7 @@ export default function VisaAdvisoriesScreen() {
   const rows = sections.flatMap((section): VisaListRow[] => [section.title, ...section.rows]);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={`Entering ${country}`} showBack />
 
       {/* The error had the empty state's slot, and only showed when there were no rows. */}
@@ -155,7 +154,7 @@ export default function VisaAdvisoriesScreen() {
           }
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }
 

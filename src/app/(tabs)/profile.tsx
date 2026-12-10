@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useAuthStore } from '@/store/auth';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { useMyReputation } from '@/hooks/trust';
@@ -40,23 +41,22 @@ export default function ProfileScreen() {
   }, []);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Top Header */}
-      <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center justify-between">
-        <Text className="text-2xl font-bold text-content-primary tracking-tight">My Profile</Text>
-        {/* Remediation Wave A: `signOut` now invalidates the server session
-            before it clears the local one, so it is awaited. Navigating first
-            would unmount this screen mid-request. */}
-        <TouchableOpacity
-          onPress={async () => {
+    <View className="flex-1 bg-surface-background">
+      {/* Remediation Wave A: `signOut` now invalidates the server session
+          before it clears the local one, so it is awaited. Navigating first
+          would unmount this screen mid-request. */}
+      <ScreenHeader
+        variant="large"
+        title="My Profile"
+        showBack={false}
+        textAction={{
+          label: 'Log out',
+          onPress: async () => {
             await signOut();
             router.replace('/(auth)/login');
-          }}
-          className="bg-surface-background p-2 rounded-xl border border-subtle"
-        >
-          <Text className="text-xs font-bold text-error-default">Log Out</Text>
-        </TouchableOpacity>
-      </View>
+          },
+        }}
+      />
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {/* Core Identity Panel */}
@@ -477,6 +477,6 @@ export default function ProfileScreen() {
 
         <View className="h-8" />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

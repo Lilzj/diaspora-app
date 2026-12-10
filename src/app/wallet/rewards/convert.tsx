@@ -215,7 +215,7 @@ export default function ConvertRewardsScreen() {
   // — and `useConversionPolicy` reads it. That is the answer to show.
   if (policy && !policy.isEligible) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Convert points" showBack />
         <View className="flex-1 items-center justify-center px-8">
           <Icon name="swap-horizontal-outline" size="xl" tone="muted" />
@@ -260,7 +260,7 @@ export default function ConvertRewardsScreen() {
     const status = presentConversionStatus(completed.status, completed.availableAt);
 
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Convert points" showBack />
 
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
@@ -309,7 +309,7 @@ export default function ConvertRewardsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Convert points" showBack />
 

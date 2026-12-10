@@ -60,7 +60,7 @@ export default function ReceiptScreen() {
 
   if (query.isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Receipt" showBack />
         <View className="flex-1 items-center justify-center">
           <Text style={{ color: tokens.color.text.placeholder }} className="text-sm font-semibold">
@@ -73,7 +73,7 @@ export default function ReceiptScreen() {
 
   if (query.isError && query.error) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Receipt" showBack />
         <FinancialErrorView error={query.error as FinancialError} onRetry={query.refetch} />
       </SafeAreaView>
@@ -82,7 +82,7 @@ export default function ReceiptScreen() {
 
   if (!record) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Receipt" showBack />
         <View className="flex-1 items-center justify-center px-8">
           <View
@@ -126,7 +126,7 @@ export default function ReceiptScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Receipt" showBack />
 

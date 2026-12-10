@@ -197,27 +197,17 @@ export default function CommunityOnboardingScreen() {
   );
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <WizardHeader
         name="Your communities"
         steps={STEP_NAMES}
         step={stepIndex}
         showBack={stepIndex > 0}
         onBack={back}
-        rightAction={
-          step !== 'done' ? (
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel="Skip this step. You can choose communities later."
-              onPress={skip}
-              className="p-2"
-            >
-              <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
-                Skip
-              </Text>
-            </TouchableOpacity>
-          ) : undefined
+        textAction={
+          step !== 'done'
+            ? { label: 'Skip', onPress: skip, accessibilityLabel: 'Skip this step. You can choose communities later.' }
+            : undefined
         }
       />
 

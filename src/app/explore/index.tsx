@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { useExploreStore } from '@/store/explore';
@@ -9,7 +8,7 @@ import { WelcomeModal } from '@/components/explore/WelcomeModal';
 import { useLaunchTour } from '@/components/explore/useLaunchTour';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { backOr } from '@/lib/platform/navigation';
+import { ScreenHeader } from '@/components/ScreenHeader';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Explore hub
@@ -90,28 +89,8 @@ export default function ExploreDashboardScreen() {
   // and the tutorial reader had copied the same twenty lines, including the
   // `router.replace('/')` that landed the member on the auth Welcome screen.
   return (
-    <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
-      {/* Page Header */}
-      <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center justify-between">
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back" className="mr-3">
-            <Icon name="arrow-back" size="md" tone="primary" />
-          </TouchableOpacity>
-          <View>
-            <Text className="text-xl font-bold text-content-primary tracking-tight">Explore Diaspora</Text>
-            <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider">Guided Product Tours</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          onPress={() => setShowWelcome(true)}
-          className="bg-surface-background px-3 py-2 rounded-xl border border-subtle"
-          accessibilityRole="button"
-          accessibilityLabel="Open the onboarding tour"
-        >
-          <Text className="text-[11px] font-bold text-content-tertiary">Onboarding Tour</Text>
-        </TouchableOpacity>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Explore Diaspora" subtitle="Guided Product Tours" />
 
       <ScrollEndScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Tour progress — a count of local tours, not a percentage of nothing */}
@@ -136,6 +115,17 @@ export default function ExploreDashboardScreen() {
               </Text>
             </View>
           </View>
+
+          {/* Was in the header, where a word this long left the title no room. */}
+          <Button
+            label="Onboarding tour"
+            accessibilityLabel="Open the onboarding tour"
+            variant="outline"
+            size="sm"
+            fullWidth={false}
+            onPress={() => setShowWelcome(true)}
+            className="self-start mt-3"
+          />
         </View>
 
         {/* Replay Tours Directory — the real, local capability */}
@@ -226,6 +216,6 @@ export default function ExploreDashboardScreen() {
 
       {/* Welcome Onboarding Modal */}
       <WelcomeModal visible={showWelcome} onClose={() => setShowWelcome(false)} />
-    </SafeAreaView>
+    </View>
   );
 }

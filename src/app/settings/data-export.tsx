@@ -68,7 +68,7 @@ export default function DataExportScreen() {
     data?.sections.reduce((sum, section) => sum + section.records.length, 0) ?? 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Download My Data" />
       <ScrollEndScrollView
         className="flex-1 px-4 pt-4"

@@ -171,7 +171,7 @@ export default function ContributeScreen() {
 
   if (!giveRefusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Contribute" showBack />
         <AccessGate refusal={giveRefusal} />
       </SafeAreaView>
@@ -180,7 +180,7 @@ export default function ContributeScreen() {
 
   if (fundsQuery.isError && fundsQuery.error) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Contribute" showBack />
         <FinancialErrorView error={fundsQuery.error as FinancialError} onRetry={fundsQuery.refetch} />
       </SafeAreaView>
@@ -190,7 +190,7 @@ export default function ContributeScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Contribute" showBack />
 

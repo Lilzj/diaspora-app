@@ -88,7 +88,7 @@ import { AnalyticsFilterBar, ComparisonPicker, ExportSheet, RangePicker } from '
 import { BreakdownPanel, FunnelPanel, LeaderboardPanel } from './AnalyticsPanels';
 import { AnalyticsEmptyState, AnalyticsSection, WithheldMetricsNote } from './AnalyticsPrimitives';
 import { MetricGrid, useMetricDefinitionSheet } from './MetricCards';
-import { AnalyticsFetchingIndicator, AnalyticsScreen, ExportHeaderButton } from './AnalyticsScreen';
+import { AnalyticsFetchingIndicator, AnalyticsScreen } from './AnalyticsScreen';
 
 export interface SubjectDashboardProps {
   subject: AnalyticsSubject;
@@ -309,8 +309,10 @@ export function SubjectDashboard({
         onRefresh: refetch,
       }}
       showBack={showBack}
-      headerRight={
-        access.access.canExport ? <ExportHeaderButton onPress={() => setExportOpen(true)} /> : undefined
+      headerActions={
+        access.access.canExport
+          ? [{ icon: 'download-outline', label: 'Export these figures', onPress: () => setExportOpen(true) }]
+          : undefined
       }
       sticky={
         <View>

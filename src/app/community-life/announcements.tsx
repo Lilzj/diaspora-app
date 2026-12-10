@@ -16,10 +16,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
@@ -89,18 +88,10 @@ export default function AnnouncementsScreen() {
     <CommunityScreen
       title="Announcements"
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
-      headerRight={
-        canPublish && !isComposing ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Write an announcement"
-            hitSlop={10}
-            style={{ marginRight: 12 }}
-            onPress={() => setIsComposing(true)}
-          >
-            <Icon name="create-outline" size="md" tone="primary" />
-          </Pressable>
-        ) : undefined
+      headerActions={
+        canPublish && !isComposing
+          ? [{ icon: 'create-outline', label: 'Write an announcement', onPress: () => setIsComposing(true) }]
+          : undefined
       }
       footer={
         isComposing ? (

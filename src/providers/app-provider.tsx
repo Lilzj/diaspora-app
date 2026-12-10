@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
 import { NotificationProvider } from './notification-provider';
 import { PricingProvider } from './pricing-provider';
@@ -96,7 +96,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
+      {/* The window's insets from the first frame. Without them a screen drew
+          its first frame with no top inset and then jumped down (VI-062).
+          Safe here because this provider mounts once: the docs warn only
+          against a provider that remounts. */}
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
             <NotificationProvider>

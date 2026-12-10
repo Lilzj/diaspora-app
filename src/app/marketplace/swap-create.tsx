@@ -13,7 +13,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -202,7 +202,7 @@ export default function SwapCreateScreen() {
 
   if (maySell === false) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Offer a swap" showBack />
         <ScrollView className="flex-1 px-6 pt-6">
           <Text className="text-lg font-bold text-content-primary mb-2">Listing swaps is locked for now</Text>
@@ -212,14 +212,14 @@ export default function SwapCreateScreen() {
           </Text>
           <Button label="Open Trust Centre" variant="outline" onPress={() => router.push('/profile/trust-center')} />
         </ScrollView>
-      </SafeAreaView>
+      </View>
     );
   }
 
   const labelClass = 'text-xs font-bold text-content-secondary mb-2 uppercase tracking-wider';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <WizardHeader name="Offer a swap" steps={STEP_TITLES} step={step} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -452,6 +452,6 @@ export default function SwapCreateScreen() {
         bottomInset={insets.bottom + 16}
       />
 
-    </SafeAreaView>
+    </View>
   );
 }

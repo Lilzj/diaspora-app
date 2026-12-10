@@ -23,7 +23,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -360,18 +359,18 @@ export default function CreateJobScreen() {
 
   if (employer.isLoading || categories.isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" className="text-primary-500" />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (mayPost === false) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <ScrollView className="flex-1 px-5 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Posting jobs is locked for now</Text>
@@ -380,13 +379,13 @@ export default function CreateJobScreen() {
           </Text>
           <Button label="Open Trust Centre" variant="outline" onPress={() => router.push('/profile/trust-center')} />
         </ScrollView>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (employer.isError || categories.isError) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <EmptyState
           icon="cloud-offline-outline"
@@ -402,14 +401,14 @@ export default function CreateJobScreen() {
             />
           }
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   // A simple post needs no employer first: one is made in the member's name.
   if (mode === 'simple') {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <SimpleJobForm
           form={simple}
@@ -425,13 +424,13 @@ export default function CreateJobScreen() {
           bottomInset={bottomInset}
           residenceCountry={residenceCountry}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (employer.data?.kind !== 'one') {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <EmptyState
           icon="business-outline"
@@ -448,7 +447,7 @@ export default function CreateJobScreen() {
             </View>
           }
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -458,7 +457,7 @@ export default function CreateJobScreen() {
   // ── The form ────────────────────────────────────────────────────────────────
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <WizardHeader name={`Post a job · ${employerName}`} steps={STEPS} step={step} />
       {step === 0 ? (
         <TouchableOpacity
@@ -655,7 +654,7 @@ export default function CreateJobScreen() {
           bottomInset={bottomInset}
         />
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

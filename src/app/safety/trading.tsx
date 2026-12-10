@@ -6,7 +6,6 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
@@ -42,7 +41,7 @@ export default function TradingSafetyScreen() {
   const bottomInset = useBottomInset();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Trading safely" showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
@@ -79,6 +78,6 @@ export default function TradingSafetyScreen() {
           </TouchableOpacity>
         </View>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

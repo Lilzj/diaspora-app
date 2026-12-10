@@ -2,7 +2,6 @@
 // in `src/components/screens/community-life-events`; the hooks run in the order below and the
 // sections read them as props (FSOLID-001).
 import { View, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useEventsTabs } from '@/components/screens/community-life-events/useEventsTabs';
 import { useEventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
@@ -26,7 +25,7 @@ import { ReminderDialog } from '@/components/screens/community-life-events/Remin
 export default function CommunityLifeScreen() {
   // A stack screen with no bottom navigation of its own, so the guard rail is
   // the phone's gesture area plus breathing room. This screen used to reserve
-  // nothing: its root is `edges={['top']}` and its body scrolled straight under
+  // nothing: its root padded only the top, and its body scrolled straight under
   // the gesture bar, which is the state the device capture shows.
   const bottomInset = useBottomInset();
   const tabs = useEventsTabs();
@@ -41,15 +40,17 @@ export default function CommunityLifeScreen() {
   const { isOffline, refreshControl } = lists;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      
-      {/* 1. Offline Mode Banner */}
+    // A plain View: the header pads the status bar itself (Wave 2f), so it is
+    // the first thing on the screen and the offline banner sits under it.
+    <View className="flex-1 bg-surface-background">
+
+      {/* 1. Header, and the place switcher under it */}
+      <EventsHeader place={place} />
+
+      {/* 2. Offline Mode Banner */}
       {isOffline && (
         <OfflineBanner lists={lists} />
       )}
-
-      {/* 2. Top Header Panel */}
-      <EventsHeader place={place} />
 
       {/* 3. Horizontal Tab Navigation */}
       <EventsTabBar tabs={tabs} />
@@ -115,6 +116,6 @@ export default function CommunityLifeScreen() {
           it does not persist, so the member decides knowing that. */}
       <ReminderDialog calendar={calendar} />
 
-    </SafeAreaView>
+    </View>
   );
 }
