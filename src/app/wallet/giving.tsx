@@ -79,7 +79,7 @@ export default function GivingScreen() {
 
   if (!refusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Your giving" showBack />
         <AccessGate refusal={refusal} />
       </SafeAreaView>
@@ -88,7 +88,7 @@ export default function GivingScreen() {
 
   if (query.isError && query.error) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Your giving" showBack />
         <FinancialErrorView error={query.error as FinancialError} onRetry={query.refetch} />
       </SafeAreaView>
@@ -105,21 +105,12 @@ export default function GivingScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader
         title="Your giving"
         showBack
-        rightAction={
-          <TouchableOpacity
-            onPress={() => router.push('/wallet/donate')}
-            className="w-12 h-12 items-center justify-center"
-            accessibilityRole="button"
-            accessibilityLabel="Give to a cause"
-          >
-            <Icon name="add" size="md" tone="primary" />
-          </TouchableOpacity>
-        }
+        actions={[{ icon: 'add', label: 'Give to a cause', onPress: () => router.push('/wallet/donate') }]}
       />
 
       <ScrollEndScrollView

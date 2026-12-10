@@ -1,13 +1,12 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 
 export default function CommunityGuidelinesScreen() {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Community Guidelines" />
 
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} activeTab="profile">
@@ -101,6 +100,6 @@ export default function CommunityGuidelinesScreen() {
 
         <View className="h-24" />
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

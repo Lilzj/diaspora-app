@@ -13,6 +13,7 @@ import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { palettes, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Tabs } from '@/components/Tabs';
 import type { OrganizationWire } from '@/types/community-life';
 import { useMembershipProgramme, usePublishOrganization } from '@/hooks/community-life';
@@ -640,23 +641,10 @@ export default function OrgProfileScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      
-      {/* Top Navbar */}
-      <View className="bg-surface-card px-6 py-4 flex-row justify-between items-center border-b border-faint shadow-sm z-10">
-        <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back"
-          className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-          <Icon name="arrow-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Community Hub</Text>
-        <Button
-          label={isFollowing ? 'Following' : 'Follow hub'}
-          variant={isFollowing ? 'outline' : 'primary'}
-          size="sm"
-          fullWidth={false}
-          onPress={handleFollowToggle}
-        />
-      </View>
+    // The header pads the status bar itself (Wave 2f), and the sticky bar
+    // below pads the bottom, so nothing is left for a SafeAreaView to do.
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Community hub" />
 
       <ScrollEndScrollView
         className="flex-1"
@@ -718,6 +706,17 @@ export default function OrgProfileScreen() {
               <Text className="text-xs text-content-muted font-bold flex-1">{org.location.displayName}</Text>
             </View>
           ) : null}
+
+          {/* Beside the name it follows. It was an amber pill in the header
+              until Wave 2f (VI-009); a header's actions are quiet. */}
+          <Button
+            label={isFollowing ? 'Following' : 'Follow hub'}
+            variant={isFollowing ? 'outline' : 'primary'}
+            size="sm"
+            fullWidth={false}
+            onPress={handleFollowToggle}
+            className="self-start mt-3"
+          />
 
           {/*
             **Read off `socialLinks`, not `contact`.**
@@ -1357,6 +1356,6 @@ export default function OrgProfileScreen() {
         ) : null}
       </Animated.View>
 
-    </SafeAreaView>
+    </View>
   );
 }

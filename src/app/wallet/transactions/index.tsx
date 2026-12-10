@@ -82,7 +82,7 @@ export default function TransactionHistoryScreen() {
 
   if (!refusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Transactions" showBack />
         <AccessGate refusal={refusal} />
       </SafeAreaView>
@@ -95,7 +95,7 @@ export default function TransactionHistoryScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Transactions" showBack />
 

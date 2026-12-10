@@ -282,8 +282,12 @@ export default function OtpScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card relative">
-      <ScreenHeader title="" />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card relative">
+      <ScreenHeader
+        variant="large"
+        title="Enter verification code"
+        subtitle={`We sent a 6-digit code to ${phone ?? 'your phone'}`}
+      />
 
       {isSuccess ? (
         <Animated.View style={{ opacity: successOpacity }} className="absolute inset-0 z-50">
@@ -304,15 +308,7 @@ export default function OtpScreen() {
         /* The numeric keyboard opens the moment this screen appears, and the
            screen had no scroll container at all — so Verify and Resend were
            simply behind the keyboard with no way to reach either. */
-        <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16 }}>
-          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
-            Enter verification code
-          </Text>
-          <Text className="text-base text-content-muted mb-8 leading-relaxed">
-            We sent a 6-digit code to{' '}
-            <Text className="font-semibold text-content-secondary">{phone ?? 'your phone'}</Text>
-          </Text>
-
+        <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20 }}>
           <View className="flex-row justify-between mb-6">
             {otp.map((digit, index) => (
               <TextInput

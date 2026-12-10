@@ -16,7 +16,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -124,10 +123,10 @@ export default function EditJobScreen() {
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit job" showBack onBack={() => backOr()} />
       {children}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -169,7 +168,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit job" showBack onBack={() => backOr(`/job/${job.jobId}`)} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -304,7 +303,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
           />
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

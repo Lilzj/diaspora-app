@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import Svg, { Path, Rect, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { FeatureGate } from '@/components/FeatureGate';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 
 export default function CreateSelectorScreen() {
@@ -192,13 +192,13 @@ export default function CreateSelectorScreen() {
 
   return (
     <FeatureGate featureName="Creation Hub">
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <View className="px-6 py-4">
-        <Text className="text-3xl font-bold text-content-primary tracking-tight">Create Post</Text>
-        <Text className="text-sm text-content-muted mt-1 leading-relaxed">
-          What would you like to contribute to the diaspora community today?
-        </Text>
-      </View>
+      <View className="flex-1 bg-surface-background">
+      <ScreenHeader
+        variant="large"
+        title="Create Post"
+        subtitle="What would you like to contribute to the diaspora community today?"
+        showBack={false}
+      />
       <ScrollView className="flex-1 px-6 mt-2" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomInset }}>
         {options.map((opt) => (
@@ -233,7 +233,7 @@ export default function CreateSelectorScreen() {
         ))}
         <View className="h-8" />
       </ScrollView>
-      </SafeAreaView>
+      </View>
     </FeatureGate>
   );
 }

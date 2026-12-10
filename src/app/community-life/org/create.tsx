@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { FeatureGate } from '@/components/FeatureGate';
@@ -380,7 +380,7 @@ export default function CreateOrgScreen() {
 
   return (
     <FeatureGate featureName="Organizations">
-      <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       
       <WizardHeader
         name="Register Hub"
@@ -388,22 +388,7 @@ export default function CreateOrgScreen() {
         // `step` counts from 1 on this screen.
         step={step - 1}
         onBack={handleBack}
-        rightAction={
-          <TouchableOpacity
-            onPress={handleSaveDraft}
-            disabled={isDraftSaving}
-            className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center gap-1"
-          >
-            {isDraftSaving ? (
-              <ActivityIndicator size="small" color={palettes.primary[500]} />
-            ) : (
-              <>
-                <Icon name="cloud-upload-outline" size="xs" tone="secondary" />
-                <Text className="text-[11px] font-bold text-content-tertiary">SAVE DRAFT</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        }
+        textAction={{ label: 'Save draft', onPress: handleSaveDraft, isLoading: isDraftSaving, disabled: isDraftSaving }}
       />
 
       {isSubmitting ? (

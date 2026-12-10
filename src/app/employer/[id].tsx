@@ -21,7 +21,6 @@
 import React from 'react';
 import { ActivityIndicator, Linking, Text, TouchableOpacity, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
@@ -69,13 +68,13 @@ export default function EmployerProfileScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={tokens.color.primary[500]} />
           <Text className="text-sm font-semibold text-content-muted mt-3">Loading this employer…</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -83,7 +82,7 @@ export default function EmployerProfileScreen() {
   // because a request timed out, is the platform making a claim it cannot back.
   if (loadError) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <EmptyState
           icon="warning-outline"
@@ -91,13 +90,13 @@ export default function EmployerProfileScreen() {
           description={`${loadError} Check your connection and try again.`}
           action={<Button label="Try again" onPress={() => void refresh()} />}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (isNotFound || !employer) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <EmptyState
           icon="search"
@@ -105,7 +104,7 @@ export default function EmployerProfileScreen() {
           description="The link may be wrong, or the profile may have been removed."
           action={<Button label="Go back" variant="outline" onPress={() => backOr()} />}
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -118,7 +117,7 @@ export default function EmployerProfileScreen() {
   const initial = employer.displayName.trim().charAt(0).toUpperCase() || '?';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Employer" />
 
       <ScrollEndFlashList
@@ -321,7 +320,7 @@ export default function EmployerProfileScreen() {
           </View>
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

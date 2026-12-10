@@ -23,11 +23,6 @@
       "count": 1
     }
   },
-  "src/app/(auth)/phone.tsx": {
-    "react/no-unescaped-entities": {
-      "count": 1
-    }
-  },
   "src/app/(auth)/register.tsx": {
     "react/no-unescaped-entities": {
       "count": 1

@@ -123,25 +123,22 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="" />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      {/* The subtitle is channel-neutral, like the screen that sent it. Which wire
+          carries a recovery code is the deployment's decision — the mailbox with an
+          email provider configured, SMS without one — and the previous wording said
+          "texted you" on both. */}
+      <ScreenHeader
+        variant="large"
+        title="Choose a new password"
+        subtitle="Enter the six-digit code we sent you, then set a new password."
+      />
 
       <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6">
-          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
-            Choose a new password
-          </Text>
-          <Text className="text-base text-content-muted mb-8 leading-relaxed">
-            {/* Channel-neutral, like the screen that sent it. Which wire carries a
-                recovery code is the deployment's decision — the mailbox with an email
-                provider configured, SMS without one — and the previous wording said
-                "texted you" on both. */}
-            Enter the six-digit code we sent you, then set a new password.
-          </Text>
-
+        <View className="px-6 pt-5">
           {/* Prefilled from the previous screen, and still editable: a member who
               mistyped their address there should not have to start over. */}
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>

@@ -376,7 +376,9 @@ const NOTHING_REQUIRED: { name: string; file: string[]; why: string; proof: RegE
       'a primary community is written only `if (primaryChoice)`, interests are ' +
       'a list that may be empty, and preferences start from defaults. There is ' +
       'no field to gate on because there is no field the member must supply.',
-    proof: /accessibilityLabel="Skip this step/,
+    // The Skip is the header's word action since Wave 2f, so its label is an
+    // object field rather than a JSX attribute. Either spelling proves the Skip.
+    proof: /accessibilityLabel(?:="|: ')Skip this step/,
   },
 ];
 

@@ -91,7 +91,7 @@ export default function AutomationHistoryScreen() {
   const refreshControl = useRefreshControl(refetch);
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="History" showBack />
 
       <ScrollView

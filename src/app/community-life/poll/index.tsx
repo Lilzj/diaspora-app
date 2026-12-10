@@ -7,10 +7,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
-import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
   ChipRow,
@@ -67,18 +66,10 @@ export default function PollListScreen() {
       subtitle="What your community is deciding"
       availability={{ gapKey: 'polls', isEnabled }}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
-      headerRight={
-        canCreate ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Create a poll"
-            hitSlop={10}
-            style={{ marginRight: 12 }}
-            onPress={() => router.push('/community-life/poll/create')}
-          >
-            <Icon name="add" size="md" tone="primary" />
-          </Pressable>
-        ) : undefined
+      headerActions={
+        canCreate
+          ? [{ icon: 'add', label: 'Create a poll', onPress: () => router.push('/community-life/poll/create') }]
+          : undefined
       }
       list={{
         data: polls,

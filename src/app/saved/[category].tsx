@@ -33,18 +33,17 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SAVED_COLLECTION_CONFIG, type SavedContentType } from '@/types/saved';
 import { useSavedStore } from '@/store/saved';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndFlashList, ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { resolveSavedItems, type ResolvedSavedItem } from '@/lib/platform/saved-resolver';
 import { useBookmarkedGuides } from '@/hooks/guides';
-import { backOr } from '@/lib/platform/navigation';
 import type { GuideCardResponse } from '@/types/guides';
 
 export default function SavedCategoryScreen() {
@@ -52,19 +51,6 @@ export default function SavedCategoryScreen() {
   // A guide's Save button writes to the Guides module, not to Bookmarks, so
   // saved guides are that module's list (UAT, 3 Nov 2026).
   return category === 'Guide' ? <SavedGuides /> : <SavedBookmarks category={category} />;
-}
-
-function SavedHeader({ category }: { category: string | undefined }) {
-  const config = SAVED_COLLECTION_CONFIG[category as keyof typeof SAVED_COLLECTION_CONFIG];
-  return (
-    <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-      <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-        <Icon name="arrow-back" size="md" tone="tertiary" />
-      </TouchableOpacity>
-      {config ? <Icon name={config.iconName} size="sm" tone="primary" style={{ marginRight: 8 }} /> : null}
-      <Text className="text-xl font-bold text-content-primary">{config?.label}</Text>
-    </View>
-  );
 }
 
 function SavedRow({ title, subtitle, onPress }: { title: string; subtitle?: string | null; onPress: () => void }) {
@@ -105,8 +91,8 @@ function SavedGuides() {
   const listed = !isLoading && guides.length > 0;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <SavedHeader category="Guide" />
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title={SAVED_COLLECTION_CONFIG.Guide.label} />
       <ScrollEndFlashList
         // Saved guides page, so the list recycles its rows rather than keeping
         // every page mounted (FARCH-004, 27 Nov 2026). The scroll view's `p-6` is
@@ -153,7 +139,7 @@ function SavedGuides() {
           ) : null
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -202,8 +188,8 @@ function SavedBookmarks({ category }: { category: string | undefined }) {
   const loadError = isLoaded ? null : storeError;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <SavedHeader category={category} />
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title={SAVED_COLLECTION_CONFIG[category as SavedContentType]?.label} />
 
       <ScrollEndScrollView
         className="flex-1 p-6"
@@ -250,6 +236,6 @@ function SavedBookmarks({ category }: { category: string | undefined }) {
           </Text>
         ) : null}
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

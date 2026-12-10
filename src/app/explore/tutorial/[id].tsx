@@ -1,10 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { backOr } from '@/lib/platform/navigation';
+import { ScreenHeader } from '@/components/ScreenHeader';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Tutorial reader
@@ -55,14 +54,8 @@ export default function TutorialReaderScreen() {
   useLocalSearchParams<{ id: string }>();
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
-      {/* Top Navbar */}
-      <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} accessibilityRole="button" accessibilityLabel="Go back" className="mr-3">
-          <Icon name="arrow-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <Text className="text-sm font-bold text-content-primary tracking-tight">Tutorial</Text>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Tutorial" />
 
       <View className="flex-1 items-center justify-center px-8">
         <Icon name="book-outline" size="xl" tone="primary" style={{ marginBottom: 20 }} />
@@ -101,6 +94,6 @@ export default function TutorialReaderScreen() {
           />
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }

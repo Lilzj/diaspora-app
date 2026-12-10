@@ -14,7 +14,7 @@ export default function LocationSettingsScreen() {
   const [selected, setSelected] = useState('GB');
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Current Location" />
       <ScrollEndFlatList
         data={allCountries}

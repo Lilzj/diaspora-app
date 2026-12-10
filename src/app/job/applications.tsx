@@ -20,7 +20,6 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
@@ -147,7 +146,7 @@ export default function MyApplicationsScreen() {
   const listed = !isLoading && !(error && applications.length === 0) && !isEmpty;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="My applications" />
 
       <FlashList
@@ -229,7 +228,7 @@ export default function MyApplicationsScreen() {
           ) : null
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

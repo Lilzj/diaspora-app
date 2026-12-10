@@ -122,7 +122,7 @@ export default function RewardsScreen() {
 
   if (!refusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Rewards" showBack />
         <AccessGate refusal={refusal} />
       </SafeAreaView>
@@ -131,7 +131,7 @@ export default function RewardsScreen() {
 
   if (balanceQuery.isError && balanceQuery.error) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Rewards" showBack />
         <FinancialErrorView error={balanceQuery.error as FinancialError} onRetry={balanceQuery.refetch} />
       </SafeAreaView>
@@ -156,7 +156,7 @@ export default function RewardsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Rewards" showBack />
 

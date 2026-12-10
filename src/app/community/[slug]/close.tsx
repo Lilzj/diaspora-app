@@ -165,7 +165,7 @@ export default function CommunityCloseScreen() {
 
   if (community.isLoading || capabilities.isLoading) {
     return (
-      <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Close this community" />
         <CommunityUnavailablePanel reason="loading" subject="this community" />
       </SafeAreaView>
@@ -176,7 +176,7 @@ export default function CommunityCloseScreen() {
     // Hidden rather than disabled, as everywhere else: only the owner may ask,
     // and a greyed-out button teaches everyone else who the owner is.
     return (
-      <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Close this community" />
         <CommunityUnavailablePanel reason="forbidden" subject="closing this community" />
       </SafeAreaView>
@@ -186,11 +186,11 @@ export default function CommunityCloseScreen() {
   const record = community.data;
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <ScreenHeader onBack={() => backOr()} title="Close this community" />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
+        contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
       >
         <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold mb-1">
           {record?.name}

@@ -28,7 +28,7 @@ export {
   CreatorCardSkeleton,
 } from './CreatorPrimitives';
 
-export { CreatorScreen, CreatorHeader } from './CreatorScreen';
+export { CreatorScreen } from './CreatorScreen';
 export type { CreatorScreenProps } from './CreatorScreen';
 
 export { PeriodSelector } from './PeriodSelector';

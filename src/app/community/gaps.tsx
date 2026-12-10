@@ -25,7 +25,7 @@ import { useMultiCommunityGaps } from '@/hooks/communities';
 import { trackCommunityEvent } from '@/lib/community/analytics';
 import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { backOr } from '@/lib/platform/navigation';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 
 const PRIORITY_ORDER: Record<CommunityGapPriority, number> = {
@@ -64,30 +64,8 @@ export default function MultiCommunityGapsScreen() {
   }, [gaps]);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-lg font-bold"
-          >
-            What is not connected
-          </Text>
-          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
-            Multi-community · {gaps.length} entries
-          </Text>
-        </View>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="What is not connected" subtitle={`Multi-community · ${gaps.length} entries`} />
 
       {!isEnabled ? (
         <CommunityUnavailablePanel
@@ -96,7 +74,7 @@ export default function MultiCommunityGapsScreen() {
           detail="This screen only exists in a development or internal test build. There is nothing simulated in this build to explain."
         />
       ) : (
-        <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}>
+        <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
           {/* Summary */}
           <View
             style={{

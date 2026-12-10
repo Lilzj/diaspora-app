@@ -220,7 +220,7 @@ export default function PromoteScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
         <ScreenHeader title={`${target.verb} your ${target.noun}`} showBack />
         <AccessGate refusal={buyRefusal} />
@@ -232,7 +232,7 @@ export default function PromoteScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
         <ScreenHeader title={`${target.verb} your ${target.noun}`} showBack />
         <FinancialErrorView error={catalogue.error} onRetry={catalogue.refetch} />
@@ -252,7 +252,7 @@ export default function PromoteScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title={isRenewal ? 'Extend promotion' : `${target.verb} your ${target.noun}`} showBack />
 
@@ -502,7 +502,7 @@ function PromoteEntryPoints() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Promote" showBack />
 

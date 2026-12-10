@@ -119,21 +119,18 @@ export default function CourseDetailScreen() {
       subtitle={course ? LEVEL_LABELS[String(course.level)] ?? String(course.level) : undefined}
       availability={{ gapKey: 'academy', isEnabled: query.isEnabled }}
       load={{ isLoading: query.isLoading, error: query.error, onRetry: query.refetch }}
-      headerRight={
-        course ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={course.isSaved ? 'Remove from saved' : 'Save this course'}
-            accessibilityState={{ selected: course.isSaved }}
-            onPress={() =>
-              actions.setSaved.mutate({ courseId: course.courseId, isSaved: !course.isSaved })
-            }
-            hitSlop={8}
-            className="w-11 h-11 items-center justify-center"
-          >
-            <Icon name={course.isSaved ? 'bookmark' : 'bookmark-outline'} size="md" tone="primary" />
-          </Pressable>
-        ) : undefined
+      headerActions={
+        course
+          ? [
+              {
+                icon: course.isSaved ? 'bookmark' : 'bookmark-outline',
+                label: course.isSaved ? 'Remove from saved' : 'Save this course',
+                selected: course.isSaved,
+                onPress: () =>
+                  actions.setSaved.mutate({ courseId: course.courseId, isSaved: !course.isSaved }),
+              },
+            ]
+          : undefined
       }
       footer={
         course && lessons.length > 0 && !isComplete ? (

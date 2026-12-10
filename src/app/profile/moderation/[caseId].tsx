@@ -11,7 +11,6 @@
 
 import React from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
@@ -34,7 +33,7 @@ export default function ModerationDecisionScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-base" edges={['top']}>
+    <View className="flex-1 bg-surface-base">
       <ScreenHeader title="A decision about your content" />
 
       {isLoading ? (
@@ -109,6 +108,6 @@ export default function ModerationDecisionScreen() {
           </View>
         </ScrollView>
       )}
-    </SafeAreaView>
+    </View>
   );
 }

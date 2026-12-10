@@ -21,11 +21,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { CountBadge } from '@/components/CountBadge';
-import { Icon } from '@/components/Icon';
+import { IconButton } from '@/components/IconButton';
 import { useTheme } from '@/design-system';
 import { useUnreadNotificationCount } from '@/hooks/notifications';
 
@@ -61,29 +61,28 @@ export function NotificationBell() {
   const show = !isLoading && total > 0;
 
   return (
-    <TouchableOpacity
-      accessible
-      accessibilityRole="button"
-      accessibilityLabel={unreadAccessibilityLabel(show ? total : 0)}
-      onPress={() => router.push('/notifications')}
-      // The emoji's line height made the button 44 tall; the icon is 36 with its padding.
-      hitSlop={4}
-      className="p-2 active:opacity-60"
-    >
-      <Icon name="notifications-outline" size="sm" tone="primary" />
+    // A header action, so the size of every header's (Wave 2f): 48 dp, a 24 px icon.
+    <View>
+      <IconButton
+        icon="notifications-outline"
+        label={unreadAccessibilityLabel(show ? total : 0)}
+        size="lg"
+        onPress={() => router.push('/notifications')}
+      />
 
       {/* 15 Sep 2026: the badge sized itself to its minimum and Android cut
           "10" down to "…". `CountBadge` sets its width from the digits and never
-          ellipsises. It also cannot eat the tap that opens the inbox. */}
+          ellipsises. It also cannot eat the tap that opens the inbox. It sits on
+          the icon's top-right corner. */}
       {show ? (
         <CountBadge
           count={total}
           size={18}
           backgroundColor={tokens.color.error.default}
           borderColor={tokens.color.surface.background}
-          style={{ position: 'absolute', top: 2, right: 0 }}
+          style={{ position: 'absolute', top: 6, right: 4 }}
         />
       ) : null}
-    </TouchableOpacity>
+    </View>
   );
 }

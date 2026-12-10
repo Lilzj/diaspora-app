@@ -88,7 +88,7 @@ export default function TransactionDetailScreen() {
 
   if (transactionsQuery.isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Transaction" showBack />
         <View className="flex-1 items-center justify-center">
           <Text style={{ color: tokens.color.text.placeholder }} className="text-sm font-semibold">
@@ -101,7 +101,7 @@ export default function TransactionDetailScreen() {
 
   if (!transaction) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Transaction" showBack />
         <FinancialErrorView
           error={
@@ -126,7 +126,7 @@ export default function TransactionDetailScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Transaction" showBack />
 

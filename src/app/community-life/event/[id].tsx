@@ -51,6 +51,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { ScreenHeader } from '@/components/ScreenHeader';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -522,27 +523,17 @@ export default function EventDetailScreen() {
   const gallery = event.gallery && event.gallery.length > 0 ? event.gallery : [event.coverImage];
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      
-      {/* Top Navbar */}
-      <View className="bg-surface-card px-6 py-4 flex-row justify-between items-center border-b border-faint shadow-sm z-10">
-        <TouchableOpacity onPress={() => backOr('/community-life/events')} accessibilityRole="button" accessibilityLabel="Go back"
-          className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-          <Icon name="arrow-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <Text className="text-sm font-bold text-content-primary uppercase tracking-widest">Event Details</Text>
-        <View className="flex-row gap-2">
-          <TouchableOpacity onPress={handleShare} accessibilityRole="button" accessibilityLabel="Share event"
-            className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-            <Icon name="share-social-outline" size="md" tone="primary" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleSaveToggle} accessibilityRole="button" accessibilityLabel="Save event"
-            accessibilityState={{ selected: saved }}
-            className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle">
-            <Icon name={saved ? 'heart' : 'heart-outline'} size="md" tone="primary" />
-          </TouchableOpacity>
-        </View>
-      </View>
+    // The header pads the status bar itself (Wave 2f), and the sticky bar
+    // below pads the bottom, so nothing is left for a SafeAreaView to do.
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader
+        title="Event details"
+        onBack={() => backOr('/community-life/events')}
+        actions={[
+          { icon: 'share-social-outline', label: 'Share this event', onPress: handleShare },
+          { icon: saved ? 'heart' : 'heart-outline', label: 'Save this event', onPress: handleSaveToggle, selected: saved },
+        ]}
+      />
 
       <ScrollEndScrollView
         refreshControl={refreshControl}
@@ -1243,6 +1234,6 @@ export default function EventDetailScreen() {
         contentType="Event"
         contentId={String(id)}
       />
-    </SafeAreaView>
+    </View>
   );
 }

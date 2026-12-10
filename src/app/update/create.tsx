@@ -347,14 +347,10 @@ export default function CreateUpdateScreen() {
 
   return (
     <FeatureGate featureName="Local Alerts">
-      <SafeAreaView className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader
         title="Post Local Alert"
-        rightAction={
-          <TouchableOpacity onPress={() => router.replace('/(tabs)/knowledge/updates')} className="p-2">
-            <Text className="text-xs font-bold text-content-faint uppercase">Cancel</Text>
-          </TouchableOpacity>
-        }
+        textAction={{ label: 'Cancel', onPress: () => router.replace('/(tabs)/knowledge/updates') }}
       />
       <KeyboardAvoidingView
         behavior="padding"

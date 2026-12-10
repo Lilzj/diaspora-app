@@ -34,7 +34,6 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
@@ -153,19 +152,19 @@ export default function HiringWorkspaceScreen() {
 
   if (dashboard.isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Hiring" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={palettes.primary[500]} />
           <Text className="text-sm font-semibold text-content-muted mt-3">Loading your hiring…</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (dashboard.error || !dashboard.dashboard) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Hiring" />
         <EmptyState
           icon="business-outline"
@@ -188,14 +187,14 @@ export default function HiringWorkspaceScreen() {
             </View>
           }
         />
-      </SafeAreaView>
+      </View>
     );
   }
 
   const summary = dashboard.dashboard;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={summary.employerName} />
 
       <FlashList
@@ -349,7 +348,7 @@ export default function HiringWorkspaceScreen() {
           ) : null
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

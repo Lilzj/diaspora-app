@@ -32,7 +32,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { ScrollView, View, Text, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, RefreshControl, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
@@ -259,14 +259,14 @@ export default function HomeScreen() {
   return (
     <FeatureGate featureName="Home Feed">
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Header Panel */}
-      <View className="px-6 py-4 flex-row items-center justify-between border-b border-faint bg-surface-card shadow-sm shadow-neutral-100">
+      {/* Header Panel: Home's own bar on the header surface; its buttons are header-sized (Wave 2f) */}
+      <View className="pl-6 pr-2 py-3 flex-row items-center justify-between bg-surface-card border-subtle" style={{ borderBottomWidth: StyleSheet.hairlineWidth }}>
         <View className="flex-row items-center">
           <Avatar uri={user?.avatarUrl} name={user?.fullName || 'Member'} size={38} />
           <View className="ml-3">
-            {/* Greeting */}
+            {/* Greeting. Without a name it greets no one by name; it used to fall back to a real person's first name. */}
             <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">
-              {user?.fullName ? `Welcome back, ${user.fullName}` : 'Welcome back, Joshua'}
+              {user?.fullName ? `Welcome back, ${user.fullName}` : 'Welcome back'}
             </Text>
             {/* Location Switcher Trigger */}
             <TouchableOpacity
@@ -282,8 +282,8 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View className="flex-row items-center gap-1.5">
-          <IconButton icon="bookmark-outline" label="Saved items" onPress={() => router.push('/saved')} />
+        <View className="flex-row items-center">
+          <IconButton icon="bookmark-outline" label="Saved items" size="lg" onPress={() => router.push('/saved')} />
           <TourSpotlight spotlightKey="notification_icon">
             <NotificationBell />
           </TourSpotlight>

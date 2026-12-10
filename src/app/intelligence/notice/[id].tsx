@@ -94,7 +94,7 @@ export default function NoticeScreen() {
   const expires = day(card.expiresAt);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={`Notice · ${card.countryCode}`} showBack />
 
       <ScrollEndFlashList
@@ -188,6 +188,6 @@ export default function NoticeScreen() {
           })
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }

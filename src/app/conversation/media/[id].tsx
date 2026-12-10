@@ -5,7 +5,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList } from 'react-native';
 import { Image } from 'expo-image';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon, type IconName } from '@/components/Icon';
 import { Tabs } from '@/components/Tabs';
@@ -60,7 +59,7 @@ export default function ConversationMediaScreen() {
   ];
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Media & Files" showBack />
 
       {/* The selected tab was a warning-coloured label over an amber underline;
@@ -135,6 +134,6 @@ export default function ConversationMediaScreen() {
           />
         )}
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }

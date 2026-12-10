@@ -144,7 +144,7 @@ export default function PlansScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
         <ScreenHeader title="Plans" showBack />
         <FinancialErrorView error={readError} onRetry={refetch} />
@@ -158,7 +158,7 @@ export default function PlansScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Plans" showBack />
 

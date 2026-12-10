@@ -513,7 +513,7 @@ function Shell({ step, children }: { step: number | null; children: React.ReactN
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       {step === null ? (
         <ScreenHeader title="New campaign" showBack />

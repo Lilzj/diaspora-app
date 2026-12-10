@@ -80,7 +80,7 @@ export default function PlacementDetailScreen() {
 
   if (query.isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Promotion" showBack />
         <View className="flex-1 items-center justify-center">
           <Text style={{ color: tokens.color.text.placeholder }} className="text-sm font-semibold">
@@ -93,7 +93,7 @@ export default function PlacementDetailScreen() {
 
   if (!placement) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Promotion" showBack />
         <FinancialErrorView
           error={
@@ -118,7 +118,7 @@ export default function PlacementDetailScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Promotion" showBack />
 

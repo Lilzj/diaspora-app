@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -22,7 +22,6 @@ import { ListState } from '@/components/ListState';
 import { useCampaigns, useCommunityAccess } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CampaignCategory, FundraisingCampaign } from '@/types/community-advanced';
-import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 
 const CATEGORIES: { value: CampaignCategory | ''; label: string }[] = [
@@ -101,18 +100,10 @@ export default function CampaignListScreen() {
       title="Fundraising"
       subtitle="Campaigns your community is running"
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
-      headerRight={
-        access.canCreateCampaign ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Start a campaign"
-            hitSlop={10}
-            style={{ marginRight: 12 }}
-            onPress={() => router.push('/community-life/campaign/create')}
-          >
-            <Icon name="add" size="md" tone="primary" />
-          </Pressable>
-        ) : undefined
+      headerActions={
+        access.canCreateCampaign
+          ? [{ icon: 'add', label: 'Start a campaign', onPress: () => router.push('/community-life/campaign/create') }]
+          : undefined
       }
       sticky={
         <View

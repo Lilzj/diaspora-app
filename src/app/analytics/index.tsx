@@ -35,10 +35,8 @@ import { useAuthStore } from '@/store/auth';
 import { useCommunityContext } from '@/hooks/communities';
 import { useAnalyticsAccess, useAnalyticsGapsEnabled } from '@/hooks/analytics';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
-import {
-  AnalyticsHeader,
-  AnalyticsSection,
-} from '@/components/analytics';
+import { AnalyticsSection } from '@/components/analytics';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsSubject } from '@/types/analytics';
 
 interface HubEntry {
@@ -267,9 +265,9 @@ export default function AnalyticsHubScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <AnalyticsHeader title="Analytics" subtitle="What Diaspora can tell you" />
+      <ScreenHeader title="Analytics" subtitle="What Diaspora can tell you" showBack />
 
       <ScrollEndScrollView
         showsVerticalScrollIndicator={false}

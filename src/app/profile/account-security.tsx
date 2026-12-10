@@ -27,7 +27,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -135,7 +134,7 @@ export default function AccountSecurityScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Account Security" />
 
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}
@@ -352,6 +351,6 @@ export default function AccountSecurityScreen() {
         </TouchableOpacity>
 
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

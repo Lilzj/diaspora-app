@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ContactActionRow } from '@/components/ContactActionRow';
 import { HousingCard } from '@/components/HousingCard';
 import { JobCard } from '@/components/JobCard';
@@ -623,21 +623,19 @@ export default function HousingDetailScreen() {
   const photos = photoUris;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Dynamic Header */}
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row justify-between items-center">
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-            <Icon name="arrow-back" size="md" tone="tertiary" />
-          </TouchableOpacity>
-          <Text className="text-base font-bold text-content-primary" numberOfLines={1}>Homes & Housing</Text>
-        </View>
-        
-        <View className="flex-row gap-4">
-          <IconButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Remove from saved' : 'Save this home'} onPress={handleSaveToggle} />
-          <IconButton icon="share-outline" label="Share this home" onPress={handleShare} />
-        </View>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader
+        title="Homes & Housing"
+        actions={[
+          {
+            icon: saved ? 'heart' : 'heart-outline',
+            label: saved ? 'Remove from saved' : 'Save this home',
+            selected: saved,
+            onPress: handleSaveToggle,
+          },
+          { icon: 'share-outline', label: 'Share this home', onPress: handleShare },
+        ]}
+      />
 
       <ScrollEndScrollView
         refreshControl={refreshControl} className="flex-1" showsVerticalScrollIndicator={false} activeTab="discover">
@@ -1198,6 +1196,6 @@ export default function HousingDetailScreen() {
         // `ReportModal` now posts to `POST /community/reports` and confirms only
         // what the server accepted, so this screen has nothing left to add.
       />
-    </SafeAreaView>
+    </View>
   );
 }

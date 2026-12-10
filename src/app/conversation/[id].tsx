@@ -31,6 +31,7 @@ import { useAuthStore } from '@/store/auth';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { currentUserIdIn, isOwnMessage, withAuthors } from '@/lib/domain/conversation-identity';
 import { ConversationHeader } from '@/components/conversation/ConversationHeader';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ContextCard } from '@/components/conversation/ContextCard';
 import { TrustBanner } from '@/components/conversation/TrustBanner';
 import { ThreadMessage } from '@/components/conversation/ThreadMessage';
@@ -368,18 +369,17 @@ export default function ConversationScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-background">
       <KeyboardAvoidingView
         behavior="padding"
         style={{ flex: 1 }}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
-        {/* Header */}
-        {conversation && (
-          <ConversationHeader
-            conversation={conversation}
-            onMorePress={() => setOptionsSheetVisible(true)}
-          />
+        {/* Both pad the status bar. Until the conversation is known (a link still loading, or failed), the plain one: a way back. */}
+        {conversation ? (
+          <ConversationHeader conversation={conversation} onMorePress={() => setOptionsSheetVisible(true)} />
+        ) : (
+          <ScreenHeader title="Conversation" />
         )}
 
         {/* ── Conversation Options Bottom Sheet ── */}

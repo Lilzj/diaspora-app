@@ -77,6 +77,10 @@ this page writes them out.
 - **Spacing** is a 4 px grid: `n` is `4n` px for every key, so `h-14` is 56 px, the large
   button.
 - **The screen gutter is 20 px** (OD-8): the left and right margin of every screen's content.
+- **The header owns the top inset.** `ScreenHeader` pads the status bar itself, so the bar
+  takes the header's colour, and a screen cannot draw its header under the clock (VI-055) or
+  without its inset on the first frame (VI-062). A `SafeAreaView` that holds a header leaves
+  `top` out of its `edges`. A state with no header keeps its own top padding.
 
 ## Components
 
@@ -86,6 +90,7 @@ Each of these decides its look once; screens pass content and state, not colours
 |---|---|---|
 | `Button` | Every action with a word on it. | Variants `primary` (amber, near-black label), `outline`, `ghost` (a text action in link colour), `danger`, `neutral`. Sizes 40, 48 and 56 px. Sentence case, semibold. One disabled look for every variant: a muted fill and a label that still reads. |
 | `IconButton` | An action that is only an icon: a header action, close, send, the floating "+". | Round; a required label for screen readers; `primary` only for the one primary action. A toggle that is on takes the selected-chip fill. |
+| `ScreenHeader` | The top of every screen; `WizardHeader` is it with a wizard's progress under it. | Three variants. **Default:** a 56 dp bar on the card surface with a hairline under it, the back button, the title centred (18 px semibold) with an optional subtitle under it, and up to two actions. **Large:** a top-level screen (a tab, a step of sign-in): a 30 px bold title on the page's own background, left-aligned on the 20 px gutter, its actions beside it. **Transparent:** over a photo, map or viewer: it floats, has no title, and draws its buttons on a card disc. One title per screen. Actions are `IconButton`s at 48 dp with a 24 px icon; one word action is a `neutral` `Button` at its own width (a `ghost` label is the link colour, which is amber). A subtitle may take two lines; the title takes one. Nothing in a header is amber. |
 | `Icon` | Every icon. Never an emoji or a text glyph (✓ ✕ ★ ▼), and never a raw `Ionicons`: none of them can take a colour role or follow the scheme. | Ionicons at 16, 20, 24, 32 or 48 px, in a colour role (`tone`). **16** beside words (rows, chips, metadata); **20** in a control or a bottom-navigation item; **24** for a header action, back or close; **32** and **48** only for an illustration that stands for a whole state. A size between two steps takes the smaller; nothing is smaller than 16. Never amber, except the active navigation item and brand moments. Hidden from screen readers unless it is labelled, so a control that is only an icon carries the label. Outline by default; the filled form for a status or a selected state. An emoji that only decorated a sentence is deleted, not replaced. Country flags stay emoji. |
 | `Input` | Every text field; `SearchBar` is its search variant. | A pill: 56 px for a form field, 48 px beside a default `Button`, in a sheet, a row or a dense editor, and a 64 px `amount` field for a money figure. A multiline field grows from `rows`, its corner half the single-line height. Focus is the ink edge; an error turns the edge red and says the message below; disabled is a muted fill with muted text. Placeholders in `content-muted`, text 16 px regular. `className` places it and never draws it; it takes no `style`. Labels are the screen's own. |
 | `Chip`, `FilterChips` | Filters and quick choices. | A pill; inverse when selected. |
@@ -111,6 +116,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `focused-status-bar.test.tsx` | A screen renders a `StatusBar` other than through `FocusedStatusBar`, or code outside `AppModal.tsx` sets the bar imperatively. |
 | `icons.test.ts` | An emoji or a glyph icon appears in `src/` outside tests (flags, ©, ® and ™ are let through, and two files are allowed with their reasons); anything but `Icon` imports `@expo/vector-icons`; an icon is amber outside its listed brand moments; or something pressable that is only an icon has no label. |
 | `inputs.test.ts` | A `TextInput` is drawn anywhere but `Input` (the code-entry boxes are allowed, with their reason); an `Input`'s `className` draws (a colour, edge, radius, height, padding or type); or the focus edge is under 3:1 against the resting edge or a surface, in either scheme. |
+| `headers.test.ts` | A back arrow is drawn anywhere but `ScreenHeader` (the chat header, the guide reader's bar, two calendars' previous-month arrows and the photo gallery's move-earlier arrow are allowed, with their reasons); a header sits inside a `SafeAreaView` that pads the top as well, or whose edges are not written in place; or the safe-area provider starts without the window's insets. |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
 
 ## Owner decisions, 8 and 9 Dec 2026

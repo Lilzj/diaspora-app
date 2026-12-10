@@ -20,11 +20,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBar } from '@/components/SearchBar';
 import {
   AlertFreshnessBanner,
@@ -70,7 +69,6 @@ import {
   type MapCluster,
   type MapSearchResult,
 } from '@/types/maps';
-import { backOr } from '@/lib/platform/navigation';
 
 /**
  * How far around the member the discovery map opens, in kilometres. The same
@@ -345,29 +343,17 @@ export default function MapDiscoveryScreen() {
   ) : null;
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
+    <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       {/* ── Header ────────────────────────────────────────────────────────── */}
+      {/* The bar, as on the other maps; the search sits under it, above the map. */}
+      <ScreenHeader title="Map" />
       <View className="px-4 pt-2 pb-3 gap-3" style={{ backgroundColor: tokens.color.surface.card }}>
-        <View className="flex-row items-center gap-2">
-          <Pressable
-            onPress={() => backOr()}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            style={{ width: 40, height: 40 }}
-            className="items-center justify-center"
-          >
-            <Icon name="arrow-back" size="md" tone="primary" />
-          </Pressable>
-
-          <View className="flex-1">
-            <SearchBar
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search homes, jobs, events, services"
-              onSubmit={handleSearchThisArea}
-            />
-          </View>
-        </View>
+        <SearchBar
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search homes, jobs, events, services"
+          onSubmit={handleSearchThisArea}
+        />
 
         <MapModeSwitcher mode={displayMode} onChange={handleModeChange} />
       </View>
@@ -531,6 +517,6 @@ export default function MapDiscoveryScreen() {
           />
         </View>
       ) : null}
-    </SafeAreaView>
+    </View>
   );
 }

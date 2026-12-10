@@ -2,12 +2,11 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { TouchableOpacity, Text } from 'react-native';
 import { router } from 'expo-router';
-import { backOr } from '@/lib/platform/navigation';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import { Icon } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 
 interface EventsHeaderProps {
   place: EventsPlace;
@@ -17,33 +16,7 @@ export function EventsHeader({ place }: EventsHeaderProps) {
   const { selectedLocation, placeName, setIsLocationModalOpen } = place;
 
   return (
-    <View className="bg-surface-card border-b border-faint px-6 py-4 flex-row items-center justify-between shadow-sm z-10">
-      <View className="flex-row items-center">
-        <TouchableOpacity
-          onPress={() => backOr()}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          className="mr-3 p-1"
-        >
-          <Icon name="arrow-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <View>
-          <Text className="text-xl font-bold text-content-primary tracking-tight">Community Life</Text>
-          {/* Location Switcher */}
-          <TouchableOpacity
-            onPress={() => setIsLocationModalOpen(true)}
-            className="flex-row items-center gap-1 mt-0.5"
-            activeOpacity={0.7}
-          >
-            <Icon name="location-outline" size="xs" tone="secondary" />
-            <Text className="text-xs font-bold text-primary-500">
-              {placeName} {selectedLocation.flag}
-            </Text>
-            <Icon name="chevron-down" size="xs" tone="secondary" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
+    <>
       {/*
         The offline simulator that used to sit here is gone.
 
@@ -55,16 +28,29 @@ export function EventsHeader({ place }: EventsHeaderProps) {
         reported accurately has no member-facing purpose; offline is now
         observed rather than chosen.
       */}
-      <View className="flex-row items-center gap-2">
-        <IconButton
-          icon="add"
-          label="Create"
-          variant="primary"
-          size="md"
-          className="shadow-md"
-          onPress={() => router.push('/create')}
-        />
-      </View>
-    </View>
+      <ScreenHeader
+        title="Community Life"
+        actions={[{ icon: 'add', label: 'Create', onPress: () => router.push('/create') }]}
+      />
+
+      {/*
+        The place switcher, directly under the header. It sat under the title
+        in a header of its own until Wave 2f (VI-009), its place name in amber,
+        which is kept for the screen's one primary action (OD-2).
+      */}
+      <TouchableOpacity
+        onPress={() => setIsLocationModalOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`Showing ${placeName}. Choose a town`}
+        className="bg-surface-card px-5 py-3 flex-row items-center gap-1"
+        activeOpacity={0.7}
+      >
+        <Icon name="location-outline" size="xs" tone="secondary" />
+        <Text className="text-xs font-bold text-content-primary">
+          {placeName} {selectedLocation.flag}
+        </Text>
+        <Icon name="chevron-down" size="xs" tone="secondary" />
+      </TouchableOpacity>
+    </>
   );
 }

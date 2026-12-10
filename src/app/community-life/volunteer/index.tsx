@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -23,7 +23,6 @@ import { useOpportunities } from '@/hooks/community-life';
 import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { VolunteerOpportunity } from '@/types/community-advanced';
-import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 
 const CAUSES = [
@@ -87,17 +86,11 @@ export default function VolunteerListScreen() {
       title="Volunteering"
       subtitle={city && useCity ? `Around ${city}` : 'Everywhere'}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
-      headerRight={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="My volunteering"
-          hitSlop={10}
-          style={{ marginRight: 12 }}
-          onPress={() => router.push('/community-life/volunteer/dashboard')}
-        >
-          <Icon name="person-circle-outline" size="md" tone="primary" />
-        </Pressable>
-      }
+      // A clipboard, as the dashboard marks your shifts: a record of what you
+      // signed up for. It was a person, which read as your account.
+      headerActions={[
+        { icon: 'clipboard-outline', label: 'My volunteering', onPress: () => router.push('/community-life/volunteer/dashboard') },
+      ]}
       sticky={
         <View
           style={{

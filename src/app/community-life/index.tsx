@@ -158,17 +158,9 @@ export default function CommunityLifeScreen() {
         onRefresh,
         isRefreshing,
       }}
-      headerRight={
-        <Text
-          accessibilityRole="button"
-          accessibilityLabel="Search community life"
-          onPress={() => router.push('/community-life/search')}
-          style={{ color: tokens.color.primary[500] }}
-          className="text-xs font-bold uppercase tracking-wider mr-3"
-        >
-          Search
-        </Text>
-      }
+      headerActions={[
+        { icon: 'search', label: 'Search community life', onPress: () => router.push('/community-life/search') },
+      ]}
     >
       {/* ── Quick destinations ─────────────────────────────────────────────── */}
       {/*

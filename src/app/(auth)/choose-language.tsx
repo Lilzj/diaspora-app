@@ -15,14 +15,12 @@ export default function ChooseLanguageScreen() {
   const [selected, setSelected] = useState('en');
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="Choose Language" />
-
-      <View className="px-6 mb-4">
-        <Text className="text-content-muted text-base">
-          Select your preferred language. You can change this later in settings.
-        </Text>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader
+        variant="large"
+        title="Choose Language"
+        subtitle="Select your preferred language. You can change this later in settings."
+      />
 
       <FlatList
         data={supportedLanguages}

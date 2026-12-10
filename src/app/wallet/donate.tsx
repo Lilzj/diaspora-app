@@ -134,7 +134,7 @@ export default function DonateScreen() {
 
   if (!giveRefusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Give" showBack />
         <AccessGate refusal={giveRefusal} />
       </SafeAreaView>
@@ -143,7 +143,7 @@ export default function DonateScreen() {
 
   if (causesQuery.isError && causesQuery.error) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Give" showBack />
         <FinancialErrorView error={causesQuery.error as FinancialError} onRetry={causesQuery.refetch} />
       </SafeAreaView>
@@ -153,7 +153,7 @@ export default function DonateScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Give" showBack />
 

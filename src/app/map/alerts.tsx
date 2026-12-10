@@ -37,7 +37,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -227,7 +226,7 @@ export default function CommunityAlertsScreen() {
   const showList = displayMode === 'list' || displayMode === 'split';
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
+    <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Community alerts" />
 
       <View className="px-4 pb-3 gap-2.5">
@@ -405,6 +404,6 @@ export default function CommunityAlertsScreen() {
       ) : null}
 
       <GlobalLocationSelector visible={choosingPlace} onClose={() => setChoosingPlace(false)} />
-    </SafeAreaView>
+    </View>
   );
 }

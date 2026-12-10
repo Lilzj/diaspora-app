@@ -19,7 +19,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { usePhotoUpload } from '@/hooks/photo-upload';
@@ -254,18 +253,18 @@ export default function EditHousingListingScreen() {
   // ── States before the form ──────────────────────────────────────────────
   if (listingQuery.isLoading || (wire && !form)) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit home" />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (listingQuery.isError || !wire || !form || !original) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit home" />
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-base text-content-secondary text-center mb-4">
@@ -273,18 +272,18 @@ export default function EditHousingListingScreen() {
           </Text>
           <Button label="Try again" variant="outline" fullWidth={false} onPress={() => void listingQuery.refetch()} />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (!isOwner) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
+      <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit home" />
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-base text-content-secondary text-center">You can only edit your own listing.</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -300,7 +299,7 @@ export default function EditHousingListingScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background" edges={['top']}>
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit home" />
       <ScrollView ref={scrollRef} className="flex-1" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About the home</Text>
@@ -470,6 +469,6 @@ export default function EditHousingListingScreen() {
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

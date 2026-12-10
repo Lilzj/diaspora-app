@@ -625,7 +625,7 @@ export default function CreateEventScreen() {
 
   return (
     <FeatureGate featureName="Events">
-      <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       
       <WizardHeader
         name="Create Event"
@@ -633,22 +633,7 @@ export default function CreateEventScreen() {
         // `step` counts from 1 on this screen.
         step={step - 1}
         onBack={handleBack}
-        rightAction={
-          <TouchableOpacity
-            onPress={handleSaveDraft}
-            disabled={isDraftSaving}
-            className="bg-surface-muted px-3 py-1.5 rounded-xl border border-subtle flex-row items-center gap-1"
-          >
-            {isDraftSaving ? (
-              <ActivityIndicator size="small" color={palettes.primary[500]} />
-            ) : (
-              <>
-                <Icon name="cloud-upload-outline" size="xs" tone="secondary" />
-                <Text className="text-[11px] font-bold text-content-tertiary">SAVE DRAFT</Text>
-              </>
-            )}
-          </TouchableOpacity>
-        }
+        textAction={{ label: 'Save draft', onPress: handleSaveDraft, isLoading: isDraftSaving, disabled: isDraftSaving }}
       />
 
       {isSubmitting ? (

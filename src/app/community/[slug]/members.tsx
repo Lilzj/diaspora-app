@@ -33,7 +33,7 @@ import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import type { AssignableCommunityRole, CommunityMember } from '@/types/community-directory';
 import {
@@ -46,12 +46,10 @@ import { canPerform } from '@/lib/community/access';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import {
-  CommunityAvatar,
   CommunityRoleBadge,
   CommunityUnavailablePanel,
   rolesForDisplay,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 
 /** How a role reads in a sentence about giving it. */
 const ROLE_NOUN: Record<AssignableCommunityRole, string> = {
@@ -223,39 +221,8 @@ export default function CommunityMembersScreen() {
   const membersShown = !members.isLoading && !members.isError;
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-
-        {record ? <CommunityAvatar community={record} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-          >
-            Members
-          </Text>
-          {record ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {record.name}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="Members" subtitle={record?.name} />
 
       {community.isLoading || capabilities.isLoading ? (
         <CommunityUnavailablePanel reason="loading" subject="the members" />
@@ -269,7 +236,7 @@ export default function CommunityMembersScreen() {
           data={membersShown ? members.members : NO_MEMBERS}
           keyExtractor={(member) => member.userId}
           renderItem={renderMember}
-          contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
+          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
           ListHeaderComponent={
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold mb-3">
               {canManage

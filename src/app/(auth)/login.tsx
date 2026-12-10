@@ -150,8 +150,12 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
-      <ScreenHeader title="" />
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
+      <ScreenHeader
+        variant="large"
+        title="Welcome back"
+        subtitle="Sign in with the email address and password you registered with."
+      />
 
       {/* A KeyboardAvoidingView alone is not enough here, and this screen is the
           proof. On Android `behavior` is deliberately undefined because the
@@ -166,14 +170,7 @@ export default function LoginScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6">
-          <Text className="text-3xl font-bold text-content-primary mb-2 tracking-tight">
-            Welcome back
-          </Text>
-          <Text className="text-base text-content-muted mb-8 leading-relaxed">
-            Sign in with the email address and password you registered with.
-          </Text>
-
+        <View className="px-6 pt-5">
           {/* Without this the member meets a sign-in screen with no idea why. */}
           {signOutReason === 'inactivity' ? (
             <View

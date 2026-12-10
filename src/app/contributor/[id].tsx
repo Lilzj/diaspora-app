@@ -1,18 +1,17 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useGuidesByAuthor } from '@/hooks/guides';
 import { ContributorHeader } from '@/components/knowledge/ContributorHeader';
 import type { GuideCardResponse } from '@/types/guides';
 import { useThemeTokens } from '@/design-system';
 import { trackProfileViewed } from '@/lib/analytics/content-events';
-import { backOr } from '@/lib/platform/navigation';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Contributor page
@@ -150,16 +149,8 @@ export default function ContributorProfileScreen() {
   const guidesShown = !authored.isLoading && !authored.error && !authored.isEmpty;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Navigation Header */}
-      <View className="px-6 py-4 border-b border-faint bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-3 p-1" accessibilityRole="button" accessibilityLabel="Go back">
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <Text className="text-lg font-bold text-content-primary tracking-tight">
-          Contributor
-        </Text>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader title="Contributor" />
 
       {!isAddressable ? (
         // No contributor directory exists, so an id that is not an account id
@@ -288,6 +279,6 @@ export default function ContributorProfileScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

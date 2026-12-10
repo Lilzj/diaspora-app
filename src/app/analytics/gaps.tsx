@@ -23,7 +23,8 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
 import { allAnalyticsGaps, areAnalyticsGapsEnabled } from '@/config/analytics-gaps';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
-import { AnalyticsGapUnavailable, AnalyticsHeader, AnalyticsSection } from '@/components/analytics';
+import { AnalyticsGapUnavailable, AnalyticsSection } from '@/components/analytics';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsGap, AnalyticsGapPriority } from '@/config/analytics-gaps';
 
 const PRIORITY_ORDER: Record<AnalyticsGapPriority, number> = {
@@ -65,9 +66,9 @@ export default function AnalyticsGapsScreen() {
     return (
       <SafeAreaView
         style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
       >
-        <AnalyticsHeader title="Backend gaps" />
+        <ScreenHeader title="Backend gaps" showBack />
         <AnalyticsGapUnavailable gapKey="platformAnalytics" />
       </SafeAreaView>
     );
@@ -76,11 +77,12 @@ export default function AnalyticsGapsScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
-      <AnalyticsHeader
+      <ScreenHeader
         title="What is not measured yet"
         subtitle={`${counts.total} capabilities · ${counts.critical} critical`}
+        showBack
       />
 
       <ScrollEndScrollView

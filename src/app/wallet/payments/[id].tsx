@@ -77,7 +77,7 @@ export default function PaymentDetailScreen() {
   // ends with no payment and no error. Say why rather than what failed.
   if (!refusal.allowed) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Payment" showBack />
         <AccessGate refusal={refusal} />
       </SafeAreaView>
@@ -86,7 +86,7 @@ export default function PaymentDetailScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Payment" showBack />
         <View className="flex-1 items-center justify-center">
           <Text style={{ color: tokens.color.text.placeholder }} className="text-sm font-semibold">
@@ -102,7 +102,7 @@ export default function PaymentDetailScreen() {
   // the screen threw.
   if (error || !payment) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Payment" showBack />
         <FinancialErrorView
           error={error ?? HELD_READ}
@@ -118,7 +118,7 @@ export default function PaymentDetailScreen() {
   // detail view implying it is settled one way or the other.
   if (isReconciling || hasTimedOut) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['top', 'left', 'right']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Payment" showBack />
         <ScrollEndScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
           <PaymentPendingView
@@ -137,7 +137,7 @@ export default function PaymentDetailScreen() {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Payment" showBack />
 

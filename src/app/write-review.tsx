@@ -109,7 +109,7 @@ export default function WriteReviewScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Write a Review" />
 
       {/* Was a fixed View: with the keyboard up on a short device the review

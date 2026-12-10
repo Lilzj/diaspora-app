@@ -14,7 +14,6 @@
 
 import React from 'react';
 import { ActivityIndicator, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { Button } from '@/components/Button';
@@ -88,7 +87,7 @@ export default function GrantAdminScreen() {
   const refused = error && isGrantAdminRefusal(error);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Grants" />
       <ScrollEndScrollView
         className="flex-1 px-5 pt-4"
@@ -185,6 +184,6 @@ export default function GrantAdminScreen() {
           );
         })}
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

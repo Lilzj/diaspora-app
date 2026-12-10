@@ -67,7 +67,7 @@ export default function AutomationSettingsScreen() {
     (support?.hasRegistry ?? false) && (support?.hasExecutionEngine ?? false);
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Automation settings" showBack />
 
       <ScrollEndScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>

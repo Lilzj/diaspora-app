@@ -31,6 +31,7 @@ import { useTheme } from '@/design-system';
 import { SearchBar } from '@/components/SearchBar';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import type {
   CommunityDirectoryEntry,
   CommunityDiscoverySort,
@@ -52,7 +53,6 @@ import {
   MultiCommunityGapNotice,
   communityTypeLabel,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
 
 const TYPE_FILTERS: (CommunityType | 'All')[] = [
   'All',
@@ -179,65 +179,23 @@ export default function CommunityDiscoveryScreen() {
     !query.trim() && type === 'All' && (suggestions.data?.length ?? 0) > 0 && !onlyUnjoined;
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      {/* Header */}
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-lg font-bold"
-          >
-            Communities
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold"
-          >
-            Find the communities you belong to, or want to know about
-          </Text>
-        </View>
-
-        {/* Since 11 Sep 2026: whoever founds a community owns it. Shown to every
-            signed-in member; founding needs a verified identity, and the server
-            says so in words if the member's is not yet — a hidden button would
-            leave them no way to learn why. */}
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Start a community"
-          onPress={() => router.push('/community/create' as never)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          className="mr-4"
-        >
-          <Icon name="add-circle-outline" size="md" tone="primary" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Community settings"
-          onPress={() => router.push('/community/settings')}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="options-outline" size="md" tone="secondary" />
-        </TouchableOpacity>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader
+        title="Communities"
+        actions={[
+          // Since 11 Sep 2026: whoever founds a community owns it. Shown to every
+          // signed-in member; founding needs a verified identity, and the server
+          // says so in words if the member's is not yet — a hidden button would
+          // leave them no way to learn why.
+          { icon: 'add-circle-outline', label: 'Start a community', onPress: () => router.push('/community/create') },
+          { icon: 'options-outline', label: 'Community settings', onPress: () => router.push('/community/settings') },
+        ]}
+      />
 
       <ScrollEndFlashList
         data={directory.entries}
         keyExtractor={keyOf}
-        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         // §77: 1,200 communities cost the same to scroll as 20. The list draws the
         // rows near the screen and recycles the rest, and reads the next page as
         // the member nears the end. After a page fails it waits for "Try again"
@@ -246,6 +204,11 @@ export default function CommunityDiscoveryScreen() {
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
           <View>
+            {/* A sentence rather than the header's subtitle, whose one line would cut it short. */}
+            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mb-3">
+              Find the communities you belong to, or want to know about
+            </Text>
+
             {!isOnline ? (
               <View className="mb-3">
                 <CommunityOfflineBanner savedAt={context.hydratedFrom} />

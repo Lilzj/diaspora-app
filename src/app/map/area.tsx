@@ -27,7 +27,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { FilterChips, type FilterOption } from '@/components/Chip';
@@ -151,7 +150,7 @@ export default function AreaScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
+    <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title={chosen ? title : 'An area'} />
 
       <ScrollView contentContainerStyle={{ paddingBottom: bottomInset }} keyboardShouldPersistTaps="handled">
@@ -280,7 +279,7 @@ export default function AreaScreen() {
           ) : null}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

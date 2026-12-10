@@ -376,7 +376,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
-      edges={['top', 'left', 'right']}
+      edges={['left', 'right']}
     >
       <ScreenHeader title="Change plan" showBack />
       {children}

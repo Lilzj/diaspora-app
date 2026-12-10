@@ -245,7 +245,7 @@ export default function CommunityOwnershipScreen() {
 
   if (community.isLoading || capabilities.isLoading) {
     return (
-      <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
         <CommunityUnavailablePanel reason="loading" subject="this community" />
       </SafeAreaView>
@@ -256,7 +256,7 @@ export default function CommunityOwnershipScreen() {
   // offers read that failed is not "nobody asked you" — it is said below.
   if (!mayHandOver && waitingOnMe.length === 0 && !offers.isLoading && !offers.isError) {
     return (
-      <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
         <CommunityUnavailablePanel reason="forbidden" subject="handing this community over" />
       </SafeAreaView>
@@ -264,7 +264,7 @@ export default function CommunityOwnershipScreen() {
   }
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
 
       <ScrollEndFlashList
@@ -274,7 +274,7 @@ export default function CommunityOwnershipScreen() {
         data={candidateRows}
         keyExtractor={(member) => member.userId}
         renderItem={renderCandidate}
-        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
+        contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
         ListHeaderComponent={
           <>
             {/* ── Offers waiting on this member's answer ────────────────────── */}

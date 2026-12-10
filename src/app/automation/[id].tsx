@@ -156,7 +156,7 @@ export default function AutomationDetailScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
         <ScreenHeader title="Automation" showBack />
         <View className="py-16 items-center">
           <ActivityIndicator color={tokens.color.primary[500]} />
@@ -167,7 +167,7 @@ export default function AutomationDetailScreen() {
 
   if (error || !automation || !draft) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
         <ScreenHeader title="Automation" showBack />
         <View className="px-4 pt-4">
           <AutomationErrorNotice
@@ -194,7 +194,7 @@ export default function AutomationDetailScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title={automation.name} showBack />
 
       <ScrollEndScrollView

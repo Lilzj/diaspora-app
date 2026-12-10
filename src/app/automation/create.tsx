@@ -359,7 +359,7 @@ export default function AutomationBuilderScreen() {
   const reachesOthers = anyReachesOtherPeople(draft.actions.map((action) => action.key));
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title={template ? template.name : 'New automation'} showBack />
 
       <KeyboardAwareScrollView className="flex-1 px-4" extraBottomInset={116}>

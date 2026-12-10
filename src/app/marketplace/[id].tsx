@@ -52,7 +52,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { ContactActionRow } from '@/components/ContactActionRow';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { IconButton } from '@/components/IconButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
@@ -466,19 +466,19 @@ export default function ListingDetailScreen() {
   const gallery = galleryUris;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      
-      {/* Top Navbar */}
-      <View className="bg-surface-card px-6 py-4 flex-row justify-between items-center border-b border-faint">
-        <TouchableOpacity onPress={() => backOr()} className="w-10 h-10 bg-surface-background rounded-full items-center justify-center border border-subtle" accessibilityRole="button" accessibilityLabel="Go back">
-          <Icon name="arrow-back" size="md" tone="secondary" />
-        </TouchableOpacity>
-        <Text className="text-base font-bold text-content-strong uppercase tracking-widest">Marketplace Item</Text>
-        <View className="flex-row gap-2">
-          <IconButton icon="share-outline" label="Share this item" variant="outline" onPress={handleShare} />
-          <IconButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Remove from saved' : 'Save this item'} variant="outline" onPress={handleSaveToggle} />
-        </View>
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader
+        title="Marketplace Item"
+        actions={[
+          { icon: 'share-outline', label: 'Share this item', onPress: handleShare },
+          {
+            icon: saved ? 'heart' : 'heart-outline',
+            label: saved ? 'Remove from saved' : 'Save this item',
+            selected: saved,
+            onPress: handleSaveToggle,
+          },
+        ]}
+      />
 
       <ScrollEndScrollView
         refreshControl={refreshControl}
@@ -987,6 +987,6 @@ export default function ListingDetailScreen() {
         contentType="Marketplace"
         contentId={id}
       />
-    </SafeAreaView>
+    </View>
   );
 }

@@ -75,9 +75,7 @@ export type { ExportSheetProps } from './AnalyticsControls';
 
 export {
   AnalyticsFetchingIndicator,
-  AnalyticsHeader,
   AnalyticsScreen,
-  ExportHeaderButton,
 } from './AnalyticsScreen';
 export type { AnalyticsScreenProps } from './AnalyticsScreen';
 

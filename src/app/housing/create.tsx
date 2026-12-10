@@ -1,7 +1,7 @@
 // This route composes the screen. Each concern is a hook and each part of the page a section,
 // in `src/components/screens/housing-create`; the hooks run in the order below and the
 // sections read them as props (FSOLID-001).
-import { Text, ScrollView, TouchableOpacity, KeyboardAvoidingView } from 'react-native';
+import { Text, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -74,7 +74,7 @@ export default function CreateHousingScreen() {
 
   if (mayList === false) {
     return (
-      <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
+      <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="List a home" />
         <ScrollView className="flex-1 px-6 pt-6">
           <Text className="text-lg font-bold text-content-primary mb-2">Listing homes is locked for now</Text>
@@ -89,20 +89,19 @@ export default function CreateHousingScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
         name="Post Housing Accommodation"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}
-        rightAction={
-          <TouchableOpacity onPress={() => {
-              showToast({ type: 'success', title: 'Draft saved', message: 'It is on this phone. Find it in Creator Studio, under Drafts.' });
-              backOr();
-            }} className="p-2">
-            <Text className="text-xs font-bold text-content-faint uppercase">Save & Exit</Text>
-          </TouchableOpacity>
-        }
+        textAction={{
+          label: 'Save & exit',
+          onPress: () => {
+            showToast({ type: 'success', title: 'Draft saved', message: 'It is on this phone. Find it in Creator Studio, under Drafts.' });
+            backOr();
+          },
+        }}
       />
 
       <KeyboardAvoidingView

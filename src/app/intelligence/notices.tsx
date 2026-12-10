@@ -7,7 +7,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -35,7 +34,7 @@ export default function NoticesScreen() {
   const results = useOfficialNotices({ countryCode: code, sort: 'newest' }, { enabled: !!code });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={code ? `Notices · ${code}` : 'Notices'} showBack />
 
       <ListState
@@ -63,7 +62,7 @@ export default function NoticesScreen() {
           renderItem={renderNotice}
         />
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }
 

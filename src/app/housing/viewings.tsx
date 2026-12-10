@@ -16,7 +16,6 @@
 
 import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button } from '@/components/Button';
@@ -133,7 +132,7 @@ export default function ViewingsScreen() {
   const past = items.filter((viewing) => !OPEN_STATUSES.has(String(viewing.status)));
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Viewings" showBack />
 
       <View className="flex-row mx-5 mt-3 mb-2 bg-surface-muted rounded-2xl p-1" accessibilityRole="tablist">
@@ -219,7 +218,7 @@ export default function ViewingsScreen() {
           ))}
         </ScrollView>
       </ListState>
-    </SafeAreaView>
+    </View>
   );
 }
 

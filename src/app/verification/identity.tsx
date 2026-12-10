@@ -22,7 +22,6 @@
 
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -168,7 +167,7 @@ export default function IdentityVerificationScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
+    <View className="flex-1 bg-surface-card">
       {WIZARD_STEPS.includes(step) ? (
         <WizardHeader name="Verify Identity" steps={STEP_TITLES} step={WIZARD_STEPS.indexOf(step)} />
       ) : (
@@ -359,6 +358,6 @@ export default function IdentityVerificationScreen() {
           bottomInset={bottomInset}
         />
       ) : null}
-    </SafeAreaView>
+    </View>
   );
 }

@@ -19,8 +19,7 @@
 // `levelBenefits`.
 
 import React from 'react';
-import { ActivityIndicator, View, Text, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useMyReputation, useMyReputationEvents, useReputationRules } from '@/hooks/trust';
 import { HOW_TO_EARN_WITHOUT_RULES, waysToEarn, waysToLose } from '@/lib/domain/reputation-rules';
@@ -28,11 +27,11 @@ import { XP_IS_NOT_MONEY } from '@/lib/platform/reward-copy';
 import { ReputationDimensionCard, type ReputationBreakdownRow } from '@/components/ReputationDimension';
 import { ReputationBadge } from '@/components/ReputationBadge';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputation';
 import type { WireReputationDimension, WireReputationProfile } from '@/types/trust';
-import { backOr } from '@/lib/platform/navigation';
 
 /** A relative date for the ledger, without dragging in a formatting library. */
 function relativeDay(iso: string): string {
@@ -93,15 +92,8 @@ export default function ReputationDashboard() {
 
   if (!reputation) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
-        <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-          <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-            <Icon name="arrow-back" size="md" tone="tertiary" />
-          </TouchableOpacity>
-          <Text className="text-2xl font-bold text-content-primary tracking-tight">
-            Reputation Progression
-          </Text>
-        </View>
+      <View className="flex-1 bg-surface-card">
+        <ScreenHeader title="Reputation Progression" />
         {error === null ? (
           <View className="flex-1 items-center justify-center" accessibilityLabel="Loading your reputation">
             <ActivityIndicator />
@@ -115,7 +107,7 @@ export default function ReputationDashboard() {
             <Text className="text-xs text-content-muted mt-1 text-center leading-relaxed">{error}</Text>
           </View>
         )}
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -151,15 +143,8 @@ export default function ReputationDashboard() {
   ];
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-card">
-      
-      {/* Top Header */}
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row items-center">
-        <TouchableOpacity onPress={() => backOr()} className="mr-4" accessibilityRole="button" accessibilityLabel="Go back">
-          <Icon name="arrow-back" size="md" tone="tertiary" />
-        </TouchableOpacity>
-        <Text className="text-2xl font-bold text-content-primary tracking-tight">Reputation Progression</Text>
-      </View>
+    <View className="flex-1 bg-surface-card">
+      <ScreenHeader title="Reputation Progression" />
 
       <ScrollEndScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
         
@@ -327,6 +312,6 @@ export default function ReputationDashboard() {
 
         <View className="h-10" />
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

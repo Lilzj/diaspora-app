@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
@@ -15,7 +14,7 @@ export default function AuditLogScreen() {
   const logs = trustStore.auditLogs;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Security Audit Logs" />
 
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}
@@ -59,6 +58,6 @@ export default function AuditLogScreen() {
           Audit logs are tamper-proof read-only security events preserved on secure ledger storage to keep your profile secure.
         </Text>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

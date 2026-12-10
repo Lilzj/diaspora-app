@@ -68,7 +68,7 @@ export default function EmbassyDetailScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title={embassy.name} showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
@@ -231,7 +231,7 @@ export default function EmbassyDetailScreen() {
           </TouchableOpacity>
         </View>
       </ScrollEndScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

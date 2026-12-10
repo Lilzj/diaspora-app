@@ -66,11 +66,10 @@ import { canPerform } from '@/lib/community/access';
 import { trackCommunityEvent } from '@/lib/community/analytics';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import {
-  CommunityAvatar,
   CommunityReportCard,
   CommunityUnavailablePanel,
 } from '@/components/community-directory';
-import { backOr } from '@/lib/platform/navigation';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon, type IconName } from '@/components/Icon';
 
 const STATUS_TABS: (CommunityReportStatus | 'All')[] = [
@@ -193,39 +192,8 @@ export default function CommunityModerationScreen() {
   const reportRows = reports.isLoading || reports.isError ? NO_REPORTS : (reports.data ?? NO_REPORTS);
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-
-        {community.data ? <CommunityAvatar community={community.data} size={28} /> : null}
-
-        <View className="flex-1 ml-2">
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold"
-          >
-            Reports
-          </Text>
-          {community.data ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold"
-              numberOfLines={1}
-            >
-              {community.data.name}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="Reports" subtitle={community.data?.name} />
 
       {/* Capability unknown yet — a spinner, not an empty queue. */}
       {capabilities.isLoading ? (
@@ -244,7 +212,7 @@ export default function CommunityModerationScreen() {
           data={reportRows}
           keyExtractor={(report) => report.id}
           renderItem={renderReport}
-          contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
+          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
           ListHeaderComponent={
             // Status tabs
             <ScrollView

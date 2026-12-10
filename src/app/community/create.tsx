@@ -25,6 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
@@ -34,7 +35,6 @@ import { communityTypeLabel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
-import { backOr } from '@/lib/platform/navigation';
 
 const TYPES: CommunityType[] = [
   'NationalDiaspora',
@@ -144,32 +144,15 @@ export default function StartCommunityScreen() {
   );
 
   return (
-    <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-      <View className="flex-row items-center px-4 pt-2 pb-3">
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={() => backOr()}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="chevron-back" size="md" tone="primary" />
-        </TouchableOpacity>
-        <Text
-          accessibilityRole="header"
-          style={{ color: tokens.color.text.primary }}
-          className="text-base font-bold ml-2"
-        >
-          Start a community
-        </Text>
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
+      <ScreenHeader title="Start a community" />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
         <ScrollEndScrollView
-          contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
+          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
           keyboardShouldPersistTaps="handled"
         >
           <View

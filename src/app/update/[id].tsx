@@ -45,10 +45,10 @@
 
 import React, { useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, Share } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ListState } from '@/components/ListState';
@@ -191,36 +191,15 @@ export default function UpdateDetailScreen() {
   const isSignedOut = error === 'Sign in to take part in the community.';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      <View className="px-6 py-4 border-b border-subtle bg-surface-card flex-row justify-between items-center">
-        <View className="flex-row items-center flex-1 mr-3">
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            onPress={() => backOr()}
-            className="mr-4"
-          >
-            <Icon name="arrow-back" size="md" tone="tertiary" />
-          </TouchableOpacity>
-          <Text className="text-lg font-bold text-content-primary tracking-tight">
-            Community post
-          </Text>
-        </View>
-
-        {post ? (
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="Share this post"
-            accessibilityState={{ disabled: sharing.isPending }}
-            disabled={sharing.isPending}
-            onPress={() => void share()}
-          >
-            <Text className="text-xs font-bold text-primary-500">SHARE</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
+    <View className="flex-1 bg-surface-background">
+      <ScreenHeader
+        title="Community post"
+        actions={
+          post
+            ? [{ icon: 'share-social-outline', label: 'Share this post', onPress: () => void share(), disabled: sharing.isPending }]
+            : undefined
+        }
+      />
 
       <ScrollEndFlashList
         {...comments.list}
@@ -408,7 +387,7 @@ export default function UpdateDetailScreen() {
           })
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
