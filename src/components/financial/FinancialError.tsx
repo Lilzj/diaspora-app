@@ -18,15 +18,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
-import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';
-import { STATUS_ICON_TONE, type StatusTone } from '@/components/StatusPill';
+import type { StatusTone } from '@/components/StatusPill';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { BACKEND_GAPS, type BackendGapId } from '@/config/financial-gaps';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { STATUS_NOTICE_TONE } from './StatusBadge';
 
 /**
@@ -81,39 +79,25 @@ function resolveAction(error: FinancialError, onRetry?: () => void): { label: st
   return null;
 }
 
-/** A whole screen could not load. */
+/**
+ * A screen that could not load. A failure that may pass (offline, a timeout,
+ * the server) is announced as an alert; a refusal or a not-found is a heading,
+ * as every one of them was before. Its step stays outlined: a retry or a way
+ * back is never primary, and this view cannot tell whether it is the whole
+ * screen, since lists also put it in their error slot.
+ */
 export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
-  const { tokens } = useTheme();
-  const { name, tone } = iconFor(error);
   const resolved = action ?? resolveAction(error, onRetry);
 
   return (
-    <View className="flex-1 items-center justify-center px-8 py-12">
-      <View className="w-16 h-16 rounded-full bg-surface-muted items-center justify-center mb-5">
-        <Icon name={name} size="lg" tone={STATUS_ICON_TONE[tone]} />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-lg font-bold text-center tracking-tight mb-2"
-        accessibilityRole="header"
-      >
-        {error.message}
-      </Text>
-
-      {error.hint ? (
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-sm font-medium text-center leading-relaxed mb-6"
-        >
-          {error.hint}
-        </Text>
-      ) : (
-        <View className="mb-6" />
-      )}
-
-      {resolved ? <Button label={resolved.label} fullWidth={false} onPress={resolved.onPress} /> : null}
-    </View>
+    <EmptyState
+      alert={error.isRetryable}
+      layout="screen"
+      icon={iconFor(error).name}
+      title={error.message}
+      message={error.hint}
+      actions={[resolved]}
+    />
   );
 }
 
@@ -191,7 +175,6 @@ export function GapNotice({
  * there is no flow behind this: it explains what is not there.
  */
 export function GapUnavailableView({ gapId }: { gapId: BackendGapId | string }) {
-  const { tokens } = useTheme();
   const gap = BACKEND_GAPS[gapId];
 
   if (!gap) return null;
@@ -200,31 +183,12 @@ export function GapUnavailableView({ gapId }: { gapId: BackendGapId | string }) 
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
   return (
-    <View className="flex-1 items-center justify-center px-8 py-12">
-      <View
-        style={{ backgroundColor: tokens.color.info.surface }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-5"
-      >
-        <Icon name="shield-outline" size="lg" tone="info" />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-lg font-bold text-center tracking-tight mb-2"
-        accessibilityRole="header"
-      >
-        {gap.title} is not available yet
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-sm font-medium text-center leading-relaxed"
-      >
-        Diaspora does not offer this today. When it does, it will appear here — and until then nothing
-        on the platform claims to provide it.
-      </Text>
-    </View>
+    <EmptyState
+      layout="screen"
+      icon="shield-outline"
+      title={`${gap.title} is not available yet`}
+      message="Diaspora does not offer this today. When it does, it will appear here — and until then nothing on the platform claims to provide it."
+    />
   );
 }

@@ -48,6 +48,7 @@ import type {
   DataFreshness,
   DataSource,
 } from '@/types/analytics';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon, type IconName } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
 import { StatusPill, STATUS_ICON_TONE, STATUS_TEXT, type StatusTone } from '@/components/StatusPill';
@@ -113,7 +114,6 @@ export function AnalyticsGapNotice({ gapKey, compact = false, detail }: Analytic
  * failure would describe that as a fault.
  */
 export function AnalyticsGapUnavailable({ gapKey }: { gapKey: string }) {
-  const { tokens } = useTheme();
   const gap = ANALYTICS_GAPS[gapKey];
   // A capability the backend serves is not a gap, whatever the build flag
   // says. Without this a release build draws a dead end over a working
@@ -123,31 +123,16 @@ export function AnalyticsGapUnavailable({ gapKey }: { gapKey: string }) {
 
 
   return (
-    <View className="flex-1 items-center justify-center px-8 py-16">
-      <View
-        style={{ backgroundColor: tokens.color.neutral[100] }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-4"
-      >
-        <Icon name="bar-chart-outline" size="lg" tone="muted" />
-      </View>
-
-      <Text
-        accessibilityRole="header"
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold tracking-tight text-center"
-      >
-        Not available yet
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.placeholder }}
-        className="text-xs font-semibold text-center mt-2 leading-relaxed"
-      >
-        {gap
+    <EmptyState
+      layout="screen"
+      icon="bar-chart-outline"
+      title="Not available yet"
+      message={
+        gap
           ? `${gap.capability} is something Diaspora is still building. There is nothing to show here yet.`
-          : 'There is nothing to show here yet.'}
-      </Text>
-    </View>
+          : 'There is nothing to show here yet.'
+      }
+    />
   );
 }
 

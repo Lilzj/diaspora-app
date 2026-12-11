@@ -23,6 +23,7 @@ import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { MonetizationGapNotice } from './MonetizationGapNotice';
 import type { PerformanceMetric, PerformanceReport } from '@/types/monetization-gaps';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 
@@ -67,29 +68,12 @@ export function PerformancePanel({
       <View style={{ gap: 12 }}>
         {!hideNotice ? <MonetizationGapNotice gapKey="performance" /> : null}
 
-        <View
-          accessible
-          accessibilityLabel="No performance figures yet. Figures appear here once this campaign starts being shown."
-          style={{ backgroundColor: tokens.color.neutral[100] }}
-          className="rounded-2xl px-4 py-6 items-center"
-        >
-          <Icon name="stats-chart-outline" size="sm" tone="muted" />
-
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-sm font-semibold mt-2"
-          >
-            No figures yet
-          </Text>
-
-          {/* §20: this says when counting starts, not what will be counted. */}
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-xs text-center mt-1"
-          >
-            Figures appear here once this campaign starts being shown.
-          </Text>
-        </View>
+        {/* §20: the sentence says when counting starts, not what will be counted. */}
+        <EmptyState
+          icon="stats-chart-outline"
+          title="No figures yet"
+          message="Figures appear here once this campaign starts being shown."
+        />
       </View>
     );
   }

@@ -131,30 +131,28 @@ export default function JobDetailScreen() {
   // A failed read is not a missing job. It used to say "Opportunity Not Found"
   // for both, which is how a cold start straight after an install told a member
   // a live job had been removed.
-  if (loadError) {
+  if (loadError || isNotFound || !job) {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Job" />
-        <EmptyState
-          icon="warning-outline"
-          title="We could not load this job"
-          description={`${loadError} Check your connection and try again.`}
-          action={<Button label="Try again" onPress={() => void refresh()} />}
-        />
-      </View>
-    );
-  }
-
-  if (isNotFound || !job) {
-    return (
-      <View className="flex-1 bg-surface-background">
-        <ScreenHeader title="Job" />
-        <EmptyState
-          icon="search"
-          title="This job is not available"
-          description="It may have been removed, or the link may be wrong."
-          action={<Button label="Go back" variant="outline" onPress={() => backOr()} />}
-        />
+        {loadError ? (
+          <EmptyState
+            layout="screen"
+            alert
+            icon="cloud-offline-outline"
+            title="We could not load this job"
+            message={`${loadError} Check your connection and try again.`}
+            actions={[{ label: 'Try again', onPress: () => void refresh() }]}
+          />
+        ) : (
+          <EmptyState
+            layout="screen"
+            icon="search"
+            title="This job is not available"
+            message="It may have been removed, or the link may be wrong."
+            actions={[{ label: 'Go back', onPress: () => backOr() }]}
+          />
+        )}
       </View>
     );
   }

@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,43 +56,25 @@ export default function TutorialReaderScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Tutorial" />
 
-      <View className="flex-1 items-center justify-center px-8">
-        <Icon name="book-outline" size="xl" tone="primary" style={{ marginBottom: 20 }} />
-
-        <Text
-          className="text-base font-bold text-content-primary text-center"
-          accessibilityRole="header"
-        >
-          Diaspora does not have tutorials yet
-        </Text>
-
-        <Text className="text-xs text-content-muted text-center mt-2.5 leading-relaxed">
-          There is no tutorial library on the platform, so there is nothing for this page to open.
-          It has not failed to load and nothing is missing from your account.
-        </Text>
-
-        <Text className="text-[11px] text-content-faint text-center mt-4 leading-relaxed">
-          What does exist: guided walkthroughs of the real screens, in Explore — and the guides
-          members have written, in the Knowledge Hub.
-        </Text>
-
-        <View className="flex-row gap-2.5 mt-6">
-          <Button
-            label="Explore"
-            accessibilityLabel="Open Explore"
-            fullWidth={false}
-            onPress={() => router.push('/explore')}
-          />
-
-          <Button
-            label="Knowledge Hub"
-            accessibilityLabel="Open the Knowledge Hub"
-            variant="outline"
-            fullWidth={false}
-            onPress={() => router.push('/(tabs)/knowledge')}
-          />
-        </View>
-      </View>
+      <EmptyState
+        layout="screen"
+        icon="book-outline"
+        title="Diaspora does not have tutorials yet"
+        message={
+          'There is no tutorial library on the platform, so there is nothing for this page to open. '
+          + 'It has not failed to load and nothing is missing from your account. '
+          + 'What does exist: guided walkthroughs of the real screens, in Explore — and the guides '
+          + 'members have written, in the Knowledge Hub.'
+        }
+        actions={[
+          { label: 'Explore', accessibilityLabel: 'Open Explore', onPress: () => router.push('/explore') },
+          {
+            label: 'Knowledge Hub',
+            accessibilityLabel: 'Open the Knowledge Hub',
+            onPress: () => router.push('/(tabs)/knowledge'),
+          },
+        ]}
+      />
     </View>
   );
 }

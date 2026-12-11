@@ -26,6 +26,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { EmptyState } from '@/components/EmptyState';
 import { mapErrorCopy } from '@/lib/maps/errors';
 import type {
   DiscoveryCategory,
@@ -239,63 +240,34 @@ export function MapErrorState({
   onRetry,
   onOpenSettings,
   onWiden,
-  compact = false,
 }: {
   kind: MapErrorKind;
   onRetry?: () => void;
   onOpenSettings?: () => void;
   onWiden?: () => void;
-  compact?: boolean;
 }) {
-  const { tokens } = useTheme();
   const copy = mapErrorCopy(kind);
 
   const action =
     copy.action === 'retry' && onRetry
-      ? { label: copy.actionLabel ?? 'Try again', onPress: onRetry, icon: 'refresh' as const }
+      ? { label: copy.actionLabel ?? 'Try again', onPress: onRetry }
       : copy.action === 'open-settings' && onOpenSettings
-        ? {
-            label: copy.actionLabel ?? 'Open settings',
-            onPress: onOpenSettings,
-            icon: 'settings-outline' as const,
-          }
+        ? { label: copy.actionLabel ?? 'Open settings', onPress: onOpenSettings }
         : copy.action === 'widen-search' && onWiden
-          ? {
-              label: copy.actionLabel ?? 'Widen the search',
-              onPress: onWiden,
-              icon: 'resize-outline' as const,
-            }
+          ? { label: copy.actionLabel ?? 'Widen the search', onPress: onWiden }
           : null;
 
+  // Every caller places this in the page's flow, so it stands on the page like
+  // any empty state. Announced as an alert, as it always was.
   return (
-    <Card
-      accessible
-      accessibilityRole="alert"
-      accessibilityLabel={`${copy.title}. ${copy.body}`}
-      padding={compact ? 'md' : 'xl'}
-      className="items-center"
+    <EmptyState
+      alert
+      icon="cloud-offline-outline"
+      title={copy.title}
+      message={copy.body}
+      actions={[action]}
       testID={`map-error-${kind}`}
-    >
-      <Icon name="cloud-offline-outline" size={compact ? 'sm' : 'lg'} tone="muted" />
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className={`${compact ? 'text-sm' : 'text-base'} font-bold mt-2 text-center`}
-      >
-        {copy.title}
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-xs font-semibold leading-relaxed mt-1.5 text-center"
-      >
-        {copy.body}
-      </Text>
-
-      {action ? (
-        <View className="mt-4 w-full">
-          <PrimaryButton label={action.label} onPress={action.onPress} icon={action.icon} />
-        </View>
-      ) : null}
-    </Card>
+    />
   );
 }
 

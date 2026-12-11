@@ -31,6 +31,7 @@ import { Pressable, Text, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { formatDistance } from '@/utils/geo';
 import { toKm } from '@/lib/maps/geo';
 import type { MapSearchResult, MapMarker } from '@/types/maps';
@@ -365,60 +366,24 @@ export function MapEmptyState({
   onClearFilters?: () => void;
   onWiden?: () => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
-    <View
-      className="items-center py-10 px-6"
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel="No results in this area. Try moving the map, zooming out, or clearing a filter."
-      testID="map-empty-state"
-    >
-      <Icon name="map-outline" size="lg" tone="muted" />
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold mt-3 text-center"
-      >
-        Nothing here yet
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-xs font-semibold leading-relaxed mt-1.5 text-center"
-      >
-        {hasFilters
+    <EmptyState
+      icon="map-outline"
+      title="Nothing here yet"
+      message={
+        hasFilters
           ? 'There is nothing matching your filters in this part of the map.'
-          : 'There is nothing on the map in this area yet.'}
-      </Text>
-
-      <View className="flex-row gap-2 mt-4">
-        {hasFilters && onClearFilters ? (
-          <Pressable
-            onPress={onClearFilters}
-            accessibilityRole="button"
-            accessibilityLabel="Clear the filters"
-            style={{ borderColor: tokens.color.border.default }}
-            className="px-4 py-2.5 rounded-xl border"
-          >
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              Clear filters
-            </Text>
-          </Pressable>
-        ) : null}
-
-        {onWiden ? (
-          <Button
-            label="Search wider"
-            size="sm"
-            fullWidth={false}
-            accessibilityLabel="Zoom out to search a wider area"
-            onPress={onWiden}
-          />
-        ) : null}
-      </View>
-    </View>
+          : 'There is nothing on the map in this area yet.'
+      }
+      actions={[
+        hasFilters && onClearFilters
+          ? { label: 'Clear filters', accessibilityLabel: 'Clear the filters', onPress: onClearFilters }
+          : null,
+        onWiden
+          ? { label: 'Search wider', accessibilityLabel: 'Zoom out to search a wider area', onPress: onWiden }
+          : null,
+      ]}
+      testID="map-empty-state"
+    />
   );
 }

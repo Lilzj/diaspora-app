@@ -25,8 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo } from 'react';
-import { Text, View } from 'react-native';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -36,6 +35,7 @@ import { useCommunityContext } from '@/hooks/communities';
 import { useAnalyticsAccess, useAnalyticsGapsEnabled } from '@/hooks/analytics';
 import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import { AnalyticsSection } from '@/components/analytics';
+import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsSubject } from '@/types/analytics';
 import { ListGroup, ListRow } from '@/components/ListRow';
@@ -293,28 +293,11 @@ export default function AnalyticsHubScreen() {
         ))}
 
         {sections.length === 0 ? (
-          <View className="items-center py-16 px-6">
-            <View
-              style={{ backgroundColor: tokens.color.neutral[100] }}
-              className="w-14 h-14 rounded-full items-center justify-center mb-3"
-            >
-              <Icon name="bar-chart-outline" size="sm" tone="muted" />
-            </View>
-            <Text
-              accessibilityRole="header"
-              style={{ color: tokens.color.text.primary }}
-              className="text-[13px] font-bold text-center"
-            >
-              Nothing to report on yet
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-semibold text-center mt-1.5 leading-relaxed"
-            >
-              Publish something, list something or join a community and your figures will show up
-              here.
-            </Text>
-          </View>
+          <EmptyState
+            icon="bar-chart-outline"
+            title="Nothing to report on yet"
+            message="Publish something, list something or join a community and your figures will show up here."
+          />
         ) : null}
       </ScrollEndScrollView>
     </SafeAreaView>

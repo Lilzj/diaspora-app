@@ -133,17 +133,19 @@ export default function EditUpdateScreen() {
   } else if (!post) {
     content = (
       <EmptyState
+        layout="screen"
         icon="warning-outline"
         title="This update is not available"
-        description={error ?? 'It may have been removed.'}
+        message={error ?? 'It may have been removed.'}
       />
     );
   } else if (!post.canEdit) {
     content = (
       <EmptyState
+        layout="screen"
         icon="lock-closed-outline"
         title="You can only edit your own updates"
-        description="This update was posted by somebody else."
+        message="This update was posted by somebody else."
       />
     );
   } else {

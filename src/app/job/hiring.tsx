@@ -170,25 +170,21 @@ export default function HiringWorkspaceScreen() {
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Hiring" />
         <EmptyState
+          layout="screen"
           icon="business-outline"
           title="No hiring workspace"
-          description={
+          message={
             dashboard.error ??
             'You are not a member of an employer on this platform, or you belong to more than one and we cannot tell which you meant.'
           }
-          action={
-            <View className="w-full gap-2">
-              {/* The route out. The platform has no way to list the employers a
-                  member belongs to, so this screen genuinely cannot tell "you
-                  have none" from "you have several" — and registering is the
-                  useful answer to the first. */}
-              <Button
-                label="Register an employer"
-                onPress={() => router.push('/employer/register')}
-              />
-              <Button label="Try again" variant="outline" onPress={dashboard.refresh} />
-            </View>
-          }
+          // The route out. The platform has no way to list the employers a
+          // member belongs to, so this screen genuinely cannot tell "you have
+          // none" from "you have several" — and registering is the useful
+          // answer to the first.
+          actions={[
+            { label: 'Register an employer', primary: true, onPress: () => router.push('/employer/register') },
+            { label: 'Try again', onPress: dashboard.refresh },
+          ]}
         />
       </View>
     );

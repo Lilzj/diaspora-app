@@ -1,12 +1,9 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
-import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { router } from 'expo-router';
 import { backOr } from '@/lib/platform/navigation';
-import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Release notes
@@ -53,29 +50,23 @@ export default function ReleaseNotesScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Release Notes" subtitle="What's New" />
 
-      <ScrollEndScrollView className="flex-1 px-6 pt-5" showsVerticalScrollIndicator={false}>
-        <Card padding="xl" className="items-center py-10">
-          <Icon name="newspaper-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
-
-          <Text
-            className="text-base font-bold text-content-primary text-center"
-            accessibilityRole="header"
-          >
-            There are no release notes to show
-          </Text>
-
-          <Text className="text-xs text-content-muted text-center mt-2.5 leading-relaxed">
-            Diaspora does not publish a changelog in the app. Nothing here has been withheld and
-            nothing failed to load — there is simply no release history for this screen to list.
-          </Text>
-
-          <Text className="text-[11px] text-content-faint text-center mt-4 leading-relaxed">
-            Announcements about your own communities are a different thing entirely, and they appear
-            in Community Life rather than here.
-          </Text>
-
-          <Button label="Go back" fullWidth={false} onPress={() => backOr()} className="mt-6" />
-        </Card>
+      <ScrollEndScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <EmptyState
+          layout="screen"
+          icon="newspaper-outline"
+          title="There are no release notes to show"
+          message={
+            'Diaspora does not publish a changelog in the app. Nothing here has been withheld and '
+            + 'nothing failed to load — there is simply no release history for this screen to list. '
+            + 'Announcements about your own communities are a different thing entirely, and they appear '
+            + 'in Community Life rather than here.'
+          }
+          actions={[{ label: 'Go back', onPress: () => backOr() }]}
+        />
 
         <View className="h-2" />
       </ScrollEndScrollView>

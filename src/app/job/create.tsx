@@ -26,7 +26,6 @@ import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TouchableOpa
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { Button } from '@/components/Button';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { Chips, SectionLabel } from '@/components/jobs/JobFormParts';
@@ -373,13 +372,13 @@ export default function CreateJobScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
-        <ScrollView className="flex-1 px-5 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
-          <Text className="text-lg font-bold text-content-primary mb-2">Posting jobs is locked for now</Text>
-          <Text className="text-sm text-content-muted mb-5 leading-relaxed">
-            Posting a job needs a verified Diaspora account. Once your account is verified, you can post straight away.
-          </Text>
-          <Button label="Open Trust Centre" variant="outline" onPress={() => router.push('/profile/trust-center')} />
-        </ScrollView>
+        <EmptyState
+          layout="screen"
+          icon="lock-closed-outline"
+          title="Posting jobs is locked for now"
+          message="Posting a job needs a verified Diaspora account. Once your account is verified, you can post straight away."
+          actions={[{ label: 'Open Trust Centre', onPress: () => router.push('/profile/trust-center') }]}
+        />
       </View>
     );
   }
@@ -389,18 +388,12 @@ export default function CreateJobScreen() {
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <EmptyState
+          layout="screen"
+          alert
           icon="cloud-offline-outline"
           title="Could not start a job post"
-          description={jobPostingErrorMessage(employer.error ?? categories.error)}
-          action={
-            <Button
-              label="Try again"
-              onPress={() => {
-                void employer.refetch();
-                void categories.refetch();
-              }}
-            />
-          }
+          message={jobPostingErrorMessage(employer.error ?? categories.error)}
+          actions={[{ label: 'Try again', onPress: () => void Promise.all([employer.refetch(), categories.refetch()]) }]}
         />
       </View>
     );
@@ -434,19 +427,21 @@ export default function CreateJobScreen() {
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Post a job" />
         <EmptyState
+          layout="screen"
           icon="business-outline"
           title="Post under an employer"
-          description="Jobs on Diaspora belong to an employer, even when that is just you. Register one first — it takes a minute — and you will come straight back here."
-          action={
-            <View className="w-full gap-2">
-              <Button
-                label="Register an employer"
-                onPress={() => router.push({ pathname: '/employer/register', params: { next: '/job/create' } })}
-              />
-              <Button label="Try again" variant="outline" onPress={() => void employer.refetch()} />
-              <Button label="Post a simple job instead" variant="outline" onPress={() => setMode('simple')} />
-            </View>
-          }
+          message="Jobs on Diaspora belong to an employer, even when that is just you. Register one first — it takes a minute — and you will come straight back here."
+          // Two steps at most. No "Try again": registering refreshes the employer
+          // on its own (the key is under the hiring root), and a re-read cannot
+          // answer a member with several employers any differently.
+          actions={[
+            {
+              label: 'Register an employer',
+              primary: true,
+              onPress: () => router.push({ pathname: '/employer/register', params: { next: '/job/create' } }),
+            },
+            { label: 'Post a simple job instead', onPress: () => setMode('simple') },
+          ]}
         />
       </View>
     );

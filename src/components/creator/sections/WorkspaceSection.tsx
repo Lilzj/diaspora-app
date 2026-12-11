@@ -34,7 +34,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
@@ -43,7 +43,7 @@ import { useAuthStore } from '@/store/auth';
 import type { ScreenList } from '@/components/layout/screen-list';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { ArchiveCard } from '@/components/creator/ArchiveCard';
 import { BulkActionToolbar } from '@/components/creator/BulkActionToolbar';
@@ -186,21 +186,21 @@ export function useWorkspaceSection(
           {!timelineStore.isLoading
             && !timelineStore.isUnavailable
             && timelineStore.events.length === 0 && (
-            <Card padding="xl" className="items-center py-10">
-              <Icon name="time-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
-              <Text className="text-xs font-bold text-content-strong text-center">
-                {timelineStore.isCreator
+            <EmptyState
+              icon="time-outline"
+              title={
+                timelineStore.isCreator
                   ? 'Nothing recognised yet'
-                  : 'Your history starts with your first publication'}
-              </Text>
-              <Text className="text-[11px] text-content-muted text-center leading-relaxed mt-1 max-w-[280px]">
-                {timelineStore.isCreator
+                  : 'Your history starts with your first publication'
+              }
+              message={
+                timelineStore.isCreator
                   ? 'Diaspora records publishing, hosting and contributing. Nothing you '
                     + 'have done has been recognised yet — it appears here as soon as it is.'
                   : 'Publish a guide, list something, post an event or write an update, and '
-                    + 'it appears here.'}
-              </Text>
-            </Card>
+                    + 'it appears here.'
+              }
+            />
           )}
         </View>
       ) : null,
@@ -208,23 +208,19 @@ export function useWorkspaceSection(
       ListFooterComponent: showsTimeline ? (
         <View className="px-5">
           {!timelineStore.isLoading && timelineStore.isUnavailable && (
-            <Card padding="xl" className="items-center py-10">
-              <Icon name="warning-outline" size="lg" tone="warning" style={{ marginBottom: 8 }} />
-              <Text className="text-xs font-bold text-content-strong text-center">
-                Your activity history could not be loaded
-              </Text>
-              <Text className="text-[11px] text-content-muted text-center leading-relaxed mt-1 max-w-[280px]">
-                {timelineStore.unavailableReason}
-              </Text>
-              <TouchableOpacity
-                onPress={() => timelineStore.load(user?.fullName ?? '')}
-                accessibilityRole="button"
-                accessibilityLabel="Try loading your activity history again"
-                className="mt-4 px-4 py-2 rounded-full bg-surface-elevated border border-subtle"
-              >
-                <Text className="text-[11px] font-bold text-content-strong">Try again</Text>
-              </TouchableOpacity>
-            </Card>
+            <EmptyState
+              alert
+              icon="cloud-offline-outline"
+              title="Your activity history could not be loaded"
+              message={timelineStore.unavailableReason}
+              actions={[
+                {
+                  label: 'Try again',
+                  accessibilityLabel: 'Try loading your activity history again',
+                  onPress: () => timelineStore.load(user?.fullName ?? ''),
+                },
+              ]}
+            />
           )}
 
           {timelineStore.hasMore && timelineStore.events.length > 0 && (
@@ -563,20 +559,16 @@ function WorkspaceSectionHeader({
             </Card>
           ))}
 
+          {/* Was "Diaspora cannot list your drafts yet — there is no route
+              for them". `GET /guides/mine/drafts` is that route and answers
+              200, and `GET /guides/mine` carries the same rows with their
+              status, so an empty list here now means an empty list. */}
           {draftItems.length === 0 && draftStore.drafts.length === 0 && deviceDrafts.drafts.length === 0 && (
-            <Card padding="xl" className="items-center py-10">
-              <Icon name="pencil-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
-              {/* Was "Diaspora cannot list your drafts yet — there is no route
-                  for them". `GET /guides/mine/drafts` is that route and answers
-                  200, and `GET /guides/mine` carries the same rows with their
-                  status, so an empty list here now means an empty list. */}
-              <Text className="text-xs font-bold text-content-strong text-center">
-                No drafts yet
-              </Text>
-              <Text className="text-[11px] text-content-muted text-center leading-relaxed mt-1 max-w-[280px]">
-                Anything you start and do not publish will wait here.
-              </Text>
-            </Card>
+            <EmptyState
+              icon="pencil-outline"
+              title="No drafts yet"
+              message="Anything you start and do not publish will wait here."
+            />
           )}
         </View>
       )}
@@ -592,20 +584,16 @@ function WorkspaceSectionHeader({
             <ArchiveCard key={arch.id} item={arch} />
           ))}
 
+          {/* Was "Diaspora cannot list your archive yet — no route serves
+              archived content". The three listing routes bind
+              `status=Archived`, and `fetchWorkspaceArchive` asks all three,
+              so an empty archive here is an empty archive. */}
           {contentStore.archivedItems.length === 0 && (
-            <Card padding="xl" className="items-center py-10">
-              <Icon name="archive-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
-              {/* Was "Diaspora cannot list your archive yet — no route serves
-                  archived content". The three listing routes bind
-                  `status=Archived`, and `fetchWorkspaceArchive` asks all three,
-                  so an empty archive here is an empty archive. */}
-              <Text className="text-xs font-bold text-content-strong text-center">
-                Nothing archived
-              </Text>
-              <Text className="text-[11px] text-content-muted text-center leading-relaxed mt-1 max-w-[280px]">
-                Anything you archive keeps its history and can be restored from the item itself.
-              </Text>
-            </Card>
+            <EmptyState
+              icon="archive-outline"
+              title="Nothing archived"
+              message="Anything you archive keeps its history and can be restored from the item itself."
+            />
           )}
         </View>
       )}
@@ -627,33 +615,33 @@ function WorkspaceSectionHeader({
             />
           ))}
 
+          {/* Was "Diaspora cannot list your published content yet — no
+              route serves a creator's own items". Four routes do, and this
+              list is read from them. An empty list is now either an empty
+              filter or an empty body of work, and `isUnavailable` is the
+              only state that means the platform could not answer: an alert,
+              with Try again first. */}
           {filteredContentItems.length === 0 && viewMode === 'grid' && (
-            <Card padding="xl" className="items-center py-12 my-4">
-              <Icon name="color-palette-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
-              {/* Was "Diaspora cannot list your published content yet — no
-                  route serves a creator's own items". Four routes do, and this
-                  list is read from them. An empty list is now either an empty
-                  filter or an empty body of work, and `isUnavailable` is the
-                  only state that means the platform could not answer. */}
-              <Text className="text-base font-bold text-content-primary text-center mb-1">
-                {contentStore.isUnavailable
+            <EmptyState
+              alert={contentStore.isUnavailable}
+              icon={contentStore.isUnavailable ? 'cloud-offline-outline' : 'color-palette-outline'}
+              title={
+                contentStore.isUnavailable
                   ? 'Your content could not be loaded'
                   : workspaceStore.activeCategory === 'all'
                     ? 'Nothing published yet'
-                    : 'Nothing here matches this filter'}
-              </Text>
-              <Text className="text-xs text-content-muted text-center leading-relaxed max-w-[260px] mb-6">
-                {contentStore.isUnavailable
+                    : 'Nothing here matches this filter'
+              }
+              message={
+                contentStore.isUnavailable
                   ? contentStore.unavailableReason
-                  : 'Guides, marketplace items, housing listings and events you publish all appear here.'}
-              </Text>
-
-              <Button
-                label="Publish new content"
-                onPress={() => router.push('/guide/create')}
-                fullWidth={false}
-              />
-            </Card>
+                  : 'Guides, marketplace items, housing listings and events you publish all appear here.'
+              }
+              actions={[
+                contentStore.isUnavailable && { label: 'Try again', onPress: loadContent },
+                { label: 'Publish new content', onPress: () => router.push('/guide/create') },
+              ]}
+            />
           )}
         </View>
       )}

@@ -25,6 +25,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import {
@@ -85,32 +86,12 @@ export default function ReceiptScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Receipt" showBack />
-        <View className="flex-1 items-center justify-center px-8">
-          <View
-            style={{ backgroundColor: tokens.color.info.surface }}
-            className="w-16 h-16 rounded-full items-center justify-center mb-5"
-          >
-            <Icon name="eye-off-outline" size="lg" tone="info" />
-          </View>
-
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-lg font-bold text-center tracking-tight mb-2"
-            accessibilityRole="header"
-          >
-            This receipt is not in your history
-          </Text>
-
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-sm font-medium text-center leading-relaxed"
-          >
-            If you gave anonymously, Diaspora stored no record of who you are — so the gift cannot appear
-            in your own history. Keep the reference{' '}
-            <Text style={{ color: tokens.color.text.primary, fontFamily: 'monospace' }}>{reference}</Text>;
-            it is the only way to identify it, and support can look it up for you.
-          </Text>
-        </View>
+        <EmptyState
+          layout="screen"
+          icon="eye-off-outline"
+          title="This receipt is not in your history"
+          message={`If you gave anonymously, Diaspora stored no record of who you are — so the gift cannot appear in your own history. Keep the reference ${reference}; it is the only way to identify it, and support can look it up for you.`}
+        />
       </SafeAreaView>
     );
   }

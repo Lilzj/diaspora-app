@@ -3,8 +3,7 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
-import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useGuidesByAuthor } from '@/hooks/guides';
@@ -156,24 +155,23 @@ export default function ContributorProfileScreen() {
       {!isAddressable ? (
         // No contributor directory exists, so an id that is not an account id
         // cannot be resolved to anybody. It must never fall back to a name.
-        <View className="flex-1 items-center justify-center px-8">
-          <Icon name="person-outline" size="xl" tone="primary" style={{ marginBottom: 20 }} />
-          <Text className="text-base font-bold text-content-primary text-center" accessibilityRole="header">
-            This contributor page cannot be opened
-          </Text>
-          <Text className="text-xs text-content-muted text-center mt-2.5 leading-relaxed">
-            Diaspora has no contributor profiles — there is no page describing a member, their
-            reputation or their history. The only thing that can be looked up is the set of guides
-            written by an account, and this link does not carry a valid account id.
-          </Text>
-          <Button
-            label="Browse the Knowledge Hub"
-            accessibilityLabel="Open the Knowledge Hub"
-            fullWidth={false}
-            onPress={() => router.push('/(tabs)/knowledge')}
-            className="mt-6"
-          />
-        </View>
+        <EmptyState
+          layout="screen"
+          icon="person-outline"
+          title="This contributor page cannot be opened"
+          message={
+            'Diaspora has no contributor profiles — there is no page describing a member, their '
+            + 'reputation or their history. The only thing that can be looked up is the set of guides '
+            + 'written by an account, and this link does not carry a valid account id.'
+          }
+          actions={[
+            {
+              label: 'Browse the Knowledge Hub',
+              accessibilityLabel: 'Open the Knowledge Hub',
+              onPress: () => router.push('/(tabs)/knowledge'),
+            },
+          ]}
+        />
       ) : (
         <ScrollEndFlashList
           // The guides page, so the list recycles its rows rather than keeping
@@ -220,37 +218,20 @@ export default function ContributorProfileScreen() {
                     </View>
                   }
                   error={
-                    authored.error ? (
-                      <Card padding="xl" className="items-center">
-                        <Text className="text-sm font-bold text-content-strong text-center">
-                          We could not load this member&apos;s guides
-                        </Text>
-                        <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed">
-                          {authored.error}
-                        </Text>
-                        <Button
-                          label="Try again"
-                          size="sm"
-                          fullWidth={false}
-                          onPress={authored.refresh}
-                          className="mt-4"
-                        />
-                      </Card>
-                    ) : null
+                    authored.error
+                      ? { title: "We could not load this member's guides", message: authored.error }
+                      : null
                   }
+                  onRetry={authored.refresh}
                 >
                   {/* The server answered, and the answer was none. Distinguished from
                       the error branch above on purpose: "nothing published" and "we
                       could not ask" need different words. */}
-                  <Card padding="xl" className="items-center">
-                    <Icon name="book-outline" size="lg" tone="primary" style={{ marginBottom: 6 }} />
-                    <Text className="text-sm font-bold text-content-strong text-center">
-                      Nothing published yet
-                    </Text>
-                    <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed">
-                      This account has no published guides, or none that are visible to you.
-                    </Text>
-                  </Card>
+                  <EmptyState
+                    icon="book-outline"
+                    title="Nothing published yet"
+                    message="This account has no published guides, or none that are visible to you."
+                  />
                 </ListState>
               </View>
             )

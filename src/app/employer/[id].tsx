@@ -87,10 +87,12 @@ export default function EmployerProfileScreen() {
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <EmptyState
-          icon="warning-outline"
+          layout="screen"
+          alert
+          icon="cloud-offline-outline"
           title="We could not load this employer"
-          description={`${loadError} Check your connection and try again.`}
-          action={<Button label="Try again" onPress={() => void refresh()} />}
+          message={`${loadError} Check your connection and try again.`}
+          actions={[{ label: 'Try again', onPress: () => void refresh() }]}
         />
       </View>
     );
@@ -101,10 +103,11 @@ export default function EmployerProfileScreen() {
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Employer" />
         <EmptyState
+          layout="screen"
           icon="search"
           title="This employer is not on Diaspora"
-          description="The link may be wrong, or the profile may have been removed."
-          action={<Button label="Go back" variant="outline" onPress={() => backOr()} />}
+          message="The link may be wrong, or the profile may have been removed."
+          actions={[{ label: 'Go back', onPress: () => backOr() }]}
         />
       </View>
     );

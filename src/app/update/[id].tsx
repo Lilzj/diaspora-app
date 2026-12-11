@@ -49,7 +49,6 @@ import { useLocalSearchParams, router } from 'expo-router';
 
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ListState } from '@/components/ListState';
 import { Skeleton } from '@/components/Skeleton';
@@ -212,23 +211,22 @@ export default function UpdateDetailScreen() {
             <DetailSkeleton />
           ) : error ? (
             <EmptyState
+              alert={!isSignedOut}
               icon={isSignedOut ? 'key-outline' : 'cloud-offline-outline'}
               title={isSignedOut ? 'Sign in to read this' : 'We could not load this post'}
-              description={error}
-              action={
-                <Button
-                  label={isSignedOut ? 'Sign in' : 'Try again'}
-                  fullWidth={false}
-                  onPress={() => (isSignedOut ? router.push('/login') : refresh())}
-                />
-              }
+              message={error}
+              actions={[
+                isSignedOut
+                  ? { label: 'Sign in', primary: true, onPress: () => router.push('/login') }
+                  : { label: 'Try again', onPress: () => refresh() },
+              ]}
             />
           ) : !post ? (
             <EmptyState
               icon="search"
               title="This post is gone"
-              description="It was removed, or the link is wrong."
-              action={<Button label="Go back" fullWidth={false} onPress={() => backOr()} />}
+              message="It was removed, or the link is wrong."
+              actions={[{ label: 'Go back', onPress: () => backOr() }]}
             />
           ) : (
             <View className="px-6 pt-6">

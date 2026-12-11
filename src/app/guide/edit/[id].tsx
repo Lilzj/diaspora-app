@@ -230,14 +230,20 @@ export default function EditGuideScreen() {
     );
   } else if (!loaded || !base) {
     content = (
-      <EmptyState icon="warning-outline" title="This guide is not available" description={error ?? 'It may have been removed.'} />
+      <EmptyState
+        layout="screen"
+        icon="warning-outline"
+        title="This guide is not available"
+        message={error ?? 'It may have been removed.'}
+      />
     );
   } else if (!viewerId || base.authorId !== viewerId) {
     content = (
       <EmptyState
+        layout="screen"
         icon="lock-closed-outline"
         title="You can only edit your own guides"
-        description="This guide was written by somebody else."
+        message="This guide was written by somebody else."
       />
     );
   } else if (base.status === 'Archived') {
@@ -245,9 +251,10 @@ export default function EditGuideScreen() {
     // would only collect changes to be refused.
     content = (
       <EmptyState
+        layout="screen"
         icon="archive-outline"
         title="This guide is archived"
-        description="An archived guide must be restored before it can be edited."
+        message="An archived guide must be restored before it can be edited."
       />
     );
   } else {

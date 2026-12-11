@@ -6,6 +6,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { palettes } from '@/design-system/tokens';
 import { useSchemeColours } from '@/design-system';
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Card } from '@/components/Card';
@@ -181,11 +182,11 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         ))}
 
         {unhealthyItems.length === 0 && (
-          <Card variant="inset" padding="none" className="items-center py-8">
-            <Icon name="sparkles-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
-            <Text className="text-xs font-bold text-content-strong">All Content is Healthy!</Text>
-            <Text className="text-[11px] text-content-faint mt-1">No action required at this time.</Text>
-          </Card>
+          <EmptyState
+            icon="sparkles-outline"
+            title="All Content is Healthy!"
+            message="No action required at this time."
+          />
         )}
         </>
         )}
