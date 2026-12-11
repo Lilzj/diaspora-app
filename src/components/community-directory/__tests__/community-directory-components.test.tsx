@@ -23,7 +23,8 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
 import {
@@ -360,6 +361,9 @@ describe('CommunityAssociationNote', () => {
 describe('CommunityScopeNote (§2, GAP-009)', () => {
   const lookup = (id: string) => MOCK_COMMUNITIES.find((c) => c.id === id);
 
+  // What a member has read is kept on the device; each test starts as a member who has read nothing.
+  beforeEach(() => AsyncStorage.clear());
+
   it('renders nothing when nothing was scoped', () => {
     const projection = projectScope({ mode: 'ALL_COMMUNITIES', communityIds: [] }, lookup);
 
@@ -368,7 +372,7 @@ describe('CommunityScopeNote (§2, GAP-009)', () => {
     expect(screen.queryByTestId('community-scope-note')).toBeNull();
   });
 
-  it('says the match was made by country of origin', () => {
+  it('says the match was made by country of origin', async () => {
     const projection = projectScope(
       { mode: 'SELECTED_COMMUNITY', communityIds: [NIGERIAN.id] },
       lookup
@@ -376,9 +380,53 @@ describe('CommunityScopeNote (§2, GAP-009)', () => {
 
     renderWithTheme(<CommunityScopeNote projection={projection} />);
 
+    // The line is there at once; the explanation arrives when the device says it has not been read.
+    expect(screen.getByText('Matched by country of origin')).toBeTruthy();
+    expect(
+      await screen.findByText(/matched by the country each person or business came from/)
+    ).toBeTruthy();
     expect(
       String(screen.getByTestId('community-scope-note').props.accessibilityLabel)
     ).toContain('matched by the country each person or business came from');
+  });
+
+  // VI-075: the same paragraph stood on every community page. It is now said once.
+  it('explains why once, then keeps only the line', async () => {
+    const projection = projectScope(
+      { mode: 'SELECTED_COMMUNITY', communityIds: [NIGERIAN.id] },
+      lookup
+    );
+    const why = /Diaspora has no record of which community these belong to/;
+
+    const first = renderWithTheme(<CommunityScopeNote projection={projection} scopeUnavailable />);
+    expect(await screen.findByText(why)).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Got it' }));
+
+    expect(screen.queryByText(why)).toBeNull();
+    expect(screen.getByText('Your community filter is not applied to this list')).toBeTruthy();
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('notice.community-scope.unavailable.explained', '1');
+    first.unmount();
+
+    // The next page: the line, honest as ever, and no paragraph and no button — after the device has
+    // answered, which is when the first render above grew its paragraph.
+    renderWithTheme(<CommunityScopeNote projection={projection} scopeUnavailable />);
+    await act(async () => {});
+    expect(AsyncStorage.getItem).toHaveBeenCalledWith('notice.community-scope.unavailable.explained');
+    expect(screen.getByText('Your community filter is not applied to this list')).toBeTruthy();
+    expect(screen.queryByText(why)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
+  });
+
+  it('keeps the two explanations apart: reading one is not reading the other', async () => {
+    const projection = projectScope(
+      { mode: 'SELECTED_COMMUNITY', communityIds: [NIGERIAN.id] },
+      lookup
+    );
+    await AsyncStorage.setItem('notice.community-scope.country.explained', '1');
+
+    renderWithTheme(<CommunityScopeNote projection={projection} scopeUnavailable />);
+
+    expect(await screen.findByText(/Diaspora has no record of which community these belong to/)).toBeTruthy();
   });
 
   it('states how much the projection set aside', () => {
@@ -771,7 +819,7 @@ describe('MultiCommunityGapNotice (§64)', () => {
     expect(screen.getByText(/status and the reason behind it are real/)).toBeTruthy();
   });
 
-  it('marks a simulated surface and names the gap', () => {
+  it('marks a simulated surface, and keeps the gap code off the screen', () => {
     // `communityRealtime`, which no register entry calls connected or partial.
     // It was `communityStatistics`, then `communityInitiatives`, until each was
     // served on 20 Oct 2026 and its notice correctly went quiet — a test pinned
@@ -782,7 +830,10 @@ describe('MultiCommunityGapNotice (§64)', () => {
     const notice = screen.getByTestId('multi-community-gap-notice-communityRealtime');
 
     expect(String(notice.props.accessibilityLabel)).toContain('not connected to a backend');
-    expect(screen.getByText(/FRONTEND-PHASE13-GAP-025/)).toBeTruthy();
+    expect(screen.getByText('Preview · not connected')).toBeTruthy();
+    // The code is the register's (`/community/gaps`), not the member's (VI-069).
+    expect(screen.queryByText(/FRONTEND-PHASE13-GAP-025/)).toBeNull();
+    expect(String(notice.props.accessibilityLabel)).not.toMatch(/GAP-\d+/);
   });
 
   it('says nothing about initiatives now that they are served', () => {

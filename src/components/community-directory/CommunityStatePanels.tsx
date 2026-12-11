@@ -30,6 +30,7 @@ import { useTheme } from '@/design-system';
 import type { CommunityUnavailableReason } from '@/types/community-directory';
 import { MultiCommunityGapNotice } from './MultiCommunityGapNotice';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 
 interface PanelCopy {
   icon: IconName;
@@ -318,33 +319,15 @@ export function CommunityUnavailablePanel({
  * "cached" does not.
  */
 export function CommunityOfflineBanner({ savedAt }: { savedAt?: string | null }) {
-  const { tokens } = useTheme();
-
   const when = savedAt ? formatSavedAt(savedAt) : null;
   const sentence = when
     ? `You are offline. This is what was saved on this device ${when}, not what is there now.`
     : 'You are offline. This is saved information, not what is there now.';
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={sentence}
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className="flex-row items-center rounded-2xl border px-3 py-2"
-      testID="community-offline-banner"
-    >
-      <Icon name="cloud-offline-outline" size="xs" tone="warning" />
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"
-      >
-        {sentence}
-      </Text>
-    </View>
+    <Notice tone="warning" icon="cloud-offline-outline" compact testID="community-offline-banner">
+      {sentence}
+    </Notice>
   );
 }
 

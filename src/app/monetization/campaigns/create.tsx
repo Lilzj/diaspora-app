@@ -73,6 +73,7 @@ import type {
   CampaignObjective,
 } from '@/types/monetization-gaps';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 // ── There is no placement step ─────────────────────────────────────────────
 //
@@ -429,18 +430,13 @@ export default function CreateCampaignScreen() {
               />
             </Card>
 
-            <View
-              accessible
-              accessibilityRole="text"
+            <Notice
+              tone="info"
               accessibilityLabel="Campaigns are checked before they run. If yours is not approved you are not charged."
-              style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-              className="rounded-2xl border p-4"
             >
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-                Campaigns are checked before they run. If yours is not approved you are not charged, and we
-                will tell you why.
-              </Text>
-            </View>
+              Campaigns are checked before they run. If yours is not approved you are not charged, and we will tell
+              you why.
+            </Notice>
           </View>
         ) : null}
 

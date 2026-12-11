@@ -45,6 +45,7 @@ import { toFinancialError, type FinancialError } from '@/lib/transport/financial
 import { useNotification } from '@/providers/notification-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
+import { Notice, NoticeText } from '@/components/Notice';
 
 export default function CampaignDetailScreen() {
   const { tokens } = useTheme();
@@ -199,89 +200,76 @@ export default function CampaignDetailScreen() {
           />
         </View>
 
-        {/* A rejection needs its own treatment: the reason, and what to do. */}
+        {/* A rejection needs its own treatment: the reason, and what to do. The
+            appeal is a form, so it follows the notice rather than sitting in it. */}
         {campaign.status === 'Rejected' ? (
           <View className="mt-3">
-            <View
-              accessible
-              accessibilityRole="text"
+            <Notice
+              tone="error"
+              title="Not approved"
               accessibilityLabel={`This campaign was not approved. ${campaign.rejectionReason ?? ''} ${
                 campaign.appealableUntil
                   ? `You can ask us to look again until ${new Date(campaign.appealableUntil).toLocaleDateString()}.`
                   : ''
               }`}
-              style={{ backgroundColor: tokens.color.error.surface, borderColor: `${tokens.color.error.default}44` }}
-              className="rounded-2xl border p-4"
             >
-              <Text
-                style={{ color: tokens.color.error.default }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-1"
-              >
-                Not approved
-              </Text>
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-                {campaign.rejectionReason ?? 'This campaign was not approved to run.'}
-              </Text>
+              <NoticeText>{campaign.rejectionReason ?? 'This campaign was not approved to run.'}</NoticeText>
               {campaign.appealableUntil ? (
-                <View className="mt-2">
-                  <Text
-                    style={{ color: tokens.color.text.secondary }}
-                    className="text-[11px] font-medium leading-relaxed"
-                  >
-                    You can ask us to look again until{' '}
-                    {new Date(campaign.appealableUntil).toLocaleDateString()}. You have not been
-                    charged.
-                  </Text>
-
-                  {appealSent ? (
-                    <Text
-                      accessibilityRole="alert"
-                      style={{ color: tokens.color.text.secondary }}
-                      className="text-[11px] font-bold mt-3"
-                    >
-                      Your note is with the reviewers. The campaign stays as it is until they
-                      answer.
-                    </Text>
-                  ) : (
-                    <>
-                      <Input
-                        testID="appeal-note"
-                        placeholder="Tell us what you think was missed"
-                        value={appealNote}
-                        onChangeText={setAppealNote}
-                        multiline
-                        size="sm"
-                        rows={2}
-                        className="mt-3"
-                        accessibilityLabel="Why this campaign should be looked at again"
-                      />
-
-                      <Button
-                        testID="appeal-submit"
-                        label="Ask us to look again"
-                        variant="ghost"
-                        size="sm"
-                        fullWidth={false}
-                        className="self-start mt-2"
-                        isLoading={appeal.isPending}
-                        loadingLabel="Sending…"
-                        disabled={appealNote.trim().length === 0}
-                        onPress={async () => {
-                          if (!id || appealNote.trim().length === 0) return;
-                          try {
-                            await appeal.mutateAsync({ campaignId: id, note: appealNote.trim() });
-                            setAppealSent(true);
-                          } catch {
-                            // The mutation carries the message; the note is kept so nothing a
-                            // member typed is lost to a failed request.
-                          }
-                        }}
-                      />
-                    </>
-                  )}
-                </View>
+                <NoticeText className="mt-2">
+                  You can ask us to look again until {new Date(campaign.appealableUntil).toLocaleDateString()}. You
+                  have not been charged.
+                </NoticeText>
               ) : null}
-            </View>
+            </Notice>
+
+            {campaign.appealableUntil ? (
+              appealSent ? (
+                <Text
+                  accessibilityRole="alert"
+                  style={{ color: tokens.color.text.secondary }}
+                  className="text-[11px] font-bold mt-3"
+                >
+                  Your note is with the reviewers. The campaign stays as it is until they
+                  answer.
+                </Text>
+              ) : (
+                <>
+                  <Input
+                    testID="appeal-note"
+                    placeholder="Tell us what you think was missed"
+                    value={appealNote}
+                    onChangeText={setAppealNote}
+                    multiline
+                    size="sm"
+                    rows={2}
+                    className="mt-3"
+                    accessibilityLabel="Why this campaign should be looked at again"
+                  />
+
+                  <Button
+                    testID="appeal-submit"
+                    label="Ask us to look again"
+                    variant="ghost"
+                    size="sm"
+                    fullWidth={false}
+                    className="self-start mt-2"
+                    isLoading={appeal.isPending}
+                    loadingLabel="Sending…"
+                    disabled={appealNote.trim().length === 0}
+                    onPress={async () => {
+                      if (!id || appealNote.trim().length === 0) return;
+                      try {
+                        await appeal.mutateAsync({ campaignId: id, note: appealNote.trim() });
+                        setAppealSent(true);
+                      } catch {
+                        // The mutation carries the message; the note is kept so nothing a
+                        // member typed is lost to a failed request.
+                      }
+                    }}
+                  />
+                </>
+              )
+            ) : null}
 
             <View className="mt-3">
               <MonetizationGapNotice gapKey="approval" compact />

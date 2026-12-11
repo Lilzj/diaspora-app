@@ -35,6 +35,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -222,6 +223,10 @@ export default function WithdrawScreen() {
   // all and why not, and a withdrawal that needs verification is refused with
   // `financial.payout.verification_required` naming it.
   const payoutsDisabled = limits?.isEnabled === false;
+  // The server's reason is a code (`financial.payout.not_supported`), and a code is not for the screen (VI-069).
+  const payoutsOffReason = limits?.disabledReason?.includes(' ')
+    ? limits.disabledReason
+    : 'Withdrawals are switched off for this currency.';
 
   const canSubmit = Boolean(
     amount && amount.minorUnits > 0 && !amountError && destination
@@ -403,27 +408,17 @@ export default function WithdrawScreen() {
             carries `isEnabled` and a reason; it has never carried a list of
             outstanding verification steps, and a withdrawal that needs
             verification is refused with `financial.payout.verification_required`
-            naming it at the moment it applies. */}
+            naming it at the moment it applies. Something Diaspora cannot do
+            here, so `unavailable`, not a warning. */}
         {payoutsDisabled ? (
-          <View
-            style={{ backgroundColor: tokens.color.warning.surface, borderColor: `${tokens.color.warning.default}44` }}
-            className="rounded-2xl border p-4 mt-5"
-            accessible
-            accessibilityLabel={`Withdrawals unavailable. ${limits?.disabledReason ?? ''}`}
+          <Notice
+            tone="unavailable"
+            title="Not available right now"
+            className="mt-5"
+            accessibilityLabel={`Withdrawals unavailable. ${payoutsOffReason}`}
           >
-            <Text
-              style={{ color: tokens.color.warning.default }}
-              className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
-            >
-              Not available right now
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-xs font-semibold leading-relaxed"
-            >
-              {limits?.disabledReason ?? 'Withdrawals are switched off for this currency.'}
-            </Text>
-          </View>
+            {payoutsOffReason}
+          </Notice>
         ) : null}
 
         <View className="mt-8">

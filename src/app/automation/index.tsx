@@ -40,6 +40,7 @@ import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Chip, FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import {
@@ -205,6 +206,7 @@ export default function AutomationCenterScreen() {
                     : error.recoveryHint
                 }
                 blame={error.blame}
+                tone={error.blame === 'platform' ? 'error' : undefined}
                 onRetry={error.blame !== 'platform' ? refetch : undefined}
               />
 
@@ -241,27 +243,21 @@ export default function AutomationCenterScreen() {
           style={{ shadowColor: fixedColours.black, shadowOpacity: 0.12, shadowRadius: 12, elevation: 6 }}
         >
           {quota.isNearLimit || quota.isAtLimit ? (
-            <View
-              accessible
-              accessibilityRole="text"
+            // §55: warn before the limit rather than refusing at it.
+            <Notice
+              tone="warning"
+              compact
+              className="mb-2"
               accessibilityLabel={
                 quota.isAtLimit
                   ? `You have used all ${quota.limit} of your automations.`
                   : `${quota.remaining} of your ${quota.limit} automations left.`
               }
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-xl px-3 py-2 mb-2"
             >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold text-center"
-              >
-                {/* §55: warn before the limit rather than refusing at it. */}
-                {quota.isAtLimit
-                  ? `You have used all ${quota.limit} automations. Turn one off to add another.`
-                  : `${quota.remaining} of ${quota.limit} left`}
-              </Text>
-            </View>
+              {quota.isAtLimit
+                ? `You have used all ${quota.limit} automations. Turn one off to add another.`
+                : `${quota.remaining} of ${quota.limit} left`}
+            </Notice>
           ) : null}
 
           <Button

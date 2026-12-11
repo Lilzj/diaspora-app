@@ -47,6 +47,7 @@ import {
 } from './MultiCommunityGapNotice';
 import { CommunityAvatar, CommunityRoleBadge } from './CommunityIdentity';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // STATISTICS — §29
@@ -410,23 +411,9 @@ export function CommunityRuleCard({ rule }: { rule: CommunityRule }) {
           </Text>
 
           {rule.consequence ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-xl px-2.5 py-1.5 mt-2"
-            >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold uppercase tracking-wider"
-              >
-                If this is broken
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-semibold leading-relaxed mt-0.5"
-              >
-                {rule.consequence}
-              </Text>
-            </View>
+            <Notice tone="warning" title="If this is broken" compact className="mt-2">
+              {rule.consequence}
+            </Notice>
           ) : null}
         </View>
       </View>

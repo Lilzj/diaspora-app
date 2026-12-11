@@ -134,20 +134,15 @@ export default function BillingScreen() {
               <View className="mb-6" style={{ gap: 8 }}>
                 {failedPayments.slice(0, 3).map((payment) => {
                   const status = presentPaymentStatus(payment.status);
+                  // A payment that opens: a card, its state said by the badge rather than a red fill.
                   return (
-                    <TouchableOpacity
+                    <Card
                       key={payment.paymentIntentId}
                       onPress={() => router.push(`/wallet/payments/${payment.paymentIntentId}`)}
-                      activeOpacity={0.7}
                       accessibilityRole="button"
                       accessibilityLabel={`A payment of ${pricing.describe(payment.amount)} did not go through. ${
                         payment.failureMessage ?? status.description
                       }`}
-                      style={{
-                        backgroundColor: tokens.color.error.surface,
-                        borderColor: `${tokens.color.error.default}44`,
-                      }}
-                      className="rounded-2xl border p-4"
                     >
                       <StatusBadge status={status} size="sm" />
                       <Text
@@ -164,7 +159,7 @@ export default function BillingScreen() {
                           {payment.failureMessage}
                         </Text>
                       ) : null}
-                    </TouchableOpacity>
+                    </Card>
                   );
                 })}
               </View>

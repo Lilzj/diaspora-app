@@ -57,6 +57,7 @@ import { describeEntitlement } from '@/lib/domain/entitlements';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 export default function ChangePlanScreen() {
   const { tokens } = useTheme();
@@ -265,17 +266,7 @@ export default function ChangePlanScreen() {
               ) : !detail ? (
                 <MonetizationGapNotice gapKey="planChange" compact />
               ) : !detail.isPermitted ? (
-                <View
-                  accessible
-                  accessibilityRole="text"
-                  accessibilityLabel={detail.refusalMessage ?? 'This change is not possible at the moment.'}
-                  style={{ backgroundColor: tokens.color.warning.surface }}
-                  className="rounded-2xl p-4"
-                >
-                  <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold leading-relaxed">
-                    {detail.refusalMessage ?? 'This change is not possible at the moment.'}
-                  </Text>
-                </View>
+                <Notice tone="error">{detail.refusalMessage ?? 'This change is not possible at the moment.'}</Notice>
               ) : (
                 <Card>
                   <LabelledPrice

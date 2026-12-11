@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Animated, StyleSheet, Dimensions } from 'react-native';
 import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
@@ -95,15 +96,17 @@ export const ProgressiveUnlockCard: React.FC<ProgressiveUnlockCardProps> = ({
             {description}
           </Text>
 
-          {/* Dynamic Navigation button */}
-          <TouchableOpacity
+          {/* A button, not a green panel: the screen under this card keeps its own primary action. */}
+          <Button
+            label="Discover what this unlocks"
+            icon="arrow-forward"
+            iconPosition="trailing"
+            variant="outline"
+            size="sm"
+            fullWidth={false}
+            className="mt-3.5 self-start"
             onPress={handleAction}
-            className="bg-success-default/10 border border-success-default/20 rounded-xl px-4 py-2 mt-3.5 self-start"
-          >
-            <Text className="text-xs font-bold text-success-default">
-              Discover what this unlocks →
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
 
         {/* Close button */}

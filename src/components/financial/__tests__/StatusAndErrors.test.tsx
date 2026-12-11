@@ -163,6 +163,28 @@ describe('FinancialErrorInline', () => {
     const region = screen.getByLabelText(/you are offline.*balances may be out of date/i);
     expect(region.props.accessibilityLiveRegion).toBe('polite');
   });
+
+  it('retries from its own button', () => {
+    const onRetry = jest.fn();
+
+    renderWithTheme(
+      <FinancialErrorInline
+        error={
+          new FinancialError({
+            kind: 'server',
+            message: 'Something went wrong on our side.',
+            isRetryable: true,
+            isTerminal: false,
+            isIndeterminate: false,
+          })
+        }
+        onRetry={onRetry}
+      />
+    );
+
+    fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('GapNotice', () => {
@@ -180,9 +202,13 @@ describe('GapNotice', () => {
     expect(screen.getByText(/nothing here moves real money/i)).toBeTruthy();
   });
 
-  it('names the missing contract for whoever is building the backend', () => {
+  it('keeps the missing contract off the screen, in a development build too (VI-069)', () => {
+    // It printed `POST /api/v1/financial/escrows` under the message. The
+    // contract belongs in the register (`financial-gaps.ts`), not on a screen.
     renderWithTheme(<GapNotice gapId="protection" />);
-    expect(screen.getByText(/POST \/api\/v1\/financial\/escrows/)).toBeTruthy();
+
+    expect(screen.queryByText(/\/api\/v1\//)).toBeNull();
+    expect(screen.queryByLabelText(/\/api\/v1\//)).toBeNull();
   });
 
   it('says nothing at all for an unregistered gap', () => {

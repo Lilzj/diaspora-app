@@ -126,12 +126,15 @@ describe('§58 · every status is text as well as colour', () => {
   });
 
   it('an error notice is announced as an alert', () => {
-    const { getByTestId } = renderWithTheme(
+    const { getByRole, getByTestId } = renderWithTheme(
       <IntegrationErrorNotice message="Something went wrong." hint="Try again." />
     );
 
+    // `Notice` sets `accessibilityRole="text"`; the notice's `role="alert"`
+    // outranks it on both platforms, and the role query reads it the same way.
     const notice = getByTestId('integration-error-notice');
-    expect(notice.props.accessibilityRole).toBe('alert');
+    expect(getByRole('alert')).toBe(notice);
+    expect(notice.props.role).toBe('alert');
     expect(notice.props.accessibilityLabel).toContain('Something went wrong.');
   });
 

@@ -30,6 +30,7 @@ import { alertKindLabel } from '@/lib/maps/markers';
 import type { AlertArea, AlertSeverity, CommunityAlert } from '@/types/maps';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 const SEVERITY_META: Record<
   AlertSeverity,
@@ -462,8 +463,6 @@ export function AlertFreshnessBanner({
   lastUpdatedAt: number | null;
   isOffline?: boolean;
 }) {
-  const { tokens } = useTheme();
-
   const text = isOffline
     ? 'You are offline. These alerts are the last ones we saw and may have changed.'
     : mode === 'live'
@@ -474,21 +473,14 @@ export function AlertFreshnessBanner({
           }`
         : 'Alerts are not updating automatically. Pull to refresh.';
 
-  const tone = isOffline ? tokens.color.warning : tokens.color.info;
-
   return (
-    <View
-      style={{ backgroundColor: tone.surface }}
-      className="flex-row items-center px-3 py-2 rounded-xl"
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={text}
+    <Notice
+      tone={isOffline ? 'warning' : 'info'}
+      icon={isOffline ? 'cloud-offline-outline' : 'sync-outline'}
+      compact
       testID="alert-freshness-banner"
     >
-      <Icon name={isOffline ? 'cloud-offline-outline' : 'sync-outline'} size="xs" tone={isOffline ? 'warning' : 'info'} />
-      <Text style={{ color: tone.default }} className="text-[11px] font-bold ml-1.5 flex-1">
-        {text}
-      </Text>
-    </View>
+      {text}
+    </Notice>
   );
 }

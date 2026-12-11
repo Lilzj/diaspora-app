@@ -41,6 +41,7 @@ import {
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 /** How many statement pages to walk looking for a transaction's entries. */
 const MAX_LEDGER_PAGES = 4;
@@ -226,15 +227,10 @@ export default function TransactionDetailScreen() {
         {/* A failed transaction moved nothing, and saying so removes the
             question the status alone leaves open. */}
         {transaction.status === 'Failed' ? (
-          <View
-            style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-            className="rounded-2xl border p-4 mt-6"
-          >
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-              Nothing was taken from your balance. If you were expecting this to go through, you can try
-              again from wherever you started it.
-            </Text>
-          </View>
+          <Notice tone="info" className="mt-6">
+            Nothing was taken from your balance. If you were expecting this to go through, you can try
+            again from wherever you started it.
+          </Notice>
         ) : null}
 
         <View className="mt-6" style={{ gap: 8 }}>

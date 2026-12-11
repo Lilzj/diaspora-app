@@ -26,12 +26,14 @@
 // `<MonetizationGapNotice>`, Phase 7's `<CreatorGapNotice>` or Phase 12's
 // `<CommunityGapNotice>`: each looks its gaps up in its own register, and
 // passing a maps gap key into any of them returns null and renders nothing.
-// Same visual language, separate registers.
+// Drawn by `Notice`, like every other notice; separate registers. The gap's
+// code stays in the register, never on a member's screen (VI-069).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { MAPS_GAPS, areMapsGapsEnabled } from '@/config/maps-gaps';
 import { MAP_PROVIDER_GAPS } from '@/config/map-provider-gaps';
@@ -46,7 +48,6 @@ export interface MapsGapNoticeProps {
 }
 
 export function MapsGapNotice({ gapKey, compact = false, detail }: MapsGapNoticeProps) {
-  const { tokens } = useTheme();
   const gap = MAPS_GAPS[gapKey];
   const isDev = areMapsGapsEnabled();
 
@@ -56,52 +57,21 @@ export function MapsGapNotice({ gapKey, compact = false, detail }: MapsGapNotice
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
   const body = isDev
     ? (detail ??
       `${gap.title} has no backend behind it yet. This runs on development data so the experience can be reviewed and tested — nothing here is a real measurement.`)
     : `${gap.title} is not something Diaspora can show yet. We will let you know when it arrives.`;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={
-        isDev ? `Development preview. ${gap.title} is not connected to a backend. ${body}` : body
-      }
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
+    <Notice
+      tone="unavailable"
+      title={isDev ? 'Preview · not connected' : 'Not available yet'}
+      compact={compact}
+      accessibilityLabel={isDev ? `Development preview. ${gap.title} is not connected to a backend. ${body}` : body}
       testID={`maps-gap-notice-${gapKey}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="flask-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {isDev ? 'Preview · not connected' : 'Not available yet'}
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {isDev && !compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 leading-relaxed"
-        >
-          {gap.id} · needs {gap.missingContract[0]}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 
@@ -124,7 +94,6 @@ export function MapProviderNotice({
   compact?: boolean;
   detail?: string;
 }) {
-  const { tokens } = useTheme();
   const gap = MAP_PROVIDER_GAPS[providerGapKey];
 
   if (!gap) return null;
@@ -133,47 +102,22 @@ export function MapProviderNotice({
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
-  const body = detail ?? gap.currentBehaviour;
+  // The register's `currentBehaviour` is written for the people building the map ("served by the
+  // development adapter"), and a provider gap has no words for members. A release build says what
+  // the screen gives it, or nothing (VI-069).
+  const body = detail ?? (areMapsGapsEnabled() ? gap.currentBehaviour : null);
+  if (!body) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="unavailable"
+      title={gap.capability}
+      compact={compact}
       accessibilityLabel={`${gap.capability} is limited. ${body}`}
-      style={{
-        backgroundColor: tokens.color.info.surface,
-        borderColor: `${tokens.color.info.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
       testID={`map-provider-notice-${providerGapKey}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="map-outline" size="xs" tone="info" />
-        <Text
-          style={{ color: tokens.color.info.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {gap.capability}
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {!compact && areMapsGapsEnabled() ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 leading-relaxed"
-        >
-          {gap.id} · {gap.requiredCapabilities[0]}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 

@@ -28,8 +28,8 @@ import { usePricing } from '@/providers/pricing-provider';
 import { Chip, FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { IconName } from '@/components/Icon';
-import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Notice } from '@/components/Notice';
 import { AmountInput, useParsedAmount } from '@/components/financial';
 import { fromMinorUnits } from '@/lib/domain/money';
 import type { CurrencyFact, MonetizationProduct, Money } from '@/types/financial';
@@ -187,8 +187,6 @@ export function CreativeForm({
   creative: CampaignCreative;
   onChange: (next: CampaignCreative) => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
     <View style={{ gap: 16 }}>
       <Field
@@ -219,15 +217,10 @@ export function CreativeForm({
         placeholder="Get a quote"
       />
 
-      <View
-        style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-        className="rounded-2xl border p-3.5"
-      >
-        <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold leading-relaxed">
-          Advertisements are checked before they run. Anything misleading, or aimed at a group rather than
-          an interest, will be refused.
-        </Text>
-      </View>
+      <Notice tone="info">
+        Advertisements are checked before they run. Anything misleading, or aimed at a group rather than
+        an interest, will be refused.
+      </Notice>
     </View>
   );
 }
@@ -442,8 +435,6 @@ function ReachEstimate({
   estimate: AudienceEstimate | null;
   isLoading: boolean;
 }) {
-  const { tokens } = useTheme();
-
   // ── Three answers, not two ─────────────────────────────────────────────
   //
   // A range, a counted zero, and a selection nothing can size. The last two both
@@ -472,34 +463,11 @@ function ReachEstimate({
       ? 'warning'
       : 'info';
 
+  // People name what is estimated; a warning keeps its tone's own icon.
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={body}
-      style={{
-        backgroundColor: tone === 'warning' ? tokens.color.warning.surface : tokens.color.info.surface,
-        borderColor: `${tone === 'warning' ? tokens.color.warning.default : tokens.color.info.default}33`,
-      }}
-      className="rounded-2xl border p-4"
-    >
-      <View className="flex-row items-center mb-1">
-        <Icon
-          name={tone === 'warning' ? 'alert-circle-outline' : 'people-outline'}
-          size="xs"
-          tone={tone === 'warning' ? 'warning' : 'info'}
-        />
-        <Text
-          style={{ color: tone === 'warning' ? tokens.color.warning.default : tokens.color.info.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Estimated reach
-        </Text>
-      </View>
-      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold leading-relaxed">
-        {body}
-      </Text>
-    </View>
+    <Notice tone={tone} title="Estimated reach" icon={tone === 'info' ? 'people-outline' : undefined}>
+      {body}
+    </Notice>
   );
 }
 
@@ -602,17 +570,12 @@ export function BudgetForm({
       {/* What it works out at, so a daily budget's real cost is visible before
           somebody commits to sixty days of it. */}
       {total ? (
-        <View
-          accessible
-          accessibilityRole="text"
+        <Notice
+          tone="info"
           accessibilityLabel={`Over ${durationDays} days that is about ${pricing.describe(total)} in total.`}
-          style={{ backgroundColor: tokens.color.info.surface }}
-          className="rounded-2xl p-3.5"
         >
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold leading-relaxed">
-            Over {durationDays} days that is about {pricing.format(total)} in total.
-          </Text>
-        </View>
+          Over {durationDays} days that is about {pricing.format(total)} in total.
+        </Notice>
       ) : null}
     </View>
   );

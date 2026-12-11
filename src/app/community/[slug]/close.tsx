@@ -39,7 +39,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -373,24 +373,14 @@ export default function CommunityCloseScreen() {
               </Text>
             </View>
 
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel="Ask Diaspora to close this community"
+            <Button
+              label="Ask Diaspora to close this community"
+              variant="danger"
               testID="community-close-submit"
-              disabled={request.isPending}
+              isLoading={request.isPending}
               onPress={submit}
-              style={{ backgroundColor: tokens.color.error.solid, opacity: request.isPending ? 0.6 : 1 }}
-              className="rounded-2xl px-4 py-3.5 mt-4 items-center"
-            >
-              {request.isPending ? (
-                <ActivityIndicator color={fixedColours.white} />
-              ) : (
-                <Text className="text-sm font-bold" style={{ color: fixedColours.white }}>
-                  Ask Diaspora to close this community
-                </Text>
-              )}
-            </TouchableOpacity>
+              className="mt-4"
+            />
 
             <Text
               style={{ color: tokens.color.text.placeholder }}

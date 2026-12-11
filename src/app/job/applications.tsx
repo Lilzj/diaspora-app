@@ -25,6 +25,7 @@ import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { Button } from '@/components/Button';
 import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
@@ -166,10 +167,9 @@ export default function MyApplicationsScreen() {
                 list: a failed refresh must not blank rows the member was reading.
                 With no rows to keep, the list below says it could not be read. */}
             {error && applications.length > 0 ? (
-              <View className="mx-4 mt-4 p-4 rounded-xl bg-surface-muted border border-error-default">
-                <Text className="text-sm font-bold text-error-default">{error}</Text>
-                <Button label="Try again" variant="outline" size="sm" className="mt-3" onPress={refresh} />
-              </View>
+              <Notice tone="error" className="mx-4 mt-4" actions={[{ label: 'Try again', onPress: refresh }]}>
+                {error}
+              </Notice>
             ) : null}
 
             <FilterChips

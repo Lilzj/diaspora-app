@@ -177,6 +177,10 @@ describe('figures the platform does not measure', () => {
     fireEvent.press(reach);
 
     expect(screen.getByText(/reach is not measured — it is not zero/)).toBeTruthy();
+
+    // And closes again: the close button is reachable, not inside one spoken element.
+    fireEvent.press(screen.getByRole('button', { name: 'Close definition' }));
+    expect(screen.queryByText(/reach is not measured — it is not zero/)).toBeNull();
   });
 
   it('draws every figure when the platform names none as unmeasured', () => {

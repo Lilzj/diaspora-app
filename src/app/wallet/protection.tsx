@@ -32,6 +32,7 @@ import { useTheme } from '@/design-system';
 import { BACKEND_GAPS } from '@/config/financial-gaps';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Notice, NoticeText } from '@/components/Notice';
 
 /** What genuinely protects a transaction on this platform today. */
 const REAL_PROTECTIONS = [
@@ -80,33 +81,24 @@ export default function ProtectionScreen() {
 
       <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
         {/* The honest headline. Stated first, before anything reassuring, so
-            nobody reads the reassurance and assumes the guarantee. */}
-        <View
-          style={{ backgroundColor: tokens.color.warning.surface, borderColor: `${tokens.color.warning.default}44` }}
-          className="rounded-2xl border p-5"
-          accessible
-          accessibilityLabel="Diaspora does not hold your money in escrow. Payments go directly to the other party, so check who you are dealing with before you pay."
+            nobody reads the reassurance and assumes the guarantee. A warning:
+            it is about money, and about checking before you pay. */}
+        <Notice
+          tone="warning"
+          title="What Diaspora does not do"
+          accessibilityLabel={
+            'Diaspora does not hold your money in escrow. Payments go directly to the other party, so check who '
+            + 'you are dealing with before you pay.'
+          }
         >
-          <View className="flex-row items-center mb-2">
-            <Icon name="information-circle-outline" size="xs" tone="warning" />
-            <Text
-              style={{ color: tokens.color.warning.default }}
-              className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-            >
-              What Diaspora does not do
-            </Text>
-          </View>
-
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight mb-2">
-            Diaspora does not hold your money in escrow
-          </Text>
-          <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-medium leading-relaxed">
+          <NoticeText className="font-semibold">Diaspora does not hold your money in escrow</NoticeText>
+          <NoticeText className="mt-1">
             When you pay somebody on Diaspora, the money goes to them. It is not held back until you
             confirm delivery, and there is no automatic buyer or seller guarantee. Check who you are
             dealing with before you pay — the protections below are real, and they work best before
             money moves rather than after.
-          </Text>
-        </View>
+          </NoticeText>
+        </Notice>
 
         <Text
           style={{ color: tokens.color.text.primary }}

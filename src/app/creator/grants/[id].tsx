@@ -35,6 +35,7 @@ import {
   RequirementList,
 } from '@/components/creator-economy';
 import { AmountDisplay, FinancialErrorInline } from '@/components/financial';
+import { Notice, NoticeText } from '@/components/Notice';
 import {
   useCommunityGrant,
   useCreatorAccess,
@@ -356,34 +357,16 @@ export default function GrantDetailScreen() {
                 ) : null}
 
                 {application.informationRequested?.length ? (
-                  <View
-                    style={{ backgroundColor: tokens.color.warning.surface }}
-                    className="rounded-xl p-3 mt-3"
-                  >
-                    <Text
-                      style={{ color: tokens.color.warning.default }}
-                      className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
-                    >
-                      The panel needs
-                    </Text>
+                  <Notice tone="warning" title="The panel needs" compact className="mt-3">
                     {application.informationRequested.map((item, index) => (
-                      <Text
-                        key={index}
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-[12px] font-semibold leading-relaxed"
-                      >
-                        • {item}
-                      </Text>
+                      <NoticeText key={index}>• {item}</NoticeText>
                     ))}
                     {application.respondByAt ? (
-                      <Text
-                        style={{ color: tokens.color.text.secondary }}
-                        className="text-[11px] font-bold mt-2"
-                      >
+                      <NoticeText className="mt-2">
                         Respond by {formatRelativeTime(application.respondByAt)}
-                      </Text>
+                      </NoticeText>
                     ) : null}
-                  </View>
+                  </Notice>
                 ) : null}
 
                 {application.decisionReason ? (
@@ -447,18 +430,9 @@ export default function GrantDetailScreen() {
 
           {/* ── Not eligible ─────────────────────────────────────────────── */}
           {!grant.isEligible && grant.ineligibleReason ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-2xl p-4 mb-5 flex-row items-start"
-            >
-              <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
-              >
-                {grant.ineligibleReason}
-              </Text>
-            </View>
+            <Notice tone="info" className="mb-5">
+              {grant.ineligibleReason}
+            </Notice>
           ) : null}
 
           {/* ── The form ─────────────────────────────────────────────────── */}

@@ -37,6 +37,7 @@ import { formatMoney, isZero } from '@/lib/domain/money';
 import { shareReceipt } from '@/lib/platform/receipt-document';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { Button } from '@/components/Button';
+import { Notice } from '@/components/Notice';
 import { formatRelativeTime } from '@/utils/format';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
@@ -282,15 +283,10 @@ export default function PaymentDetailScreen() {
         </View>
 
         {payment.status === 'Failed' && payment.failureCode ? (
-          <View
-            style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-            className="rounded-2xl border p-4 mt-6"
-          >
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-              Nothing was charged. You can try again with a different payment method from wherever you
-              started this.
-            </Text>
-          </View>
+          <Notice tone="info" className="mt-6">
+            Nothing was charged. You can try again with a different payment method from wherever you
+            started this.
+          </Notice>
         ) : null}
       </ScrollEndScrollView>
     </SafeAreaView>

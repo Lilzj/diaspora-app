@@ -31,8 +31,10 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/design-system';
 import { Icon } from '@/components/Icon';
+import { Notice, NoticeText } from '@/components/Notice';
 import {
   MULTI_COMMUNITY_GAPS,
   areMultiCommunityGapsEnabled,
@@ -58,7 +60,6 @@ export function MultiCommunityGapNotice({
   compact = false,
   detail,
 }: MultiCommunityGapNoticeProps) {
-  const { tokens } = useTheme();
   const gap = MULTI_COMMUNITY_GAPS[gapKey];
   const isDev = areMultiCommunityGapsEnabled();
 
@@ -81,10 +82,15 @@ export function MultiCommunityGapNotice({
       ? `${gap.capability} has no backend behind it yet. This runs on development data so the experience can be reviewed and tested — nothing here is a real community, a real membership or a real measurement.`
       : `${gap.capability} is not something Diaspora can show yet. We will let you know when it arrives.`);
 
+  // Part of it works, so it is information, not a missing feature. The gap's code and the
+  // capability it is missing stay in the register (`/community/gaps`), not on the member's screen
+  // (VI-069).
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone={partial ? 'info' : 'unavailable'}
+      title={partial ? 'Partly available' : isDev ? 'Preview · not connected' : 'Not available yet'}
+      compact={compact}
+      testID={`multi-community-gap-notice-${gapKey}`}
       accessibilityLabel={
         partial
           ? `Partly available. ${body}`
@@ -92,40 +98,47 @@ export function MultiCommunityGapNotice({
             ? `Development preview. ${gap.capability} is not connected to a backend. ${body}`
             : body
       }
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
-      testID={`multi-community-gap-notice-${gapKey}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="flask-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {partial ? 'Partly available' : isDev ? 'Preview · not connected' : 'Not available yet'}
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {isDev && !compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 leading-relaxed"
-        >
-          {gap.id} · needs {gap.missingBackendCapability[0]}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
+}
+
+/** Where a member's reading of each explanation is kept, once read (VI-075). */
+const EXPLAINED_KEY = {
+  unavailable: 'notice.community-scope.unavailable.explained',
+  country: 'notice.community-scope.country.explained',
+} as const;
+
+/**
+ * Whether the member has read an explanation, and a way to record that they have.
+ *
+ * `null` until storage answers. The note shows only its one line meanwhile, so a member who has
+ * read the explanation never sees it open and close again; a member who has not sees it arrive.
+ */
+function useExplained(kind: keyof typeof EXPLAINED_KEY): [boolean | null, () => void] {
+  const [explained, setExplained] = React.useState<boolean | null>(null);
+
+  React.useEffect(() => {
+    let live = true;
+    AsyncStorage.getItem(EXPLAINED_KEY[kind])
+      .then((value) => {
+        if (live) setExplained(value === '1');
+      })
+      .catch(() => {
+        if (live) setExplained(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [kind]);
+
+  const markExplained = React.useCallback(() => {
+    setExplained(true);
+    AsyncStorage.setItem(EXPLAINED_KEY[kind], '1').catch(() => undefined);
+  }, [kind]);
+
+  return [explained, markExplained];
 }
 
 /**
@@ -174,7 +187,7 @@ export function CommunityScopeNote({
   pageLimited?: boolean;
   compact?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const [explained, markExplained] = useExplained(scopeUnavailable ? 'unavailable' : 'country');
 
   if (projection.isUnscoped) return null;
 
@@ -187,16 +200,27 @@ export function CommunityScopeNote({
       ? `Showing ${totalAfterScope} of ${totalBeforeScope} nearby results.`
       : null;
 
-  // The lead sentence has three cases, and getting the third one wrong is how a
-  // member would come to believe a filter had been applied that never was.
-  const lead = projection.isEmpty
-    ? 'No communities are selected, so there is nothing to show here yet.'
+  // One line says what happened to the filter on this page, on every page: getting it wrong is how a
+  // member would come to believe a filter had been applied that never was. Why it happened is the
+  // same on every page, so it is said once (VI-075): the member reads it, taps "Got it", and from
+  // then on the line stands alone. What this page set aside is this page's, and always shown.
+  const title = projection.isEmpty
+    ? 'No communities are selected'
     : scopeUnavailable
-      ? 'Your community filter is not applied to this list. Diaspora has no record of which community these belong to — the only country on them is where they are, and where something is held is not the community it is for.'
+      ? 'Your community filter is not applied to this list'
+      : 'Matched by country of origin';
+
+  const why = projection.isEmpty
+    ? 'So there is nothing to show here yet.'
+    : scopeUnavailable
+      ? 'Diaspora has no record of which community these belong to — the only country on them is where they are, and where something is held is not the community it is for.'
       : 'These results are matched by the country each person or business came from — Diaspora cannot yet filter by community itself.';
 
-  const sentences = [
-    lead,
+  // An empty selection has nothing more to explain later, so it says its second sentence every time.
+  const explain = projection.isEmpty || explained === false;
+
+  const paragraphs = [
+    explain ? why : null,
     scopeUnavailable ? null : narrowing,
     resultTruncated && !scopeUnavailable
       ? 'There may be more further out. Try a wider area or fewer communities.'
@@ -212,33 +236,26 @@ export function CommunityScopeNote({
       : null,
   ].filter(Boolean) as string[];
 
+  const askToConfirm = explain && !projection.isEmpty;
+
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={sentences.join(' ')}
-      style={{
-        backgroundColor: tokens.color.info.surface,
-        borderColor: `${tokens.color.info.default}33`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-2.5' : 'p-3'}`}
+    <Notice
+      tone="info"
+      icon="funnel-outline"
+      title={title}
+      compact={compact}
       testID="community-scope-note"
+      accessibilityLabel={[`${title}.`, ...paragraphs].join(' ')}
+      actions={askToConfirm ? [{ label: 'Got it', onPress: markExplained, testID: 'community-scope-note-got-it' }] : undefined}
     >
-      <View className="flex-row items-start">
-        <Icon name="funnel-outline" size="xs" tone="info" style={{ marginTop: 1 }} />
-        <View className="ml-2 flex-1">
-          {sentences.map((sentence, index) => (
-            <Text
-              key={index}
-              style={{ color: tokens.color.text.secondary }}
-              className={`text-[11px] font-semibold leading-relaxed ${index > 0 ? 'mt-1' : ''}`}
-            >
-              {sentence}
-            </Text>
-          ))}
-        </View>
-      </View>
-    </View>
+      {paragraphs.length > 0
+        ? paragraphs.map((paragraph, index) => (
+            <NoticeText key={index} className={index > 0 ? 'mt-1' : undefined}>
+              {paragraph}
+            </NoticeText>
+          ))
+        : null}
+    </Notice>
   );
 }
 

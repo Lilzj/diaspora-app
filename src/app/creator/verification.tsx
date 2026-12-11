@@ -53,6 +53,7 @@ import { appRouteFor } from '@/lib/platform/server-route';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Card } from '@/components/Card';
+import { Notice, NoticeText } from '@/components/Notice';
 
 const APPEAL_MINIMUM = 20;
 
@@ -232,60 +233,27 @@ export default function CreatorVerificationScreen() {
 
           {/* ── The reviewer said something ──────────────────────────────── */}
           {verification.decisionReason ? (
-            <View
-              style={{
-                backgroundColor:
-                  verification.state === 'Approved'
-                    ? tokens.color.success.surface
-                    : tokens.color.error.surface,
-              }}
-              className="rounded-2xl p-4 mb-5"
-              accessible
+            <Notice
+              tone={verification.state === 'Approved' ? 'success' : 'error'}
+              title="What the reviewer said"
+              className="mb-5"
               accessibilityLabel={`Decision: ${verification.decisionReason}`}
             >
-              <Text
-                style={{
-                  color:
-                    verification.state === 'Approved'
-                      ? tokens.color.success.default
-                      : tokens.color.error.default,
-                }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
-              >
-                What the reviewer said
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-semibold leading-relaxed"
-              >
-                {verification.decisionReason}
-              </Text>
-            </View>
+              {verification.decisionReason}
+            </Notice>
           ) : null}
 
           {verification.informationRequested && verification.informationRequested.length > 0 ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-2xl p-4 mb-5"
-              accessible
+            <Notice
+              tone="warning"
+              title="What the reviewer needs"
+              className="mb-5"
               accessibilityLabel={`The reviewer needs: ${verification.informationRequested.join('. ')}`}
             >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-2"
-              >
-                What the reviewer needs
-              </Text>
               {verification.informationRequested.map((item, index) => (
-                <Text
-                  key={index}
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-[13px] font-semibold leading-relaxed mb-1"
-                >
-                  • {item}
-                </Text>
+                <NoticeText key={index}>• {item}</NoticeText>
               ))}
-            </View>
+            </Notice>
           ) : null}
 
           {/* ── Requirements ─────────────────────────────────────────────── */}
@@ -381,19 +349,10 @@ export default function CreatorVerificationScreen() {
 
           {/* ── Under review ─────────────────────────────────────────────── */}
           {isInReview ? (
-            <View
-              style={{ backgroundColor: tokens.color.info.surface }}
-              className="rounded-2xl p-4 mb-5 flex-row items-start"
-            >
-              <Icon name="time-outline" size="xs" tone="info" style={{ marginTop: 1 }} />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
-              >
-                There is nothing else to do. Diaspora will tell you when a reviewer has decided,
-                and it will appear in your notifications.
-              </Text>
-            </View>
+            <Notice tone="info" icon="time-outline" className="mb-5">
+              There is nothing else to do. Diaspora will tell you when a reviewer has decided,
+              and it will appear in your notifications.
+            </Notice>
           ) : null}
 
           {/* ── Appeal ───────────────────────────────────────────────────── */}

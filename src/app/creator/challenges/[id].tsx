@@ -31,6 +31,7 @@ import {
   RewardPill,
 } from '@/components/creator-economy';
 import { FinancialErrorInline } from '@/components/financial';
+import { Notice } from '@/components/Notice';
 import {
   useChallengeActions,
   useChallengeLeaderboard,
@@ -223,18 +224,9 @@ export default function ChallengeDetailScreen() {
 
           {/* ── Not eligible ─────────────────────────────────────────────── */}
           {!challenge.isEligible && challenge.ineligibleReason ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-2xl p-4 mb-5 flex-row items-start"
-            >
-              <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
-              >
-                {challenge.ineligibleReason}
-              </Text>
-            </View>
+            <Notice tone="info" className="mb-5">
+              {challenge.ineligibleReason}
+            </Notice>
           ) : null}
 
           {/* ── Tasks ────────────────────────────────────────────────────── */}

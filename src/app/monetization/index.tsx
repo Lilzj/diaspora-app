@@ -128,22 +128,17 @@ export default function MonetizationHomeScreen() {
           <View className="mb-5" style={{ gap: 8 }}>
             {pendingPurchases.map((purchase) => {
               const status = presentPurchaseStatus(purchase.status);
+              // A purchase that opens: a card, its state said by the badge rather than a blue fill.
               return (
-                <TouchableOpacity
+                <Card
                   key={purchase.purchaseId}
                   onPress={() =>
                     purchase.payment
                       ? router.push(`/wallet/payments/${purchase.payment.paymentIntentId}`)
                       : router.push('/wallet/purchases')
                   }
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={`A payment for ${purchase.productCode} is still being confirmed. ${status.description}`}
-                  style={{
-                    backgroundColor: tokens.color.info.surface,
-                    borderColor: `${tokens.color.info.default}33`,
-                  }}
-                  className="rounded-2xl border p-4"
                 >
                   <StatusBadge status={status} size="sm" />
                   <Text
@@ -152,7 +147,7 @@ export default function MonetizationHomeScreen() {
                   >
                     A payment is still being confirmed. We will let you know as soon as it clears.
                   </Text>
-                </TouchableOpacity>
+                </Card>
               );
             })}
           </View>

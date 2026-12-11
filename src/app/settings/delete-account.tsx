@@ -16,6 +16,7 @@ import {
   type AccountErasureReceipt,
 } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
+import { moduleLabel } from '@/lib/privacy/module-labels';
 
 /**
  * Delete Account.
@@ -120,7 +121,7 @@ export default function DeleteAccountScreen() {
               key={`${result.module}-${result.dataSet}-${index}`}
             >
               <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
-              <Text className="text-content-faint text-xs mt-0.5">{result.module}</Text>
+              <Text className="text-content-faint text-xs mt-0.5">{moduleLabel(result.module)}</Text>
             </Card>
           ))}
 
@@ -178,7 +179,7 @@ export default function DeleteAccountScreen() {
                 key={`${result.module}-${result.dataSet}-${index}`}
               >
                 <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
-                <Text className="text-content-faint text-xs mt-0.5">{result.module}</Text>
+                <Text className="text-content-faint text-xs mt-0.5">{moduleLabel(result.module)}</Text>
               </Card>
             ))}
 

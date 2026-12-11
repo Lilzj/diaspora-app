@@ -39,6 +39,7 @@ import { toFinancialError, type FinancialError } from '@/lib/transport/financial
 import { useNotification } from '@/providers/notification-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 export default function SubscriptionScreen() {
   const { tokens } = useTheme();
@@ -188,26 +189,17 @@ export default function SubscriptionScreen() {
             ) : null}
 
             {subscription.cancelAtPeriodEnd && subscription.currentPeriodEnd ? (
-              <View
-                accessible
-                accessibilityRole="text"
+              <Notice
+                tone="warning"
+                title="Ending"
+                className="mb-5"
                 accessibilityLabel={`This plan is set to end on ${new Date(
                   subscription.currentPeriodEnd
                 ).toLocaleDateString()}. You keep everything until then.`}
-                style={{ backgroundColor: tokens.color.warning.surface, borderColor: `${tokens.color.warning.default}44` }}
-                className="rounded-2xl border p-4 mb-5"
               >
-                <Text
-                  style={{ color: tokens.color.warning.default }}
-                  className="text-[11px] font-bold uppercase tracking-widest mb-1"
-                >
-                  Ending
-                </Text>
-                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-                  This plan will not renew. You keep everything on it until{' '}
-                  {new Date(subscription.currentPeriodEnd).toLocaleDateString()}.
-                </Text>
-              </View>
+                This plan will not renew. You keep everything on it until{' '}
+                {new Date(subscription.currentPeriodEnd).toLocaleDateString()}.
+              </Notice>
             ) : null}
 
             {/* The plan itself. */}
@@ -323,23 +315,24 @@ export default function SubscriptionScreen() {
                 />
               </Card>
 
+              {/* A destructive action says so in its icon and label, not with a red edge. */}
               {!subscription.cancelAtPeriodEnd ? (
-                <TouchableOpacity
+                <Card
                   onPress={handleCancel}
                   disabled={cancel.isPending}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel="Cancel this plan"
                   accessibilityHint="You keep everything on it until the end of the period you have paid for."
                   accessibilityState={{ disabled: cancel.isPending, busy: cancel.isPending }}
-                  style={{ borderColor: `${tokens.color.error.default}44`, opacity: cancel.isPending ? 0.6 : 1 }}
-                  className="flex-row items-center justify-center rounded-2xl border py-3.5 mt-3"
+                  padding="none"
+                  style={{ opacity: cancel.isPending ? 0.6 : 1 }}
+                  className="flex-row items-center justify-center py-3.5 mt-3"
                 >
                   <Icon name="close-circle-outline" size="xs" tone="error" />
                   <Text style={{ color: tokens.color.error.default }} className="text-sm font-bold ml-2">
                     Cancel plan
                   </Text>
-                </TouchableOpacity>
+                </Card>
               ) : null}
 
               {error ? (

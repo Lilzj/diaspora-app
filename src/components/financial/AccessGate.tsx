@@ -20,10 +20,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Notice } from '@/components/Notice';
 import type { AccessRefusal } from '@/lib/domain/financial-access';
 import { Icon, type IconName } from '@/components/Icon';
 
@@ -78,42 +79,19 @@ export function AccessGate({
   const icon = ICONS[refusal.reason] ?? 'lock-closed-outline';
   const heading = HEADINGS[refusal.reason] ?? 'Not available';
 
+  // Inline, above a screen that still works. The icon names the reason (sign in,
+  // verification, a lock), so it replaces the tone's.
   if (compact) {
     return (
-      <View
-        accessible
+      <Notice
+        tone="info"
+        icon={icon}
+        title={heading}
         accessibilityLabel={`${heading}. ${refusal.message}`}
-        style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-        className="flex-row items-start rounded-2xl border p-4"
+        actions={action ? [action] : undefined}
       >
-        <Icon name={icon} size="sm" tone="info" style={{ marginRight: 12, marginTop: 1 }} />
-        <View className="flex-1">
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-            {heading}
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-medium mt-1 leading-relaxed"
-          >
-            {refusal.message}
-          </Text>
-
-          {action ? (
-            <TouchableOpacity
-              onPress={action.onPress}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              className="mt-3 self-start"
-            >
-              <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-bold uppercase tracking-wider">
-                {action.label}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      </View>
+        {refusal.message}
+      </Notice>
     );
   }
 

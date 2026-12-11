@@ -40,6 +40,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { Notice, type NoticeTone } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { AccessGate, FinancialErrorInline, StatusBadge } from '@/components/financial';
 import { FinancialPermissions } from '@/lib/domain/financial-access';
@@ -120,7 +121,8 @@ export default function PayoutAccountsScreen() {
   const removeDestination = useRemovePayoutDestination();
 
   const [error, setError] = useState<FinancialError | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Each notice carries its tone: a refusal, a caution and a "not yet" are said differently.
+  const [notice, setNotice] = useState<{ tone: NoticeTone; text: string } | null>(null);
 
   // **The address prompt, shown only when the server says this country needs
   // one.** It is not a fallback for a failed hand-off: a provider either has
@@ -137,7 +139,7 @@ export default function PayoutAccountsScreen() {
     setNotice(null);
 
     if (!country) {
-      setNotice(NO_RESIDENCE_NOTICE);
+      setNotice({ tone: 'warning', text: NO_RESIDENCE_NOTICE });
       return;
     }
 
@@ -161,12 +163,12 @@ export default function PayoutAccountsScreen() {
         // "we do not open Express accounts in that country" send somebody to
         // completely different places, and a generic sentence sends them to
         // neither.
-        setNotice(session.reason ?? 'That could not be set up right now.');
+        setNotice({ tone: 'error', text: session.reason ?? 'That could not be set up right now.' });
         return;
       }
 
       if (!isSafeChallengeUrl(session.url)) {
-        setNotice('The setup page could not be opened. Try again in a moment.');
+        setNotice({ tone: 'error', text: 'The setup page could not be opened. Try again in a moment.' });
         return;
       }
 
@@ -181,7 +183,7 @@ export default function PayoutAccountsScreen() {
     setNotice(null);
 
     if (!country) {
-      setNotice(NO_RESIDENCE_NOTICE);
+      setNotice({ tone: 'warning', text: NO_RESIDENCE_NOTICE });
       return;
     }
 
@@ -208,10 +210,11 @@ export default function PayoutAccountsScreen() {
         const updated = await refreshDestination.mutateAsync(destination.destinationId);
 
         if (!updated.isVerified) {
-          setNotice(
-            'Your provider has not finished checking this yet. It can take a few minutes '
-            + 'after you finish setting up.'
-          );
+          setNotice({
+            tone: 'info',
+            text: 'Your provider has not finished checking this yet. It can take a few minutes '
+              + 'after you finish setting up.',
+          });
         }
       } catch (caught) {
         setError(caught as FinancialError);
@@ -259,20 +262,9 @@ export default function PayoutAccountsScreen() {
           ) : null}
 
           {notice ? (
-            <View
-              style={{
-                backgroundColor: tokens.color.warning.surface,
-                borderColor: `${tokens.color.warning.default}44`,
-              }}
-              className="rounded-2xl border p-4 mb-4"
-            >
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-xs font-semibold leading-relaxed"
-              >
-                {notice}
-              </Text>
-            </View>
+            <Notice tone={notice.tone} className="mb-4">
+              {notice.text}
+            </Notice>
           ) : null}
 
           {identityHint ? (

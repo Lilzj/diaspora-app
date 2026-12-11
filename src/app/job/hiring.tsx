@@ -41,6 +41,7 @@ import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
@@ -307,9 +308,7 @@ export default function HiringWorkspaceScreen() {
 
             {/* A failed refresh keeps the rows on screen, with the reason beside them. */}
             {applicants.error && applicants.applications.length > 0 ? (
-              <View className="mx-4 p-4 rounded-xl bg-surface-muted border border-error-default">
-                <Text className="text-sm font-bold text-error-default">{applicants.error}</Text>
-              </View>
+              <Notice tone="error" className="mx-4">{applicants.error}</Notice>
             ) : null}
           </>
         }

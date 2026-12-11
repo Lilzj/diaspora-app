@@ -135,8 +135,8 @@ export function LocationPermissionCard({
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold mt-3 leading-relaxed"
         >
-          MAP-PROVIDER-GAP-002 · This build has no device location module, so the position shown is
-          a fixed development value.
+          This build has no device location module, so the position shown is a fixed development
+          value.
         </Text>
       ) : null}
     </Card>

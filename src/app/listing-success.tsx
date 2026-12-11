@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 const CONFETTI_COUNT = 35;
 
@@ -166,15 +167,10 @@ export default function ListingSuccessScreen() {
           {/* Named individually, because "something went wrong" leaves a member
               with a listing they cannot see the gaps in. */}
           {incompleteSteps.length > 0 ? (
-            <View className="mt-4 bg-surface-muted border border-warning-default/20 rounded-2xl px-4 py-3 w-full">
-              <Text className="text-xs font-bold text-warning-default uppercase tracking-widest mb-1">
-                Not saved yet
-              </Text>
-              <Text className="text-xs text-content-strong leading-relaxed">
-                We could not save {incompleteSteps.map((step) => STEP_LABELS[step]).join(' or ')}.
-                Everything else was saved — open your listing to add {incompleteSteps.length > 1 ? 'them' : 'it'} again.
-              </Text>
-            </View>
+            <Notice tone="error" title="Not saved yet" className="mt-4 w-full">
+              We could not save {incompleteSteps.map((step) => STEP_LABELS[step]).join(' or ')}.
+              Everything else was saved — open your listing to add {incompleteSteps.length > 1 ? 'them' : 'it'} again.
+            </Notice>
           ) : null}
         </View>
 

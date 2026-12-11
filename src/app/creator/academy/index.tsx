@@ -17,8 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
@@ -29,6 +28,7 @@ import {
   CreatorSection,
 } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import {
   useAcademyActions,
   useCreatorAcademy,
@@ -265,22 +265,12 @@ export default function CreatorAcademyScreen() {
         {/* ── Completed ────────────────────────────────────────────── */}
         {completed.length > 0 && section === 'all' ? (
           <CreatorSection title="Finished" count={completed.length}>
-            <View
-              style={{
-                backgroundColor: tokens.color.success.surface,
-              }}
-              className="rounded-2xl p-4 flex-row items-center"
-              accessible
+            <Notice
+              tone="success"
               accessibilityLabel={`You have finished ${completed.length} ${completed.length === 1 ? 'course' : 'courses'}.`}
             >
-              <Icon name="checkmark-done-circle" size="sm" tone="success" />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-bold ml-2.5 flex-1"
-              >
-                {completed.length} {completed.length === 1 ? 'course' : 'courses'} finished
-              </Text>
-            </View>
+              {completed.length} {completed.length === 1 ? 'course' : 'courses'} finished
+            </Notice>
           </CreatorSection>
         ) : null}
       </View>

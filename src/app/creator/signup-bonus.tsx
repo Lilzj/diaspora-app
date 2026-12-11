@@ -33,6 +33,7 @@ import {
   RequirementList,
 } from '@/components/creator-economy';
 import { FinancialErrorInline } from '@/components/financial';
+import { Notice } from '@/components/Notice';
 import { useAcknowledgeSignupBonus, useSignupBonus } from '@/hooks/creator-economy';
 import { formatPoints, presentSignupBonusState } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
@@ -189,19 +190,10 @@ export default function SignupBonusScreen() {
 
           {/* ── Refused ──────────────────────────────────────────────────── */}
           {bonus.state === 'Blocked' || bonus.state === 'NotEligible' ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-2xl p-4 mt-5 flex-row items-start"
-            >
-              <Icon name="shield-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
-              >
-                {bonus.ineligibleReason ?? presentation.description} If you think this is wrong,
-                support can look into it.
-              </Text>
-            </View>
+            <Notice tone="error" icon="shield-outline" className="mt-5">
+              {bonus.ineligibleReason ?? presentation.description} If you think this is wrong,
+              support can look into it.
+            </Notice>
           ) : null}
 
           {/* ── Expiry ───────────────────────────────────────────────────── */}

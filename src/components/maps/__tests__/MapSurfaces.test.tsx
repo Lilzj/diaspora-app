@@ -26,6 +26,7 @@ import {
   LocationPermissionCard,
   MapErrorState,
   MapModeSwitcher,
+  MapProviderNotice,
   MapResultList,
   MapsGapNotice,
   MarkerCallout,
@@ -288,7 +289,9 @@ describe('the permission card offers only the action that can work — §5', () 
         {...handlers}
       />
     );
-    expect(screen.getByText(/MAP-PROVIDER-GAP-002/)).toBeTruthy();
+    expect(screen.getByText(/no device location module/)).toBeTruthy();
+    // VI-069: the sentence says it; the register's code is not the member's.
+    expect(screen.queryByText(/MAP-PROVIDER-GAP-002/)).toBeNull();
   });
 });
 
@@ -372,12 +375,15 @@ describe('provenance markers', () => {
     expect(screen.queryByText('Preview data')).toBeNull();
   });
 
-  it('renders the gap notice with its identifier in a development build', () => {
+  it('renders the gap notice without its identifier in a development build', () => {
     // Fixture note: needs a gap that is still open. `heatMapAggregates` carries
     // coverage: 'full' — the backend has all of it and the client uses it — so
     // the notice correctly renders nothing once that is marked.
     renderWithTheme(<MapsGapNotice gapKey="offlineMapData" />);
-    expect(screen.getByText(/FRONTEND-MAPS-GAP-021/)).toBeTruthy();
+    expect(screen.getByTestId('maps-gap-notice-offlineMapData')).toBeTruthy();
+    expect(screen.getByText('Preview · not connected')).toBeTruthy();
+    // VI-069: codes belong in the register, never on a member's screen.
+    expect(screen.queryByText(/FRONTEND-MAPS-GAP-021/)).toBeNull();
   });
 
   it('renders nothing for an unknown gap key', () => {
@@ -588,6 +594,49 @@ describe('travel estimates carry their qualifier — §48', () => {
 // ═════════════════════════════════════════════════════════════════════════════
 // §18, §19 — NAVIGATION
 // ═════════════════════════════════════════════════════════════════════════════
+
+describe('the provider notice speaks to members, not to the map\'s builders (VI-069)', () => {
+  const dev = globalThis as { __DEV__?: boolean };
+  const originalDev = dev.__DEV__;
+  const originalPreview = process.env.EXPO_PUBLIC_ENABLE_GAP_PREVIEW;
+
+  afterEach(() => {
+    dev.__DEV__ = originalDev;
+    if (originalPreview === undefined) delete process.env.EXPO_PUBLIC_ENABLE_GAP_PREVIEW;
+    else process.env.EXPO_PUBLIC_ENABLE_GAP_PREVIEW = originalPreview;
+  });
+
+  const releaseBuild = () => {
+    dev.__DEV__ = false;
+    delete process.env.EXPO_PUBLIC_ENABLE_GAP_PREVIEW;
+  };
+
+  it('says nothing in a release build when the screen has no words for members', () => {
+    releaseBuild();
+    renderWithTheme(<MapProviderNotice providerGapKey="transit" compact />);
+
+    // The register's account ("served by the development adapter") was the member's text before.
+    expect(screen.queryByTestId('map-provider-notice-transit')).toBeNull();
+    expect(screen.queryByText(/development adapter/)).toBeNull();
+  });
+
+  it('says what the screen gives it in a release build', () => {
+    releaseBuild();
+    renderWithTheme(
+      <MapProviderNotice providerGapKey="navigationGuidance" compact detail="Diaspora does not guide you turn by turn yet." />
+    );
+
+    expect(screen.getByText('Diaspora does not guide you turn by turn yet.')).toBeTruthy();
+    expect(screen.queryByText(/state machine|unit-tested/)).toBeNull();
+  });
+
+  it('keeps the register\'s account for a development build', () => {
+    dev.__DEV__ = true;
+    renderWithTheme(<MapProviderNotice providerGapKey="transit" compact />);
+
+    expect(screen.getByText(/development adapter/)).toBeTruthy();
+  });
+});
 
 describe('the navigation banner', () => {
   it('announces changes politely to assistive technology', () => {

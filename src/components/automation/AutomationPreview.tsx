@@ -41,6 +41,7 @@ import { SIMULATION_HEADING } from '@/lib/automation/simulation';
 import type { AutomationPreview, AutomationSimulation } from '@/types/automation';
 import { DependencyList, SimulationMarker, SupportBadge, type DependencyListProps } from './AutomationNotices';
 import { Card } from '@/components/Card';
+import { Notice, NoticeText } from '@/components/Notice';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SECTION — the WHEN / IF / THEN blocks
@@ -115,54 +116,29 @@ export interface BackendGapBannerProps {
  * configured — backend automation capability pending.'"*
  *
  * Said in the member's language, because the brief's phrasing is written for a
- * reviewer. The gap ids are still rendered, selectable, for the reviewer.
+ * reviewer. The gap ids stay in the register, never on a member's screen
+ * (VI-069).
+ *
+ * Shown in the builder before anything is saved, and on the page of an
+ * automation that has been, so it claims neither. It said "it is saved" over an
+ * unsaved draft on the device on 11 Sep 2026.
  */
 export function BackendGapBanner({ gapIds }: BackendGapBannerProps) {
-  const { tokens } = useTheme();
-
   if (gapIds.length === 0) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel="Waiting on Diaspora. Diaspora cannot run this automatically yet, and it is not something you need to fix."
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className="rounded-2xl border p-4 mb-3"
+    <Notice
+      tone="unavailable"
+      title="Waiting on Diaspora"
+      className="mb-3"
+      accessibilityLabel={
+        'Waiting on Diaspora. Diaspora cannot run this automatically yet, and it is not something you need to fix.'
+      }
       testID="automation-backend-gap-banner"
     >
-      <View className="flex-row items-center mb-1.5">
-        <Icon name="construct-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Waiting on Diaspora
-        </Text>
-      </View>
-
-      {/* Shown in the builder before anything is saved, and on the page of an
-          automation that has been, so it claims neither. It said "it is saved"
-          over an unsaved draft on the device on 11 Sep 2026. */}
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        Diaspora cannot run this automatically yet — that part is still being built. Nothing will
-        happen until it is ready, and it is not something you need to fix.
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.placeholder }}
-        className="text-[11px] font-bold mt-2 tracking-wide"
-        selectable
-      >
-        {gapIds.join(' · ')}
-      </Text>
-    </View>
+      Diaspora cannot run this automatically yet — that part is still being built. Nothing will
+      happen until it is ready, and it is not something you need to fix.
+    </Notice>
   );
 }
 
@@ -323,20 +299,7 @@ export function AutomationPreviewCard({
         ) : null}
       </Card>
 
-      <View
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={preview.expectedBehaviour}
-        style={{ backgroundColor: tokens.color.info.surface }}
-        className="rounded-2xl p-4 mb-3"
-      >
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-xs font-semibold leading-relaxed"
-        >
-          {preview.expectedBehaviour}
-        </Text>
-      </View>
+      <Notice className="mb-3">{preview.expectedBehaviour}</Notice>
 
       {showAudience ? <AudienceCard audience={preview.audience} /> : null}
 
@@ -377,34 +340,18 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
 
   return (
     <View testID="automation-simulation-result">
-      <View
-        accessible
-        accessibilityRole="header"
+      {/* `role` outranks the notice's own `accessibilityRole`: the result is still announced as a heading. */}
+      <Notice
+        title={SIMULATION_HEADING}
+        role="heading"
         accessibilityLabel={`${SIMULATION_HEADING}. ${simulation.disclaimer}`}
-        style={{
-          backgroundColor: tokens.color.info.surface,
-          borderColor: `${tokens.color.info.default}44`,
-        }}
-        className="rounded-2xl border p-4 mb-3"
+        className="mb-3"
       >
-        <View className="flex-row items-center mb-2">
+        <View className="flex-row mb-2">
           <SimulationMarker subject="This run" />
         </View>
-
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-sm font-bold leading-snug"
-        >
-          {SIMULATION_HEADING}
-        </Text>
-
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-xs font-medium mt-1.5 leading-relaxed"
-        >
-          {simulation.disclaimer}
-        </Text>
-      </View>
+        <NoticeText>{simulation.disclaimer}</NoticeText>
+      </Notice>
 
       {simulation.run.conditionOutcomes.length > 0 ? (
         <Card className="mb-3">

@@ -356,7 +356,9 @@ describe('CommunityScreen', () => {
       </CommunityScreen>
     );
 
-    expect(screen.getByText(/COMMUNITY-LIFE-GAP-005/)).toBeTruthy();
+    expect(screen.getByText(/Not available yet|Preview · not connected/)).toBeTruthy();
+    // VI-069: the notice says what is missing; its code stays in the register.
+    expect(screen.queryByText(/COMMUNITY-LIFE-GAP-005/)).toBeNull();
     expect(screen.getByText('Body')).toBeTruthy();
   });
 

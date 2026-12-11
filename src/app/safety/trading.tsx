@@ -9,6 +9,7 @@ import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -47,15 +48,10 @@ export default function TradingSafetyScreen() {
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
         <View className="p-6">
-          <View className="bg-surface-muted border border-warning-default rounded-2xl p-4 mb-6">
-            <Text className="text-sm font-bold text-content-primary mb-1">
-              Diaspora does not hold your money
-            </Text>
-            <Text className="text-xs text-content-secondary leading-relaxed">
-              There is no escrow. Whether you pay in cash or with Diaspora, the money goes to the
-              other person straight away. These habits are what keep you safe.
-            </Text>
-          </View>
+          <Notice tone="warning" title="Diaspora does not hold your money" className="mb-6">
+            There is no escrow. Whether you pay in cash or with Diaspora, the money goes to the other person
+            straight away. These habits are what keep you safe.
+          </Notice>
 
           <Section
             title="Paying in person"

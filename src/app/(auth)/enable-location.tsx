@@ -32,6 +32,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { register } from '@/lib/api/auth-api';
 import { clearRegistrationDraft, getRegistrationDraft } from '@/lib/platform/registration-draft';
 import { isIntegrationError } from '@/lib/integrations/errors';
@@ -181,12 +182,9 @@ export default function EnableLocationScreen() {
         </Card>
 
         {error ? (
-          <View accessibilityRole="alert" className="mt-6 w-full rounded-2xl bg-error-subtle px-4 py-3">
-            <Text className="text-sm font-semibold text-error-default">{error.message}</Text>
-            {error.hint ? (
-              <Text className="mt-1 text-xs text-error-default/80">{error.hint}</Text>
-            ) : null}
-          </View>
+          <Notice tone="error" title={error.message} className="mt-6 w-full" accessibilityRole="alert">
+            {error.hint}
+          </Notice>
         ) : null}
       </View>
 

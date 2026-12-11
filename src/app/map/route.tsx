@@ -402,7 +402,11 @@ export default function RoutePlanningScreen() {
 
         {!flags.navigationEnabled ? (
           <View className="mt-3">
-            <MapProviderNotice providerGapKey="navigationGuidance" compact />
+            <MapProviderNotice
+              providerGapKey="navigationGuidance"
+              compact
+              detail="Diaspora does not guide you turn by turn yet. Open the route in your maps app to be guided."
+            />
           </View>
         ) : null}
       </ScrollView>

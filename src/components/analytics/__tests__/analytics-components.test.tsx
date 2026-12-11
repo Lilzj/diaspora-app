@@ -25,7 +25,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
 import {
@@ -401,11 +401,16 @@ describe('FreshnessIndicator', () => {
 });
 
 describe('AnalyticsGapNotice', () => {
-  it('names the gap and what is missing', () => {
+  it('marks the surface, and keeps the gap’s code and what is missing off the screen', () => {
     renderWithProviders(<AnalyticsGapNotice gapKey="communityAnalytics" />);
 
     expect(screen.getByTestId('analytics-gap-notice-communityAnalytics')).toBeTruthy();
-    expect(screen.getByText(/FRONTEND-PHASE15-GAP-006/)).toBeTruthy();
+    expect(screen.getByText('Development data · not measured')).toBeTruthy();
+    // Both are the register's (`/analytics/gaps`), not the member's: preview
+    // builds showed them (VI-069).
+    expect(screen.queryByText(/FRONTEND-PHASE15-GAP-006/)).toBeNull();
+    expect(screen.queryByLabelText(/FRONTEND-PHASE15-GAP-006/)).toBeNull();
+    expect(screen.queryByText(/A time series for any community metric/)).toBeNull();
   });
 
   it('renders nothing for an unknown gap key rather than an empty box', () => {
@@ -685,6 +690,48 @@ describe('ExportSheet', () => {
     expect(screen.queryByLabelText(/Export as PDF/)).toBeNull();
     expect(screen.queryByLabelText(/Export as JSON/)).toBeNull();
     expect(screen.getByTestId('analytics-export-formats-note')).toBeTruthy();
+  });
+
+  it('says why an export failed and offers to start again', () => {
+    const onReset = jest.fn();
+    renderWithProviders(
+      <ExportSheet
+        visible
+        onClose={jest.fn()}
+        onRequest={jest.fn()}
+        job={{ status: 'failed', failureReason: 'The period is too long for one file.' }}
+        isRequesting={false}
+        hasTimedOut={false}
+        summary="3 figures for Your listings"
+        onReset={onReset}
+      />
+    );
+
+    expect(screen.getByText('Could not export')).toBeTruthy();
+    expect(screen.getByText('The period is too long for one file.')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the download as the sheet’s own button once the file is ready', () => {
+    const onDownload = jest.fn();
+    renderWithProviders(
+      <ExportSheet
+        visible
+        onClose={jest.fn()}
+        onRequest={jest.fn()}
+        job={{ status: 'ready', downloadUrl: 'https://files.example/export.csv', sizeBytes: 4096 }}
+        isRequesting={false}
+        hasTimedOut={false}
+        summary="3 figures for Your listings"
+        onDownload={onDownload}
+        onReset={jest.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText('Your export is ready, 4 kilobytes.')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Download the export'));
+    expect(onDownload).toHaveBeenCalledWith('https://files.example/export.csv');
   });
 });
 
