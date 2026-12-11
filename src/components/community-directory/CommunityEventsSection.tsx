@@ -14,7 +14,7 @@ import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card } from '@/components/Card';
-import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 import { useTheme } from '@/design-system';
 import { useCommunityEvents } from '@/hooks/community-life';
@@ -80,35 +80,26 @@ export function CommunityEventsSection({
           </Text>
         </Card>
       ) : (
-        events.map((event) => <CommunityEventRow key={event.id} event={event} />)
+        <ListGroup className="mb-2">
+          {events.map((event) => (
+            <CommunityEventRow key={event.id} event={event} />
+          ))}
+        </ListGroup>
       )}
     </View>
   );
 }
 
 function CommunityEventRow({ event }: { event: Event }) {
-  const { tokens } = useTheme();
   const where = [event.location?.areaName, event.location?.cityName].filter(Boolean).join(', ');
 
   return (
-    <Card
-      padding="sm"
-      className="mb-2 flex-row items-center"
-      accessibilityRole="button"
+    <ListRow
+      icon="calendar-outline"
+      title={event.title}
+      subtitle={`${[event.date, event.time].filter(Boolean).join(' · ')}${where ? ` · ${where}` : ''}`}
       accessibilityLabel={`${event.title}, ${event.date}`}
       onPress={() => event.id && router.push(`/community-life/event/${event.id}` as never)}
-    >
-      <Icon name="calendar-outline" size="sm" tone="secondary" />
-      <View className="flex-1 ml-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold" numberOfLines={1}>
-          {event.title}
-        </Text>
-        <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold mt-0.5" numberOfLines={1}>
-          {[event.date, event.time].filter(Boolean).join(' · ')}
-          {where ? ` · ${where}` : ''}
-        </Text>
-      </View>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Card>
+    />
   );
 }

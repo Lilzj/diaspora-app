@@ -41,7 +41,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function SignupBonusScreen() {
   const { tokens } = useTheme();
@@ -160,31 +160,19 @@ export default function SignupBonusScreen() {
           {/* ── Awarded ──────────────────────────────────────────────────── */}
           {isAwarded ? (
             <CreatorSection title="Where it went">
-              <Card
-                className="flex-row items-center"
-                accessibilityRole="button"
-                accessibilityLabel="Open your rewards balance"
-                onPress={() => router.push('/creator/rewards')}
-              >
-                <Icon name="sparkles-outline" size="xs" tone="secondary" />
-                <View className="flex-1 mx-3">
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-[13px] font-bold"
-                  >
-                    Your points balance
-                  </Text>
-                  <Text
-                    style={{ color: tokens.color.text.placeholder }}
-                    className="text-[11px] font-semibold mt-0.5"
-                  >
-                    {bonus.awardedAt
+              <ListGroup>
+                <ListRow
+                  icon="sparkles-outline"
+                  title="Your points balance"
+                  subtitle={
+                    bonus.awardedAt
                       ? `Awarded ${formatRelativeTime(bonus.awardedAt)}`
-                      : 'Already in your balance'}
-                  </Text>
-                </View>
-                <Icon name="chevron-forward" size="xs" tone="muted" />
-              </Card>
+                      : 'Already in your balance'
+                  }
+                  accessibilityLabel="Open your rewards balance"
+                  onPress={() => router.push('/creator/rewards')}
+                />
+              </ListGroup>
             </CreatorSection>
           ) : null}
 

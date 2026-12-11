@@ -21,14 +21,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
+import { StatusPill } from '@/components/StatusPill';
 import { useSubjectPromotion } from '@/hooks/monetization';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PROMOTION_TARGETS, type PromotionTargetKey } from '@/types/monetization';
-import { Icon } from '@/components/Icon';
 
 export interface PromoteEntryProps {
   /** Which vertical this is. Decides the verb, the noun and the wire subject type. */
@@ -47,7 +45,6 @@ export interface PromoteEntryProps {
 }
 
 export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: PromoteEntryProps) {
-  const { tokens } = useTheme();
   const target = PROMOTION_TARGETS[targetKey];
 
   const promotion = useSubjectPromotion(isOwner ? target : null, subjectId);
@@ -72,71 +69,38 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
           ? 'It ends today.'
           : `${days} ${days === 1 ? 'day' : 'days'} left.`;
 
-    // Promoted or ending soon is said by the icon and the word, not by a tinted card.
+    // Promoted or ending soon is said by the icon and the pill's word, not by a tinted card.
     return (
-      <Card
-        onPress={() => router.push(`/monetization/promotions/${promotion.active!.placementId}`)}
-        accessibilityRole="button"
-        accessibilityLabel={`This ${target.noun} is promoted. ${kind.label}. ${timing} Tap to manage the promotion.`}
-        className="flex-row items-center"
-      >
-        <Icon
-          name={promotion.isExpiringSoon ? 'alarm-outline' : 'checkmark-circle'}
-          size="sm"
-          tone={promotion.isExpiringSoon ? 'warning' : 'success'}
-          style={{ marginRight: 12 }}
+      <ListGroup>
+        <ListRow
+          icon={promotion.isExpiringSoon ? 'alarm-outline' : 'checkmark-circle'}
+          title={`${kind.label} · ${timing}`}
+          trailing={
+            <StatusPill
+              tone={promotion.isExpiringSoon ? 'warning' : 'positive'}
+              label={promotion.isExpiringSoon ? 'Ending soon' : 'Promoted'}
+              size="sm"
+              accessible={false}
+            />
+          }
+          onPress={() => router.push(`/monetization/promotions/${promotion.active!.placementId}`)}
+          accessibilityLabel={`This ${target.noun} is promoted. ${kind.label}. ${timing} Tap to manage the promotion.`}
         />
-
-        <View className="flex-1 mr-2">
-          <Text
-            style={{
-              color: promotion.isExpiringSoon
-                ? tokens.color.warning.default
-                : tokens.color.success.default,
-            }}
-            className="text-[11px] font-bold uppercase tracking-widest"
-          >
-            {promotion.isExpiringSoon ? 'Ending soon' : 'Promoted'}
-          </Text>
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mt-0.5">
-            {kind.label} · {timing}
-          </Text>
-        </View>
-
-        <Icon name="chevron-forward" size="xs" tone="muted" />
-      </Card>
+      </ListGroup>
     );
   }
 
   // ── Not promoted ───────────────────────────────────────────────────────────
   return (
-    <Card
-      onPress={open}
-      accessibilityRole="button"
-      accessibilityLabel={`${target.verb} this ${target.noun}. ${target.benefit}`}
-      accessibilityHint="Opens the promotion options with prices."
-      className="flex-row items-center"
-    >
-      <View
-        style={{ backgroundColor: tokens.color.neutral[100] }}
-        className="w-10 h-10 rounded-xl items-center justify-center mr-3"
-      >
-        <Icon name="trending-up-outline" size="sm" tone="primary" />
-      </View>
-
-      <View className="flex-1 mr-2">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-          {target.verb} this {target.noun}
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-[11px] font-medium leading-relaxed mt-0.5"
-        >
-          {target.benefit}
-        </Text>
-      </View>
-
-      <Icon name="chevron-forward" size="xs" tone="primary" />
-    </Card>
+    <ListGroup>
+      <ListRow
+        icon="trending-up-outline"
+        title={`${target.verb} this ${target.noun}`}
+        subtitle={target.benefit}
+        onPress={open}
+        accessibilityLabel={`${target.verb} this ${target.noun}. ${target.benefit}`}
+        accessibilityHint="Opens the promotion options with prices."
+      />
+    </ListGroup>
   );
 }

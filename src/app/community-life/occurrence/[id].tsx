@@ -13,9 +13,8 @@
 
 import React, { useEffect, useMemo } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '@/design-system';
 import {
   Card,
   CommunityScreen,
@@ -48,13 +47,12 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 
 export default function OccurrenceScreen() {
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tokens } = useTheme();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const accountState = useAuthStore((state) => state.user?.accountState);
   const access = useCommunityAccess();
@@ -247,36 +245,19 @@ export default function OccurrenceScreen() {
           {series ? (
             <Section title="Part of a series" style={{ marginHorizontal: -20 }}>
               <View className="px-5">
-                <Card
-                  onPress={() => router.push(`/community-life/series/${series.seriesId}` as never)}
-                  accessibilityLabel={`${series.title}. ${series.recurrence.description ?? 'Repeating event'}. ${series.occurrenceCount} dates.`}
-                  accessibilityHint="Opens the whole series"
-                >
-                  <View className="flex-row items-center">
-                    <View
-                      style={{ backgroundColor: tokens.color.neutral[100] }}
-                      className="w-10 h-10 rounded-xl items-center justify-center"
-                    >
-                      <Icon name="repeat" size="xs" tone="primary" />
-                    </View>
-                    <View className="flex-1 ml-3">
-                      <Text
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-xs font-bold tracking-tight"
-                        numberOfLines={1}
-                      >
-                        {series.title}
-                      </Text>
-                      <Text
-                        style={{ color: tokens.color.text.placeholder }}
-                        className="text-[11px] font-bold mt-0.5"
-                      >
-                        {series.recurrence.description ?? 'Repeats'} · {series.occurrenceCount} dates
-                      </Text>
-                    </View>
-                    <Icon name="chevron-forward" size="xs" tone="muted" />
-                  </View>
-                </Card>
+                <ListGroup>
+                  <ListRow
+                    icon="repeat"
+                    title={series.title}
+                    subtitle={`${series.recurrence.description ?? 'Repeats'} · ${series.occurrenceCount} dates`}
+                    accessibilityLabel={
+                      `${series.title}. ${series.recurrence.description ?? 'Repeating event'}. ` +
+                      `${series.occurrenceCount} dates.`
+                    }
+                    accessibilityHint="Opens the whole series"
+                    onPress={() => router.push(`/community-life/series/${series.seriesId}` as never)}
+                  />
+                </ListGroup>
               </View>
             </Section>
           ) : null}

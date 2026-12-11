@@ -29,6 +29,7 @@ import { GATED_FEATURES, type EntitlementDecision, type GatedFeature } from '@/t
 import type { Subscription } from '@/types/financial';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 
 export interface LockedFeatureProps {
@@ -269,7 +270,9 @@ function PlanLine({
  * The inline nudge, for a locked control inside an otherwise usable screen.
  *
  * A row rather than a card: a full locked-feature card next to every disabled
- * button would drown the screen it is on.
+ * button would drown the screen it is on. Drawn by `ListRow` (Wave 2j): it
+ * opens the plans, with the chevron, only where an upgrade is the way in;
+ * otherwise it is the reason, read as text.
  */
 export function UpgradeNudge({
   decision,
@@ -278,30 +281,20 @@ export function UpgradeNudge({
   decision: EntitlementDecision;
   onUpgrade: () => void;
 }) {
-  const { tokens } = useTheme();
-
   if (decision.isAvailable) return null;
 
+  const reason = decision.reason ?? 'This is on a paid plan.';
+
   return (
-    <TouchableOpacity
-      onPress={decision.isUpgradePath ? onUpgrade : undefined}
-      disabled={!decision.isUpgradePath}
-      activeOpacity={0.7}
-      accessibilityRole={decision.isUpgradePath ? 'button' : 'text'}
-      accessibilityLabel={decision.reason ?? 'This is on a paid plan.'}
-      style={{ backgroundColor: tokens.color.neutral[100] }}
-      className="flex-row items-center rounded-2xl px-3.5 py-3"
-    >
-      <Icon name="lock-closed" size="xs" tone="primary" />
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="flex-1 text-xs font-semibold leading-relaxed ml-2.5"
-      >
-        {decision.reason ?? 'This is on a paid plan.'}
-      </Text>
-      {decision.isUpgradePath ? (
-        <Icon name="chevron-forward" size="xs" tone="primary" />
-      ) : null}
-    </TouchableOpacity>
+    <ListGroup>
+      <ListRow
+        icon="lock-closed"
+        title={reason}
+        onPress={decision.isUpgradePath ? onUpgrade : undefined}
+        accessible
+        accessibilityRole={decision.isUpgradePath ? 'button' : 'text'}
+        accessibilityLabel={reason}
+      />
+    </ListGroup>
   );
 }

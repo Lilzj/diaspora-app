@@ -37,13 +37,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Icon, type IconName } from '@/components/Icon';
-import { Pressable } from 'react-native';
+import type { IconName } from '@/components/Icon';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
 import { AnalyticsSection, SubjectDashboard } from '@/components/analytics';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function CreatorAnalyticsScreen() {
 
@@ -58,7 +55,7 @@ export default function CreatorAnalyticsScreen() {
       gapDetail="Your views, saves, comments, shares, helpful votes and new followers come from Diaspora. Breakdowns by source, community, country and content type are not counted yet, so any shown here come from a development adapter. Reach, follower totals and profile views are not measured yet, and your revenue is in your wallet."
     >
       <AnalyticsSection title="Related">
-        <Card padding="none" className="overflow-hidden">
+        <ListGroup>
           <RelatedRow
             icon="stats-chart-outline"
             label="Your creator dashboard"
@@ -76,53 +73,24 @@ export default function CreatorAnalyticsScreen() {
             label="Sponsored content"
             hint="How your paid placements performed"
             onPress={() => router.push('/creator/sponsored')}
-            isLast
           />
-        </Card>
+        </ListGroup>
       </AnalyticsSection>
     </SubjectDashboard>
   );
 }
 
+/** A link from this dashboard. Drawn by `ListRow`; its group draws the line between rows. */
 function RelatedRow({
   icon,
   label,
   hint,
   onPress,
-  isLast = false,
 }: {
   icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
-  isLast?: boolean;
 }) {
-  const { tokens } = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${hint}.`}
-      onPress={onPress}
-      style={{
-        borderBottomColor: tokens.color.border.default,
-        borderBottomWidth: isLast ? 0 : 1,
-      }}
-      className="flex-row items-center px-4 py-3.5"
-    >
-      <Icon name={icon} size="xs" tone="secondary" />
-      <View className="flex-1 mx-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-          {label}
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {hint}
-        </Text>
-      </View>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Pressable>
-  );
+  return <ListRow icon={icon} title={label} subtitle={hint} onPress={onPress} />;
 }

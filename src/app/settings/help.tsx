@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { SettingsItem, SettingsGroup } from '@/components/SettingsItem';
 import { ContactSheet, type ContactKind } from '@/components/settings/ContactSheet';
 import { router } from 'expo-router';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { Card } from '@/components/Card';
 
 export default function HelpSettingsScreen() {
   const [sheet, setSheet] = useState<ContactKind | null>(null);
@@ -21,18 +19,14 @@ export default function HelpSettingsScreen() {
       <ScrollEndScrollView className="flex-1 px-4 pt-4"
         contentContainerStyle={{ paddingBottom: bottomInset }}>
         {/* Explore Diaspora Hub Entry Point */}
-        <Card className="mb-5 flex-row items-center" onPress={() => router.push('/explore')}>
-          <Icon name="rocket-outline" size="sm" tone="secondary" />
-          <View className="flex-1 mx-3">
-            <Text className="text-content-primary text-sm font-bold mb-1">
-              Explore Diaspora Hub
-            </Text>
-            <Text className="text-content-secondary text-[11px] leading-relaxed">
-              Interactive guides, safety academies, release notes, and guided tours of all features.
-            </Text>
-          </View>
-          <Icon name="chevron-forward" size="sm" tone="muted" />
-        </Card>
+        <ListGroup className="mb-5">
+          <ListRow
+            icon="rocket-outline"
+            title="Explore Diaspora Hub"
+            subtitle="Interactive guides, safety academies, release notes, and guided tours of all features."
+            onPress={() => router.push('/explore')}
+          />
+        </ListGroup>
 
         <SettingsGroup>
           {/* All three were inert — chevrons that did nothing when pressed. */}

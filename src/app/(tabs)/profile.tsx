@@ -8,10 +8,9 @@ import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { useMyReputation } from '@/hooks/trust';
 import { Avatar } from '@/components/Avatar';
 import { ReputationBadge } from '@/components/ReputationBadge';
-import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
 import { useExploreStore } from '@/store/explore';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuthStore();
@@ -36,7 +35,6 @@ export default function ProfileScreen() {
   // Explore state progress
   const completedTutorials = useExploreStore((state) => state.completedTutorials);
   const totalTutorials = 10;
-  const completionPercentage = Math.round((completedTutorials.length / totalTutorials) * 100);
 
   useEffect(() => {
     void useExploreStore.getState().loadPersistedState(); // Load state
@@ -113,343 +111,212 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           )}
 
-          {/* Profile Card — first, and first for a reason.
+          <ListGroup className="w-full mt-2">
+            {/* Profile Card — first, and first for a reason.
 
-              This is where the profile icon that used to sit top-right on
-              `/creator` went. It opened the creator profile, which is a
-              *profile*, from a screen about your work — a second front door to
-              something this tab owns. The header there now carries the
-              content-health badge instead, which is the one genuinely urgent
-              thing on that screen.
+                This is where the profile icon that used to sit top-right on
+                `/creator` went. It opened the creator profile, which is a
+                *profile*, from a screen about your work — a second front door to
+                something this tab owns. The header there now carries the
+                content-health badge instead, which is the one genuinely urgent
+                thing on that screen.
 
-              Above Wallet because it is the identity everything below belongs
-              to. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3 mt-2"
-            onPress={() => router.push('/creator/profile')}
-            accessibilityRole="button"
-            accessibilityLabel="Profile. Your public page, your about section and your badges."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="person-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Profile</Text>
-                <Text className="text-xs text-content-muted mt-0.5">Your public page, about and badges</Text>
-              </View>
-            </View>
-            <Text className="text-content-secondary font-bold text-xs">OPEN →</Text>
-          </Card>
+                Above Wallet because it is the identity everything below belongs
+                to. */}
+            <ListRow
+              icon="person-outline"
+              title="Profile"
+              subtitle="Your public page, about and badges"
+              onPress={() => router.push('/creator/profile')}
+              accessibilityLabel="Profile. Your public page, your about section and your badges."
+            />
 
-          {/* Purchases & tenancies.
-              Placed beside Wallet because it answers the neighbouring question:
-              the wallet says what a member spent, this says what they got.
+            {/* Purchases & tenancies.
+                Placed beside Wallet because it answers the neighbouring question:
+                the wallet says what a member spent, this says what they got.
 
-              It exists at all because `GET /marketplace/reservations` and
-              `GET /housing/reservations` had served a member's own transactions
-              since those modules shipped and **no screen called either** — so
-              somebody could buy something or move into a property and find no
-              record of it in the app. It is also the only honest home for "rate
-              this": both review routes gate on a completed transaction, so the
-              control belongs beside the transaction. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3 mt-2"
-            onPress={() => router.push('/my-transactions')}
-            accessibilityRole="button"
-            accessibilityLabel="Purchases and tenancies. What you have bought and where you rent."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="receipt-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Purchases & tenancies</Text>
-                <Text className="text-xs text-content-muted mt-0.5">What you bought, where you rent, and rating them</Text>
-              </View>
-            </View>
-            <Text className="text-content-secondary font-bold text-xs">OPEN →</Text>
-          </Card>
+                It exists at all because `GET /marketplace/reservations` and
+                `GET /housing/reservations` had served a member's own transactions
+                since those modules shipped and **no screen called either** — so
+                somebody could buy something or move into a property and find no
+                record of it in the app. It is also the only honest home for "rate
+                this": both review routes gate on a completed transaction, so the
+                control belongs beside the transaction. */}
+            <ListRow
+              icon="receipt-outline"
+              title="Purchases & tenancies"
+              subtitle="What you bought, where you rent, and rating them"
+              onPress={() => router.push('/my-transactions')}
+              accessibilityLabel="Purchases and tenancies. What you have bought and where you rent."
+            />
 
-          {/* Wallet Card — B15's financial surface. Placed above Creator Studio
-              because money is the thing people come looking for, and because
-              B13's billing notifications deep-link to /wallet, which has to be
-              reachable without one. */}
-          <Card
-            onPress={() => router.push('/wallet')}
-            className="w-full flex-row items-center justify-between mb-3 mt-2"
-            accessibilityRole="button"
-            accessibilityLabel="Wallet. See your balance, transactions and payments."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="wallet-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Wallet</Text>
-                <Text className="text-xs text-content-muted mt-0.5">Balance, transactions and payments</Text>
-              </View>
-            </View>
-            <Text className="text-secondary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* Wallet Card — B15's financial surface. Placed above Creator Studio
+                because money is the thing people come looking for, and because
+                B13's billing notifications deep-link to /wallet, which has to be
+                reachable without one. */}
+            <ListRow
+              icon="wallet-outline"
+              title="Wallet"
+              subtitle="Balance, transactions and payments"
+              onPress={() => router.push('/wallet')}
+              accessibilityLabel="Wallet. See your balance, transactions and payments."
+            />
 
-          {/* Grow Card — Phase 6's business surface. Sits below the wallet
-              because it is the layer above it: the wallet is your money, this is
-              what you sell and promote with it. One entry point rather than
-              scattering promotion, plan and billing rows through the profile. */}
-          <Card
-            onPress={() => router.push('/monetization')}
-            className="w-full flex-row items-center justify-between mb-3 mt-2"
-            accessibilityRole="button"
-            accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="trending-up-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Grow</Text>
-                <Text className="text-xs text-content-muted mt-0.5">Promotions, plans and advertising</Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* Grow Card — Phase 6's business surface. Sits below the wallet
+                because it is the layer above it: the wallet is your money, this is
+                what you sell and promote with it. One entry point rather than
+                scattering promotion, plan and billing rows through the profile. */}
+            <ListRow
+              icon="trending-up-outline"
+              title="Grow"
+              subtitle="Promotions, plans and advertising"
+              onPress={() => router.push('/monetization')}
+              accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
+            />
 
-          {/* Analytics Card — Frontend Phase 15. The one entry point into the
-              analytics tree, and the hub behind it decides what this member is
-              actually offered: a creator sees their reach, a seller sees listing
-              performance, a platform administrator sees the platform. A dashboard
-              they have no capability for is not rendered there at all. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3 mt-2"
-            onPress={() => router.push('/analytics')}
-            accessibilityRole="button"
-            accessibilityLabel="Analytics. What Diaspora can tell you about your content, your money and your community."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="stats-chart-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Analytics</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Your content, your money, your community
-                </Text>
-              </View>
-            </View>
-            <Text className="text-content-muted font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* Analytics Card — Frontend Phase 15. The one entry point into the
+                analytics tree, and the hub behind it decides what this member is
+                actually offered: a creator sees their reach, a seller sees listing
+                performance, a platform administrator sees the platform. A dashboard
+                they have no capability for is not rendered there at all. */}
+            <ListRow
+              icon="stats-chart-outline"
+              title="Analytics"
+              subtitle="Your content, your money, your community"
+              onPress={() => router.push('/analytics')}
+              accessibilityLabel={
+                'Analytics. What Diaspora can tell you about your content, your money and your community.'
+              }
+            />
 
-          {/* Creator Studio — one card, because there is now one screen.
+            {/* Creator Studio — one card, because there is now one screen.
 
-              This tab used to show two: "Creator" pointing at `/creator`, and
-              "Creator Studio" pointing at `/profile/creator-dashboard`. They
-              were two screens about the same work, and putting both here made
-              the tab the place where a member first had to guess which one they
-              wanted. */}
-          <Card
-            onPress={() => router.push('/creator')}
-            className="w-full flex-row items-center justify-between mb-3 mt-2"
-            accessibilityRole="button"
-            accessibilityLabel="Creator Studio. Your standing, everything you have published, your organisations and your creator programme."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="color-palette-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Creator Studio</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Your standing, your work, organisations and rewards
-                </Text>
-              </View>
-            </View>
-            <Text className="text-secondary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+                This tab used to show two: "Creator" pointing at `/creator`, and
+                "Creator Studio" pointing at `/profile/creator-dashboard`. They
+                were two screens about the same work, and putting both here made
+                the tab the place where a member first had to guess which one they
+                wanted. */}
+            <ListRow
+              icon="color-palette-outline"
+              title="Creator Studio"
+              subtitle="Your standing, your work, organisations and rewards"
+              onPress={() => router.push('/creator')}
+              accessibilityLabel={
+                'Creator Studio. Your standing, everything you have published, your organisations ' +
+                'and your creator programme.'
+              }
+            />
+          </ListGroup>
 
-          {/* Trust & Safety Center Card */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/profile/trust-center')}
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="shield-checkmark-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Trust & Safety Center</Text>
-                <Text className="text-xs text-content-muted mt-0.5">Manage verifications, sessions & privacy</Text>
-              </View>
-            </View>
-            <Text className="text-success-default font-bold text-xs font-bold">VIEW →</Text>
-          </Card>
+          <ListGroup className="w-full mt-4">
+            {/* Trust & Safety Center Card */}
+            <ListRow
+              icon="shield-checkmark-outline"
+              title="Trust & Safety Center"
+              subtitle="Manage verifications, sessions & privacy"
+              onPress={() => router.push('/profile/trust-center')}
+            />
 
-          {/* Settings. `/settings` was in the notification route allow-list with
-              no screen behind it, and the eight screens beneath it had no index
-              — each was only reachable from whatever happened to link to it.
-              Appearance (Light / Dark / System) lives there. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-4"
-            onPress={() => router.push('/settings')}
-            accessibilityRole="button"
-            accessibilityLabel="Settings. Appearance, language, notifications and privacy."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="settings-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Settings</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Appearance, language, notifications and privacy
-                </Text>
-              </View>
-            </View>
-            <Text className="text-content-muted font-bold text-xs font-bold">OPEN →</Text>
-          </Card>
+            {/* Settings. `/settings` was in the notification route allow-list with
+                no screen behind it, and the eight screens beneath it had no index
+                — each was only reachable from whatever happened to link to it.
+                Appearance (Light / Dark / System) lives there. */}
+            <ListRow
+              icon="settings-outline"
+              title="Settings"
+              subtitle="Appearance, language, notifications and privacy"
+              onPress={() => router.push('/settings')}
+              accessibilityLabel="Settings. Appearance, language, notifications and privacy."
+            />
+          </ListGroup>
 
-          {/* Remediation Wave K — the hiring workflow's two entry points.
-              `Diaspora.Modules.Jobs` has served applications, decisions,
-              interviews and offers since it landed, and nothing in this
-              application reached any of it: a member could apply and then had
-              no way to see what happened, and no way to become an employer at
-              all. Both live here rather than under Settings because an
-              application is something a member *has*, like their saved items. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/job/applications')}
-            accessibilityRole="button"
-            accessibilityLabel="My applications. Roles you have applied to, and whether the employer has opened them."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="document-text-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">My applications</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  What you applied to, and whether anyone has opened it
-                </Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+          <ListGroup className="w-full mt-4">
+            {/* Remediation Wave K — the hiring workflow's two entry points.
+                `Diaspora.Modules.Jobs` has served applications, decisions,
+                interviews and offers since it landed, and nothing in this
+                application reached any of it: a member could apply and then had
+                no way to see what happened, and no way to become an employer at
+                all. Both live here rather than under Settings because an
+                application is something a member *has*, like their saved items. */}
+            <ListRow
+              icon="document-text-outline"
+              title="My applications"
+              subtitle="What you applied to, and whether anyone has opened it"
+              onPress={() => router.push('/job/applications')}
+              accessibilityLabel="My applications. Roles you have applied to, and whether the employer has opened them."
+            />
 
-          {/* Viewings — 15 Sep 2026. Both sides of the diary: requests for the
-              member's homes, which nothing in the app used to show a landlord,
-              and the member's own requests to see a home. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/housing/viewings')}
-            accessibilityRole="button"
-            accessibilityLabel="Viewings. Requests to see your homes, and homes you asked to see."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="calendar-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Viewings</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Requests to see your homes, and homes you asked to see
-                </Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* Viewings — 15 Sep 2026. Both sides of the diary: requests for the
+                member's homes, which nothing in the app used to show a landlord,
+                and the member's own requests to see a home. */}
+            <ListRow
+              icon="calendar-outline"
+              title="Viewings"
+              subtitle="Requests to see your homes, and homes you asked to see"
+              onPress={() => router.push('/housing/viewings')}
+              accessibilityLabel="Viewings. Requests to see your homes, and homes you asked to see."
+            />
 
-          {/* The work profile. Its only way in used to be a refusal on Apply —
-              "Create your profile first" — so a member who made one could never
-              find it again. Applying needs no profile now; this is where a member
-              adds a headline or changes who can find them. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/job/candidate-profile')}
-            accessibilityRole="button"
-            accessibilityLabel="Work profile. An optional headline for employers, and who can find you."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="briefcase-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Work profile</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  An optional headline for employers, and who can find you
-                </Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* The work profile. Its only way in used to be a refusal on Apply —
+                "Create your profile first" — so a member who made one could never
+                find it again. Applying needs no profile now; this is where a member
+                adds a headline or changes who can find them. */}
+            <ListRow
+              icon="briefcase-outline"
+              title="Work profile"
+              subtitle="An optional headline for employers, and who can find you"
+              onPress={() => router.push('/job/candidate-profile')}
+              accessibilityLabel="Work profile. An optional headline for employers, and who can find you."
+            />
 
-          {/* One entry, two destinations, because the platform has no route
-              that lists the employers a member belongs to — the dashboard
-              resolves a sole membership and refuses otherwise. So the workspace
-              is offered, and it explains itself when there is nothing behind
-              it rather than this screen guessing. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/job/hiring')}
-            accessibilityRole="button"
-            accessibilityLabel="Hiring. Review applicants, shortlist, interview and make offers."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="business-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Hiring</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Applicants, shortlisting, interviews and offers
-                </Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* One entry, two destinations, because the platform has no route
+                that lists the employers a member belongs to — the dashboard
+                resolves a sole membership and refuses otherwise. So the workspace
+                is offered, and it explains itself when there is nothing behind
+                it rather than this screen guessing. */}
+            <ListRow
+              icon="business-outline"
+              title="Hiring"
+              subtitle="Applicants, shortlisting, interviews and offers"
+              onPress={() => router.push('/job/hiring')}
+              accessibilityLabel="Hiring. Review applicants, shortlist, interview and make offers."
+            />
+          </ListGroup>
 
-          {/* Explore Diaspora Hub Card */}
-          <Card
-            onPress={() => router.push('/explore')}
-            className="w-full flex-row items-center justify-between mb-4"
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="rocket-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Explore Diaspora Hub</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Interactive education ({completedTutorials.length}/{totalTutorials} Guides Completed)
-                </Text>
-                {/* Micro Progress Bar */}
-                <View className="h-1.5 w-full bg-subtle rounded-full overflow-hidden mt-1.5">
-                  <View
-                    className="h-full bg-info-default rounded-full"
-                    style={{ width: `${Math.min(100, completionPercentage)}%` }}
-                  />
-                </View>
-              </View>
-            </View>
-            <Text className="text-info-default font-bold text-xs font-bold">ENTER →</Text>
-          </Card>
+          <ListGroup className="w-full mt-4">
+            {/* Explore Diaspora Hub Card. The count is in the subtitle's words; the
+                coloured progress bar that repeated it went with the row accents. */}
+            <ListRow
+              icon="rocket-outline"
+              title="Explore Diaspora Hub"
+              subtitle={`Interactive education (${completedTutorials.length}/${totalTutorials} Guides Completed)`}
+              onPress={() => router.push('/explore')}
+            />
 
-          {/* Frontend Phase 18 — Automations. §6 asks for one Automation Center
-              rather than a management screen per module, and this is the single
-              entry point into it. Placed here rather than under Settings
-              because an automation is something a member *has*, like their
-              saved items, not something they configure once. */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/automation')}
-            accessibilityRole="button"
-            accessibilityLabel="Automations. Set things up once and let Diaspora watch for you."
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="flash-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Automations</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Set it up once and Diaspora watches for you
-                </Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* Frontend Phase 18 — Automations. §6 asks for one Automation Center
+                rather than a management screen per module, and this is the single
+                entry point into it. Placed here rather than under Settings
+                because an automation is something a member *has*, like their
+                saved items, not something they configure once. */}
+            <ListRow
+              icon="flash-outline"
+              title="Automations"
+              subtitle="Set it up once and Diaspora watches for you"
+              onPress={() => router.push('/automation')}
+              accessibilityLabel="Automations. Set things up once and let Diaspora watch for you."
+            />
 
-          {/* Saved: the one screen for everything saved, guides included
-              (UAT, 3 Nov 2026: a member who saved a guide could not find it). */}
-          <Card
-            className="w-full flex-row items-center justify-between mb-3"
-            onPress={() => router.push('/saved')}
-            accessibilityRole="button"
-            accessibilityLabel="Saved. Guides, homes, jobs and everything else you saved."
-            testID="profile-saved"
-          >
-            <View className="flex-row items-center flex-1 mr-3">
-              <Icon name="bookmark-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
-              <View className="flex-1">
-                <Text className="text-sm font-bold text-content-primary">Saved</Text>
-                <Text className="text-xs text-content-muted mt-0.5">
-                  Guides, homes, jobs and everything else you saved
-                </Text>
-              </View>
-            </View>
-            <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </Card>
+            {/* Saved: the one screen for everything saved, guides included
+                (UAT, 3 Nov 2026: a member who saved a guide could not find it). */}
+            <ListRow
+              icon="bookmark-outline"
+              title="Saved"
+              subtitle="Guides, homes, jobs and everything else you saved"
+              onPress={() => router.push('/saved')}
+              accessibilityLabel="Saved. Guides, homes, jobs and everything else you saved."
+              testID="profile-saved"
+            />
+          </ListGroup>
 
           {/*
             Removed: a "Profile 75% Complete" ring, a 2 yrs / helpful votes /

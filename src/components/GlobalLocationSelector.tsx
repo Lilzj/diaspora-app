@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { Button } from '@/components/Button';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
@@ -12,6 +12,7 @@ import {
 } from '@/store/location';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 import { resolveAddress, suggestAddresses, type AddressSuggestion } from '@/lib/maps/address-search';
 import { newIdempotencyKey } from '@/lib/domain/idempotency';
@@ -187,7 +188,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
     // Was a hand-rolled Modal: its own bg-black/60 scrim, no bottom safe area,
     // no keyboard avoidance despite carrying a search field, and nothing holding
     // a screen reader inside it. Sheet decides all four. `scrollable={false}`
-    // because the body brings its own ScrollView and FlatList — nesting those in
+    // because the body brings its own scroll views — nesting those in
     // the sheet's scroll view starves them of the gesture.
     <Sheet
       visible={visible}
@@ -295,33 +296,26 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                 <Text className="text-xs font-bold text-content-faint mt-2">Searching places...</Text>
               </View>
             ) : searchQuery.length > 0 ? (
-              // Search Results
-              <FlatList
-                data={searchResults}
-                keyExtractor={(item) => item.placeId}
-                ListFooterComponent={
-                  attribution && searchResults.length > 0 ? (
-                    <Text className="text-[11px] text-content-faint px-2 pt-2">Powered by {attribution}</Text>
-                  ) : undefined
-                }
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    onPress={() => void handleSelect(item)}
-                    className="flex-row items-center py-4 border-b border-faint active:bg-surface-background px-2"
-                  >
-                    <Icon name="location-outline" size="md" tone="primary" style={{ marginRight: 16 }} />
-                    <View className="flex-1">
-                      <Text className="text-sm font-bold text-content-primary leading-snug">
-                        {item.mainText || item.text}
-                      </Text>
-                      {item.secondaryText ? (
-                        <Text className="text-xs text-content-muted font-semibold mt-0.5">{item.secondaryText}</Text>
-                      ) : null}
-                    </View>
-                    <Icon name="chevron-forward" size="xs" tone="faint" />
-                  </TouchableOpacity>
-                )}
-                ListEmptyComponent={
+              // Search Results: a handful of suggestions, in one group.
+              <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+                {searchResults.length > 0 ? (
+                  <>
+                    <ListGroup>
+                      {searchResults.map((item) => (
+                        <ListRow
+                          key={item.placeId}
+                          icon="location-outline"
+                          title={item.mainText || item.text}
+                          subtitle={item.secondaryText ?? undefined}
+                          onPress={() => void handleSelect(item)}
+                        />
+                      ))}
+                    </ListGroup>
+                    {attribution ? (
+                      <Text className="text-[11px] text-content-faint px-2 pt-2">Powered by {attribution}</Text>
+                    ) : null}
+                  </>
+                ) : (
                   <ListState
                     error={
                       searchFailed && {
@@ -337,8 +331,8 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                       message: `We couldn't find matches for "${searchQuery}". Try searching for major cities or countries.`,
                     }}
                   />
-                }
-              />
+                )}
+              </ScrollView>
             ) : (
               // Default lists (Saved & Recents)
               <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>

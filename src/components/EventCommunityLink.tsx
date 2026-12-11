@@ -7,9 +7,9 @@
 // where it was posted, it just cannot open a page it cannot read.
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Icon } from './Icon';
+import { ListGroup, ListRow } from './ListRow';
 
 import { useNamedCommunity } from '@/hooks/communities';
 
@@ -26,22 +26,16 @@ export function EventCommunityLink({ communityId }: { communityId: string | null
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
         Posted in
       </Text>
-      <TouchableOpacity
-        accessibilityRole={slug ? 'link' : 'text'}
-        accessibilityLabel={`Posted in ${name}`}
-        disabled={!slug}
-        onPress={() => slug && router.push(`/community/${slug}` as never)}
-        className="flex-row items-center"
-        activeOpacity={0.8}
-      >
-        <Icon name="people-outline" size="xs" tone="secondary" />
-        <Text className="text-sm font-bold text-content-primary ml-2 flex-1" numberOfLines={1}>
-          {community ? name : 'A community'}
-        </Text>
-        {slug ? (
-          <Icon name="chevron-forward" size="xs" tone="muted" />
-        ) : null}
-      </TouchableOpacity>
+      <ListGroup>
+        <ListRow
+          accessible
+          icon="people-outline"
+          title={community ? name : 'A community'}
+          accessibilityRole={slug ? 'link' : 'text'}
+          accessibilityLabel={`Posted in ${name}`}
+          onPress={slug ? () => router.push(`/community/${slug}` as never) : undefined}
+        />
+      </ListGroup>
     </View>
   );
 }

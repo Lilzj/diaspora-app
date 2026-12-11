@@ -8,16 +8,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
-import { Card, CommunityScreen, PrimaryButton } from '@/components/community';
+import { CommunityScreen, PrimaryButton } from '@/components/community';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { ListState } from '@/components/ListState';
 import { useMyOrganizations } from '@/hooks/community-life';
-import { Icon } from '@/components/Icon';
 
 export default function OrganizationPickerScreen() {
-  const { tokens } = useTheme();
   const { data: organizations, isLoading, isError, error, refetch } = useMyOrganizations();
 
   if (organizations.length === 1 && !isLoading) {
@@ -43,42 +41,19 @@ export default function OrganizationPickerScreen() {
             action: { label: 'Register an organisation', onPress: () => router.push('/community-life/org/create') },
           }}
         >
-          {organizations.map((organization) => (
-            <View key={organization.organizationId} className="mb-2.5">
-              <Card
-                onPress={() =>
-                  router.push(`/community-life/dashboard/${organization.organizationId}` as never)
-                }
+          <ListGroup className="mb-2.5">
+            {organizations.map((organization) => (
+              <ListRow
+                key={organization.organizationId}
+                icon="business-outline"
+                title={organization.name}
+                subtitle={organization.role}
                 accessibilityLabel={`${organization.name}. Your role: ${organization.role}.`}
                 accessibilityHint="Opens the dashboard"
-              >
-                <View className="flex-row items-center">
-                  <View
-                    style={{ backgroundColor: tokens.color.neutral[100] }}
-                    className="w-11 h-11 rounded-xl items-center justify-center"
-                  >
-                    <Icon name="business-outline" size="sm" tone="primary" />
-                  </View>
-                  <View className="flex-1 ml-3">
-                    <Text
-                      style={{ color: tokens.color.text.primary }}
-                      className="text-sm font-bold tracking-tight"
-                      numberOfLines={1}
-                    >
-                      {organization.name}
-                    </Text>
-                    <Text
-                      style={{ color: tokens.color.text.placeholder }}
-                      className="text-[11px] font-bold mt-0.5"
-                    >
-                      {organization.role}
-                    </Text>
-                  </View>
-                  <Icon name="chevron-forward" size="xs" tone="muted" />
-                </View>
-              </Card>
-            </View>
-          ))}
+                onPress={() => router.push(`/community-life/dashboard/${organization.organizationId}` as never)}
+              />
+            ))}
+          </ListGroup>
         </ListState>
 
         {organizations.length > 0 ? (

@@ -62,6 +62,7 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { useAuthStore } from '@/store/auth';
 import type { Event } from '@/types/community-life';
 import { Icon, type IconName } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 /** A destination on the hub's quick grid. */
 interface Destination {
@@ -455,42 +456,19 @@ export default function CommunityLifeScreen() {
       {summary.myOrganizations.length > 0 ? (
         <Section title="My organisations" subtitle="Communities you help run">
           <View className="px-5">
-            {summary.myOrganizations.map((organization) => (
-              <View key={organization.organizationId} className="mb-2.5">
-                <Card
-                  onPress={() =>
-                    router.push(`/community-life/dashboard/${organization.organizationId}` as never)
-                  }
+            <ListGroup className="mb-2.5">
+              {summary.myOrganizations.map((organization) => (
+                <ListRow
+                  key={organization.organizationId}
+                  icon="business-outline"
+                  title={organization.name}
+                  subtitle={organization.role}
                   accessibilityLabel={`${organization.name}. Your role: ${organization.role}.`}
                   accessibilityHint="Opens the organisation dashboard"
-                >
-                  <View className="flex-row items-center">
-                    <View
-                      style={{ backgroundColor: tokens.color.neutral[100] }}
-                      className="w-10 h-10 rounded-xl items-center justify-center"
-                    >
-                      <Icon name="business-outline" size="xs" tone="primary" />
-                    </View>
-                    <View className="flex-1 ml-3">
-                      <Text
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-sm font-bold tracking-tight"
-                        numberOfLines={1}
-                      >
-                        {organization.name}
-                      </Text>
-                      <Text
-                        style={{ color: tokens.color.text.placeholder }}
-                        className="text-[11px] font-bold mt-0.5"
-                      >
-                        {organization.role}
-                      </Text>
-                    </View>
-                    <Icon name="chevron-forward" size="xs" tone="muted" />
-                  </View>
-                </Card>
-              </View>
-            ))}
+                  onPress={() => router.push(`/community-life/dashboard/${organization.organizationId}` as never)}
+                />
+              ))}
+            </ListGroup>
           </View>
         </Section>
       ) : null}

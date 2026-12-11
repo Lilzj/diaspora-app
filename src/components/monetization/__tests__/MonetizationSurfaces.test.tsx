@@ -350,6 +350,22 @@ describe('a locked feature', () => {
 
     expect(toJSON()).toBeNull();
   });
+
+  it('opens the plans from the nudge where paying is the way in, and only says why otherwise', () => {
+    const upgrade = jest.fn();
+    renderMonetization(<UpgradeNudge decision={locked} onUpgrade={upgrade} />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Advanced analytics is included with Diaspora Plus.' }));
+    expect(upgrade).toHaveBeenCalledTimes(1);
+
+    const reason = 'Advanced analytics is on a paid plan, and your account cannot start one yet.';
+    renderMonetization(
+      <UpgradeNudge decision={{ ...locked, isUpgradePath: false, reason }} onUpgrade={upgrade} />
+    );
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByLabelText(reason).props.accessibilityRole).toBe('text');
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

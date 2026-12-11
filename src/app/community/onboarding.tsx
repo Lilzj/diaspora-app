@@ -59,6 +59,7 @@ import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Toggle } from '@/components/Toggle';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 type StepKey =
   | 'welcome'
@@ -430,23 +431,14 @@ export default function CommunityOnboardingScreen() {
               digest you have already chosen still apply.
             </Text>
 
-            <Card
-              padding="sm"
-              className="flex-row items-center"
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel="Open detailed community notification settings"
-              onPress={() => router.push('/community/settings')}
-            >
-              <Icon name="options-outline" size="xs" tone="secondary" />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-xs font-bold ml-3 flex-1"
-              >
-                Set these in detail
-              </Text>
-              <Icon name="chevron-forward" size="xs" tone="muted" />
-            </Card>
+            <ListGroup>
+              <ListRow
+                icon="options-outline"
+                title="Set these in detail"
+                accessibilityLabel="Open detailed community notification settings"
+                onPress={() => router.push('/community/settings')}
+              />
+            </ListGroup>
           </StepBody>
         ) : null}
 

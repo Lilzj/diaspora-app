@@ -34,16 +34,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
-import { Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme } from '@/design-system';
 import { AnalyticsSection, SubjectDashboard } from '@/components/analytics';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function OrganizationAnalyticsScreen() {
-  const { tokens } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   return (
@@ -55,9 +50,11 @@ export default function OrganizationAnalyticsScreen() {
       gapDetail="Active members, members joined, confirmed volunteer hours and poll responses come from the organisation's own analytics routes, for the people who manage it. Event attendance and donations are counted elsewhere, and followers and announcement reach are not recorded."
     >
       <AnalyticsSection title="Related">
-        <Card padding="none" className="overflow-hidden">
-          <Pressable
-            accessibilityRole="button"
+        <ListGroup>
+          <ListRow
+            icon="business-outline"
+            title="Organization dashboard"
+            subtitle="Members, events, giving and volunteering"
             accessibilityLabel="Open the organization dashboard"
             onPress={() =>
               router.push({
@@ -65,23 +62,8 @@ export default function OrganizationAnalyticsScreen() {
                 params: { organizationId: id ?? '' },
               })
             }
-            className="flex-row items-center px-4 py-3.5"
-          >
-            <Icon name="business-outline" size="xs" tone="secondary" />
-            <View className="flex-1 mx-3">
-              <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-                Organization dashboard
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-semibold mt-0.5"
-              >
-                Members, events, giving and volunteering
-              </Text>
-            </View>
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Pressable>
-        </Card>
+          />
+        </ListGroup>
       </AnalyticsSection>
     </SubjectDashboard>
   );

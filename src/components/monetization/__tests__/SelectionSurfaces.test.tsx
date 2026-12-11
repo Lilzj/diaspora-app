@@ -910,6 +910,30 @@ describe('the layout primitives', () => {
     expect(screen.getByLabelText(/Advertising\..*Preview/s)).toBeTruthy();
   });
 
+  it('keeps a hairline under every row but the last, and says a count as the row’s value', () => {
+    const open = jest.fn();
+    renderMonetization(
+      <>
+        <MonetizationRow icon="megaphone-outline" label="Promotions" badge={2} onPress={open} />
+        <MonetizationRow icon="receipt-outline" label="Billing" onPress={jest.fn()} isLast />
+      </>
+    );
+    // The host element around a row: the first one above the row's own button.
+    const wrapper = (name: string) => {
+      let node = screen.getByRole('button', { name }).parent;
+      while (node && typeof node.type !== 'string') node = node.parent;
+      return node;
+    };
+
+    fireEvent.press(screen.getByRole('button', { name: 'Promotions. 2' }));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(String(wrapper('Promotions. 2')?.props.className).split(/\s+/)).toEqual(
+      expect.arrayContaining(['border-b', 'border-subtle'])
+    );
+    expect(wrapper('Billing')?.props.className).toBeUndefined();
+  });
+
   it('gives an empty state a way out of itself', () => {
     const onPress = jest.fn();
     renderMonetization(

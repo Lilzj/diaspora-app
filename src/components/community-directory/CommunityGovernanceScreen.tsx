@@ -57,8 +57,7 @@ import {
 } from './CommunityGovernanceEditor';
 import { canPerform } from '@/lib/community/access';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Icon } from '@/components/Icon';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export type GovernanceKind = 'rules' | 'moderators' | 'ambassadors';
 
@@ -286,23 +285,14 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
                 ) : null}
 
                 {/* §36: community rules are additive to the platform's own. */}
-                <Card
-                  padding="sm"
-                  className="flex-row items-center mt-5"
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel="Read Diaspora’s platform guidelines"
-                  onPress={() => router.push('/profile/community-guidelines')}
-                >
-                  <Icon name="library-outline" size="xs" tone="secondary" />
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-xs font-bold ml-3 flex-1"
-                  >
-                    Diaspora’s platform guidelines
-                  </Text>
-                  <Icon name="chevron-forward" size="xs" tone="muted" />
-                </Card>
+                <ListGroup className="mt-5">
+                  <ListRow
+                    icon="library-outline"
+                    title="Diaspora’s platform guidelines"
+                    accessibilityLabel="Read Diaspora’s platform guidelines"
+                    onPress={() => router.push('/profile/community-guidelines')}
+                  />
+                </ListGroup>
               </>
             ) : null}
 

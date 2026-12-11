@@ -42,12 +42,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
@@ -240,28 +241,15 @@ export default function AutomationTemplatesScreen() {
 
         {/* The escape hatch, at the bottom rather than at the top. See the
             file header: most people should never need it. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Build one from scratch"
-          accessibilityHint="Opens the automation builder"
-          onPress={() => router.push(`/automation/create?scope=${ownerKind}` as never)}
-          style={{ borderColor: tokens.color.surface.border }}
-          className="rounded-2xl border p-4 flex-row items-center"
-        >
-          <Icon name="construct-outline" size="xs" tone="secondary" />
-          <View className="flex-1 ml-3">
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
-              Build one from scratch
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-semibold mt-0.5"
-            >
-              Choose your own trigger, conditions and actions
-            </Text>
-          </View>
-          <Icon name="chevron-forward" size="xs" tone="muted" />
-        </Pressable>
+        <ListGroup>
+          <ListRow
+            icon="construct-outline"
+            title="Build one from scratch"
+            subtitle="Choose your own trigger, conditions and actions"
+            accessibilityHint="Opens the automation builder"
+            onPress={() => router.push(`/automation/create?scope=${ownerKind}` as never)}
+          />
+        </ListGroup>
       </ScrollEndScrollView>
     </SafeAreaView>
   );

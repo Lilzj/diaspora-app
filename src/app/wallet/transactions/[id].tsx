@@ -20,7 +20,6 @@
 
 import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Icon } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -41,6 +40,7 @@ import {
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 
 /** How many statement pages to walk looking for a transaction's entries. */
@@ -233,9 +233,9 @@ export default function TransactionDetailScreen() {
           </Notice>
         ) : null}
 
-        <View className="mt-6" style={{ gap: 8 }}>
+        <ListGroup className="mt-6">
           <SupportLink />
-        </View>
+        </ListGroup>
       </ScrollEndScrollView>
     </SafeAreaView>
   );
@@ -265,21 +265,12 @@ function DetailRow({ label, value, mono }: { label: string; value: string; mono?
 }
 
 function SupportLink() {
-  const { tokens } = useTheme();
-
   return (
-    <Card
-      padding="none"
-      className="flex-row items-center px-4 py-3.5"
+    <ListRow
+      icon="help-circle-outline"
+      title="Something wrong with this?"
       onPress={() => router.push('/settings/help')}
-      accessibilityRole="button"
       accessibilityLabel="Get help with this transaction"
-    >
-      <Icon name="help-circle-outline" size="sm" tone="secondary" />
-      <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold tracking-tight ml-3">
-        Something wrong with this?
-      </Text>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Card>
+    />
   );
 }

@@ -36,6 +36,7 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { Sheet } from '@/components/overlays/AppModal';
 import {
@@ -564,37 +565,24 @@ export function ExportSheet({
         </Notice>
       ) : (
         <View style={{ gap: 10 }}>
-          {(
-            // CSV alone: the platform refuses PDF and JSON exports, so they
-            // are not offered, and the line below says so.
-            [{ format: 'csv' as const, label: 'CSV', hint: 'For a spreadsheet' }]
-          ).map((option) => (
-            <Pressable
-              key={option.format}
-              accessibilityRole="button"
-              accessibilityLabel={`Export as ${option.label}. ${option.hint}.`}
-              onPress={() => onRequest(option.format)}
-              style={{ borderColor: tokens.color.border.default }}
-              className="flex-row items-center rounded-2xl border p-3.5"
-            >
-              <Icon name="download-outline" size="xs" tone="secondary" />
-              <View className="flex-1 ml-3">
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-[13px] font-bold"
-                >
-                  {option.label}
-                </Text>
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-semibold"
-                >
-                  {option.hint}
-                </Text>
-              </View>
-              <Icon name="chevron-forward" size="xs" tone="muted" />
-            </Pressable>
-          ))}
+          {/* A choice starts the export here, in this sheet: no chevron. */}
+          <ListGroup>
+            {(
+              // CSV alone: the platform refuses PDF and JSON exports, so they
+              // are not offered, and the line below says so.
+              [{ format: 'csv' as const, label: 'CSV', hint: 'For a spreadsheet' }]
+            ).map((option) => (
+              <ListRow
+                key={option.format}
+                icon="download-outline"
+                title={option.label}
+                subtitle={option.hint}
+                chevron={false}
+                accessibilityLabel={`Export as ${option.label}. ${option.hint}.`}
+                onPress={() => onRequest(option.format)}
+              />
+            ))}
+          </ListGroup>
           <Text
             testID="analytics-export-formats-note"
             style={{ color: tokens.color.text.placeholder }}
