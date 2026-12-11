@@ -5,7 +5,7 @@
 // of rows, and the next page below them.
 
 import React, { memo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { providerPlaceLine } from '@/lib/platform/listing-place';
@@ -21,6 +21,7 @@ import {
 import type { OriginFilter } from '@/components/screens/discover/useOriginFilter';
 import type { ProviderTab } from '@/components/screens/discover/useProviderTab';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+import { Card } from '@/components/Card';
 
 type Provider = OriginFilter['filteredListings'][number];
 
@@ -29,9 +30,10 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
   const cover = photoUriOf(item.coverMedia);
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="none"
+      className="overflow-hidden mb-4"
       onPress={() => router.push(`/provider/${item.providerId}`)}
-      className="bg-surface-card rounded-3xl border border-subtle overflow-hidden mb-4 shadow-sm"
     >
       {/* The cover through the anonymous image route (14 Oct 2026);
           a neutral block when the business has no photograph. */}
@@ -94,7 +96,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
           ) : null}
         </View>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 });
 

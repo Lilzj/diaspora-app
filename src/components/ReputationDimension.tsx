@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Icon } from './Icon';
+import { Card } from './Card';
 import type { ReputationDimension } from '@/types/reputation';
 import { DIMENSION_LABELS } from '@/types/reputation';
-import { fixedColours } from '@/design-system/tokens';
 
 /** One row of a dimension's breakdown, as the server named and totalled it. */
 export interface ReputationBreakdownRow {
@@ -53,7 +53,7 @@ export function ReputationDimensionCard({
   const config = DIMENSION_LABELS[dimension];
 
   return (
-    <View className="bg-surface-card rounded-xl p-4 mb-3" style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1 }}>
+    <Card className="mb-3">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center">
@@ -105,6 +105,6 @@ export function ReputationDimensionCard({
           </Text>
         </View>
       )}
-    </View>
+    </Card>
   );
 }

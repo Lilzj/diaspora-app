@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import type { CountryStatistics } from '@/types/country';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { fixedColours } from '@/design-system/tokens';
+import { Card } from './Card';
 
 interface CountryStatsProps {
   stats: CountryStatistics;
@@ -15,12 +15,7 @@ export function CountryStats({ stats, variant = 'card' }: CountryStatsProps) {
 
   if (variant === 'card') {
     return (
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        className="bg-surface-card rounded-xl p-4 mb-3"
-        style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 2, elevation: 1 }}
-      >
+      <Card onPress={handlePress} className="mb-3">
         <View className="flex-row items-center mb-3">
           <Text className="text-2xl mr-2">{stats.flag}</Text>
           <Text className="text-base font-semibold text-content-primary">{stats.countryName}</Text>
@@ -32,7 +27,7 @@ export function CountryStats({ stats, variant = 'card' }: CountryStatsProps) {
           <StatPill value={stats.verifiedContributorCount} label="Verified" />
         </View>
         <Text className="text-xs text-primary-500 font-medium mt-3">View Country Page →</Text>
-      </TouchableOpacity>
+      </Card>
     );
   }
 
@@ -77,10 +72,10 @@ function StatPill({ value, label }: { value: number; label: string }) {
 
 function StatBox({ value, label }: { value: number; label: string }) {
   return (
-    <View className="bg-surface-card rounded-xl p-3 items-center flex-1 mx-1" style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1 }}>
+    <Card padding="sm" className="items-center flex-1 mx-1">
       <Text className="text-xl font-bold text-content-primary">{formatNumber(value)}</Text>
       <Text className="text-xs text-content-muted text-center mt-0.5">{label}</Text>
-    </View>
+    </Card>
   );
 }
 

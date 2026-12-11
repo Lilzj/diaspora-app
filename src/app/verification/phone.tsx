@@ -40,6 +40,7 @@ import { sendOtp, type OtpChallengeState } from '@/lib/api/integrations-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
 import { IntegrationErrorNotice, IntegrationGapNotice } from '@/components/integrations';
+import { Card } from '@/components/Card';
 
 type Step = 'display' | 'request' | 'verify';
 
@@ -148,14 +149,14 @@ export default function PhoneVerificationScreen() {
               you can post jobs or sell in the marketplace.
             </Text>
 
-            <View className="w-full bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+            <Card variant="inset" padding="lg" className="w-full mb-6">
               <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
                 Number on your account
               </Text>
               <Text className="text-xl font-bold text-content-primary">
                 {currentPhone ?? 'Not set'}
               </Text>
-            </View>
+            </Card>
 
             <Button
               label="Change phone number"

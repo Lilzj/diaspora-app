@@ -5,6 +5,7 @@ import { PlatformLocation } from '@/store/location';
 import { fixedColours } from '@/design-system';
 import { DistanceBadge } from './DistanceBadge';
 import { Icon } from './Icon';
+import { Card } from './Card';
 
 interface MapPin {
   id: string;
@@ -55,16 +56,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
   });
 
   return (
-    <View
-      className="bg-surface-card rounded-3xl overflow-hidden border border-subtle mb-4"
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 10,
-        elevation: 3,
-      }}
-    >
+    <Card padding="none" className="overflow-hidden mb-4">
       {/* Map Graphic Panel */}
       <View className="relative bg-surface-muted h-[240px] items-center justify-center">
         {/* SVG Styled Map Grid */}
@@ -176,7 +168,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
           </Text>
         </View>
       )}
-    </View>
+    </Card>
   );
 }
 export default MapPreviewCard;

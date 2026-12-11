@@ -13,6 +13,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
@@ -62,10 +63,7 @@ export function CommunityEventsSection({
       {isLoading ? (
         <ActivityIndicator />
       ) : isError ? (
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.surface.border }}
-          className="rounded-2xl border p-4"
-        >
+        <Card>
           <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
             This community’s events could not be loaded. That is not the same as there being none.
           </Text>
@@ -74,16 +72,13 @@ export function CommunityEventsSection({
               Try again
             </Text>
           </TouchableOpacity>
-        </View>
+        </Card>
       ) : events.length === 0 ? (
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.surface.border }}
-          className="rounded-2xl border p-4"
-        >
+        <Card>
           <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
             {communityEventsEmptyText(communityName)}
           </Text>
-        </View>
+        </Card>
       ) : (
         events.map((event) => <CommunityEventRow key={event.id} event={event} />)
       )}
@@ -96,12 +91,12 @@ function CommunityEventRow({ event }: { event: Event }) {
   const where = [event.location?.areaName, event.location?.cityName].filter(Boolean).join(', ');
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="sm"
+      className="mb-2 flex-row items-center"
       accessibilityRole="button"
       accessibilityLabel={`${event.title}, ${event.date}`}
       onPress={() => event.id && router.push(`/community-life/event/${event.id}` as never)}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.surface.border }}
-      className="rounded-2xl border p-3 mb-2 flex-row items-center"
     >
       <Icon name="calendar-outline" size="sm" tone="secondary" />
       <View className="flex-1 ml-3">
@@ -114,6 +109,6 @@ function CommunityEventRow({ event }: { event: Event }) {
         </Text>
       </View>
       <Icon name="chevron-forward" size="xs" tone="muted" />
-    </TouchableOpacity>
+    </Card>
   );
 }

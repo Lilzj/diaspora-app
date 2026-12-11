@@ -58,6 +58,7 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { PayoutDestination } from '@/types/financial';
+import { Card } from '@/components/Card';
 
 /**
  * How to draw a payout account.
@@ -275,13 +276,7 @@ export default function PayoutAccountsScreen() {
           ) : null}
 
           {identityHint ? (
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-3xl border p-4 mb-4"
-            >
+            <Card className="mb-4">
               <Text
                 style={{ color: tokens.color.text.primary }}
                 className="text-sm font-bold"
@@ -337,7 +332,7 @@ export default function PayoutAccountsScreen() {
                   </Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </Card>
           ) : null}
 
           {/*
@@ -445,13 +440,7 @@ function DestinationRow({
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
+    <Card>
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
           <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
@@ -515,6 +504,6 @@ function DestinationRow({
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </Card>
   );
 }

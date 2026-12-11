@@ -57,6 +57,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { fixedColours, palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /** States in which the server refuses every edit (`EnsureEditable`). */
 const LOCKED_STATUSES: Record<string, string> = {
@@ -363,7 +364,7 @@ function PhotoGrid({
       {existing.map((ref) => {
         const isRemoved = removed.includes(ref.mediaId);
         return (
-          <View key={ref.mediaId} className="w-24 h-24 rounded-xl overflow-hidden bg-surface-card border border-subtle">
+          <Card padding="none" className="w-24 h-24 overflow-hidden" key={ref.mediaId}>
             <Image
               source={{ uri: photoUriOf(ref.mediaId, 'small') ?? undefined }}
               style={{ width: '100%', height: '100%', opacity: isRemoved ? 0.3 : 1 }}
@@ -382,11 +383,11 @@ function PhotoGrid({
             >
               <Icon name={isRemoved ? 'arrow-undo' : 'close'} size="xs" color={fixedColours.white} />
             </TouchableOpacity>
-          </View>
+          </Card>
         );
       })}
       {added.map((photo) => (
-        <View key={photo.mediaId} className="w-24 h-24 rounded-xl overflow-hidden bg-surface-card border border-subtle">
+        <Card padding="none" className="w-24 h-24 overflow-hidden" key={photo.mediaId}>
           <Image source={{ uri: photo.localUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
           <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded bg-black/60">
             <Text className="text-[11px] font-bold text-white">New</Text>
@@ -399,14 +400,14 @@ function PhotoGrid({
           >
             <Icon name="close" size="xs" color={fixedColours.white} />
           </TouchableOpacity>
-        </View>
+        </Card>
       ))}
       <TouchableOpacity
         accessibilityRole="button"
         accessibilityLabel="Add a photo"
         disabled={isUploading}
         onPress={onAdd}
-        className="w-24 h-24 rounded-xl border border-dashed border-subtle items-center justify-center bg-surface-background"
+        className="w-24 h-24 rounded-xl border border-dashed border-subtle items-center justify-center"
       >
         {isUploading ? (
           <ActivityIndicator color={palettes.primary[500]} />
@@ -441,17 +442,17 @@ function Toggle({
   onToggle: () => void;
 }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="flex-row items-center justify-between mt-2"
       accessibilityRole="switch"
       accessibilityState={{ checked }}
       onPress={onToggle}
-      className="flex-row items-center justify-between p-4 rounded-2xl border border-subtle bg-surface-card mt-2"
     >
       <View className="flex-1 mr-3">
         <Text className="text-sm font-bold text-content-primary">{label}</Text>
         {hint ? <Text className="text-xs text-content-muted mt-0.5">{hint}</Text> : null}
       </View>
       <Icon name={checked ? 'checkbox' : 'square-outline'} size="sm" tone={checked ? 'selection-control' : 'muted'} />
-    </TouchableOpacity>
+    </Card>
   );
 }

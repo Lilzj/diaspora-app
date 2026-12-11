@@ -184,7 +184,7 @@ function AreaEventCard({ event }: { event: Event }) {
         accessibilityHint="Opens the event"
       >
         <View className="flex-row items-center">
-          <View style={{ backgroundColor: tokens.color.surface.elevated }} className="w-12 items-center rounded-xl py-2">
+          <Card variant="elevated" padding="none" className="w-12 items-center py-2">
             <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold tracking-tight">
               {event.date.slice(8, 10)}
             </Text>
@@ -194,7 +194,7 @@ function AreaEventCard({ event }: { event: Event }) {
             >
               {new Date(`${event.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })}
             </Text>
-          </View>
+          </Card>
 
           <View className="flex-1 ml-3">
             <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold tracking-tight" numberOfLines={2}>

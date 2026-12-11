@@ -24,6 +24,7 @@ import {
   type CreatorGap,
   type CreatorGapPriority,
 } from '@/config/creator-gaps';
+import { Card } from '@/components/Card';
 
 const PRIORITY_TONE: Record<CreatorGapPriority, 'error' | 'warning' | 'info' | 'neutral'> = {
   critical: 'error',
@@ -57,14 +58,11 @@ export default function CreatorGapRegisterScreen() {
         <View className="flex-row flex-wrap -mx-1 mb-5">
           {(['critical', 'high', 'medium', 'low'] as CreatorGapPriority[]).map((priority) => (
             <View key={priority} className="w-1/4 px-1">
-              <View
+              <Card
+                padding="sm"
+                className="items-center"
                 accessible
                 accessibilityLabel={`${counts[priority] ?? 0} ${priority} priority gaps`}
-                style={{
-                  backgroundColor: tokens.color.surface.card,
-                  borderColor: tokens.color.border.default,
-                }}
-                className="rounded-2xl border p-3 items-center"
               >
                 <Text
                   style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
@@ -78,7 +76,7 @@ export default function CreatorGapRegisterScreen() {
                 >
                   {priority}
                 </Text>
-              </View>
+              </Card>
             </View>
           ))}
         </View>
@@ -212,10 +210,7 @@ function GapRow({
             </Text>
           ))}
 
-          <View
-            style={{ backgroundColor: tokens.color.surface.elevated }}
-            className="rounded-xl p-3 mt-3"
-          >
+          <Card variant="elevated" padding="sm" className="mt-3">
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold"
@@ -228,7 +223,7 @@ function GapRow({
             >
               Recommended phase: {gap.recommendedPhase}
             </Text>
-          </View>
+          </Card>
         </View>
       ) : null}
     </CreatorCard>

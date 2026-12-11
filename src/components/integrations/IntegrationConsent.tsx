@@ -46,6 +46,7 @@ import type {
   IntegrationPermission,
 } from '@/types/integrations';
 import { Icon, iconToneColour, type IconName, type IconTone } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PERMISSION EXPLAINER — §36
@@ -192,13 +193,7 @@ export function ConsentSheet({
         </>
       ) : null}
 
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-        }}
-        className="rounded-2xl border p-3.5 mt-2"
-      >
+      <Card padding="sm" className="mt-2">
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-xs font-semibold leading-relaxed"
@@ -211,7 +206,7 @@ export function ConsentSheet({
         >
           {consent.disconnectSummary}
         </Text>
-      </View>
+      </Card>
     </Sheet>
   );
 }

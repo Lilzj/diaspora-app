@@ -32,6 +32,7 @@ import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/enti
 import { SimulatedFigureBadge } from './MonetizationGapNotice';
 import type { Entitlement } from '@/types/financial';
 import type { UsageLimit } from '@/types/monetization';
+import { Card } from '@/components/Card';
 
 /**
  * What reaching the ceiling actually does, in the member's words.
@@ -85,7 +86,7 @@ export function UsageMeter({ usage, isSimulated = false }: UsageMeterProps) {
     .join('. ');
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={spoken}
@@ -94,8 +95,6 @@ export function UsageMeter({ usage, isSimulated = false }: UsageMeterProps) {
           ? { min: 0, max: usage.limit, now: usage.consumed }
           : undefined
       }
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
     >
       <View className="flex-row items-start justify-between mb-2">
         <View className="flex-1 mr-3">
@@ -165,7 +164,7 @@ export function UsageMeter({ usage, isSimulated = false }: UsageMeterProps) {
           zero nobody measured.
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -188,22 +187,16 @@ export function EntitlementList({
 
   if (entitlements.length === 0) {
     return (
-      <View
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="rounded-2xl border p-4"
-      >
+      <Card>
         <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-semibold leading-relaxed">
           {emptyMessage}
         </Text>
-      </View>
+      </Card>
     );
   }
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border overflow-hidden"
-    >
+    <Card padding="none" className="overflow-hidden">
       {entitlements.map((entitlement, index) => {
         const described = describeEntitlement(entitlement.key);
 
@@ -244,6 +237,6 @@ export function EntitlementList({
           </View>
         );
       })}
-    </View>
+    </Card>
   );
 }

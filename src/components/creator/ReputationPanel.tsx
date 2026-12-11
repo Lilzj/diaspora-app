@@ -26,6 +26,7 @@ import { Icon } from '@/components/Icon';
 import { badgeSourceLabel, toBadgeItem } from '@/config/badges';
 import { useCreatorReputation, usePublicCreatorReputation } from '@/hooks/creator-economy';
 import type { CreatorReputation } from '@/types/creator-economy';
+import { Card } from '@/components/Card';
 
 interface ReputationPanelProps {
   reputation: CreatorReputation;
@@ -43,14 +44,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
   const earnedBadges = reputation.badges.filter((badge) => badge.isEarned).map(toBadgeItem);
 
   return (
-    <View
-      testID={testID ?? 'reputation-panel'}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5 mb-5"
-    >
+    <Card padding="lg" className="mb-5" testID={testID ?? 'reputation-panel'}>
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-xs font-bold uppercase tracking-widest mb-2"
@@ -120,13 +114,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
               accessibilityLabel={`${signal.label}: ${signal.value.toLocaleString()}`}
               className="w-1/2 px-1 mb-2"
             >
-              <View
-                style={{
-                  backgroundColor: tokens.color.surface.background,
-                  borderColor: tokens.color.border.default,
-                }}
-                className="rounded-2xl border px-3 py-2"
-              >
+              <Card variant="inset" padding="none" className="px-3 py-2">
                 <Text
                   style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
                   className="text-base font-bold"
@@ -136,7 +124,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
                 <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold">
                   {signal.label}
                 </Text>
-              </View>
+              </Card>
             </View>
           ))}
         </View>
@@ -198,7 +186,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
           ))}
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -206,18 +194,11 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
 function ReputationState({ text }: { text: string }) {
   const { tokens } = useTheme();
   return (
-    <View
-      testID="reputation-state"
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5 mb-5"
-    >
+    <Card padding="lg" className="mb-5" testID="reputation-state">
       <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold">
         {text}
       </Text>
-    </View>
+    </Card>
   );
 }
 

@@ -17,6 +17,7 @@ import { Button } from '@/components/Button';
 import { useMyModerationCase } from '@/hooks/trust';
 import { useNotification } from '@/providers/notification-provider';
 import { canAppeal, decisionHeadline, longDate } from '@/lib/domain/moderation-case';
+import { Card } from '@/components/Card';
 
 export default function ModerationDecisionScreen() {
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
@@ -57,7 +58,7 @@ export default function ModerationDecisionScreen() {
           ) : null}
 
           {decision.reasonLabel ? (
-            <View className="mt-4 p-4 rounded-2xl bg-surface-card border border-subtle">
+            <Card className="mt-4">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Why</Text>
               <Text className="text-sm text-content-primary mt-1 leading-relaxed">
                 {decision.hiddenAutomatically
@@ -69,7 +70,7 @@ export default function ModerationDecisionScreen() {
                   Diaspora&apos;s note: {decision.note}
                 </Text>
               ) : null}
-            </View>
+            </Card>
           ) : null}
 
           {decision.outcome === 'Remove' && decision.appealDeadline ? (

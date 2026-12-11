@@ -40,6 +40,7 @@ import {
 } from '@/lib/domain/financial-status';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { formatRelativeTime } from '@/utils/format';
+import { Card } from '@/components/Card';
 
 /** How many statement pages to walk looking for a transaction's entries. */
 const MAX_LEDGER_PAGES = 4;
@@ -157,10 +158,7 @@ export default function TransactionDetailScreen() {
         />
 
         {/* Details */}
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-4 mt-4"
-        >
+        <Card className="mt-4">
           <DetailRow label="Type" value={typeLabel} />
           <DetailRow label="Started" value={formatRelativeTime(transaction.occurredAt)} />
           {transaction.completedAt ? (
@@ -178,7 +176,7 @@ export default function TransactionDetailScreen() {
           {transaction.policyVersion ? (
             <DetailRow label="Priced under" value={transaction.policyVersion} mono />
           ) : null}
-        </View>
+        </Card>
 
         {/* Where the money went, entry by entry */}
         {entries.length > 0 ? (
@@ -199,20 +197,14 @@ export default function TransactionDetailScreen() {
                 : `This transaction produced ${entries.length} entries.`}
             </Text>
 
-            <View
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border overflow-hidden"
-            >
+            <Card padding="none" className="overflow-hidden">
               {entries.map((entry) => (
                 <LedgerEntryRow key={entry.entryId} entry={entry} />
               ))}
-            </View>
+            </Card>
           </>
         ) : transaction.entryCount > 0 ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-6"
-          >
+          <Card className="mt-6">
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold leading-relaxed">
               The statement entries for this transaction are further back than this screen loads.
             </Text>
@@ -228,7 +220,7 @@ export default function TransactionDetailScreen() {
                 Open statement
               </Text>
             </TouchableOpacity>
-          </View>
+          </Card>
         ) : null}
 
         {/* A failed transaction moved nothing, and saying so removes the
@@ -280,19 +272,18 @@ function SupportLink() {
   const { tokens } = useTheme();
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="none"
+      className="flex-row items-center px-4 py-3.5"
       onPress={() => router.push('/settings/help')}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel="Get help with this transaction"
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="flex-row items-center rounded-2xl border px-4 py-3.5"
     >
       <Icon name="help-circle-outline" size="sm" tone="secondary" />
       <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold tracking-tight ml-3">
         Something wrong with this?
       </Text>
       <Icon name="chevron-forward" size="xs" tone="muted" />
-    </TouchableOpacity>
+    </Card>
   );
 }

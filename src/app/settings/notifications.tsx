@@ -53,6 +53,7 @@ import { fetchNotificationCategories, notificationKeys } from '@/lib/api/notific
 import { IntegrationErrorNotice } from '@/components/integrations';
 import type { CategoryPreference } from '@/types/notification-preferences';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function NotificationSettingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -189,15 +190,7 @@ export default function NotificationSettingsScreen() {
             {/* B13 says this is always true and the switches misrepresent what
                 they do unless it is shown. Rendered as a statement rather than
                 as a disabled switch, because there is no choice to present. */}
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-2xl border p-4 mb-2.5"
-              accessible
-              accessibilityRole="text"
-            >
+            <Card className="mb-2.5" accessible accessibilityRole="text">
               <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
                 Critical messages always get through
               </Text>
@@ -207,7 +200,7 @@ export default function NotificationSettingsScreen() {
               >
                 A suspension, or a sign-in from a new country, will reach you whatever is set above.
               </Text>
-            </View>
+            </Card>
 
             {/* ── Marketing ─────────────────────────────────────────────── */}
             <Heading title="Marketing" />

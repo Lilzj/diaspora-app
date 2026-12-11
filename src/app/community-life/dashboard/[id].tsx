@@ -256,11 +256,8 @@ export default function OrganizationDashboardScreen() {
                         </View>
 
                         {link.badge ? (
-                          <View
-                            style={{ backgroundColor: tokens.color.primary[500] }}
-                            className="rounded-full min-w-[22px] h-5.5 px-1.5 items-center justify-center mr-2"
-                          >
-                            <Text className="text-white text-[11px] font-bold">{link.badge}</Text>
+                          <View className="rounded-full min-w-[22px] h-5.5 px-1.5 items-center justify-center mr-2 bg-surface-muted">
+                            <Text className="text-content-primary text-[11px] font-bold">{link.badge}</Text>
                           </View>
                         ) : null}
 

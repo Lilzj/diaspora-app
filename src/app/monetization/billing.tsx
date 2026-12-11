@@ -65,6 +65,7 @@ import {
   presentPaymentStatus,
   presentTransactionStatus,
 } from '@/lib/domain/financial-status';
+import { Card } from '@/components/Card';
 
 /** Stable, so a list with no invoices to draw is the same empty list on every render. */
 const NO_INVOICES: InvoiceRow[] = [];
@@ -198,10 +199,7 @@ export default function BillingScreen() {
                 }}
               >
                 {upcoming.charges.length > 0 ? (
-                  <View
-                    style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                    className="rounded-2xl border overflow-hidden"
-                  >
+                  <Card padding="none" className="overflow-hidden">
                     {upcoming.charges.map((charge, index) => {
                       // `willRenew: false` inverts what every field on the row means:
                       // the amount is zero and the date is when **access ends**, not
@@ -252,21 +250,19 @@ export default function BillingScreen() {
                         </View>
                       );
                     })}
-                  </View>
+                  </Card>
                 ) : subscription?.currentPeriodEnd ? (
                   // The fallback, and it is now a narrower case than it was. The
                   // upcoming-charges route answers for a subscription the platform can
                   // price; an empty list next to a live `currentPeriodEnd` means it
                   // could not, so the served date is shown without an amount rather
                   // than a figure this screen invented.
-                  <View
+                  <Card
                     accessible
                     accessibilityRole="text"
                     accessibilityLabel={`Your plan ${
                       subscription.cancelAtPeriodEnd ? 'ends' : 'renews'
                     } on ${new Date(subscription.currentPeriodEnd).toLocaleDateString()}. Diaspora cannot show the amount in advance yet.`}
-                    style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                    className="rounded-2xl border p-4"
                   >
                     <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold leading-relaxed">
                       Your plan {subscription.cancelAtPeriodEnd ? 'ends' : 'renews'} on{' '}
@@ -279,7 +275,7 @@ export default function BillingScreen() {
                       Diaspora cannot show the exact amount in advance yet — a discount or a price change can
                       affect it.
                     </Text>
-                  </View>
+                  </Card>
                 ) : null}
               </ListState>
             </MonetizationSection>
@@ -314,10 +310,7 @@ export default function BillingScreen() {
                   message: 'When you subscribe to a plan or promote something, the charge appears here.',
                 }}
               >
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border overflow-hidden"
-                >
+                <Card padding="none" className="overflow-hidden">
                   {billing.charges.map((charge, index) => {
                     const status = presentTransactionStatus(charge.status);
 
@@ -382,17 +375,14 @@ export default function BillingScreen() {
                       </TouchableOpacity>
                     );
                   })}
-                </View>
+                </Card>
               </ListState>
             </MonetizationSection>
 
             {/* 4 — Refunds. Real, read-only: issuing one is staff-only on the wire. */}
             {refunds.length > 0 ? (
               <MonetizationSection title="Refunds">
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border overflow-hidden"
-                >
+                <Card padding="none" className="overflow-hidden">
                   {refunds.slice(0, 5).map((entry, index) => (
                     <TouchableOpacity
                       key={entry.refund.refundId}
@@ -422,7 +412,7 @@ export default function BillingScreen() {
                       </Text>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </Card>
               </MonetizationSection>
             ) : null}
 
@@ -474,10 +464,7 @@ export default function BillingScreen() {
                   title: 'No payment provider is set up here at the moment, so nothing can be bought right now.',
                 }}
               >
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border overflow-hidden"
-                >
+                <Card padding="none" className="overflow-hidden">
                   {(capabilities.data?.supportedMethods ?? []).map((method, index) => {
                     const described = describePaymentMethod(method);
                     return (
@@ -509,7 +496,7 @@ export default function BillingScreen() {
                       </View>
                     );
                   })}
-                </View>
+                </Card>
               </ListState>
 
               <Text

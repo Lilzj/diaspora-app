@@ -73,6 +73,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { formatRelativeTime } from '@/utils/format';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { PayoutDestination } from '@/types/financial';
+import { Card } from '@/components/Card';
 
 function presentWithdrawalStatus(status: string): StatusPresentation {
   switch (status) {
@@ -269,9 +270,8 @@ export default function WithdrawScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
         <View className="px-5 pt-6">
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-5"
+          <Card
+            padding="lg"
             accessible
             accessibilityLabel="Withdrawals are not available yet. Your balance is safe and you can still spend it here."
           >
@@ -285,7 +285,7 @@ export default function WithdrawScreen() {
               This community cannot send money out at the moment. Your balance is safe and you can
               still spend it here.
             </Text>
-          </View>
+          </Card>
         </View>
       </SafeAreaView>
     );
@@ -334,14 +334,11 @@ export default function WithdrawScreen() {
             }
           />
 
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-4"
-          >
+          <Card className="mt-4">
             <ReviewRow label="Taken from your wallet" value={withdrawal.gross} />
             <ReviewRow label="Fee" value={withdrawal.fee} />
             <ReviewRow label="Arriving" value={withdrawal.net} emphasis />
-          </View>
+          </Card>
 
           <Button
             label="Back to wallet"
@@ -370,12 +367,9 @@ export default function WithdrawScreen() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
 
         {wallet ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-5"
-          >
+          <Card className="mt-5">
             <WalletBalanceInline wallet={wallet} />
-          </View>
+          </Card>
         ) : null}
 
         <View className="mt-6">
@@ -483,16 +477,13 @@ export default function WithdrawScreen() {
         {/* The arithmetic, shown before confirmation rather than discovered on
             the receipt. Computed on integer minor units, never on floats. */}
         {amount && netAmount && fee && limits && !amountError ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-6"
-          >
+          <Card className="mt-6">
             <ReviewRow label="You withdraw" value={amount} />
             <ReviewRow label="Fee" value={fee} />
             <View style={{ borderTopColor: tokens.color.border.default }} className="border-t mt-1 pt-1">
               <ReviewRow label="Arriving in your account" value={netAmount} emphasis />
             </View>
-          </View>
+          </Card>
         ) : null}
 
         {error ? (

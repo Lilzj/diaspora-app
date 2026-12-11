@@ -20,6 +20,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
+import { Card } from '@/components/Card';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { getProviderStatus } from '@/lib/maps/providers/registry';
 import { describeMapConfiguration, getMapFeatureFlags } from '@/config/map-config';
@@ -228,21 +229,6 @@ export default function MapDiagnosticsScreen() {
             ))
           : null}
       </ScrollView>
-    </View>
-  );
-}
-
-function Card({ children }: { children: React.ReactNode }) {
-  const { tokens } = useTheme();
-  return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
-      {children}
     </View>
   );
 }

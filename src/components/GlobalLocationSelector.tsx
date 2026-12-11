@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  ActivityIndicator,
-  ScrollView,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { Button } from '@/components/Button';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
@@ -29,6 +20,7 @@ import { ListState } from '@/components/ListState';
 import { useSavedPlaces, useSavePlace } from '@/hooks/saved-places';
 import { DEFAULT_SAVED_LABELS } from '@/lib/location/saved-places';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface GlobalLocationSelectorProps {
   visible: boolean;
@@ -222,7 +214,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           </View>
 
           {/* Active Context Banner */}
-          <View className="bg-surface-background rounded-2xl p-4 border border-faint flex-row items-center mb-5 justify-between">
+          <Card variant="inset" className="flex-row items-center mb-5 justify-between">
             <View className="flex-row items-center flex-1 pr-3">
               <Text className="text-2xl mr-3">{activeLocation.flag}</Text>
               <View className="flex-1">
@@ -236,7 +228,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
               <View className="w-1.5 h-1.5 bg-success-default rounded-full mr-1.5" />
               <Text className="text-[11px] font-bold text-success-default uppercase">ACTIVE</Text>
             </View>
-          </View>
+          </Card>
 
           {/* Auto-detect & Travel Mode actions */}
           <View className="flex-row items-center justify-between mb-5 gap-3">
@@ -250,7 +242,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
               onPress={handleGPSDetect}
             />
 
-            <View className="bg-surface-background border border-subtle h-12 rounded-xl px-4 flex-row items-center gap-3">
+            <Card variant="inset" padding="none" className="h-12 px-4 flex-row items-center gap-3">
               <View className="flex-row items-center mr-1">
                 <Icon name="airplane" size="xs" tone={store.travelMode ? 'primary' : 'muted'} />
                 <Text className="text-xs font-bold text-content-primary ml-1.5">Travel Mode</Text>
@@ -260,29 +252,30 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                 onValueChange={handleTravelToggle}
                 accessibilityLabel="Travel Mode"
               />
-            </View>
+            </Card>
           </View>
 
           {gpsError && (
-            <View className="bg-surface-muted border border-subtle p-3 rounded-xl mb-4 flex-row items-center">
+            <Card variant="inset" padding="sm" className="mb-4 flex-row items-center">
               <Icon name="alert-circle" size="xs" tone="error" />
               <Text className="text-xs font-bold text-error-default ml-2 flex-1">{gpsError}</Text>
               {/* Android shows its permission dialog only so many times; after
                   that, Settings is the only way to grant it. */}
               {useLocationStore.getState().permissionStatus === 'denied' ? (
-                <TouchableOpacity
+                <Card
+                  padding="none"
+                  className="ml-2 px-3 py-1.5"
                   onPress={() => {
                     // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require
                     const { resolveLocationPermissionProvider } = require('@/lib/maps/providers/device-location');
                     void resolveLocationPermissionProvider().openSettings();
                   }}
                   accessibilityRole="button"
-                  className="ml-2 bg-surface-card px-3 py-1.5 rounded-lg"
                 >
                   <Text className="text-xs font-bold text-error-default">Open Settings</Text>
-                </TouchableOpacity>
+                </Card>
               ) : null}
-            </View>
+            </Card>
           )}
 
           {/* Search Input */}
@@ -416,14 +409,16 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                             <Icon name="trash-outline" size="xs" tone="error" />
                           </TouchableOpacity>
                         ) : (
-                          <TouchableOpacity
+                          <Card
+                            variant="inset"
+                            padding="none"
+                            className="px-3 py-1.5"
                             onPress={() => void writing.save(key, activeLocation)}
                             accessibilityRole="button"
                             accessibilityLabel={`Save where you are now as ${key}`}
-                            className="bg-surface-muted border border-subtle px-3 py-1.5 rounded-lg active:bg-subtle"
                           >
                             <Text className="text-[11px] font-bold text-content-secondary uppercase">SAVE ACTIVE</Text>
-                          </TouchableOpacity>
+                          </Card>
                         )}
                       </View>
                     );

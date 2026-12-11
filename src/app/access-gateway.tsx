@@ -15,6 +15,7 @@ import { Icon } from '@/components/Icon';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useNotification } from '@/providers/notification-provider';
 import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
+import { Card } from '@/components/Card';
 
 export default function AccessGatewayScreen() {
   const tokens = useThemeTokens();
@@ -196,7 +197,7 @@ export default function AccessGatewayScreen() {
     ];
 
     return (
-      <View className="bg-surface-background border border-faint rounded-3xl p-5 mb-6">
+      <Card variant="inset" padding="lg" className="mb-6">
         <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-4">Review Progress Tracker</Text>
         <View className="space-y-4">
           {steps.map((step, idx) => {
@@ -269,7 +270,7 @@ export default function AccessGatewayScreen() {
             );
           })}
         </View>
-      </View>
+      </Card>
     );
   };
 
@@ -284,9 +285,9 @@ export default function AccessGatewayScreen() {
             <Text className="text-sm font-bold text-content-primary">{user?.fullName}</Text>
           </View>
         </View>
-        <TouchableOpacity onPress={handleLogout} className="px-3 py-1.5 rounded-xl border border-error-default bg-surface-muted">
+        <Card variant="inset" padding="none" className="px-3 py-1.5" onPress={handleLogout}>
           <Text className="text-xs font-bold text-error-default">Sign Out</Text>
-        </TouchableOpacity>
+        </Card>
       </View>
 
       {/* The appeal/more-information states put a multiline field at the
@@ -314,7 +315,7 @@ export default function AccessGatewayScreen() {
 
             {/* Submitted Info Snapshot */}
             {diasporaVerification && (
-              <View className="bg-surface-card border border-subtle rounded-3xl p-5 mb-8 shadow-sm">
+              <Card padding="lg" className="mb-8">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-3">Submitted Application details</Text>
                 <View className="space-y-2">
                   <View className="flex-row justify-between py-1.5 border-b border-faint">
@@ -343,7 +344,7 @@ export default function AccessGatewayScreen() {
                     </Text>
                   </View>
                 </View>
-              </View>
+              </Card>
             )}
 
             <Button
@@ -385,7 +386,7 @@ export default function AccessGatewayScreen() {
 
             {/* Appeal status tracking */}
             {isAppealInFlight ? (
-              <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
+              <Card variant="inset" padding="lg" className="mb-8">
                 <View className="flex-row items-center gap-1">
                   <Icon name="hourglass-outline" size="xs" tone="warning" />
                   <Text className="text-xs font-bold text-warning-default">Appeal Under Review</Text>
@@ -393,7 +394,7 @@ export default function AccessGatewayScreen() {
                 <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                   Your priority appeal has been submitted and is currently inside the safety review queue. We will notify you once reviewed.
                 </Text>
-              </View>
+              </Card>
             ) : (
               <View className="space-y-3 mb-8">
                 <Button label="Upload Again" variant="primary" onPress={handleRetryUpload} />
@@ -401,7 +402,7 @@ export default function AccessGatewayScreen() {
                 {!showAppealForm ? (
                   <Button label="File an Appeal" variant="ghost" onPress={() => setShowAppealForm(true)} />
                 ) : (
-                  <View className="bg-surface-card border border-subtle rounded-3xl p-5 mt-4">
+                  <Card padding="lg" className="mt-4">
                     <Text className="text-sm font-bold text-content-strong mb-3">Submit Appeal Request</Text>
                     
                     <Text className="text-xs text-content-faint font-bold uppercase mb-2">Appeal Explanation</Text>
@@ -436,7 +437,7 @@ export default function AccessGatewayScreen() {
                       />
                       <Button label="Send appeal" onPress={handleAppealSubmit} className="flex-1" fullWidth={false} />
                     </View>
-                  </View>
+                  </Card>
                 )}
               </View>
             )}
@@ -466,7 +467,7 @@ export default function AccessGatewayScreen() {
               </Text>
             </View>
 
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+            <Card variant="inset" padding="lg" className="mb-6">
               <Text className="text-xs font-bold text-content-strong mb-2">Appeal Details Status</Text>
               <Text className="text-xs text-content-tertiary leading-relaxed">
                 Status: <Text className="font-bold text-warning-default">Pending Safety Check</Text>
@@ -474,7 +475,7 @@ export default function AccessGatewayScreen() {
               <Text className="text-xs text-content-tertiary leading-relaxed mt-2">
                 "Our safety and compliance board is reviewing your submitted documents and explanation details."
               </Text>
-            </View>
+            </Card>
 
             <Button
               label="Explore Diaspora (Limited Access)"
@@ -506,7 +507,7 @@ export default function AccessGatewayScreen() {
                 not shown yet. Since 7 Nov the server sends the reason, what the
                 staff member wrote, and the end date (a dated suspension now ends
                 on its own), and this box shows exactly those. */}
-            <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mb-8">
+            <Card variant="inset" padding="lg" className="mb-8">
               <Text className="text-xs font-bold text-content-tertiary uppercase tracking-wider mb-2">Why</Text>
               {access?.reasonLabel ? (
                 <Text className="text-xs text-content-primary leading-relaxed">
@@ -533,20 +534,20 @@ export default function AccessGatewayScreen() {
                   : 'It has no end date.'}{' '}
                 If you think it is a mistake, appeal below and a person on the Diaspora team will review it.
               </Text>
-            </View>
+            </Card>
 
             <View className="space-y-3 mb-8">
               {suspensionAppealSent ? (
-                <View className="bg-surface-background border border-subtle rounded-3xl p-5">
+                <Card variant="inset" padding="lg">
                   <Text className="text-xs font-bold text-warning-default">Appeal sent</Text>
                   <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                     Your appeal is with the Diaspora team. A person will review it.
                   </Text>
-                </View>
+                </Card>
               ) : !showAppealForm ? (
                 <Button label="Appeal this suspension" variant="primary" onPress={() => setShowAppealForm(true)} />
               ) : (
-                <View className="bg-surface-card border border-subtle rounded-3xl p-5 mt-4">
+                <Card padding="lg" className="mt-4">
                   <Text className="text-sm font-bold text-content-strong mb-3">Appeal this suspension</Text>
 
                   <Text className="text-xs text-content-faint font-bold uppercase mb-2">Why it is a mistake</Text>
@@ -577,7 +578,7 @@ export default function AccessGatewayScreen() {
                       fullWidth={false}
                     />
                   </View>
-                </View>
+                </Card>
               )}
             </View>
           </View>

@@ -5,6 +5,7 @@ import { Tutorial } from '@/types/explore';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { fixedColours } from '@/design-system';
+import { Card } from '@/components/Card';
 
 interface TutorialCardProps {
   tutorial: Tutorial;
@@ -45,9 +46,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
 
   if (variant === 'grid') {
     return (
-      <View
-        className="bg-surface-card border border-subtle rounded-3xl overflow-hidden shadow-sm flex-col w-[170px] m-1.5 relative"
-      >
+      <Card padding="none" className="overflow-hidden flex-col w-[170px] m-1.5 relative">
         {/* Sibling 1: Absolute fill pressable for the whole card click */}
         <Pressable
           onPress={handlePress}
@@ -110,15 +109,13 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
         >
           <Icon name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size="xs" tone="primary" />
         </TouchableOpacity>
-      </View>
+      </Card>
     );
   }
 
   // List Layout variant
   return (
-    <View
-      className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3 flex-row items-center justify-between shadow-sm relative"
-    >
+    <Card className="mb-3 flex-row items-center justify-between relative">
       {/* Sibling 1: Absolute fill pressable for the whole card click */}
       <Pressable
         onPress={handlePress}
@@ -163,7 +160,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
       >
         <Icon name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size="xs" tone="primary" />
       </TouchableOpacity>
-    </View>
+    </Card>
   );
 };
 

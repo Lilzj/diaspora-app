@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image } from 'react-native';
 import { Icon } from './Icon';
+import { Card } from '@/components/Card';
 
 interface ReviewCardProps {
   reviewerName: string;
@@ -12,7 +13,7 @@ interface ReviewCardProps {
 
 export function ReviewCard({ reviewerName, reviewerAvatar, rating, body, date }: ReviewCardProps) {
   return (
-    <View className="bg-surface-card rounded-xl p-4 mb-3 border border-faint">
+    <Card className="mb-3">
       <View className="flex-row items-center mb-3">
         <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-3">
           {reviewerAvatar ? (
@@ -38,6 +39,6 @@ export function ReviewCard({ reviewerName, reviewerAvatar, rating, body, date }:
         </View>
       </View>
       {body && <Text className="text-content-secondary text-sm leading-relaxed">{body}</Text>}
-    </View>
+    </Card>
   );
 }

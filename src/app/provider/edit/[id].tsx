@@ -57,6 +57,7 @@ import {
 import type { LocalFile } from '@/types/media';
 import { palettes } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 interface ServiceRow {
   /** Null for a row the owner is adding. */
@@ -377,17 +378,18 @@ export default function EditProviderScreen() {
           testID="provider-edit-town"
         />
         <Input label="Street address (optional)" value={addressLine} onChangeText={setAddressLine} className="mb-4" />
-        <TouchableOpacity
+        <Card
+          padding="none"
+          className="self-start flex-row items-center px-4 py-2.5 mb-1"
           disabled={isPinning}
           onPress={() => void pinFromDevice()}
           accessibilityRole="button"
-          className="self-start flex-row items-center px-4 py-2.5 rounded-2xl bg-surface-card border border-subtle mb-1"
         >
           <Icon name="locate-outline" size="xs" tone="secondary" />
           <Text className="text-xs font-bold text-content-secondary ml-2">
             {isPinning ? 'Finding you…' : "I'm at the business: use my location"}
           </Text>
-        </TouchableOpacity>
+        </Card>
         {pinNote ? <Text className="text-xs text-content-muted mb-2">{pinNote}</Text> : null}
 
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Photos</Text>
@@ -436,7 +438,7 @@ export default function EditProviderScreen() {
         <CurrencyNote currency={memberCurrency} />
         {services.map((row, index) =>
           row.removed ? null : (
-            <View key={row.serviceId ?? `new-${index}`} className="bg-surface-card border border-subtle rounded-2xl p-3 mb-3">
+            <Card padding="sm" className="mb-3" key={row.serviceId ?? `new-${index}`}>
               <Input label="Item or service" value={row.name} onChangeText={(value) => updateRow(index, { name: value })} className="mb-4" />
               <View className="flex-row">
                 <View className="flex-1 mr-2">
@@ -449,16 +451,17 @@ export default function EditProviderScreen() {
               <TouchableOpacity onPress={() => updateRow(index, { removed: true })} accessibilityRole="button" className="self-start">
                 <Text className="text-xs font-bold text-error-default">Remove this item</Text>
               </TouchableOpacity>
-            </View>
+            </Card>
           )
         )}
-        <TouchableOpacity
+        <Card
+          padding="none"
+          className="self-start px-4 py-2.5 mb-6"
           onPress={() => setServices((rows) => [...rows, { serviceId: null, name: '', minPrice: '', maxPrice: '', removed: false }])}
           accessibilityRole="button"
-          className="self-start px-4 py-2.5 rounded-2xl bg-surface-card border border-subtle mb-6"
         >
           <Text className="text-xs font-bold text-content-secondary">+ Add an item</Text>
-        </TouchableOpacity>
+        </Card>
 
         {missing.length > 0 ? (
           <Text accessibilityRole="alert" className="text-xs font-bold text-error-default mb-3">

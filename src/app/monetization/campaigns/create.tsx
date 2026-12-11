@@ -72,6 +72,7 @@ import type {
   CampaignCreative,
   CampaignObjective,
 } from '@/types/monetization-gaps';
+import { Card } from '@/components/Card';
 
 // ── There is no placement step ─────────────────────────────────────────────
 //
@@ -405,10 +406,7 @@ export default function CreateCampaignScreen() {
           <View style={{ gap: 20 }}>
             <CampaignCreativePreview creative={creative} placementLabel='the home feed, search and directories' />
 
-            <View
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border p-4"
-            >
+            <Card>
               <ReviewRow label="Name" value={name} />
               <ReviewRow label="Goal" value={describeObjective(objective).label} />
               <ReviewRow label="Judged by" value={describeObjective(objective).leadMetric} />
@@ -429,7 +427,7 @@ export default function CreateCampaignScreen() {
                 value={parsedBudget ? pricing.format(parsedBudget) : '—'}
                 emphasise
               />
-            </View>
+            </Card>
 
             <View
               accessible

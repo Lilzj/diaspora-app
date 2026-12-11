@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Card } from '@/components/Card';
 
 interface VersionChangesProps {
   versionNumber: number;
@@ -25,7 +26,7 @@ export function VersionChanges({
   if (changeSummary.length === 0) return null;
 
   return (
-    <View className="bg-surface-background rounded-xl p-4">
+    <Card variant="inset">
       <View className="flex-row items-center justify-between mb-2">
         <Text className="text-sm font-semibold text-content-primary">
           Version {versionNumber} · {date}
@@ -46,6 +47,6 @@ export function VersionChanges({
           <Text className="text-xs text-primary-500 font-medium">View all versions</Text>
         </TouchableOpacity>
       )}
-    </View>
+    </Card>
   );
 }

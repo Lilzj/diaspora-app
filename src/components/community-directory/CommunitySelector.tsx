@@ -43,6 +43,7 @@ import {
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon, type IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ListState } from '@/components/ListState';
@@ -443,7 +444,6 @@ function ModeRow({
   isActive: boolean;
   onPress: () => void;
 }) {
-  const { tokens } = useTheme();
   const label = communityModeLabel(mode, count);
 
   const icon: IconName =
@@ -453,30 +453,17 @@ function ModeRow({
         ? 'star-outline'
         : 'bookmarks-outline';
 
+  // One scope of several: the chosen one takes the selection edge and its radio.
   return (
-    <TouchableOpacity
-      accessible
-      accessibilityRole="button"
-      accessibilityState={{ selected: isActive }}
-      accessibilityLabel={`${label}${isActive ? ', currently selected' : ''}`}
+    <ChoiceCard
+      title={label}
+      icon={icon}
+      selected={isActive}
       onPress={onPress}
-      activeOpacity={0.7}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isActive ? tokens.color.selection.indicator : tokens.color.border.default,
-      }}
-      className="flex-row items-center rounded-2xl border-2 p-3 mb-2"
+      accessibilityLabel={`${label}${isActive ? ', currently selected' : ''}`}
+      className="mb-2"
       testID={`community-mode-row-${mode}`}
-    >
-      <Icon name={icon} size="xs" tone={isActive ? 'primary' : 'secondary'} />
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-sm font-bold ml-3 flex-1"
-      >
-        {label}
-      </Text>
-      {isActive ? <Icon name="checkmark" size="sm" tone="selection-control" /> : null}
-    </TouchableOpacity>
+    />
   );
 }
 

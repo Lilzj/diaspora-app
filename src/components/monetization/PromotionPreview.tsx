@@ -23,6 +23,7 @@ import { useTheme } from '@/design-system';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import type { PromotionOption, PromotionTarget } from '@/types/monetization';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export interface PromotionPreviewProps {
   target: PromotionTarget;
@@ -46,7 +47,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
     : 'Starts as soon as the payment clears';
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="summary"
       accessibilityLabel={[
@@ -55,8 +56,6 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
         `${startPhrase}. ${endsPhrase}.`,
         `Shown ${option.priorityWeight} times as often as normal.`,
       ].join(' ')}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
     >
       <Text
         style={{ color: tokens.color.text.secondary }}
@@ -69,11 +68,12 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
 
       {/* The schematic. Two neutral rows and the member's own subject in the
           promoted slot, so the position is legible without claiming a render. */}
-      <View
+      <Card
+        variant="inset"
+        padding="sm"
+        className="mb-4"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ backgroundColor: tokens.color.surface.background, borderColor: tokens.color.border.default }}
-        className="rounded-xl border p-3 mb-4"
       >
         <View
           style={{
@@ -111,7 +111,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-1">
           Other {target.plural}
         </Text>
-      </View>
+      </Card>
 
       <View style={{ gap: 2 }}>
         <PreviewFact icon={kind.icon} text={kind.where} />
@@ -126,7 +126,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
           <PreviewFact icon="information-circle-outline" text="This one cannot be repeated on the same item." />
         )}
       </View>
-    </View>
+    </Card>
   );
 }
 

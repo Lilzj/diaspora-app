@@ -31,6 +31,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import { BACKEND_GAPS } from '@/config/financial-gaps';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /** What genuinely protects a transaction on this platform today. */
 const REAL_PROTECTIONS = [
@@ -120,13 +121,7 @@ export default function ProtectionScreen() {
 
         <View style={{ gap: 10 }}>
           {REAL_PROTECTIONS.map((item) => (
-            <View
-              key={item.title}
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border p-4"
-              accessible
-              accessibilityLabel={`${item.title}. ${item.body}`}
-            >
+            <Card key={item.title} accessible accessibilityLabel={`${item.title}. ${item.body}`}>
               <View className="flex-row items-center mb-2">
                 <Icon name={item.icon as IconName} size="xs" tone="primary" />
                 <Text
@@ -158,7 +153,7 @@ export default function ProtectionScreen() {
                   </Text>
                 </TouchableOpacity>
               ) : null}
-            </View>
+            </Card>
           ))}
         </View>
 
@@ -166,10 +161,7 @@ export default function ProtectionScreen() {
             reading this screen while building the next backend phase is exactly
             who needs to know what is absent. */}
         {typeof __DEV__ !== 'undefined' && __DEV__ ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-8"
-          >
+          <Card className="mt-8">
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest mb-2"
@@ -188,7 +180,7 @@ export default function ProtectionScreen() {
                 · {line}
               </Text>
             ))}
-          </View>
+          </Card>
         ) : null}
       </ScrollEndScrollView>
     </SafeAreaView>

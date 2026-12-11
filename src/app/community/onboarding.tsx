@@ -58,6 +58,7 @@ import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Toggle } from '@/components/Toggle';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 type StepKey =
   | 'welcome'
@@ -236,13 +237,7 @@ export default function CommunityOnboardingScreen() {
             body="This helps us suggest communities with people near you. It is not the same as your community, and we do not assume one from the other."
             icon="location-outline"
           >
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-2xl border p-3"
-            >
+            <Card padding="sm" className="flex-row items-center">
               <Text className="text-2xl">{activeLocation.flag}</Text>
               <View className="flex-1 ml-3">
                 <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
@@ -265,7 +260,7 @@ export default function CommunityOnboardingScreen() {
                   Change
                 </Text>
               </TouchableOpacity>
-            </View>
+            </Card>
           </StepBody>
         ) : null}
 
@@ -435,17 +430,13 @@ export default function CommunityOnboardingScreen() {
               digest you have already chosen still apply.
             </Text>
 
-            <TouchableOpacity
+            <Card
+              padding="sm"
+              className="flex-row items-center"
               accessible
               accessibilityRole="button"
               accessibilityLabel="Open detailed community notification settings"
               onPress={() => router.push('/community/settings')}
-              activeOpacity={0.8}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-2xl border p-3"
             >
               <Icon name="options-outline" size="xs" tone="secondary" />
               <Text
@@ -455,7 +446,7 @@ export default function CommunityOnboardingScreen() {
                 Set these in detail
               </Text>
               <Icon name="chevron-forward" size="xs" tone="muted" />
-            </TouchableOpacity>
+            </Card>
           </StepBody>
         ) : null}
 
@@ -570,13 +561,7 @@ function PreferenceSwitch({
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="flex-row items-center rounded-2xl border p-3 mb-2"
-    >
+    <Card padding="sm" className="flex-row items-center mb-2">
       <View className="flex-1 pr-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
           {label}
@@ -594,6 +579,6 @@ function PreferenceSwitch({
         accessibilityLabel={label}
         accessibilityHint={hint}
       />
-    </View>
+    </Card>
   );
 }

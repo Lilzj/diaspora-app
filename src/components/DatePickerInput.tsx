@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, FlatList, ScrollView } from 'react-native
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
 
 interface DatePickerInputProps {
   label: string;
@@ -129,16 +130,16 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
     <View className="mb-4 w-full">
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">{label}</Text>
       
-      <TouchableOpacity
+      <Card
+        variant="inset"
+        className="flex-row justify-between items-center h-14"
         onPress={openDatePicker}
-        activeOpacity={0.7}
-        className="flex-row justify-between items-center bg-surface-background border border-subtle rounded-2xl p-4 h-14 active:bg-surface-muted"
       >
         <Text className={`text-sm font-semibold ${value ? 'text-content-strong' : 'text-content-faint'}`}>
           {value || placeholder}
         </Text>
         <Icon name="calendar-outline" size="xs" tone="muted" />
-      </TouchableOpacity>
+      </Card>
 
       <Dialog
         visible={modalVisible}

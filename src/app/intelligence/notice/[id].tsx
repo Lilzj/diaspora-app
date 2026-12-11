@@ -5,7 +5,7 @@
 // a government's. The source link is optional and shown when the admin gave one.
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -26,6 +26,7 @@ import {
 import { useContentComments, useContentEngagement, useReact } from '@/hooks/community-social';
 import { useNotification } from '@/providers/notification-provider';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 function day(iso: string | null): string | null {
   if (!iso) return null;
@@ -82,9 +83,9 @@ export default function NoticeScreen() {
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
           {error ?? 'It may have been withdrawn or replaced.'}
         </Text>
-        <TouchableOpacity onPress={() => backOr()} className="mt-6 bg-surface-muted px-4 py-2.5 rounded-xl">
+        <Card variant="inset" padding="none" className="mt-6 px-4 py-2.5" onPress={() => backOr()}>
           <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
-        </TouchableOpacity>
+        </Card>
       </SafeAreaView>
     );
   }
@@ -138,15 +139,15 @@ export default function NoticeScreen() {
             ) : null}
 
             {notice.sourceUrl ? (
-              <TouchableOpacity
+              <Card
+                className="items-center"
                 onPress={() => void Linking.openURL(notice.sourceUrl as string)}
                 accessibilityRole="link"
-                className="bg-surface-card border border-subtle rounded-2xl p-4 items-center"
               >
                 <Text className="text-xs font-bold text-content-secondary uppercase tracking-widest">
                   Read the source
                 </Text>
-              </TouchableOpacity>
+              </Card>
             ) : null}
 
             {engagement.data ? (

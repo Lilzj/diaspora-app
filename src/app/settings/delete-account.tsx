@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -15,7 +15,7 @@ import {
   previewAccountDeletion,
   type AccountErasureReceipt,
 } from '@/lib/api/privacy-api';
-import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /**
  * Delete Account.
@@ -105,23 +105,27 @@ export default function DeleteAccountScreen() {
           className="flex-1 px-4 pt-4"
           contentContainerStyle={{ paddingBottom: bottomInset }}
         >
-          <View className="bg-surface-card rounded-xl p-4 mb-4">
+          <Card className="mb-4">
             <Text className="text-content-primary font-semibold mb-1">Your account is gone</Text>
             <Text className="text-content-muted text-sm leading-5">
               Everything that named you has been removed. This is what happened, and it is the
               last time this account will be shown it.
             </Text>
-          </View>
+          </Card>
 
           {receipt.results.map((result, index) => (
-            <View key={`${result.module}-${result.dataSet}-${index}`} className="bg-surface-card rounded-xl px-4 py-3 mb-2">
+            <Card
+              padding="none"
+              className="px-4 py-3 mb-2"
+              key={`${result.module}-${result.dataSet}-${index}`}
+            >
               <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
               <Text className="text-content-faint text-xs mt-0.5">{result.module}</Text>
-            </View>
+            </Card>
           ))}
 
           {receipt.failures.length > 0 && (
-            <View className="bg-surface-card rounded-xl p-4 mt-2">
+            <Card className="mt-2">
               <Text className="text-error-default font-medium mb-1">
                 Some parts could not be completed
               </Text>
@@ -129,7 +133,7 @@ export default function DeleteAccountScreen() {
                 {receipt.failures.join(' · ')}. Contact support quoting this account so the rest can
                 be finished.
               </Text>
-            </View>
+            </Card>
           )}
 
           <Button label="Done" size="lg" className="mt-6" onPress={onFinish} />
@@ -146,13 +150,13 @@ export default function DeleteAccountScreen() {
         className="flex-1 px-4 pt-4"
         contentContainerStyle={{ paddingBottom: bottomInset }}
       >
-        <View className="bg-surface-card rounded-xl p-4 mb-4">
+        <Card className="mb-4">
           <Text className="text-error-default font-semibold mb-1">This cannot be undone</Text>
           <Text className="text-content-muted text-sm leading-5">
             You will be signed out everywhere and you will not be able to sign in again with this
             number.
           </Text>
-        </View>
+        </Card>
 
         {!preview && !error && (
           <View className="items-center py-8">
@@ -168,14 +172,18 @@ export default function DeleteAccountScreen() {
             </Text>
 
             {preview.results.map((result, index) => (
-              <View key={`${result.module}-${result.dataSet}-${index}`} className="bg-surface-card rounded-xl px-4 py-3 mb-2">
+              <Card
+                padding="none"
+                className="px-4 py-3 mb-2"
+                key={`${result.module}-${result.dataSet}-${index}`}
+              >
                 <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
                 <Text className="text-content-faint text-xs mt-0.5">{result.module}</Text>
-              </View>
+              </Card>
             ))}
 
             {preview.modulesWithoutErasureProvider.length > 0 && (
-              <View className="bg-surface-card rounded-xl p-4 mt-2 mb-4">
+              <Card className="mt-2 mb-4">
                 <Text className="text-content-primary font-medium mb-1">
                   What this does not reach yet
                 </Text>
@@ -188,7 +196,7 @@ export default function DeleteAccountScreen() {
                 <Text className="text-content-faint text-xs mt-2 leading-5">
                   {preview.modulesWithoutErasureProvider.join(' · ')}
                 </Text>
-              </View>
+              </Card>
             )}
 
             <Text className="text-content-faint text-xs uppercase tracking-wider px-1 mt-4 mb-2">
@@ -216,26 +224,16 @@ export default function DeleteAccountScreen() {
 
             {error && <Text className="text-error-default text-sm mt-3">{error}</Text>}
 
-            <Pressable
+            <Button
+              label="Delete my account"
+              variant="danger"
+              size="lg"
+              className="mt-6"
               onPress={onDelete}
               disabled={!canSubmit}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !canSubmit }}
+              isLoading={busy}
               accessibilityLabel="Delete my account permanently"
-              className={`rounded-xl py-4 items-center mt-6 ${
-                canSubmit ? 'bg-error-solid' : 'bg-surface-muted'
-              }`}
-            >
-              {busy ? (
-                <ActivityIndicator color={fixedColours.white} />
-              ) : (
-                <Text
-                  className={`font-semibold ${canSubmit ? 'text-white' : 'text-content-faint'}`}
-                >
-                  Delete my account
-                </Text>
-              )}
-            </Pressable>
+            />
           </>
         )}
 

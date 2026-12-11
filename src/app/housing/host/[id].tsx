@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, ActivityIndicator, Linking } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -42,6 +42,7 @@ import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 export default function LandlordProfileScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -269,34 +270,40 @@ export default function LandlordProfileScreen() {
                 />
               ) : null}
               {landlord.phoneNumber ? (
-                <TouchableOpacity
+                <Card
+                  variant="inset"
+                  padding="none"
+                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 py-3 items-center"
                   onPress={() => Linking.openURL(`tel:${landlord.phoneNumber}`)}
                   accessibilityRole="button"
-                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
                 >
                   <Icon name="call-outline" size="xs" tone="secondary" />
                   <Text className="text-xs font-bold text-content-secondary">Call</Text>
-                </TouchableOpacity>
+                </Card>
               ) : null}
               {landlord.email ? (
-                <TouchableOpacity
+                <Card
+                  variant="inset"
+                  padding="none"
+                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 py-3 items-center"
                   onPress={() => Linking.openURL(`mailto:${landlord.email}`)}
                   accessibilityRole="button"
-                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
                 >
                   <Icon name="mail-outline" size="xs" tone="secondary" />
                   <Text className="text-xs font-bold text-content-secondary">Email</Text>
-                </TouchableOpacity>
+                </Card>
               ) : null}
               {landlord.websiteUrl ? (
-                <TouchableOpacity
+                <Card
+                  variant="inset"
+                  padding="none"
+                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 py-3 items-center"
                   onPress={() => Linking.openURL(landlord.websiteUrl as string)}
                   accessibilityRole="button"
-                  className="flex-1 min-w-[120px] flex-row justify-center gap-1 bg-surface-background border border-subtle py-3 rounded-xl items-center active:bg-surface-muted"
                 >
                   <Icon name="globe-outline" size="xs" tone="secondary" />
                   <Text className="text-xs font-bold text-content-secondary">Website</Text>
-                </TouchableOpacity>
+                </Card>
               ) : null}
             </View>
           </View>

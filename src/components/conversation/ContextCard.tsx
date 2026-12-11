@@ -13,7 +13,8 @@ import { router } from 'expo-router';
 import type { ConversationContextSnapshot } from '@/types/conversation';
 import { Icon, type IconName } from '@/components/Icon';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
+import { palettes, statusColours } from '@/design-system/tokens';
 
 interface Props {
   context: ConversationContextSnapshot;
@@ -71,9 +72,7 @@ export function ContextCard({ context }: Props) {
   const statusIcon = getStatusIcon(context.currentEntityStatus);
 
   return (
-    <View className="mx-4 mb-3 bg-surface-card border border-subtle rounded-2xl overflow-hidden"
-      style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}>
-      
+    <Card padding="none" className="mx-4 mb-3 overflow-hidden">
       {/* Header — always visible */}
       <TouchableOpacity
         onPress={() => setExpanded(!expanded)}
@@ -149,11 +148,11 @@ export function ContextCard({ context }: Props) {
 
           {/* Status note / insight */}
           {context.currentEntityStatusNote && (
-            <View className={`mx-3 mb-3 px-3 py-2.5 rounded-xl ${isNegativeStatus ? 'bg-surface-muted border border-subtle' : 'bg-surface-muted border border-subtle'}`}>
+            <Card variant="inset" padding="none" className="mx-3 mb-3 px-3 py-2.5">
               <Text className={`text-[11px] font-semibold ${isNegativeStatus ? 'text-error-default' : 'text-warning-default'}`}>
                 {context.currentEntityStatusNote}
               </Text>
-            </View>
+            </Card>
           )}
 
           {/* Deep link */}
@@ -167,6 +166,6 @@ export function ContextCard({ context }: Props) {
           )}
         </View>
       )}
-    </View>
+    </Card>
   );
 }

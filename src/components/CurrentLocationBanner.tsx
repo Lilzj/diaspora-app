@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Icon } from './Icon';
 import { PlatformLocation, locationLabel } from '@/store/location';
 import { Button } from './Button';
+import { Card } from '@/components/Card';
 
 interface CurrentLocationBannerProps {
   location: PlatformLocation;
@@ -19,11 +20,11 @@ export function CurrentLocationBanner({
 }: CurrentLocationBannerProps) {
   if (travelMode) {
     return (
-      <View className="mx-6 my-2 bg-surface-muted border border-subtle rounded-2xl p-4 flex-row items-center justify-between">
+      <Card variant="inset" className="mx-6 my-2 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
-          <View className="bg-surface-muted p-2 rounded-xl mr-3">
+          <Card variant="inset" padding="none" className="p-2 mr-3">
             <Icon name="airplane" size="xs" tone="warning" />
-          </View>
+          </Card>
           <View className="flex-1">
             <Text className="text-xs font-bold text-warning-default uppercase tracking-wider">
               Travel Mode Enabled
@@ -34,7 +35,7 @@ export function CurrentLocationBanner({
           </View>
         </View>
         <Button label="Change" variant="outline" size="sm" fullWidth={false} onPress={onActionPress} />
-      </View>
+      </Card>
     );
   }
 
@@ -42,9 +43,9 @@ export function CurrentLocationBanner({
     return (
       <View className="mx-6 my-2 bg-surface-muted/40 border border-subtle rounded-2xl p-4 flex-row items-center justify-between">
         <View className="flex-row items-center flex-1 pr-3">
-          <View className="bg-surface-muted p-2 rounded-xl mr-3">
+          <Card variant="inset" padding="none" className="p-2 mr-3">
             <Icon name="location-outline" size="xs" tone="muted" />
-          </View>
+          </Card>
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong uppercase tracking-wider">
               GPS Access Disabled

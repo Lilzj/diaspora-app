@@ -46,6 +46,7 @@ import type { VerificationStatus } from '@/types/trust';
 import { ACCOUNT_HEALTH_LABELS } from '@/types/trust';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { useAuthStore } from '@/store/auth';
+import { Card } from '@/components/Card';
 
 /**
  * The country the gates are measured against.
@@ -207,7 +208,7 @@ export default function TrustCenterScreen() {
           </View>
 
           {accountState === 'LimitedAccess' ? (
-            <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-2">
+            <Card variant="inset" className="mb-2">
               <View className="flex-row items-center gap-1 mb-1">
                 <Icon name="lock-closed-outline" size="xs" tone="warning" />
                 <Text className="text-xs font-bold text-warning-default">Limited Community Access Active</Text>
@@ -215,7 +216,7 @@ export default function TrustCenterScreen() {
               <Text className="text-xs text-content-tertiary">
                 Verify your identity and country residency to unlock providers, jobs, housing, and messaging.
               </Text>
-            </View>
+            </Card>
           ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
             <View className="bg-surface-muted border border-warning-default/30 rounded-2xl p-4 mb-2">
               <View className="flex-row items-center gap-1 mb-1">
@@ -252,7 +253,11 @@ export default function TrustCenterScreen() {
             showed it to everyone.
           */}
           {canSeeRisk && riskLevel !== null && riskScore !== null && (
-            <View className="bg-surface-background border border-subtle rounded-2xl p-3 flex-row justify-between items-center mt-2">
+            <Card
+              variant="inset"
+              padding="sm"
+              className="flex-row justify-between items-center mt-2"
+            >
               <View className="flex-row items-center gap-1">
                 <Icon name="shield-checkmark-outline" size="xs" tone="muted" />
                 <Text className="text-[11px] font-bold text-content-muted uppercase">Internal Risk Index (Admin view)</Text>
@@ -260,7 +265,7 @@ export default function TrustCenterScreen() {
               <Text className={`text-xs font-bold ${riskLevel === 'Low' ? 'text-success-default' : riskLevel === 'Medium' ? 'text-warning-default' : 'text-error-default'}`}>
                 {riskLevel} ({riskScore}/100)
               </Text>
-            </View>
+            </Card>
           )}
 
           {/* Account health, which the server does send to the member. */}
@@ -292,7 +297,7 @@ export default function TrustCenterScreen() {
               
               {/* Layered Verifications Checklist */}
               <TourSpotlight spotlightKey="trust_status_card">
-              <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+              <Card padding="lg">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Verification Ranks</Text>
                 
                 <View className="gap-4">
@@ -330,12 +335,12 @@ export default function TrustCenterScreen() {
                     );
                   })}
                 </View>
-              </View>
+              </Card>
               </TourSpotlight>
 
               {/* Country timelines and reputation details */}
               <TourSpotlight spotlightKey="trust_reputation_tiers">
-              <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+              <Card padding="lg">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Country Experience timeline</Text>
                 
                 <ListState
@@ -405,7 +410,7 @@ export default function TrustCenterScreen() {
                     Moved country? Update where you live →
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </Card>
               </TourSpotlight>
 
             </View>
@@ -425,10 +430,10 @@ export default function TrustCenterScreen() {
                 onRetry={gates.refresh}
               >
                 {unlocks.map((f) => (
-                  <View key={f.featureId} className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+                  <Card padding="lg" key={f.featureId}>
                     <View className="flex-row justify-between items-center mb-3">
                       <Text className="text-sm font-bold text-content-primary">{f.name}</Text>
-                      <View className={`flex-row items-center gap-1 px-2 py-1 rounded-lg border ${f.isUnlocked ? 'bg-surface-muted border-success-default' : 'bg-surface-background border-subtle'}`}>
+                      <View className={`flex-row items-center gap-1 px-2 py-1 rounded-full border ${f.isUnlocked ? 'bg-surface-muted border-success-default' : 'bg-surface-background border-subtle'}`}>
                         {f.isUnlocked ? <Icon name="checkmark-circle" size="xs" tone="success" /> : null}
                         <Text className={`text-[11px] font-bold uppercase ${f.isUnlocked ? 'text-success-default' : 'text-content-faint'}`}>
                           {f.isUnlocked ? 'Unlocked' : 'Locked'}
@@ -448,7 +453,7 @@ export default function TrustCenterScreen() {
                         </View>
                       ))}
                     </View>
-                  </View>
+                  </Card>
                 ))}
               </ListState>
             </View>
@@ -456,7 +461,7 @@ export default function TrustCenterScreen() {
 
           {/* Tab 3: Visual Trust Journey */}
           {activeTab === 'journey' && (
-            <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+            <Card padding="lg">
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-6">Your diaspora progress timeline</Text>
 
               <ListState
@@ -496,7 +501,7 @@ export default function TrustCenterScreen() {
                   ))}
                 </View>
               </ListState>
-            </View>
+            </Card>
           )}
 
           {/*

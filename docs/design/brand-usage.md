@@ -72,8 +72,9 @@ this page writes them out.
 
 ## Shape and space
 
-- **Cards** are `rounded-lg` (16 px). **Controls** (buttons, chips, inputs) are pills,
-  `rounded-full` (OD-4).
+- **Cards** are `rounded-lg` (16 px), with a 1 px `line` edge, the `border.default` token, and
+  drawn only by `Card` (VI-016, VI-028). A panel inside a card is the `inset` card, 12 px and
+  muted. **Controls** (buttons, chips, inputs) are pills, `rounded-full` (OD-4).
 - **Spacing** is a 4 px grid: `n` is `4n` px for every key, so `h-14` is 56 px, the large
   button.
 - **The screen gutter is 20 px** (OD-8): the left and right margin of every screen's content.
@@ -96,7 +97,8 @@ Each of these decides its look once; screens pass content and state, not colours
 | `Chip`, `FilterChips` | Filters and quick choices. | A pill; inverse when selected. |
 | `SegmentedControl` | Two to four views of one thing (Map, Both, List). | A raised neutral segment on a muted track. |
 | `Tabs` | The views of a screen. | The active tab underlined; its label the strongest text. |
-| `ChoiceCard` | An option drawn as a card. | Neutral card, a two-pixel selection border and a teal radio or check when chosen. |
+| `Card` | Every card, and every panel inside one. | `outlined` (the default): the card surface, a 1 px `line` edge, 16 px corners, 16 px padding. `elevated`: the raised surface with the card shadow and no edge, only for a card floating over other content. `inset`: muted, 12 px, no edge, for a panel inside a card. `padding` is 12, 16, 20 or 24 px, or none. `onPress` makes the whole card one button that takes the muted fill when pressed. `className` places and arranges it and never draws it; a state shows in the content, not in the edge. |
+| `ChoiceCard` | An option drawn as a card. | Neutral card, a two-pixel selection border and a teal radio or check when chosen. An icon or, in its place, a `leading` flag, avatar or logo. |
 | `Toggle` | Every on/off switch. | Teal when on. |
 | `Sheet` | Pickers, menus, filters and action lists anchored to the bottom. | One scrim, one grab handle, a header with one close button, a pinned footer, the bottom safe area, lifting above the keyboard. Light status-bar icons over the scrim. |
 | `Dialog` | A centred confirmation or message, including every alert. | The scrim, a 24 px card no wider than 420 px, `Button`s in its footer with one amber answer. Light status-bar icons over the scrim. |
@@ -116,6 +118,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `focused-status-bar.test.tsx` | A screen renders a `StatusBar` other than through `FocusedStatusBar`, or code outside `AppModal.tsx` sets the bar imperatively. |
 | `icons.test.ts` | An emoji or a glyph icon appears in `src/` outside tests (flags, ©, ® and ™ are let through, and two files are allowed with their reasons); anything but `Icon` imports `@expo/vector-icons`; an icon is amber outside its listed brand moments; or something pressable that is only an icon has no label. |
 | `inputs.test.ts` | A `TextInput` is drawn anywhere but `Input` (the code-entry boxes are allowed, with their reason); an `Input`'s `className` draws (a colour, edge, radius, height, padding or type); or the focus edge is under 3:1 against the resting edge or a surface, in either scheme. |
+| `cards.test.ts` | A box with a surface fill and corners of 12 px or more is drawn anywhere but `Card` (icon tiles and pills are not cards; the listed exceptions carry their reasons); a `Card`'s `className` or `style` draws a fill, an edge, corners or a shadow; or `Card` leaves the 16 px corners or the `line` edge. |
 | `headers.test.ts` | A back arrow is drawn anywhere but `ScreenHeader` (the chat header, the guide reader's bar, two calendars' previous-month arrows and the photo gallery's move-earlier arrow are allowed, with their reasons); a header sits inside a `SafeAreaView` that pads the top as well, or whose edges are not written in place; or the safe-area provider starts without the window's insets. |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
 

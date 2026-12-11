@@ -40,6 +40,7 @@ import { Pressable } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { AnalyticsSection, SubjectDashboard } from '@/components/analytics';
+import { Card } from '@/components/Card';
 
 export default function OrganizationAnalyticsScreen() {
   const { tokens } = useTheme();
@@ -54,13 +55,7 @@ export default function OrganizationAnalyticsScreen() {
       gapDetail="Active members, members joined, confirmed volunteer hours and poll responses come from the organisation's own analytics routes, for the people who manage it. Event attendance and donations are counted elsewhere, and followers and announcement reach are not recorded."
     >
       <AnalyticsSection title="Related">
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border overflow-hidden"
-        >
+        <Card padding="none" className="overflow-hidden">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open the organization dashboard"
@@ -86,7 +81,7 @@ export default function OrganizationAnalyticsScreen() {
             </View>
             <Icon name="chevron-forward" size="xs" tone="muted" />
           </Pressable>
-        </View>
+        </Card>
       </AnalyticsSection>
     </SubjectDashboard>
   );

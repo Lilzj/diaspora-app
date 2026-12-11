@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ActivityIndicator, Linking, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 
@@ -44,6 +44,7 @@ import {
 import { employerKindLabel, employerResponsiveness } from '@/lib/api/job-detail-api';
 import { backOr } from '@/lib/platform/navigation';
 import type { JobCardResponse } from '@/types/jobs-hiring';
+import { Card } from '@/components/Card';
 
 /** Stable, so a list with no jobs to draw is the same empty list on every render. */
 const NO_JOBS: JobCardResponse[] = [];
@@ -132,7 +133,7 @@ export default function EmployerProfileScreen() {
         ListHeaderComponent={
           <>
             {/* Who they are. */}
-            <View className="mx-4 mt-4 p-5 rounded-2xl bg-surface-card border border-subtle">
+            <Card padding="lg" className="mx-4 mt-4">
               <View className="flex-row items-center">
                 {/* An initial, not a logo: the logo is a media id, and a link to it is
                     minted per reader by Media — a request this page does not make yet. */}
@@ -185,7 +186,7 @@ export default function EmployerProfileScreen() {
                   employer directly.
                 </Text>
               ) : null}
-            </View>
+            </Card>
 
             {statusNotice ? (
               <View className="mx-4 mt-3 p-4 rounded-2xl border bg-surface-muted border-warning-default">
@@ -198,7 +199,7 @@ export default function EmployerProfileScreen() {
 
             {/* The team's view. `viewerRole` is set only for a member. */}
             {teamSentence ? (
-              <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+              <Card className="mx-4 mt-3">
                 <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your employer</Text>
                 <Text className="text-sm text-content-secondary mt-1">{teamSentence}</Text>
                 {employer.legalName || employer.registrationNumber ? (
@@ -219,7 +220,7 @@ export default function EmployerProfileScreen() {
                   <Button label="See applicants" variant="outline" onPress={() => router.push('/job/hiring')} />
                   <Button label="Post a job" variant="outline" onPress={() => router.push('/job/create')} />
                 </View>
-              </View>
+              </Card>
             ) : null}
 
             {employer.description || employer.foundedYear || since ? (
@@ -326,9 +327,9 @@ export default function EmployerProfileScreen() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+    <Card className="mx-4 mt-3">
       <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
       {children}
-    </View>
+    </Card>
   );
 }

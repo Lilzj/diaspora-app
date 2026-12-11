@@ -24,6 +24,7 @@ import type {
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /**
  * What an empty event list should say, given what the search actually narrowed by.
@@ -164,11 +165,11 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
           /* Premium Map Marker Simulation */
           <EventMap eventSearch={eventSearch} lists={lists} />
         ) : eventsList.map((item) => (
-          <TouchableOpacity
+          <Card
+            padding="none"
+            className="overflow-hidden mb-5"
             key={item.id}
             onPress={() => router.push(`/community-life/event/${item.id}`)}
-            className="bg-surface-card rounded-3xl border border-subtle overflow-hidden mb-5 shadow-sm"
-            activeOpacity={0.9}
           >
             {/* Cover image area */}
             <View className="relative h-44 bg-surface-muted">
@@ -269,7 +270,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                 </View>
               </View>
             </View>
-          </TouchableOpacity>
+          </Card>
         ))}
       </ListState>
     </View>

@@ -21,7 +21,7 @@
 // .AcceptedDocuments`; anything else is a 400 from the type handler.
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -38,6 +38,7 @@ import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-
 import { mediaDocumentReference } from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /** Exactly `IdentityVerificationHandler.AcceptedDocuments`. */
 type IdentityDocumentType =
@@ -190,7 +191,7 @@ export default function IdentityVerificationScreen() {
               a government document. Your documents are reviewed and you will be told the outcome.
             </Text>
 
-            <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-8">
+            <Card variant="inset" padding="lg" className="w-full mb-8">
               <Text className="text-xs font-bold text-content-strong mb-3">Safe & Protected Data</Text>
               <View className="gap-3">
                 <Text className="text-xs text-content-muted leading-relaxed">
@@ -203,7 +204,7 @@ export default function IdentityVerificationScreen() {
                   • System-level deletion of files after verification finishes.
                 </Text>
               </View>
-            </View>
+            </Card>
 
             <Button label="Start verification" onPress={startVerification} className="w-full" />
           </View>
@@ -224,17 +225,19 @@ export default function IdentityVerificationScreen() {
                 { id: 'ResidencePermit', name: 'Residence Permit', icon: 'home-outline' },
                 { id: 'StudentPermit', name: 'Student Permit', icon: 'school-outline' },
               ] as const).map((item) => (
-                <TouchableOpacity
+                <Card
+                  variant="inset"
+                  padding="lg"
+                  className="flex-row items-center justify-between"
                   key={item.id}
                   onPress={() => handleSelectDoc(item.id)}
-                  className="bg-surface-background border border-subtle rounded-2xl p-5 flex-row items-center justify-between"
                 >
                   <View className="flex-row items-center">
                     <Icon name={item.icon} size="md" tone="primary" style={{ marginRight: 16 }} />
                     <Text className="text-base font-bold text-content-primary">{item.name}</Text>
                   </View>
                   <Icon name="chevron-forward" size="xs" tone="faint" />
-                </TouchableOpacity>
+                </Card>
               ))}
             </View>
           </View>

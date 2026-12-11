@@ -34,6 +34,7 @@ import { Input } from '@/components/Input';
 import type { CommunityPoll, PollOption, PollResult } from '@/types/community-advanced';
 import { ProgressBar } from './CommunityPrimitives';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Voting
@@ -195,12 +196,12 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
 
   if (!result.areResultsVisible || !result.options) {
     return (
-      <View
+      <Card
+        variant="elevated"
+        className="items-center"
         accessible
         accessibilityRole="text"
         accessibilityLabel={result.resultsHiddenReason ?? 'Results are not published yet.'}
-        style={{ backgroundColor: tokens.color.surface.elevated }}
-        className="rounded-2xl p-4 items-center"
       >
         <Icon name="lock-closed-outline" size="sm" tone="muted" />
         <Text
@@ -209,7 +210,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
         >
           {result.resultsHiddenReason ?? 'Results are published when this poll closes.'}
         </Text>
-      </View>
+      </Card>
     );
   }
 
@@ -290,10 +291,11 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
             What people wrote
           </Text>
           {result.openResponses.map((response, index) => (
-            <View
+            <Card
+              variant="elevated"
+              padding="sm"
+              className="mb-2"
               key={`${index}-${response.slice(0, 12)}`}
-              style={{ backgroundColor: tokens.color.surface.elevated }}
-              className="rounded-xl p-3 mb-2"
               accessible
               accessibilityRole="text"
               accessibilityLabel={`Response ${index + 1}: ${response}`}
@@ -304,7 +306,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
               >
                 {response}
               </Text>
-            </View>
+            </Card>
           ))}
         </View>
       ) : null}

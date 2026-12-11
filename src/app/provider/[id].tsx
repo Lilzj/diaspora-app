@@ -67,6 +67,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { archiveProvider } from '@/lib/api/provider-registration-api';
+import { Card } from '@/components/Card';
 
 /**
  * One image, resolved from a Media reference.
@@ -371,11 +372,11 @@ export default function ProviderDetailScreen() {
               {/* The provider dashboard — `GET /analytics/providers/me`. Until
                   13 Sep 2026 nothing in the app led to it; a provider's own
                   profile is where they would look for it. */}
-              <TouchableOpacity
+              <Card
+                className="mt-3 flex-row items-center"
                 onPress={() => router.push('/analytics/provider')}
                 accessibilityRole="button"
                 accessibilityLabel="How your profile is doing. Views, enquiries and your provider profiles."
-                className="mt-3 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center"
               >
                 <View className="flex-1">
                   <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
@@ -386,7 +387,7 @@ export default function ProviderDetailScreen() {
                   </Text>
                 </View>
                 <Icon name="chevron-forward" size="xs" tone="tertiary" />
-              </TouchableOpacity>
+              </Card>
             </View>
           ) : null}
 

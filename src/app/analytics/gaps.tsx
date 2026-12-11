@@ -26,6 +26,7 @@ import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import { AnalyticsGapUnavailable, AnalyticsSection } from '@/components/analytics';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsGap, AnalyticsGapPriority } from '@/config/analytics-gaps';
+import { Card } from '@/components/Card';
 
 const PRIORITY_ORDER: Record<AnalyticsGapPriority, number> = {
   critical: 0,
@@ -119,13 +120,7 @@ export default function AnalyticsGapsScreen() {
         </View>
 
         <AnalyticsSection title="Capabilities">
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border overflow-hidden"
-          >
+          <Card padding="none" className="overflow-hidden">
             {gaps.map((gap, index) => (
               <GapRow
                 key={gap.id}
@@ -135,7 +130,7 @@ export default function AnalyticsGapsScreen() {
                 onToggle={() => setExpanded(expanded === gap.id ? null : gap.id)}
               />
             ))}
-          </View>
+          </Card>
         </AnalyticsSection>
       </ScrollEndScrollView>
     </SafeAreaView>
@@ -240,10 +235,11 @@ function GapRow({
             Contracts needed
           </Text>
           {gap.requiredContracts.map((contract) => (
-            <View
+            <Card
+              variant="inset"
+              padding="none"
+              className="px-2.5 py-2 mb-1.5"
               key={contract.endpoint}
-              style={{ backgroundColor: tokens.color.surface.background }}
-              className="rounded-lg px-2.5 py-2 mb-1.5"
             >
               <Text
                 style={{ color: tokens.color.text.primary }}
@@ -257,7 +253,7 @@ function GapRow({
               >
                 {contract.request}
               </Text>
-            </View>
+            </Card>
           ))}
 
           <GapDetail label="Privacy" value={gap.privacyConsiderations} />

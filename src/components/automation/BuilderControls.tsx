@@ -54,6 +54,7 @@ import type {
   AutomationTriggerDefinition,
 } from '@/types/automation';
 import { SupportBadge } from './AutomationNotices';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SHARED — the option row every picker is built from
@@ -229,14 +230,7 @@ export function ConditionEditor({
   const isRange = condition.operator === 'between' || condition.operator === 'within';
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-      }}
-      className="rounded-2xl border p-3.5 mb-2"
-      testID={`automation-condition-${condition.id}`}
-    >
+    <Card padding="sm" className="mb-2" testID={`automation-condition-${condition.id}`}>
       <View className="flex-row items-center justify-between mb-2">
         <Text
           style={{ color: tokens.color.text.primary }}
@@ -303,7 +297,7 @@ export function ConditionEditor({
           Diaspora checks this on its own servers when the automation runs.
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -823,7 +817,10 @@ export function ScheduleEditor({
       </View>
 
       {nextOccurrenceLabel ? (
-        <View
+        <Card
+          variant="inset"
+          padding="none"
+          className="px-3 py-2.5"
           accessible
           accessibilityRole="text"
           accessibilityLabel={
@@ -831,8 +828,6 @@ export function ScheduleEditor({
               ? `Next run: ${nextOccurrenceLabel}`
               : `If Diaspora could run this, the next time would be ${nextOccurrenceLabel}. This is an estimate.`
           }
-          style={{ backgroundColor: tokens.color.surface.background }}
-          className="rounded-xl px-3 py-2.5"
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
@@ -847,7 +842,7 @@ export function ScheduleEditor({
           >
             {nextOccurrenceLabel}
           </Text>
-        </View>
+        </Card>
       ) : null}
     </View>
   );
@@ -888,12 +883,13 @@ function EventOffsetEditor({ schedule, onChange, nextOccurrenceLabel }: EventOff
         ))}
       </View>
 
-      <View
+      <Card
+        variant="inset"
+        padding="none"
+        className="px-3 py-2.5 mt-1"
         accessible
         accessibilityRole="text"
         accessibilityLabel={`This runs ${label ?? ''} in ${schedule.timezone.label}`}
-        style={{ backgroundColor: tokens.color.surface.background }}
-        className="rounded-xl px-3 py-2.5 mt-1"
       >
         <Text
           style={{ color: tokens.color.text.primary }}
@@ -917,7 +913,7 @@ function EventOffsetEditor({ schedule, onChange, nextOccurrenceLabel }: EventOff
             {nextOccurrenceLabel}
           </Text>
         ) : null}
-      </View>
+      </Card>
     </View>
   );
 }

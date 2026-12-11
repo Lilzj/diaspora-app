@@ -84,6 +84,7 @@ import {
 import { useCommunityContext } from '@/hooks/communities';
 import { getCommunityFeatureFlags } from '@/config/multi-community-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function HomeScreen() {
   // Under the tab bar, which is in the layout flow and reserves the safe
@@ -335,10 +336,12 @@ export default function HomeScreen() {
           </TourSpotlight>
 
           {outsideNotice ? (
-            <View
+            <Card
+              variant="inset"
+              padding="none"
+              className="mt-3 px-4 py-3"
               testID="home-search-outside"
               accessibilityLiveRegion="polite"
-              className="mt-3 px-4 py-3 rounded-2xl bg-surface-muted border border-subtle"
             >
               <Text className="text-sm font-semibold text-content-strong">{outsideNotice.message}</Text>
               <TouchableOpacity
@@ -348,7 +351,7 @@ export default function HomeScreen() {
               >
                 <Text className="text-sm font-bold text-primary-600">{`Search in ${homeCountryName} instead`}</Text>
               </TouchableOpacity>
-            </View>
+            </Card>
           ) : null}
         </View>
 
@@ -366,13 +369,11 @@ export default function HomeScreen() {
             {communityContext.hasNoCommunities && !communityContext.isLoading ? (
               // §9/§71: a member with no community is a supported state, not an
               // error. The invitation is an offer, and the app works without it.
-              <TouchableOpacity
+              <Card
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel="Choose your communities. Diaspora can show you what matters to the communities you belong to."
                 onPress={() => router.push('/community/onboarding')}
-                activeOpacity={0.9}
-                className="bg-surface-card rounded-2xl border border-faint p-4"
               >
                 <View className="flex-row items-center">
                   <Icon name="earth-outline" size="sm" tone="primary" style={{ marginRight: 12 }} />
@@ -387,9 +388,9 @@ export default function HomeScreen() {
                   </View>
                   <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
                 </View>
-              </TouchableOpacity>
+              </Card>
             ) : communityContext.activeCommunity || communityContext.primaryCommunity ? (
-              <TouchableOpacity
+              <Card
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel={`Your community: ${
@@ -400,8 +401,6 @@ export default function HomeScreen() {
                     communityContext.activeCommunity ?? communityContext.primaryCommunity;
                   if (community) router.push(`/community/${community.slug}`);
                 }}
-                activeOpacity={0.9}
-                className="bg-surface-card rounded-2xl border border-faint p-4"
               >
                 <View className="flex-row items-center">
                   <CommunityAvatar
@@ -439,7 +438,7 @@ export default function HomeScreen() {
                     <Text className="text-[11px] font-bold text-primary-600">All communities</Text>
                   </TouchableOpacity>
                 </View>
-              </TouchableOpacity>
+              </Card>
             ) : null}
           </View>
         ) : null}
@@ -499,13 +498,12 @@ export default function HomeScreen() {
               an absent feed are different things. */}
           {feed?.isColdStart ? (
             <View className="px-6 mb-4">
-              <TouchableOpacity
+              <Card
+                className="flex-row items-center"
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel={`Your profile is ${feed.profileCompleteness} percent complete. Complete it for better recommendations.`}
                 onPress={() => router.push('/profile')}
-                activeOpacity={0.9}
-                className="bg-surface-card rounded-2xl border border-faint p-4 flex-row items-center"
               >
                 <Icon name="sparkles-outline" size="sm" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
@@ -518,7 +516,7 @@ export default function HomeScreen() {
                   </Text>
                 </View>
                 <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
-              </TouchableOpacity>
+              </Card>
             </View>
           ) : null}
 
@@ -640,15 +638,12 @@ function FeedSkeleton() {
             </View>
             <View className="flex-row px-6">
               {[0, 1].map((card) => (
-                <View
-                  key={card}
-                  className="w-[280px] bg-surface-card rounded-2xl p-4 mr-4 border border-subtle"
-                >
+                <Card className="w-[280px] mr-4" key={card}>
                   <Skeleton width="30%" height={16} className="mb-3" />
                   <Skeleton width="85%" height={18} className="mb-2" />
                   <Skeleton width="60%" height={14} className="mb-3" />
                   <Skeleton width="40%" height={14} />
-                </View>
+                </Card>
               ))}
             </View>
           </View>
@@ -661,13 +656,9 @@ function FeedSkeleton() {
 // Quick Action Chip UI
 function QuickActionChip({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      className="flex-row items-center bg-surface-card border border-faint rounded-2xl px-4 py-3 mr-3 shadow-sm shadow-neutral-100/50"
-    >
+    <Card padding="none" className="flex-row items-center px-4 py-3 mr-3" onPress={onPress}>
       <Icon name={icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
       <Text className="text-sm font-bold text-content-primary">{label}</Text>
-    </TouchableOpacity>
+    </Card>
   );
 }

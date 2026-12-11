@@ -6,6 +6,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { exportMyData, type PersonalDataExport } from '@/lib/api/privacy-api';
+import { Card } from '@/components/Card';
 
 /**
  * Download My Data.
@@ -82,7 +83,7 @@ export default function DataExportScreen() {
         )}
 
         {state === 'failed' && (
-          <View className="bg-surface-card rounded-xl p-4">
+          <Card>
             <Text className="text-content-primary font-medium mb-1">
               We could not gather your data just now
             </Text>
@@ -90,12 +91,12 @@ export default function DataExportScreen() {
               Nothing was changed. Try again in a moment.
             </Text>
             <Button label="Try again" onPress={load} />
-          </View>
+          </Card>
         )}
 
         {state === 'ready' && data && (
           <>
-            <View className="bg-surface-card rounded-xl p-4 mb-4">
+            <Card className="mb-4">
               <Text className="text-content-primary font-semibold mb-1">
                 {totalRecords} record{totalRecords === 1 ? '' : 's'} across{' '}
                 {data.sections.length} section{data.sections.length === 1 ? '' : 's'}
@@ -103,23 +104,24 @@ export default function DataExportScreen() {
               <Text className="text-content-muted text-sm">
                 This is what you gave Diaspora — not what Diaspora worked out about you.
               </Text>
-            </View>
+            </Card>
 
             {data.sections.map((section) => (
-              <View
+              <Card
+                padding="none"
+                className="px-4 py-3 mb-2 flex-row items-center justify-between"
                 key={`${section.module}-${section.dataSet}`}
-                className="bg-surface-card rounded-xl px-4 py-3 mb-2 flex-row items-center justify-between"
               >
                 <View className="flex-1 pr-3">
                   <Text className="text-content-primary font-medium">{section.dataSet}</Text>
                   <Text className="text-content-faint text-xs mt-0.5">{section.module}</Text>
                 </View>
                 <Text className="text-content-muted">{section.records.length}</Text>
-              </View>
+              </Card>
             ))}
 
             {data.modulesWithoutExportProvider.length > 0 && (
-              <View className="bg-surface-card rounded-xl p-4 mt-4">
+              <Card className="mt-4">
                 <Text className="text-content-primary font-medium mb-1">
                   What this export does not cover
                 </Text>
@@ -131,7 +133,7 @@ export default function DataExportScreen() {
                 <Text className="text-content-faint text-xs mt-2 leading-5">
                   {data.modulesWithoutExportProvider.join(' · ')}
                 </Text>
-              </View>
+              </Card>
             )}
 
             <Button

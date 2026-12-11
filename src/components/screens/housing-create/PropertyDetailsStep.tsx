@@ -12,6 +12,7 @@ import type { HousingAmenities } from '@/components/screens/housing-create/useHo
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
 import type { HousingDetails } from '@/components/screens/housing-create/useHousingDetails';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 const BEDROOM_SEGMENTS = ['1', '2', '3', '4+'].map((num) => ({ value: num, label: num }));
 const BATHROOM_SEGMENTS = ['1', '2', '3+'].map((num) => ({ value: num, label: num }));
@@ -111,12 +112,12 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       </Text>
 
       {amenitiesUnavailable ? (
-        <View className="bg-surface-muted rounded-2xl p-4 mb-5">
+        <Card variant="inset" className="mb-5">
           <Text className="text-xs text-content-secondary leading-relaxed">
             Diaspora could not load the amenity list just now. You can post this
             property without amenities and add them later.
           </Text>
-        </View>
+        </Card>
       ) : amenityGroups.length === 0 ? (
         <View className="py-4 mb-5">
           <ActivityIndicator size="small" color={palettes.primary[500]} />

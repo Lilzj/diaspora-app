@@ -46,6 +46,7 @@ import type {
 import { FreshnessNote, SourcedFigure } from './MapsGapNotice';
 import { HEAT_GRADIENT, WITHHELD_FILL, WITHHELD_STROKE } from '@/lib/maps/heat-shapes';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -115,12 +116,7 @@ export function LayerPicker({
 
   if (disabledReason) {
     return (
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-        }}
-        className="rounded-2xl border p-4"
+      <Card
         accessible
         accessibilityRole="text"
         accessibilityLabel={disabledReason}
@@ -132,7 +128,7 @@ export function LayerPicker({
         >
           {disabledReason}
         </Text>
-      </View>
+      </Card>
     );
   }
 
@@ -329,13 +325,7 @@ export function HeatMapLegend({
   // The close button sits beside the block a screen reader reads as one, not
   // inside it: an accessible View swallows any button among its children.
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3.5 flex-row items-start"
-    >
+    <Card padding="sm" className="flex-row items-start">
       <View
         className="flex-1"
         accessible
@@ -488,7 +478,7 @@ export function HeatMapLegend({
       {onClose ? (
         <LayerNoteClose label={`Close the ${data.layer.label} note`} onPress={onClose} />
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -500,13 +490,7 @@ export function HeatLayerNotice({ message, onClose }: { message: string; onClose
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3.5 flex-row items-start"
-    >
+    <Card padding="sm" className="flex-row items-start">
       <View
         className="flex-1"
         accessible
@@ -523,7 +507,7 @@ export function HeatLayerNotice({ message, onClose }: { message: string; onClose
       </View>
 
       {onClose ? <LayerNoteClose label="Close this note" onPress={onClose} /> : null}
-    </View>
+    </Card>
   );
 }
 
@@ -564,14 +548,7 @@ export function NeighborhoodScorePanel({
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5"
-      testID="neighborhood-score-panel"
-    >
+    <Card padding="lg" testID="neighborhood-score-panel">
       <View className="flex-row items-start justify-between">
         <View className="flex-1">
           <Text
@@ -630,7 +607,7 @@ export function NeighborhoodScorePanel({
           </Text>
         </Pressable>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -871,14 +848,7 @@ export function CostOfLivingPanel({ index }: { index: CostOfLivingIndex }) {
       : [];
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5"
-      testID="cost-of-living-panel"
-    >
+    <Card padding="lg" testID="cost-of-living-panel">
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest"
@@ -988,7 +958,7 @@ export function CostOfLivingPanel({ index }: { index: CostOfLivingIndex }) {
       </Text>
 
       <FreshnessNote freshness={index.freshness} />
-    </View>
+    </Card>
   );
 }
 
@@ -1052,14 +1022,7 @@ export function SafetyCountsPanel({
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5"
-      testID="safety-counts-panel"
-    >
+    <Card padding="lg" testID="safety-counts-panel">
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest"
@@ -1162,7 +1125,7 @@ export function SafetyCountsPanel({
           ))}
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -1187,14 +1150,7 @@ export function SafetyScorePanel({ score }: { score: SafetyScore }) {
   const tone = tokens.color[band.tone === 'primary' ? 'info' : band.tone];
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5"
-      testID="safety-score-panel"
-    >
+    <Card padding="lg" testID="safety-score-panel">
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest"
@@ -1242,6 +1198,6 @@ export function SafetyScorePanel({ score }: { score: SafetyScore }) {
 
       {/* Unconditional. There is no branch that skips this. */}
       <FreshnessNote freshness={score.freshness} />
-    </View>
+    </Card>
   );
 }

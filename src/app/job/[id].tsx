@@ -73,6 +73,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useSavedStore } from '@/store/saved';
 import type { JobDetailLineResponse, JobResponse } from '@/types/jobs-hiring';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 /** Statuses a promotion could still send anybody to. */
 const PROMOTABLE = new Set<JobResponse['status']>(['Published', 'Open', 'ReceivingApplications', 'Interviewing', 'OfferMade']);
@@ -403,7 +404,7 @@ export default function JobDetailScreen() {
 
       <ScrollEndScrollView refreshControl={refreshControl} className="flex-1" showsVerticalScrollIndicator={false} activeTab="discover">
         {/* The job at a glance. */}
-        <View className="mx-4 mt-4 p-5 rounded-2xl bg-surface-card border border-subtle">
+        <Card padding="lg" className="mx-4 mt-4">
           <View className="flex-row items-center justify-between gap-3">
             <Text className="flex-1 text-[11px] font-bold uppercase tracking-widest text-content-tertiary" numberOfLines={1}>
               {[JOB_TYPE_LABELS[job.jobType] ?? job.jobType, category].filter(Boolean).join(' · ')}
@@ -460,7 +461,7 @@ export default function JobDetailScreen() {
           ) : null}
 
           <Text className="text-xs font-semibold text-content-muted mt-3">{facts.join(' · ')}</Text>
-        </View>
+        </Card>
 
         {/* Why it cannot be applied to, when it cannot. */}
         {standing.explanation && standing.tone !== 'open' ? (
@@ -472,7 +473,7 @@ export default function JobDetailScreen() {
 
         {/* The owner's view: the employer's team, the server's answer. */}
         {onTeam ? (
-          <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+          <Card className="mx-4 mt-3">
             <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your job</Text>
             <Text className="text-sm text-content-secondary mt-1">You manage this job for {job.employer.displayName}.</Text>
 
@@ -514,19 +515,19 @@ export default function JobDetailScreen() {
                 <Button label="Remove from Diaspora" variant="ghost" disabled={manage.isWorking} onPress={confirmArchive} />
               ) : null}
             </View>
-          </View>
+          </Card>
         ) : null}
 
         {/* Staff on somebody else's job: no buttons. Acting on a member's job
             needs the reports behind it and a reason, which the console asks for. */}
         {staffOnly ? (
-          <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+          <Card className="mx-4 mt-3">
             <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Diaspora staff</Text>
             <Text className="text-sm text-content-secondary mt-1 leading-relaxed">
               This job is {job.employer.displayName}&apos;s. Reports about it are handled in the staff console,
               where the reports are shown and a reason is required.
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         {onTeam && PROMOTABLE.has(job.status) ? (
@@ -592,9 +593,7 @@ export default function JobDetailScreen() {
             ) : null}
             {responsiveness.length > 0 ? (
               responsiveness.map((line) => (
-                <Text key={line} className="text-sm text-content-secondary mt-2">
-                  {line}
-                </Text>
+                <Text key={line} className="text-sm text-content-secondary mt-2">{line}</Text>
               ))
             ) : (
               <Text className="text-xs text-content-faint mt-2 leading-relaxed">
@@ -639,7 +638,7 @@ export default function JobDetailScreen() {
 
         {/* A simple job: "I'm interested", which messages the poster. No CV, no profile. */}
         {isSimple && applyState.kind !== 'manage' ? (
-          <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+          <Card className="mx-4 mt-3">
             {applyState.kind === 'applied' ? (
               <>
                 <Text className="text-base font-bold text-content-primary">You said you are interested</Text>
@@ -671,12 +670,12 @@ export default function JobDetailScreen() {
                 <Text className="text-sm text-content-muted mt-1 leading-relaxed">{applyState.reason}</Text>
               </>
             )}
-          </View>
+          </Card>
         ) : null}
 
         {/* Applying — or why not. The employer's team sees none of it. */}
         {!isSimple && applyState.kind !== 'manage' ? (
-          <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+          <Card className="mx-4 mt-3">
             {applyState.kind === 'applied' ? (
               <>
                 <Text className="text-base font-bold text-content-primary">You have applied to this job</Text>
@@ -719,7 +718,7 @@ export default function JobDetailScreen() {
                 onPress={() => void handleMessage()}
               />
             ) : null}
-          </View>
+          </Card>
         ) : null}
 
         {/* Not for the employer: nobody reports their own job (13 Oct 2026). They
@@ -788,10 +787,10 @@ function StandingPill({ standing }: { standing: JobStanding }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+    <Card className="mx-4 mt-3">
       <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
       {children}
-    </View>
+    </Card>
   );
 }
 

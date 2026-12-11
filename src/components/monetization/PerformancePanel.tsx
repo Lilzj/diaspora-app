@@ -24,6 +24,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { MonetizationGapNotice } from './MonetizationGapNotice';
 import type { PerformanceMetric, PerformanceReport } from '@/types/monetization-gaps';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export interface PerformancePanelProps {
   report: PerformanceReport | null;
@@ -174,19 +175,12 @@ function MetricTile({ metric }: { metric: PerformanceMetric }) {
     .join('. ');
 
   return (
-    <View
+    <Card
+      padding="sm"
       accessible
       accessibilityRole="text"
       accessibilityLabel={spoken}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-        // Two per row with an 8-point gap. `flexBasis` rather than a fixed width
-        // so it still lays out on a tablet.
-        flexBasis: '48%',
-        flexGrow: 1,
-      }}
-      className="rounded-2xl border p-3.5"
+      style={{ flexBasis: '48%', flexGrow: 1 }}
     >
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
         {metric.label}
@@ -207,7 +201,7 @@ function MetricTile({ metric }: { metric: PerformanceMetric }) {
           </Text>
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -240,12 +234,10 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
   const best = series.reduce((top, point) => (point.impressions > top.impressions ? point : top), series[0]);
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="image"
       accessibilityLabel={`Trend over ${series.length} days. ${total.toLocaleString()} impressions in total, with the busiest day on ${new Date(best.date).toLocaleDateString()}.`}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
@@ -290,7 +282,7 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
           })}
         </Text>
       </View>
-    </View>
+    </Card>
   );
 }
 
@@ -309,16 +301,10 @@ export function LockedPerformancePreview() {
     <View style={{ gap: 8 }}>
       <View className="flex-row" style={{ gap: 8 }}>
         {['Views', 'Enquiries'].map((label, index) => (
-          <View
+          <Card
             key={label}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-              flexBasis: '48%',
-              flexGrow: 1,
-              opacity: 1 - index * 0.15,
-            }}
-            className="rounded-2xl border p-3.5"
+            padding="sm"
+            style={{ flexBasis: '48%', flexGrow: 1, opacity: 1 - index * 0.15 }}
           >
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
               {label}
@@ -327,14 +313,11 @@ export function LockedPerformancePreview() {
               style={{ backgroundColor: tokens.color.neutral[200] }}
               className="h-6 w-16 rounded-md mt-1.5"
             />
-          </View>
+          </Card>
         ))}
       </View>
 
-      <View
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="rounded-2xl border p-4"
-      >
+      <Card>
         <View style={{ backgroundColor: tokens.color.neutral[200] }} className="h-2.5 w-28 rounded-full mb-3" />
         <View className="flex-row items-end" style={{ height: 56, gap: 3 }}>
           {[0.4, 0.6, 0.35, 0.8, 0.55, 0.95, 0.7, 0.5].map((height, index) => (
@@ -346,7 +329,7 @@ export function LockedPerformancePreview() {
             </View>
           ))}
         </View>
-      </View>
+      </Card>
     </View>
   );
 }

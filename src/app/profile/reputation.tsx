@@ -32,6 +32,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputation';
 import type { WireReputationDimension, WireReputationProfile } from '@/types/trust';
+import { Card } from '@/components/Card';
 
 /** A relative date for the ledger, without dragging in a formatting library. */
 function relativeDay(iso: string): string {
@@ -149,7 +150,7 @@ export default function ReputationDashboard() {
       <ScrollEndScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
         
         {/* Core Progress Level Panel */}
-        <View className="bg-surface-card rounded-3xl p-6 mb-6 items-center border border-subtle shadow-sm">
+        <Card padding="xl" className="mb-6 items-center">
           <ReputationBadge level={reputation.level} size="lg" />
           <Text className="text-xl font-bold text-content-primary mt-3.5">{levelLabel}</Text>
           {/*
@@ -173,10 +174,10 @@ export default function ReputationDashboard() {
               </Text>
             </View>
           )}
-        </View>
+        </Card>
 
         {/* How to earn XP — from `GET /trust/reputation/rules`; see lib/reputation-rules.ts */}
-        <View className="bg-surface-muted border border-subtle rounded-3xl p-4 mb-6">
+        <Card variant="inset" className="mb-6">
           <Text className="text-xs font-bold text-info-default mb-1">How to earn XP & leveling up</Text>
           <ListState
             loading={rulesLoading}
@@ -217,10 +218,10 @@ export default function ReputationDashboard() {
             </>
           )}
           <Text className="text-[11px] text-info-default leading-relaxed font-semibold mt-3">{XP_IS_NOT_MONEY}</Text>
-        </View>
+        </Card>
 
         {/* Capabilities Benefits Checklist */}
-        <View className="bg-surface-card rounded-3xl p-5 mb-6 border border-subtle shadow-sm">
+        <Card padding="lg" className="mb-6">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">Capabilities progression</Text>
           {benefits.map((b, idx) => (
             <View key={idx} className="flex-row items-center justify-between py-2 border-b border-faint last:border-b-0">
@@ -236,10 +237,10 @@ export default function ReputationDashboard() {
               </View>
             </View>
           ))}
-        </View>
+        </Card>
 
         {/* Point Statement / History ledger — `GET /trust/reputation/me/events` */}
-        <View className="bg-surface-card rounded-3xl p-5 mb-6 border border-subtle shadow-sm">
+        <Card padding="lg" className="mb-6">
           {/*
             The newest first, from the whole history — not a period, which
             "Recent XP Statement" implied.
@@ -288,7 +289,7 @@ export default function ReputationDashboard() {
               </View>
             ))}
           </ListState>
-        </View>
+        </Card>
 
         {/* Dimension breakdowns (Original 3D charts card preserved but styled cleanly) */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Dimensional breakdown metrics</Text>

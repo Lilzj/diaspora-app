@@ -45,6 +45,7 @@ import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import { isGapPreviewBuild } from '@/config/gap-preview';
 import { areAutomationGapsEnabled } from '@/config/automation-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function AutomationSettingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -80,13 +81,7 @@ export default function AutomationSettingsScreen() {
             {/* ── §53. Shown, not duplicated. ─────────────────────────────── */}
             <SectionHeading title="How automations reach you" />
 
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.surface.border,
-              }}
-              className="rounded-2xl border p-4 mb-2"
-            >
+            <Card className="mb-2">
               <Text
                 style={{ color: tokens.color.text.secondary }}
                 className="text-xs font-medium leading-relaxed mb-3"
@@ -108,19 +103,16 @@ export default function AutomationSettingsScreen() {
               ))}
 
               {support?.quietHours ? (
-                <View
-                  style={{ backgroundColor: tokens.color.surface.background }}
-                  className="rounded-xl px-3 py-2.5 mt-2"
-                >
+                <Card variant="inset" padding="none" className="px-3 py-2.5 mt-2">
                   <Text
                     style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-semibold leading-relaxed"
                   >
                     {support.quietHours}
                   </Text>
-                </View>
+                </Card>
               ) : null}
-            </View>
+            </Card>
 
             <Pressable
               accessibilityRole="button"
@@ -136,13 +128,7 @@ export default function AutomationSettingsScreen() {
             {/* ── §54. What automation depends on. ────────────────────────── */}
             <SectionHeading title="What automations depend on" />
 
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.surface.border,
-              }}
-              className="rounded-2xl border p-4 mb-6"
-            >
+            <Card className="mb-6">
               <CapabilityRow
                 label="Storing your automations"
                 available={support?.hasRegistry ?? false}
@@ -178,7 +164,7 @@ export default function AutomationSettingsScreen() {
                 available={support?.hasDeviceCalendar ?? false}
                 gapKey={null}
               />
-            </View>
+            </Card>
 
             {/* ── §15. Location — opt-in, foreground only (21 Oct 2026). ─── */}
             <SectionHeading title="Location" />
@@ -186,14 +172,7 @@ export default function AutomationSettingsScreen() {
             {/* A status, not a switch: presence is on while an arrival
                 automation uses it, and goes off with the last one (UAT,
                 3 Nov 2026, item 5, which removed its settings screen). */}
-            <View
-              accessible
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.surface.border,
-              }}
-              className="rounded-2xl border p-4 mb-6"
-            >
+            <Card accessible className="mb-6">
               <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                 Location while the app is open: {presence ? (presence.enabled ? 'On' : 'Off') : '…'}
               </Text>
@@ -203,15 +182,12 @@ export default function AutomationSettingsScreen() {
               >
                 Only “I arrive in an area I chose” uses it. Saving one switches it on, and deleting your last one switches it off. It is read only while Diaspora is open, rounded to an area, and no history is kept. Moving country needs nothing: it uses the country you set.
               </Text>
-            </View>
+            </Card>
 
             {/* ── §57. Which build this is. ──────────────────────────────── */}
             <SectionHeading title="This build" />
 
-            <View
-              style={{ backgroundColor: tokens.color.surface.background }}
-              className="rounded-2xl p-4"
-            >
+            <Card variant="inset">
               <Text
                 style={{ color: tokens.color.text.secondary }}
                 className="text-[11px] font-semibold leading-relaxed"
@@ -257,7 +233,7 @@ export default function AutomationSettingsScreen() {
                   ? `Up to ${access.maxActiveAutomations ?? 'unlimited'} active automations`
                   : 'Your automation permissions are not available'}
               </Text>
-            </View>
+            </Card>
           </>
         )}
       </ScrollEndScrollView>

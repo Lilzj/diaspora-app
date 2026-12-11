@@ -68,6 +68,7 @@ import {
   type SimpleJobForm as SimpleJobFormValues,
 } from '@/lib/domain/simple-job-posting';
 import { jobsHiringKeys } from '@/lib/api/jobs-hiring-api';
+import { Card } from '@/components/Card';
 
 const STEPS = ['The role', 'Details and pay', 'Where the work is', 'Review and publish'] as const;
 
@@ -591,11 +592,10 @@ export default function CreateJobScreen() {
                 onSelect={(value) => update('workplaceType', value)}
               />
 
-              <TouchableOpacity
-                accessibilityRole="switch"
+              <Card
+                className="flex-row items-center justify-between mt-6" accessibilityRole="switch"
                 accessibilityState={{ checked: form.offersVisaSponsorship }}
                 onPress={() => update('offersVisaSponsorship', !form.offersVisaSponsorship)}
-                className="flex-row items-center justify-between p-4 rounded-2xl border border-subtle bg-surface-card mt-6"
               >
                 <View className="flex-1 mr-3">
                   <Text className="text-sm font-bold text-content-primary">You will sponsor a work visa</Text>
@@ -608,13 +608,13 @@ export default function CreateJobScreen() {
                   size="sm"
                   tone={form.offersVisaSponsorship ? 'selection-control' : 'muted'}
                 />
-              </TouchableOpacity>
+              </Card>
             </View>
           ) : null}
 
           {step === 3 ? (
             <View className="pb-8">
-              <View className="bg-surface-card border border-line rounded-2xl p-4">
+              <Card>
                 <Text className="text-[11px] font-bold text-content-tertiary uppercase">
                   {JOB_TYPES.find((type) => type.value === form.jobType)?.label} · {categoryName}
                 </Text>
@@ -634,7 +634,7 @@ export default function CreateJobScreen() {
                 <Text className="text-xs text-content-secondary mt-3 leading-relaxed" numberOfLines={6}>
                   {form.description.trim()}
                 </Text>
-              </View>
+              </Card>
 
               <Text className="text-xs text-content-faint mt-4 leading-relaxed">
                 Publishing makes this visible to every member and open to applications straight away.

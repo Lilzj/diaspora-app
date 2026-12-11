@@ -24,7 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
@@ -32,6 +32,7 @@ import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchMemberReservations, type MemberReservation } from '@/lib/api/reservations-api';
+import { Card } from '@/components/Card';
 
 export default function MyTransactionsScreen() {
   const bottomInset = useBottomInset();
@@ -70,12 +71,12 @@ export default function MyTransactionsScreen() {
           * module's rows it is a notice; with nothing to show it is the list's
           * error, with a way to ask again (FARCH-007, 27 Nov 2026). */}
         {failed.length > 0 && rows.length > 0 ? (
-          <View className="bg-surface-card border border-subtle rounded-2xl p-4 mt-3">
+          <Card className="mt-3">
             <Text className="text-[13px] font-bold text-content-strong mb-1">
               Some of this could not be loaded
             </Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">{failedSentence}</Text>
-          </View>
+          </Card>
         ) : null}
 
         <ListState
@@ -95,10 +96,7 @@ export default function MyTransactionsScreen() {
           }}
         >
           {rows.map((row) => (
-            <View
-              key={`${row.subject}-${row.id}`}
-              className="bg-surface-card border border-subtle rounded-2xl p-4 mt-3"
-            >
+            <Card className="mt-3" key={`${row.subject}-${row.id}`}>
               <Text className="text-[11px] font-bold text-content-muted uppercase mb-1">
                 {row.subject === 'seller' ? 'Purchase' : 'Tenancy'} · {row.status}
               </Text>
@@ -130,7 +128,7 @@ export default function MyTransactionsScreen() {
                   }
                 />
               ) : null}
-            </View>
+            </Card>
           ))}
         </ListState>
       </ScrollView>

@@ -13,6 +13,7 @@ import { useExploreStore, ElementLayout } from '@/store/explore';
 import { TourStep } from '@/types/explore';
 import { palettes } from '@/design-system/tokens';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 
 interface CoachMarkProps {
   step: TourStep;
@@ -106,7 +107,9 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
   const isLastStep = stepNumber === totalSteps;
 
   return (
-    <View
+    <Card
+      padding="lg"
+      className="z-[10000]"
       ref={containerRef}
       accessible={true}
       accessibilityRole="alert"
@@ -122,7 +125,6 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
           maxWidth: 400,
         },
       ]}
-      className="bg-surface-card rounded-3xl border border-subtle p-5 shadow-2xl z-[10000]"
     >
       {/* Step Progress Tracker Badge */}
       <View className="flex-row items-center justify-between mb-2">
@@ -200,15 +202,17 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
         <View className="flex-row items-center gap-2">
           {/* Previous Step Button */}
           {stepNumber > 1 && (
-            <TouchableOpacity
+            <Card
+              variant="inset"
+              padding="none"
+              className="px-4 py-2"
               onPress={prevStep}
               accessible={true}
               accessibilityRole="button"
               accessibilityLabel="Go to previous step"
-              className="bg-surface-background px-4 py-2 rounded-xl border border-subtle"
             >
               <Text className="text-xs font-bold text-content-tertiary">Back</Text>
-            </TouchableOpacity>
+            </Card>
           )}
 
           {/* Next/Finish Button */}
@@ -221,7 +225,7 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
           />
         </View>
       </View>
-    </View>
+    </Card>
   );
 };
 

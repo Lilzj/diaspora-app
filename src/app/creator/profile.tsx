@@ -55,6 +55,7 @@ import type { CreatorRequirement } from '@/types/creator-economy';
 import { profileFieldFor, requirementRoute, type ProfileField } from '@/lib/creator/profile-fields';
 import { Icon } from '@/components/Icon';
 import { Input, type InputRef } from '@/components/Input';
+import { Card } from '@/components/Card';
 
 const BIO_LIMIT = 600;
 
@@ -407,13 +408,10 @@ export default function CreatorProfileScreen() {
           {/* ── Cover ────────────────────────────────────────────────────── */}
           <CreatorSection title="Cover image" subtitle="Shown across the top of your public profile">
             <View ref={(node) => { fieldAnchors.current.cover = node; }} collapsable={false} />
-            <Pressable
-              onPress={() => void pickAndSet('cover')}
-              disabled={imageBusy !== null}
-              accessibilityRole="button"
+            <Card
+              variant="inset" padding="none" className="overflow-hidden items-center justify-center"
+              onPress={() => void pickAndSet('cover')} disabled={imageBusy !== null} accessibilityRole="button"
               accessibilityLabel={profile.coverImageUrl ? 'Change your cover image' : 'Add a cover image'}
-              style={{ backgroundColor: tokens.color.surface.background, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border overflow-hidden items-center justify-center"
             >
               {imageBusy === 'cover' ? (
                 <View style={{ height: 140 }} className="items-center justify-center">
@@ -429,7 +427,7 @@ export default function CreatorProfileScreen() {
                   </Text>
                 </View>
               )}
-            </Pressable>
+            </Card>
           </CreatorSection>
 
           {/* ── Bio ──────────────────────────────────────────────────────── */}

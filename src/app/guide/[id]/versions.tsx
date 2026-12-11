@@ -42,6 +42,7 @@ import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useGuide, useGuideVersionDiff, useGuideVersions } from '@/hooks/guides';
 import { guideKeys } from '@/lib/api/guides-api';
+import { Card } from '@/components/Card';
 
 export default function GuideVersionsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -100,10 +101,7 @@ export default function GuideVersionsScreen() {
               comparing?.to === version.versionNumber && comparing?.from === older?.versionNumber;
 
             return (
-              <View
-                key={version.versionId}
-                className="bg-surface-card rounded-xl p-4 mb-4 border border-subtle"
-              >
+              <Card className="mb-4" key={version.versionId}>
                 <View className="flex-row justify-between items-center mb-3">
                   <View className="flex-row items-center">
                     <Text className="text-base font-bold text-content-primary mr-2">
@@ -126,12 +124,12 @@ export default function GuideVersionsScreen() {
                 </Text>
 
                 {version.revisionNotes ? (
-                  <View className="bg-surface-background p-3 rounded-lg">
+                  <Card variant="inset" padding="sm">
                     <Text className="text-xs font-semibold text-content-secondary mb-1.5">
                       What the editor said changed:
                     </Text>
                     <Text className="text-sm text-content-tertiary">{version.revisionNotes}</Text>
-                  </View>
+                  </Card>
                 ) : (
                   <Text className="text-sm text-content-faint italic">
                     No revision notes were left for this version.
@@ -185,7 +183,7 @@ export default function GuideVersionsScreen() {
                     </ListState>
                   </View>
                 ) : null}
-              </View>
+              </Card>
             );
           })}
         </ListState>

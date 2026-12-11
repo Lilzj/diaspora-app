@@ -31,6 +31,7 @@ import {
   type GrantForm,
 } from '@/lib/creator/grant-admin-form';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 function Field({
   label,
@@ -275,7 +276,7 @@ export default function GrantEditScreen() {
           className="mb-5"
         />
 
-        <View className="flex-row items-center justify-between bg-surface-card border border-subtle rounded-xl px-3.5 py-3 mb-5">
+        <Card padding="none" className="flex-row items-center justify-between px-3.5 py-3 mb-5">
           <Text className="text-xs font-bold text-content-primary flex-1 mr-3">
             Only creators who passed creator verification
           </Text>
@@ -284,16 +285,16 @@ export default function GrantEditScreen() {
             onValueChange={(value) => set('requiresVerifiedCreator', value)}
             accessibilityLabel="Only creators who passed creator verification"
           />
-        </View>
+        </Card>
 
         {problems.length > 0 ? (
-          <View className="bg-surface-card border border-subtle rounded-xl p-3.5 mb-4" accessibilityRole="alert">
+          <Card padding="sm" className="mb-4" accessibilityRole="alert">
             {problems.map((problem) => (
               <Text key={problem} className="text-xs text-error-default mb-0.5">
                 {problem}
               </Text>
             ))}
-          </View>
+          </Card>
         ) : null}
 
         {existing ? (

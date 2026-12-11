@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Switch } from 'react-native';
 import { Icon, type IconName } from './Icon';
+import { Card } from '@/components/Card';
 
 interface SettingsItemProps {
   /** An icon name, not an emoji (Wave 2c, VI-010). */
@@ -61,7 +62,7 @@ export function SettingsGroup({ title, children }: SettingsGroupProps) {
           {title}
         </Text>
       )}
-      <View className="bg-surface-card rounded-xl overflow-hidden">{children}</View>
+      <Card padding="none" className="overflow-hidden">{children}</Card>
     </View>
   );
 }

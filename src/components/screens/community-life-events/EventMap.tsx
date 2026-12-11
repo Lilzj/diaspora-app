@@ -11,6 +11,7 @@ import type { EventSearch } from '@/components/screens/community-life-events/use
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
+import { Card } from '@/components/Card';
 
 interface EventMapProps {
   eventSearch: EventSearch;
@@ -23,7 +24,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
 
   return (
     <View className="mb-4">
-      <View className="bg-surface-card border border-subtle rounded-3xl p-4 shadow-sm relative overflow-hidden h-[340px]">
+      <Card className="relative overflow-hidden h-[340px]">
         {/* Simulated vector map blocks */}
         <View className="absolute inset-0 bg-surface-muted">
           <Svg height="100%" width="100%">
@@ -90,7 +91,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
             />
           </View>
         )}
-      </View>
+      </Card>
       <Text className="text-[11px] text-content-faint font-bold text-center">Tap a marker to view the event</Text>
     </View>
   );

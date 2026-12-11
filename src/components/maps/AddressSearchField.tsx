@@ -14,6 +14,7 @@ import { useAddressSearch } from '@/hooks/address-search';
 import type { ResolvedAddress } from '@/lib/maps/address-search';
 import type { GeoCoordinate } from '@/types/maps';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 export interface AddressSearchFieldProps {
   label: string;
@@ -56,7 +57,7 @@ export function AddressSearchField({
       ) : null}
 
       {search.suggestions.length > 0 ? (
-        <View className="bg-surface-background rounded-2xl border border-subtle mb-3 overflow-hidden">
+        <Card variant="inset" padding="none" className="mb-3 overflow-hidden">
           {search.suggestions.map((suggestion) => (
             <TouchableOpacity
               key={suggestion.placeId}
@@ -90,7 +91,7 @@ export function AddressSearchField({
               {search.attribution}
             </Text>
           ) : null}
-        </View>
+        </Card>
       ) : null}
 
       {search.notice ? (

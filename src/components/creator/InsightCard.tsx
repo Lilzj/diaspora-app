@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { UnifiedContentItem } from '@/types/creator';
 import { HEALTH_STATUS_LABEL } from '@/lib/creator/health';
 import { analyticsRouteFor } from '@/lib/creator/editor-route';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
 
 interface InsightCardProps {
   item: UnifiedContentItem | null;
@@ -52,22 +53,25 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
             with the period before, on the item's own analytics screen. */}
         <View className="flex-row gap-2.5 mb-6">
           {analytics ? (
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <Card
+              variant="inset"
+              padding="sm"
+              className="flex-1"
               accessibilityRole="button"
               onPress={() => {
                 onClose();
                 router.push(analytics as never);
               }}
-              className="flex-1 bg-surface-background border border-subtle p-3.5 rounded-2xl"
             >
               <Text className="text-xs font-bold text-content-primary">See full analytics</Text>
               <Text className="text-[11px] text-content-faint font-semibold mt-0.5">Views, enquiries and saves</Text>
-            </TouchableOpacity>
+            </Card>
           ) : null}
 
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <Card
+            variant="inset"
+            padding="sm"
+            className="flex-1"
             accessibilityRole="button"
             onPress={() => {
               onClose();
@@ -76,11 +80,10 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
                 params: { category: item.contentType },
               });
             }}
-            className="flex-1 bg-surface-background border border-subtle p-3.5 rounded-2xl"
           >
             <Text className="text-xs font-bold text-content-primary">Messages →</Text>
             <Text className="text-[11px] text-content-faint font-semibold mt-0.5">Enquiries about this item</Text>
-          </TouchableOpacity>
+          </Card>
         </View>
 
         {/* What the item itself carries. A row with nothing to say is left out. */}
@@ -99,7 +102,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
 
         {/* Health Score Panel */}
         {typeof item.healthScore === 'number' && status ? (
-          <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-4 mt-2">
+          <Card variant="inset" className="mb-4 mt-2">
             <Text className="text-xs font-bold text-content-primary uppercase tracking-wider mb-1">Content health</Text>
             <Text className={`text-xs font-bold ${STATUS_TEXT[item.healthStatus ?? ''] ?? 'text-content-secondary'}`}>
               {item.healthScore}% · {status}
@@ -115,7 +118,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
                 ) : null}
               </View>
             ))}
-          </View>
+          </Card>
         ) : null}
       </ScrollView>
     </Sheet>

@@ -37,6 +37,7 @@ import type { MapSearchResult, MapMarker } from '@/types/maps';
 import { CATEGORY_LABELS } from './MapPrimitives';
 import { SourceBadge } from './MapsGapNotice';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export interface MapResultListProps {
   results: MapSearchResult[];
@@ -242,15 +243,7 @@ export function MarkerCallout({
   const { marker } = result;
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="absolute left-3 right-3 bottom-3 rounded-3xl border p-4"
-      accessible={false}
-      testID="marker-callout"
-    >
+    <Card className="absolute left-3 right-3 bottom-3" accessible={false} testID="marker-callout">
       <View className="flex-row items-start">
         <View className="flex-1 pr-3">
           <Text
@@ -320,54 +313,45 @@ export function MarkerCallout({
         />
 
         {onNavigate ? (
-          <Pressable
+          <Card
+            padding="none"
+            className="px-4 py-3 items-center justify-center"
             onPress={() => onNavigate(marker)}
             accessibilityRole="button"
             accessibilityLabel={`Get directions to ${marker.title}`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="marker-callout-navigate"
           >
             <Icon name="navigate-outline" size="xs" tone="secondary" />
-          </Pressable>
+          </Card>
         ) : null}
 
         {onSave ? (
-          <Pressable
+          <Card
+            padding="none"
+            className="px-4 py-3 items-center justify-center"
             onPress={() => onSave(result)}
             accessibilityRole="button"
             accessibilityLabel={`Save ${marker.title}`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="marker-callout-save"
           >
             <Icon name="bookmark-outline" size="xs" tone="secondary" />
-          </Pressable>
+          </Card>
         ) : null}
 
         {onShare ? (
-          <Pressable
+          <Card
+            padding="none"
+            className="px-4 py-3 items-center justify-center"
             onPress={() => onShare(result)}
             accessibilityRole="button"
             accessibilityLabel={`Share ${marker.title}`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="marker-callout-share"
           >
             <Icon name="share-outline" size="xs" tone="secondary" />
-          </Pressable>
+          </Card>
         ) : null}
       </View>
-    </View>
+    </Card>
   );
 }
 

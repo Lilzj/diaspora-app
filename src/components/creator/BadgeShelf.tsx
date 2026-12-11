@@ -35,6 +35,7 @@ import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useCreatorReputation } from '@/hooks/creator-economy';
 import { badgeSourceLabel, badgeSources, toBadgeItem, type BadgeItem } from '@/config/badges';
+import { Card } from '@/components/Card';
 
 const SHELF_PREVIEW = 5;
 
@@ -86,14 +87,7 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
           : `${earned.length} earned`;
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5 mb-5"
-      testID="badge-shelf"
-    >
+    <Card padding="lg" className="mb-5" testID="badge-shelf">
       <View className="flex-row justify-between items-center mb-3.5">
         <Text
           style={{ color: tokens.color.text.placeholder }}
@@ -132,16 +126,14 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
         contentContainerStyle={{ flexDirection: 'row', alignItems: 'center' }}
       >
         {preview.map((badge) => (
-          <View
+          <Card
             key={badge.id}
+            variant="inset"
+            padding="sm"
+            className="items-center justify-center w-28 h-28 mr-3"
             accessible
             accessibilityLabel={`${badge.title}. ${badge.statusText}. ${badgeSourceLabel(badge.source)}.`}
-            style={{
-              backgroundColor: tokens.color.surface.background,
-              borderColor: tokens.color.border.default,
-              opacity: badge.isEarned ? 1 : 0.55,
-            }}
-            className="items-center justify-center p-3 rounded-2xl border w-28 h-28 mr-3"
+            style={{ opacity: badge.isEarned ? 1 : 0.55 }}
           >
             <Icon name={badge.iconName} size="md" tone="primary" style={{ marginBottom: 4 }} />
             <Text
@@ -160,19 +152,17 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
             >
               {badge.statusText}
             </Text>
-          </View>
+          </Card>
         ))}
 
         {remaining > 0 ? (
-          <Pressable
+          <Card
+            variant="inset"
+            padding="sm"
+            className="items-center justify-center w-28 h-28 mr-3"
             onPress={onViewAll}
             accessibilityRole="button"
             accessibilityLabel={`View all badges, ${remaining} more`}
-            style={{
-              backgroundColor: tokens.color.neutral[100],
-              borderColor: tokens.color.primary[500],
-            }}
-            className="items-center justify-center p-3 rounded-2xl border w-28 h-28 mr-3"
           >
             <Icon name="ribbon-outline" size="sm" tone="primary" style={{ marginBottom: 4 }} />
             <Text
@@ -187,10 +177,10 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
             >
               +{remaining} more →
             </Text>
-          </Pressable>
+          </Card>
         ) : null}
       </ScrollView>
-    </View>
+    </Card>
   );
 }
 
@@ -236,18 +226,15 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
             </Text>
 
             {[...groupEarned, ...groupLocked].map((badge) => (
-              <View
+              <Card
                 key={badge.id}
+                padding="sm"
+                className="flex-row items-start mb-2"
                 accessible
                 accessibilityLabel={`${badge.title}. ${badge.statusText}.${
                   badge.description ? ` ${badge.description}` : ''
                 }`}
-                style={{
-                  backgroundColor: tokens.color.surface.background,
-                  borderColor: tokens.color.border.default,
-                  opacity: badge.isEarned ? 1 : 0.6,
-                }}
-                className="flex-row items-start rounded-2xl border p-3.5 mb-2"
+                style={{ opacity: badge.isEarned ? 1 : 0.6 }}
               >
                 <Icon name={badge.iconName} size="md" tone="primary" style={{ marginRight: 12 }} />
 
@@ -289,7 +276,7 @@ export function BadgeSheet({ visible, onClose }: BadgeSheetProps) {
                     </Text>
                   ) : null}
                 </View>
-              </View>
+              </Card>
             ))}
           </View>
         );

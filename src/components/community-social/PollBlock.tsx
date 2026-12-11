@@ -18,11 +18,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 
 import { arePollResultsHidden, isPollOpen } from '@/lib/api/community-social-api';
 import type { PollResponse } from '@/types/community-social';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { ChoiceCard } from '@/components/ChoiceCard';
 
 interface PollBlockProps {
   poll: PollResponse;
@@ -43,6 +45,15 @@ function hiddenReason(poll: PollResponse): string {
   if (poll.resultVisibility === 'afterVoting') return 'Results appear once you vote.';
   if (poll.resultVisibility === 'afterClose') return 'Results appear when the poll closes.';
   return 'Results are hidden for now.';
+}
+
+/** An option's share of the votes, drawn only for a figure the server sent. */
+function ShareBar({ percent }: { percent: number }) {
+  return (
+    <View className="h-1.5 bg-subtle rounded-full mt-2 overflow-hidden">
+      <View className="h-full bg-primary-500" style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} />
+    </View>
+  );
 }
 
 export function PollBlock({ poll, onVote, isVoting = false, error = null }: PollBlockProps) {
@@ -70,7 +81,7 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
   };
 
   return (
-    <View className="bg-surface-background border border-faint rounded-2xl p-4 mt-3">
+    <Card variant="inset" className="mt-3">
       <Text className="text-sm font-bold text-content-strong leading-snug mb-1">
         {poll.question}
       </Text>
@@ -86,26 +97,46 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
         const chosen = option.votedByViewer;
         const staged = pending.includes(option.optionId);
         const highlighted = chosen || staged;
+        // The label says the count or says why there is not one. It never
+        // says "0 votes" for a poll that is simply withholding them.
+        const label =
+          resultsHidden || option.voteCount === null
+            ? `${option.label}. Results hidden.`
+            : `${option.label}. ${option.voteCount} ${option.voteCount === 1 ? 'vote' : 'votes'}.`;
+
+        // While a vote can be cast, an option is a choice. Once it cannot (voted,
+        // closed, or a card that only displays the poll) it is a result: one card
+        // look, the member's own choice marked in the words (Wave 2g).
+        if (canVote) {
+          return (
+            <ChoiceCard
+              key={option.optionId}
+              title={option.label}
+              selected={highlighted}
+              multiple={poll.allowsMultiple}
+              onPress={() => toggle(option.optionId)}
+              accessibilityLabel={label}
+              className="mb-2"
+            >
+              {option.sharePercent !== null ? (
+                <>
+                  <Text className="text-[11px] font-bold text-content-muted mt-1">{option.sharePercent}%</Text>
+                  <ShareBar percent={option.sharePercent} />
+                </>
+              ) : null}
+            </ChoiceCard>
+          );
+        }
 
         return (
-          <TouchableOpacity
+          <Card
             key={option.optionId}
+            padding="none"
+            className="px-3 py-2.5 mb-2"
             accessible
             accessibilityRole={poll.allowsMultiple ? 'checkbox' : 'radio'}
-            accessibilityState={{ checked: highlighted, disabled: !canVote }}
-            accessibilityLabel={
-              // The label says the count or says why there is not one. It never
-              // says "0 votes" for a poll that is simply withholding them.
-              resultsHidden || option.voteCount === null
-                ? `${option.label}. Results hidden.`
-                : `${option.label}. ${option.voteCount} ${option.voteCount === 1 ? 'vote' : 'votes'}.`
-            }
-            disabled={!canVote}
-            onPress={() => toggle(option.optionId)}
-            activeOpacity={0.85}
-            className={`rounded-xl border px-3 py-2.5 mb-2 ${
-              highlighted ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'
-            }`}
+            accessibilityState={{ checked: highlighted, disabled: true }}
+            accessibilityLabel={label}
           >
             <View className="flex-row items-center justify-between">
               <Text
@@ -126,15 +157,8 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
               ) : null}
             </View>
 
-            {option.sharePercent !== null ? (
-              <View className="h-1.5 bg-subtle rounded-full mt-2 overflow-hidden">
-                <View
-                  className="h-full bg-primary-500"
-                  style={{ width: `${Math.max(0, Math.min(100, option.sharePercent))}%` }}
-                />
-              </View>
-            ) : null}
-          </TouchableOpacity>
+            {option.sharePercent !== null ? <ShareBar percent={option.sharePercent} /> : null}
+          </Card>
         );
       })}
 
@@ -163,6 +187,6 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
       {error ? (
         <Text className="text-[11px] font-bold text-error-default mt-1.5">{error}</Text>
       ) : null}
-    </View>
+    </Card>
   );
 }

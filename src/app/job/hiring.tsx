@@ -32,7 +32,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 
@@ -56,6 +56,7 @@ import type {
   EmployerResponsivenessResponse,
 } from '@/types/jobs-hiring';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /** What each decision is called on a button. The wire values are not display text. */
 const DECISION_LABELS: Record<EmployerDecisionStatus, string> = {
@@ -218,7 +219,7 @@ export default function HiringWorkspaceScreen() {
         ListHeaderComponent={
           <>
             {/* People waiting on you. First, deliberately. */}
-            <View className="mx-4 mt-4 p-4 rounded-2xl bg-surface-card border border-subtle">
+            <Card className="mx-4 mt-4">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Waiting on you
               </Text>
@@ -231,11 +232,11 @@ export default function HiringWorkspaceScreen() {
                 Applications left unanswered past the platform threshold count towards the response
                 record candidates can see on your profile.
               </Text>
-            </View>
+            </Card>
 
             <Responsiveness responsiveness={summary.responsiveness} />
 
-            <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+            <Card className="mx-4 mt-3">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Coming up
               </Text>
@@ -250,16 +251,16 @@ export default function HiringWorkspaceScreen() {
                 Interviews and offers are shown as totals — the platform has no route that lists them
                 for an employer yet.
               </Text>
-            </View>
+            </Card>
 
             {/* The analytics half of hiring — `GET /analytics/employers/me`. Until
                 13 Sep 2026 nothing in the app led to the employer dashboard at all;
                 this workspace is where an employer would look for it. */}
-            <TouchableOpacity
+            <Card
+              className="mx-4 mt-3 flex-row items-center"
               onPress={() => router.push('/analytics/employer')}
               accessibilityRole="button"
               accessibilityLabel="How your jobs are doing. Views, applications and your top jobs."
-              className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center"
             >
               <View className="flex-1">
                 <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
@@ -270,16 +271,16 @@ export default function HiringWorkspaceScreen() {
                 </Text>
               </View>
               <Icon name="chevron-forward" size="xs" tone="tertiary" />
-            </TouchableOpacity>
+            </Card>
 
             {/* The response record above is published on this profile. Until 15 Sep
                 2026 the profile page called a route that did not exist, so an
                 employer had no way to see what candidates see. */}
-            <TouchableOpacity
+            <Card
+              className="mx-4 mt-3 flex-row items-center"
               onPress={() => router.push(`/employer/${summary.employerId}`)}
               accessibilityRole="button"
               accessibilityLabel="Your public profile. What candidates see about your employer."
-              className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center"
             >
               <View className="flex-1">
                 <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
@@ -290,7 +291,7 @@ export default function HiringWorkspaceScreen() {
                 </Text>
               </View>
               <Icon name="chevron-forward" size="xs" tone="tertiary" />
-            </TouchableOpacity>
+            </Card>
 
             <View className="flex-row items-center justify-between px-4 pt-6 pb-2">
               <Text className="text-sm font-bold uppercase tracking-widest text-content-strong">
@@ -407,7 +408,7 @@ function Responsiveness({
 
   if (figures.length === 0) {
     return (
-      <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+      <Card className="mx-4 mt-3">
         <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
           Your response record
         </Text>
@@ -419,12 +420,12 @@ function Responsiveness({
             ? ` ${responsiveness.decidedCount} decided so far.`
             : ''}
         </Text>
-      </View>
+      </Card>
     );
   }
 
   return (
-    <View className="mx-4 mt-3 p-4 rounded-2xl bg-surface-card border border-subtle">
+    <Card className="mx-4 mt-3">
       <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
         Your response record
       </Text>
@@ -441,7 +442,7 @@ function Responsiveness({
       <Text className="text-[11px] text-content-faint mt-3">
         From {responsiveness.decidedCount} decided applications. Candidates can see this.
       </Text>
-    </View>
+    </Card>
   );
 }
 
@@ -469,7 +470,7 @@ function ApplicantRow({
   onDecide: (status: EmployerDecisionStatus) => void;
 }) {
   return (
-    <View className="bg-surface-card rounded-2xl border border-subtle p-4 mb-3">
+    <Card className="mb-3">
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
           {/* Who applied, by the name on their account — 14 Sep 2026. This read
@@ -539,6 +540,6 @@ function ApplicantRow({
           No further action — this application has been decided.
         </Text>
       )}
-    </View>
+    </Card>
   );
 }

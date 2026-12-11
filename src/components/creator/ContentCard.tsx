@@ -6,6 +6,7 @@ import { StatusBadge } from './StatusBadge';
 import { ContentTypeChip } from './ContentTypeChip';
 import { ContentHealthBadge } from './ContentHealthBadge';
 import { ContentMetrics } from './ContentMetrics';
+import { Card } from '@/components/Card';
 
 interface ContentCardProps {
   item: UnifiedContentItem;
@@ -29,8 +30,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
   onCardPress,
 }) => {
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
+    <Card
       onPress={() => {
         if (isMultiSelectMode) {
           onToggleSelect?.(item.id);
@@ -38,16 +38,10 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           onCardPress ? onCardPress(item) : onOpenQuickActions(item);
         }
       }}
-      className={`bg-surface-card rounded-3xl p-4 mb-3 shadow-sm ${
-        isSelected
-          ? 'border-2 border-selection-indicator'
-          : isMultiSelectMode
-            ? 'border-2 border-line'
-            : 'border border-subtle'
-      }`}
+      className="mb-3"
     >
       <View className="flex-row items-start">
-        {/* Checkbox in multi-select mode */}
+        {/* Checkbox in multi-select mode: what says a card is chosen, not its edge (Wave 2g). */}
         {isMultiSelectMode && (
           <TouchableOpacity
             onPress={() => onToggleSelect?.(item.id)}
@@ -118,14 +112,16 @@ export const ContentCard: React.FC<ContentCardProps> = ({
         </View>
 
         {/* Quick actions trigger */}
-        <TouchableOpacity
+        <Card
+          variant="inset"
+          padding="none"
+          className="p-1.5 ml-1"
           onPress={() => onOpenQuickActions(item)}
           accessibilityRole="button"
           accessibilityLabel={`Actions for ${item.title}`}
-          className="p-1.5 bg-surface-background rounded-xl border border-subtle ml-1"
         >
           <Icon name="ellipsis-horizontal" size="xs" tone="muted" />
-        </TouchableOpacity>
+        </Card>
       </View>
 
       {/* Metrics Row */}
@@ -142,13 +138,15 @@ export const ContentCard: React.FC<ContentCardProps> = ({
         />
 
         {/* Unread conversation trigger shortcut */}
-        <TouchableOpacity
+        <Card
+          variant="inset"
+          padding="none"
+          className="px-2.5 py-1 flex-row items-center"
           onPress={() => onOpenComments(item)}
-          className="bg-surface-background border border-subtle px-2.5 py-1 rounded-xl flex-row items-center"
         >
           <Text className="text-[11px] font-bold text-content-secondary">Manage Comments ({item.commentsCount})</Text>
-        </TouchableOpacity>
+        </Card>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 };

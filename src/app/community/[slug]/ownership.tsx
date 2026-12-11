@@ -38,6 +38,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -305,15 +306,7 @@ export default function CommunityOwnershipScreen() {
                   </Text>
 
                   {waitingOnMe.map((item) => (
-                    <View
-                      key={item.id}
-                      testID={`ownership-offer-${item.id}`}
-                      style={{
-                        backgroundColor: tokens.color.surface.card,
-                        borderColor: tokens.color.primary[500],
-                      }}
-                      className="rounded-2xl border p-4 mb-2"
-                    >
+                    <Card key={item.id} testID={`ownership-offer-${item.id}`} className="mb-2">
                       <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
                         {item.communityName}
                       </Text>
@@ -358,7 +351,7 @@ export default function CommunityOwnershipScreen() {
                           </Text>
                         </TouchableOpacity>
                       </View>
-                    </View>
+                    </Card>
                   ))}
                 </View>
               ) : null}

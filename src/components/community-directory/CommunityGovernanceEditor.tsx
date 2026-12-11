@@ -25,6 +25,7 @@ import { Toggle } from '@/components/Toggle';
 import type { CommunityId, CommunityNotice, CommunityRule } from '@/types/community-directory';
 import { useCommunityGovernanceMutations } from '@/hooks/communities';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Card } from '@/components/Card';
 
 /** What a failed write says. The server's own sentence where it sent one. */
 export function governanceWriteError(error: unknown): string | null {
@@ -84,10 +85,7 @@ function DraftForm({
   const missing = missingGovernanceFields(title, body, bodyName);
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-3 mb-3"
-    >
+    <Card padding="sm" className="mb-3">
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
         {heading}
       </Text>
@@ -180,7 +178,7 @@ function DraftForm({
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </Card>
   );
 }
 

@@ -18,6 +18,7 @@ import { DropdownList } from '@/components/forms/DropdownList';
 import { Icon, type IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 export interface SelectOption {
   key: string;
@@ -100,20 +101,21 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
   return (
     <View className="mb-4" testID={testID}>
       {label ? <Text className="text-xs font-bold text-content-secondary mb-2">{label}</Text> : null}
-      <TouchableOpacity
+      <Card
+        padding="none"
+        className="flex-row items-center justify-between px-4 py-3.5"
         onPress={() => setOpen((current) => !current)}
         accessibilityRole="button"
         accessibilityLabel={summary ? `${label ?? 'Category'}: ${summary}. Change` : `${label ?? 'Category'}: ${placeholder}`}
-        className="flex-row items-center justify-between bg-surface-card border border-subtle rounded-2xl px-4 py-3.5"
       >
         <Text className={`flex-1 text-sm font-bold ${summary ? 'text-content-primary' : 'text-content-muted'}`} numberOfLines={2}>
           {summary || placeholder}
         </Text>
         <Icon name={open ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" style={{ marginLeft: 8 }} />
-      </TouchableOpacity>
+      </Card>
 
       {open ? (
-        <View className="bg-surface-card border border-subtle rounded-2xl mt-2 p-2">
+        <Card padding="none" className="mt-2 p-2">
           {isLoading ? (
             <ActivityIndicator color={palettes.primary[500]} style={{ marginVertical: 12 }} />
           ) : unavailableMessage && options.length === 0 ? (
@@ -163,7 +165,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
               ) : null}
             </>
           )}
-        </View>
+        </Card>
       ) : null}
     </View>
   );

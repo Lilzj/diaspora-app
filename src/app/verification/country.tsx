@@ -52,6 +52,7 @@ import type { WireVerificationDocumentType } from '@/types/trust';
 import { allCountries } from '@/lib/reference/countries';
 import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -251,7 +252,7 @@ export default function CountryVerificationScreen() {
         />
 
         {countryMatches.length > 0 && (
-          <View className="bg-surface-card border border-subtle rounded-2xl mb-4 overflow-hidden">
+          <Card padding="none" className="mb-4 overflow-hidden">
             {countryMatches.map((item) => (
               <TouchableOpacity
                 key={item.code}
@@ -266,7 +267,7 @@ export default function CountryVerificationScreen() {
                 <Text className="text-[11px] text-content-faint ml-auto font-bold">{item.code}</Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </Card>
         )}
 
         {countryMatches.length === 0 && <View className="mb-2" />}
@@ -289,19 +290,19 @@ export default function CountryVerificationScreen() {
 
         {/* Dropdown Input: Document Type */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Document Type</Text>
-        <TouchableOpacity
+        <Card
+          className="mb-4 flex-row justify-between items-center"
           onPress={() => setIsDocSelectorOpen(!isDocSelectorOpen)}
-          className="bg-surface-card border border-subtle rounded-2xl p-4 mb-4 flex-row justify-between items-center"
         >
           <Text className="text-xs font-semibold text-content-strong">
             {COUNTRY_DOCUMENT_OPTIONS.find((option) => option.key === docType)?.label ?? docType}
           </Text>
           <Icon name="chevron-down" size="xs" tone="faint" />
-        </TouchableOpacity>
+        </Card>
 
         {/* Document Type Dropdown Selector Options */}
         {isDocSelectorOpen && (
-          <View className="bg-surface-card border border-subtle rounded-2xl p-2.5 mb-4 shadow-md">
+          <Card padding="none" className="p-2.5 mb-4">
             {COUNTRY_DOCUMENT_OPTIONS.map((option) => (
               <TouchableOpacity
                 key={option.key}
@@ -315,7 +316,7 @@ export default function CountryVerificationScreen() {
                 <Text className="text-xs font-bold text-content-secondary">{option.label}</Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </Card>
         )}
 
         {/*
@@ -362,7 +363,7 @@ export default function CountryVerificationScreen() {
         />
 
         {/* Trust compliance guidelines / privacy policies */}
-        <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-10">
+        <Card variant="inset" padding="lg" className="mb-10">
           <Text className="text-xs font-bold text-content-strong mb-3">Safe & Secure Compliance Guidelines</Text>
           
           <View className="space-y-3">
@@ -385,7 +386,7 @@ export default function CountryVerificationScreen() {
               </Text>
             </View>
           </View>
-        </View>
+        </Card>
 
       </KeyboardAwareScrollView>
     </SafeAreaView>

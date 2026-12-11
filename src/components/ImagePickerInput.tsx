@@ -205,8 +205,8 @@ export function ImagePickerInput({
         // same size, so the platform had two looks for one task depending on
         // which screen a member was on. A dashed circle reads as a broken
         // avatar rather than an empty slot, so the circle keeps its solid edge.
-        className={`bg-surface-background justify-center items-center overflow-hidden ${
-          circle ? 'w-24 h-24 rounded-full border border-subtle' : 'h-40 rounded-2xl border-2 border-dashed border-line'
+        className={`justify-center items-center overflow-hidden ${
+          circle ? 'w-24 h-24 rounded-full border border-subtle bg-surface-background' : 'h-40 rounded-lg border-2 border-dashed border-line'
         }`}
         testID="image-picker-input"
       >

@@ -48,6 +48,7 @@ import {
   IntegrationStatusBadge,
   IntegrationErrorNotice,
 } from '@/components/integrations';
+import { Card } from '@/components/Card';
 
 export default function PaymentIntegrationScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -233,13 +234,7 @@ export default function PaymentIntegrationScreen() {
         {/* ── Security — §26, §28, in plain language ─────────────────────── */}
         <Heading title="How payments work here" />
 
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3">
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-xs font-semibold leading-relaxed mb-2"
@@ -255,7 +250,7 @@ export default function PaymentIntegrationScreen() {
             from the payment screen. That is why you may briefly see “confirming” after you have
             finished paying.
           </Text>
-        </View>
+        </Card>
 
         <View className="mb-4">
           <IntegrationGapNotice

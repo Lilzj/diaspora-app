@@ -8,6 +8,7 @@ import { useSchemeColours } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
 
 interface ContentHealthCenterModalProps {
   visible: boolean;
@@ -54,7 +55,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
           a set it could not read.
         */}
         {items.length === 0 ? (
-          <View className="bg-surface-background border border-subtle rounded-2xl p-5">
+          <Card variant="inset" padding="lg">
             <Text className="text-sm font-bold text-content-primary mb-2">
               Diaspora cannot audit your content yet
             </Text>
@@ -62,12 +63,12 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
               No route serves a creator’s own published items, so there is nothing here to assess. This is
               not a clean bill of health and not an empty portfolio — it is a check that could not be run.
             </Text>
-          </View>
+          </Card>
         ) : (
         <>
         {/* Overall Score Banner. A card, not the inverted surface, which is
             near-white in dark mode (Android UAT, 3 Nov 2026). */}
-        <View className="bg-surface-muted rounded-3xl p-5 mb-6 flex-row items-center justify-between border border-subtle">
+        <Card variant="inset" padding="lg" className="mb-6 flex-row items-center justify-between">
           <View className="flex-1 pr-4">
             <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Overall Health Score</Text>
             <Text className="text-2xl font-bold text-content-primary mt-1">{stats.overallScore}%</Text>
@@ -94,20 +95,20 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
               transform="rotate(-90 18 18)"
             />
           </Svg>
-        </View>
+        </Card>
 
         {/* Health Status Breakdown */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Status Categories</Text>
         <View className="flex-row flex-wrap gap-2.5 mb-6">
-          <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
+          <Card variant="inset" padding="sm" className="flex-1 min-w-[45%]">
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.success }} />
               <Text className="flex-shrink text-sm font-bold text-success-default">Healthy ({stats.healthy})</Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">Active & receiving engagement</Text>
-          </View>
+          </Card>
 
-          <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
+          <Card variant="inset" padding="sm" className="flex-1 min-w-[45%]">
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.warning }} />
               <Text className="flex-shrink text-sm font-bold text-warning-default">
@@ -115,9 +116,9 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
               </Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">No messages in last 10 days</Text>
-          </View>
+          </Card>
 
-          <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
+          <Card variant="inset" padding="sm" className="flex-1 min-w-[45%]">
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.warning }} />
               <Text className="flex-shrink text-sm font-bold text-warning-default">
@@ -125,9 +126,9 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
               </Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">Event or listing nearing expiry</Text>
-          </View>
+          </Card>
 
-          <View className="bg-surface-muted border border-subtle p-3 rounded-2xl flex-1 min-w-[45%]">
+          <Card variant="inset" padding="sm" className="flex-1 min-w-[45%]">
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.error }} />
               <Text className="flex-shrink text-sm font-bold text-error-default">
@@ -135,7 +136,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
               </Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">User report / status conflict</Text>
-          </View>
+          </Card>
         </View>
 
         {/* Actionable Recommendations List */}
@@ -145,7 +146,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         </Text>
 
         {unhealthyItems.map((item) => (
-          <View key={item.id} className="bg-surface-card border border-subtle rounded-2xl p-4 mb-3.5 shadow-sm">
+          <Card className="mb-3.5" key={item.id}>
             <View className="flex-row justify-between items-start mb-2">
               <Text className="text-xs font-bold text-content-primary flex-1 mr-2" numberOfLines={1}>
                 {item.title}
@@ -154,7 +155,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             </View>
 
             {(item.healthRecommendations ?? []).map((rec) => (
-              <View key={rec.id} className="bg-surface-background border border-faint rounded-xl p-3 mt-2">
+              <Card variant="inset" padding="sm" className="mt-2" key={rec.id}>
                 <View className="flex-row items-center gap-1 mb-0.5">
                   <Icon name="bulb-outline" size="xs" tone="strong" />
                   <Text className="flex-shrink text-xs font-bold text-content-strong">{rec.title}</Text>
@@ -174,17 +175,17 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
                   fullWidth={false}
                   className="self-start"
                 />
-              </View>
+              </Card>
             ))}
-          </View>
+          </Card>
         ))}
 
         {unhealthyItems.length === 0 && (
-          <View className="items-center py-8 bg-surface-background rounded-2xl border border-subtle">
+          <Card variant="inset" padding="none" className="items-center py-8">
             <Icon name="sparkles-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
             <Text className="text-xs font-bold text-content-strong">All Content is Healthy!</Text>
             <Text className="text-[11px] text-content-faint mt-1">No action required at this time.</Text>
-          </View>
+          </Card>
         )}
         </>
         )}

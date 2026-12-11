@@ -89,6 +89,7 @@ import { BreakdownPanel, FunnelPanel, LeaderboardPanel } from './AnalyticsPanels
 import { AnalyticsEmptyState, AnalyticsSection, WithheldMetricsNote } from './AnalyticsPrimitives';
 import { MetricGrid, useMetricDefinitionSheet } from './MetricCards';
 import { AnalyticsFetchingIndicator, AnalyticsScreen } from './AnalyticsScreen';
+import { Card } from '@/components/Card';
 
 export interface SubjectDashboardProps {
   subject: AnalyticsSubject;
@@ -413,16 +414,12 @@ export function SubjectDashboard({
           {dataset.insights.length > 0 ? (
             <AnalyticsSection title="What stands out" subtitle="Published by Diaspora, not worked out on your phone">
               {dataset.insights.map((insight) => (
-                <View
+                <Card
+                  className="mb-2"
                   key={insight.key}
                   accessible
                   accessibilityRole="text"
                   accessibilityLabel={`${insight.headline}. ${insight.detail ?? ''}`}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                  }}
-                  className="rounded-2xl border p-4 mb-2"
                 >
                   <View className="flex-row items-start">
                     <Icon
@@ -474,7 +471,7 @@ export function SubjectDashboard({
                       ) : null}
                     </View>
                   </View>
-                </View>
+                </Card>
               ))}
             </AnalyticsSection>
           ) : null}

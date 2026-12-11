@@ -25,6 +25,7 @@ import { classifyError } from '@/lib/maps/errors';
 import { trackMapsEvent } from '@/lib/maps/analytics';
 import { AREA_RADII_KM, DEFAULT_AREA_RADIUS_KM, type AreaPoint, type AreaReport } from '@/lib/maps/geo-client';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 const COUNT_ROWS: readonly [string, string][] = [
   ['housing', 'Homes'],
@@ -228,11 +229,7 @@ function ComparisonTable({ areas }: { areas: AreaReport[] }) {
   ];
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="mx-4 rounded-3xl border p-4"
-      testID="area-comparison"
-    >
+    <Card className="mx-4" testID="area-comparison">
       <View className="flex-row pb-2">
         <View className="flex-1" />
         {areas.map((area, index) => (
@@ -271,6 +268,6 @@ function ComparisonTable({ areas }: { areas: AreaReport[] }) {
           ))}
         </View>
       ))}
-    </View>
+    </Card>
   );
 }

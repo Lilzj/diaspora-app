@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon, type IconName } from '@/components/Icon';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
@@ -23,6 +24,7 @@ import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
+import { Card } from '@/components/Card';
 
 // ── Where this wizard's data goes, after Wave D-4 ────────────────────────────
 //
@@ -406,25 +408,17 @@ export default function DiasporaVerificationWizard() {
             </Text>
             <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Select Document Type</Text>
             <View className="space-y-2.5">
-              {ACCEPTED_DOCUMENTS.map((doc) => {
-                const isSelected = docType === doc.value;
-                return (
-                  <TouchableOpacity
-                    key={doc.value}
-                    onPress={() => setDocType(doc.value)}
-                    accessibilityLabel={`Document type ${doc.label}`}
-                    className={`flex-row items-center p-4 rounded-2xl border-2 bg-surface-card ${
-                      isSelected ? 'border-selection-indicator' : 'border-line'
-                    }`}
-                  >
-                    <Icon name={doc.icon} size="md" tone="primary" style={{ marginRight: 12 }} />
-                    <Text className={`text-sm font-bold flex-1 ${isSelected ? 'text-content-primary' : 'text-content-strong'}`}>
-                      {doc.label}
-                    </Text>
-                    {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
-                  </TouchableOpacity>
-                );
-              })}
+              {ACCEPTED_DOCUMENTS.map((doc) => (
+                <ChoiceCard
+                  key={doc.value}
+                  icon={doc.icon}
+                  title={doc.label}
+                  selected={docType === doc.value}
+                  onPress={() => setDocType(doc.value)}
+                  accessibilityLabel={`Document type ${doc.label}`}
+                  className="items-center"
+                />
+              ))}
             </View>
           </View>
         )}
@@ -438,30 +432,30 @@ export default function DiasporaVerificationWizard() {
 
             <View>
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">My Nationality</Text>
-              <TouchableOpacity
+              <Card
+                variant="inset"
+                className="flex-row justify-between items-center animate-fade-in"
                 onPress={() => setActivePickerField('nationality')}
-                activeOpacity={0.7}
-                className="bg-surface-background border border-subtle rounded-2xl p-4 flex-row justify-between items-center animate-fade-in"
               >
                 <Text className={`text-xs font-semibold ${nationality ? 'text-content-strong' : 'text-content-faint'}`}>
                   {nationality ? countryName(nationality) : 'Select Nationality'}
                 </Text>
                 <Icon name="chevron-down" size="xs" tone="faint" />
-              </TouchableOpacity>
+              </Card>
             </View>
 
             <View>
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Current Residence Country</Text>
-              <TouchableOpacity
+              <Card
+                variant="inset"
+                className="flex-row justify-between items-center"
                 onPress={() => setActivePickerField('residenceCountry')}
-                activeOpacity={0.7}
-                className="bg-surface-background border border-subtle rounded-2xl p-4 flex-row justify-between items-center"
               >
                 <Text className={`text-xs font-semibold ${residenceCountry ? 'text-content-strong' : 'text-content-faint'}`}>
                   {residenceCountry ? countryName(residenceCountry) : 'Select Residence Country'}
                 </Text>
                 <Icon name="chevron-down" size="xs" tone="faint" />
-              </TouchableOpacity>
+              </Card>
             </View>
 
             <View className="flex-row gap-3">
@@ -477,16 +471,16 @@ export default function DiasporaVerificationWizard() {
               </View>
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Issue Country</Text>
-                <TouchableOpacity
+                <Card
+                  variant="inset"
+                  className="flex-row justify-between items-center"
                   onPress={() => setActivePickerField('issueCountry')}
-                  activeOpacity={0.7}
-                  className="bg-surface-background border border-subtle rounded-2xl p-4 flex-row justify-between items-center"
                 >
                   <Text className={`text-xs font-semibold ${issueCountry ? 'text-content-strong' : 'text-content-faint'}`} numberOfLines={1}>
                     {issueCountry ? countryName(issueCountry) : 'Select Country'}
                   </Text>
                   <Icon name="chevron-down" size="xs" tone="faint" />
-                </TouchableOpacity>
+                </Card>
               </View>
             </View>
 
@@ -597,7 +591,7 @@ export default function DiasporaVerificationWizard() {
               Review your application details before sending them for compliance verification.
             </Text>
 
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+            <Card variant="inset" padding="lg" className="mb-6">
               <Text className="text-xs font-bold text-content-muted uppercase mb-3 tracking-widest">Document Details</Text>
               
               <View className="space-y-2.5">
@@ -635,7 +629,7 @@ export default function DiasporaVerificationWizard() {
                   </Text>
                 </View>
               </View>
-            </View>
+            </Card>
           </View>
         )}
 

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { TouchableOpacity, Text, View, ScrollView } from 'react-native';
+import { Text, View, ScrollView } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
+import { ChoiceCard } from '@/components/ChoiceCard';
 
 interface RadiusSliderProps {
   value: number; // in kilometers. -1 = City, -2 = Country
@@ -26,10 +28,7 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
   return (
     <View className="px-6 mb-2">
       {/* Dropdown Selector Trigger */}
-      <TouchableOpacity
-        onPress={() => setIsOpen(true)}
-        className="flex-row justify-between items-center bg-surface-background border border-subtle rounded-2xl p-4 active:bg-surface-muted"
-      >
+      <Card variant="inset" className="flex-row justify-between items-center" onPress={() => setIsOpen(true)}>
         <View className="flex-row items-center">
           <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3">
             <Icon name="navigate-outline" size="xs" tone="primary" />
@@ -44,7 +43,7 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
           </View>
         </View>
         <Icon name="chevron-down" size="sm" tone="faint" />
-      </TouchableOpacity>
+      </Card>
 
       {/* Radius selector Bottom Sheet Modal */}
       <Sheet
@@ -60,26 +59,18 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
           className="flex-1 py-1"
           showsVerticalScrollIndicator={false}
         >
-          {RADIUS_OPTIONS.map((opt) => {
-            const isActive = value === opt.value;
-            return (
-              <TouchableOpacity
-                key={opt.label}
-                onPress={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`flex-row items-center justify-between p-3.5 my-1 rounded-2xl ${
-                  isActive ? 'bg-surface-muted' : 'active:bg-surface-background'
-                }`}
-              >
-                <Text className={`text-xs font-bold ${isActive ? 'text-content-primary' : 'text-content-secondary'}`}>
-                  {opt.label}
-                </Text>
-                {isActive && <Icon name="checkmark" size="sm" tone="selection-control" />}
-              </TouchableOpacity>
-            );
-          })}
+          {RADIUS_OPTIONS.map((opt) => (
+            <ChoiceCard
+              key={opt.label}
+              title={opt.label}
+              selected={value === opt.value}
+              onPress={() => {
+                onChange(opt.value);
+                setIsOpen(false);
+              }}
+              className="my-1"
+            />
+          ))}
         </ScrollView>
       </Sheet>
     </View>

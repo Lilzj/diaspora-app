@@ -31,6 +31,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useMyApplications, useWithdrawApplication } from '@/hooks/jobs-hiring';
 import { isAwaitingFirstView } from '@/lib/api/jobs-hiring-api';
 import type { ApplicationCardResponse, ApplicationStatus } from '@/types/jobs-hiring';
+import { Card } from '@/components/Card';
 
 /**
  * What each wire status is called on screen.
@@ -244,7 +245,7 @@ function ApplicationRow({
   const waiting = isAwaitingFirstView(application);
 
   return (
-    <View className="bg-surface-card rounded-2xl border border-subtle p-4 mb-3">
+    <Card className="mb-3">
       <TouchableOpacity
         accessibilityRole="button"
         onPress={() => router.push(`/job/${application.jobId}`)}
@@ -298,6 +299,6 @@ function ApplicationRow({
           onPress={onWithdraw}
         />
       ) : null}
-    </View>
+    </Card>
   );
 }

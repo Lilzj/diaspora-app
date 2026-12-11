@@ -5,7 +5,7 @@
 // trust level before doing either.
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
@@ -13,6 +13,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { IN_APP_TIPS, IN_PERSON_TIPS, type SafetyTip } from '@/lib/domain/trading-safety';
+import { Card } from '@/components/Card';
 
 function Section({ title, lead, tips }: { title: string; lead: string; tips: SafetyTip[] }) {
   return (
@@ -20,9 +21,9 @@ function Section({ title, lead, tips }: { title: string; lead: string; tips: Saf
       <Text className="text-lg font-bold text-content-primary mb-1">{title}</Text>
       <Text className="text-xs text-content-muted leading-relaxed mb-3">{lead}</Text>
       {tips.map((tip) => (
-        <View
+        <Card
+          className="mb-2.5 flex-row"
           key={tip.title}
-          className="bg-surface-card border border-faint rounded-2xl p-4 mb-2.5 flex-row"
           accessible
           accessibilityLabel={`${tip.title}. ${tip.body}`}
         >
@@ -31,7 +32,7 @@ function Section({ title, lead, tips }: { title: string; lead: string; tips: Saf
             <Text className="text-sm font-bold text-content-primary mb-0.5">{tip.title}</Text>
             <Text className="text-xs text-content-muted leading-relaxed">{tip.body}</Text>
           </View>
-        </View>
+        </Card>
       ))}
     </View>
   );
@@ -67,15 +68,15 @@ export default function TradingSafetyScreen() {
             tips={IN_APP_TIPS}
           />
 
-          <TouchableOpacity
+          <Card
+            className="items-center"
             onPress={() => router.push('/wallet/protection' as never)}
             accessibilityRole="link"
-            className="bg-surface-card border border-subtle rounded-2xl p-4 items-center"
           >
             <Text className="text-xs font-bold text-content-secondary uppercase tracking-widest">
               How payments work on Diaspora
             </Text>
-          </TouchableOpacity>
+          </Card>
         </View>
       </ScrollEndScrollView>
     </View>

@@ -38,6 +38,7 @@ import React, { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { FAILURE_RECOVERY } from '@/lib/automation/errors';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -68,7 +69,7 @@ export const RunRow = memo(function RunRow({
   const presentation = AUTOMATION_RUN_PRESENTATION[run.status];
 
   return (
-    <Pressable
+    <Card
       accessible
       accessibilityRole="button"
       accessibilityLabel={[
@@ -81,11 +82,8 @@ export const RunRow = memo(function RunRow({
         .join('. ')}
       accessibilityHint="Opens the details of this run"
       onPress={onPress}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-      }}
-      className="rounded-2xl border p-3.5 mb-2"
+      padding="sm"
+      className="mb-2"
       testID={`automation-run-row-${run.id}`}
     >
       <View className="flex-row items-start" importantForAccessibility="no-hide-descendants">
@@ -124,7 +122,7 @@ export const RunRow = memo(function RunRow({
           {formatWhen(run.startedAt)}
         </Text>
       </View>
-    </Pressable>
+    </Card>
   );
 });
 
@@ -346,13 +344,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
         </View>
       ) : null}
 
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.surface.border,
-        }}
-        className="rounded-2xl border p-4 mb-3"
-      >
+      <Card className="mb-3">
         <View className="flex-row items-center justify-between mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
@@ -377,18 +369,12 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
           {formatWhen(run.startedAt)}
           {run.durationMs !== null ? ` · took ${formatDuration(run.durationMs)}` : ''}
         </Text>
-      </View>
+      </Card>
 
       {run.wasDeduplicated ? <DeduplicationNotice /> : null}
 
       {run.conditionOutcomes.length > 0 ? (
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest mb-1"
@@ -398,17 +384,11 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
           {run.conditionOutcomes.map((outcome) => (
             <ConditionOutcomeRow key={outcome.conditionId} outcome={outcome} />
           ))}
-        </View>
+        </Card>
       ) : null}
 
       {run.actionOutcomes.length > 0 ? (
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest mb-1"
@@ -418,7 +398,7 @@ export function RunDetail({ run, onRetry, onNavigate }: RunDetailProps) {
           {run.actionOutcomes.map((outcome) => (
             <ActionOutcomeRow key={outcome.actionId} outcome={outcome} />
           ))}
-        </View>
+        </Card>
       ) : null}
 
       {run.failureMessage || recovery ? (

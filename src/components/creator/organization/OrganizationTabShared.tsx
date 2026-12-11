@@ -15,7 +15,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { EmptyState, InlineRefusal } from '@/components/community';
+import { Card, EmptyState, InlineRefusal } from '@/components/community';
 import { useTheme } from '@/design-system';
 import type { FinancialFailureKind } from '@/lib/transport/financial-errors';
 
@@ -137,24 +137,16 @@ export function TabUnavailable({ label }: { label: string }) {
  * both tokens are legitimate, and only the pairing is wrong.
  *
  * The rule this file now follows: never pair a fixed palette value with a
- * scheme-aware one. `surface.elevated` and `text.secondary` both flip, so they
- * stay legible together, and the brand stays on the border and the label —
- * where `primary[500]` and `primary[600]` are fixed against a surface that
- * moves, which is the safe direction.
+ * scheme-aware one. The inset card's muted surface and `text.secondary` both
+ * flip, so they stay legible together, and the brand stays on the label. Its
+ * amber edge went in Wave 2g: one edge for every card, and the label already
+ * says what the strip is.
  */
 export function TabGapNote({ children }: { children: React.ReactNode }) {
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.elevated,
-        borderColor: tokens.color.primary[500],
-      }}
-      className="rounded-2xl border px-3.5 py-2.5 mb-3"
-      accessible
-      accessibilityRole="text"
-    >
+    <Card variant="inset" padding="none" className="px-3.5 py-2.5 mb-3" accessible accessibilityRole="text">
       <Text
         style={{ color: tokens.color.text.brand }}
         className="text-[11px] font-bold uppercase tracking-widest mb-1"
@@ -167,7 +159,7 @@ export function TabGapNote({ children }: { children: React.ReactNode }) {
       >
         {children}
       </Text>
-    </View>
+    </Card>
   );
 }
 

@@ -62,6 +62,7 @@ import { trackMapsEvent } from '@/lib/maps/analytics';
 import { isPlacedViewport, viewportFromCenter, viewportToBounds } from '@/lib/maps/geo';
 import type { AlertSeverity, CommunityAlert, MapDisplayMode, MapViewport } from '@/types/maps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 /** How far around a member's place the map opens. A town, not a country. */
 const ALERTS_RADIUS_KM = 8;
@@ -347,7 +348,9 @@ export default function CommunityAlertsScreen() {
                           onPress={() => handleOpen(alert)}
                         />
 
-                        <Pressable
+                        <Card
+                          padding="none"
+                          className="flex-1 py-2.5 items-center"
                           onPress={() =>
                             router.push({
                               pathname: '/map/route',
@@ -360,11 +363,6 @@ export default function CommunityAlertsScreen() {
                           }
                           accessibilityRole="button"
                           accessibilityLabel={`Get directions to ${alert.areaName}`}
-                          style={{
-                            backgroundColor: tokens.color.surface.card,
-                            borderColor: tokens.color.border.default,
-                          }}
-                          className="flex-1 py-2.5 rounded-xl border items-center"
                         >
                           <Text
                             style={{ color: tokens.color.text.secondary }}
@@ -372,18 +370,15 @@ export default function CommunityAlertsScreen() {
                           >
                             Directions
                           </Text>
-                        </Pressable>
+                        </Card>
 
                         {alert.isShareable ? (
-                          <Pressable
+                          <Card
+                            padding="none"
+                            className="flex-1 py-2.5 items-center"
                             onPress={() => void handleShare(alert)}
                             accessibilityRole="button"
                             accessibilityLabel={`Share the alert: ${alert.title}`}
-                            style={{
-                              backgroundColor: tokens.color.surface.card,
-                              borderColor: tokens.color.border.default,
-                            }}
-                            className="flex-1 py-2.5 rounded-xl border items-center"
                           >
                             <Text
                               style={{ color: tokens.color.text.secondary }}
@@ -391,7 +386,7 @@ export default function CommunityAlertsScreen() {
                             >
                               Share
                             </Text>
-                          </Pressable>
+                          </Card>
                         ) : null}
                       </View>
                     ) : null}

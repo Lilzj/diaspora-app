@@ -72,7 +72,7 @@
     :root {
       --color-surface-background:   15 17 23;       /* #0F1117 */
       --color-surface-card:         26 29 38;       /* #1A1D26 */
-      --color-surface-muted:        26 29 38;       /* #1A1D26 */
+      --color-surface-muted:        34 38 58;       /* #22263A */
       --color-surface-elevated:     34 38 58;       /* #22263A */
       --color-surface-inverse:      245 246 250;    /* #F5F6FA */
       --color-content-primary:      245 246 250;    /* #F5F6FA */

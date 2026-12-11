@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, BackHandler, Platform } from 'react-native';
+import { View, Text, ScrollView, BackHandler, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { allCountries } from '@/lib/reference/countries';
 import { detectCountry, setSimulatedCountry } from '@/lib/location/detect-country';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function EligibilityErrorScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -129,7 +130,7 @@ export default function EligibilityErrorScreen() {
                 Diaspora is built specifically to support individuals living abroad outside their country of origin.
               </Text>
               
-              <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-6">
+              <Card variant="inset" padding="lg" className="w-full mb-6">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Verification Details</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Origin Country:</Text>
@@ -139,7 +140,7 @@ export default function EligibilityErrorScreen() {
                   <Text className="text-xs text-content-tertiary font-semibold">Residence Country:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.residenceCountryName}</Text>
                 </View>
-              </View>
+              </Card>
 
               <Text className="text-xs text-content-faint text-center leading-relaxed">
                 If you made a mistake during onboarding, please review your registration details.
@@ -154,7 +155,7 @@ export default function EligibilityErrorScreen() {
                 To prevent false profiles and spam listing behaviors, Diaspora requires matching physical GPS telemetry with your declared residence.
               </Text>
 
-              <View className="bg-surface-background border border-faint rounded-3xl p-5 w-full mb-6">
+              <Card variant="inset" padding="lg" className="w-full mb-6">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location Mismatch Details</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Selected Residence:</Text>
@@ -164,7 +165,7 @@ export default function EligibilityErrorScreen() {
                   <Text className="text-xs text-content-tertiary font-semibold">Detected Location:</Text>
                   <Text className="text-xs font-bold text-error-default">{detectedLoc}</Text>
                 </View>
-              </View>
+              </Card>
 
               <Text className="text-xs text-content-faint text-center leading-relaxed">
                 Please turn on precise location permissions or retry if you are currently inside your residency country.
@@ -200,16 +201,18 @@ export default function EligibilityErrorScreen() {
         {/* Developer Sandbox Coordinates override Panel (strict __DEV__ guard) */}
         {__DEV__ && (
           <View className="border-t border-subtle pt-6 mt-4">
-            <TouchableOpacity
+            <Card
+              variant="inset"
+              padding="none"
+              className="py-3 px-4 flex-row justify-between items-center"
               onPress={() => setShowDevOverrides(!showDevOverrides)}
-              className="bg-surface-muted rounded-xl py-3 px-4 flex-row justify-between items-center"
             >
               <Text className="text-xs font-bold text-content-tertiary">Developer Sandbox Spoof Controls</Text>
               <Icon name={showDevOverrides ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
-            </TouchableOpacity>
+            </Card>
 
             {showDevOverrides && (
-              <View className="bg-surface-background rounded-2xl p-4 mt-3 border border-subtle">
+              <Card variant="inset" className="mt-3">
                 <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">
                   Force GPS Coordinates (Testing Only)
                 </Text>
@@ -233,7 +236,7 @@ export default function EligibilityErrorScreen() {
                 <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">
                   *Selecting a simulated country updates locationStore instantly. Press "Retry Verification" above to check compliance after overrides.
                 </Text>
-              </View>
+              </Card>
             )}
           </View>
         )}

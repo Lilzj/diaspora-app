@@ -49,6 +49,7 @@ import { useNotification } from '@/providers/notification-provider';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { RewardConversionPreview } from '@/types/financial-gaps';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /**
  * The points a conversion leaves behind. The server takes the fewest points
@@ -285,14 +286,11 @@ export default function ConvertRewardsScreen() {
 
           <StatusBanner status={status} detail={null} />
 
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-4"
-          >
+          <Card className="mt-4">
             {/* No fee row: conversion has no fee anywhere in the platform. */}
             <ReviewRow label="Added to your wallet" value={completed.netValue} emphasis />
             <ReviewDetailRow label="Reference" value={completed.receiptReference} />
-          </View>
+          </Card>
 
           <Button
             label="Back to wallet"
@@ -322,9 +320,8 @@ export default function ConvertRewardsScreen() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
 
         {policy ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-5"
+          <Card
+            className="mt-5"
             accessible
             accessibilityLabel={`You have ${balance?.available.toLocaleString() ?? 0} points. ${policy.pointsPerMajorUnit.toLocaleString()} points is worth 1 ${policy.currency}.${holdSentence ? ` ${holdSentence}` : ''}`}
           >
@@ -356,7 +353,7 @@ export default function ConvertRewardsScreen() {
                 {holdSentence}
               </Text>
             ) : null}
-          </View>
+          </Card>
         ) : null}
 
         <View className="mt-6">
@@ -413,10 +410,7 @@ export default function ConvertRewardsScreen() {
 
         {/* The preview. Every number here came from the server. */}
         {quote ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-6"
-          >
+          <Card className="mt-6">
             {quote.isValid ? (
               <ReviewRow
                 label="You would receive"
@@ -439,7 +433,7 @@ export default function ConvertRewardsScreen() {
                 </Text>
               </View>
             )}
-          </View>
+          </Card>
         ) : null}
 
         {error ? (

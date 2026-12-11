@@ -57,6 +57,7 @@ import {
 } from '@/hooks/communities';
 import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /** The platform's own bounds, echoed so the field can say so before the server does. */
 const MIN_REASON = 10;
@@ -201,13 +202,7 @@ export default function CommunityCloseScreen() {
         ) : open && deletion.request ? (
           // ── A request is already open ────────────────────────────────────
           <View className="mt-3">
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.warning.default,
-              }}
-              className="rounded-2xl border p-4"
-            >
+            <Card>
               <View className="flex-row items-center mb-2">
                 <Icon name="time-outline" size="xs" tone="warning" />
                 <Text
@@ -254,7 +249,7 @@ export default function CommunityCloseScreen() {
               >
                 {deletion.request.reason}
               </Text>
-            </View>
+            </Card>
 
             <Button
               label="Withdraw this request"
@@ -270,13 +265,7 @@ export default function CommunityCloseScreen() {
           // ── Nothing open: the form ───────────────────────────────────────
           <View className="mt-3">
             {deletion.request?.status === 'Rejected' ? (
-              <View
-                style={{
-                  backgroundColor: tokens.color.surface.card,
-                  borderColor: tokens.color.border.default,
-                }}
-                className="rounded-2xl border p-4 mb-4"
-              >
+              <Card className="mb-4">
                 <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
                   Diaspora decided not to close this community
                 </Text>
@@ -298,7 +287,7 @@ export default function CommunityCloseScreen() {
                     Hand the community to someone else instead →
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </Card>
             ) : null}
 
             <View

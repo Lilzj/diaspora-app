@@ -396,18 +396,16 @@ function MemberCard({
                 {ROLE_CATALOGUE.filter(
                   (entry) => assignable.includes(entry.role) && entry.role !== member.role,
                 ).map((entry) => (
-                  <Pressable
+                  <Card
                     key={entry.role}
+                    variant="inset"
+                    padding="none"
+                    className="px-2.5 py-1.5 mr-2 mb-2 flex-row items-center gap-1"
                     onPress={() => onChangeRole(member, entry.role)}
                     disabled={isAssigning}
                     accessibilityRole="button"
                     accessibilityLabel={`Change ${member.displayName} to ${entry.role}`}
-                    style={{
-                      backgroundColor: tokens.color.surface.background,
-                      borderColor: tokens.color.border.default,
-                      opacity: isAssigning ? 0.5 : 1,
-                    }}
-                    className="rounded-xl border px-2.5 py-1.5 mr-2 mb-2 flex-row items-center gap-1"
+                    style={{ opacity: isAssigning ? 0.5 : 1 }}
                   >
                     <Icon name={entry.iconName} size="xs" tone="primary" />
                     <Text
@@ -416,7 +414,7 @@ function MemberCard({
                     >
                       {entry.role}
                     </Text>
-                  </Pressable>
+                  </Card>
                 ))}
               </View>
             </>

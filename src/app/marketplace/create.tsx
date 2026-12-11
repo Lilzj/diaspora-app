@@ -40,6 +40,7 @@ import { useMarketplaceCategories } from '@/hooks/marketplace-categories';
 import { useDonationCauses } from '@/hooks/financial';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
+import { Card } from '@/components/Card';
 
 const steps = [
   'What are you listing?',
@@ -862,7 +863,7 @@ export default function CreateListingScreen() {
                   ) : donationCauses.isLoading ? (
                     <Text className="text-xs text-content-muted">Finding causes that take items…</Text>
                   ) : (
-                    <View className="bg-surface-background border border-subtle rounded-2xl p-4">
+                    <Card variant="inset">
                       <Text className="text-sm font-bold text-content-primary">
                         No cause is taking donated items right now
                       </Text>
@@ -877,7 +878,7 @@ export default function CreateListingScreen() {
                         className="mt-3"
                         onPress={() => router.push('/community-life/campaign/create' as never)}
                       />
-                    </View>
+                    </Card>
                   )}
                 </View>
               ) : null}
@@ -999,13 +1000,14 @@ export default function CreateListingScreen() {
                       />
 
                       {/* Negotiable Checkbox */}
-                      <TouchableOpacity
-                        onPress={() => setNegotiable(!negotiable)} accessibilityRole="checkbox" accessibilityState={{ checked: negotiable }}
-                        className="flex-row items-center mb-5 bg-surface-background p-3 rounded-xl border border-subtle"
+                      <Card
+                        variant="inset" padding="sm" className="flex-row items-center mb-5"
+                        onPress={() => setNegotiable(!negotiable)} accessibilityRole="checkbox"
+                        accessibilityState={{ checked: negotiable }}
                       >
                         <Text className="text-xs font-bold text-content-secondary flex-1">Price is Negotiable (Or Best Offer)</Text>
                         <Icon name={negotiable ? 'checkbox' : 'square-outline'} size="xs" tone={negotiable ? 'selection-control' : 'muted'} />
-                      </TouchableOpacity>
+                      </Card>
                     </>
                   )}
 
@@ -1027,9 +1029,9 @@ export default function CreateListingScreen() {
                   </TouchableOpacity>
 
                   {aiSuggestions && (
-                    <View className="bg-surface-background border border-subtle p-4 rounded-2xl mb-6">
+                    <Card variant="inset" className="mb-6">
                       <Text className="text-xs text-content-secondary leading-relaxed font-semibold">{aiSuggestions}</Text>
-                    </View>
+                    </Card>
                   )}
                 </View>
               )}
@@ -1120,9 +1122,9 @@ export default function CreateListingScreen() {
                 {galleryPhotos.length > 0 && (
                   <View className="flex-row flex-wrap gap-3 mb-3">
                     {galleryPhotos.map((photo, index) => (
-                      <View
+                      <Card
+                        variant="inset" padding="none" className="w-[30%] h-24 overflow-hidden relative"
                         key={`${photo.mediaId}-${index}`}
-                        className="w-[30%] h-24 bg-surface-muted rounded-xl overflow-hidden relative border border-subtle"
                       >
                         <Image
                           source={{ uri: photo.previewUri }}
@@ -1150,7 +1152,7 @@ export default function CreateListingScreen() {
                             <Text className="text-[11px] font-bold text-content-strong">MOVE</Text>
                           </TouchableOpacity>
                         )}
-                      </View>
+                      </Card>
                     ))}
                   </View>
                 )}
@@ -1165,11 +1167,7 @@ export default function CreateListingScreen() {
                 How buyers reach you. Your number is kept on your seller profile and used for every item you list.
               </Text>
 
-              <PhoneInputWithCode
-                label="Phone number"
-                value={contactPhone}
-                onChangePhone={setContactPhone}
-              />
+              <PhoneInputWithCode label="Phone number" value={contactPhone} onChangePhone={setContactPhone} />
 
               {/* The same choice as housing (16 Oct 2026). This was in-app, call
                   or email, with no email field anywhere on the form. */}
@@ -1195,7 +1193,7 @@ export default function CreateListingScreen() {
               </View>
 
               {/* Listing Card Preview */}
-              <View className="bg-surface-card rounded-3xl border border-subtle overflow-hidden mb-6 p-4">
+              <Card className="overflow-hidden mb-6">
                 {/* No cover, no picture. The preview used to render an Unsplash
                     photograph of somebody else's item here whether or not the
                     member had chosen one, which made a listing with no photo
@@ -1203,10 +1201,10 @@ export default function CreateListingScreen() {
                 {coverPhoto ? (
                   <Image source={{ uri: coverPhoto.previewUri }} style={{ width: '100%', height: 160, borderRadius: 16 }} contentFit="cover" />
                 ) : (
-                  <View className="w-full h-40 bg-surface-background border border-dashed border-line rounded-2xl items-center justify-center">
+                  <Card variant="inset" padding="none" className="w-full h-40 items-center justify-center">
                     <Text className="text-xs font-bold text-content-muted">No cover photo added</Text>
                     <Text className="text-[11px] text-content-faint mt-1 font-semibold">Listings with a photo get far more replies</Text>
-                  </View>
+                  </Card>
                 )}
                 <View className="mt-4">
                   <View className="flex-row justify-between items-center mb-1">
@@ -1233,7 +1231,7 @@ export default function CreateListingScreen() {
                     )}
                   </Text>
                 </View>
-              </View>
+              </Card>
 
             </View>
           )}

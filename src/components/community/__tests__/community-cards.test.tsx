@@ -441,108 +441,80 @@ describe('Card — layout style reaches the element the parent lays out', () => 
     return Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean));
   }
 
-  /** The element drawing the card itself — the one with its border on it. */
-  function findSurface(node: unknown): Record<string, unknown> | null {
-    if (!node || typeof node !== 'object') return null;
-    const el = node as { props?: { style?: unknown }; children?: unknown[] };
-    if (el.props) {
-      const flat = styleOf(el as { props: { style?: unknown } });
-      if (flat.borderColor) return flat;
-    }
-    for (const child of el.children ?? []) {
-      const hit = findSurface(child);
-      if (hit) return hit;
-    }
-    return null;
+  /** Whether an element draws the card: its corners and edge are its own classes. */
+  function drawsTheCard(node: { props: { className?: unknown } }) {
+    const cls = String(node.props.className ?? '');
+    return /(^|\s)rounded-lg(\s|$)/.test(cls) && /(^|\s)border-line(\s|$)/.test(cls);
   }
 
   /*
-   * Since 8 Dec 2026 the element the parent lays out is a plain View around the
-   * Pressable. The layout used to go on the Pressable itself through a style
-   * function, and on device it never arrived: the hub's tiles rendered as wide
-   * as their labels with the rows touching (visual audit VI-090). A static style
-   * on a View has no such path to fall through.
+   * Since Wave 2g the card is the shared `Card`, and it is one element: a
+   * pressable card is a single `Pressable` that draws the surface and takes the
+   * layout, with a plain style. Until then the card was two, a `Pressable` around
+   * a View that drew the surface. Its layout went to the inner View, then to the
+   * `Pressable` through a style function, which on device never arrived (visual
+   * audit VI-090), then to a wrapping View. With one element there is no second
+   * box for a width or a margin to land on by mistake.
    */
-  /** The box directly around the pressable: what a parent's flex-wrap measures. */
-  function outerBox(label = 'Tile'): Record<string, unknown> {
-    const find = (node: unknown): Record<string, unknown> | null => {
-      if (!node || typeof node !== 'object') return null;
-      const el = node as { props?: { style?: unknown }; children?: unknown[] };
-      for (const child of el.children ?? []) {
-        const props = (child as { props?: { accessibilityLabel?: string } } | null)?.props;
-        if (props?.accessibilityLabel === label) return styleOf(el as { props: { style?: unknown } });
-        const hit = find(child);
-        if (hit) return hit;
-      }
-      return null;
-    };
-    return find(screen.toJSON()) ?? {};
-  }
-
-  it('puts a percentage width on the box the parent lays out, not on the surface inside it', () => {
+  it('puts a percentage width on the card itself, the element the parent lays out', () => {
     renderWithTheme(
       <Card onPress={() => {}} accessibilityLabel="Tile" style={{ width: '48%' }}>
         <Text>Membership</Text>
       </Card>
     );
 
-    expect(outerBox().width).toBe('48%');
-    expect(findSurface(screen.toJSON())!.width).toBeUndefined();
+    const tile = screen.getByLabelText('Tile');
+    expect(drawsTheCard(tile)).toBe(true);
+    expect(styleOf(tile).width).toBe('48%');
   });
 
-  it('keeps margins outside the card rather than inside its border', () => {
+  it('keeps margins outside the card, on the element whose edge they sit outside', () => {
     renderWithTheme(
       <Card onPress={() => {}} accessibilityLabel="Tile" style={{ marginBottom: 12 }}>
         <Text>Events</Text>
       </Card>
     );
 
-    // Inside the border it would be padding wearing the wrong name: the gap
-    // would appear within the card instead of between it and the next one.
-    expect(outerBox().marginBottom).toBe(12);
-    expect(findSurface(screen.toJSON())!.marginBottom).toBeUndefined();
+    // A margin is outside its own element's border; on an inner box it would be
+    // padding wearing the wrong name, a gap inside the card.
+    const tile = screen.getByLabelText('Tile');
+    expect(drawsTheCard(tile)).toBe(true);
+    expect(styleOf(tile).marginBottom).toBe(12);
   });
 
-  it('fills that box with the pressable, with a plain style rather than a function', () => {
+  it('gives the pressable a plain style rather than a function', () => {
     renderWithTheme(
       <Card onPress={() => {}} accessibilityLabel="Tile" style={{ width: '48%' }}>
         <Text>Going to</Text>
       </Card>
     );
 
-    const pressable = screen.getByLabelText('Tile');
-    expect(typeof pressable.props.style).not.toBe('function');
-    expect(styleOf(pressable).flexGrow).toBe(1);
+    expect(typeof screen.getByLabelText('Tile').props.style).not.toBe('function');
   });
 
-  it('leaves surface properties on the surface', () => {
+  it('keeps surface properties with the layout, on the one element', () => {
     renderWithTheme(
       <Card onPress={() => {}} accessibilityLabel="Tile" style={{ opacity: 0.6, width: 240 }}>
         <Text>Recurring</Text>
       </Card>
     );
 
-    expect(outerBox().width).toBe(240);
-    // `opacity` describes the card, not its position, so it stays inside —
-    // splitting on layout must not sweep everything out with it.
-    expect(styleOf(screen.getByLabelText('Tile')).opacity).toBe(1);
-    expect(findSurface(screen.toJSON())!.opacity).toBe(0.6);
+    const tile = styleOf(screen.getByLabelText('Tile'));
+    expect(tile.width).toBe(240);
+    expect(tile.opacity).toBe(0.6);
   });
 
-  it('still applies layout directly when there is nothing to press', () => {
-    // With no `onPress` there is no wrapper, so the single View has to take
-    // both halves or a static card loses its width entirely.
+  it('applies layout directly when there is nothing to press', () => {
     renderWithTheme(
       <Card style={{ width: '48%' }}>
         <Text>Polls</Text>
       </Card>
     );
 
-    // Located by the border the card draws rather than by walking up from the
-    // text: `.parent` is whatever the renderer happened to nest, which is not a
-    // property worth asserting.
-    const surface = findSurface(screen.toJSON());
-    expect(surface).toBeTruthy();
-    expect(surface!.width).toBe('48%');
+    // Located by the card it draws rather than by walking up from the text:
+    // `.parent` is whatever the renderer happened to nest.
+    const card = screen.UNSAFE_root.findAll((n) => typeof n.type === 'string' && drawsTheCard(n));
+    expect(card).toHaveLength(1);
+    expect(styleOf(card[0]).width).toBe('48%');
   });
 });

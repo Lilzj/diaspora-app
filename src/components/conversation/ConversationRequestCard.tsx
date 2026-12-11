@@ -8,7 +8,7 @@ import { Image } from 'expo-image';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import type { ConversationRequest } from '@/types/conversation';
-import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface Props {
   request: ConversationRequest;
@@ -30,9 +30,7 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
     .split(' ').map((n) => n[0]).join('').slice(0, 2);
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-2xl mx-4 mb-3 overflow-hidden"
-      style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 }}>
-      
+    <Card padding="none" className="mx-4 mb-3 overflow-hidden">
       {/* Request header */}
       <View className="bg-surface-muted border-b border-subtle px-4 py-2.5 flex-row items-center">
         <Icon name="mail-unread-outline" size="xs" tone="warning" style={{ marginRight: 8 }} />
@@ -62,18 +60,18 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
       </View>
 
       {/* Context */}
-      <View className="mx-4 mb-3 bg-surface-background border border-subtle rounded-xl px-3 py-2 flex-row items-center">
+      <Card variant="inset" padding="none" className="mx-4 mb-3 px-3 py-2 flex-row items-center">
         <Icon name={getContextIcon(request.context.type)} size="xs" tone="primary" style={{ marginRight: 8 }} />
         <View className="flex-1">
           <Text className="text-[11px] font-bold text-content-faint uppercase">About</Text>
           <Text className="text-xs font-semibold text-content-secondary" numberOfLines={1}>{request.context.entityTitle}</Text>
         </View>
-      </View>
+      </Card>
 
       {/* Preview message */}
-      <View className="mx-4 mb-4 bg-surface-muted rounded-xl px-3 py-2.5">
+      <Card variant="inset" padding="none" className="mx-4 mb-4 px-3 py-2.5">
         <Text className="text-sm text-content-secondary" numberOfLines={3}>{request.previewMessage}</Text>
-      </View>
+      </Card>
 
       {/* Actions */}
       <View className="flex-row border-t border-faint">
@@ -100,6 +98,6 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
           onPress={onAccept}
         />
       </View>
-    </View>
+    </Card>
   );
 }

@@ -32,6 +32,8 @@ interface ChoiceCardProps {
   title: string;
   description?: string;
   icon?: IconName;
+  /** In place of the icon: a flag, an avatar or a logo. */
+  leading?: React.ReactNode;
   selected: boolean;
   onPress: () => void;
   /** Several may be chosen: a checkbox rather than a radio. */
@@ -49,6 +51,7 @@ export function ChoiceCard({
   title,
   description,
   icon,
+  leading,
   selected,
   onPress,
   multiple = false,
@@ -78,11 +81,12 @@ export function ChoiceCard({
       accessibilityState={{ checked: selected, disabled }}
       testID={testID}
     >
-      {icon ? (
-        <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center">
-          <Icon name={icon} size="sm" tone="secondary" />
-        </View>
-      ) : null}
+      {leading ??
+        (icon ? (
+          <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center">
+            <Icon name={icon} size="sm" tone="secondary" />
+          </View>
+        ) : null)}
       <View className="flex-1">
         <Text className="text-base font-semibold text-content-primary">{title}</Text>
         {description ? <Text className="text-sm text-content-tertiary mt-1">{description}</Text> : null}

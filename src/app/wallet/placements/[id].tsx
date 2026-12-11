@@ -32,6 +32,7 @@ import { describeSubjectType, presentPlacementStatus } from '@/lib/domain/financ
 import { FinancialError, toFinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { formatRelativeTime } from '@/utils/format';
+import { Card } from '@/components/Card';
 
 export default function PlacementDetailScreen() {
   const { tokens } = useTheme();
@@ -153,10 +154,7 @@ export default function PlacementDetailScreen() {
           }
         />
 
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-4 mt-4"
-        >
+        <Card className="mt-4">
           <ReviewDetailRow label="Started" value={formatRelativeTime(placement.startsAt)} />
           {placement.endsAt ? (
             <ReviewDetailRow
@@ -170,7 +168,7 @@ export default function PlacementDetailScreen() {
               and "1.6× more visible" means something. */}
           <ReviewDetailRow label="Visibility" value={`${placement.priorityWeight}× normal`} />
           {placement.countryCode ? <ReviewDetailRow label="Country" value={placement.countryCode} /> : null}
-        </View>
+        </Card>
 
         {error ? (
           <View className="mt-4">

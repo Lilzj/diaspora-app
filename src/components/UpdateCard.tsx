@@ -30,7 +30,7 @@
 
 import React from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { View, Text, Animated, Pressable, TouchableOpacity } from 'react-native';
+import { View, Text, Animated, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import type { UpdateSummary } from '@/types/update';
 import type { AuthorSummary } from '@/types/social';
@@ -39,8 +39,8 @@ import { Icon, type IconName, type IconTone } from './Icon';
 import { ReputationBadge } from './ReputationBadge';
 import { useCommunityCapabilities, useReact } from '@/hooks/community-social';
 import { corroboratingReactionFor, toReactionTally } from '@/lib/api/community-social-api';
-import { useThemeTokens } from '@/design-system';
 import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface UpdateCardProps {
   update: UpdateSummary;
@@ -79,7 +79,6 @@ const VERIFICATION_PRESENTATION: Record<
 };
 
 export function UpdateCard({ update, author }: UpdateCardProps) {
-  const tokens = useThemeTokens();
   const { showAlert } = useNotification();
   const scaleVal = React.useRef(new Animated.Value(1)).current;
 
@@ -177,146 +176,136 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
       onPressOut={handlePressOut}
       style={{ marginBottom: 12 }}
     >
-      <Animated.View
-        style={{
-          transform: [{ scale: scaleVal }],
-          backgroundColor: tokens.color.surface.card,
-          borderRadius: 20,
-          padding: 16,
-          shadowColor: fixedColours.black,
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.03,
-          shadowRadius: 4,
-          elevation: 1,
-          borderWidth: 1,
-          borderColor: tokens.color.neutral[100],
-        }}
-      >
-        {/* Top Header: Urgency badge & Expiry time */}
-        <View className="flex-row items-center justify-between mb-3">
-          <View
-            style={{
-              backgroundColor: urgencyStyle.bg,
-              borderColor: urgencyStyle.border,
-              borderWidth: 1,
-            }}
-            className="px-2.5 py-0.5 rounded-full flex-row items-center gap-1"
-          >
-            {urgencyStyle.icon ? <Icon name={urgencyStyle.icon} size="xs" color={urgencyStyle.text} /> : null}
-            <Text
-              style={{ color: urgencyStyle.text }}
-              className="text-xs font-bold tracking-wider"
+      {/* The press scales the wrapper; the card's look is Card's (Wave 2g). */}
+      <Animated.View style={{ transform: [{ scale: scaleVal }] }}>
+        <Card>
+          {/* Top Header: Urgency badge & Expiry time */}
+          <View className="flex-row items-center justify-between mb-3">
+            <View
+              style={{
+                backgroundColor: urgencyStyle.bg,
+                borderColor: urgencyStyle.border,
+                borderWidth: 1,
+              }}
+              className="px-2.5 py-0.5 rounded-full flex-row items-center gap-1"
             >
-              {urgencyStyle.label}
-            </Text>
-          </View>
-          <Text className="text-xs text-content-faint font-bold">
-            Expires {expiresIn}
-          </Text>
-        </View>
-
-        {/* Title & Category Icon */}
-        <View className="flex-row items-center mb-1.5">
-          <Icon name={categoryIcon} size="sm" tone="primary" style={{ marginRight: 8 }} />
-          <Text className="font-bold text-content-primary text-base flex-1 leading-snug" numberOfLines={1}>
-            {update.title}
-          </Text>
-        </View>
-
-        {/* Description */}
-        <Text className="text-sm text-content-muted mb-3 leading-relaxed" numberOfLines={2}>
-          {update.description}
-        </Text>
-
-        {/* Location & Time */}
-        <View className="flex-row items-center justify-between border-t border-faint pt-2.5 mb-3">
-          <View className="flex-row items-center gap-1">
-            <Icon name="location-outline" size="xs" tone="faint" />
-            <Text className="text-xs text-content-faint font-bold">
-              {update.location.areaName}
-              {update.location.distanceKm != null && ` · ${update.location.distanceKm.toFixed(1)} km away`}
-            </Text>
-          </View>
-          <View className="flex-row items-center gap-1">
-            <Icon name="time-outline" size="xs" tone="muted" />
-            <Text className="text-xs text-content-muted font-bold">{timeAgo}</Text>
-          </View>
-        </View>
-
-        {/* Trust Indicator panel */}
-        <View className="bg-surface-background rounded-xl p-3 border border-faint mb-3">
-          <View className="flex-row items-center justify-between mb-1.5">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Community trust scoring</Text>
-            <View className="flex-row items-center gap-1">
-              {verification.icon ? <Icon name={verification.icon} size="xs" tone={verification.tone} /> : null}
-              <Text className={`text-xs font-bold ${verification.className}`}>
-                {verification.label}
+              {urgencyStyle.icon ? <Icon name={urgencyStyle.icon} size="xs" color={urgencyStyle.text} /> : null}
+              <Text
+                style={{ color: urgencyStyle.text }}
+                className="text-xs font-bold tracking-wider"
+              >
+                {urgencyStyle.label}
               </Text>
+            </View>
+            <Text className="text-xs text-content-faint font-bold">
+              Expires {expiresIn}
+            </Text>
+          </View>
+
+          {/* Title & Category Icon */}
+          <View className="flex-row items-center mb-1.5">
+            <Icon name={categoryIcon} size="sm" tone="primary" style={{ marginRight: 8 }} />
+            <Text className="font-bold text-content-primary text-base flex-1 leading-snug" numberOfLines={1}>
+              {update.title}
+            </Text>
+          </View>
+
+          {/* Description */}
+          <Text className="text-sm text-content-muted mb-3 leading-relaxed" numberOfLines={2}>
+            {update.description}
+          </Text>
+
+          {/* Location & Time */}
+          <View className="flex-row items-center justify-between border-t border-faint pt-2.5 mb-3">
+            <View className="flex-row items-center gap-1">
+              <Icon name="location-outline" size="xs" tone="faint" />
+              <Text className="text-xs text-content-faint font-bold">
+                {update.location.areaName}
+                {update.location.distanceKm != null && ` · ${update.location.distanceKm.toFixed(1)} km away`}
+              </Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Icon name="time-outline" size="xs" tone="muted" />
+              <Text className="text-xs text-content-muted font-bold">{timeAgo}</Text>
             </View>
           </View>
 
-          {/*
-            One count, and it is the platform's own.
+          {/* Trust Indicator panel */}
+          <Card variant="inset" padding="sm" className="mb-3">
+            <View className="flex-row items-center justify-between mb-1.5">
+              <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Community trust scoring</Text>
+              <View className="flex-row items-center gap-1">
+                {verification.icon ? <Icon name={verification.icon} size="xs" tone={verification.tone} /> : null}
+                <Text className={`text-xs font-bold ${verification.className}`}>
+                  {verification.label}
+                </Text>
+              </View>
+            </View>
 
-            It used to read "Verified by N Local Residents & confirmed by M
-            community members nearby", splitting confirmers into two tiers. There
-            is no local tier on this platform — every member is local to
-            somewhere — so a count that ranks confirmations by residence is
-            ranking them by something Diaspora does not model. The wire's
-            `verifiedResidentConfirmationCount` still feeds B6's threshold, where
-            it means identity-verified in that country; it is not a fact about
-            the reader and is not shown to them as one.
-          */}
-          <Text className="text-xs text-content-tertiary leading-relaxed font-semibold mb-2">
-            {confirmations === 0
-              ? 'No one has confirmed this yet.'
-              : `Confirmed by ${confirmations} ${confirmations === 1 ? 'member' : 'members'}.`}
-            {update.verificationStatus === 'unverified' && stillNeeded > 0
-              ? ` ${stillNeeded} more ${stillNeeded === 1 ? 'confirmation' : 'confirmations'} needed.`
-              : ''}
-          </Text>
+            {/*
+              One count, and it is the platform's own.
 
-          {/*
-            Offered to every member, because B6 offers it to every member: a
-            corroborating reaction needs authentication and a post you did not
-            write, and nothing else. This was gated behind TrustedContributor and
-            above, so the platform's own capability was hidden from most of the
-            people holding it — and the alerts needing confirmation most are the
-            ones too new to have attracted a trusted contributor.
-          */}
-          {corroboration && (
-            <TouchableOpacity
-              onPress={(e) => void handleConfirmAlert(e)}
-              disabled={hasConfirmed || isConfirming}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: hasConfirmed || isConfirming, selected: hasConfirmed }}
-              className={`py-2 rounded-xl border flex-row items-center justify-center gap-1 ${
-                hasConfirmed ? 'bg-surface-muted border-success-default' : 'bg-surface-card border-subtle'
-              }`}
-            >
-              {hasConfirmed ? (
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-              ) : isConfirming ? null : (
-                <Icon name="checkbox-outline" size="xs" tone="secondary" />
-              )}
-              <Text className={`text-xs font-bold uppercase ${hasConfirmed ? 'text-success-default' : 'text-content-secondary'}`}>
-                {hasConfirmed
-                  ? 'You confirmed this'
-                  : isConfirming
-                    ? 'Recording…'
-                    : corroboration.label}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
+              It used to read "Verified by N Local Residents & confirmed by M
+              community members nearby", splitting confirmers into two tiers. There
+              is no local tier on this platform — every member is local to
+              somewhere — so a count that ranks confirmations by residence is
+              ranking them by something Diaspora does not model. The wire's
+              `verifiedResidentConfirmationCount` still feeds B6's threshold, where
+              it means identity-verified in that country; it is not a fact about
+              the reader and is not shown to them as one.
+            */}
+            <Text className="text-xs text-content-tertiary leading-relaxed font-semibold mb-2">
+              {confirmations === 0
+                ? 'No one has confirmed this yet.'
+                : `Confirmed by ${confirmations} ${confirmations === 1 ? 'member' : 'members'}.`}
+              {update.verificationStatus === 'unverified' && stillNeeded > 0
+                ? ` ${stillNeeded} more ${stillNeeded === 1 ? 'confirmation' : 'confirmations'} needed.`
+                : ''}
+            </Text>
 
-        {/* Bottom Panel: Author Info */}
-        <View className="flex-row items-center justify-between pt-2 border-t border-faint">
-          <Text className="text-xs text-content-faint font-bold">
-            Alert posted by: <Text className="text-content-secondary font-bold">{author.name}</Text>
-          </Text>
-          <ReputationBadge level={author.reputationLevel} size="sm" showLabel={false} />
-        </View>
+            {/*
+              Offered to every member, because B6 offers it to every member: a
+              corroborating reaction needs authentication and a post you did not
+              write, and nothing else. This was gated behind TrustedContributor and
+              above, so the platform's own capability was hidden from most of the
+              people holding it — and the alerts needing confirmation most are the
+              ones too new to have attracted a trusted contributor.
+            */}
+            {/* One card look: a confirmation already made is said by the check and
+                the words, not by a green edge (Wave 2g). */}
+            {corroboration && (
+              <Card
+                padding="none"
+                className="py-2 flex-row items-center justify-center gap-1"
+                onPress={(e) => void handleConfirmAlert(e)}
+                disabled={hasConfirmed || isConfirming}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: hasConfirmed || isConfirming, selected: hasConfirmed }}
+              >
+                {hasConfirmed ? (
+                  <Icon name="checkmark-circle" size="xs" tone="success" />
+                ) : isConfirming ? null : (
+                  <Icon name="checkbox-outline" size="xs" tone="secondary" />
+                )}
+                <Text className={`text-xs font-bold uppercase ${hasConfirmed ? 'text-success-default' : 'text-content-secondary'}`}>
+                  {hasConfirmed
+                    ? 'You confirmed this'
+                    : isConfirming
+                      ? 'Recording…'
+                      : corroboration.label}
+                </Text>
+              </Card>
+            )}
+          </Card>
+
+          {/* Bottom Panel: Author Info */}
+          <View className="flex-row items-center justify-between pt-2 border-t border-faint">
+            <Text className="text-xs text-content-faint font-bold">
+              Alert posted by: <Text className="text-content-secondary font-bold">{author.name}</Text>
+            </Text>
+            <ReputationBadge level={author.reputationLevel} size="sm" showLabel={false} />
+          </View>
+        </Card>
       </Animated.View>
     </Pressable>
   );

@@ -69,6 +69,7 @@ import {
 import { useAuthStore } from '@/store/auth';
 import { useLocationStore } from '@/store/location';
 import type { PaymentIntent, PaymentMethodKind, PromotionQuote } from '@/types/financial';
+import { Card } from '@/components/Card';
 
 export default function PromoteScreen() {
   const { tokens } = useTheme();
@@ -515,10 +516,7 @@ function PromoteEntryPoints() {
           Promote from there — or start from one of these.
         </Text>
 
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border overflow-hidden"
-        >
+        <Card padding="none" className="overflow-hidden">
           {PROMOTION_TARGET_ORDER.map((key, index) => {
             const target = PROMOTION_TARGETS[key];
             const destination = destinations[key];
@@ -534,7 +532,7 @@ function PromoteEntryPoints() {
               />
             );
           })}
-        </View>
+        </Card>
 
         <Text
           style={{ color: tokens.color.text.placeholder }}

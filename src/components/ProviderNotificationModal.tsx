@@ -45,6 +45,7 @@ import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
 
 interface ProviderNotificationModalProps {
   visible: boolean;
@@ -80,20 +81,20 @@ export function ProviderNotificationModal({
         deciding how to keep track of a letting agent's new listings needs
         to know the answer is no today, not that it might be yes later.
       */}
-      <View className="bg-surface-background border border-faint rounded-2xl p-4 mb-4">
+      <Card variant="inset" className="mb-4">
         <Text className="text-xs font-bold text-content-strong mb-1.5">
           Diaspora cannot alert you about one provider
         </Text>
         <Text className="text-[11px] text-content-muted font-semibold leading-relaxed">
           There is no way to follow {providerName} and be notified when they post something new. This screen used to offer switches for it; they never worked, so they have been removed rather than left to look like they did.
         </Text>
-      </View>
+      </Card>
 
       <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2 ml-1">
         What you can do instead
       </Text>
 
-      <View className="bg-surface-card border border-faint rounded-2xl px-4 py-1">
+      <Card padding="none" className="px-4 py-1">
         <View className="py-3 border-b border-faint">
           <Text className="text-xs font-bold text-content-secondary">Bookmark this provider</Text>
           <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
@@ -106,7 +107,7 @@ export function ProviderNotificationModal({
             Diaspora can notify you about housing, jobs or marketplace activity across the whole app — but not for one provider on their own.
           </Text>
         </View>
-      </View>
+      </Card>
     </Sheet>
   );
 }

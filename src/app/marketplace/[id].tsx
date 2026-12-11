@@ -34,7 +34,7 @@ import { MapPreviewCard } from '@/components/MapPreviewCard';
 
 // B15 — the financial platform. Marketplace keeps the listing; Financial takes
 // the money; neither module knows about the other.
-import { palettes, useTheme } from '@/design-system';
+import { palettes } from '@/design-system';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { itemAnalyticsRoute } from '@/lib/analytics/item-pages';
@@ -56,9 +56,9 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
+import { Card } from '@/components/Card';
 
 export default function ListingDetailScreen() {
-  const { tokens } = useTheme();
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -406,13 +406,11 @@ export default function ListingDetailScreen() {
           className="mt-6"
           onPress={() => setAttempt((count) => count + 1)}
         />
-        <TouchableOpacity
-          onPress={() => backOr()}
-          accessibilityRole="button"
-          className="bg-surface-background border border-subtle px-6 py-3 rounded-xl mt-3"
+        <Card
+          variant="inset" padding="none" className="px-6 py-3 mt-3" onPress={() => backOr()} accessibilityRole="button"
         >
           <Text className="text-content-secondary font-bold text-xs">Back to Discover</Text>
-        </TouchableOpacity>
+        </Card>
       </SafeAreaView>
     );
   }
@@ -544,7 +542,7 @@ export default function ListingDetailScreen() {
         </View>
 
         {canManage && analyticsRoute ? (
-          <View className="mx-5 mt-4 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center justify-between">
+          <Card className="mx-5 mt-4 flex-row items-center justify-between">
             <View className="flex-1 mr-3">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Your item
@@ -560,13 +558,13 @@ export default function ListingDetailScreen() {
             >
               <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
             </TouchableOpacity>
-          </View>
+          </Card>
         ) : null}
 
         {/* Pricing & Intent summary block */}
         <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
           <View className="flex-row justify-between items-center mb-2 flex-wrap gap-2">
-            <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-lg">
+            <Card variant="inset" padding="none" className="px-3 py-1">
               <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">{listing.intent}</Text>
               {/* A donated item says where it goes (16 Oct 2026). */}
               {(listing as { donationCauseTitle?: string | null }).donationCauseTitle ? (
@@ -574,10 +572,10 @@ export default function ListingDetailScreen() {
                   Donated to {(listing as { donationCauseTitle?: string | null }).donationCauseTitle}
                 </Text>
               ) : null}
-            </View>
-            <View className="bg-surface-background border border-subtle px-3 py-1 rounded-lg">
+            </Card>
+            <Card variant="inset" padding="none" className="px-3 py-1">
               <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{listing.condition}</Text>
-            </View>
+            </Card>
           </View>
 
           <Text className="text-2xl font-bold text-content-primary leading-snug">{listing.title}</Text>
@@ -585,7 +583,7 @@ export default function ListingDetailScreen() {
           {listing.swap ? (
             // A swap has no price to show. What the lister wants back is the
             // whole question a reader has, and any top-up is said in words.
-            <View className="mt-3 bg-surface-muted border border-subtle rounded-2xl px-4 py-3">
+            <Card variant="inset" padding="none" className="mt-3 px-4 py-3">
               <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest mb-1">
                 Wants in exchange
               </Text>
@@ -597,7 +595,7 @@ export default function ListingDetailScreen() {
                   {describeSwapTopUp(listing.swap, listing.price, getCurrencySymbol())}
                 </Text>
               ) : null}
-            </View>
+            </Card>
           ) : null}
 
           <View className="flex-row items-baseline mt-3 flex-wrap gap-2">
@@ -753,13 +751,13 @@ export default function ListingDetailScreen() {
           </View>
 
           {/* Render Seller Community Trust Labels in detail page */}
-          <View className="mb-4 bg-surface-background border border-subtle p-4 rounded-2xl">
+          <Card variant="inset" className="mb-4">
             <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-2">Community Trust Profile</Text>
             <CommunityTrustBadge profile={listing.seller} size="md" />
             {/* The platform's own trust level for this seller (Phase 11). The
                 badge above reads fields the listing rarely carries. */}
             <MemberTrustLine userId={listing.seller.ownerUserId} />
-          </View>
+          </Card>
 
           <View className="mb-4">
             <TradeSafetyNote />

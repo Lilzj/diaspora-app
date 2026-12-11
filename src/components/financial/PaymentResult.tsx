@@ -31,6 +31,7 @@ import { presentPaymentStatus, presentRefundStatus, describeRefundReason } from 
 import { describeMoney, isZero } from '@/lib/domain/money';
 import { formatRelativeTime } from '@/utils/format';
 import type { PaymentIntent, Refund } from '@/types/financial';
+import { Card } from '@/components/Card';
 
 // ── The in-flight state ──────────────────────────────────────────────────────
 
@@ -91,17 +92,14 @@ export function PaymentPendingView({
           : 'We are checking with the payment provider. This usually takes a few seconds. Please do not pay again.'}
       </Text>
 
-      <View
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="w-full rounded-2xl border p-4 mb-6"
-      >
+      <Card className="w-full mb-6">
         <View className="flex-row items-center justify-between">
           <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
             {payment.description}
           </Text>
           <AmountDisplay value={payment.amount} size="medium" />
         </View>
-      </View>
+      </Card>
 
       <TouchableOpacity
         onPress={onCheckNow}
@@ -197,15 +195,12 @@ export function PaymentResultView({
           support will ask for, and because a member's only handle on a payment
           is the one the platform gave them. */}
       {succeeded ? (
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="w-full rounded-2xl border p-4 mb-6"
-        >
+        <Card className="w-full mb-6">
           <ResultDetailRow label="Reference" value={payment.paymentIntentId} mono />
           {payment.capturedAt ? (
             <ResultDetailRow label="Paid" value={formatRelativeTime(payment.capturedAt)} />
           ) : null}
-        </View>
+        </Card>
       ) : null}
 
       <View className="w-full" style={{ gap: 10 }}>
@@ -274,12 +269,10 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
         const status = presentRefundStatus(refund.status);
 
         return (
-          <View
+          <Card
             key={refund.refundId}
             accessible
             accessibilityLabel={`${status.description} ${describeMoney(refund.amount)}. ${describeRefundReason(refund.reason)}. ${formatRelativeTime(refund.issuedAt)}.`}
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4"
           >
             <View className="flex-row items-center justify-between mb-2">
               <StatusBadge status={status} size="sm" />
@@ -302,7 +295,7 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-2">
               {formatRelativeTime(refund.issuedAt)}
             </Text>
-          </View>
+          </Card>
         );
       })}
     </View>

@@ -51,6 +51,7 @@ import { describeSeries, formatValue } from '@/lib/analytics/format';
 import { describeBucket } from '@/lib/analytics/time-range';
 import type { AnalyticsPoint, AnalyticsSeries } from '@/types/analytics';
 import { AnalyticsEmptyState } from './AnalyticsPrimitives';
+import { Card } from '@/components/Card';
 
 /*
  * The series palette is `tokens.color.chart.series`, one set per scheme.
@@ -184,15 +185,16 @@ export function LineChart({
   );
 
   return (
-    <Pressable
+    <Card
+      variant="inset"
+      padding="none"
+      className="overflow-hidden"
       onLayout={onLayout}
       onPress={handlePress}
       // The chart itself carries no accessible content — `<ChartCard>` renders
       // the summary and the table. See the file header.
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ backgroundColor: tokens.color.surface.background }}
-      className="rounded-xl overflow-hidden"
     >
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         {/* Gridlines. Three, because a phone-width chart with more is a grid
@@ -253,7 +255,7 @@ export function LineChart({
           </>
         ) : null}
       </Svg>
-    </Pressable>
+    </Card>
   );
 }
 
@@ -283,12 +285,13 @@ export function AreaChart({ series, height = CHART_HEIGHT, locale }: ChartProps)
     : '';
 
   return (
-    <View
+    <Card
+      variant="inset"
+      padding="none"
+      className="overflow-hidden"
       onLayout={onLayout}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ backgroundColor: tokens.color.surface.background }}
-      className="rounded-xl overflow-hidden"
     >
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         <Defs>
@@ -308,7 +311,7 @@ export function AreaChart({ series, height = CHART_HEIGHT, locale }: ChartProps)
           strokeLinecap="round"
         />
       </Svg>
-    </View>
+    </Card>
   );
 }
 
@@ -356,13 +359,14 @@ export function BarChart({
   const barWidth = Math.max(1, slot - Math.min(3, slot * 0.25));
 
   return (
-    <Pressable
+    <Card
+      variant="inset"
+      padding="none"
+      className="overflow-hidden"
       onLayout={onLayout}
       onPress={handlePress}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ backgroundColor: tokens.color.surface.background }}
-      className="rounded-xl overflow-hidden"
     >
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
         {points.map((point, index) => {
@@ -385,7 +389,7 @@ export function BarChart({
           );
         })}
       </Svg>
-    </Pressable>
+    </Card>
   );
 }
 
@@ -504,15 +508,9 @@ export function ChartCard({
 
   if (!hasPoints) {
     return (
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-        }}
-        className="rounded-2xl border"
-      >
+      <Card padding="none">
         <AnalyticsEmptyState reason="no-activity" />
-      </View>
+      </Card>
     );
   }
 
@@ -525,13 +523,7 @@ export function ChartCard({
       : null;
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
+    <Card>
       <View className="flex-row items-start justify-between mb-3">
         <View className="flex-1 mr-2">
           <Text
@@ -578,7 +570,10 @@ export function ChartCard({
       {/* The selected bucket read-out. Above the chart rather than floating over
           it, because a tooltip under a thumb is a tooltip nobody can read. */}
       {selected ? (
-        <View
+        <Card
+          variant="inset"
+          padding="none"
+          className="px-3 py-2 mb-2"
           accessible
           accessibilityRole="text"
           accessibilityLabel={selected
@@ -592,8 +587,6 @@ export function ChartCard({
                 )}: ${formatValue(item.point!.value, item.entry.format, { locale })}`
             )
             .join('. ')}
-          style={{ backgroundColor: tokens.color.surface.background }}
-          className="rounded-xl px-3 py-2 mb-2"
         >
           <Text
             style={{ color: tokens.color.text.placeholder }}
@@ -621,7 +614,7 @@ export function ChartCard({
               ) : null
             )}
           </View>
-        </View>
+        </Card>
       ) : null}
 
       {isTableOpen ? (
@@ -703,7 +696,7 @@ export function ChartCard({
           </Text>
         ) : null}
       </View>
-    </View>
+    </Card>
   );
 }
 
@@ -733,13 +726,7 @@ export function SeriesTable({
   if (!primary) return null;
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.background,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-xl border overflow-hidden"
-    >
+    <Card variant="inset" padding="none" className="overflow-hidden">
       <View
         style={{ borderBottomColor: tokens.color.border.default }}
         className="flex-row border-b px-3 py-2"
@@ -818,7 +805,7 @@ export function SeriesTable({
           );
         })}
       </ScrollView>
-    </View>
+    </Card>
   );
 }
 

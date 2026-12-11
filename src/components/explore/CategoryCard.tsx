@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { TutorialCategory } from '@/types/explore';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
 interface CategoryCardProps {
@@ -15,30 +16,24 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
   isSelected = false,
 }) => {
   return (
-    <TouchableOpacity
+    <Card
       onPress={onPress}
-      activeOpacity={0.8}
-      className={`rounded-3xl p-4 border-2 transition-all ${
-        isSelected
-          ? 'bg-surface-card border-selection-indicator shadow-lg shadow-neutral-200'
-          : 'bg-surface-card border-line shadow-sm'
-      }`}
-      style={{
-        flex: 1,
-        minWidth: 140,
-        margin: 4,
-      }}
-      accessible={true}
+      className="flex-1 m-1"
+      style={{ minWidth: 140 }}
       accessibilityRole="button"
       accessibilityLabel={`Category ${category.name}. ${category.description}`}
       accessibilityState={{ selected: isSelected }}
     >
-      {/* Icon Badge */}
-      <View
-        style={{ backgroundColor: category.color }}
-        className="w-10 h-10 rounded-full justify-center items-center mb-3"
-      >
-        <Icon name={category.icon} size="sm" tone="primary" />
+      {/* Icon Badge, and a check on the chosen category: one card look, the
+          state in the content rather than a selection edge (Wave 2g). */}
+      <View className="flex-row items-start justify-between mb-3">
+        <View
+          style={{ backgroundColor: category.color }}
+          className="w-10 h-10 rounded-full justify-center items-center"
+        >
+          <Icon name={category.icon} size="sm" tone="primary" />
+        </View>
+        {isSelected ? <Icon name="checkmark-circle" size="sm" tone="selection-control" /> : null}
       </View>
 
       {/* Title */}
@@ -50,7 +45,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
       <Text className="text-[11px] text-content-muted leading-normal" numberOfLines={2}>
         {category.description}
       </Text>
-    </TouchableOpacity>
+    </Card>
   );
 };
 

@@ -27,6 +27,7 @@ import { describeMoney, formatMoney, isZero } from '@/lib/domain/money';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
 import type { Money, PaymentMethodKind } from '@/types/financial';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 // ── Line items ───────────────────────────────────────────────────────────────
 
@@ -135,10 +136,7 @@ export function PaymentReview({
   const hasDiscount = discount != null && !isZero(discount);
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-3xl border p-5"
-    >
+    <Card padding="lg">
       <Text
         style={{ color: tokens.color.text.primary }}
         className="text-base font-bold tracking-tight"
@@ -176,7 +174,7 @@ export function PaymentReview({
       <View style={{ borderTopColor: tokens.color.border.default }} className="border-t mt-2 pt-2">
         <ReviewRow label="Total to pay" value={payable} emphasis />
       </View>
-    </View>
+    </Card>
   );
 }
 

@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { SAVED_COLLECTION_CONFIG, type SavedCollection } from '@/types/saved';
 import { router } from 'expo-router';
 import { Icon } from './Icon';
-import { fixedColours } from '@/design-system/tokens';
+import { Card } from './Card';
 
 interface SavedCollectionCardProps {
   collection: SavedCollection;
@@ -17,13 +17,9 @@ export function SavedCollectionCard({ collection }: SavedCollectionCardProps) {
   };
 
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      disabled={!collection.isAvailable}
-      activeOpacity={0.8}
-      className={`bg-surface-card rounded-xl p-4 mb-3 ${!collection.isAvailable ? 'opacity-50' : ''}`}
-      style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 2, elevation: 1 }}
-    >
+    // One card look: a collection not yet available says so in its content
+    // ("Coming Soon" and a lock), not by fading the card (Wave 2g).
+    <Card onPress={handlePress} disabled={!collection.isAvailable} className="mb-3">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center">
           <Icon
@@ -47,6 +43,6 @@ export function SavedCollectionCard({ collection }: SavedCollectionCardProps) {
           <Icon name="lock-closed-outline" size="xs" tone="faint" />
         )}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

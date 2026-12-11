@@ -113,6 +113,7 @@ import { formatMoney } from '@/lib/domain/money';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorRecommendation } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
+import { Card } from '@/components/Card';
 
 const SECTIONS: { key: SectionKey; label: string; icon: IconName }[] = [
   { key: 'overview', label: 'Overview', icon: 'stats-chart-outline' },
@@ -387,15 +388,12 @@ export default function CreatorStudioScreen() {
                 rest of their standing lives. */}
             {profile.data ? (
               <TourSpotlight spotlightKey="creator_reputation_impact">
-                <Pressable
+                <Card
+                  padding="lg"
+                  className="mb-4"
                   accessibilityRole="button"
                   accessibilityLabel={`Your creator status: ${presentCreatorStatus(profile.data.status).label}. ${presentCreatorStatus(profile.data.status).description} Open your creator profile.`}
                   onPress={() => router.push('/creator/profile')}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                  }}
-                  className="rounded-3xl border p-5 mb-4"
                 >
                   <View className="flex-row items-start justify-between">
                     <View className="flex-1 mr-3">
@@ -417,12 +415,13 @@ export default function CreatorStudioScreen() {
                   </View>
 
                   {verification.verification && verification.verification.state !== 'Approved' ? (
-                    <Pressable
+                    <Card
+                      variant="elevated"
+                      padding="sm"
+                      className="flex-row items-center mt-4"
                       accessibilityRole="button"
                       accessibilityLabel={`Creator verification: ${presentVerificationState(verification.verification.state).description}`}
                       onPress={() => router.push('/creator/verification')}
-                      style={{ backgroundColor: tokens.color.surface.elevated }}
-                      className="flex-row items-center rounded-2xl p-3 mt-4"
                     >
                       <Icon
                         name={presentVerificationState(verification.verification.state).icon as never}
@@ -436,9 +435,9 @@ export default function CreatorStudioScreen() {
                         {presentVerificationState(verification.verification.state).description}
                       </Text>
                       <Icon name="chevron-forward" size="xs" tone="muted" />
-                    </Pressable>
+                    </Card>
                   ) : null}
-                </Pressable>
+                </Card>
               </TourSpotlight>
             ) : null}
 
@@ -488,11 +487,10 @@ export default function CreatorStudioScreen() {
 
                 {revenueSummary ? (
                 <View className="flex-1 px-1">
-                  <Pressable
+                  <Card
                     accessibilityRole="button"
                     accessibilityLabel={`${revenueSummary.available.currency} ${revenueSummary.available.amount.toFixed(2)} available to withdraw. Open your revenue.`}
                     onPress={() => router.push('/creator/revenue')}
-                    className="bg-surface-card border border-line rounded-lg p-4"
                   >
                     <View className="flex-row items-center justify-between">
                       <Text className="text-content-secondary text-[11px] font-bold uppercase tracking-widest">Available</Text>
@@ -510,7 +508,7 @@ export default function CreatorStudioScreen() {
                     {revenueSummary.pending.minorUnits > 0 ? (
                       <Text className="text-content-secondary text-[11px] font-bold mt-0.5">{formatMoney(revenueSummary.pending)} pending</Text>
                     ) : null}
-                  </Pressable>
+                  </Card>
                 </View>
                 ) : null}
               </View>
@@ -588,13 +586,7 @@ export default function CreatorStudioScreen() {
                 shipped — and only ever in the direction of denying something
                 that works. */}
             {unavailableMetricLabels.length > 0 ? (
-              <View
-                style={{
-                  backgroundColor: tokens.color.surface.card,
-                  borderColor: tokens.color.border.default,
-                }}
-                className="rounded-2xl border p-4 mb-4"
-              >
+              <Card className="mb-4">
                 <Text
                   style={{ color: tokens.color.text.primary }}
                   className="text-sm font-bold mb-1"
@@ -609,7 +601,7 @@ export default function CreatorStudioScreen() {
                   something this deployment records yet. Everything else on your
                   analytics — including your views and saves — is real.
                 </Text>
-              </View>
+              </Card>
             ) : null}
 
             {/* ── What to do next ──────────────────────────────────────────── */}

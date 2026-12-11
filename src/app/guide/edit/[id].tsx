@@ -54,6 +54,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import type { GuideBlockKind, GuideResponse, GuideSectionInput } from '@/types/guides';
+import { Card } from '@/components/Card';
 
 /** The block kinds whose whole meaning is their text, and so can be edited here. */
 const TEXT_KINDS: Partial<Record<GuideBlockKind, string>> = {
@@ -321,7 +322,7 @@ export default function EditGuideScreen() {
 
         <Text className="mt-2 mb-2 text-base font-bold text-content-strong">Content</Text>
         {sections.map((section, sectionIndex) => (
-          <View key={section.sectionId} className="mb-6 p-3 rounded-xl border border-subtle bg-surface-card">
+          <Card padding="sm" className="mb-6" key={section.sectionId}>
             <Input
               label={`Section ${sectionIndex + 1} title`}
               value={section.title}
@@ -376,7 +377,7 @@ export default function EditGuideScreen() {
             >
               <Text className="text-sm font-bold text-primary-500">+ Add a paragraph</Text>
             </TouchableOpacity>
-          </View>
+          </Card>
         ))}
         <Text className="text-xs text-content-faint mb-4">
           Empty a paragraph to remove it. Pictures, tables and links are kept as they are.

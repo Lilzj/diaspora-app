@@ -232,9 +232,10 @@ export default function VolunteerDashboardScreen() {
                         accessibilityLabel={`${assignment.opportunityTitle}, ${assignment.shiftLabel ?? 'shift'}, ${readableDate(assignment.date)}, ${assignment.startTime} to ${assignment.endTime}. ${describeVolunteerAssignment(assignment.status).label}.`}
                       >
                         <View className="flex-row items-start">
-                          <View
-                            style={{ backgroundColor: tokens.color.surface.elevated }}
-                            className="w-12 items-center rounded-xl py-2"
+                          <Card
+                            variant="elevated"
+                            padding="none"
+                            className="w-12 items-center py-2"
                           >
                             <Text
                               style={{ color: tokens.color.text.primary }}
@@ -250,7 +251,7 @@ export default function VolunteerDashboardScreen() {
                                 month: 'short',
                               })}
                             </Text>
-                          </View>
+                          </Card>
 
                           <View className="flex-1 ml-3">
                             <Text

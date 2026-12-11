@@ -27,7 +27,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -73,51 +73,6 @@ export function AnalyticsSection({
         </View>
         {action}
       </View>
-      {children}
-    </View>
-  );
-}
-
-export function AnalyticsCard({
-  children,
-  padded = true,
-  onPress,
-  accessibilityLabel,
-}: {
-  children: React.ReactNode;
-  padded?: boolean;
-  onPress?: () => void;
-  accessibilityLabel?: string;
-}) {
-  const { tokens } = useTheme();
-
-  const style = {
-    backgroundColor: tokens.color.surface.card,
-    borderColor: tokens.color.border.default,
-  };
-
-  if (onPress) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        onPress={onPress}
-        style={style}
-        className={`rounded-2xl border ${padded ? 'p-4' : ''}`}
-      >
-        {children}
-      </Pressable>
-    );
-  }
-
-  return (
-    <View
-      accessible={Boolean(accessibilityLabel)}
-      accessibilityRole={accessibilityLabel ? 'text' : undefined}
-      accessibilityLabel={accessibilityLabel}
-      style={style}
-      className={`rounded-2xl border ${padded ? 'p-4' : ''}`}
-    >
       {children}
     </View>
   );

@@ -40,6 +40,7 @@ import { deltaView, describeMetric, formatMetricValue } from '@/lib/analytics/fo
 import { COMPARISON_LABELS } from '@/lib/analytics/time-range';
 import type { AnalyticsDefinition, AnalyticsMetric } from '@/types/analytics';
 import { MetricProvenance, SuppressedValue } from './AnalyticsNotices';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // COMPARISON
@@ -297,10 +298,7 @@ export function MetricDefinitionSheet({
           </Text>
 
           {definition.formula ? (
-            <View
-              style={{ backgroundColor: tokens.color.surface.background }}
-              className="rounded-xl p-3 mt-3"
-            >
+            <Card variant="inset" padding="sm" className="mt-3">
               <Text
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold uppercase tracking-widest mb-1"
@@ -313,7 +311,7 @@ export function MetricDefinitionSheet({
               >
                 {definition.formula}
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           <View className="mt-4" style={{ gap: 8 }}>
@@ -429,16 +427,7 @@ export function ComparisonCard({
   ].join(' ');
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={spoken}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
+    <Card accessible accessibilityRole="text" accessibilityLabel={spoken}>
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest mb-2.5"
@@ -485,7 +474,7 @@ export function ComparisonCard({
           </View>
         ))}
       </View>
-    </View>
+    </Card>
   );
 }
 

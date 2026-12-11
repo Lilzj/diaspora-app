@@ -42,6 +42,7 @@ import {
   StatisticsPeriodSelector,
   communityOriginLabel,
 } from '@/components/community-directory';
+import { Card } from '@/components/Card';
 
 /** Three. See the header. */
 const MAX_COMPARED = 3;
@@ -113,14 +114,7 @@ export default function CommunityCompareScreen() {
           </Text>
 
           {chosen.map((ref) => (
-            <View
-              key={ref.id}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-2xl border p-3 mb-2"
-            >
+            <Card padding="sm" className="flex-row items-center mb-2" key={ref.id}>
               <CommunityAvatar community={ref} size={32} />
               <View className="flex-1 ml-2.5">
                 <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
@@ -142,7 +136,7 @@ export default function CommunityCompareScreen() {
               >
                 <Icon name="close-circle" size="sm" tone="muted" />
               </TouchableOpacity>
-            </View>
+            </Card>
           ))}
 
           {selected.length < MAX_COMPARED ? (

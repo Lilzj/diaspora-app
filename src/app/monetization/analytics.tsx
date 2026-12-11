@@ -27,7 +27,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,6 +47,7 @@ import { useMySubscription } from '@/hooks/financial';
 import { usePricing } from '@/providers/pricing-provider';
 import { GATED_FEATURES } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { Card } from '@/components/Card';
 
 const PREMIUM_KEY = 'analytics.advanced';
 
@@ -91,12 +92,11 @@ export default function AnalyticsScreen() {
           title="What you have running"
           subtitle="Free for everybody."
         >
-          <View
+          <Card
+            className="flex-row"
             accessible
             accessibilityRole="text"
             accessibilityLabel={`You have ${promotions.counts.active} promotions running, ${promotions.counts.scheduled} scheduled and ${promotions.counts.ended} finished.`}
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="flex-row rounded-2xl border p-4"
           >
             {[
               { label: 'Running', value: promotions.counts.active },
@@ -118,22 +118,18 @@ export default function AnalyticsScreen() {
                 </Text>
               </View>
             ))}
-          </View>
+          </Card>
         </MonetizationSection>
 
         {/* The member's paid promotions: shown, tapped, actions and spend,
             from the advertising module's own rollup. Free to reach — it is the
             member's own spend, not the premium dataset. */}
         <MonetizationSection title="Go further">
-          <Pressable
+          <Card
+            className="flex-row items-center"
             accessibilityRole="button"
             accessibilityLabel="Promotions analytics. What your promotions were shown, tapped and cost."
             onPress={() => router.push('/analytics/monetization')}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="flex-row items-center rounded-2xl border p-4"
           >
             <Icon name="trending-up-outline" size="xs" tone="secondary" />
             <View className="flex-1 mx-3">
@@ -151,7 +147,7 @@ export default function AnalyticsScreen() {
               </Text>
             </View>
             <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Pressable>
+          </Card>
         </MonetizationSection>
 
         {/* The gate. The server's refusal counts as much as the device's
@@ -189,20 +185,15 @@ export default function AnalyticsScreen() {
                 >
                   <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                     {premium.analytics.headline.map((metric) => (
-                      <View
+                      <Card
+                        padding="sm"
                         key={metric.key}
                         accessible
                         accessibilityRole="text"
                         accessibilityLabel={`${metric.label}: ${renderMetric(metric, (money) =>
                           pricing.format(money)
                         )}. ${metric.definition}.`}
-                        style={{
-                          backgroundColor: tokens.color.surface.card,
-                          borderColor: tokens.color.border.default,
-                          flexBasis: '48%',
-                          flexGrow: 1,
-                        }}
-                        className="rounded-2xl border p-3.5"
+                        style={{ flexBasis: '48%', flexGrow: 1 }}
                       >
                         <Text
                           style={{ color: tokens.color.text.placeholder }}
@@ -216,24 +207,19 @@ export default function AnalyticsScreen() {
                         >
                           {renderMetric(metric, (money) => pricing.format(money))}
                         </Text>
-                      </View>
+                      </Card>
                     ))}
                   </View>
                 </MonetizationSection>
 
                 {premium.analytics.breakdowns.map((breakdown) => (
                   <MonetizationSection key={breakdown.dimension} title={breakdown.label}>
-                    <View
+                    <Card
                       accessible
                       accessibilityRole="text"
                       accessibilityLabel={`${breakdown.label}. ${breakdown.buckets
                         .map((bucket) => `${bucket.label}, ${Math.round(bucket.ratio * 100)} percent`)
                         .join('. ')}.`}
-                      style={{
-                        backgroundColor: tokens.color.surface.card,
-                        borderColor: tokens.color.border.default,
-                      }}
-                      className="rounded-2xl border p-4"
                     >
                       {breakdown.buckets.map((bucket) => (
                         <View key={bucket.label} className="py-1.5">
@@ -261,19 +247,13 @@ export default function AnalyticsScreen() {
                           </View>
                         </View>
                       ))}
-                    </View>
+                    </Card>
                   </MonetizationSection>
                 ))}
 
                 {premium.analytics.topSubjects.length > 0 ? (
                   <MonetizationSection title="Your best performing">
-                    <View
-                      style={{
-                        backgroundColor: tokens.color.surface.card,
-                        borderColor: tokens.color.border.default,
-                      }}
-                      className="rounded-2xl border overflow-hidden"
-                    >
+                    <Card padding="none" className="overflow-hidden">
                       {premium.analytics.topSubjects.map((subject, index) => (
                         <View
                           key={`${subject.subjectType}-${subject.subjectId}`}
@@ -311,7 +291,7 @@ export default function AnalyticsScreen() {
                           <Icon name="chevron-forward" size="xs" tone="muted" />
                         </View>
                       ))}
-                    </View>
+                    </Card>
                   </MonetizationSection>
                 ) : null}
 

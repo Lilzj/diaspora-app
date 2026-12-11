@@ -38,6 +38,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { RewardHistoryEntry } from '@/types/financial-gaps';
+import { Card } from '@/components/Card';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -241,9 +242,8 @@ export default function RewardsScreen() {
 
                 {/* Progress toward the next threshold, when there is one. */}
                 {balance.nextThreshold && balance.nextThresholdLabel ? (
-                  <View
-                    style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                    className="rounded-2xl border p-4 mt-4"
+                  <Card
+                    className="mt-4"
                     accessible
                     accessibilityLabel={`${balance.nextThreshold - balance.available} points until ${balance.nextThresholdLabel}.`}
                   >
@@ -264,7 +264,7 @@ export default function RewardsScreen() {
                         className="h-full rounded-full"
                       />
                     </View>
-                  </View>
+                  </Card>
                 ) : null}
 
                 {/* Conversion. The rate is displayed from the policy; the value

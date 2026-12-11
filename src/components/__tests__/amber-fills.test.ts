@@ -50,6 +50,23 @@ const AMBER_FILL_HOMES = new Set(['components/Button.tsx', 'components/IconButto
 const SWITCH_HOME = 'components/Toggle.tsx';
 
 const TOUCHABLE = /^(?:Pressable|AnimatedPressable|Animated\.Pressable|Touchable\w*)$/;
+
+/**
+ * Something you press: a touchable, a `ChoiceCard`, or a `Card` with an action. Wave 2g made
+ * hundreds of touchables into cards; read by tag alone, every amber state inside them went
+ * unseen.
+ */
+function pressable(
+  opening: import('typescript').JsxOpeningElement | import('typescript').JsxSelfClosingElement,
+  source: import('typescript').SourceFile,
+): boolean {
+  const tag = opening.tagName.getText(source);
+  if (TOUCHABLE.test(tag) || tag === 'ChoiceCard') return true;
+  return (
+    tag === 'Card' &&
+    opening.attributes.properties.some((a) => ts.isJsxAttribute(a) && ['onPress', 'onLongPress'].includes(a.name.getText(source)))
+  );
+}
 /**
  * The solid amber steps, as a class or as a palette reference in a style.
  *
@@ -107,13 +124,13 @@ function amberTouchables(files: Source[] = FILES): string[] {
     const visit = (node: import('typescript').Node) => {
       if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
         const opening = ts.isJsxElement(node) ? node.openingElement : node;
-        if (TOUCHABLE.test(opening.tagName.getText(source))) {
+        if (pressable(opening, source)) {
           const own = opening.attributes.getText(source);
           const inner = ts.isJsxElement(node)
             ? node.children
                 .map((child) => (ts.isJsxElement(child) ? child.openingElement : ts.isJsxSelfClosingElement(child) ? child : null))
                 .filter((child): child is import('typescript').JsxOpeningElement | import('typescript').JsxSelfClosingElement =>
-                  Boolean(child) && !TOUCHABLE.test(child!.tagName.getText(source)),
+                  Boolean(child) && !pressable(child!, source),
                 )
                 .map((child) => child.attributes.getText(source))
             : [];
@@ -191,11 +208,6 @@ const NOT_SELECTION: Allowance[] = [
   { file: 'components/creator/ContentCard.tsx', match: 'item.price || item.salaryRange', reason: 'A price or salary in amber text: money takes one colour in Wave 3 (VI-076).' },
   { file: 'components/creator/PublishingIdentitySelector.tsx', match: 'identity.badgeText', reason: 'An identity badge: tags and status pills are a later Wave 2 PR.' },
   { file: 'components/monetization/PlanCard.tsx', match: 'isNew', reason: 'A "NEW" tag on each added feature: the Plans screen is Wave 3 (VI-053).' },
-  {
-    file: 'components/community-social/PollBlock.tsx',
-    match: 'option.sharePercent !== null',
-    reason: 'A poll answer’s share of the votes, the bar `PollControls` draws as a progress bar: progress may be amber (OD-2).',
-  },
 ];
 
 interface StateSite {
@@ -221,7 +233,7 @@ function amberStates(files: Source[] = FILES): { violations: StateSite[]; allowe
     const source = ts.createSourceFile(name, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const isTouchable = (node: import('typescript').Node) =>
       (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) &&
-      TOUCHABLE.test((ts.isJsxElement(node) ? node.openingElement : node).tagName.getText(source));
+      pressable(ts.isJsxElement(node) ? node.openingElement : node, source);
     const lineOf = (node: import('typescript').Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 
     const visit = (node: import('typescript').Node) => {

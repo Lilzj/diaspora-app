@@ -55,6 +55,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { CREATOR_EARNING_FILTER_STATES } from '@/types/creator-economy';
 import type { CreatorEarning } from '@/types/creator-economy';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Card } from '@/components/Card';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_EARNINGS: CreatorEarning[] = [];
@@ -435,10 +436,7 @@ export default function CreatorRevenueScreen() {
                   sponsorship was refunded sees a total that dropped for no stated
                   reason. */}
               {summary.reversed && summary.reversed.minorUnits > 0 ? (
-                <View
-                  style={{ backgroundColor: tokens.color.surface.elevated }}
-                  className="flex-row items-center rounded-xl p-3 mt-2"
-                >
+                <Card variant="elevated" padding="sm" className="flex-row items-center mt-2">
                   <Icon name="arrow-undo-outline" size="xs" tone="muted" />
                   <Text
                     style={{ color: tokens.color.text.secondary }}
@@ -447,7 +445,7 @@ export default function CreatorRevenueScreen() {
                     Refunded or reversed. Not counted in your lifetime total.
                   </Text>
                   <AmountDisplay value={summary.reversed} size="small" />
-                </View>
+                </Card>
               ) : null}
 
               {/* Diaspora sums one currency and says so. Dropping the flag would

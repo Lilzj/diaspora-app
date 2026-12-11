@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useSavedStore } from '@/store/saved';
 import type { MarketplaceListing, MarketplaceListingCardResponse } from '@/types/marketplace';
 import { asMarketplaceCardListing } from '@/lib/api/marketplace-listings-api';
+import { Card } from './Card';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
 // Remediation Wave E. A listing may now genuinely have no photograph — the swap
@@ -12,7 +13,6 @@ import { Icon } from './Icon';
 // stock one — so the cover slot has to render the absence.
 import { ListingPhoto } from './ListingPhoto';
 import { listingPriceLine } from '@/lib/api/marketplace-wire';
-import { fixedColours } from '@/design-system/tokens';
 
 interface MarketplaceCardProps {
   /** A mapped listing, or the raw row a search sent — see `asMarketplaceCardListing`. */
@@ -108,18 +108,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
   // Grid variant layout
   if (variant === 'grid') {
     return (
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        className="w-[48%] bg-surface-card rounded-2xl overflow-hidden mb-4 border border-subtle"
-        style={{
-          shadowColor: fixedColours.black,
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.04,
-          shadowRadius: 4,
-          elevation: 1,
-        }}
-      >
+      <Card onPress={handlePress} padding="none" className="w-[48%] overflow-hidden mb-4">
         <View className="relative">
           <ListingPhoto uri={coverImage} style={{ width: '100%', height: 120 }} />
           {/* Cover float badges */}
@@ -158,25 +147,14 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
             <CommunityTrustBadge profile={seller} limit={1} />
           </View>
         </View>
-      </TouchableOpacity>
+      </Card>
     );
   }
 
   // Featured variant layout
   if (variant === 'featured') {
     return (
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        className="w-[260px] bg-surface-card rounded-2xl overflow-hidden mr-4 border border-subtle"
-        style={{
-          shadowColor: fixedColours.black,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.06,
-          shadowRadius: 6,
-          elevation: 2,
-        }}
-      >
+      <Card onPress={handlePress} padding="none" className="w-[260px] overflow-hidden mr-4">
         <View className="relative">
           <ListingPhoto uri={coverImage} style={{ width: '100%', height: 130 }} />
           <View className="absolute top-2 left-2 right-2 flex-row justify-between items-center">
@@ -214,24 +192,13 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
             <CommunityTrustBadge profile={seller} limit={1} />
           </View>
         </View>
-      </TouchableOpacity>
+      </Card>
     );
   }
 
   // Standard List variant layout
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.9}
-      className="bg-surface-card rounded-2xl border border-subtle overflow-hidden mb-3.5 flex-row p-4 shadow-sm"
-      style={{
-        shadowColor: fixedColours.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.04,
-        shadowRadius: 2,
-        elevation: 1,
-      }}
-    >
+    <Card onPress={handlePress} className="overflow-hidden mb-3.5 flex-row">
       <View className="relative">
         {/* The narrowest slot in the app. A label would wrap to three lines at
             115 px, so the icon carries it alone and the accessible name still
@@ -287,7 +254,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
           <CommunityTrustBadge profile={seller} limit={1} />
         </View>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 });
 export default MarketplaceCard;

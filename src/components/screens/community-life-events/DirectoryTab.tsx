@@ -2,7 +2,7 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import type { OrgCategory } from '@/types/community-life';
@@ -21,6 +21,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
+import { Card } from '@/components/Card';
 
 const ORG_CATEGORIES: OrgCategory[] = [
   'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
@@ -91,11 +92,10 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
         {orgsList.map((org) => {
           const isFollowing = isSaved(org.organizationId);
           return (
-            <TouchableOpacity
+            <Card
+              className="mb-4 flex-row items-center"
               key={org.organizationId}
               onPress={() => router.push(`/community-life/org/${org.organizationId}`)}
-              className="bg-surface-card rounded-3xl border border-subtle p-4 mb-4 flex-row items-center shadow-sm"
-              activeOpacity={0.9}
             >
               <View className="w-16 h-16 rounded-2xl bg-surface-muted justify-center items-center mr-4 overflow-hidden border border-subtle">
                 <Icon name="home" size="md" tone="muted" />
@@ -135,7 +135,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
                 fullWidth={false}
                 onPress={() => handleSaveToggle(org.organizationId, 'Organization')}
               />
-            </TouchableOpacity>
+            </Card>
           );
         })}
       </ListState>

@@ -64,6 +64,7 @@ import {
   type AreaInsightCategory,
 } from '@/lib/api/area-insights-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 /** The counts the area route publishes, in the order a member reads them. */
 const COUNT_ROWS: readonly { key: string; label: string; noun: string }[] = [
@@ -289,10 +290,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
   return (
     <View className="mt-4">
       {/* ── Counts ───────────────────────────────────────────────────────── */}
-      <View
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="rounded-3xl border p-5"
-      >
+      <Card padding="lg">
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold uppercase tracking-widest"
@@ -377,17 +375,14 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
             }
           />
         </View>
-      </View>
+      </Card>
 
       {/* ── Cost of living ───────────────────────────────────────────────── */}
       <View className="mt-4">
         {report.costOfLiving.index ? (
           <CostOfLivingPanel index={report.costOfLiving.index} />
         ) : (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-3xl border p-5"
-          >
+          <Card padding="lg">
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest"
@@ -401,7 +396,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
             >
               {costOfLivingUnavailableText(report.costOfLiving)}
             </Text>
-          </View>
+          </Card>
         )}
       </View>
 
@@ -410,10 +405,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
         {report.safety.counts.length > 0 ? (
           <SafetyCountsPanel counts={report.safety.counts} limitations={report.safety.limitations} />
         ) : (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-3xl border p-5"
-          >
+          <Card padding="lg">
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest"
@@ -427,7 +419,7 @@ function AreaBody({ report, chosen, radiusKm }: { report: AreaReport; chosen: Ch
             >
               Safety figures are not available here. Diaspora does not give places a safety score.
             </Text>
-          </View>
+          </Card>
         )}
       </View>
     </View>
@@ -478,11 +470,7 @@ function AreaInsightsSection({
   };
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-3xl border p-5 mt-4"
-      testID="area-insights"
-    >
+    <Card padding="lg" className="mt-4" testID="area-insights">
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest"
@@ -581,6 +569,6 @@ function AreaInsightsSection({
           </Text>
         ) : null}
       </View>
-    </View>
+    </Card>
   );
 }

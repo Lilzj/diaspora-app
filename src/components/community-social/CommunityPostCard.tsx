@@ -51,6 +51,7 @@ import {
   visibilityLabel,
   humanise,
 } from './labels';
+import { Card } from '@/components/Card';
 
 interface CommunityPostCardProps {
   post: CommunityPost;
@@ -256,20 +257,19 @@ export function CommunityPostCard({
   // that navigates to itself would be a tap target that does nothing.
   if (expanded) {
     return (
-      <View className="bg-surface-card rounded-2xl p-4 border border-subtle">{body}</View>
+      <Card>{body}</Card>
     );
   }
 
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-3"
       accessible
       accessibilityRole="button"
       accessibilityLabel={`${post.title ?? post.body}. Open this post.`}
       onPress={open}
-      activeOpacity={0.9}
-      className="bg-surface-card rounded-2xl p-4 mb-3 border border-subtle"
     >
       {body}
-    </TouchableOpacity>
+    </Card>
   );
 }

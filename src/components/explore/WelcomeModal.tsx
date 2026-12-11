@@ -4,6 +4,7 @@ import { useExploreStore } from '@/store/explore';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
 
 interface WelcomeModalProps {
   visible: boolean;
@@ -91,7 +92,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
       </Text>
 
       {/* Metadata Stats */}
-      <View className="bg-surface-background border border-subtle rounded-2xl p-3.5 flex-col gap-2.5">
+      <Card variant="inset" padding="sm" className="flex-col gap-2.5">
         <View className="flex-row items-center">
           <Icon name="timer-outline" size="xs" tone="primary" style={{ marginRight: 8 }} />
           <View>
@@ -107,7 +108,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
             <Text className="text-[11px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>
           </View>
         </View>
-      </View>
+      </Card>
     </Dialog>
   );
 };

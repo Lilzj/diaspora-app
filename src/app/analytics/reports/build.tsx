@@ -61,6 +61,7 @@ import type {
   AnalyticsVisualization,
 } from '@/types/analytics';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 /** The subjects a member can build a report about. */
 const SUBJECT_OPTIONS: AnalyticsSubjectType[] = [
@@ -233,13 +234,7 @@ export default function ReportBuilderScreen() {
           title="Figures"
           subtitle={`${selectedMetrics.length} of ${available.length} selected`}
         >
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border overflow-hidden"
-          >
+          <Card padding="none" className="overflow-hidden">
             {available.slice(0, 24).map((definition, index) => {
               const isSelected = selectedMetrics.includes(definition.key);
 
@@ -285,7 +280,7 @@ export default function ReportBuilderScreen() {
                 </Pressable>
               );
             })}
-          </View>
+          </Card>
         </AnalyticsSection>
 
         <AnalyticsSection title="Period">

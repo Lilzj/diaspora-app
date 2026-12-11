@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -33,6 +33,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useEmbassies } from '@/hooks/country-intelligence';
 import { palettes } from '@/design-system';
 import type { EmbassyResponse } from '@/types/country-intelligence';
+import { Card } from '@/components/Card';
 
 type Lens = 'serving' | 'locatedIn';
 
@@ -142,11 +143,11 @@ export default function EmbassyDirectoryScreen() {
 
 function EmbassyRow({ embassy }: { embassy: EmbassyResponse }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-3"
       onPress={() => router.push(`/intelligence/embassy/${embassy.embassyId}`)}
       accessibilityRole="button"
       accessibilityLabel={embassy.name}
-      className="bg-surface-card border border-faint rounded-2xl p-4 mb-3"
     >
       <View className="flex-row items-start justify-between mb-1">
         <Text className="text-base font-bold text-content-primary flex-1 mr-2" numberOfLines={2}>
@@ -179,17 +180,13 @@ function EmbassyRow({ embassy }: { embassy: EmbassyResponse }) {
         {embassy.offersConsularServices ? <Badge label="Consular" /> : null}
         {embassy.requiresAppointment ? <Badge label="By appointment" /> : null}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }
 
 function Badge({ label, tone }: { label: string; tone?: 'urgent' }) {
   return (
-    <View
-      className={`rounded-md px-2 py-0.5 mr-1.5 mb-1 ${
-        tone === 'urgent' ? 'bg-surface-muted' : 'bg-surface-muted'
-      }`}
-    >
+    <Card variant="inset" padding="none" className="px-2 py-0.5 mr-1.5 mb-1">
       <Text
         className={`text-[11px] font-bold ${
           tone === 'urgent' ? 'text-error-default' : 'text-content-tertiary'
@@ -197,6 +194,6 @@ function Badge({ label, tone }: { label: string; tone?: 'urgent' }) {
       >
         {label}
       </Text>
-    </View>
+    </Card>
   );
 }

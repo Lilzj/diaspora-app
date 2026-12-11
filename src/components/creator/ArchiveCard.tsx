@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { useNotification } from '@/providers/notification-provider';
 import { ArchivedItem } from '@/types/creator';
 import { useContentManagementStore } from '@/store/content-management';
 import { canPerform, performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { ContentTypeChip } from './ContentTypeChip';
+import { Card } from '@/components/Card';
 
 interface ArchiveCardProps {
   item: ArchivedItem;
@@ -65,7 +66,7 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
   };
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3 shadow-sm opacity-90">
+    <Card className="mb-3 opacity-90">
       <View className="flex-row justify-between items-start mb-2">
         <View className="flex-row items-center gap-2">
           <ContentTypeChip type={item.contentType} size="sm" />
@@ -88,15 +89,17 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
             route — an `Update` and a `Provider` are archivable in this client's
             type union and in nothing else. */}
         {canPerform('restore', item.contentType) ? (
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="flex-row items-center gap-1 px-3.5 py-1.5"
             onPress={handleRestore}
-            className="flex-row items-center gap-1 bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-xl"
             accessibilityRole="button"
             accessibilityLabel={`Restore ${item.title}`}
           >
             <Icon name="arrow-undo-outline" size="xs" tone="success" />
             <Text className="text-xs font-bold text-success-default">Restore Content</Text>
-          </TouchableOpacity>
+          </Card>
         ) : (
           <Text className="text-[11px] font-semibold text-content-faint">
             Restore this from the item itself
@@ -104,9 +107,11 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
         )}
 
         {canPerform('delete', item.contentType) ? (
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="flex-row items-center gap-1 px-3.5 py-1.5"
             onPress={handleDeletePermanent}
-            className="flex-row items-center gap-1 bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-xl"
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.title} permanently`}
           >
@@ -114,9 +119,9 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
                 is wired, so the label says what it does again. */}
             <Icon name="trash-outline" size="xs" tone="error" />
             <Text className="text-xs font-bold text-error-default">Delete permanently</Text>
-          </TouchableOpacity>
+          </Card>
         ) : null}
       </View>
-    </View>
+    </Card>
   );
 };

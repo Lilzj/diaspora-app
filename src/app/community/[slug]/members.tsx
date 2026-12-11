@@ -32,6 +32,7 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
@@ -161,14 +162,7 @@ export default function CommunityMembersScreen() {
       const canChangeThisOne = canManage && !member.isYou && !member.roles.includes('Owner');
 
       return (
-        <View
-          testID={`community-member-${member.userId}`}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="flex-row items-center rounded-xl border px-3 py-3 mb-2"
-        >
+        <Card testID={`community-member-${member.userId}`} padding="sm" className="flex-row items-center mb-2">
           <View className="flex-1">
             <Text
               style={{ color: tokens.color.text.primary }}
@@ -210,7 +204,7 @@ export default function CommunityMembersScreen() {
               </Text>
             </TouchableOpacity>
           ) : null}
-        </View>
+        </Card>
       );
     },
     [canManage, isChangingRole, offerRoles, tokens]

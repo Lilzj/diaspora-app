@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 import { WorkspaceFilters } from '@/types/creator';
 import { Button } from '@/components/Button';
@@ -103,22 +103,16 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
 
         {/* Sort Option Section */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Sort Order</Text>
-        <View className="flex-row flex-wrap gap-2 mb-4">
-          {sortOptions.map((sort) => {
-            const isSelected = filters.sortOption === sort.key;
-            return (
-              <TouchableOpacity
-                key={sort.key}
-                onPress={() => setSortOption(sort.key)}
-                className={`px-3 py-1.5 rounded-xl border ${
-                  isSelected ? 'bg-surface-inverse border-line' : 'bg-surface-background border-subtle'
-                }`}
-              >
-                <Text className={`text-xs font-bold ${isSelected ? 'text-content-inverse' : 'text-content-secondary'}`}>{sort.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {/* The same chips as Date Range above: these were drawn by hand as 20 px boxes (Wave 2g). */}
+        <FilterChips
+          options={sortOptions.map((sort) => ({ value: sort.key, label: sort.label }))}
+          value={filters.sortOption}
+          onChange={setSortOption}
+          size="sm"
+          scroll={false}
+          accessibilityLabel="Sort order"
+          className="mb-4"
+        />
       </ScrollView>
     </Sheet>
   );

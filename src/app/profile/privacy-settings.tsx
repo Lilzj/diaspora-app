@@ -69,6 +69,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 /** One plain statement of fact about what is visible today. */
 function Fact({ title, detail }: { title: string; detail: string }) {
@@ -87,16 +88,16 @@ export default function PrivacySettingsScreen() {
 
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}>
 
-        <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mb-5">
+        <Card variant="inset" padding="lg" className="mb-5">
           <Text className="text-sm font-bold text-content-strong mb-2">
             Diaspora has no visibility controls yet
           </Text>
           <Text className="text-[11px] text-content-secondary leading-relaxed">
             This screen used to offer settings for who can see your profile, your phone number, your location and your activity. None of them were ever sent anywhere or changed anything, so they have been removed rather than left to give false reassurance. What you can control is below, and it is real.
           </Text>
-        </View>
+        </Card>
 
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-5">
+        <Card padding="lg" className="mb-5">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
             What other members can see today
           </Text>
@@ -117,9 +118,9 @@ export default function PrivacySettingsScreen() {
             title="Followers"
             detail="Members can follow you, and following cannot currently be switched off."
           />
-        </View>
+        </Card>
 
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-5">
+        <Card padding="lg" className="mb-5">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
             What you can control
           </Text>
@@ -134,16 +135,18 @@ export default function PrivacySettingsScreen() {
             somebody looking for how to leave will look under Privacy, and somebody looking for
             their data will look under Settings, and neither should have to guess.
           */}
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="py-3 items-center justify-center mt-3"
             onPress={() => router.push('/settings/data-export')}
             accessibilityRole="button"
             accessibilityLabel="Download my data"
-            className="bg-surface-muted py-3 rounded-2xl items-center justify-center mt-3"
           >
             <Text className="text-content-primary font-bold text-xs uppercase tracking-wider">
               Download my data
             </Text>
-          </TouchableOpacity>
+          </Card>
 
           <TouchableOpacity
             onPress={() => router.push('/settings/delete-account')}
@@ -155,7 +158,7 @@ export default function PrivacySettingsScreen() {
               Delete my account
             </Text>
           </TouchableOpacity>
-        </View>
+        </Card>
 
         <Text className="text-[11px] text-content-faint leading-relaxed mb-10 px-1">
           If you need something hidden that you cannot hide here, contact support before posting it. Diaspora would rather tell you what it cannot do than let you find out afterwards.

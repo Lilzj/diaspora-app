@@ -53,6 +53,7 @@ import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export default function WalletScreen() {
   const { tokens } = useTheme();
@@ -239,7 +240,9 @@ export default function WalletScreen() {
             {/* A freeze can be appealed (7 Nov 2026); its notice says so. A
                 closed wallet cannot be reopened, so it offers nothing. */}
             {wallet.status === 'Frozen' ? (
-              <TouchableOpacity
+              <Card
+                padding="none"
+                className="mt-2 self-start px-4 py-2"
                 onPress={() =>
                   router.push({
                     pathname: '/profile/appeals',
@@ -248,10 +251,9 @@ export default function WalletScreen() {
                 }
                 accessibilityRole="button"
                 accessibilityLabel="Appeal the freeze on your wallet"
-                className="mt-2 self-start px-4 py-2 rounded-xl border border-subtle bg-surface-card"
               >
                 <Text className="text-xs font-bold text-content-primary">Appeal this freeze</Text>
-              </TouchableOpacity>
+              </Card>
             ) : null}
           </View>
         ) : null}
@@ -334,13 +336,11 @@ export default function WalletScreen() {
             billing rows, which is §23's "do not duplicate the same feature in
             multiple navigation trees". */}
 
-        <TouchableOpacity
+        <Card
+          className="flex-row items-center mt-6"
           onPress={() => router.push('/monetization')}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="flex-row items-center rounded-2xl border p-4 mt-6"
         >
           <View
             style={{ backgroundColor: tokens.color.neutral[100] }}
@@ -359,18 +359,16 @@ export default function WalletScreen() {
           </View>
 
           <Icon name="chevron-forward" size="xs" tone="muted" />
-        </TouchableOpacity>
+        </Card>
 
         {/* ── Subscription ────────────────────────────────────────────── */}
 
         {subscription ? (
-          <TouchableOpacity
+          <Card
+            className="flex-row items-center mt-6"
             onPress={() => router.push('/wallet/subscription')}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Your plan. ${presentSubscriptionStatus(subscription.status).description}`}
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="flex-row items-center rounded-2xl border p-4 mt-6"
           >
             <View
               style={{ backgroundColor: tokens.color.neutral[100] }}
@@ -390,7 +388,7 @@ export default function WalletScreen() {
             </View>
 
             <Icon name="chevron-forward" size="xs" tone="muted" />
-          </TouchableOpacity>
+          </Card>
         ) : null}
 
         {/* ── Lifetime totals ─────────────────────────────────────────── */}
@@ -424,10 +422,7 @@ export default function WalletScreen() {
           </TouchableOpacity>
         </View>
 
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border overflow-hidden mt-2"
-        >
+        <Card padding="none" className="overflow-hidden mt-2">
           <ListState
             loading={transactionsQuery.isLoading}
             skeleton={<TransactionListSkeleton rows={4} />}
@@ -456,7 +451,7 @@ export default function WalletScreen() {
               />
             ))}
           </ListState>
-        </View>
+        </Card>
 
         {/* ── Everything else ─────────────────────────────────────────── */}
 
@@ -475,20 +470,19 @@ function WalletLink({ icon, label, onPress }: { icon: string; label: string; onP
   const { tokens } = useTheme();
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="none"
+      className="flex-row items-center px-4 py-3.5"
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="flex-row items-center rounded-2xl border px-4 py-3.5"
     >
       <Icon name={icon as never} size="sm" tone="secondary" />
       <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold tracking-tight ml-3">
         {label}
       </Text>
       <Icon name="chevron-forward" size="xs" tone="muted" />
-    </TouchableOpacity>
+    </Card>
   );
 }
 
@@ -503,9 +497,9 @@ function NoWalletYet() {
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-3xl border p-6 items-center"
+    <Card
+      padding="xl"
+      className="items-center"
       accessible
       accessibilityLabel="You do not have a Diaspora wallet yet. One opens automatically once your verification is approved."
     >
@@ -536,6 +530,6 @@ function NoWalletYet() {
         className="mt-5"
         onPress={() => router.push('/verification/diaspora')}
       />
-    </View>
+    </Card>
   );
 }

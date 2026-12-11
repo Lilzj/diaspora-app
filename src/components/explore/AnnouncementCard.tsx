@@ -5,6 +5,7 @@ import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 interface AnnouncementCardProps {
   announcement: ReleaseAnnouncement;
@@ -38,8 +39,9 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
   };
 
   return (
-    <View
-      className="bg-surface-card border border-subtle rounded-3xl p-5 mb-2 shadow-md"
+    <Card
+      padding="lg"
+      className="mb-2"
       accessible={true}
       accessibilityLabel={`What's New in Version ${announcement.version}: ${announcement.title}`}
     >
@@ -117,14 +119,16 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
           fullWidth={false}
         />
         
-        <TouchableOpacity
+        <Card
+          variant="inset"
+          padding="none"
+          className="px-4 py-3 items-center justify-center"
           onPress={() => router.push('/explore/release-notes')}
-          className="bg-surface-background border border-subtle px-4 py-3 rounded-2xl items-center justify-center"
         >
           <Text className="text-content-muted text-xs font-bold">All Logs</Text>
-        </TouchableOpacity>
+        </Card>
       </View>
-    </View>
+    </Card>
   );
 };
 

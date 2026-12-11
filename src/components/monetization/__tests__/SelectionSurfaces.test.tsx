@@ -165,8 +165,10 @@ describe('the promotion package selector', () => {
       <PromotionPackageSelector packages={packages} selectedId="Boost" onSelect={() => undefined} />
     );
 
+    // A radio is checked, not selected: each package is a ChoiceCard since Wave 2g,
+    // which says so the way a screen reader expects of a radio.
     const selected = screen.getAllByRole('radio').filter(
-      (node) => node.props.accessibilityState?.selected === true
+      (node) => node.props.accessibilityState?.checked === true
     );
     expect(selected).toHaveLength(1);
   });

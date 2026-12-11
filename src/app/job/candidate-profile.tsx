@@ -47,6 +47,7 @@ import type {
 import { backOr } from '@/lib/platform/navigation';
 import { useAuthStore } from '@/store/auth';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /** The server's own ceiling on a headline (`JobLimits.MaxHeadline`). */
 const HEADLINE_MAX_LENGTH = 200;
@@ -206,12 +207,12 @@ export default function CandidateProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className="px-5 pt-4">
-          <View className="p-4 rounded-xl bg-surface-muted mb-5">
+          <Card variant="inset" className="mb-5">
             <Text className="text-xs font-bold text-info-default leading-relaxed">
               You can apply for jobs without filling this in. Employers see your name and whether
               your Diaspora account is verified. Anything you add here helps you stand out.
             </Text>
-          </View>
+          </Card>
 
           <Input
             label="Headline (optional)"

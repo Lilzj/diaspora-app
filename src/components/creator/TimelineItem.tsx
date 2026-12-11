@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { CreatorTimelineEvent } from '@/types/creator';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 interface TimelineItemProps {
   event: CreatorTimelineEvent;
@@ -41,7 +42,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
       {/* Timeline Dot */}
       <View className={`absolute -left-[5px] top-4 w-2.5 h-2.5 rounded-full ${meta.dotColor}`} />
 
-      <View className="bg-surface-card border border-subtle rounded-2xl p-3.5 shadow-sm">
+      <Card padding="sm">
         <View className="flex-row justify-between items-start">
           <View className="flex-row items-center flex-1 mr-2">
             <Icon name={meta.icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
@@ -68,7 +69,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
             <Text className="text-[11px] font-bold text-primary-500">View Associated Item →</Text>
           </TouchableOpacity>
         )}
-      </View>
+      </Card>
     </View>
   );
 };

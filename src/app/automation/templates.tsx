@@ -46,6 +46,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -286,7 +287,7 @@ function TemplateCard({
   const { tokens } = useTheme();
 
   return (
-    <Pressable
+    <Card
       accessible
       accessibilityRole="button"
       accessibilityLabel={`${template.name}. ${template.description}`}
@@ -300,11 +301,7 @@ function TemplateCard({
         // re-derive which hat the member was wearing when they chose it.
         router.push(`/automation/create?template=${template.id}&scope=${ownerKind}` as never);
       }}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-      }}
-      className="rounded-2xl border p-4 mb-2"
+      className="mb-2"
       testID={`automation-template-${template.id}`}
     >
       <View className="flex-row items-start">
@@ -343,6 +340,6 @@ function TemplateCard({
           </Text>
         )}
       </View>
-    </Pressable>
+    </Card>
   );
 }

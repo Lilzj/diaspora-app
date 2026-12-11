@@ -2,7 +2,7 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -12,6 +12,7 @@ import { resolveLocationPermissionProvider } from '@/lib/maps/providers/device-l
 import type { ListingAccount } from '@/components/screens/housing-create/useListingAccount';
 import type { HousingLocation } from '@/components/screens/housing-create/useHousingLocation';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface LocationStepProps {
   account: ListingAccount;
@@ -36,7 +37,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
           residence. Said plainly when the account holds none, because
           the server will not file a listing without one. */}
       {!countryCode ? (
-        <View className="bg-surface-muted rounded-2xl border border-subtle p-4 mb-4">
+        <Card variant="inset" className="mb-4">
           <Text className="text-xs font-bold text-content-primary mb-1">
             Your country of residence is missing
           </Text>
@@ -44,7 +45,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
             A home is always listed in the country you live in, and your account does not
             say which that is yet. Add it to your profile, then come back: this draft is kept.
           </Text>
-        </View>
+        </Card>
       ) : null}
 
       {/* The town: searched in the residence country. Its centre is not
@@ -79,7 +80,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
       </Text>
 
       {coordinates ? (
-        <View className="bg-surface-muted rounded-2xl border border-subtle p-4">
+        <Card variant="inset">
           <View className="flex-row items-center gap-1 mb-1">
             <Icon name="location-outline" size="xs" tone="primary" />
             <Text className="flex-1 text-xs font-bold text-content-primary">
@@ -89,7 +90,10 @@ export function LocationStep({ account, location }: LocationStepProps) {
           <Text className="text-[11px] text-content-tertiary font-semibold">
             {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}
           </Text>
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="mt-3 self-start px-4 py-2"
             onPress={() => {
               setCoordinates(null);
               setPinProblem(null);
@@ -97,11 +101,10 @@ export function LocationStep({ account, location }: LocationStepProps) {
               setPinOffersSettings(false);
             }}
             accessibilityRole="button"
-            className="mt-3 self-start px-4 py-2 rounded-2xl bg-surface-background border border-subtle"
           >
             <Text className="text-xs font-bold text-content-secondary">Remove pin</Text>
-          </TouchableOpacity>
-        </View>
+          </Card>
+        </Card>
       ) : (
         <>
         {/* The address the landlord picks is their own words, so it may set
@@ -119,12 +122,14 @@ export function LocationStep({ account, location }: LocationStepProps) {
           }}
           testID="housing-address-search"
         />
-        <TouchableOpacity
+        <Card
+          variant="inset"
+          padding="none"
+          className="h-32 overflow-hidden items-center justify-center"
           disabled={isSelectingPin}
           onPress={usePinFromDevice}
           accessibilityRole="button"
           accessibilityLabel="Use my current location as the map pin"
-          className="h-32 bg-surface-muted rounded-2xl border border-subtle overflow-hidden items-center justify-center"
         >
           {isSelectingPin ? (
             <ActivityIndicator size="small" color={palettes.primary[500]} />
@@ -141,7 +146,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
               </Text>
             </View>
           )}
-        </TouchableOpacity>
+        </Card>
         </>
       )}
 

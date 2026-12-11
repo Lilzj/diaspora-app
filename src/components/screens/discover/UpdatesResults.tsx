@@ -6,6 +6,7 @@ import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /**
  * The community-updates list, which has no route to fill it.
@@ -41,7 +42,7 @@ export function UpdatesResults() {
           is kept so the tab renders rows the day one does; today
           it falls through to the panel below. */}
       {filteredUpdates.length > 0 ? null : (
-        <View className="bg-surface-card border border-subtle rounded-3xl p-6 items-center py-10 shadow-sm">
+        <Card padding="xl" className="items-center py-10">
           <View className="mb-3">
             <Icon name="megaphone-outline" size="xl" tone="primary" />
           </View>
@@ -61,7 +62,7 @@ export function UpdatesResults() {
             className="mt-5"
             onPress={() => router.push('/community-life')}
           />
-        </View>
+        </Card>
       )}
     </View>
   );

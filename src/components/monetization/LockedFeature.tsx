@@ -28,6 +28,7 @@ import { canStartTrial, describeEntitlement } from '@/lib/domain/entitlements';
 import { GATED_FEATURES, type EntitlementDecision, type GatedFeature } from '@/types/monetization';
 import type { Subscription } from '@/types/financial';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export interface LockedFeatureProps {
   decision: EntitlementDecision;
@@ -88,12 +89,12 @@ export function LockedFeature({
     .join(' ');
 
   return (
-    <View
+    <Card
+      padding="none"
+      className="overflow-hidden"
       accessible={compact}
       accessibilityRole={compact ? 'summary' : undefined}
       accessibilityLabel={compact ? spoken : undefined}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-3xl border overflow-hidden"
     >
       {/* The schematic preview. Presentational, and hidden from the accessibility
           tree — a screen reader is told what the feature *is*, which is more
@@ -163,10 +164,7 @@ export function LockedFeature({
 
         {/* Where the member is now, and what would change. Both stated, because
             "upgrade" with no starting point is a word rather than a decision. */}
-        <View
-          style={{ backgroundColor: tokens.color.surface.background }}
-          className="rounded-2xl p-3.5 mt-4"
-        >
+        <Card variant="inset" padding="sm" className="mt-4">
           <PlanLine
             label="You are on"
             value={subscription ? subscription.planCode : 'the free plan'}
@@ -183,7 +181,7 @@ export function LockedFeature({
               {decision.reason ?? 'This is not on any plan at the moment.'}
             </Text>
           )}
-        </View>
+        </Card>
 
         {trial ? (
           <View
@@ -243,7 +241,7 @@ export function LockedFeature({
           </View>
         )}
       </View>
-    </View>
+    </Card>
   );
 }
 

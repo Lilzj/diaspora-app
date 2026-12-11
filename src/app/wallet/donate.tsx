@@ -43,6 +43,8 @@ import { useLocationStore } from '@/store/location';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import type { DonationCause, PaymentIntent, PaymentMethodKind } from '@/types/financial';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
+import { ChoiceCard } from '@/components/ChoiceCard';
 
 const SUGGESTED = [5, 10, 25, 50];
 
@@ -247,10 +249,7 @@ export default function DonateScreen() {
               />
             </View>
 
-            <View
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="flex-row items-center rounded-2xl border p-4 mt-4"
-            >
+            <Card className="flex-row items-center mt-4">
               <View className="flex-1 mr-3">
                 <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
                   Give anonymously
@@ -272,7 +271,7 @@ export default function DonateScreen() {
                 accessibilityLabel="Give anonymously"
                 accessibilityHint="Diaspora will store no record of who gave"
               />
-            </View>
+            </Card>
 
             {error ? (
               <View className="mt-4">
@@ -349,36 +348,20 @@ function CauseCard({
   const ratio = progressRatio(cause.raised, cause.target);
 
   return (
-    <TouchableOpacity
+    <ChoiceCard
+      title={cause.title}
+      selected={isSelected}
       onPress={onSelect}
-      activeOpacity={0.8}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
       accessibilityLabel={`${cause.title}. Organised by ${cause.organizerName}. ${cause.urgency} urgency. ${cause.supporterCount} supporters.`}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
-        borderWidth: 2,
-      }}
-      className="rounded-2xl p-4"
     >
-      <View className="flex-row items-start justify-between mb-1">
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="flex-1 text-sm font-bold tracking-tight mr-2"
-        >
-          {cause.title}
+      {/* The shield stood beside the title; the radio mark has that corner now. */}
+      <View className="flex-row items-center gap-1 mt-1 mb-2">
+        <Text style={{ color: tokens.color.text.placeholder }} className="flex-shrink text-[11px] font-semibold">
+          {cause.organizerName}
+          {cause.locationLabel ? ` · ${cause.locationLabel}` : ''}
         </Text>
-
-        {cause.isVerified ? (
-          <Icon name="shield-checkmark" size="xs" tone="success" />
-        ) : null}
+        {cause.isVerified ? <Icon name="shield-checkmark" size="xs" tone="success" /> : null}
       </View>
-
-      <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mb-2">
-        {cause.organizerName}
-        {cause.locationLabel ? ` · ${cause.locationLabel}` : ''}
-      </Text>
 
       <Text
         style={{ color: tokens.color.text.secondary }}
@@ -416,6 +399,6 @@ function CauseCard({
           {cause.supporterCount} supporters
         </Text>
       )}
-    </TouchableOpacity>
+    </ChoiceCard>
   );
 }

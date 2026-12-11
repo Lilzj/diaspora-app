@@ -49,6 +49,7 @@ import { CurrencyNote } from '@/components/CurrencyNote';
 import { currencyForResidence } from '@/lib/domain/member-currency';
 import { useMarketplaceCategories } from '@/hooks/marketplace-categories';
 import { draftCategoryKey, marketplaceCategoryIcon } from '@/lib/domain/marketplace-categories';
+import { Card } from '@/components/Card';
 
 const CONDITIONS = ['New', 'Like New', 'Very Good', 'Good', 'Fair'];
 
@@ -392,24 +393,24 @@ export default function SwapCreateScreen() {
                 This is how your swap will read on the Marketplace.
               </Text>
 
-              <View className="bg-surface-card border border-subtle rounded-3xl p-5 mb-4">
+              <Card padding="lg" className="mb-4">
                 <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">Swap</Text>
                 <Text className="text-base font-bold text-content-primary mt-0.5">{draft.title.trim()}</Text>
                 {draft.description.trim() ? (
                   <Text className="text-xs text-content-tertiary mt-2 leading-relaxed">{draft.description.trim()}</Text>
                 ) : null}
                 <View className="flex-row gap-2 mt-3 flex-wrap">
-                  <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
+                  <Card variant="inset" padding="none" className="px-2.5 py-1">
                     <Text className="text-[11px] font-bold text-content-tertiary">{category?.name ?? 'No category'}</Text>
-                  </View>
-                  <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
+                  </Card>
+                  <Card variant="inset" padding="none" className="px-2.5 py-1">
                     <Text className="text-[11px] font-bold text-content-tertiary">{draft.condition}</Text>
-                  </View>
-                  <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
+                  </Card>
+                  <Card variant="inset" padding="none" className="px-2.5 py-1">
                     <Text className="text-[11px] font-bold text-content-tertiary">
                       {draft.photoMediaId ? 'Photo added' : 'No photo'}
                     </Text>
-                  </View>
+                  </Card>
                 </View>
 
                 <View className="border-t border-faint pt-3 mt-3">
@@ -430,7 +431,7 @@ export default function SwapCreateScreen() {
                     {[draft.neighbourhood.trim(), draft.cityName.trim(), countryLabel(draft.countryCode)].filter(Boolean).join(', ')}
                   </Text>
                 </View>
-              </View>
+              </Card>
 
               <View className="mb-4">
                 <TradeSafetyNote />

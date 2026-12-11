@@ -62,6 +62,7 @@ import { MemberTrustLine } from '@/components/safety/MemberTrustLine';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
+import { Card } from '@/components/Card';
 
 /** A wire entry as display text: a plain string, or the named field of an object. */
 function labelOf(entry: unknown, field: 'name' | 'text'): string {
@@ -698,7 +699,7 @@ export default function HousingDetailScreen() {
         </View>
 
         {isOwner && analyticsRoute ? (
-          <View className="mx-5 mt-4 p-4 rounded-2xl bg-surface-card border border-subtle flex-row items-center justify-between">
+          <Card className="mx-5 mt-4 flex-row items-center justify-between">
             <View className="flex-1 mr-3">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Your home
@@ -714,7 +715,7 @@ export default function HousingDetailScreen() {
             >
               <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
             </TouchableOpacity>
-          </View>
+          </Card>
         ) : null}
 
         {/* Basic Property Header card */}
@@ -868,10 +869,10 @@ export default function HousingDetailScreen() {
               {listing.lifestyleMatches.map((badge, idx) => {
                 const { label, icon } = lifestyleBadge(badge);
                 return (
-                  <View key={idx} className="bg-surface-muted px-3.5 py-2 rounded-2xl border border-subtle flex-row items-center">
+                  <Card variant="inset" padding="none" className="px-3.5 py-2 flex-row items-center" key={idx}>
                     {icon ? <Icon name={icon} size="xs" tone="secondary" style={{ marginRight: 8 }} /> : null}
                     <Text className="text-xs font-bold text-primary-600">{label}</Text>
-                  </View>
+                  </Card>
                 );
               })}
             </View>
@@ -967,13 +968,12 @@ export default function HousingDetailScreen() {
                 `/housing/host/undefined`. Not offered at all where the wire
                 carried no landlord. */}
             {listing.host.landlordId ? (
-              <TouchableOpacity
-                onPress={() => router.push(`/housing/host/${listing.host.landlordId}`)}
-                accessibilityRole="link"
-                className="bg-surface-card border border-subtle px-3 py-1.5 rounded-xl"
+              <Card
+                padding="none" className="px-3 py-1.5"
+                onPress={() => router.push(`/housing/host/${listing.host.landlordId}`)} accessibilityRole="link"
               >
                 <Text className="text-[11px] font-bold text-content-tertiary uppercase">View profile ›</Text>
-              </TouchableOpacity>
+              </Card>
             ) : null}
           </View>
 

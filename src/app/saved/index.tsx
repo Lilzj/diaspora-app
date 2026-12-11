@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
@@ -27,6 +27,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useBookmarkedGuides } from '@/hooks/guides';
 import { useSavedStore } from '@/store/saved';
 import { SAVED_COLLECTION_CONFIG, type SavedContentType } from '@/types/saved';
+import { Card } from '@/components/Card';
 
 /** Always shown, so a member sees where a saved thing will appear. */
 const CORE_KINDS: readonly SavedContentType[] = [
@@ -99,14 +100,14 @@ export default function SavedScreen() {
           const count = countOf(kind);
           const label = countLabel(count, kind === 'Guide' && guidesMore);
           return (
-            <TouchableOpacity
+            <Card
+              padding="lg"
+              className="mb-3 flex-row items-center justify-between"
               key={kind}
               testID={`saved-kind-${kind}`}
               onPress={() => router.push(`/saved/${kind}` as never)}
-              activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel={`${config.label}, ${label}`}
-              className="bg-surface-card rounded-3xl p-5 mb-3 border border-subtle flex-row items-center justify-between"
             >
               <View className="flex-row items-center flex-1 mr-3">
                 <Icon name={config.iconName} size="md" tone="primary" style={{ marginRight: 12 }} />
@@ -116,7 +117,7 @@ export default function SavedScreen() {
                 </View>
               </View>
               <Icon name="chevron-forward" size="xs" tone="faint" />
-            </TouchableOpacity>
+            </Card>
           );
         })}
       </ScrollEndScrollView>

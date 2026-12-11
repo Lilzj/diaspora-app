@@ -28,7 +28,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -56,6 +56,7 @@ import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export default function PromotionDetailScreen() {
   const { tokens } = useTheme();
@@ -314,12 +315,11 @@ export default function PromotionDetailScreen() {
     <Shell title={kind.label}>
       <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
         {/* Headline: what it is, what state it is in, when it ends. */}
-        <View
+        <Card
+          padding="lg"
           accessible
           accessibilityRole="summary"
           accessibilityLabel={`${kind.label} promotion on your ${promotion.target?.noun ?? 'item'}. ${status.description} ${timing.spoken}.`}
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-3xl border p-5"
         >
           <View className="flex-row items-start justify-between mb-3">
             <View
@@ -360,43 +360,38 @@ export default function PromotionDetailScreen() {
               <DetailRow label="Paid" value={pricing.format(promotion.paid)} emphasise />
             ) : null}
           </View>
-        </View>
+        </Card>
 
         {/* The thing being promoted, so the member can get to it. */}
         {promotion.target ? (
-          <TouchableOpacity
+          <Card
+            className="flex-row items-center mt-3"
             onPress={() => router.push(promotion.target!.entityRoute(promotion.subjectId) as never)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`Open the ${promotion.target.noun} this promotion is on`}
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="flex-row items-center rounded-2xl border p-4 mt-3"
           >
             <Icon name={promotion.target.icon as never} size="sm" tone="secondary" style={{ marginRight: 12 }} />
             <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold">
               See the {promotion.target.noun}
             </Text>
             <Icon name="chevron-forward" size="xs" tone="muted" />
-          </TouchableOpacity>
+          </Card>
         ) : null}
 
         {/* The payment behind it. Real, and linked to the real receipt. */}
         {promotion.purchase ? (
           <View className="mt-7">
             <MonetizationSection title="Payment">
-              <TouchableOpacity
+              <Card
                 onPress={() =>
                   promotion.purchase?.payment
                     ? router.push(`/wallet/payments/${promotion.purchase.payment.paymentIntentId}`)
                     : router.push('/wallet/purchases')
                 }
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={`Payment for this promotion. ${purchaseStatus?.description ?? ''} ${
                   promotion.paid ? pricing.describe(promotion.paid) : ''
                 }`}
-                style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                className="rounded-2xl border p-4"
               >
                 <View className="flex-row items-center justify-between">
                   <View className="flex-1 mr-3">
@@ -417,7 +412,7 @@ export default function PromotionDetailScreen() {
                     </Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </Card>
             </MonetizationSection>
           </View>
         ) : null}
@@ -597,20 +592,16 @@ function ActionButton({
   const { tokens } = useTheme();
   const colour = tone === 'destructive' ? tokens.color.error.default : tokens.color.text.primary;
 
+  // A destructive action says so in its icon and label, not with a red edge.
   return (
-    <TouchableOpacity
+    <Card
       onPress={onPress}
       disabled={isBusy}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`${label}. ${hint}`}
-      accessibilityState={{ disabled: isBusy, busy: isBusy }}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tone === 'destructive' ? `${tokens.color.error.default}44` : tokens.color.border.default,
-        opacity: isBusy ? 0.6 : 1,
-      }}
-      className="flex-row items-center rounded-2xl border p-4"
+      accessibilityState={{ busy: isBusy }}
+      style={{ opacity: isBusy ? 0.6 : 1 }}
+      className="flex-row items-center"
     >
       <Icon name={icon} size="sm" tone={tone === 'destructive' ? 'error' : 'primary'} style={{ marginRight: 12 }} />
       <View className="flex-1">
@@ -624,6 +615,6 @@ function ActionButton({
           {hint}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

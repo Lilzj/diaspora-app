@@ -46,6 +46,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useEmployerRegistration } from '@/hooks/jobs-hiring';
 import { useAuthStore } from '@/store/auth';
 import type { CompanySize, EmployerOrganizationType } from '@/types/jobs-hiring';
+import { Card } from '@/components/Card';
 
 /**
  * The organisation types the server can parse.
@@ -179,13 +180,13 @@ export default function RegisterEmployerScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className="px-5 pt-4">
-          <View className="p-4 rounded-xl bg-surface-muted mb-5">
+          <Card variant="inset" className="mb-5">
             <Text className="text-xs font-bold text-info-default leading-relaxed">
               You will be this employer&apos;s first owner. The platform has no way to add a second
               person to the team yet, so this account is the only one that will be able to post
               roles and answer applicants.
             </Text>
-          </View>
+          </Card>
 
           <Input
             label="Display name"
@@ -218,11 +219,11 @@ export default function RegisterEmployerScreen() {
 
           {/* No Country field since 14 Oct 2026: the member's residence. */}
           {hasNoResidence ? (
-            <View className="p-4 rounded-xl bg-surface-muted mb-5">
+            <Card variant="inset" className="mb-5">
               <Text className="text-xs font-bold text-warning-default leading-relaxed">
                 {EMPLOYER_RESIDENCE_MISSING}
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           <Text className="text-sm font-medium text-content-muted mb-2">What kind of employer</Text>

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ListState } from '@/components/ListState';
@@ -12,6 +12,7 @@ import { ContributorHeader } from '@/components/knowledge/ContributorHeader';
 import type { GuideCardResponse } from '@/types/guides';
 import { useThemeTokens } from '@/design-system';
 import { trackProfileViewed } from '@/lib/analytics/content-events';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Contributor page
@@ -82,9 +83,9 @@ const NO_GUIDES: GuideCardResponse[] = [];
 function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardResponse>) {
   return (
     <View className="px-6">
-      <TouchableOpacity
+      <Card
+        className="mb-2.5"
         onPress={() => router.push(`/guide/${guide.guideId}`)}
-        className="bg-surface-card border border-subtle rounded-2xl p-4 mb-2.5"
         accessibilityRole="button"
         accessibilityLabel={`Open guide: ${guide.title}`}
       >
@@ -117,7 +118,7 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
             </Text>
           )}
         </View>
-      </TouchableOpacity>
+      </Card>
     </View>
   );
 }
@@ -220,7 +221,7 @@ export default function ContributorProfileScreen() {
                   }
                   error={
                     authored.error ? (
-                      <View className="bg-surface-card rounded-3xl border border-subtle p-6 items-center">
+                      <Card padding="xl" className="items-center">
                         <Text className="text-sm font-bold text-content-strong text-center">
                           We could not load this member&apos;s guides
                         </Text>
@@ -234,14 +235,14 @@ export default function ContributorProfileScreen() {
                           onPress={authored.refresh}
                           className="mt-4"
                         />
-                      </View>
+                      </Card>
                     ) : null
                   }
                 >
                   {/* The server answered, and the answer was none. Distinguished from
                       the error branch above on purpose: "nothing published" and "we
                       could not ask" need different words. */}
-                  <View className="bg-surface-card rounded-3xl border border-subtle p-6 items-center">
+                  <Card padding="xl" className="items-center">
                     <Icon name="book-outline" size="lg" tone="primary" style={{ marginBottom: 6 }} />
                     <Text className="text-sm font-bold text-content-strong text-center">
                       Nothing published yet
@@ -249,7 +250,7 @@ export default function ContributorProfileScreen() {
                     <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed">
                       This account has no published guides, or none that are visible to you.
                     </Text>
-                  </View>
+                  </Card>
                 </ListState>
               </View>
             )
@@ -259,17 +260,18 @@ export default function ContributorProfileScreen() {
               {guidesShown ? (
                 <View className="px-6 pb-5">
                   {authored.hasMore && (
-                    <TouchableOpacity
+                    <Card
+                      padding="none"
+                      className="py-3 items-center mt-2"
                       onPress={authored.loadMore}
                       disabled={authored.isFetchingMore}
-                      className="bg-surface-card border border-subtle rounded-2xl py-3 items-center mt-2"
                       accessibilityRole="button"
                       accessibilityLabel="Load more guides"
                     >
                       <Text className="text-xs font-bold text-primary-500">
                         {authored.isFetchingMore ? 'Loading…' : 'Load more'}
                       </Text>
-                    </TouchableOpacity>
+                    </Card>
                   )}
                 </View>
               ) : null}

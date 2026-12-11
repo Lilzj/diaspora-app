@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -27,6 +27,7 @@ import { useVisaAdvisory } from '@/hooks/country-intelligence';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 export default function VisaAdvisoryScreen() {
   const bottomInset = useBottomInset();
@@ -58,9 +59,9 @@ export default function VisaAdvisoryScreen() {
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
           {error ?? 'It may have been withdrawn or replaced.'}
         </Text>
-        <TouchableOpacity onPress={() => backOr()} className="mt-6 bg-surface-muted px-4 py-2.5 rounded-xl">
+        <Card variant="inset" padding="none" className="mt-6 px-4 py-2.5" onPress={() => backOr()}>
           <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
-        </TouchableOpacity>
+        </Card>
       </SafeAreaView>
     );
   }
@@ -71,14 +72,9 @@ export default function VisaAdvisoryScreen() {
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
         <View className="p-6">
-          {/* Who this is about — first, and unmissable. */}
-          <View
-            className={`rounded-2xl p-4 mb-5 border ${
-              advisory.appliesToCountryCode
-                ? 'bg-surface-muted border-subtle'
-                : 'bg-surface-card border-subtle'
-            }`}
-          >
+          {/* Who this is about — first, and unmissable. The words say which
+              case it is; the card is the same for both. */}
+          <Card className="mb-5">
             <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">
               Who these rules apply to
             </Text>
@@ -87,7 +83,7 @@ export default function VisaAdvisoryScreen() {
                 ? `Nationals of ${advisory.appliesToCountryCode}`
                 : 'Everybody, whatever your nationality'}
             </Text>
-          </View>
+          </Card>
 
           <Text className="text-2xl font-bold text-content-primary leading-snug mb-2">
             {advisory.title}
@@ -181,15 +177,15 @@ export default function VisaAdvisoryScreen() {
           ) : null}
 
           {advisory.sourceUrl ? (
-            <TouchableOpacity
+            <Card
+              className="items-center"
               onPress={() => void Linking.openURL(advisory.sourceUrl as string)}
               accessibilityRole="button"
-              className="bg-surface-card border border-subtle rounded-2xl p-4 items-center"
             >
               <Text className="text-xs font-bold text-content-secondary uppercase tracking-widest">
                 Read the original notice
               </Text>
-            </TouchableOpacity>
+            </Card>
           ) : null}
 
           {/* Guides that explain how to actually do it. Identifiers only — the
@@ -200,17 +196,17 @@ export default function VisaAdvisoryScreen() {
                 Community guides on this
               </Text>
               {advisory.relatedGuideIds.map((guideId) => (
-                <TouchableOpacity
+                <Card
+                  className="mb-2 flex-row items-center justify-between"
                   key={guideId}
                   onPress={() => router.push(`/guide/${guideId}`)}
                   accessibilityRole="button"
-                  className="bg-surface-card border border-faint rounded-2xl p-4 mb-2 flex-row items-center justify-between"
                 >
                   <Text className="text-xs font-bold text-content-secondary flex-1 mr-2">
                     Read a member’s guide to this process
                   </Text>
                   <Icon name="chevron-forward" size="xs" tone="faint" />
-                </TouchableOpacity>
+                </Card>
               ))}
             </View>
           ) : null}
@@ -222,12 +218,12 @@ export default function VisaAdvisoryScreen() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-4">
+    <Card className="mb-4">
       <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-3">
         {title}
       </Text>
       {children}
-    </View>
+    </Card>
   );
 }
 

@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
+import { View, Text, Image, ScrollView } from 'react-native';
 import { useNotification } from '@/providers/notification-provider';
 import { useTheme } from '@/design-system';
+import { Card } from '@/components/Card';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { usePublishingIdentityStore } from '@/store/publishing-identity';
@@ -61,14 +63,15 @@ export const PublishingIdentitySelector: React.FC = () => {
         correct, and only the pairing is wrong. The rule, which the sheet's
         `TabGapNote` also follows: **never pair a fixed palette value with a
         scheme-aware one.** The surface is semantic and moves; the brand stays
-        on the border and the label, where a fixed value against a moving
-        surface is the safe direction.
+        on the label, where a fixed value against a moving surface is the safe
+        direction. Its amber edge went in Wave 2g: one edge for every card.
       */}
-      <TouchableOpacity
+      <Card
+        padding="none"
+        className="px-3.5 py-2 flex-row items-center justify-between"
         onPress={() => setIsSelectorOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={`Publishing as ${activeIdentity.name}. Change publishing identity.`}
-        className="bg-surface-elevated border border-primary-500 px-3.5 py-2 rounded-2xl flex-row items-center justify-between"
       >
         <View className="flex-row items-center flex-1 mr-2">
           <Image source={{ uri: activeIdentity.avatar }} className="w-6 h-6 rounded-full mr-2 bg-surface-muted" />
@@ -96,7 +99,7 @@ export const PublishingIdentitySelector: React.FC = () => {
           </View>
         </View>
         <Icon name="chevron-down" size="xs" tone="secondary" />
-      </TouchableOpacity>
+      </Card>
 
       {/* Identity Switcher Bottom Sheet Modal */}
       <Sheet
@@ -109,32 +112,32 @@ export const PublishingIdentitySelector: React.FC = () => {
       >
         <ScrollView showsVerticalScrollIndicator={false}>
           {identities.map((identity) => {
-            const isSelected = activeIdentity.id === identity.id;
+            const description = `${identity.handle} · ${identity.followerCount} followers`;
             return (
-              <TouchableOpacity
+              <ChoiceCard
                 key={identity.id}
+                title={identity.name}
+                description={description}
+                leading={<Image source={{ uri: identity.avatar }} className="w-10 h-10 rounded-full bg-surface-muted" />}
+                selected={activeIdentity.id === identity.id}
                 onPress={() => handleSelectIdentity(identity)}
-                className={`flex-row items-center p-3.5 mb-2.5 rounded-2xl border-2 bg-surface-card ${
-                  isSelected ? 'border-selection-indicator' : 'border-line'
+                accessibilityLabel={`${identity.name}${identity.verified ? ', verified' : ''}. ${description}${
+                  identity.badgeText ? `. ${identity.badgeText}` : ''
                 }`}
+                className="mb-2.5"
               >
-                <Image source={{ uri: identity.avatar }} className="w-10 h-10 rounded-full mr-3 bg-surface-muted" />
-                <View className="flex-1">
-                  <View className="flex-row items-center">
-                    <Text className="text-xs font-bold text-content-primary mr-1">{identity.name}</Text>
-                    {identity.verified && (
-                      <Icon name="checkmark-circle" size="xs" tone="success" accessibilityLabel="Verified" />
-                    )}
+                {identity.verified && (
+                  <View className="flex-row items-center mt-1">
+                    <Icon name="checkmark-circle" size="xs" tone="success" />
+                    <Text className="text-[11px] font-bold text-content-secondary ml-1">Verified</Text>
                   </View>
-                  <Text className="text-[11px] text-content-muted font-semibold">{identity.handle} · {identity.followerCount} followers</Text>
-                  {identity.badgeText && (
-                    <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
-                      {identity.badgeText}
-                    </Text>
-                  )}
-                </View>
-                {isSelected && <Icon name="checkmark" size="sm" tone="selection-control" />}
-              </TouchableOpacity>
+                )}
+                {identity.badgeText && (
+                  <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
+                    {identity.badgeText}
+                  </Text>
+                )}
+              </ChoiceCard>
             );
           })}
         </ScrollView>

@@ -20,6 +20,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { StatusBadge } from '@/components/financial';
 import { usePricing } from '@/providers/pricing-provider';
 import { presentPlacementStatus, describeSubjectType } from '@/lib/domain/financial-status';
@@ -55,18 +56,11 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
     .join('. ');
 
   return (
-    <TouchableOpacity
+    <Card
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={spoken}
       accessibilityHint="Opens the promotion so you can manage it."
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: promotion.isExpiringSoon ? tokens.color.warning.default : tokens.color.border.default,
-        borderWidth: promotion.isExpiringSoon ? 1.5 : 1,
-      }}
-      className="rounded-2xl border p-4"
     >
       <View className="flex-row items-start">
         <View
@@ -128,7 +122,7 @@ export function PromotionRow({ promotion, onPress, hideSubject = false }: Promot
           {promotion.priorityWeight}× visibility
         </Text>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }
 

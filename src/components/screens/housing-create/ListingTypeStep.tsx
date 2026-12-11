@@ -2,7 +2,8 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { PROPERTY_ICONS } from '@/components/screens/housing-create/form';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
@@ -24,23 +25,15 @@ export function ListingTypeStep({ catalogue }: ListingTypeStepProps) {
       </Text>
 
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Listing Type</Text>
-      <View className="flex-row mb-6 bg-surface-background p-1.5 rounded-2xl border border-subtle">
-        {(['Rent', 'Share'] as const).map((type) => {
-          const isSel = listingType === type;
-          return (
-            <TouchableOpacity
-              key={type}
-              onPress={() => setListingType(type)}
-              className={`flex-1 py-3 rounded-xl items-center justify-center ${
-                        isSel ? 'bg-surface-card shadow-sm' : 'bg-transparent'
-                      }`}
-            >
-              <Text className={`text-xs font-bold ${isSel ? 'text-content-primary' : 'text-content-muted'}`}>
-                {type === 'Rent' ? 'Entire Place for Rent' : 'Shared Room / Flatmate Search'}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+      <View className="gap-3 mb-6">
+        {(['Rent', 'Share'] as const).map((type) => (
+          <ChoiceCard
+            key={type}
+            title={type === 'Rent' ? 'Entire Place for Rent' : 'Shared Room / Flatmate Search'}
+            selected={listingType === type}
+            onPress={() => setListingType(type)}
+          />
+        ))}
       </View>
 
       {/* The server's types, filtered by Rent/Share, in the one

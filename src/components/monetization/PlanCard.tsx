@@ -18,9 +18,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Chip as SelectableChip } from '@/components/Chip';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon, type IconName } from '@/components/Icon';
 import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/entitlements';
@@ -91,35 +92,18 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
     .join('. ');
 
   return (
-    <TouchableOpacity
+    <ChoiceCard
+      title={plan.name}
+      description={plan.description}
+      selected={isSelected}
       onPress={onSelect}
-      activeOpacity={0.85}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected }}
       accessibilityLabel={spoken}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
-        borderWidth: 2,
-      }}
-      className="rounded-3xl p-5"
     >
-      <View className="flex-row items-start justify-between mb-1">
-        <View className="flex-1 mr-3">
-          <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold tracking-tight">
-            {plan.name}
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-medium leading-relaxed mt-1"
-          >
-            {plan.description}
-          </Text>
+      {isCurrent || relativeToCurrent === 'downgrade' ? (
+        <View className="flex-row mt-2">
+          {isCurrent ? <Chip tone="success" label="Current" /> : <Chip tone="neutral" label="Lower tier" />}
         </View>
-
-        {isCurrent ? <Chip tone="success" label="Current" /> : null}
-        {!isCurrent && relativeToCurrent === 'downgrade' ? <Chip tone="neutral" label="Lower tier" /> : null}
-      </View>
+      ) : null}
 
       <View className="mt-3">
         <PriceTag price={price} size="large" hideNote />
@@ -206,7 +190,7 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
           </Text>
         </View>
       ) : null}
-    </TouchableOpacity>
+    </ChoiceCard>
   );
 }
 

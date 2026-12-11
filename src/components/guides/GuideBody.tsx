@@ -34,6 +34,7 @@ import { Image } from 'expo-image';
 import { Icon, type IconName } from '@/components/Icon';
 import { useMediaAsset } from '@/hooks/media';
 import type { GuideBlockResponse, GuideSectionResponse } from '@/types/guides';
+import { Card } from '@/components/Card';
 
 interface GuideBodyProps {
   sections: GuideSectionResponse[];
@@ -128,16 +129,16 @@ function GuideBlock({
       // The payload is `metadata`, and its shape belongs to whichever editor
       // wrote it. Rendering `content` is the honest subset.
       return block.content ? (
-        <View className="bg-surface-background border border-faint rounded-xl p-3 my-2">
+        <Card variant="inset" padding="sm" className="my-2">
           <Text className={`leading-relaxed ${textClassName}`}>{block.content}</Text>
-        </View>
+        </Card>
       ) : null;
 
     case 'CodeSnippet':
       return block.content ? (
-        <View className="bg-surface-muted border border-subtle rounded-xl p-3 my-2">
+        <Card variant="inset" padding="sm" className="my-2">
           <Text className="text-xs font-mono text-content-strong">{block.content}</Text>
-        </View>
+        </Card>
       ) : null;
 
     default:
@@ -213,7 +214,11 @@ function GuideMediaBlock({ block }: { block: GuideBlockResponse }) {
           accessibilityLabel={block.content ?? 'Guide image'}
         />
       ) : (
-        <View className="w-full h-[120px] bg-surface-muted rounded-xl items-center justify-center">
+        <Card
+          variant="inset"
+          padding="none"
+          className="w-full h-[120px] items-center justify-center"
+        >
           {/* Labelled unless the caption below says it: while loading, and for a
               reference that did not resolve, the icon is all there is. */}
           <Icon
@@ -227,7 +232,7 @@ function GuideMediaBlock({ block }: { block: GuideBlockResponse }) {
               No image attached
             </Text>
           ) : null}
-        </View>
+        </Card>
       )}
       {block.content ? (
         <Text className="text-[11px] text-content-faint mt-1.5 italic">{block.content}</Text>

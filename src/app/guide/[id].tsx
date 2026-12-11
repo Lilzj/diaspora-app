@@ -75,6 +75,7 @@ import { Sheet } from '@/components/overlays/AppModal';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
 import { palettes, schemeColours } from '@/design-system';
+import { Card } from '@/components/Card';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -544,15 +545,12 @@ export default function GuideReaderScreen() {
                 </Text>
 
                 {/* Offline Saved trigger */}
-                <TouchableOpacity
-                  onPress={toggleOfflineDownload}
-                  className={`px-2.5 py-1 rounded-lg border flex-row items-center gap-1 ${isDownloadedOffline ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'}`}
-                >
+                <Card padding="none" className="px-2.5 py-1 flex-row items-center gap-1" onPress={toggleOfflineDownload}>
                   <Icon name={isDownloadedOffline ? 'checkmark-circle' : 'download-outline'} size="xs" {...readerTone(isDownloadedOffline ? 'success' : 'muted')} />
                   <Text className={`text-[11px] font-bold ${isDownloadedOffline ? 'text-success-default' : 'text-content-muted'}`}>
                     {isDownloadedOffline ? 'OFFLINE SAVED' : 'DOWNLOAD OFFLINE'}
                   </Text>
-                </TouchableOpacity>
+                </Card>
               </View>
 
               <Text className={`text-2xl font-bold mb-2 leading-snug ${getThemeTitleColor()}`}>
@@ -582,9 +580,9 @@ export default function GuideReaderScreen() {
                   needs all five, cannot be fed without inventing them. What the
                   server does say is rendered, and the byline links to the author's
                   other guides, which `GET /guides/authors/{id}` really serves. */}
-              <TouchableOpacity
+              <Card
+                className="mb-2 flex-row items-center justify-between"
                 onPress={() => router.push(`/contributor/${guide.authorId}`)}
-                className="bg-surface-background border border-faint rounded-2xl p-4 mb-2 flex-row items-center justify-between"
                 accessibilityRole="button"
                 accessibilityLabel="View this author"
               >
@@ -629,26 +627,23 @@ export default function GuideReaderScreen() {
                   {guide.author && guide.author.badges.length > 0 ? (
                     <View className="flex-row flex-wrap mt-1.5">
                       {guide.author.badges.map((badge) => (
-                        <View
-                          key={`${badge.badge}-${badge.countryCode ?? 'global'}`}
-                          className="bg-surface-muted rounded-md px-2 py-0.5 mr-1.5 mb-1"
-                        >
+                        <Card key={`${badge.badge}-${badge.countryCode ?? 'global'}`} variant="inset" padding="none" className="px-2 py-0.5 mr-1.5 mb-1">
                           <Text className="text-[11px] font-bold text-content-tertiary">
                             {trustBadgeLabel(badge.badge)}
                             {badge.countryCode ? ` · ${badge.countryCode}` : ''}
                           </Text>
-                        </View>
+                        </Card>
                       ))}
                     </View>
                   ) : null}
                 </View>
                 <Icon name="chevron-forward" size="xs" tone="faint" />
-              </TouchableOpacity>
+              </Card>
 
               {/* Version dashboard. `currentVersion` is the published version number
                   and is **zero until first publication** — a draft preview shows no
                   history rather than "v0". */}
-              <View className="bg-surface-background rounded-2xl p-4 my-4 border border-faint flex-row justify-between items-center">
+              <Card className="my-4 flex-row justify-between items-center">
                 <View className="flex-1 mr-3">
                   <View className="flex-row items-center mb-1">
                     <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wide mr-1.5">
@@ -678,13 +673,13 @@ export default function GuideReaderScreen() {
                 {/* The `GuideQualityBadge` that stood here rendered a
                     `qualityLabel` the platform does not have. What it does have is a
                     verification state, and that is Trust's, not a score. */}
-                <View className={`px-2.5 py-1 rounded-lg border flex-row items-center gap-1 ${guide.trustMark.state === 'Verified' ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'}`}>
+                <Card padding="none" className="px-2.5 py-1 flex-row items-center gap-1">
                   {guide.trustMark.state === 'Verified' ? <Icon name="shield-checkmark-outline" size="xs" {...readerTone('success')} /> : null}
                   <Text className={`text-[11px] font-bold uppercase ${guide.trustMark.state === 'Verified' ? 'text-success-default' : 'text-content-muted'}`}>
                     {guide.trustMark.state === 'Verified' ? (guide.trustMark.badge ?? 'Verified') : guide.trustMark.state}
                   </Text>
-                </View>
-              </View>
+                </Card>
+              </Card>
 
               {/* Content body — the platform's sections and blocks, each rendered
                   by its kind. It used to be `guide.content`, one fixture string. */}
@@ -703,7 +698,7 @@ export default function GuideReaderScreen() {
               </View>
 
               {/* Community Reactions & trust confidence details */}
-              <View className="bg-surface-background rounded-2xl p-4 mb-8 border border-faint">
+              <Card className="mb-8">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Community Confidence Signals</Text>
                 <View className="flex-row items-center gap-1 mb-4 flex-wrap">
                   {/* Every one of these is a server counter. The screen used to show
@@ -721,33 +716,33 @@ export default function GuideReaderScreen() {
                   {/* No vote on your own guide: the server refuses it, so the author
                       is not offered the button (16 Oct 2026). */}
                   {isAuthor ? null : (
-                  <TouchableOpacity
+                  <Card
+                    padding="none"
+                    className="flex-1 py-3 items-center flex-row justify-center gap-1.5"
                     onPress={handleHelpfulPress}
                     disabled={vote.isPending}
                     accessibilityRole="button"
                     accessibilityState={{ disabled: vote.isPending, selected: isHelpfulActive }}
-                    className={`flex-1 border py-3 rounded-xl items-center flex-row justify-center gap-1.5 ${
-                      isHelpfulActive ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'
-                    }`}
                   >
                     <Icon name={isHelpfulActive ? 'thumbs-up' : 'thumbs-up-outline'} size="xs" {...readerTone(isHelpfulActive ? 'primary' : 'secondary')} />
                     <Text className={`text-xs font-bold ${isHelpfulActive ? 'text-content-primary' : 'text-content-secondary'}`}>
                       {vote.isPending ? 'Sending…' : isHelpfulActive ? 'Marked Helpful' : 'Mark Helpful'}
                     </Text>
-                  </TouchableOpacity>
+                  </Card>
                   )}
                   {/* "Confirm Details" used to show a success alert and do nothing.
                       There is no "confirm" route on this module — the two things a
                       reader can actually do to a guide are vote and save it, so the
                       second control is the save, which is
                       `PUT /guides/{id}/bookmark`. */}
-                  <TouchableOpacity
+                  <Card
+                    padding="none"
+                    className="flex-1 py-3 items-center flex-row justify-center gap-1.5"
                     onPress={handleBookmarkPress}
                     disabled={setBookmark.isPending}
                     accessibilityRole="button"
                     accessibilityLabel={viewerState.isSaved ? 'Saved. Tap to remove from Saved' : saveControl.label}
                     accessibilityState={{ disabled: setBookmark.isPending, selected: viewerState.isSaved }}
-                    className="flex-1 bg-surface-card border border-subtle py-3 rounded-xl items-center flex-row justify-center gap-1.5"
                   >
                     <Icon name={saveControl.iconName} size="xs" {...readerTone(viewerState.isSaved ? 'success' : 'secondary')} />
                     <Text
@@ -757,9 +752,9 @@ export default function GuideReaderScreen() {
                     >
                       {saveControl.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Card>
                 </View>
-              </View>
+              </Card>
 
               {/* ── Threaded discussion ────────────────────────────────────────
                   One component for every comment thread in the application. It
@@ -788,10 +783,10 @@ export default function GuideReaderScreen() {
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-3">
                   {relatedGuides.map((rel) => (
-                    <TouchableOpacity
+                    <Card
+                      className="w-[240px] mr-3"
                       key={rel.guideId}
                       onPress={() => router.push(`/guide/${rel.guideId}`)}
-                      className="bg-surface-card border border-subtle rounded-2xl p-4 w-[240px] mr-3 shadow-sm"
                     >
                       <Text className="text-[11px] font-bold text-primary-500 uppercase">
                         {rel.countryCode}
@@ -803,7 +798,7 @@ export default function GuideReaderScreen() {
                         <Icon name="time-outline" size="xs" {...readerTone('muted')} />
                         <Text className="text-[11px] text-content-muted">{rel.readingTimeMinutes} min read</Text>
                       </View>
-                    </TouchableOpacity>
+                    </Card>
                   ))}
                 </ScrollView>
               </View>
@@ -892,7 +887,7 @@ export default function GuideReaderScreen() {
                   <View className={`w-3.5 h-3.5 rounded-full items-center justify-center ${idx === 0 ? 'bg-content-primary' : 'bg-line'}`} />
                   {idx < versions.versions.length - 1 && <View className="w-0.5 bg-subtle flex-1 my-1" />}
                 </View>
-                <View className="flex-1 bg-surface-background p-4 rounded-2xl border border-faint">
+                <Card variant="inset" className="flex-1">
                   <View className="flex-row justify-between items-center mb-1">
                     <Text className="text-sm font-bold text-content-strong">
                       v{ver.versionNumber}
@@ -918,7 +913,7 @@ export default function GuideReaderScreen() {
                   <Text className="text-[11px] text-content-muted mt-1.5">
                     {ver.wordCount} words · {ver.readingTimeMinutes} min read
                   </Text>
-                </View>
+                </Card>
               </View>
             ))}
           </ListState>
