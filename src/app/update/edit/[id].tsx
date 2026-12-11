@@ -55,7 +55,7 @@ export default function EditUpdateScreen() {
   const postId = typeof id === 'string' && id.length > 0 ? id : null;
   const back = () => backOr(postId ? `/update/${postId}` : '/(tabs)');
 
-  const { post, isLoading, error } = usePost(postId);
+  const { post, isLoading, isNotFound, isSignedOut, isHeld, error, refresh } = usePost(postId);
   const { updatePost, isPending } = useUpdatePost();
   const queryClient = useQueryClient();
   const { showToast, showAlert } = useNotification();
@@ -129,6 +129,31 @@ export default function EditUpdateScreen() {
         <Skeleton height={48} className="mb-4" />
         <Skeleton height={160} />
       </View>
+    );
+  } else if (!post && error && !isNotFound && !isSignedOut) {
+    // Nothing answered: no signal, a timeout, a 500. The update may be fine, so
+    // this says so and offers to ask again. "Not available" below is reserved
+    // for an answer; it used to cover this too (11 Dec 2026).
+    content = (
+      <EmptyState
+        layout="screen"
+        alert
+        icon="cloud-offline-outline"
+        title="We could not load this update"
+        message={error}
+        actions={[{ label: 'Try again', onPress: refresh }]}
+      />
+    );
+  } else if (!post && isHeld) {
+    // Held while the app believes it is offline: no answer yet, and the read
+    // goes out by itself once it is online.
+    content = (
+      <EmptyState
+        layout="screen"
+        icon="cloud-offline-outline"
+        title="You are offline"
+        message="This update will open by itself when you are back online."
+      />
     );
   } else if (!post) {
     content = (

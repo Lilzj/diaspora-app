@@ -70,6 +70,7 @@ import {
   updateEmployer,
   withdrawApplication,
 } from '@/lib/api/jobs-hiring-api';
+import { readOutcome } from '@/lib/transport/read-outcome';
 import type {
   ApplicationCardResponse,
   ApplicationListQuery,
@@ -586,6 +587,24 @@ export interface UseEmployerDashboardResult {
   dashboard: EmployerDashboardResponse | null;
   isLoading: boolean;
   isRefreshing: boolean;
+  /**
+   * True when the server answered that no employer resolves: the 404
+   * `jobs.employer.not-found`. Without an `employerId` that is a member who
+   * belongs to none, or to several and named none. An answer, so not one to
+   * retry; and `error` then carries the server's "That employer does not
+   * exist.", which names an employer the member never asked about.
+   */
+  isNotFound: boolean;
+  /**
+   * True while the read is held: the app believes it is offline, so React Query
+   * keeps the read and sends it by itself once the app is online again. No
+   * answer, so not "no workspace" either.
+   */
+  isHeld: boolean;
+  /**
+   * A sentence when the read failed, for any reason. With `isNotFound` false,
+   * nothing answered, and the member may well have a workspace.
+   */
   error: string | null;
   refresh: () => void;
 }
@@ -614,6 +633,8 @@ export function useEmployerDashboard(
     dashboard: query.data ?? null,
     isLoading: query.isLoading,
     isRefreshing: query.isRefetching,
+    isNotFound: query.isError && readOutcome(query.error) === 'gone',
+    isHeld: query.isPaused,
     error: messageFor(query),
     refresh: () => void query.refetch(),
   };

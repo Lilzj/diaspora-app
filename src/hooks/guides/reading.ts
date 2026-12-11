@@ -33,6 +33,12 @@ export interface UseGuideResult {
    * but their author, so this is "not available to you" rather than "gone".
    */
   isNotFound: boolean;
+  /**
+   * True while the read is held: the app believes it is offline, so React Query
+   * keeps the read and sends it by itself once the app is online again. Not
+   * loading, not failed, and no answer, so not "not available" either.
+   */
+  isHeld: boolean;
   error: string | null;
   refresh: () => void;
 }
@@ -53,6 +59,7 @@ export function useGuide(guideId: string | null | undefined): UseGuideResult {
     guide: query.data ?? null,
     isLoading: query.isLoading,
     isNotFound: query.isError && status === 404,
+    isHeld: query.isPaused,
     error: messageFor(query),
     refresh: () => void query.refetch(),
   };
@@ -74,6 +81,7 @@ export function useGuideBySlug(slug: string | null | undefined): UseGuideResult 
     guide: query.data ?? null,
     isLoading: query.isLoading,
     isNotFound: query.isError && status === 404,
+    isHeld: query.isPaused,
     error: messageFor(query),
     refresh: () => void query.refetch(),
   };
@@ -95,6 +103,7 @@ export function useGuidePreview(guideId: string | null | undefined): UseGuideRes
     guide: query.data ?? null,
     isLoading: query.isLoading,
     isNotFound: query.isError && status === 404,
+    isHeld: query.isPaused,
     error: messageFor(query),
     refresh: () => void query.refetch(),
   };

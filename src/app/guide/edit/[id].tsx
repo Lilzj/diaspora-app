@@ -111,7 +111,7 @@ export default function EditGuideScreen() {
   const back = () => backOr(guideId ? `/guide/${guideId}` : '/(tabs)');
 
   const viewerId = useAuthStore((state) => state.user?.userId ?? null);
-  const { guide: loaded, isLoading, error } = useGuide(guideId);
+  const { guide: loaded, isLoading, isNotFound, isHeld, error, refresh } = useGuide(guideId);
   const { categories, selectable, isLoading: categoriesLoading } = useGuideCategories();
   const queryClient = useQueryClient();
   const { showToast, showAlert } = useNotification();
@@ -227,6 +227,32 @@ export default function EditGuideScreen() {
         <Skeleton height={48} className="mb-4" />
         <Skeleton height={160} />
       </View>
+    );
+  } else if (!loaded && error && !isNotFound) {
+    // Nothing answered: no signal, a timeout, a 500. The guide may be fine, so
+    // this says so and offers to ask again, in the reader's words for the same
+    // failure. "Not available" below is reserved for the server's 404; it used
+    // to cover this too (11 Dec 2026).
+    content = (
+      <EmptyState
+        layout="screen"
+        alert
+        icon="cloud-offline-outline"
+        title="We could not load this guide"
+        message={error}
+        actions={[{ label: 'Try again', onPress: refresh }]}
+      />
+    );
+  } else if (!loaded && isHeld) {
+    // Held while the app believes it is offline: no answer yet, and the read
+    // goes out by itself once it is online.
+    content = (
+      <EmptyState
+        layout="screen"
+        icon="cloud-offline-outline"
+        title="You are offline"
+        message="This guide will open by itself when you are back online."
+      />
     );
   } else if (!loaded || !base) {
     content = (

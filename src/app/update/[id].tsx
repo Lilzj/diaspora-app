@@ -77,7 +77,7 @@ export default function UpdateDetailScreen() {
 
   const { user } = useAuthStore();
 
-  const { post, isLoading, error, refresh } = usePost(postId);
+  const { post, isLoading, isNotFound, isSignedOut, isHeld, error, refresh } = usePost(postId);
   // Genuinely cursor-paged, so genuinely an infinite query. The thread names its
   // rows `comments` and its count `totalCount` — neither of which is what the
   // platform's paged envelope uses — which is why this goes through the hook and
@@ -189,8 +189,6 @@ export default function UpdateDetailScreen() {
   const closedStatus =
     post?.status === 'withdrawn' || post?.status === 'cancelled' ? post.status : null;
 
-  const isSignedOut = error === 'Sign in to take part in the community.';
-
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
@@ -207,21 +205,37 @@ export default function UpdateDetailScreen() {
         showsVerticalScrollIndicator={false}
         activeTab="discover"
         ListHeaderComponent={
+          // Three answers and two silences (11 Dec 2026). A post that does not
+          // exist answered 404 and fell into the failure branch, so the member
+          // was offered "Try again" on a post that will never load. Only a read
+          // that nothing answered may say "could not load" and offer a retry;
+          // the server's 404 is "gone", whether the post was removed or never
+          // existed, and asking again gets the same answer. A held read has no
+          // answer at all, and opens by itself once the app is online.
           isLoading ? (
             <DetailSkeleton />
-          ) : error ? (
+          ) : isSignedOut ? (
             <EmptyState
-              alert={!isSignedOut}
-              icon={isSignedOut ? 'key-outline' : 'cloud-offline-outline'}
-              title={isSignedOut ? 'Sign in to read this' : 'We could not load this post'}
+              icon="key-outline"
+              title="Sign in to read this"
               message={error}
-              actions={[
-                isSignedOut
-                  ? { label: 'Sign in', primary: true, onPress: () => router.push('/login') }
-                  : { label: 'Try again', onPress: () => refresh() },
-              ]}
+              actions={[{ label: 'Sign in', primary: true, onPress: () => router.push('/login') }]}
             />
-          ) : !post ? (
+          ) : error && !isNotFound ? (
+            <EmptyState
+              alert
+              icon="cloud-offline-outline"
+              title="We could not load this post"
+              message={error}
+              actions={[{ label: 'Try again', onPress: () => refresh() }]}
+            />
+          ) : isHeld && !post ? (
+            <EmptyState
+              icon="cloud-offline-outline"
+              title="You are offline"
+              message="This post will open by itself when you are back online."
+            />
+          ) : isNotFound || !post ? (
             <EmptyState
               icon="search"
               title="This post is gone"

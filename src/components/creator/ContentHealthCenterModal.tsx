@@ -7,6 +7,7 @@ import { palettes } from '@/design-system/tokens';
 import { useSchemeColours } from '@/design-system';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { ListLoading } from '@/components/ListState';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { Card } from '@/components/Card';
@@ -22,7 +23,8 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
   onClose,
   onSelectAction,
 }) => {
-  const { items, getHealthStats } = useContentManagementStore();
+  const { items, getHealthStats, isLoading, isUnavailable, unavailableReason, coverageNote, loadContent } =
+    useContentManagementStore();
   const colours = useSchemeColours();
   const stats = getHealthStats();
 
@@ -41,12 +43,6 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         {/*
           ── Nothing to audit ────────────────────────────────────────────
 
-          `store/content-management` used to open seeded from
-          `mockCreatorContent`, so this sheet always had seven items to
-          grade and every member saw the same audit of the same fabricated
-          listings. The fixture is gone — no route lists a creator's own
-          content — and an audit with no subject cannot report a result.
-
           This branch matters more than a normal empty state because of what
           the panels below say when the list is empty: an overall score of
           100% captioned "Excellent! Your content is active, verified, and
@@ -54,17 +50,33 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
           Content is Healthy!" A quality report is exactly the screen a
           member would trust over their own memory, so it must never grade
           a set it could not read.
+
+          It used to say "Diaspora cannot audit your content yet": no route
+          served a creator's own items. Four do now, and the store reads
+          them, so an empty list is one of three things, said as the
+          workspace says them (11 Dec 2026): still reading; nothing
+          answered (an alert, with Try again); or nothing published, with
+          the store's note on any list it could not read or was refused.
         */}
-        {items.length === 0 ? (
-          <Card variant="inset" padding="lg">
-            <Text className="text-sm font-bold text-content-primary mb-2">
-              Diaspora cannot audit your content yet
-            </Text>
-            <Text className="text-xs text-content-secondary leading-relaxed">
-              No route serves a creator’s own published items, so there is nothing here to assess. This is
-              not a clean bill of health and not an empty portfolio — it is a check that could not be run.
-            </Text>
-          </Card>
+        {items.length === 0 && isLoading ? (
+          <ListLoading label="Reading what you have published" />
+        ) : items.length === 0 ? (
+          <EmptyState
+            alert={isUnavailable}
+            icon={isUnavailable ? 'cloud-offline-outline' : 'color-palette-outline'}
+            title={isUnavailable ? 'Your content could not be loaded' : 'Nothing published yet'}
+            message={
+              isUnavailable
+                ? unavailableReason
+                : [
+                    'Guides, marketplace items, housing listings and events you publish are checked here.',
+                    coverageNote,
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
+            }
+            actions={[isUnavailable && { label: 'Try again', onPress: loadContent }]}
+          />
         ) : (
         <>
         {/* Overall Score Banner. A card, not the inverted surface, which is
