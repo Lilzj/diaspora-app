@@ -23,6 +23,7 @@ import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Notice } from '@/components/Notice';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
 import { amountPlaceholder, formatMoney, parseAmountInput, resolveCurrency } from '@/lib/domain/money';
 import type { CurrencyFact, Money, PaymentMethodKind, Wallet } from '@/types/financial';
@@ -192,22 +193,17 @@ export function MethodPicker({
   }
 
   // No gateway configured. §4-D: this is a deployment state, not a member error,
-  // and it must never be hidden behind a spinner or a generic failure.
+  // and it must never be hidden behind a spinner or a generic failure. Something
+  // Diaspora cannot do here, not something to be careful of.
   if (!methods || methods.length === 0) {
     return (
-      <View
-        style={{ backgroundColor: tokens.color.warning.surface, borderColor: `${tokens.color.warning.default}44` }}
-        className="rounded-2xl border p-4"
-        accessible
+      <Notice
+        tone="unavailable"
+        title="Payments unavailable"
         accessibilityLabel="No payment methods are set up on Diaspora at the moment. Payments are unavailable."
       >
-        <Text style={{ color: tokens.color.warning.default }} className="text-xs font-bold uppercase tracking-widest mb-1">
-          Payments unavailable
-        </Text>
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-          No payment provider is set up on Diaspora at the moment. Nothing you do here will be charged.
-        </Text>
-      </View>
+        No payment provider is set up on Diaspora at the moment. Nothing you do here will be charged.
+      </Notice>
     );
   }
 

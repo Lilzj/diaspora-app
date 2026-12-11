@@ -23,6 +23,7 @@ import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon, type IconName } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { usePricing } from '@/providers/pricing-provider';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PriceTag } from './PriceTag';
@@ -243,12 +244,9 @@ function Metric({ icon, label }: { icon: string; label: string }) {
  * threshold that tells somebody what to do next.
  */
 function UnavailableNote({ reason }: { reason: string }) {
-  const { tokens } = useTheme();
   return (
-    <View style={{ backgroundColor: tokens.color.warning.surface }} className="rounded-xl px-3 py-2 mt-3">
-      <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-semibold leading-relaxed">
-        {reason}
-      </Text>
-    </View>
+    <Notice tone="error" compact className="mt-3">
+      {reason}
+    </Notice>
   );
 }

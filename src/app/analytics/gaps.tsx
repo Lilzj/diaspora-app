@@ -27,6 +27,7 @@ import { AnalyticsGapUnavailable, AnalyticsSection } from '@/components/analytic
 import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsGap, AnalyticsGapPriority } from '@/config/analytics-gaps';
 import { Card } from '@/components/Card';
+import { Notice, NoticeText } from '@/components/Notice';
 
 const PRIORITY_ORDER: Record<AnalyticsGapPriority, number> = {
   critical: 0,
@@ -90,34 +91,23 @@ export default function AnalyticsGapsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
       >
-        <View
-          accessible
-          accessibilityRole="text"
+        <Notice
+          tone="unavailable"
+          className="mb-6"
           accessibilityLabel={`${counts.total} analytics capabilities have no backend contract or only a partial one. ${counts.partial} are partly covered by something real. The most important is event ingestion — two thirds of this list depends on it.`}
-          style={{
-            backgroundColor: tokens.color.warning.surface,
-            borderColor: `${tokens.color.warning.default}44`,
-          }}
-          className="rounded-2xl border p-4 mb-6"
         >
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-xs font-semibold leading-relaxed"
-          >
+          <NoticeText>
             {counts.total} analytics capabilities have no backend contract, or only a partial one.
             {counts.partial > 0
               ? ` ${counts.partial} are partly covered by something real.`
               : ''}
-          </Text>
-          <Text
-            style={{ color: tokens.color.warning.default }}
-            className="text-[11px] font-bold leading-relaxed mt-2"
-          >
+          </NoticeText>
+          <NoticeText className="mt-2">
             The blocker is FRONTEND-PHASE15-GAP-029: there is nowhere to send events. Two thirds of
             this list is downstream of it, and building the query endpoints first would produce
             contracts that correctly return zero.
-          </Text>
-        </View>
+          </NoticeText>
+        </Notice>
 
         <AnalyticsSection title="Capabilities">
           <Card padding="none" className="overflow-hidden">

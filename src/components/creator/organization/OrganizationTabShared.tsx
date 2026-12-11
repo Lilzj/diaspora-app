@@ -6,8 +6,8 @@
 // generic "nothing here" repeated five times tells a member nothing about the
 // organisation they are looking at.
 //
-// The primitives themselves are Community Life's — `EmptyState`, `Card`,
-// `InlineRefusal` from `components/community`. This file is the small amount of
+// The primitives themselves are shared — `EmptyState` and `InlineRefusal` from
+// `components/community`, and `Notice`. This file is the small amount of
 // glue that decides which of them a tab is in, so five tabs do not each write
 // the same four-branch conditional slightly differently.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -15,7 +15,8 @@
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { Card, EmptyState, InlineRefusal } from '@/components/community';
+import { EmptyState, InlineRefusal } from '@/components/community';
+import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import type { FinancialFailureKind } from '@/lib/transport/financial-errors';
 
@@ -125,41 +126,19 @@ export function TabUnavailable({ label }: { label: string }) {
  *
  * Community Life already has `CommunityGapNotice` for a whole screen. Inside a
  * sheet, at tab granularity, a full notice per tab would be five notices; this
- * is the one-line form.
+ * is the compact form.
  *
- * ── Why the background is a surface token and not `primary[50]` ─────────────
- *
- * It was `primary[50]`, which is a palette value and therefore the same cream
- * in both schemes, with `text.secondary` for the body — which is *not*, and
- * flips to a light grey in dark. Light grey on cream, and the sentence
- * explaining that the data is simulated became the least readable thing on the
- * screen. Found in the dark capture of this sheet, not by any static check:
- * both tokens are legitimate, and only the pairing is wrong.
- *
- * The rule this file now follows: never pair a fixed palette value with a
- * scheme-aware one. The inset card's muted surface and `text.secondary` both
- * flip, so they stay legible together, and the brand stays on the label. Its
- * amber edge went in Wave 2g: one edge for every card, and the label already
- * says what the strip is.
+ * A `Notice` since Wave 2h, in the neutral tone of a feature Diaspora does not
+ * have yet. It was an inset card with an amber label, the colour OD-2 keeps
+ * for the one primary action. Its surface and words follow the scheme
+ * together, which the cream `primary[50]` it once had did not: light grey on
+ * cream in dark mode.
  */
 export function TabGapNote({ children }: { children: React.ReactNode }) {
-  const { tokens } = useTheme();
-
   return (
-    <Card variant="inset" padding="none" className="px-3.5 py-2.5 mb-3" accessible accessibilityRole="text">
-      <Text
-        style={{ color: tokens.color.text.brand }}
-        className="text-[11px] font-bold uppercase tracking-widest mb-1"
-      >
-        Preview data
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-semibold leading-relaxed"
-      >
-        {children}
-      </Text>
-    </Card>
+    <Notice tone="unavailable" title="Preview data" compact className="mb-3">
+      {children}
+    </Notice>
   );
 }
 

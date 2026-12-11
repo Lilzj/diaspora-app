@@ -67,6 +67,7 @@ export default function AutomationRunScreen() {
                   : error?.recoveryHint
               }
               blame={error?.blame ?? 'member'}
+              tone={error?.blame === 'platform' ? 'error' : undefined}
             />
           </View>
         ) : (

@@ -18,6 +18,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
@@ -60,28 +61,10 @@ export function LegalDocument({ title, updated, intro, sections }: LegalDocument
           footnote. A draft that does not admit it is a draft is the thing to
           avoid here.
         */}
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.elevated,
-            borderColor: tokens.color.primary[500],
-          }}
-          className="rounded-2xl border px-4 py-3 mt-3"
-          accessible
-        >
-          <Text
-            style={{ color: tokens.color.text.brand }}
-            className="text-[11px] font-bold uppercase tracking-widest mb-1"
-          >
-            Draft
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-[11.5px] font-semibold leading-relaxed"
-          >
-            This document is placeholder copy for an internal build. It has not been reviewed by a
-            lawyer and is not the agreement that will govern your use of Diaspora.
-          </Text>
-        </View>
+        <Notice tone="warning" title="Draft" className="mt-3">
+          This document is placeholder copy for an internal build. It has not been reviewed by a
+          lawyer and is not the agreement that will govern your use of Diaspora.
+        </Notice>
 
         <Text
           style={{ color: tokens.color.text.secondary }}

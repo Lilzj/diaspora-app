@@ -18,10 +18,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Notice } from '@/components/Notice';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { BACKEND_GAPS, type BackendGapId } from '@/config/financial-gaps';
 import { Icon, type IconName } from '@/components/Icon';
@@ -120,61 +121,37 @@ export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
   );
 }
 
-/** A section failed and the rest of the screen is usable. */
+/**
+ * A section failed and the rest of the screen is usable.
+ *
+ * The icon names what went wrong: offline, signed out, locked. The action is
+ * the notice's button. The old panel was one accessible element, which kept
+ * VoiceOver from reaching the button inside it.
+ */
 export function FinancialErrorInline({ error, onRetry, action }: ErrorProps) {
-  const { tokens } = useTheme();
   const { name, tone } = iconFor(error);
-  const { fg, bg } = useToneColours(tone);
   const resolved = action ?? resolveAction(error, onRetry);
 
   return (
-    <View
-      accessible
+    <Notice
+      tone={tone}
+      icon={name}
+      title={error.message}
       accessibilityLabel={`${error.message}${error.hint ? `. ${error.hint}` : ''}`}
       accessibilityLiveRegion="polite"
-      style={{ backgroundColor: bg, borderColor: `${fg}33` }}
-      className="flex-row items-start rounded-2xl border p-4"
+      actions={resolved ? [resolved] : undefined}
     >
-      <Icon name={name} size="sm" tone={tone} style={{ marginRight: 12, marginTop: 1 }} />
-      <View className="flex-1">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-          {error.message}
-        </Text>
-        {error.hint ? (
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-medium mt-1 leading-relaxed"
-          >
-            {error.hint}
-          </Text>
-        ) : null}
-
-        {resolved ? (
-          <TouchableOpacity
-            onPress={resolved.onPress}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            className="mt-3 self-start"
-            // A 44pt target on a small label: the hit area is padded rather
-            // than the text made bigger.
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          >
-            <Text style={{ color: fg }} className="text-[11px] font-bold uppercase tracking-wider">
-              {resolved.label}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
-    </View>
+      {error.hint || null}
+    </Notice>
   );
 }
 
 /**
  * States plainly that a capability does not exist on the platform yet.
  *
- * Rendered by every gap-backed screen. In a development build it also names the
- * missing contract, because the person who most needs to know that a
- * withdrawal is simulated is the engineer looking at the simulated withdrawal.
+ * Rendered by every gap-backed screen. A development build says the flow is
+ * simulated; the contract it is missing stays in the register
+ * (`financial-gaps.ts`), not on the screen (VI-069).
  */
 export function GapNotice({
   gapId,
@@ -183,7 +160,6 @@ export function GapNotice({
   gapId: BackendGapId | string;
   compact?: boolean;
 }) {
-  const { tokens } = useTheme();
   const gap = BACKEND_GAPS[gapId];
   const isDev = typeof __DEV__ !== 'undefined' && __DEV__;
 
@@ -193,47 +169,23 @@ export function GapNotice({
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
   const spoken = isDev
     ? `Development preview. ${gap.title} is not supported by the Diaspora backend yet. Nothing here moves real money.`
     : `${gap.title} is not available on Diaspora yet.`;
+  const body = isDev
+    ? `${gap.title} has no backend behind it. This flow runs on simulated data so it can be reviewed and tested — `
+      + 'nothing here moves real money.'
+    : `${gap.title} is not something Diaspora can do yet. We will let you know when it arrives.`;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="unavailable"
+      title={isDev ? 'Preview · not connected' : 'Not available yet'}
+      compact={compact}
       accessibilityLabel={spoken}
-      style={{ backgroundColor: tokens.color.warning.surface, borderColor: `${tokens.color.warning.default}44` }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="flask-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {isDev ? 'Preview · not connected' : 'Not available yet'}
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {isDev
-          ? `${gap.title} has no backend behind it. This flow runs on simulated data so it can be reviewed and tested — nothing here moves real money.`
-          : `${gap.title} is not something Diaspora can do yet. We will let you know when it arrives.`}
-      </Text>
-
-      {isDev && !compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-mono mt-2 leading-relaxed"
-        >
-          {gap.missingContract[0]}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 

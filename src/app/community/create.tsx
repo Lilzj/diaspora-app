@@ -29,6 +29,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { Notice } from '@/components/Notice';
 import type { CommunityType, ProposeCommunityInput } from '@/types/community-directory';
 import { useProposeCommunity } from '@/hooks/communities';
 import { communityTypeLabel } from '@/components/community-directory';
@@ -155,16 +156,11 @@ export default function StartCommunityScreen() {
           contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
           keyboardShouldPersistTaps="handled"
         >
-          <View
-            style={{ backgroundColor: tokens.color.info.surface }}
-            className="rounded-xl px-3 py-3"
-          >
-            <Text style={{ color: tokens.color.info.default }} className="text-xs font-bold">
-              You will be the owner, and you can give members roles such as moderator and
-              administrator. Diaspora reviews new communities before anyone else can find or join
-              them.
-            </Text>
-          </View>
+          <Notice>
+            You will be the owner, and you can give members roles such as moderator and
+            administrator. Diaspora reviews new communities before anyone else can find or join
+            them.
+          </Notice>
 
           {label('Name')}
           <Input

@@ -39,6 +39,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 import { FAILURE_RECOVERY } from '@/lib/automation/errors';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -157,39 +158,21 @@ function formatWhen(iso: string): string {
 /**
  * "This had already been done."
  *
- * Neutral, not red. See the file header — §39 requires a safe completed state
- * rather than an error, and the tone is half of what makes it one.
+ * A completed state, not red. See the file header — §39 requires a safe
+ * completed state rather than an error, and the tone is half of what makes it one.
  */
 export function DeduplicationNotice() {
-  const { tokens } = useTheme();
-
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="success"
+      title="Already done"
+      className="mb-3"
       accessibilityLabel="This had already been done, so Diaspora did not repeat it. Nothing is wrong."
-      style={{ backgroundColor: tokens.color.info.surface }}
-      className="rounded-2xl p-4 mb-3"
       testID="automation-deduplication-notice"
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="shield-checkmark-outline" size="xs" tone="info" />
-        <Text
-          style={{ color: tokens.color.info.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Already done
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        This had already been done, so Diaspora did not repeat it. Nothing is wrong — this is how
-        you are kept from being told the same thing twice.
-      </Text>
-    </View>
+      This had already been done, so Diaspora did not repeat it. Nothing is wrong — this is how
+      you are kept from being told the same thing twice.
+    </Notice>
   );
 }
 

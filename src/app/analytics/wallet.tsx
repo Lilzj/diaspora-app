@@ -30,9 +30,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
-import { Pressable } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
@@ -50,6 +48,7 @@ import {
 } from '@/components/analytics';
 import type { AnalyticsSubject } from '@/types/analytics';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 export default function WalletAnalyticsScreen() {
   const { tokens } = useTheme();
@@ -181,37 +180,14 @@ export default function WalletAnalyticsScreen() {
       </ListState>
 
       {walletAnalytics.isTruncated ? (
-        <View
-          accessible
-          accessibilityRole="text"
-          accessibilityLabel="This period has more entries than can be added up on your phone. The figures above cover only the most recent ones. Open your full statement to see everything."
-          style={{ backgroundColor: tokens.color.warning.surface }}
-          className="rounded-2xl p-4 mb-6 flex-row items-start"
+        <Notice
+          tone="warning"
+          className="mb-6"
+          actions={[{ label: 'Open your full statement', onPress: () => router.push('/wallet/statement') }]}
         >
-          <Icon name="information-circle-outline" size="xs" tone="warning" />
-          <View className="flex-1 ml-2.5">
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-[12px] font-semibold leading-relaxed"
-            >
-              This period has more entries than your phone will add up in one go, so the figures
-              above cover only the most recent ones.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open your full statement"
-              onPress={() => router.push('/wallet/statement')}
-              className="mt-2"
-            >
-              <Text
-                style={{ color: tokens.color.primary[500] }}
-                className="text-[11px] font-bold uppercase tracking-wider"
-              >
-                Open your full statement
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+          This period has more entries than your phone will add up in one go, so the figures
+          above cover only the most recent ones.
+        </Notice>
       ) : null}
 
       {sections.length > 0 ? (

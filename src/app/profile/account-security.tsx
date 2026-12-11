@@ -32,6 +32,7 @@ import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchSessions, revokeOtherSessions, revokeSession } from '@/lib/api/auth-api';
 import { useAuthStore } from '@/store/auth';
@@ -147,18 +148,10 @@ export default function AccountSecurityScreen() {
             Only the native refusal is shown: `web` is the adapter's design, and
             a warning on an expected state is a warning people learn to skip. */}
         {sessionPersistence === 'refused' && (
-          <View className="bg-surface-muted border border-error-default/30 rounded-3xl p-5 mb-4">
-            <Text className="text-xs font-bold text-error-default uppercase tracking-widest">
-              This device
-            </Text>
-            <Text className="text-base font-bold text-content-primary tracking-tight mt-0.5">
-              You will be signed out when you close the app
-            </Text>
-            <Text className="text-xs text-content-muted mt-2 leading-5">
-              This phone&apos;s secure keystore is unavailable, so Diaspora will not store your
-              sign-in on it. Everything else works normally while the app is open.
-            </Text>
-          </View>
+          <Notice tone="warning" title="You will be signed out when you close the app" className="mb-4">
+            This phone&apos;s secure keystore is unavailable, so Diaspora will not store your sign-in on it.
+            Everything else works normally while the app is open.
+          </Notice>
         )}
 
         {/* Trusted Devices Section */}

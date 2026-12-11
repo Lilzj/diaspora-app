@@ -36,6 +36,7 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { Sheet } from '@/components/overlays/AppModal';
 import {
   COMPARISON_LABELS,
@@ -158,7 +159,6 @@ function CustomRangeSheet({
   onClose: () => void;
   onApply: (from: string, to: string) => void;
 }) {
-  const { tokens } = useTheme();
   const [from, setFrom] = useState(initialFrom);
   const [to, setTo] = useState(initialTo);
 
@@ -186,21 +186,9 @@ function CustomRangeSheet({
       <DatePickerInput label="To" value={to} onChangeDate={setTo} />
 
       {problem ? (
-        <View
-          accessible
-          accessibilityRole="alert"
-          accessibilityLabel={describeRangeProblem(problem)}
-          style={{ backgroundColor: tokens.color.error.surface }}
-          className="rounded-xl p-3 mt-3 flex-row items-start"
-        >
-          <Icon name="alert-circle" size="xs" tone="error" />
-          <Text
-            style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"
-          >
-            {describeRangeProblem(problem)}
-          </Text>
-        </View>
+        <Notice tone="error" className="mt-3" accessibilityRole="alert">
+          {describeRangeProblem(problem)}
+        </Notice>
       ) : null}
     </Sheet>
   );
@@ -537,65 +525,30 @@ export function ExportSheet({
   return (
     <Sheet visible={visible} onClose={onClose} title="Export" subtitle={summary}>
       {isFailed ? (
-        <View
-          accessible
+        <Notice
+          tone="error"
+          title="Could not export"
           accessibilityRole="alert"
-          accessibilityLabel={`Export failed. ${job?.failureReason ?? 'It took too long and was stopped.'}`}
-          style={{ backgroundColor: tokens.color.error.surface }}
-          className="rounded-xl p-3.5"
+          actions={[{ label: 'Try again', onPress: onReset }]}
         >
-          <View className="flex-row items-center mb-1">
-            <Icon name="alert-circle" size="xs" tone="error" />
-            <Text
-              style={{ color: tokens.color.error.default }}
-              className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-            >
-              Could not export
-            </Text>
-          </View>
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[12px] font-semibold leading-relaxed"
-          >
-            {job?.failureReason ??
-              'This export took longer than expected and was stopped. Try a shorter period.'}
-          </Text>
-
-          <Button
-            label="Try again"
-            variant="ghost"
-            size="sm"
-            fullWidth={false}
-            onPress={onReset}
-            className="self-start mt-3"
-          />
-        </View>
+          {job?.failureReason ?? 'This export took longer than expected and was stopped. Try a shorter period.'}
+        </Notice>
       ) : job?.status === 'ready' ? (
-        <View
-          accessible
-          accessibilityRole="text"
-          accessibilityLabel={`Your export is ready${job.sizeBytes ? `, ${Math.round(job.sizeBytes / 1024)} kilobytes` : ''}.`}
-          style={{ backgroundColor: tokens.color.success.surface }}
-          className="rounded-xl p-3.5"
-        >
-          <View className="flex-row items-center mb-1">
-            <Icon name="checkmark-circle" size="xs" tone="success" />
-            <Text
-              style={{ color: tokens.color.success.default }}
-              className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-            >
-              Ready
-            </Text>
-          </View>
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[12px] font-semibold leading-relaxed"
+        <>
+          <Notice
+            tone="success"
+            title="Ready"
+            accessibilityLabel={`Your export is ready${
+              job.sizeBytes ? `, ${Math.round(job.sizeBytes / 1024)} kilobytes` : ''
+            }.`}
           >
             Your file is ready to download
             {job.sizeBytes ? ` (about ${Math.round(job.sizeBytes / 1024)} KB)` : ''}. The link
             expires in a few hours.
-          </Text>
+          </Notice>
 
+          {/* The sheet's one primary action in this state, so a Button under the notice rather than
+              one of its small outline actions. */}
           {job.downloadUrl && onDownload ? (
             <Button
               label="Download"
@@ -604,23 +557,11 @@ export function ExportSheet({
               className="mt-3"
             />
           ) : null}
-        </View>
+        </>
       ) : isWorking ? (
-        <View
-          accessible
-          accessibilityRole="text"
-          accessibilityLabel="Preparing your export. This usually takes a few seconds."
-          style={{ backgroundColor: tokens.color.info.surface }}
-          className="rounded-xl p-3.5 flex-row items-center"
-        >
-          <Icon name="hourglass-outline" size="xs" tone="info" />
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[12px] font-semibold ml-2.5 flex-1 leading-relaxed"
-          >
-            Preparing your export. This usually takes a few seconds.
-          </Text>
-        </View>
+        <Notice tone="info" icon="hourglass-outline">
+          Preparing your export. This usually takes a few seconds.
+        </Notice>
       ) : (
         <View style={{ gap: 10 }}>
           {(

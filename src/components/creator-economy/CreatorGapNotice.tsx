@@ -6,8 +6,10 @@
 //
 // It says two different things depending on the build, and both are true:
 //
-//   In development, it names the missing contract, so a reviewer opening the
-//   grants screen knows within a second that nothing there is real.
+//   In development, it says the surface is a preview with no backend behind
+//   it, so a reviewer opening the grants screen knows within a second that
+//   nothing there is real. The gap's code and the contract it is missing are
+//   the register's (`/creator/gaps`), not the member's screen's (VI-069).
 //
 //   In a release build, gap features are unreachable — the API layer refuses
 //   before a request is made — so the notice becomes an honest "not available
@@ -31,6 +33,7 @@ import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { CREATOR_GAPS, areCreatorGapsEnabled } from '@/config/creator-gaps';
 import { Icon } from '@/components/Icon';
+import { Notice, NoticeText } from '@/components/Notice';
 
 export interface CreatorGapNoticeProps {
   /** A key from `CREATOR_GAPS`. An unknown key renders nothing. */
@@ -41,7 +44,6 @@ export interface CreatorGapNoticeProps {
 }
 
 export function CreatorGapNotice({ gapKey, compact = false, detail }: CreatorGapNoticeProps) {
-  const { tokens } = useTheme();
   const gap = CREATOR_GAPS[gapKey];
   const isDev = areCreatorGapsEnabled();
 
@@ -58,43 +60,16 @@ export function CreatorGapNotice({ gapKey, compact = false, detail }: CreatorGap
     : `${gap.title} is not something Diaspora can do yet. We will let you know when it arrives.`;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="unavailable"
+      title={isDev ? 'Preview · not connected' : 'Not available yet'}
+      compact={compact}
       accessibilityLabel={
-        isDev
-          ? `Development preview. ${gap.title} is not supported by the Diaspora backend yet. ${body}`
-          : body
+        isDev ? `Development preview. ${gap.title} is not supported by the Diaspora backend yet. ${body}` : body
       }
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="flask-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {isDev ? 'Preview · not connected' : 'Not available yet'}
-        </Text>
-      </View>
-
-      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-        {body}
-      </Text>
-
-      {isDev && !compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 leading-relaxed"
-        >
-          {gap.id} · needs {gap.missingContract[0]}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 
@@ -115,7 +90,6 @@ export function PartiallyRealNotice({
   realPart: string;
   simulatedPart: string;
 }) {
-  const { tokens } = useTheme();
   const gap = CREATOR_GAPS[gapKey];
   const isDev = areCreatorGapsEnabled();
 
@@ -125,56 +99,17 @@ export function PartiallyRealNotice({
   if (gap?.backendStatus === 'connected') return null;
 
 
+  // Part of it works, so it is information, not a missing feature. The gap's code stays in the
+  // register (`/creator/gaps`), not on the member's screen (VI-069).
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="info"
+      title="Partly connected"
       accessibilityLabel={`Partly connected. Real: ${realPart}. Simulated: ${simulatedPart}.`}
-      style={{
-        backgroundColor: tokens.color.info.surface,
-        borderColor: `${tokens.color.info.default}44`,
-      }}
-      className="rounded-2xl border p-4"
     >
-      <View className="flex-row items-center mb-2">
-        <Icon name="git-merge-outline" size="xs" tone="info" />
-        <Text
-          style={{ color: tokens.color.info.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Partly connected
-        </Text>
-      </View>
-
-      <View className="flex-row items-start mb-1.5">
-        <Icon name="checkmark-circle" size="xs" tone="success" style={{ marginTop: 1.5 }} />
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-xs font-semibold leading-relaxed ml-1.5 flex-1"
-        >
-          <Text className="font-bold">Real: </Text>
-          {realPart}
-        </Text>
-      </View>
-
-      <View className="flex-row items-start">
-        <Icon name="flask" size="xs" tone="warning" style={{ marginTop: 1.5 }} />
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-xs font-semibold leading-relaxed ml-1.5 flex-1"
-        >
-          <Text className="font-bold">Simulated: </Text>
-          {simulatedPart}
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.placeholder }}
-        className="text-[11px] font-bold mt-2.5 leading-relaxed"
-      >
-        {gap.id} · needs {gap.missingContract[0]}
-      </Text>
-    </View>
+      <NoticeText>Real: {realPart}</NoticeText>
+      <NoticeText className="mt-1">Simulated: {simulatedPart}</NoticeText>
+    </Notice>
   );
 }
 

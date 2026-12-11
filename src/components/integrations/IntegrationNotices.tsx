@@ -20,8 +20,9 @@
 // `<MapsGapNotice>`, Phase 12's `<CommunityGapNotice>` or Phase 15's
 // `<AnalyticsGapNotice>`: each looks its gaps up in its own register, and
 // passing another phase's key into any of them returns null and renders
-// nothing. Same visual language, separate registers — which is what stops one
-// phase's gap being closed and another phase's notice silently disappearing.
+// nothing. Drawn by `Notice`, like every other notice; separate registers —
+// which is what stops one phase's gap being closed and another phase's notice
+// silently disappearing.
 //
 // ── The one rule these enforce that a screen cannot opt out of ───────────────
 //
@@ -47,6 +48,7 @@ import {
 } from '@/lib/integrations/status';
 import type { IntegrationMode, IntegrationStatus } from '@/types/integrations';
 import { Icon } from '@/components/Icon';
+import { Notice, NoticeText } from '@/components/Notice';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -61,7 +63,6 @@ export interface IntegrationGapNoticeProps {
 }
 
 export function IntegrationGapNotice({ gapKey, compact = false, detail }: IntegrationGapNoticeProps) {
-  const { tokens } = useTheme();
   const gap = INTEGRATION_GAPS[gapKey];
 
   // An unknown key — another phase's, or a typo — renders nothing rather than
@@ -72,49 +73,21 @@ export function IntegrationGapNotice({ gapKey, compact = false, detail }: Integr
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
   const body =
     detail ??
     `${gap.capability} needs a backend capability that does not exist yet. Everything else on this screen works.`;
 
+  // The gap's code stays in the register, never on a member's screen (VI-069).
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="unavailable"
+      title="Not available yet"
+      compact={compact}
       accessibilityLabel={`Not available yet. ${body}`}
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
       testID={`integration-gap-notice-${gapKey}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="construct-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Not available yet
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {!compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 tracking-wide"
-        >
-          {gap.id}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 
@@ -141,7 +114,6 @@ export function ProviderGapNotice({
   compact?: boolean;
   detail?: string;
 }) {
-  const { tokens } = useTheme();
   const gap = INTEGRATION_PROVIDER_GAPS[gapKey];
 
   if (!gap) return null;
@@ -150,47 +122,20 @@ export function ProviderGapNotice({
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
   const body = detail ?? `${gap.capability} is not available in this version of the app.`;
 
+  // The phone, not the clock: an update to the app is what fixes this one.
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="unavailable"
+      title="Needs a newer version"
+      icon="phone-portrait-outline"
+      compact={compact}
       accessibilityLabel={`Not available in this version. ${body}`}
-      style={{
-        backgroundColor: tokens.color.info.surface,
-        borderColor: `${tokens.color.info.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
       testID={`provider-gap-notice-${gapKey}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="phone-portrait-outline" size="xs" tone="info" />
-        <Text
-          style={{ color: tokens.color.info.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Needs a newer version
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {!compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 tracking-wide"
-        >
-          {gap.id}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 
@@ -311,6 +256,9 @@ export function IntegrationStatusBadge({
  * `retryAfterSeconds` is rendered as a countdown rather than as a number of
  * seconds in prose, because §57 asks for the interval to be honoured and a
  * member watching a number tick down does not tap the button again.
+ *
+ * `role="alert"` outranks the notice's own `accessibilityRole` on both
+ * platforms, so the failure is still announced as one.
  */
 export function IntegrationErrorNotice({
   message,
@@ -321,48 +269,25 @@ export function IntegrationErrorNotice({
   hint?: string | null;
   retryAfterSeconds?: number | null;
 }) {
-  const { tokens } = useTheme();
+  const wait = retryAfterSeconds != null && retryAfterSeconds > 0 ? formatWait(retryAfterSeconds) : null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="alert"
+    <Notice
+      tone="error"
+      title={message}
+      role="alert"
       accessibilityLabel={hint ? `${message} ${hint}` : message}
-      style={{
-        backgroundColor: tokens.color.error.surface,
-        borderColor: `${tokens.color.error.default}44`,
-      }}
-      className="rounded-2xl border p-4"
       testID="integration-error-notice"
     >
-      <View className="flex-row items-start">
-        <Icon name="alert-circle-outline" size="xs" tone="error" />
-        <View className="flex-1 ml-2">
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-xs font-bold leading-relaxed"
-          >
-            {message}
-          </Text>
-          {hint ? (
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-semibold leading-relaxed mt-1"
-            >
-              {hint}
-            </Text>
-          ) : null}
-          {retryAfterSeconds != null && retryAfterSeconds > 0 ? (
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold mt-2 uppercase tracking-widest"
-            >
-              Try again in {formatWait(retryAfterSeconds)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-    </View>
+      {wait ? (
+        <>
+          {hint ? <NoticeText>{hint}</NoticeText> : null}
+          <NoticeText className={hint ? 'mt-2' : undefined}>Try again in {wait}</NoticeText>
+        </>
+      ) : (
+        hint || null
+      )}
+    </Notice>
   );
 }
 

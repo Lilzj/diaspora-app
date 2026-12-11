@@ -28,6 +28,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { JobCard } from '@/components/JobCard';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { useTheme } from '@/design-system';
@@ -110,6 +111,7 @@ export default function EmployerProfileScreen() {
   }
 
   const statusNotice = employerStatusNotice(employer);
+  const closed = employer.status === 'Closed';
   const teamSentence = teamRoleSentence(employer);
   const responsiveness = employerResponsiveness(employer.responsiveness);
   const regions = hiringRegionLines(employer.hiringRegions);
@@ -188,13 +190,11 @@ export default function EmployerProfileScreen() {
               ) : null}
             </Card>
 
+            {/* A suspension is a caution to a candidate; a closed profile is only a fact. */}
             {statusNotice ? (
-              <View className="mx-4 mt-3 p-4 rounded-2xl border bg-surface-muted border-warning-default">
-                <Text className="text-sm font-bold text-warning-default">
-                  {employer.status === 'Closed' ? 'Closed' : 'Suspended'}
-                </Text>
-                <Text className="text-sm text-content-secondary mt-1 leading-relaxed">{statusNotice}</Text>
-              </View>
+              <Notice tone={closed ? 'info' : 'warning'} title={closed ? 'Closed' : 'Suspended'} className="mx-4 mt-3">
+                {statusNotice}
+              </Notice>
             ) : null}
 
             {/* The team's view. `viewerRole` is set only for a member. */}

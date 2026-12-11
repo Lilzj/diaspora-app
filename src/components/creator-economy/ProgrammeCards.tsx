@@ -20,6 +20,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Notice, NoticeText } from '@/components/Notice';
 import { AmountDisplay } from '@/components/financial';
 import {
   formatPoints,
@@ -300,18 +301,9 @@ export function ChallengeCard({
       </View>
 
       {!challenge.isEligible && challenge.ineligibleReason ? (
-        <View
-          style={{ backgroundColor: tokens.color.warning.surface }}
-          className="rounded-xl p-2.5 mt-3 flex-row items-start"
-        >
-          <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"
-          >
-            {challenge.ineligibleReason}
-          </Text>
-        </View>
+        <Notice tone="info" compact className="mt-3">
+          {challenge.ineligibleReason}
+        </Notice>
       ) : null}
     </CreatorCard>
   );
@@ -506,18 +498,9 @@ export function GrantCard({
       ) : null}
 
       {!grant.isEligible && grant.ineligibleReason ? (
-        <View
-          style={{ backgroundColor: tokens.color.warning.surface }}
-          className="rounded-xl p-2.5 mt-3 flex-row items-start"
-        >
-          <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"
-          >
-            {grant.ineligibleReason}
-          </Text>
-        </View>
+        <Notice tone="info" compact className="mt-3">
+          {grant.ineligibleReason}
+        </Notice>
       ) : null}
     </CreatorCard>
   );
@@ -582,34 +565,14 @@ export function GrantApplicationCard({
       ) : null}
 
       {needsResponse ? (
-        <View
-          style={{ backgroundColor: tokens.color.warning.surface }}
-          className="rounded-xl p-3 mt-3"
-        >
-          <Text
-            style={{ color: tokens.color.warning.default }}
-            className="text-[11px] font-bold uppercase tracking-widest mb-1"
-          >
-            They need more from you
-          </Text>
+        <Notice tone="warning" title="They need more from you" compact className="mt-3">
           {(application.informationRequested ?? []).map((item, index) => (
-            <Text
-              key={index}
-              style={{ color: tokens.color.text.primary }}
-              className="text-[11px] font-semibold leading-relaxed"
-            >
-              • {item}
-            </Text>
+            <NoticeText key={index}>• {item}</NoticeText>
           ))}
           {application.respondByAt ? (
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-bold mt-1.5"
-            >
-              Respond by {formatRelativeTime(application.respondByAt)}
-            </Text>
+            <NoticeText className="mt-1.5">Respond by {formatRelativeTime(application.respondByAt)}</NoticeText>
           ) : null}
-        </View>
+        </Notice>
       ) : null}
 
       {application.reports.length > 0 ? (

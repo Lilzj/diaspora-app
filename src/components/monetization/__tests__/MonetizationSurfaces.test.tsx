@@ -15,7 +15,7 @@
 
 import { MONETIZATION_GAPS } from '@/config/monetization-gaps';
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import MockAdapter from 'axios-mock-adapter';
 import { ThemeProvider } from '@/design-system';
 import { PricingProvider } from '@/providers/pricing-provider';
@@ -217,11 +217,19 @@ describe('a simulated surface says so', () => {
     delete registry.__openProbe;
   });
 
-  it('names the missing contract in a development build', () => {
+  it('says it is a preview in a development build, and keeps the gap code off the screen', () => {
+    // This asserted the code was on screen until Wave 2h. Preview builds turn
+    // the gap flag on and members use them, so the code and the missing
+    // contract stay in the register (VI-069).
     renderMonetization(<MonetizationGapNotice gapKey="__openProbe" />);
 
     expect(screen.getByText(/Preview · not connected/i)).toBeTruthy();
-    expect(screen.getByText(/MON-GAP-PROBE/)).toBeTruthy();
+    expect(
+      screen.getByLabelText(/^Development preview\. .+ is not supported by the Diaspora backend yet\./)
+    ).toBeTruthy();
+    expect(screen.queryByText(/MON-GAP-PROBE/)).toBeNull();
+    expect(screen.queryByLabelText(/MON-GAP-PROBE/)).toBeNull();
+    expect(screen.queryByText(MONETIZATION_GAPS.recommendations.missingContract[0], { exact: false })).toBeNull();
   });
 
   it('says nothing for the analytics and suggestions gaps now served', () => {
@@ -503,13 +511,20 @@ describe('the expiring warning', () => {
       placement({ endsAt: new Date(Date.now() + 86_400_000).toISOString() })
     );
 
-    renderMonetization(
-      <ExpiringPromotionCard promotion={promotion} onRenew={() => undefined} onView={() => undefined} />
-    );
+    const renew = jest.fn();
+    const view = jest.fn();
+    renderMonetization(<ExpiringPromotionCard promotion={promotion} onRenew={renew} onView={view} />);
 
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByLabelText(/^Your boost promotion on your listing/i)).toBeTruthy();
-    expect(screen.getByLabelText(/Extend the promotion on your listing/i)).toBeTruthy();
+    // A notice action is named by its label; the hint says what it extends.
+    const extend = screen.getByRole('button', { name: 'Extend it' });
+    expect(extend.props.accessibilityHint).toBe('Extend the promotion on your listing');
+
+    fireEvent.press(extend);
+    fireEvent.press(screen.getByRole('button', { name: 'See it' }));
+    expect(renew).toHaveBeenCalledTimes(1);
+    expect(view).toHaveBeenCalledTimes(1);
   });
 
   it('offers no extension for something the catalogue says cannot be repeated', () => {
@@ -522,8 +537,8 @@ describe('the expiring warning', () => {
       <ExpiringPromotionCard promotion={promotion} onRenew={() => undefined} onView={() => undefined} />
     );
 
-    expect(screen.queryByLabelText(/Extend the promotion/i)).toBeNull();
-    expect(screen.getByLabelText('See this promotion')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Extend it' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'See it' }).props.accessibilityHint).toBe('See this promotion');
   });
 });
 

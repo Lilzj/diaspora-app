@@ -31,7 +31,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -70,6 +70,7 @@ import { useAuthStore } from '@/store/auth';
 import { useLocationStore } from '@/store/location';
 import type { PaymentIntent, PaymentMethodKind, PromotionQuote } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 export default function PromoteScreen() {
   const { tokens } = useTheme();
@@ -281,45 +282,30 @@ export default function PromoteScreen() {
 
         {/* Already running — said up front, not at the payment step. */}
         {existing.active ? (
-          <View
-            accessible
-            accessibilityRole="text"
+          <Notice
+            tone="info"
+            title="Already promoted"
+            className="mb-5"
             accessibilityLabel={`A ${existing.active.kind} promotion is already running on this${
               existing.active.endsAt
                 ? ` until ${new Date(existing.active.endsAt).toLocaleDateString()}`
                 : ''
             }. Anything you buy now starts when that one ends.`}
-            style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-            className="rounded-2xl border p-4 mb-5"
+            actions={[
+              {
+                label: 'See it',
+                onPress: () => router.push(`/monetization/promotions/${existing.active!.placementId}`),
+                accessibilityHint: 'See the promotion that is running',
+              },
+            ]}
           >
-            <Text
-              style={{ color: tokens.color.info.default }}
-              className="text-[11px] font-bold uppercase tracking-widest mb-1"
-            >
-              Already promoted
-            </Text>
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-              A {existing.active.kind} promotion is running on this
-              {existing.active.endsAt
-                ? ` until ${new Date(existing.active.endsAt).toLocaleDateString()}`
-                : ''}
-              . Diaspora does not run two at once, so anything you buy now is scheduled to start when that
-              one ends.
-            </Text>
-
-            <TouchableOpacity
-              onPress={() => router.push(`/monetization/promotions/${existing.active!.placementId}`)}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="See the promotion that is running"
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              className="mt-3 self-start"
-            >
-              <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-bold uppercase tracking-wider">
-                See it
-              </Text>
-            </TouchableOpacity>
-          </View>
+            A {existing.active.kind} promotion is running on this
+            {existing.active.endsAt
+              ? ` until ${new Date(existing.active.endsAt).toLocaleDateString()}`
+              : ''}
+            . Diaspora does not run two at once, so anything you buy now is scheduled to start when that
+            one ends.
+          </Notice>
         ) : null}
 
         {/* Step 1 — package. */}

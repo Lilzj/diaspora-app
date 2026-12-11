@@ -29,27 +29,11 @@ const ts = require('typescript') as typeof import('typescript');
 const SRC = path.join(process.cwd(), 'src');
 const PRIMITIVE = 'components/Card.tsx';
 
-const NOTICE =
-  'An alert drawn as a box with a tinted edge: a refusal, an error, a warning or a feature not built yet. `Notice` draws these, in the next Wave 2 PR.';
-
 /**
  * Files that may still draw card boxes of their own: how many, and why. A file with more is drawing a
  * new one; a file with fewer has an entry to lower or delete.
  */
 const ALLOWED: Record<string, { boxes: number; why: string }> = {
-  'app/access-gateway.tsx': { boxes: 1, why: NOTICE },
-  'app/employer/[id].tsx': { boxes: 1, why: NOTICE },
-  'app/job/applications.tsx': { boxes: 1, why: NOTICE },
-  'app/job/hiring.tsx': { boxes: 1, why: NOTICE },
-  'app/listing-success.tsx': { boxes: 1, why: NOTICE },
-  'app/profile/account-security.tsx': { boxes: 1, why: NOTICE },
-  'app/profile/trust-center.tsx': { boxes: 2, why: NOTICE },
-  'app/safety/trading.tsx': { boxes: 1, why: NOTICE },
-  'app/update/[id].tsx': { boxes: 1, why: NOTICE },
-  'components/legal/LegalDocument.tsx': { boxes: 1, why: NOTICE },
-  'components/safety/MemberTrustLine.tsx': { boxes: 1, why: NOTICE },
-  'components/safety/TradeSafetyNote.tsx': { boxes: 1, why: NOTICE },
-  'components/settings/ContactSheet.tsx': { boxes: 1, why: NOTICE },
   'app/housing/viewings.tsx': {
     boxes: 2,
     why: "A two-line segmented control: its track and segment. `SegmentedControl` and `Tabs` cut a label to one line, and \"Requests for your homes\" would be truncated.",

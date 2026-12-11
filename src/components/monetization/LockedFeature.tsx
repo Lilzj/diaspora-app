@@ -29,6 +29,7 @@ import { GATED_FEATURES, type EntitlementDecision, type GatedFeature } from '@/t
 import type { Subscription } from '@/types/financial';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 export interface LockedFeatureProps {
   decision: EntitlementDecision;
@@ -184,20 +185,9 @@ export function LockedFeature({
         </Card>
 
         {trial ? (
-          <View
-            style={{ backgroundColor: tokens.color.success.surface }}
-            className="rounded-xl px-3.5 py-2.5 mt-3"
-          >
-            <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold">
-              {trial.headline}
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-semibold leading-relaxed mt-0.5"
-            >
-              {trial.afterwards}
-            </Text>
-          </View>
+          <Notice tone="info" title={trial.headline} compact className="mt-3">
+            {trial.afterwards}
+          </Notice>
         ) : null}
 
         {decision.isUpgradePath && plan ? (
@@ -231,14 +221,9 @@ export function LockedFeature({
           </>
         ) : (
           // Not an upgrade path: paying would not fix it, so no pay button.
-          <View
-            style={{ backgroundColor: tokens.color.warning.surface }}
-            className="rounded-xl px-3.5 py-3 mt-4"
-          >
-            <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold leading-relaxed">
-              {decision.reason ?? 'This is not available on your account at the moment.'}
-            </Text>
-          </View>
+          <Notice tone="error" compact className="mt-4">
+            {decision.reason ?? 'This is not available on your account at the moment.'}
+          </Notice>
         )}
       </View>
     </Card>

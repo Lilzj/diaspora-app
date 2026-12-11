@@ -40,7 +40,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
-import { Button } from '@/components/Button';
+import { Notice, type NoticeAction, type NoticeTone } from '@/components/Notice';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -74,7 +74,6 @@ export interface AutomationGapNoticeProps {
  * ends by saying their setup is complete.
  */
 export function AutomationGapNotice({ gapKey, compact = false, detail }: AutomationGapNoticeProps) {
-  const { tokens } = useTheme();
   const gap = AUTOMATION_GAPS[gapKey];
 
   // An unknown key — another phase's, or a typo — renders nothing rather than
@@ -85,50 +84,21 @@ export function AutomationGapNotice({ gapKey, compact = false, detail }: Automat
   // record; the member does not need to be told about a hole that is filled.
   if (gap.backendStatus === 'connected') return null;
 
-
   const body =
     detail ??
     `Diaspora cannot do this automatically yet. Your setup is saved and complete, and there is nothing for you to fix.`;
 
+  // The gap's code stays in the register, never on a member's screen (VI-069).
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone="unavailable"
+      title="Not available yet"
+      compact={compact}
       accessibilityLabel={`Not available yet. ${body}`}
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
       testID={`automation-gap-notice-${gapKey}`}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="construct-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          Not available yet
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {!compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 tracking-wide"
-          selectable
-        >
-          {gap.id}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 
@@ -194,15 +164,6 @@ function toneColors(
       return { text: tokens.color.text.placeholder, surface: tokens.color.surface.background };
   }
 }
-
-/** The icon tone for a presentation tone: the role `toneColors` gives its text. */
-const TONE_ICON: Record<AutomationStatePresentation['tone'], IconTone> = {
-  positive: 'success',
-  caution: 'warning',
-  critical: 'error',
-  neutral: 'info',
-  muted: 'muted',
-};
 
 export interface AutomationStatusBadgeProps {
   status: AutomationStatus;
@@ -363,10 +324,27 @@ export interface AutomationErrorNoticeProps {
   hint?: string | null;
   /** Who can fix it. Drives the tone, and whether a retry is offered at all. */
   blame?: 'member' | 'platform' | 'transient';
+  /**
+   * Overrides the blame's tone where the screen knows more. `platform` usually means a capability
+   * not built yet, so it is drawn as unavailable; a screen whose load the platform failed says
+   * "could not be loaded", which is an error.
+   */
+  tone?: NoticeTone;
   onRetry?: () => void;
   onAction?: () => void;
   actionLabel?: string | null;
 }
+
+/**
+ * The notice's tone for who can fix it: the member has a step to take, the
+ * platform does not have the capability yet (`backendGapError`), and anything
+ * else is a failure worth another try.
+ */
+const BLAME_TONE: Record<NonNullable<AutomationErrorNoticeProps['blame']>, NoticeTone> = {
+  member: 'warning',
+  platform: 'unavailable',
+  transient: 'error',
+};
 
 /**
  * A failure, with the next step.
@@ -375,74 +353,27 @@ export interface AutomationErrorNoticeProps {
  * be presented as something the member did wrong, and a "Try again" button on
  * one is worse than useless — it invites somebody to keep pressing a thing that
  * will fail identically for ever.
+ *
+ * `role="alert"` outranks the notice's own `accessibilityRole` on both
+ * platforms, so the failure is still announced as one.
  */
 export function AutomationErrorNotice({
   message,
   hint,
   blame = 'transient',
+  tone,
   onRetry,
   onAction,
   actionLabel,
 }: AutomationErrorNoticeProps) {
-  const { tokens } = useTheme();
-
-  const tone = blame === 'platform' ? 'muted' : blame === 'member' ? 'caution' : 'critical';
-  const colors = toneColors(tone, tokens);
-  const icon =
-    blame === 'platform' ? 'construct-outline' : blame === 'member' ? 'alert-circle-outline' : 'cloud-offline-outline';
+  const actions: NoticeAction[] = [];
+  if (onAction && actionLabel) actions.push({ label: actionLabel, onPress: onAction });
+  if (onRetry && blame !== 'platform') actions.push({ label: 'Try again', onPress: onRetry });
 
   return (
-    <View
-      accessible
-      accessibilityRole="alert"
-      accessibilityLabel={hint ? `${message}. ${hint}` : message}
-      style={{ backgroundColor: colors.surface, borderColor: `${colors.text}33` }}
-      className="rounded-2xl border p-4"
-      testID="automation-error-notice"
-    >
-      <View className="flex-row items-start">
-        <Icon name={icon} size="xs" tone={TONE_ICON[tone]} />
-        <View className="flex-1 ml-2">
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-sm font-bold leading-relaxed"
-          >
-            {message}
-          </Text>
-
-          {hint ? (
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-medium mt-1 leading-relaxed"
-            >
-              {hint}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-
-      {(onRetry && blame !== 'platform') || (onAction && actionLabel) ? (
-        <View className="flex-row mt-3">
-          {onAction && actionLabel ? (
-            <Button label={actionLabel} size="sm" fullWidth={false} onPress={onAction} className="mr-2" />
-          ) : null}
-
-          {onRetry && blame !== 'platform' ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Try again"
-              onPress={onRetry}
-              style={{ borderColor: tokens.color.surface.border }}
-              className="rounded-xl border px-3.5 py-2"
-            >
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-                Try again
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-    </View>
+    <Notice tone={tone ?? BLAME_TONE[blame]} title={message} actions={actions} role="alert" testID="automation-error-notice">
+      {hint || null}
+    </Notice>
   );
 }
 
@@ -522,16 +453,6 @@ export function DependencyList({
               >
                 {dependency.detail}
               </Text>
-
-              {dependency.gapId ? (
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold mt-1 tracking-wide"
-                  selectable
-                >
-                  {dependency.gapId}
-                </Text>
-              ) : null}
 
               {dependency.actionLabel && dependency.actionRoute && onNavigate ? (
                 <Pressable

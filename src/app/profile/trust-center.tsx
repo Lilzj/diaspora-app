@@ -31,6 +31,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import { Tabs } from '@/components/Tabs';
 import { Icon, type IconName } from '@/components/Icon';
 import { servedIconName } from '@/lib/platform/served-icon';
@@ -218,25 +219,13 @@ export default function TrustCenterScreen() {
               </Text>
             </Card>
           ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
-            <View className="bg-surface-muted border border-warning-default/30 rounded-2xl p-4 mb-2">
-              <View className="flex-row items-center gap-1 mb-1">
-                <Icon name="hourglass-outline" size="xs" tone="warning" />
-                <Text className="text-xs font-bold text-warning-default">Verification Under Compliance Review</Text>
-              </View>
-              <Text className="text-xs text-content-tertiary">
-                Our safety agents are manually checking your uploaded documents. Check back soon.
-              </Text>
-            </View>
+            <Notice tone="info" icon="hourglass-outline" title="Verification Under Compliance Review" className="mb-2">
+              Our safety agents are manually checking your uploaded documents. Check back soon.
+            </Notice>
           ) : accountState === 'VerificationRejected' ? (
-            <View className="bg-surface-muted border border-error-default/20 rounded-2xl p-4 mb-2">
-              <View className="flex-row items-center gap-1 mb-1">
-                <Icon name="warning" size="xs" tone="error" />
-                <Text className="text-xs font-bold text-error-default">Verification Document Rejected</Text>
-              </View>
-              <Text className="text-xs text-content-tertiary">
-                Your submitted scan could not be verified. You can retry upload or file an appeal.
-              </Text>
-            </View>
+            <Notice tone="error" title="Verification Document Rejected" className="mb-2">
+              Your submitted scan could not be verified. You can retry upload or file an appeal.
+            </Notice>
           ) : (
             <Text className="text-xs text-content-muted leading-relaxed mb-2">
               Your account has full verified community access. Thank you for maintaining trust.

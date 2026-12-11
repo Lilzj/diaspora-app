@@ -38,6 +38,7 @@ import {
 import { CreatorCardSlice } from '@/components/creator-economy/CreatorCardSlice';
 import { FinancialErrorInline } from '@/components/financial';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import {
   useCreatorAccess,
   useCreatorReferrals,
@@ -271,18 +272,9 @@ export default function CreatorReferralsScreen() {
           </View>
 
           {!shareRefusal.allowed ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-2xl p-3.5 mt-4 flex-row items-start"
-            >
-              <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
-              >
-                {shareRefusal.message}
-              </Text>
-            </View>
+            <Notice tone="info" className="mt-4">
+              {shareRefusal.message}
+            </Notice>
           ) : null}
 
           {/* ── The four figures ─────────────────────────────────────────── */}
@@ -307,19 +299,10 @@ export default function CreatorReferralsScreen() {
               </Text>
 
               {data.pendingRewards > 0 ? (
-                <View
-                  style={{ backgroundColor: tokens.color.info.surface }}
-                  className="flex-row items-center rounded-xl p-3 mt-3.5"
-                >
-                  <Icon name="hourglass-outline" size="xs" tone="info" />
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-[11px] font-semibold ml-2 flex-1 leading-relaxed"
-                  >
-                    {data.pendingRewards} {data.pendingRewards === 1 ? 'reward is' : 'rewards are'}{' '}
-                    waiting on somebody finishing their first week.
-                  </Text>
-                </View>
+                <Notice tone="info" icon="hourglass-outline" compact className="mt-3.5">
+                  {data.pendingRewards} {data.pendingRewards === 1 ? 'reward is' : 'rewards are'}{' '}
+                  waiting on somebody finishing their first week.
+                </Notice>
               ) : null}
             </CreatorCard>
           </CreatorSection>

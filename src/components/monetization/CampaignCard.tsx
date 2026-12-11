@@ -16,6 +16,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { StatusBadge } from '@/components/financial';
 import { usePricing } from '@/providers/pricing-provider';
@@ -99,11 +100,9 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
           reason: sending somebody into a detail screen to find out why is the
           worst moment to make them tap again. */}
       {campaign.rejectionReason ? (
-        <View style={{ backgroundColor: tokens.color.error.surface }} className="rounded-xl px-3 py-2 mt-3">
-          <Text style={{ color: tokens.color.error.default }} className="text-[11px] font-semibold leading-relaxed">
-            {campaign.rejectionReason}
-          </Text>
-        </View>
+        <Notice tone="error" compact className="mt-3">
+          {campaign.rejectionReason}
+        </Notice>
       ) : null}
     </Card>
   );

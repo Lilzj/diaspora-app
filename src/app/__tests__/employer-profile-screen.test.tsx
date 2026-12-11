@@ -175,6 +175,22 @@ describe('a candidate reading an employer', () => {
     expect(screen.getByText('Measured by Diaspora from 40 decided applications.')).toBeTruthy();
   });
 
+  it('says when an employer is suspended or has closed, as one notice', () => {
+    given({ employer: okonkwo({ status: 'Suspended' }) });
+    const { unmount } = renderPage();
+
+    expect(
+      screen.getByLabelText('Suspended. This employer is suspended and cannot post or recruit at the moment.')
+    ).toBeTruthy();
+    unmount();
+
+    given({ employer: okonkwo({ status: 'Closed' }) });
+    renderPage();
+
+    expect(screen.getByText('Closed')).toBeTruthy();
+    expect(screen.getByText('This employer has closed its profile. Its jobs are no longer shown.')).toBeTruthy();
+  });
+
   it('keeps the profile when only the jobs failed to load', () => {
     const { jobsRefresh } = given({ employer: okonkwo() }, { error: 'We could not reach the jobs service just now.' });
     renderPage();

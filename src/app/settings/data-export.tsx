@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { exportMyData, type PersonalDataExport } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
+import { moduleLabel } from '@/lib/privacy/module-labels';
 
 /**
  * Download My Data.
@@ -114,7 +115,7 @@ export default function DataExportScreen() {
               >
                 <View className="flex-1 pr-3">
                   <Text className="text-content-primary font-medium">{section.dataSet}</Text>
-                  <Text className="text-content-faint text-xs mt-0.5">{section.module}</Text>
+                  <Text className="text-content-faint text-xs mt-0.5">{moduleLabel(section.module)}</Text>
                 </View>
                 <Text className="text-content-muted">{section.records.length}</Text>
               </Card>

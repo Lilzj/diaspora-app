@@ -41,7 +41,6 @@ import {
   usePersonalScope,
 } from '@/hooks/automation';
 import { usePresence } from '@/hooks/presence';
-import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import { isGapPreviewBuild } from '@/config/gap-preview';
 import { areAutomationGapsEnabled } from '@/config/automation-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -129,41 +128,16 @@ export default function AutomationSettingsScreen() {
             <SectionHeading title="What automations depend on" />
 
             <Card className="mb-6">
-              <CapabilityRow
-                label="Storing your automations"
-                available={support?.hasRegistry ?? false}
-                gapKey="automationRegistry"
-              />
-              <CapabilityRow
-                label="Running them automatically"
-                available={support?.hasExecutionEngine ?? false}
-                gapKey="automationEngine"
-              />
-              <CapabilityRow
-                label="Running them at set times"
-                available={support?.hasScheduler ?? false}
-                gapKey="automationScheduler"
-              />
-              <CapabilityRow
-                label="Keeping a record of what ran"
-                available={support?.hasExecutionHistory ?? false}
-                gapKey="automationHistory"
-              />
+              <CapabilityRow label="Storing your automations" available={support?.hasRegistry ?? false} />
+              <CapabilityRow label="Running them automatically" available={support?.hasExecutionEngine ?? false} />
+              <CapabilityRow label="Running them at set times" available={support?.hasScheduler ?? false} />
+              <CapabilityRow label="Keeping a record of what ran" available={support?.hasExecutionHistory ?? false} />
               <CapabilityRow
                 label="Watching your saved searches"
                 available={support?.hasSavedSearchEvaluation ?? false}
-                gapKey="savedSearches"
               />
-              <CapabilityRow
-                label="Notifying you"
-                available={support?.hasNotificationInbox ?? false}
-                gapKey={null}
-              />
-              <CapabilityRow
-                label="Adding to your phone’s calendar"
-                available={support?.hasDeviceCalendar ?? false}
-                gapKey={null}
-              />
+              <CapabilityRow label="Notifying you" available={support?.hasNotificationInbox ?? false} />
+              <CapabilityRow label="Adding to your phone’s calendar" available={support?.hasDeviceCalendar ?? false} />
             </Card>
 
             {/* ── §15. Location — opt-in, foreground only (21 Oct 2026). ─── */}
@@ -241,17 +215,9 @@ export default function AutomationSettingsScreen() {
   );
 }
 
-function CapabilityRow({
-  label,
-  available,
-  gapKey,
-}: {
-  label: string;
-  available: boolean;
-  gapKey: string | null;
-}) {
+/** A capability and whether it is ready. The gap's code stays in the register, never on screen (VI-069). */
+function CapabilityRow({ label, available }: { label: string; available: boolean }) {
   const { tokens } = useTheme();
-  const gap = gapKey ? AUTOMATION_GAPS[gapKey] : undefined;
 
   return (
     <View
@@ -280,15 +246,6 @@ function CapabilityRow({
         {available ? 'Ready' : 'Coming'}
       </Text>
 
-      {!available && gap ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold ml-2"
-          selectable
-        >
-          {gap.id.replace('FRONTEND-PHASE18-', '')}
-        </Text>
-      ) : null}
     </View>
   );
 }

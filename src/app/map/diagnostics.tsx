@@ -137,13 +137,9 @@ export default function MapDiagnosticsScreen() {
         {tab === 'backend'
           ? MAPS_GAP_LIST.map((gap) => (
               <Card key={gap.id}>
-                <View className="flex-row items-center justify-between mb-1">
-                  <Text
-                    style={{ color: tokens.color.warning.default }}
-                    className="text-[11px] font-bold uppercase tracking-widest"
-                  >
-                    {gap.id}
-                  </Text>
+                {/* The gap's title, not its code: members open this from Settings in a release build. */}
+                <View className="flex-row items-start justify-between">
+                  <CardTitle className="flex-1 mr-3">{gap.title}</CardTitle>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-bold uppercase tracking-wider"
@@ -152,7 +148,6 @@ export default function MapDiagnosticsScreen() {
                   </Text>
                 </View>
 
-                <CardTitle>{gap.title}</CardTitle>
                 <Text
                   style={{ color: tokens.color.text.secondary }}
                   className="text-[11px] font-semibold leading-relaxed mt-1"
@@ -160,15 +155,20 @@ export default function MapDiagnosticsScreen() {
                   {gap.frontendBehaviour}
                 </Text>
 
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold uppercase tracking-wider mt-3 mb-1"
-                >
-                  Needs
-                </Text>
-                {gap.missingContract.map((line, index) => (
-                  <Mono key={index}>• {line}</Mono>
-                ))}
+                {/* The missing routes are for a developer, and no release build, preview included, runs this. */}
+                {__DEV__ ? (
+                  <>
+                    <Text
+                      style={{ color: tokens.color.text.placeholder }}
+                      className="text-[11px] font-bold uppercase tracking-wider mt-3 mb-1"
+                    >
+                      Needs
+                    </Text>
+                    {gap.missingContract.map((line, index) => (
+                      <Mono key={index}>• {line}</Mono>
+                    ))}
+                  </>
+                ) : null}
 
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
@@ -183,13 +183,8 @@ export default function MapDiagnosticsScreen() {
         {tab === 'provider-gaps'
           ? MAP_PROVIDER_GAP_LIST.map((gap) => (
               <Card key={gap.id}>
-                <View className="flex-row items-center justify-between mb-1">
-                  <Text
-                    style={{ color: tokens.color.info.default }}
-                    className="text-[11px] font-bold uppercase tracking-widest"
-                  >
-                    {gap.id}
-                  </Text>
+                <View className="flex-row items-start justify-between">
+                  <CardTitle className="flex-1 mr-3">{gap.capability}</CardTitle>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-bold uppercase tracking-wider"
@@ -198,7 +193,6 @@ export default function MapDiagnosticsScreen() {
                   </Text>
                 </View>
 
-                <CardTitle>{gap.capability}</CardTitle>
                 <Text
                   style={{ color: tokens.color.text.secondary }}
                   className="text-[11px] font-semibold leading-relaxed mt-1"
@@ -233,10 +227,10 @@ export default function MapDiagnosticsScreen() {
   );
 }
 
-function CardTitle({ children }: { children: React.ReactNode }) {
+function CardTitle({ children, className }: { children: React.ReactNode; className?: string }) {
   const { tokens } = useTheme();
   return (
-    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
+    <Text style={{ color: tokens.color.text.primary }} className={`text-sm font-bold ${className ?? ''}`}>
       {children}
     </Text>
   );

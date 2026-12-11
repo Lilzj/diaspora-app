@@ -21,6 +21,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/design-system';
 import {
+  AutomationErrorNotice,
   AutomationGapNotice,
   AutomationStatusBadge,
   DependencyList,
@@ -167,15 +168,17 @@ describe('§70 · support status is a separate, visible answer', () => {
 
 // ═════════════════════════════════════════════════════════════════════════════
 
-describe('§55 · the gap notice names its gap and blames nobody', () => {
-  it('renders the gap id, selectably', () => {
+describe('§55 · the gap notice blames nobody, and keeps its code off the screen', () => {
+  it('renders, without the gap id', () => {
     // Fixture note: this asserts the notice *renders*, so it needs a gap that is
     // still open. The one it used was marked `backendStatus: 'connected'` once the
     // capability shipped, at which point the notice correctly renders nothing.
     renderWithTheme(<AutomationGapNotice gapKey="eventTriggers" />);
 
     expect(screen.getByTestId('automation-gap-notice-eventTriggers')).toBeTruthy();
-    expect(screen.getByText(AUTOMATION_GAPS.eventTriggers.id)).toBeTruthy();
+    expect(screen.getByText('Not available yet')).toBeTruthy();
+    // VI-069: the code is the register's, not a member's.
+    expect(screen.queryByText(AUTOMATION_GAPS.eventTriggers.id)).toBeNull();
   });
 
   it('says there is nothing for the member to fix', () => {
@@ -255,10 +258,12 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
     expect(screen.queryByText(/Tell the community →/)).toBeNull();
   });
 
-  it('renders a gap id so it can be looked up', () => {
+  it('keeps a gap id off the screen', () => {
     renderWithTheme(<DependencyList dependencies={dependencies} />);
 
-    expect(screen.getByText('FRONTEND-PHASE18-GAP-024')).toBeTruthy();
+    expect(screen.getByText('Tell the community')).toBeTruthy();
+    // VI-069: codes belong in logs and the register, never on a member's screen.
+    expect(screen.queryByText('FRONTEND-PHASE18-GAP-024')).toBeNull();
   });
 
   it('can hide the dependencies that are already fine', () => {
@@ -272,5 +277,26 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
     renderWithTheme(<DependencyList dependencies={[]} />);
 
     expect(screen.queryByTestId('automation-dependency-list')).toBeNull();
+  });
+});
+
+describe('§77 · an error notice says who can fix it, and a failed load is an error', () => {
+  const surface = () => {
+    let node = screen.getByTestId('automation-error-notice');
+    while (node && !/rounded-/.test(String(node.props.className ?? ''))) node = node.parent!;
+    return String(node.props.className);
+  };
+
+  it('draws a platform gap as a feature not built yet, with no retry', () => {
+    renderWithTheme(<AutomationErrorNotice message="This capability does not exist on the platform yet." blame="platform" onRetry={jest.fn()} />);
+
+    expect(surface()).toContain('bg-surface-muted');
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
+  it('draws a load the platform failed as an error when the screen says so', () => {
+    renderWithTheme(<AutomationErrorNotice message="Your automations could not be loaded" blame="platform" tone="error" />);
+
+    expect(surface()).toContain('bg-error-default/10');
   });
 });

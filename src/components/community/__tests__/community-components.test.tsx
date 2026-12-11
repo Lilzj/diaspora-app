@@ -206,13 +206,17 @@ describe('CommunityGapNotice', () => {
   const whenOpen = openGap ? it : it.skip;
   const whenConnected = connectedGap ? it : it.skip;
 
-  whenOpen('names the missing contract in a development build', () => {
+  whenOpen('says it is a preview, and keeps the gap code off the screen', () => {
     const [key, gap] = openGap!;
 
     renderWithTheme(<CommunityGapNotice gapKey={key} />);
 
-    expect(screen.getByText(new RegExp(gap.id))).toBeTruthy();
     expect(screen.getByText(/Preview · not connected/)).toBeTruthy();
+    // VI-069: the code and the missing contract are the register's, not a
+    // member's. A preview build is a member's screen too.
+    expect(screen.queryByText(gap.id, { exact: false })).toBeNull();
+    expect(screen.queryByText(gap.missingContract[0], { exact: false })).toBeNull();
+    expect(screen.queryByLabelText(gap.id, { exact: false })).toBeNull();
   });
 
   it('renders nothing for an unknown gap key rather than a blank warning', () => {
@@ -242,6 +246,7 @@ describe('CommunityGapNotice', () => {
     );
 
     expect(screen.getByLabelText(/Real: the amount raised.*Simulated: the donor timeline/s)).toBeTruthy();
+    expect(screen.queryByText(openGap![1].id, { exact: false })).toBeNull();
   });
 });
 

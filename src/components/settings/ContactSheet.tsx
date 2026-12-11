@@ -22,11 +22,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { Input } from '@/components/Input';
+import { Notice } from '@/components/Notice';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
@@ -105,28 +106,10 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
         deserves to know it is not going anywhere yet *while they decide whether
         to type it*.
       */}
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.elevated,
-          borderColor: tokens.color.primary[500],
-        }}
-        className="rounded-2xl border px-4 py-3 mb-4"
-        accessible
-      >
-        <Text
-          style={{ color: tokens.color.text.brand }}
-          className="text-[11px] font-bold uppercase tracking-widest mb-1"
-        >
-          Not connected yet
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-[11.5px] font-semibold leading-relaxed"
-        >
-          Diaspora has no support inbox in this build, so nothing is sent. If this is urgent,
-          report it from the listing or profile it concerns — those reports do reach moderation.
-        </Text>
-      </View>
+      <Notice tone="unavailable" title="Not connected yet" className="mb-4">
+        Diaspora has no support inbox in this build, so nothing is sent. If this is urgent,
+        report it from the listing or profile it concerns — those reports do reach moderation.
+      </Notice>
 
       <Text
         style={{ color: tokens.color.text.placeholder }}

@@ -187,6 +187,7 @@ export default function AutomationDetailScreen() {
                 : error?.recoveryHint
             }
             blame={error?.blame ?? 'member'}
+            tone={error?.blame === 'platform' ? 'error' : undefined}
           />
         </View>
       </SafeAreaView>

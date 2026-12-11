@@ -183,7 +183,9 @@ describe('the screen shell refuses before the content renders', () => {
       </CreatorScreen>
     );
 
-    expect(screen.getByText(/CREATOR-GAP-013/)).toBeTruthy();
+    expect(screen.getByText('Preview · not connected')).toBeTruthy();
+    // Without the gap's code, which is the register's (VI-069).
+    expect(screen.queryByText(/CREATOR-GAP-013/)).toBeNull();
     expect(screen.getByText('What to do next')).toBeTruthy();
   });
 

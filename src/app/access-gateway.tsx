@@ -12,6 +12,7 @@ import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useNotification } from '@/providers/notification-provider';
 import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
@@ -372,17 +373,12 @@ export default function AccessGatewayScreen() {
               </Text>
             </View>
 
-            {/* Rejection Details Box */}
-            <View className="bg-surface-muted border border-error-default/20 rounded-3xl p-5 mb-6">
-              <Text className="text-xs font-bold text-error-default uppercase tracking-wider mb-2">Moderation Reject Details</Text>
-              <Text className="text-xs text-content-secondary leading-relaxed font-semibold">
-                {/* The reviewer's own words, or nothing invented in their place
-                    (6 Nov 2026: this fell back to a made-up finding about the
-                    member's document). */}
-                {diasporaVerification?.rejectionReasonDetails ??
-                  "We could not load the reviewer's explanation. Try again in a moment."}
-              </Text>
-            </View>
+            {/* The reviewer's own words, or nothing invented in their place (6 Nov 2026: this
+                fell back to a made-up finding about the member's document). */}
+            <Notice tone="error" title="Moderation Reject Details" className="mb-6">
+              {diasporaVerification?.rejectionReasonDetails ??
+                "We could not load the reviewer's explanation. Try again in a moment."}
+            </Notice>
 
             {/* Appeal status tracking */}
             {isAppealInFlight ? (

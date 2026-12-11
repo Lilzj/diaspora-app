@@ -32,7 +32,6 @@ import { ActivityIndicator, RefreshControl, Text, TouchableOpacity, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
-import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -281,24 +280,19 @@ export default function CommunityDeletionReviewScreen() {
                     </View>
                   ) : (
                     <View className="flex-row mt-3">
-                      <TouchableOpacity
-                        accessible
-                        accessibilityRole="button"
+                      {/* The second action beside the amber one, so an outline (OD-2); the bin says what it does. */}
+                      <Button
+                        label="Approve"
+                        variant="outline"
+                        icon="trash-outline"
+                        size="sm"
+                        fullWidth={false}
+                        className="flex-1 mr-2"
                         accessibilityLabel={`Approve closing ${item.communityName}`}
                         testID={`deletion-approve-${item.id}`}
                         disabled={decide.isPending}
                         onPress={() => approve(item)}
-                        style={{ borderColor: tokens.color.error.default }}
-                        className="flex-1 flex-row items-center justify-center rounded-xl border px-4 py-2.5 mr-2"
-                      >
-                        <Icon name="trash-outline" size="xs" tone="error" />
-                        <Text
-                          style={{ color: tokens.color.error.default }}
-                          className="text-xs font-bold ml-1.5"
-                        >
-                          Approve
-                        </Text>
-                      </TouchableOpacity>
+                      />
 
                       <Button
                         label="Keep it open"

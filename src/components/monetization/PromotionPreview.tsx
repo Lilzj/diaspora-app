@@ -76,11 +76,8 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
         importantForAccessibility="no-hide-descendants"
       >
         <View
-          style={{
-            backgroundColor: tokens.color.neutral[100],
-            borderColor: tokens.color.primary[500],
-          }}
-          className="rounded-lg border p-2.5 mb-2"
+          style={{ borderColor: tokens.color.primary[500] }}
+          className="rounded-lg border p-2.5 mb-2 bg-subtle"
         >
           <View className="flex-row items-center">
             <Icon name={kind.icon as IconName} size="xs" tone="secondary" />
@@ -103,8 +100,8 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
         {[0, 1].map((index) => (
           <View
             key={index}
-            style={{ backgroundColor: tokens.color.neutral[100], opacity: 1 - index * 0.3 }}
-            className="rounded-lg h-8 mb-1.5"
+            style={{ opacity: 1 - index * 0.3 }}
+            className="rounded-lg h-8 mb-1.5 bg-subtle"
           />
         ))}
 

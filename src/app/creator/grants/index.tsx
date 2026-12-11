@@ -12,12 +12,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
 import { Chip } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import {
   CreatorCardSkeleton,
@@ -141,33 +141,20 @@ export default function CommunityGrantsScreen() {
       <View className="px-5 pt-5">
         {/* Something needs a response. Shown on both tabs — a deadline that is
             only visible on the tab somebody is not looking at is a deadline
-            they will miss. */}
+            they will miss. A warning with one way forward, so a Notice with
+            one action; on Mine the applications are already below it. */}
         {needsResponse.length > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${needsResponse.length} ${needsResponse.length === 1 ? 'application needs' : 'applications need'} more information from you.`}
-            onPress={() => setTab('mine')}
-            style={{ backgroundColor: tokens.color.warning.surface }}
-            className="rounded-2xl p-4 mb-5"
+          <Notice
+            tone="warning"
+            icon="hourglass-outline"
+            title={`${needsResponse.length} ${
+              needsResponse.length === 1 ? 'application needs' : 'applications need'
+            } something from you`}
+            className="mb-5"
+            actions={tab === 'open' ? [{ label: 'See what they need', onPress: () => setTab('mine') }] : undefined}
           >
-            <View className="flex-row items-center gap-1">
-              <Icon name="hourglass-outline" size="xs" tone="warning" />
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="flex-shrink text-[13px] font-bold"
-              >
-                {needsResponse.length}{' '}
-                {needsResponse.length === 1 ? 'application needs' : 'applications need'} something
-                from you
-              </Text>
-            </View>
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-[11px] font-semibold mt-1 leading-relaxed"
-            >
-              A reviewer has asked a question. Tap to see what they need.
-            </Text>
-          </Pressable>
+            A reviewer has asked a question.
+          </Notice>
         ) : null}
 
         {tab === 'open' ? (

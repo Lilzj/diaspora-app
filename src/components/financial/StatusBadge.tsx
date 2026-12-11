@@ -13,6 +13,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { Notice, type NoticeTone } from '@/components/Notice';
 import type { StatusPresentation, StatusTone } from '@/lib/domain/financial-status';
 
 interface StatusBadgeProps {
@@ -94,8 +95,26 @@ export function StatusBadge({ status, size = 'md', iconless = false }: StatusBad
 }
 
 /**
+ * The notice a status reads as, by what it means. `pending` (under way) and
+ * `neutral` (the state something is simply in) are information, not warnings.
+ */
+function noticeToneFor(tone: StatusTone): NoticeTone {
+  switch (tone) {
+    case 'positive':
+      return 'success';
+    case 'negative':
+      return 'error';
+    case 'warning':
+      return 'warning';
+    default:
+      return 'info';
+  }
+}
+
+/**
  * A larger, quieter variant for the top of a detail screen, where the status is
- * the headline rather than a chip in a list.
+ * the headline rather than a chip in a list. The status's own icon stays: it
+ * names the state (refunded, frozen, held) where the tone's icon could not.
  */
 export function StatusBanner({
   status,
@@ -104,36 +123,14 @@ export function StatusBanner({
   status: StatusPresentation;
   detail?: string | null;
 }) {
-  const { foreground, background } = useStatusColours(status.tone);
-  const { tokens } = useTheme();
-
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <Notice
+      tone={noticeToneFor(status.tone)}
+      icon={status.icon as IconName}
+      title={status.label}
       accessibilityLabel={detail ? `${status.description} ${detail}` : status.description}
-      style={{ backgroundColor: background }}
-      className="flex-row items-start rounded-2xl p-4"
     >
-      <Icon
-        name={status.icon as IconName}
-        size="sm"
-        tone={statusIconTone(status.tone)}
-        style={{ marginRight: 12 }}
-      />
-      <View className="flex-1">
-        <Text style={{ color: foreground }} className="text-sm font-bold tracking-tight">
-          {status.label}
-        </Text>
-        {detail ? (
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-medium mt-1 leading-relaxed"
-          >
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-    </View>
+      {detail || null}
+    </Notice>
   );
 }

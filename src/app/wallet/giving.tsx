@@ -206,7 +206,7 @@ export default function GivingScreen() {
                             className="text-sm font-bold tracking-tight"
                             numberOfLines={2}
                           >
-                            {schedule.causeTitle ?? schedule.causeCode}
+                            {schedule.causeTitle ?? 'A repeating gift'}
                           </Text>
                           <Text
                             style={{ color: tokens.color.text.secondary }}
@@ -292,9 +292,9 @@ export default function GivingScreen() {
                           disabled={cancelStanding.isPending}
                           activeOpacity={0.85}
                           accessibilityRole="button"
-                          accessibilityLabel={`Stop the repeating gift to ${
-                            schedule.causeTitle ?? schedule.causeCode
-                          }`}
+                          accessibilityLabel={
+                            schedule.causeTitle ? `Stop the repeating gift to ${schedule.causeTitle}` : 'Stop this repeating gift'
+                          }
                           accessibilityHint="Nothing further will be taken. Donations already made are unaffected."
                           style={{ borderColor: tokens.color.border.default }}
                           className="h-10 mt-3 rounded-full border items-center justify-center"
@@ -368,23 +368,43 @@ export default function GivingScreen() {
   );
 }
 
+/**
+ * What a gift went to, by what the platform says it was given to. A `causeCode` is the platform's
+ * key for a cause (`campaign-01a19ea1…`), not its name, and a donation carries no name of its own,
+ * so the row never shows the code (VI-069).
+ */
+const GIFT_TO: Record<string, { title: string; spoken: string }> = {
+  campaign: { title: 'Community campaign', spoken: 'a community campaign' },
+  Fund: { title: 'Community fund', spoken: 'a community fund' },
+  Community: { title: 'Community', spoken: 'a community' },
+  Organization: { title: 'Organisation', spoken: 'an organisation' },
+  Member: { title: 'A member', spoken: 'a member' },
+  Platform: { title: 'Diaspora', spoken: 'Diaspora' },
+};
+
+function giftTo(donation: Donation): { title: string; spoken: string } {
+  if (donation.causeCode?.startsWith('campaign-')) return GIFT_TO.campaign;
+  return GIFT_TO[donation.beneficiaryType] ?? { title: 'Donation', spoken: 'a cause' };
+}
+
 function DonationRow({ donation }: { donation: Donation }) {
   const { tokens } = useTheme();
   const status = presentGivingStatus(donation.status);
+  const gift = giftTo(donation);
 
   return (
     <TouchableOpacity
       onPress={() => router.push(`/wallet/receipts/${donation.receiptReference}`)}
       activeOpacity={0.6}
       accessibilityRole="button"
-      accessibilityLabel={`Donation to ${donation.causeCode ?? 'Diaspora'}. ${status.description} ${formatRelativeTime(donation.createdAt)}.`}
+      accessibilityLabel={`Donation to ${gift.spoken}. ${status.description} ${formatRelativeTime(donation.createdAt)}.`}
       accessibilityHint="Opens the receipt"
       style={{ borderBottomColor: tokens.color.border.default }}
       className="flex-row items-center border-b px-4 py-3.5"
     >
       <View className="flex-1 mr-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight" numberOfLines={1}>
-          {donation.causeCode ?? 'Diaspora community'}
+          {gift.title}
         </Text>
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-0.5">
           {formatRelativeTime(donation.createdAt)} · {donation.receiptReference}

@@ -16,11 +16,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
-import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { Notice, NoticeText } from '@/components/Notice';
 import { StatusBadge } from '@/components/financial';
 import { usePricing } from '@/providers/pricing-provider';
 import { presentPlacementStatus, describeSubjectType } from '@/lib/domain/financial-status';
@@ -193,63 +193,30 @@ export function ExpiringPromotionCard({
   onRenew: () => void;
   onView: () => void;
 }) {
-  const { tokens } = useTheme();
   const kind = describePlacementKind(promotion.kind);
   const timing = describeTiming(promotion);
   const subjectLabel = promotion.target?.noun ?? describeSubjectType(promotion.subjectType);
+  const see = { label: 'See it', onPress: onView, accessibilityHint: 'See this promotion' };
+  const extend = {
+    label: 'Extend it',
+    onPress: onRenew,
+    accessibilityHint: `Extend the promotion on your ${subjectLabel}`,
+  };
 
+  // The alarm names what is running out. A notice with buttons is not one element,
+  // so its sentence carries the alert the whole card used to.
   return (
-    <View
-      accessible
-      accessibilityRole="alert"
+    <Notice
+      tone="warning"
+      icon="alarm-outline"
+      title={timing.label}
       accessibilityLabel={`Your ${kind.label.toLowerCase()} promotion on your ${subjectLabel} ${timing.spoken}.`}
-      style={{ backgroundColor: tokens.color.warning.surface, borderColor: `${tokens.color.warning.default}44` }}
-      className="rounded-2xl border p-4"
+      actions={promotion.isRenewable ? [extend, see] : [see]}
     >
-      <View className="flex-row items-center mb-1.5">
-        <Icon name="alarm-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {timing.label}
-        </Text>
-      </View>
-
-      <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-        Your {kind.label.toLowerCase()} on your {subjectLabel} is ending
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-xs font-medium leading-relaxed mt-1"
-      >
-        When it ends, your {subjectLabel} goes back to its normal position.
-      </Text>
-
-      <View className="flex-row mt-3.5" style={{ gap: 8 }}>
-        {promotion.isRenewable ? (
-          <Button
-            label="Extend it"
-            fullWidth={false}
-            className="flex-1"
-            onPress={onRenew}
-            accessibilityLabel={`Extend the promotion on your ${subjectLabel}`}
-          />
-        ) : null}
-
-        <TouchableOpacity
-          onPress={onView}
-          activeOpacity={0.7}
-          accessibilityRole="button"
-          accessibilityLabel="See this promotion"
-          style={{ borderColor: tokens.color.border.default }}
-          className={`${promotion.isRenewable ? '' : 'flex-1'} h-11 rounded-full border items-center justify-center px-5`}
-        >
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold tracking-tight">
-            See it
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      <NoticeText accessibilityRole="alert">
+        Your {kind.label.toLowerCase()} on your {subjectLabel} is ending. When it ends, your {subjectLabel} goes
+        back to its normal position.
+      </NoticeText>
+    </Notice>
   );
 }

@@ -49,6 +49,7 @@ import type {
   DataSource,
 } from '@/types/analytics';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -73,7 +74,6 @@ export interface AnalyticsGapNoticeProps {
  * Same visual language, separate registers.
  */
 export function AnalyticsGapNotice({ gapKey, compact = false, detail }: AnalyticsGapNoticeProps) {
-  const { tokens } = useTheme();
   const gap = ANALYTICS_GAPS[gapKey];
   const isDev = areAnalyticsGapsEnabled();
 
@@ -89,48 +89,18 @@ export function AnalyticsGapNotice({ gapKey, compact = false, detail }: Analytic
       `${gap.capability} has no backend behind it yet. The figures below come from a development adapter so the experience can be reviewed and tested — they are not measurements of anything.`)
     : `${gap.capability} is not something Diaspora can report on yet. We will let you know when it arrives.`;
 
+  // The gap's code and the capability it is missing stay in the register
+  // (`/analytics/gaps`), not on the member's screen (VI-069).
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={
-        isDev
-          ? `Development preview. These figures are not real measurements. ${body}`
-          : body
-      }
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'}`}
+    <Notice
+      tone="unavailable"
+      title={isDev ? 'Development data · not measured' : 'Not available yet'}
+      compact={compact}
       testID={`analytics-gap-notice-${gapKey}`}
+      accessibilityLabel={isDev ? `Development preview. These figures are not real measurements. ${body}` : body}
     >
-      <View className="flex-row items-center mb-1">
-        <Icon name="flask-outline" size="xs" tone="warning" />
-        <Text
-          style={{ color: tokens.color.warning.default }}
-          className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
-        >
-          {isDev ? 'Development data · not measured' : 'Not available yet'}
-        </Text>
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        {body}
-      </Text>
-
-      {isDev && !compact ? (
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-bold mt-2 leading-relaxed"
-        >
-          {gap.id} · needs {gap.missingBackendCapability[0]}
-        </Text>
-      ) : null}
-    </View>
+      {body}
+    </Notice>
   );
 }
 

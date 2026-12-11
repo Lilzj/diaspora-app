@@ -1,8 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
 
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 interface DraftBannerProps {
   /** What the draft is, in this wizard's own words. */
@@ -22,26 +20,23 @@ interface DraftBannerProps {
  * "Recover Draft Progress". This is the home and marketplace one. The words
  * that differ on purpose, what the draft is, come from each wizard. The buttons
  * now say they are buttons, which none of the six did.
+ *
+ * An information `Notice` since Wave 2h, with the two choices as its actions.
+ * It sits above each wizard's form, so its margins match the form's: 24 px at
+ * the sides and 16 px above, with the form's own 16 px top padding below.
  */
 export function DraftBanner({ message, onRestore, onDiscard }: DraftBannerProps) {
   return (
-    <View className="bg-surface-muted border-b border-subtle px-6 py-4 flex-row items-center justify-between">
-      <View className="flex-1 mr-4">
-        <Text className="text-sm font-bold text-content-strong">Unfinished Draft</Text>
-        <Text className="text-xs text-content-tertiary mt-0.5">{message}</Text>
-      </View>
-      <View className="flex-row">
-        <Button label="Restore" size="sm" fullWidth={false} className="mr-2" onPress={onRestore} />
-        <Card
-          variant="inset"
-          padding="none"
-          className="px-3.5 py-2"
-          onPress={onDiscard}
-          accessibilityRole="button"
-        >
-          <Text className="text-xs font-bold text-content-tertiary">Discard</Text>
-        </Card>
-      </View>
-    </View>
+    <Notice
+      tone="info"
+      title="Unfinished Draft"
+      className="mx-6 mt-4"
+      actions={[
+        { label: 'Restore', onPress: onRestore },
+        { label: 'Discard', onPress: onDiscard },
+      ]}
+    >
+      {message}
+    </Notice>
   );
 }

@@ -30,6 +30,7 @@ import {
   QuizView,
 } from '@/components/creator-economy';
 import { FinancialErrorInline } from '@/components/financial';
+import { Notice } from '@/components/Notice';
 import { useAcademyActions, useCreatorCourse, useCreatorLesson } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { FinancialError } from '@/lib/transport/financial-errors';
@@ -212,20 +213,9 @@ export default function LessonViewerScreen() {
       {lesson ? (
         <View className="px-5 pt-4">
           {lesson.isComplete && !isQuiz ? (
-            <View
-              style={{ backgroundColor: tokens.color.success.surface }}
-              className="flex-row items-center rounded-2xl p-3 mb-4"
-              accessible
-              accessibilityLabel="You have already completed this lesson."
-            >
-              <Icon name="checkmark-circle" size="xs" tone="success" />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[12px] font-bold ml-2"
-              >
-                You have already done this one
-              </Text>
-            </View>
+            <Notice tone="success" className="mb-4" accessibilityLabel="You have already completed this lesson.">
+              You have already done this one
+            </Notice>
           ) : null}
 
           <LessonViewer

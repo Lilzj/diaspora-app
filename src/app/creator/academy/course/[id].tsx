@@ -19,6 +19,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import {
   CourseProgressBar,
   CreatorCard,
@@ -262,20 +263,9 @@ export default function CourseDetailScreen() {
 
           {/* ── Done ─────────────────────────────────────────────────────── */}
           {isComplete ? (
-            <View
-              style={{ backgroundColor: tokens.color.success.surface }}
-              className="rounded-2xl p-4 mb-5 flex-row items-center"
-              accessible
-              accessibilityLabel="You have finished this course."
-            >
-              <Icon name="checkmark-done-circle" size="sm" tone="success" />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-bold ml-2.5 flex-1"
-              >
-                Finished. {course.awardsCertificate ? 'Your certificate is in the Academy.' : ''}
-              </Text>
-            </View>
+            <Notice tone="success" className="mb-5" accessibilityLabel="You have finished this course.">
+              Finished. {course.awardsCertificate ? 'Your certificate is in the Academy.' : ''}
+            </Notice>
           ) : null}
 
           {course.tags.length > 0 ? (

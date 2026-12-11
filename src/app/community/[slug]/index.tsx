@@ -67,6 +67,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 const SECTIONS: { domain: CommunityContentDomain; route: string; icon: IconName }[] =
   [
@@ -274,15 +275,10 @@ export default function CommunityProfileScreen() {
             // all, so this is said to the founder: the badge above reads "Being
             // set up", and without this they would not know what they are waiting
             // for or who decides.
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-xl px-3 py-2.5 mt-3"
-            >
-              <Text style={{ color: tokens.color.warning.default }} className="text-xs font-bold">
-                Waiting for Diaspora to review and open it. Until then only you can see this
-                community, and nobody else can join.
-              </Text>
-            </View>
+            <Notice tone="warning" className="mt-3">
+              Waiting for Diaspora to review and open it. Until then only you can see this
+              community, and nobody else can join.
+            </Notice>
           ) : null}
 
           {record.tagline ? (
@@ -305,29 +301,9 @@ export default function CommunityProfileScreen() {
 
           {/* §74/§75: the server's own reason, verbatim. */}
           {record.statusReason ? (
-            <View
-              accessible
-              accessibilityRole="text"
-              accessibilityLabel={`${communityStatusLabel(record.status)}. ${record.statusReason}`}
-              style={{
-                backgroundColor: tokens.color.warning.surface,
-                borderColor: `${tokens.color.warning.default}44`,
-              }}
-              className="rounded-2xl border p-3 mt-3"
-            >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-1"
-              >
-                {communityStatusLabel(record.status)}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-semibold leading-relaxed"
-              >
-                {record.statusReason}
-              </Text>
-            </View>
+            <Notice tone="warning" title={communityStatusLabel(record.status)} className="mt-3">
+              {record.statusReason}
+            </Notice>
           ) : null}
 
           {record.supportedLanguages && record.supportedLanguages.length > 1 ? (

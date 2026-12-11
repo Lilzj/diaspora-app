@@ -47,6 +47,7 @@ import {
 import { CreatorCardSlice } from '@/components/creator-economy/CreatorCardSlice';
 import { AmountDisplay, FinancialErrorInline, LabelledAmount } from '@/components/financial';
 import { ListState } from '@/components/ListState';
+import { Notice, NoticeText } from '@/components/Notice';
 import { useCreatorAccess, useCreatorEarnings, useCreatorRevenue } from '@/hooks/creator-economy';
 import { useWithdrawals } from '@/hooks/financial';
 import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-access';
@@ -416,19 +417,12 @@ export default function CreatorRevenueScreen() {
               </View>
 
               {summary.processing.minorUnits > 0 ? (
-                <View
-                  style={{ backgroundColor: tokens.color.info.surface }}
-                  className="flex-row items-center rounded-xl p-3 mt-4"
-                >
-                  <Icon name="sync-outline" size="xs" tone="info" />
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-[11px] font-semibold ml-2 flex-1"
-                  >
-                    On its way to your payout destination
-                  </Text>
-                  <AmountDisplay value={summary.processing} size="small" />
-                </View>
+                <Notice tone="info" icon="sync-outline" compact className="mt-4">
+                  <View className="flex-row items-center">
+                    <NoticeText className="flex-1">On its way to your payout destination</NoticeText>
+                    <AmountDisplay value={summary.processing} size="small" />
+                  </View>
+                </Notice>
               ) : null}
 
               {/* Shown rather than netted away, because the lifetime figure above

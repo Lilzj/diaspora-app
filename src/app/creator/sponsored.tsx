@@ -35,6 +35,7 @@ import {
 } from '@/components/creator-economy';
 import { AmountDisplay } from '@/components/financial';
 import { ListState } from '@/components/ListState';
+import { Notice } from '@/components/Notice';
 import { useCreatorAccess, useCreatorSponsoredContent } from '@/hooks/creator-economy';
 import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-access';
 import { formatCount, presentSponsoredState } from '@/lib/domain/creator-economy';
@@ -135,18 +136,9 @@ export default function SponsoredContentScreen() {
         />
 
         {!sponsorRefusal.allowed ? (
-          <View
-            style={{ backgroundColor: tokens.color.warning.surface }}
-            className="rounded-2xl p-3.5 mt-4 flex-row items-start"
-          >
-            <Icon name="information-circle-outline" size="xs" tone="warning" style={{ marginTop: 1 }} />
-            <Text
-              style={{ color: tokens.color.text.primary }}
-              className="text-[12px] font-semibold ml-2 flex-1 leading-relaxed"
-            >
-              {sponsorRefusal.message}
-            </Text>
-          </View>
+          <Notice tone="info" className="mt-4">
+            {sponsorRefusal.message}
+          </Notice>
         ) : null}
 
         <View className="mt-5">
@@ -336,23 +328,9 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
       ) : null}
 
       {item.rejectionReason ? (
-        <View
-          style={{ backgroundColor: tokens.color.error.surface }}
-          className="rounded-xl p-3 mt-3"
-        >
-          <Text
-            style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-bold uppercase tracking-widest mb-1"
-          >
-            Why it was refused
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-[12px] font-semibold leading-relaxed"
-          >
-            {item.rejectionReason}
-          </Text>
-        </View>
+        <Notice tone="error" title="Why it was refused" compact className="mt-3">
+          {item.rejectionReason}
+        </Notice>
       ) : null}
 
       {item.isRenewable && item.placementId ? (

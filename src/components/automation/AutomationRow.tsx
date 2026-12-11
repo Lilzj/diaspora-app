@@ -23,6 +23,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { describeSchedule } from '@/lib/automation/schedule';
@@ -150,18 +151,9 @@ export const AutomationRow = memo(function AutomationRow({
       </View>
 
       {automation.attentionReason ? (
-        <View
-          style={{ backgroundColor: tokens.color.error.surface }}
-          className="rounded-xl px-3 py-2 mt-2"
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Text
-            style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-bold leading-relaxed"
-          >
-            {automation.attentionReason}
-          </Text>
-        </View>
+        <Notice tone="error" compact className="mt-2" importantForAccessibility="no-hide-descendants">
+          {automation.attentionReason}
+        </Notice>
       ) : null}
     </Card>
   );

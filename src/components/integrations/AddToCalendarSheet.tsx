@@ -34,6 +34,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Notice } from '@/components/Notice';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useCalendarSettings, useWritableCalendars } from '@/hooks/integrations';
 import {
@@ -225,24 +226,11 @@ export function AddToCalendarSheet({ visible, event, onClose }: AddToCalendarShe
       ) : (
         <>
           {!isTimeZoneExact ? (
-            <View
-              style={{
-                backgroundColor: tokens.color.warning.surface,
-                borderColor: `${tokens.color.warning.default}44`,
-              }}
-              className="rounded-2xl border p-3.5 mb-4"
-              accessible
-              accessibilityRole="text"
-            >
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-xs font-semibold leading-relaxed"
-              >
-                This event is at {event.time} in {event.timezone}, and this device cannot work
-                out what that is in your time zone. The time added may be wrong — check it
-                against the event before you rely on it.
-              </Text>
-            </View>
+            <Notice tone="warning" className="mb-4">
+              This event is at {event.time} in {event.timezone}, and this device cannot work
+              out what that is in your time zone. The time added may be wrong — check it
+              against the event before you rely on it.
+            </Notice>
           ) : null}
 
           {calendars.isLoading ? (

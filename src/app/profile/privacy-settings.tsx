@@ -63,7 +63,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -148,16 +148,16 @@ export default function PrivacySettingsScreen() {
             </Text>
           </Card>
 
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="py-3 items-center justify-center mt-3"
             onPress={() => router.push('/settings/delete-account')}
             accessibilityRole="button"
             accessibilityLabel="Delete my account"
-            className="border border-error-default py-3 rounded-2xl items-center justify-center mt-3"
           >
-            <Text className="text-error-default font-bold text-xs uppercase tracking-wider">
-              Delete my account
-            </Text>
-          </TouchableOpacity>
+            <Text className="text-error-default font-bold text-xs uppercase tracking-wider">Delete my account</Text>
+          </Card>
         </Card>
 
         <Text className="text-[11px] text-content-faint leading-relaxed mb-10 px-1">

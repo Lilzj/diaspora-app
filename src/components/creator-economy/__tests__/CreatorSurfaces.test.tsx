@@ -48,14 +48,18 @@ function renderWithTheme(node: React.ReactElement) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('a surface with no backend says so', () => {
-  it('names the missing contract in a development build', () => {
+  it('says it is not connected in a development build, and keeps the gap’s code off the screen', () => {
     // Fixture note: this asserts the notice *renders*, so it needs a gap that is
     // still open. The one it used was marked `backendStatus: 'connected'` once the
     // capability shipped, at which point the notice correctly renders nothing.
     renderWithTheme(<CreatorGapNotice gapKey="revenue" />);
 
     expect(screen.getByText(/Preview · not connected/i)).toBeTruthy();
-    expect(screen.getByText(/CREATOR-GAP-008/)).toBeTruthy();
+    // The code and the missing contract are the register's (`/creator/gaps`), not
+    // the member's: preview builds showed both (VI-069).
+    expect(screen.queryByText(/CREATOR-GAP-008/)).toBeNull();
+    expect(screen.queryByLabelText(/CREATOR-GAP-008/)).toBeNull();
+    expect(screen.queryByText(/GET \/api\/v1\/creators/)).toBeNull();
   });
 
   it('renders nothing at all for a gap key that does not exist', () => {
@@ -85,6 +89,7 @@ describe('a surface with no backend says so', () => {
     expect(screen.getByText(/Partly connected/i)).toBeTruthy();
     expect(screen.getByText(/Your wallet balance\./)).toBeTruthy();
     expect(screen.getByText(/Where the money came from\./)).toBeTruthy();
+    expect(screen.queryByText(/CREATOR-GAP-008/)).toBeNull();
   });
 });
 

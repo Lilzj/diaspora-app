@@ -70,6 +70,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 export default function UpdateDetailScreen() {
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -232,22 +233,17 @@ export default function UpdateDetailScreen() {
           ) : (
             <View className="px-6 pt-6">
               {closedStatus ? (
-                <View
-                  accessible
-                  accessibilityRole="text"
+                <Notice
+                  tone="warning"
+                  title={closedStatus === 'withdrawn' ? 'Withdrawn by its author' : 'Cancelled by its author'}
                   testID="post-closed-banner"
-                  className="bg-surface-muted border border-warning-default rounded-2xl p-4 mb-4"
+                  className="mb-4"
                 >
-                  <Text className="text-sm font-bold text-content-primary">
-                    {closedStatus === 'withdrawn' ? 'Withdrawn by its author' : 'Cancelled by its author'}
-                  </Text>
-                  <Text className="text-xs font-semibold text-content-secondary mt-1 leading-relaxed">
-                    {closedStatus === 'withdrawn'
-                      ? 'The person who posted this says the report was wrong.'
-                      : 'The person who posted this says it is over or will not happen.'}
-                    {post.closedAt ? ` ${formatRelativeTime(post.closedAt)}.` : ''}
-                  </Text>
-                </View>
+                  {closedStatus === 'withdrawn'
+                    ? 'The person who posted this says the report was wrong.'
+                    : 'The person who posted this says it is over or will not happen.'}
+                  {post.closedAt ? ` ${formatRelativeTime(post.closedAt)}.` : ''}
+                </Notice>
               ) : null}
 
               <CommunityPostCard

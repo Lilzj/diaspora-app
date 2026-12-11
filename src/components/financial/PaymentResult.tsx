@@ -25,6 +25,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { AmountDisplay } from './AmountDisplay';
 import { StatusBadge, statusIconTone, useStatusColours } from './StatusBadge';
 import { presentPaymentStatus, presentRefundStatus, describeRefundReason } from '@/lib/domain/financial-status';
@@ -310,27 +311,18 @@ export function RefundStatusList({ refunds }: { refunds: Refund[] }) {
  * because B15 gives refund authority to staff alone.
  */
 export function RefundEligibilityNote({ payment }: { payment: PaymentIntent }) {
-  const { tokens } = useTheme();
-
   const status = presentPaymentStatus(payment.status);
   if (!status.isSettled || isZero(payment.refundableRemaining)) return null;
 
   const partial = !isZero(payment.refunded);
+  const remaining = describeMoney(payment.refundableRemaining);
+  const spoken = `${remaining} of this payment can still be refunded. `
+    + 'Refunds are issued by Diaspora staff — contact support to ask for one.';
 
   return (
-    <View
-      accessible
-      accessibilityLabel={`${describeMoney(payment.refundableRemaining)} of this payment can still be refunded. Refunds are issued by Diaspora staff — contact support to ask for one.`}
-      style={{ backgroundColor: tokens.color.info.surface, borderColor: `${tokens.color.info.default}33` }}
-      className="rounded-2xl border p-4"
-    >
-      <Text style={{ color: tokens.color.info.default }} className="text-[11px] font-bold uppercase tracking-widest mb-1.5">
-        {partial ? 'Partially refunded' : 'Refunds'}
-      </Text>
-      <Text style={{ color: tokens.color.text.primary }} className="text-xs font-semibold leading-relaxed">
-        {describeMoney(payment.refundableRemaining)} of this payment can still be refunded. Refunds are
-        issued by the Diaspora team — contact support if you think one is due.
-      </Text>
-    </View>
+    <Notice tone="info" title={partial ? 'Partially refunded' : 'Refunds'} accessibilityLabel={spoken}>
+      {remaining} of this payment can still be refunded. Refunds are issued by the Diaspora team — contact support
+      if you think one is due.
+    </Notice>
   );
 }

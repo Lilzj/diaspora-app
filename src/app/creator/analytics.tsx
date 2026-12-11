@@ -64,6 +64,7 @@ import type {
 } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Notice } from '@/components/Notice';
 
 /**
  * The content-type chips above "Your content", with the words a member reads.
@@ -353,38 +354,15 @@ export default function CreatorAnalyticsScreen() {
 
         {/* ── Metric definition ────────────────────────────────────────── */}
         {openMetric ? (
-          <View
-            accessible
-            accessibilityLabel={`${openMetric.label}: ${openMetric.definition ?? 'No definition published.'}`}
-            style={{ backgroundColor: tokens.color.info.surface }}
-            className="rounded-2xl p-4 mb-5"
+          <Notice
+            tone="info"
+            title={`What “${openMetric.label}” counts`}
+            className="mb-5"
+            onDismiss={() => setOpenMetric(null)}
+            dismissLabel="Close definition"
           >
-            <View className="flex-row items-start justify-between">
-              <View className="flex-1 mr-3">
-                <Text
-                  style={{ color: tokens.color.info.default }}
-                  className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
-                >
-                  What “{openMetric.label}” counts
-                </Text>
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-[12px] font-semibold leading-relaxed"
-                >
-                  {openMetric.definition ??
-                    'Diaspora has not published a definition for this metric yet.'}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close definition"
-                onPress={() => setOpenMetric(null)}
-                hitSlop={10}
-              >
-                <Icon name="close" size="xs" tone="secondary" />
-              </Pressable>
-            </View>
-          </View>
+            {openMetric.definition ?? 'Diaspora has not published a definition for this metric yet.'}
+          </Notice>
         ) : null}
 
         {/* ── Trend ──────────────────────────────────────────────────────

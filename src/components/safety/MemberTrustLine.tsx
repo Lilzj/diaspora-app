@@ -2,13 +2,16 @@
 //
 // The platform publishes every member's trust level (`GET /trust/profiles/{id}`),
 // but no screen showed another member's, so "check their trust level before you
-// pay" had nothing to check. A low level is named, not hidden.
+// pay" had nothing to check. A low level is named, not hidden: a warning, where a
+// settled member's level is only information.
 
 import React from 'react';
-import { Text, View } from 'react-native';
 
+import { Notice } from '@/components/Notice';
 import { usePublicTrustProfile } from '@/hooks/trust';
 import { TRUST_TIER_LABEL, isLowTrust } from '@/lib/domain/trading-safety';
+
+const LOW_TRUST_ADVICE = 'This member is still building trust. Meet in public and avoid paying in advance.';
 
 function sinceYear(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -23,26 +26,23 @@ export function MemberTrustLine({ userId }: { userId: string | null | undefined 
   const low = isLowTrust(profile.trustLevel);
   const since = sinceYear(profile.memberSince);
   const label = TRUST_TIER_LABEL[profile.trustLevel] ?? profile.trustLevel;
+  const verified = profile.isVerifiedMember;
+
+  // Spoken as sentences, and with everything shown: the label used to stop at the year, so a
+  // screen reader never heard "Verified" or the advice to a member dealing with a new one.
+  const spoken = [`Trust level: ${label}.`, verified && 'Verified.', since && `Member since ${since}.`];
+  if (low) spoken.push(LOW_TRUST_ADVICE);
 
   return (
-    <View
-      className={`rounded-xl px-3 py-2 mt-3 border ${
-        low ? 'bg-surface-muted border-warning-default' : 'bg-surface-background border-faint'
-      }`}
-      accessible
-      accessibilityLabel={`Trust level: ${label}.${since ? ` Member since ${since}.` : ''}`}
+    <Notice
+      tone={low ? 'warning' : 'info'}
+      title={`Trust level: ${label}${verified ? ' · Verified' : ''}${since ? ` · Member since ${since}` : ''}`}
+      compact
+      className="mt-3"
+      accessibilityLabel={spoken.filter(Boolean).join(' ')}
       testID="member-trust-line"
     >
-      <Text className="text-[11px] font-bold text-content-primary">
-        Trust level: {label}
-        {profile.isVerifiedMember ? ' · Verified' : ''}
-        {since ? ` · Member since ${since}` : ''}
-      </Text>
-      {low ? (
-        <Text className="text-[11px] font-semibold text-content-secondary mt-0.5 leading-relaxed">
-          This member is still building trust. Meet in public and avoid paying in advance.
-        </Text>
-      ) : null}
-    </View>
+      {low ? LOW_TRUST_ADVICE : null}
+    </Notice>
   );
 }
