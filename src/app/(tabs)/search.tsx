@@ -174,7 +174,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -214,6 +214,7 @@ import { useCommunityScope } from '@/hooks/communities';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { trackContentImpression } from '@/lib/analytics/content-events';
 import { photoUriOf } from '@/lib/platform/media-url';
+import { Card } from '@/components/Card';
 
 /** A pin on the map view. Only providers carry coordinates this screen can plot. */
 interface MapPin {
@@ -413,9 +414,9 @@ export default function SearchScreen() {
               onSubmit={() => setHasSearched(true)}
             />
             {/* Custom Proximity Switcher Trigger / Input */}
-            <TouchableOpacity
+            <Card
+              variant="inset" padding="none" className="mt-2 h-11 px-3.5 flex-row items-center justify-between"
               onPress={() => setIsLocationSelectorOpen(true)}
-              className="mt-2 h-11 bg-surface-background border border-subtle rounded-xl px-3.5 flex-row items-center justify-between"
             >
               <View className="flex-1 flex-row items-center">
                 <Icon name="location-outline" size="xs" tone="strong" style={{ marginRight: 8 }} />
@@ -423,7 +424,7 @@ export default function SearchScreen() {
               </View>
               <Text className="text-xs text-content-muted font-bold">Change</Text>
               <Icon name="chevron-down" size="xs" tone="muted" style={{ marginLeft: 4 }} />
-            </TouchableOpacity>
+            </Card>
           </View>
           <View className="ml-2 h-full justify-start pt-2">
             <IconButton
@@ -621,22 +622,18 @@ export default function SearchScreen() {
                wrong vocabulary matches nothing and returns an empty page under a
                200; a parameter the server drops returns everything wearing a
                filter's clothes. Both lie, in opposite directions. */
-            <View className="bg-surface-card rounded-2xl border border-subtle p-4 mb-6">
+            <Card className="mb-6">
               <Text className="text-xs font-bold text-content-secondary">
                 Jobs, marketplace, housing, events and organisations are not shown
                 while a service category is selected — that filter applies to
                 service providers and guides only.
               </Text>
-            </View>
+            </Card>
           ) : (
             <>
               {/* 💼 JOBS — GET /jobs */}
               <View className="mb-6">
-                <CommunityContentSection
-                  domain="job"
-                  query={query.trim() || undefined}
-                  hideScopeNote
-                />
+                <CommunityContentSection domain="job" query={query.trim() || undefined} hideScopeNote />
               </View>
 
               {/* 🛒 MARKETPLACE — POST /marketplace/search */}

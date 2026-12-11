@@ -24,7 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -35,6 +35,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useVisaAdvisories } from '@/hooks/country-intelligence';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import type { VisaAdvisoryResponse } from '@/types/country-intelligence';
+import { Card } from '@/components/Card';
 
 // ── One row per rule (FARCH-004, 27 Nov 2026) ────────────────────────────────
 //
@@ -134,13 +135,13 @@ export default function VisaAdvisoriesScreen() {
           onEndReachedThreshold={0.4}
           onEndReached={results.loadMore}
           ListHeaderComponent={
-            <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-4">
+            <Card className="mb-4">
               <Text className="text-[11px] text-content-muted leading-relaxed font-semibold">
                 These are the rules as the issuing authority published them.
                 Diaspora does not process applications and cannot check a case —
                 each rule links to where the authority takes them.
               </Text>
-            </View>
+            </Card>
           }
           renderItem={renderVisaRow}
           // The space the last group kept below itself.
@@ -160,11 +161,11 @@ export default function VisaAdvisoriesScreen() {
 
 function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-3"
       onPress={() => router.push(`/intelligence/visa/${advisory.visaAdvisoryId}`)}
       accessibilityRole="button"
       accessibilityLabel={advisory.title}
-      className="bg-surface-card border border-faint rounded-2xl p-4 mb-3"
     >
       <View className="flex-row items-start justify-between mb-1">
         <Text className="text-base font-bold text-content-primary flex-1 mr-2" numberOfLines={2}>
@@ -207,6 +208,6 @@ function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
           </View>
         ) : null}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

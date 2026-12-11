@@ -58,6 +58,7 @@ import { router } from 'expo-router';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useMyProviderReviews } from '@/hooks/providers';
 import { providerKeys } from '@/lib/api/providers-api';
+import { Card } from '@/components/Card';
 
 export default function MyReviewsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -138,10 +139,7 @@ export default function MyReviewsScreen() {
             }
           >
             {received.map((review) => (
-              <View
-                key={review.reviewId}
-                className="bg-surface-card border border-subtle rounded-2xl p-4 mb-3"
-              >
+              <Card className="mb-3" key={review.reviewId}>
                 <View className="flex-row items-center gap-0.5">
                   {Array.from({ length: Math.max(0, Math.min(5, Math.round(review.rating))) }, (_, star) => (
                     <Icon key={star} name="star" size="xs" tone="primary" />
@@ -156,7 +154,7 @@ export default function MyReviewsScreen() {
                     {review.body}
                   </Text>
                 ) : null}
-              </View>
+              </Card>
             ))}
           </ListState>
         </View>

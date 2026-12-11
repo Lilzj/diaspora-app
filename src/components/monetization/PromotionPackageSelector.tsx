@@ -19,9 +19,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
-import { Icon } from '@/components/Icon';
+import { ChoiceCard } from '@/components/ChoiceCard';
+import { Icon, type IconName } from '@/components/Icon';
 import { usePricing } from '@/providers/pricing-provider';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PriceTag } from './PriceTag';
@@ -106,49 +107,22 @@ function PackageCard({
     .join('. ');
 
   return (
-    <TouchableOpacity
+    <ChoiceCard
+      title={pkg.name}
+      description={pkg.placementDescription}
+      icon={kind.icon as IconName}
+      selected={isSelected}
       onPress={() => pkg.hasAvailableOption && onSelect()}
       disabled={!pkg.hasAvailableOption}
-      activeOpacity={0.8}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isSelected, disabled: !pkg.hasAvailableOption }}
       accessibilityLabel={spoken}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
-        borderWidth: 2,
-        opacity: pkg.hasAvailableOption ? 1 : 0.6,
-      }}
-      className="rounded-2xl p-4"
     >
-      <View className="flex-row items-start">
-        <View
-          style={{ backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.neutral[100] }}
-          className="w-10 h-10 rounded-xl items-center justify-center mr-3"
-        >
-          <Icon name={kind.icon as never} size="sm" tone="secondary" />
-        </View>
-
-        <View className="flex-1 mr-3">
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-            {pkg.name}
+      <View className="mt-2">
+        {pkg.options.length > 1 ? (
+          <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider mb-0.5">
+            From
           </Text>
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-medium leading-relaxed mt-1"
-          >
-            {pkg.placementDescription}
-          </Text>
-        </View>
-
-        <View className="items-end">
-          {pkg.options.length > 1 ? (
-            <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-wider mb-0.5">
-              From
-            </Text>
-          ) : null}
-          <PriceTag price={price} size="small" align="right" hideNote />
-        </View>
+        ) : null}
+        <PriceTag price={price} size="small" hideNote />
       </View>
 
       <View className="flex-row items-center mt-3 flex-wrap" style={{ gap: 12 }}>
@@ -171,7 +145,7 @@ function PackageCard({
           }
         />
       ) : null}
-    </TouchableOpacity>
+    </ChoiceCard>
   );
 }
 
@@ -198,7 +172,6 @@ export function PromotionDurationSelector({
   selectedCode,
   onSelect,
 }: DurationSelectorProps) {
-  const { tokens } = useTheme();
   const pricing = usePricing();
 
   return (
@@ -223,52 +196,23 @@ export function PromotionDurationSelector({
           .join('. ');
 
         return (
-          <TouchableOpacity
+          <ChoiceCard
             key={option.code}
+            title={option.durationDays ? `${option.durationDays} days` : option.name}
+            description={perDay ? `about ${perDay} a day` : undefined}
+            selected={isSelected}
             onPress={() => option.isAvailable && onSelect(option)}
             disabled={!option.isAvailable}
-            activeOpacity={0.8}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected, disabled: !option.isAvailable }}
             accessibilityLabel={spoken}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
-              borderWidth: 2,
-              opacity: option.isAvailable ? 1 : 0.6,
-            }}
-            className="rounded-2xl px-4 py-3.5"
           >
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center flex-1 mr-3">
-                <Icon
-                  name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                  size="sm"
-                  tone={isSelected ? 'selection-control' : 'muted'}
-                  style={{ marginRight: 10 }}
-                />
-                <View className="flex-1">
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-sm font-bold tracking-tight"
-                  >
-                    {option.durationDays ? `${option.durationDays} days` : option.name}
-                  </Text>
-                  {perDay ? (
-                    <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-0.5">
-                      about {perDay} a day
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-
-              <PriceTag price={price} size="small" align="right" hideNote />
+            <View className="mt-2">
+              <PriceTag price={price} size="small" hideNote />
             </View>
 
             {!option.isAvailable && option.unavailableReason ? (
               <UnavailableNote reason={option.unavailableReason} />
             ) : null}
-          </TouchableOpacity>
+          </ChoiceCard>
         );
       })}
     </View>

@@ -11,6 +11,7 @@ import { isIntegrationError } from '@/lib/integrations/errors';
 import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /**
  * Sign in with an email address and a password.
@@ -173,17 +174,14 @@ export default function LoginScreen() {
         <View className="px-6 pt-5">
           {/* Without this the member meets a sign-in screen with no idea why. */}
           {signOutReason === 'inactivity' ? (
-            <View
-              accessibilityRole="alert"
-              className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-6"
-            >
+            <Card variant="inset" className="mb-6" accessibilityRole="alert">
               <Text className="text-sm font-bold text-content-primary">
                 You were signed out to keep your account safe
               </Text>
               <Text className="text-xs text-content-muted mt-1 leading-relaxed">
                 Diaspora signed you out after a period without activity. Sign in again to carry on.
               </Text>
-            </View>
+            </Card>
           ) : null}
 
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>

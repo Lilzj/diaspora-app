@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { StatusBadge } from '@/components/financial';
@@ -22,6 +22,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { presentCampaignStatus } from '@/lib/domain/monetization-catalog';
 import { describeObjective, describePlacements } from './CampaignBuilder';
 import type { Campaign } from '@/types/monetization-gaps';
+import { Card } from '@/components/Card';
 
 export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress: () => void }) {
   const { tokens } = useTheme();
@@ -47,14 +48,11 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
     .join('. ');
 
   return (
-    <TouchableOpacity
+    <Card
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={spoken}
       accessibilityHint="Opens the campaign so you can manage it."
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
     >
       <View className="flex-row items-start justify-between mb-2">
         <View className="flex-1 mr-3">
@@ -107,7 +105,7 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
           </Text>
         </View>
       ) : null}
-    </TouchableOpacity>
+    </Card>
   );
 }
 
@@ -127,14 +125,12 @@ export function CampaignBudgetPanel({ campaign }: { campaign: Campaign }) {
       : 0;
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="text"
       accessibilityLabel={`Budget ${pricing.describe(campaign.budget)}. Spent ${pricing.describe(
         campaign.spend
       )}. Left ${pricing.describe(campaign.remaining)}.`}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
     >
       <View
         accessibilityElementsHidden
@@ -171,6 +167,6 @@ export function CampaignBudgetPanel({ campaign }: { campaign: Campaign }) {
           className="h-full rounded-full"
         />
       </View>
-    </View>
+    </Card>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
@@ -17,6 +17,7 @@ import {
   type KnowledgeCountrySummary,
 } from '@/lib/api/knowledge-countries-api';
 import type { PublicCreator } from '@/types/creator-economy';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Knowledge Hub, "Contributors" tab
@@ -159,7 +160,7 @@ export default function KnowledgeContributorsScreen() {
 
         {/* Real figures for the chosen country, from the statistics route */}
         {selectedCountryCode ? (
-          <View className="bg-surface-card rounded-3xl border border-subtle p-5 mb-5">
+          <Card padding="lg" className="mb-5">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
               {countryFlagEmoji(selectedCountryCode)} {selectedCountryCode} · Knowledge
             </Text>
@@ -199,7 +200,7 @@ export default function KnowledgeContributorsScreen() {
                 </Text>
               </View>
             ) : null}
-          </View>
+          </Card>
         ) : null}
 
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
@@ -266,10 +267,9 @@ function CountryRow({ country }: { country: KnowledgeCountrySummary }) {
   const flag = countryFlagEmoji(country.countryCode);
 
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-2.5"
       onPress={() => router.push(`/country/${country.countryCode}`)}
-      activeOpacity={0.9}
-      className="bg-surface-card rounded-2xl border border-subtle p-4 mb-2.5"
       accessibilityRole="button"
       accessibilityLabel={`Open the ${country.displayName} country page`}
     >
@@ -289,7 +289,7 @@ function CountryRow({ country }: { country: KnowledgeCountrySummary }) {
         <Figure value={country.categoryCount} label="Categories" />
         <Figure value={country.directoryViews} label="Views" />
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }
 

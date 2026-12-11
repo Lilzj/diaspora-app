@@ -28,6 +28,7 @@ import { ListState } from '@/components/ListState';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { describeRange } from '@/lib/analytics/time-range';
+import { Card } from '@/components/Card';
 
 type Scope = 'mine' | 'favorites';
 
@@ -117,13 +118,7 @@ export default function SavedReportsScreen() {
             testID: 'analytics-empty-no-data',
           }}
         >
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border overflow-hidden"
-          >
+          <Card padding="none" className="overflow-hidden">
             {reports.map((report, index) => (
               <View
                 key={report.reportId}
@@ -194,7 +189,7 @@ export default function SavedReportsScreen() {
                 ) : null}
               </View>
             ))}
-          </View>
+          </Card>
         </ListState>
       </ScrollEndScrollView>
     </SafeAreaView>

@@ -34,6 +34,7 @@ import type {
   MapErrorKind,
 } from '@/types/maps';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LOCATION PERMISSION — §5
@@ -66,14 +67,7 @@ export function LocationPermissionCard({
   const copy = permissionCopy(permission, error);
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-3xl border p-5"
-      testID="location-permission-card"
-    >
+    <Card padding="lg" testID="location-permission-card">
       <View className="flex-row items-center mb-2">
         <View
           style={{ backgroundColor: tokens.color.neutral[100] }}
@@ -145,7 +139,7 @@ export function LocationPermissionCard({
           a fixed development value.
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -274,15 +268,12 @@ export function MapErrorState({
           : null;
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="alert"
       accessibilityLabel={`${copy.title}. ${copy.body}`}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className={`rounded-3xl border items-center ${compact ? 'p-4' : 'p-6'}`}
+      padding={compact ? 'md' : 'xl'}
+      className="items-center"
       testID={`map-error-${kind}`}
     >
       <Icon name="cloud-offline-outline" size={compact ? 'sm' : 'lg'} tone="muted" />
@@ -304,7 +295,7 @@ export function MapErrorState({
           <PrimaryButton label={action.label} onPress={action.onPress} icon={action.icon} />
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 

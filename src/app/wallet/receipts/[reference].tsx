@@ -37,6 +37,7 @@ import { useGivingHistory } from '@/hooks/financial';
 import { presentGivingStatus } from '@/lib/domain/financial-status';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { formatRelativeTime } from '@/utils/format';
+import { Card } from '@/components/Card';
 
 export default function ReceiptScreen() {
   const { tokens } = useTheme();
@@ -170,10 +171,7 @@ export default function ReceiptScreen() {
 
         <StatusBanner status={status} detail={null} />
 
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-4 mt-4"
-        >
+        <Card className="mt-4">
           <ReviewDetailRow label="Reference" value={reference} />
           <ReviewDetailRow label="Given" value={formatRelativeTime(createdAt)} />
           {completedAt ? <ReviewDetailRow label="Confirmed" value={formatRelativeTime(completedAt)} /> : null}
@@ -181,13 +179,10 @@ export default function ReceiptScreen() {
             <ReviewDetailRow label="Kind" value={record.contribution.kind.replace(/([A-Z])/g, ' $1').trim()} />
           ) : null}
           {isAnonymous ? <ReviewDetailRow label="Visibility" value="Anonymous" icon="eye-off-outline" /> : null}
-        </View>
+        </Card>
 
         {message ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-4"
-          >
+          <Card className="mt-4">
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
@@ -197,7 +192,7 @@ export default function ReceiptScreen() {
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-medium leading-relaxed">
               {message}
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         {/* The payment behind a monetary gift, when there is one to look at. */}

@@ -47,6 +47,7 @@ import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-ac
 import { formatPoints } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorReferral } from '@/types/creator-economy';
+import { Card } from '@/components/Card';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_REFERRALS: CreatorReferral[] = [];
@@ -203,15 +204,11 @@ export default function CreatorReferralsScreen() {
             </View>
 
             {/* ── Where the points land ────────────────────────────────────── */}
-            <Pressable
+            <Card
+              className="flex-row items-center mb-6"
               accessibilityRole="button"
               accessibilityLabel="Open your rewards to see your points balance"
               onPress={() => router.push('/creator/rewards')}
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="flex-row items-center rounded-2xl border p-4 mb-6"
             >
               <Icon name="sparkles-outline" size="xs" tone="secondary" />
               <Text
@@ -221,7 +218,7 @@ export default function CreatorReferralsScreen() {
                 Referral points land in your rewards balance
               </Text>
               <Icon name="chevron-forward" size="xs" tone="muted" />
-            </Pressable>
+            </Card>
           </View>
         ) : null,
       }}

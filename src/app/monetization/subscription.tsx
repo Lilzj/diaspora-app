@@ -38,6 +38,7 @@ import { presentSubscriptionStatus } from '@/lib/domain/financial-status';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { Card } from '@/components/Card';
 
 export default function SubscriptionScreen() {
   const { tokens } = useTheme();
@@ -210,7 +211,8 @@ export default function SubscriptionScreen() {
             ) : null}
 
             {/* The plan itself. */}
-            <View
+            <Card
+              padding="lg"
               accessible
               accessibilityRole="summary"
               accessibilityLabel={[
@@ -225,8 +227,6 @@ export default function SubscriptionScreen() {
               ]
                 .filter(Boolean)
                 .join(' ')}
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-3xl border p-5"
             >
               <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold uppercase tracking-widest">
                 Your plan
@@ -268,7 +268,7 @@ export default function SubscriptionScreen() {
                   <Row label="Renewed" value={`${subscription.renewalCount} times`} />
                 ) : null}
               </View>
-            </View>
+            </Card>
 
             {/* Limits and how much of them is used. Ceiling real, usage not. */}
             {entitlements.limits.length > 0 ? (
@@ -300,10 +300,7 @@ export default function SubscriptionScreen() {
             </View>
 
             <MonetizationSection title="Manage">
-              <View
-                style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                className="rounded-2xl border overflow-hidden"
-              >
+              <Card padding="none" className="overflow-hidden">
                 <MonetizationRow
                   icon="swap-horizontal-outline"
                   label="Change plan"
@@ -324,7 +321,7 @@ export default function SubscriptionScreen() {
                   onPress={() => router.push('/monetization/plans')}
                   isLast
                 />
-              </View>
+              </Card>
 
               {!subscription.cancelAtPeriodEnd ? (
                 <TouchableOpacity

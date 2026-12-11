@@ -31,6 +31,7 @@
 
 import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
 import { useTheme } from '@/design-system';
@@ -133,12 +134,7 @@ export function TestSubjectPicker({
       </ScrollView>
 
       {context ? (
-        <View
-          className="mt-3 rounded-lg p-3"
-          style={{ backgroundColor: tokens.color.surface.card,
-            borderWidth: 1,
-            borderColor: tokens.color.surface.border }}
-        >
+        <Card padding="sm" className="mt-3">
           <View className="mb-1 flex-row items-center">
             <Icon name={context.isObservable ? 'eye-outline' : 'help-circle-outline'} size="xs" tone="secondary" />
             <Text className="ml-1 text-xs font-medium" style={{ color: tokens.color.text.primary }}>
@@ -156,7 +152,7 @@ export function TestSubjectPicker({
               Diaspora can check: {context.answers.map(checkLabel).join(', ')}
             </Text>
           ) : null}
-        </View>
+        </Card>
       ) : null}
     </View>
   );

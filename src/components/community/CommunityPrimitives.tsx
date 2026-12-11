@@ -22,7 +22,7 @@
 // stylesheet, and nothing caps text scaling.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { useTheme } from '@/design-system';
@@ -36,6 +36,7 @@ import type { Money } from '@/types/financial';
 import type { Sourced } from '@/types/community-advanced';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
 import { Icon, type IconTone } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Media
@@ -299,10 +300,7 @@ export function Stat({
   const source = money?.source ?? value.source;
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="flex-1 rounded-2xl border p-3.5"
-    >
+    <Card padding="sm" className="flex-1">
       {icon ? (
         <Icon name={icon as never} size="xs" tone="muted" style={{ marginBottom: 6 }} />
       ) : null}
@@ -335,7 +333,7 @@ export function Stat({
           <VerifiedFigure />
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -404,117 +402,12 @@ export function Section({
 }
 
 /**
- * Style properties that position the card *within its parent*, as opposed to
- * describing the card's own surface.
- *
- * The distinction matters because a pressable card is two elements: a
- * `Pressable` wrapper and the `View` that draws the surface. These belong on
- * the wrapper — it is the box the parent's layout actually sees. Everything
- * else belongs on the View.
+ * The card is the shared `Card` since Wave 2g (VI-016, VI-028): 16 px corners and
+ * the `line` edge, like every card in the app. Until then this module drew its
+ * own, at 24 px. The layout fix for VI-090 went with it: a pressable card is one
+ * `Pressable` with a plain style, so its width and margins reach the screen.
  */
-const LAYOUT_KEYS = new Set([
-  'width', 'height', 'minWidth', 'maxWidth', 'minHeight', 'maxHeight', 'aspectRatio',
-  'margin', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight',
-  'marginStart', 'marginEnd', 'marginHorizontal', 'marginVertical',
-  'flex', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf',
-  'position', 'top', 'bottom', 'left', 'right', 'start', 'end', 'zIndex',
-]);
-
-/**
- * `CreatorPrimitives.CreatorCard` next door renders `onPress ? Pressable : View`
- * as a *single* element, so there is no inner box for a style to land on by
- * mistake. This card keeps its separate surface View, and since 8 Dec 2026 its
- * layout sits on a plain wrapping View rather than on the Pressable (see the
- * comment at the bottom of `Card`).
- */
-
-export function Card({
-  children,
-  onPress,
-  accessibilityLabel,
-  accessibilityHint,
-  style,
-}: {
-  children: React.ReactNode;
-  onPress?: () => void;
-  accessibilityLabel?: string;
-  accessibilityHint?: string;
-  style?: ViewStyle;
-}) {
-  const { tokens } = useTheme();
-  const [pressed, setPressed] = useState(false);
-
-  /**
-   * `style` used to go entirely on the inner View, which put the card's width
-   * on the wrong element whenever `onPress` was set: the `Pressable` around it
-   * had no width of its own, so a parent laying out its children saw a box
-   * sized to its *content*.
-   *
-   * On the community-life hub that produced a two-column grid of slivers —
-   * `width: '48%'` resolved against a parent that was itself content-sized, so
-   * every tile collapsed to the width of one character and each label wrapped
-   * down the screen a letter at a time.
-   *
-   * Fixed widths appeared to work, but only by accident: a 240-wide inner View
-   * makes the content-sized Pressable 240 wide, so the number arrived at the
-   * parent by a route that happened to agree. Percentages have no such luck,
-   * and margins were quietly wrong everywhere — applied inside the card's own
-   * border rather than between cards.
-   */
-  const layout: Record<string, unknown> = {};
-  const surface: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(style ?? {})) {
-    (LAYOUT_KEYS.has(key) ? layout : surface)[key] = value;
-  }
-
-  const inner = (
-    <View
-      style={[
-        {
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-        },
-        surface as ViewStyle,
-        // Fill the wrapper, which is what now carries the width and height.
-        // Without this a card given a fixed height would draw its surface only
-        // as tall as its text.
-        onPress ? { flexGrow: 1 } : (layout as ViewStyle),
-      ]}
-      className="rounded-2xl border p-4"
-    >
-      {children}
-    </View>
-  );
-
-  if (!onPress) return inner;
-
-  /*
-   * The layout goes on a plain View around the Pressable, and the Pressable's
-   * style is a plain object. Handing the layout to the Pressable through a style
-   * *function* (`style={({ pressed }) => [layout, …]}`) did not survive on
-   * device: the Community Life hub's tiles, meant to be a two-column grid with
-   * 12 px between rows, rendered as wide as their labels with the rows touching
-   * (visual audit VI-090, 8 Dec 2026) — the rendering of a layout that never
-   * arrived, most likely dropped by NativeWind's wrapper around Pressable. A
-   * static style on a View has no such path to fall through, and the pressed
-   * feedback is the same 0.7 opacity, kept in state.
-   */
-  return (
-    <View style={layout as ViewStyle}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityHint={accessibilityHint}
-        onPress={onPress}
-        onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
-        style={{ flexGrow: 1, opacity: pressed ? 0.7 : 1 }}
-      >
-        {inner}
-      </Pressable>
-    </View>
-  );
-}
+export { Card } from '@/components/Card';
 
 /**
  * The primary action button.
@@ -590,12 +483,13 @@ export function InlineRefusal({ reason, icon = 'information-circle-outline' }: {
   const { tokens } = useTheme();
 
   return (
-    <View
+    <Card
+      variant="elevated"
+      padding="sm"
+      className="flex-row items-start"
       accessible
       accessibilityRole="text"
       accessibilityLabel={reason}
-      style={{ backgroundColor: tokens.color.surface.elevated }}
-      className="flex-row items-start rounded-xl p-3"
     >
       <Icon name={icon as never} size="xs" tone="muted" style={{ marginTop: 1 }} />
       <Text
@@ -604,7 +498,7 @@ export function InlineRefusal({ reason, icon = 'information-circle-outline' }: {
       >
         {reason}
       </Text>
-    </View>
+    </Card>
   );
 }
 

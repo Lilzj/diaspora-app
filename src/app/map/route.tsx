@@ -50,6 +50,7 @@ import { trackMapsEvent, trackRoutePlanned } from '@/lib/maps/analytics';
 import { openExternalDirections } from '@/lib/maps/external-navigation';
 import type { GeoPoint, MapViewport, Route, TravelMode } from '@/types/maps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function RoutePlanningScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -232,13 +233,7 @@ export default function RoutePlanningScreen() {
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
         {/* ── Endpoints ──────────────────────────────────────────────────── */}
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3">
           <View className="flex-row items-center mb-2.5">
             <View
               style={{ backgroundColor: tokens.color.success.default, width: 9, height: 9 }}
@@ -280,7 +275,7 @@ export default function RoutePlanningScreen() {
               {destination.label}
             </Text>
           </View>
-        </View>
+        </Card>
 
         {/* ── Mode ───────────────────────────────────────────────────────── */}
         <TravelModeSwitcher
@@ -351,13 +346,7 @@ export default function RoutePlanningScreen() {
 
         {/* ── Transit itinerary — §16 ────────────────────────────────────── */}
         {selectedRoute && selectedRoute.travelMode === 'transit' ? (
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-4 mt-3"
-          >
+          <Card className="mt-3">
             <Text
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest mb-3"
@@ -365,18 +354,12 @@ export default function RoutePlanningScreen() {
               Your journey
             </Text>
             <TransitItinerary route={selectedRoute} />
-          </View>
+          </Card>
         ) : null}
 
         {/* ── Steps ──────────────────────────────────────────────────────── */}
         {selectedRoute && selectedRoute.travelMode !== 'transit' ? (
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-4 mt-3"
-          >
+          <Card className="mt-3">
             <Pressable
               onPress={() => setShowSteps((open) => !open)}
               accessibilityRole="button"
@@ -398,7 +381,7 @@ export default function RoutePlanningScreen() {
                 <RouteInstructionList route={selectedRoute} />
               </View>
             ) : null}
-          </View>
+          </Card>
         ) : null}
 
         {/* ── Actions ────────────────────────────────────────────────────── */}

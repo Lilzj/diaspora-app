@@ -8,7 +8,7 @@ import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
 import { placeOf } from '@/lib/platform/listing-place';
 import { JOB_TYPE_LABELS, describeSalary, describeSchedule, lastOpenDay, placesLeftLabel } from '@/lib/api/job-detail-api';
-import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface JobCardProps {
   /** The card every job list sends: `GET /jobs`, an employer's jobs, similar jobs. */
@@ -191,22 +191,11 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
   // Featured/Carousel View Layout
   if (variant === 'featured') {
     return (
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        className="w-[280px] bg-surface-card rounded-2xl p-4 mr-4 border border-subtle"
-        style={{
-          shadowColor: fixedColours.black,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.08,
-          shadowRadius: 8,
-          elevation: 3,
-        }}
-      >
+      <Card onPress={handlePress} className="w-[280px] mr-4">
         <View className="flex-row justify-between items-start mb-2">
-          <View className="bg-surface-background px-2 py-1 rounded-lg border border-faint">
+          <Card variant="inset" padding="none" className="px-2 py-1">
             <Text className="text-[11px] font-bold text-content-muted uppercase">{employmentType}</Text>
-          </View>
+          </Card>
           <TouchableOpacity
             onPress={handleSaveToggle}
             accessibilityRole="button"
@@ -249,24 +238,13 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
           <Text className="text-base font-bold text-primary-500">{getSalaryDisplay()}</Text>
           <Text className="text-[11px] text-content-faint font-bold">{getDaysRemaining()}</Text>
         </View>
-      </TouchableOpacity>
+      </Card>
     );
   }
 
   // standard List View layout
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.9}
-      className="bg-surface-card rounded-[24px] p-5 mb-4 border border-subtle"
-      style={{
-        shadowColor: fixedColours.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 1,
-      }}
-    >
+    <Card onPress={handlePress} padding="lg" className="mb-4">
       {/* Top row: Job type & Expiry countdown & Save icon */}
       <View className="flex-row items-center justify-between mb-3.5">
         <View className="flex-row items-center">
@@ -352,6 +330,6 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
           />
         </View>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 });

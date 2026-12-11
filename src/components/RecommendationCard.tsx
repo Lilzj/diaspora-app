@@ -44,6 +44,7 @@ import {
 import type { Recommendation } from '@/types/recommendations';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from './Icon';
+import { Card } from '@/components/Card';
 
 export interface RecommendationCardProps {
   item: Recommendation;
@@ -111,9 +112,9 @@ export function RecommendationCard({
   const body = (
     <>
       <View className="flex-row items-start justify-between mb-2">
-        <View className="bg-surface-background px-2 py-1 rounded-lg border border-faint">
+        <Card variant="inset" padding="none" className="px-2 py-1">
           <Text className="text-[11px] font-bold text-content-muted uppercase">{typeLabel}</Text>
-        </View>
+        </Card>
 
         {onDismiss ? (
           <TouchableOpacity

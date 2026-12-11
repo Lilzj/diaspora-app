@@ -38,6 +38,7 @@ import { Input } from '@/components/Input';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { TestSubjectPicker } from '@/components/automation';
 import { useTheme } from '@/design-system';
@@ -696,13 +697,7 @@ function AddConditionMenu({
   }
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-      }}
-      className="rounded-2xl border p-3"
-    >
+    <Card padding="sm">
       {conditions.map((definition) => (
         <Pressable
           key={definition.key}
@@ -740,7 +735,7 @@ function AddConditionMenu({
           Cancel
         </Text>
       </Pressable>
-    </View>
+    </Card>
   );
 }
 
@@ -850,14 +845,10 @@ function ArrivalPrivacyNote({ isOn }: { isOn: boolean }) {
   const { tokens } = useTheme();
 
   return (
-    <View
-      accessible
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.surface.border }}
-      className="rounded-2xl border p-3 mt-3"
-    >
+    <Card accessible padding="sm" className="mt-3">
       <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold leading-relaxed">
         {isOn ? 'Diaspora already uses your location while it is open, for your arrival automations.' : ARRIVAL_PRIVACY_NOTE}
       </Text>
-    </View>
+    </Card>
   );
 }

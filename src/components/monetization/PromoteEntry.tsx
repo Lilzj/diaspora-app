@@ -21,9 +21,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
+import { Card } from '@/components/Card';
 import { useSubjectPromotion } from '@/hooks/monetization';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PROMOTION_TARGETS, type PromotionTargetKey } from '@/types/monetization';
@@ -71,21 +72,13 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
           ? 'It ends today.'
           : `${days} ${days === 1 ? 'day' : 'days'} left.`;
 
+    // Promoted or ending soon is said by the icon and the word, not by a tinted card.
     return (
-      <TouchableOpacity
+      <Card
         onPress={() => router.push(`/monetization/promotions/${promotion.active!.placementId}`)}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`This ${target.noun} is promoted. ${kind.label}. ${timing} Tap to manage the promotion.`}
-        style={{
-          backgroundColor: promotion.isExpiringSoon
-            ? tokens.color.warning.surface
-            : tokens.color.success.surface,
-          borderColor: promotion.isExpiringSoon
-            ? `${tokens.color.warning.default}44`
-            : `${tokens.color.success.default}33`,
-        }}
-        className="flex-row items-center rounded-2xl border p-4"
+        className="flex-row items-center"
       >
         <Icon
           name={promotion.isExpiringSoon ? 'alarm-outline' : 'checkmark-circle'}
@@ -111,20 +104,18 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
         </View>
 
         <Icon name="chevron-forward" size="xs" tone="muted" />
-      </TouchableOpacity>
+      </Card>
     );
   }
 
   // ── Not promoted ───────────────────────────────────────────────────────────
   return (
-    <TouchableOpacity
+    <Card
       onPress={open}
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={`${target.verb} this ${target.noun}. ${target.benefit}`}
       accessibilityHint="Opens the promotion options with prices."
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.primary[500] }}
-      className="flex-row items-center rounded-2xl border p-4"
+      className="flex-row items-center"
     >
       <View
         style={{ backgroundColor: tokens.color.neutral[100] }}
@@ -146,6 +137,6 @@ export function PromoteEntry({ target: targetKey, subjectId, title, isOwner }: P
       </View>
 
       <Icon name="chevron-forward" size="xs" tone="primary" />
-    </TouchableOpacity>
+    </Card>
   );
 }

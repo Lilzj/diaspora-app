@@ -5,7 +5,7 @@
 // Diaspora platform admins and each says so ("Posted by Diaspora platform admin").
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -15,6 +15,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import { useOfficialNotices } from '@/hooks/country-intelligence';
 import type { OfficialNoticeCardResponse } from '@/types/country-intelligence';
+import { Card } from '@/components/Card';
 
 const SEVERITY_TONE: Record<string, string> = {
   Critical: 'bg-surface-muted text-error-default',
@@ -68,11 +69,11 @@ export default function NoticesScreen() {
 
 function NoticeCard({ notice }: { notice: OfficialNoticeCardResponse }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-3"
       onPress={() => router.push(`/intelligence/notice/${notice.officialNoticeId}` as never)}
       accessibilityRole="button"
       accessibilityLabel={notice.title}
-      className="bg-surface-card border border-faint rounded-2xl p-4 mb-3"
     >
       <View className="flex-row items-center flex-wrap mb-1.5">
         <Text
@@ -105,6 +106,6 @@ function NoticeCard({ notice }: { notice: OfficialNoticeCardResponse }) {
           compact
         />
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { Card } from '@/components/Card';
 
 export default function CommunityGuidelinesScreen() {
   return (
@@ -12,16 +13,16 @@ export default function CommunityGuidelinesScreen() {
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} activeTab="profile">
         
         {/* Core Premise */}
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-4">
+        <Card padding="lg" className="mb-4">
           <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest mb-2">Our Foundation</Text>
           <Text className="text-xl font-bold text-content-primary tracking-tight mb-3">Community-First Trust</Text>
           <Text className="text-xs text-content-tertiary leading-relaxed">
             Diaspora is a private, trusted environment for individuals living outside their country of origin. We are not a general-purpose social network. Every interaction here should support fellow expats and maintain local safety.
           </Text>
-        </View>
+        </Card>
 
         {/* Quality Guidelines Sections */}
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-4 gap-4">
+        <Card padding="lg" className="mb-4 gap-4">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1">Publishing Standards</Text>
 
           <View className="border-b border-faint pb-3">
@@ -51,10 +52,10 @@ export default function CommunityGuidelinesScreen() {
               Comments must remain respectful. Spamming, advertising, harassment, or spreading false information in reviews will degrade your trust rating and suspend comments capability.
             </Text>
           </View>
-        </View>
+        </Card>
 
         {/* Scam & Spam Protections */}
-        <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mb-4">
+        <Card variant="inset" padding="lg" className="mb-4">
           <Text className="text-xs font-bold text-primary-600 uppercase tracking-widest mb-2">Scam Prevention Rules</Text>
           <Text className="text-xs text-content-secondary leading-relaxed mb-3">
             To prevent fraud, Diaspora runs automated checking processes:
@@ -64,10 +65,10 @@ export default function CommunityGuidelinesScreen() {
             <Text className="text-[11px] text-content-tertiary">• Always hire local providers with Verified badges.</Text>
             <Text className="text-[11px] text-content-tertiary">• Reuse of cover photos across different listings will trigger fraud flags.</Text>
           </View>
-        </View>
+        </Card>
 
         {/* Consequences of Violations */}
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-10">
+        <Card padding="lg" className="mb-10">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Policy Enforcement</Text>
           <Text className="text-sm font-bold text-content-primary mb-3">Consequences of Violations</Text>
           
@@ -96,7 +97,7 @@ export default function CommunityGuidelinesScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </Card>
 
         <View className="h-24" />
       </ScrollEndScrollView>

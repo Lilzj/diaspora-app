@@ -11,6 +11,7 @@ import type { HousingDetails } from '@/components/screens/housing-create/useHous
 import type { HousingLocation } from '@/components/screens/housing-create/useHousingLocation';
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface ReviewStepProps {
   catalogue: HousingCatalogue;
@@ -29,7 +30,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
 
   return (
     <View className="pb-8">
-      <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-6">
+      <Card variant="inset" className="mb-6">
         <View className="flex-row items-center justify-between mb-3">
           {/*
             Was "🤖 Smart AI Evaluator" with a button reading "Evaluate
@@ -50,7 +51,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
         )}
 
         {checklist ? (
-          <View className="bg-surface-muted border border-subtle p-3 rounded-xl">
+          <Card variant="inset" padding="sm">
             <Text className="text-xs font-medium text-content-secondary leading-relaxed mb-5">Checklist for this listing</Text>
             {checklist.map((line) => (
               <View key={line.text} className="flex-row items-start gap-1">
@@ -62,18 +63,18 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
               This is a check of what you have filled in on this screen. Diaspora does not estimate rents and cannot tell
               you what similar homes charge.
             </Text>
-          </View>
+          </Card>
         ) : (
           <Text className="text-xs text-content-muted font-semibold italic leading-relaxed">
             Tap Check listing to see what is still missing before this can be published. Diaspora does not estimate rents.
           </Text>
         )}
-      </View>
+      </Card>
 
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Housing Card Preview</Text>
       
       {/* Simulated Card design */}
-      <View className="bg-surface-card border border-line rounded-2xl overflow-hidden shadow-sm mb-4">
+      <Card padding="none" className="overflow-hidden mb-4">
         <View className="bg-surface-muted h-36 justify-center items-center">
           <Text className="text-xs font-semibold text-content-muted">Image Cover Placeholder</Text>
         </View>
@@ -111,7 +112,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
             </View>
           </View>
         </View>
-      </View>
+      </Card>
     </View>
   );
 }

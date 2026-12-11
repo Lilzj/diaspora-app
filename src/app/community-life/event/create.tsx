@@ -44,6 +44,7 @@ import {
   isEventCommunityForbidden,
   postableCommunities,
 } from '@/lib/community/event-posting';
+import { Card } from '@/components/Card';
 
 /** The six steps, by the name each one is headed with. */
 const STEPS = ['Category', 'Details', 'Date & Time', 'Location', 'Contact & Pricing', 'Preview & Publish'] as const;
@@ -642,10 +643,7 @@ export default function CreateEventScreen() {
           <Text className="text-xs text-content-faint font-semibold mt-3">Publishing Community Event...</Text>
         </View>
       ) : (
-        <KeyboardAvoidingView
-          behavior="padding"
-          className="flex-1"
-        >
+        <KeyboardAvoidingView behavior="padding" className="flex-1">
           <ScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           
           {/* STEP 1: CATEGORY */}
@@ -779,7 +777,7 @@ export default function CreateEventScreen() {
               </View>
 
               {/* Recurring Event toggle with future-ready indicator */}
-              <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-2">
+              <Card variant="inset" className="mt-2">
                 <View className="flex-row justify-between items-center">
                   <View className="flex-1 mr-3">
                     <Text className="text-xs font-bold text-content-secondary">Repeats</Text>
@@ -805,7 +803,7 @@ export default function CreateEventScreen() {
                     className="border-t border-subtle mt-3 pt-3"
                   />
                 )}
-              </View>
+              </Card>
             </View>
           )}
 
@@ -853,7 +851,7 @@ export default function CreateEventScreen() {
                 event time is worse than a default that is at least stated. So
                 it is stated, and it can be changed.
               */}
-              <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-2">
+              <Card variant="inset" className="mt-2">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-1">
                   Times are saved in
                 </Text>
@@ -943,7 +941,7 @@ export default function CreateEventScreen() {
                     </View>
                   </View>
                 )}
-              </View>
+              </Card>
 
               <View>
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Address Line</Text>
@@ -1000,7 +998,7 @@ export default function CreateEventScreen() {
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
                   Is there anything to pay at the door?
                 </Text>
-                <View className="bg-surface-background border border-subtle rounded-xl p-4 flex-row items-center justify-between">
+                <Card variant="inset" className="flex-row items-center justify-between">
                   <Text className="text-xs font-bold text-content-strong">
                     {formData.isFree ? 'Free entry' : 'Pay on the door'}
                   </Text>
@@ -1009,7 +1007,7 @@ export default function CreateEventScreen() {
                     onValueChange={(charge) => updateField('isFree', !charge)}
                     accessibilityLabel="Charge on the door"
                   />
-                </View>
+                </Card>
                 <Text className="text-[11px] text-content-faint font-medium mt-1.5 leading-relaxed">
                   Diaspora does not handle event payments, so an amount cannot be listed here —
                   put the price in the description and collect it yourself.
@@ -1045,7 +1043,7 @@ export default function CreateEventScreen() {
               </View>
 
               {/* Post in community — optional, set at creation only. */}
-              <View className="bg-surface-card rounded-3xl border border-subtle p-4">
+              <Card>
                 <Text className="text-sm font-bold text-content-primary">Post in community</Text>
                 {formData.isRecurring ? (
                   <Text className="text-xs text-content-muted font-semibold mt-1">
@@ -1073,10 +1071,10 @@ export default function CreateEventScreen() {
                     ))}
                   </View>
                 )}
-              </View>
+              </Card>
 
               {/* Card Preview Layout */}
-              <View className="bg-surface-card rounded-3xl border border-subtle overflow-hidden shadow-md p-4">
+              <Card className="overflow-hidden">
                 <View className="h-32 bg-subtle rounded-2xl overflow-hidden justify-center items-center">
                   <Icon name="sparkles" size="md" tone="faint" />
                   <Text className="text-[11px] text-content-muted font-bold mt-1 uppercase">Image Preview Available</Text>
@@ -1118,7 +1116,7 @@ export default function CreateEventScreen() {
                   ) : null}
                   <Text className="text-[11px] font-bold text-success-default uppercase mt-2">{formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}</Text>
                 </View>
-              </View>
+              </Card>
             </View>
           )}
          </ScrollView>

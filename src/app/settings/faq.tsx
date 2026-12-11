@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 
@@ -27,6 +27,7 @@ import {
   POINTS_CAN_CONVERT,
   XP_IS_NOT_MONEY,
 } from '@/lib/platform/reward-copy';
+import { Card } from '@/components/Card';
 
 interface Question {
   q: string;
@@ -169,18 +170,14 @@ export default function FaqScreen() {
             {group.questions.map((item) => {
               const isOpen = open === item.q;
               return (
-                <Pressable
+                <Card
+                  className="mb-2"
                   key={item.q}
                   onPress={() => setOpen(isOpen ? null : item.q)}
                   accessibilityRole="button"
                   accessibilityState={{ expanded: isOpen }}
                   accessibilityLabel={item.q}
                   accessibilityHint={isOpen ? 'Collapses the answer' : 'Shows the answer'}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                  }}
-                  className="rounded-2xl border p-4 mb-2"
                 >
                   <View className="flex-row items-start">
                     <Text
@@ -200,7 +197,7 @@ export default function FaqScreen() {
                       {item.a}
                     </Text>
                   ) : null}
-                </Pressable>
+                </Card>
               );
             })}
           </View>

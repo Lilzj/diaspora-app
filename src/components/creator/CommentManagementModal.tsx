@@ -62,9 +62,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { View, Text } from 'react-native';
+import { Text } from 'react-native';
 import { Sheet } from '@/components/overlays/AppModal';
 import { UnifiedContentItem } from '@/types/creator';
+import { Card } from '@/components/Card';
 
 interface CommentManagementModalProps {
   item: UnifiedContentItem | null;
@@ -85,7 +86,7 @@ export const CommentManagementModal: React.FC<CommentManagementModalProps> = ({ 
       scrollable={false}
       testID="comment-management-sheet"
     >
-      <View className="bg-surface-background border border-subtle rounded-2xl p-5">
+      <Card variant="inset" padding="lg">
         <Text className="text-sm font-bold text-content-primary mb-2">
           Diaspora cannot load the comments on this item
         </Text>
@@ -100,7 +101,7 @@ export const CommentManagementModal: React.FC<CommentManagementModalProps> = ({ 
           Comments on a guide, event or post are real and work normally: open the item in the community and
           the discussion under it is live, including replying and reporting.
         </Text>
-      </View>
+      </Card>
     </Sheet>
   );
 };

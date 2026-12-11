@@ -10,6 +10,7 @@ import { View, Text } from 'react-native';
 import type { ConversationTrustProfile } from '@/types/conversation';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 interface Props {
   trust: ConversationTrustProfile;
@@ -35,7 +36,7 @@ function StarRating({ rating }: { rating: number }) {
 
 export function TrustBanner({ trust, displayName }: Props) {
   return (
-    <View className="mx-4 mb-3 bg-surface-muted border border-subtle rounded-2xl p-4">
+    <Card variant="inset" className="mx-4 mb-3">
       {/* Header Row */}
       <View className="flex-row items-center mb-3">
         {trust.isVerified && (
@@ -84,6 +85,6 @@ export function TrustBanner({ trust, displayName }: Props) {
           </View>
         )}
       </View>
-    </View>
+    </Card>
   );
 }

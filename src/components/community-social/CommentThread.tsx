@@ -90,6 +90,7 @@ import { ReactionBar } from './ReactionBar';
 import { relativeTime } from './labels';
 import { useAuthStore } from '@/store/auth';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /** Pixels of indent per level of `renderedDepth`. Six levels, capped by the server. */
 const INDENT_STEP = 14;
@@ -340,7 +341,7 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
   }, [draft, onPost]);
 
   return (
-    <View className="bg-surface-card p-3.5 rounded-2xl border border-subtle mb-4">
+    <Card padding="sm" className="mb-4">
       <Input
         accessibilityLabel="Write a comment"
         placeholder="Share your thoughts or ask a question…"
@@ -369,7 +370,7 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
       {error ? (
         <Text className="text-[11px] font-bold text-error-default mt-2">{error}</Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -379,11 +380,11 @@ function ThreadLoading() {
     <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading comments">
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {[0, 1, 2].map((row) => (
-          <View key={row} className="bg-surface-background rounded-2xl p-4 mb-3 border border-faint">
+          <Card variant="inset" className="mb-3" key={row}>
             <Skeleton width="35%" height={12} className="mb-2" />
             <Skeleton width="90%" height={14} className="mb-1.5" />
             <Skeleton width="60%" height={14} />
-          </View>
+          </Card>
         ))}
       </View>
     </View>
@@ -392,7 +393,7 @@ function ThreadLoading() {
 
 function ThreadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <View className="bg-surface-background rounded-2xl p-4 border border-faint items-center">
+    <Card variant="inset" className="items-center">
       <Text className="text-xs font-bold text-content-strong">
         We could not load the discussion
       </Text>
@@ -407,7 +408,7 @@ function ThreadError({ message, onRetry }: { message: string; onRetry: () => voi
         fullWidth={false}
         className="mt-3"
       />
-    </View>
+    </Card>
   );
 }
 
@@ -417,13 +418,13 @@ function ThreadError({ message, onRetry }: { message: string; onRetry: () => voi
  */
 function ThreadEmpty() {
   return (
-    <View className="bg-surface-background rounded-2xl p-5 border border-faint items-center">
+    <Card variant="inset" padding="lg" className="items-center">
       <Icon name="chatbubble-outline" size="md" tone="primary" style={{ marginBottom: 4 }} />
       <Text className="text-xs font-bold text-content-strong">No comments yet</Text>
       <Text className="text-[11px] text-content-muted text-center mt-1 leading-relaxed">
         Be the first to add something.
       </Text>
-    </View>
+    </Card>
   );
 }
 
@@ -432,14 +433,15 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
   return (
     <>
       {thread.hasMore ? (
-        <TouchableOpacity
+        <Card
+          padding="none"
+          className="py-3 items-center mt-1"
           accessible
           accessibilityRole="button"
           accessibilityLabel="Load more comments"
           accessibilityState={{ disabled: thread.isFetchingMore }}
           disabled={thread.isFetchingMore}
           onPress={thread.loadMore}
-          className="bg-surface-card border border-subtle rounded-2xl py-3 items-center mt-1"
         >
           {thread.isFetchingMore ? (
             <ActivityIndicator size="small" color={palettes.neutral[500]} />
@@ -448,7 +450,7 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
               Load more comments
             </Text>
           )}
-        </TouchableOpacity>
+        </Card>
       ) : null}
 
       {/* `totalCount` counts **top-level** comments, not replies — a page of

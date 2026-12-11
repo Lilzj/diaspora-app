@@ -49,6 +49,7 @@ import {
   useMetricDefinitionSheet,
 } from '@/components/analytics';
 import type { AnalyticsSubject } from '@/types/analytics';
+import { Card } from '@/components/Card';
 
 export default function WalletAnalyticsScreen() {
   const { tokens } = useTheme();
@@ -215,15 +216,10 @@ export default function WalletAnalyticsScreen() {
 
       {sections.length > 0 ? (
         <AnalyticsSection title="Where these come from">
-          <View
+          <Card
             accessible
             accessibilityRole="text"
             accessibilityLabel="These figures are added up on this device from your real Diaspora statement. Diaspora holds the records; your phone does the arithmetic. Nothing here is estimated or simulated."
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-4"
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
@@ -232,7 +228,7 @@ export default function WalletAnalyticsScreen() {
               These are added up on this device from your real Diaspora statement. Diaspora holds
               the records; your phone does the arithmetic. Nothing here is estimated or made up.
             </Text>
-          </View>
+          </Card>
         </AnalyticsSection>
       ) : null}
 

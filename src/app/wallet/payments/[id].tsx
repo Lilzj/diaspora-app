@@ -40,6 +40,7 @@ import { Button } from '@/components/Button';
 import { formatRelativeTime } from '@/utils/format';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
+import { Card } from '@/components/Card';
 
 /**
  * What the screen says while React Query holds the read because the app
@@ -169,19 +170,13 @@ export default function PaymentDetailScreen() {
 
         {/* What was actually taken, and what came back. Every figure here is the
             backend's — nothing is `amount - refunded`. */}
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-4 mt-4"
-        >
+        <Card className="mt-4">
           <ReviewRow label="Amount" value={payment.amount} />
           {!isZero(payment.captured) ? <ReviewRow label="Taken" value={payment.captured} /> : null}
           {!isZero(payment.refunded) ? <ReviewRow label="Refunded" value={payment.refunded} /> : null}
-        </View>
+        </Card>
 
-        <View
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-4 mt-4"
-        >
+        <Card className="mt-4">
           <ReviewDetailRow
             label="Paid with"
             value={describePaymentMethod(payment.methodKind).label}
@@ -201,7 +196,7 @@ export default function PaymentDetailScreen() {
             <ReviewDetailRow label="Attempts" value={String(payment.attemptCount)} />
           ) : null}
           <ReviewDetailRow label="Reference" value={payment.paymentIntentId} />
-        </View>
+        </Card>
 
         {/*
           A receipt somebody can actually keep.

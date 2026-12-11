@@ -23,7 +23,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ import { fetchInvoiceDocument } from '@/lib/api/financial-api';
 import { shareHtmlAsPdf } from '@/lib/platform/receipt-document';
 import { isZero } from '@/lib/domain/money';
 import { describeInvoiceKind, presentInvoiceStatus } from '@/lib/domain/financial-status';
+import { Card } from '@/components/Card';
 
 export default function InvoiceScreen() {
   const { tokens } = useTheme();
@@ -128,7 +129,8 @@ export default function InvoiceScreen() {
   return (
     <Shell>
       <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
-        <View
+        <Card
+          padding="lg"
           accessible
           accessibilityRole="summary"
           accessibilityLabel={`Invoice ${invoice.number}. ${status.label}. ${describeInvoiceKind(
@@ -136,8 +138,6 @@ export default function InvoiceScreen() {
           )}. Covering ${new Date(invoice.periodStart).toLocaleDateString()} to ${new Date(
             invoice.periodEnd
           ).toLocaleDateString()}. Total ${pricing.describe(invoice.total)}.`}
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-3xl border p-5"
         >
           <View className="flex-row items-start justify-between mb-4">
             <View className="flex-1 mr-3">
@@ -219,7 +219,7 @@ export default function InvoiceScreen() {
               </Text>
             </View>
           ) : null}
-        </View>
+        </Card>
 
         <View className="mt-4">
           <Button
@@ -231,20 +231,18 @@ export default function InvoiceScreen() {
         </View>
 
         {invoice.paymentIntentId ? (
-          <TouchableOpacity
+          <Card
+            className="flex-row items-center mt-3"
             onPress={() => router.push(`/wallet/payments/${invoice.paymentIntentId}`)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="See the payment that settled this invoice"
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="flex-row items-center rounded-2xl border p-4 mt-3"
           >
             <Icon name="card-outline" size="xs" tone="secondary" style={{ marginRight: 12 }} />
             <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold">
               See the payment
             </Text>
             <Icon name="chevron-forward" size="xs" tone="muted" />
-          </TouchableOpacity>
+          </Card>
         ) : null}
       </ScrollEndScrollView>
     </Shell>

@@ -58,7 +58,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocationStore, getActiveLocation, locationLabel, hasCoordinate } from '@/store/location';
-import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -76,6 +76,8 @@ import type { CommunityPostCategory, CommunityPostUrgency } from '@/types/commun
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
+import { Card } from '@/components/Card';
+import { ChoiceCard } from '@/components/ChoiceCard';
 
 /**
  * An alert draft as this wizard writes it. It is held for the session only, so
@@ -374,20 +376,22 @@ export default function CreateUpdateScreen() {
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6 flex-row gap-2.5">
           {TEMPLATES.map((tpl, i) => (
-            <TouchableOpacity
+            <Card
+              variant="inset"
+              padding="none"
+              className="flex-row items-center gap-1.5 px-4 py-3 mr-2"
               key={i}
               onPress={() => applyTemplate(tpl)}
-              className="flex-row items-center gap-1.5 bg-surface-background border border-subtle rounded-2xl px-4 py-3 mr-2 active:bg-surface-muted"
             >
               <Icon name={tpl.icon} size="xs" tone="secondary" />
               <Text className="text-xs font-bold text-content-secondary">{tpl.label}</Text>
-            </TouchableOpacity>
+            </Card>
           ))}
         </ScrollView>
 
         {/* Where the alert is about, and whether it is pinned */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Location</Text>
-        <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-5">
+        <Card variant="inset" className="mb-5">
           <View className="flex-row items-center gap-1">
             <Icon name="location-outline" size="xs" tone="strong" />
             <Text className="text-sm font-bold text-content-strong flex-1">{location || 'No place set'}</Text>
@@ -442,7 +446,7 @@ export default function CreateUpdateScreen() {
               </View>
             </View>
           ) : null}
-        </View>
+        </Card>
 
         {/*
           The six real `PostCategory` members. The label used to promise
@@ -484,29 +488,17 @@ export default function CreateUpdateScreen() {
           className="mb-5"
         />
 
-        {/* Urgency levels picker */}
+        {/* Urgency levels picker: one level of several, so a radio card each (Wave 2g). */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Urgency Rating</Text>
-        <View className="flex-row mb-5 justify-between">
-          {urgencies.map((level) => {
-            const isSelected = urgency === level.value;
-            return (
-              <TouchableOpacity
-                key={level.value}
-                onPress={() => setUrgency(level.value)}
-                className={`flex-1 py-3.5 rounded-xl mr-2 items-center border ${
-                  isSelected ? 'border-line bg-surface-inverse' : 'bg-surface-card border-subtle'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-bold ${
-                    isSelected ? 'text-content-inverse' : 'text-content-tertiary'
-                  }`}
-                >
-                  {level.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+        <View className="mb-5 gap-2">
+          {urgencies.map((level) => (
+            <ChoiceCard
+              key={level.value}
+              title={level.label}
+              selected={urgency === level.value}
+              onPress={() => setUrgency(level.value)}
+            />
+          ))}
         </View>
 
         {/* Expiration slider */}
@@ -514,7 +506,7 @@ export default function CreateUpdateScreen() {
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Expiration Limit</Text>
           <Text className="text-xs font-bold text-primary-500">Expires in {expiresHours} hours</Text>
         </View>
-        <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-5">
+        <Card variant="inset" className="mb-5">
           <Text className="text-[11px] text-content-muted mb-3">
             This alert will be archived and hidden automatically after this duration to prevent outdated notifications.
           </Text>
@@ -530,7 +522,7 @@ export default function CreateUpdateScreen() {
               />
             ))}
           </View>
-        </View>
+        </Card>
 
         {/*
           The photo attachment control is gone.

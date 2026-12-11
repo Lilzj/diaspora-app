@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 interface AIInsightCardProps {
   onActionClick?: (actionType: string) => void;
@@ -48,7 +49,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
   ];
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-3xl p-5 mb-6 shadow-sm">
+    <Card padding="lg" className="mb-6">
       <View className="flex-row justify-between items-center mb-3">
         <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
           Creator Assistant (AI Insights)
@@ -74,6 +75,6 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
           </TouchableOpacity>
         ))}
       </View>
-    </View>
+    </Card>
   );
 };

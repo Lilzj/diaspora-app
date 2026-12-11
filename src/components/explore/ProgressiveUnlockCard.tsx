@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Animated, StyleSheet, Dimensions } from 'react-native';
 import { useExploreStore } from '@/store/explore';
 import { router } from 'expo-router';
-import { statusColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
 interface ProgressiveUnlockCardProps {
@@ -71,48 +71,51 @@ export const ProgressiveUnlockCard: React.FC<ProgressiveUnlockCardProps> = ({
           transform: [{ translateY: slideAnim }],
         },
       ]}
-      className="bg-surface-card border border-success-default/30 rounded-3xl p-4 shadow-2xl z-[99999] flex-row items-start justify-between"
+      className="z-[99999]"
       accessible={true}
       accessibilityRole="alert"
       accessibilityLabel={`Feature Unlocked! ${title}. ${description}`}
     >
-      {/* Visual icon representation */}
-      <View className="w-10 h-10 bg-surface-muted rounded-full items-center justify-center mr-3 mt-0.5">
-        <Icon name="trophy-outline" size="sm" tone="primary" />
-      </View>
+      {/* Over the screen, so the raised card; the slide stays on the wrapper (Wave 2g). */}
+      <Card variant="elevated" className="flex-row items-start justify-between">
+        {/* Visual icon representation */}
+        <View className="w-10 h-10 bg-surface-muted rounded-full items-center justify-center mr-3 mt-0.5">
+          <Icon name="trophy-outline" size="sm" tone="primary" />
+        </View>
 
-      {/* Info Column */}
-      <View className="flex-1 mr-2">
-        <Text className="text-[11px] font-bold text-success-default uppercase tracking-widest">
-          Congratulations!
-        </Text>
-        <Text className="text-sm font-bold text-content-primary leading-snug mt-0.5">
-          {title}
-        </Text>
-        <Text className="text-xs text-content-muted mt-1 leading-relaxed">
-          {description}
-        </Text>
-
-        {/* Dynamic Navigation button */}
-        <TouchableOpacity
-          onPress={handleAction}
-          className="bg-success-default/10 border border-success-default/20 rounded-xl px-4 py-2 mt-3.5 self-start"
-        >
-          <Text className="text-xs font-bold text-success-default">
-            Discover what this unlocks →
+        {/* Info Column */}
+        <View className="flex-1 mr-2">
+          <Text className="text-[11px] font-bold text-success-default uppercase tracking-widest">
+            Congratulations!
           </Text>
-        </TouchableOpacity>
-      </View>
+          <Text className="text-sm font-bold text-content-primary leading-snug mt-0.5">
+            {title}
+          </Text>
+          <Text className="text-xs text-content-muted mt-1 leading-relaxed">
+            {description}
+          </Text>
 
-      {/* Close button */}
-      <TouchableOpacity
-        onPress={handleDismiss}
-        className="p-1"
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss feature unlock announcement"
-      >
-        <Icon name="close" size="xs" tone="faint" />
-      </TouchableOpacity>
+          {/* Dynamic Navigation button */}
+          <TouchableOpacity
+            onPress={handleAction}
+            className="bg-success-default/10 border border-success-default/20 rounded-xl px-4 py-2 mt-3.5 self-start"
+          >
+            <Text className="text-xs font-bold text-success-default">
+              Discover what this unlocks →
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Close button */}
+        <TouchableOpacity
+          onPress={handleDismiss}
+          className="p-1"
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss feature unlock announcement"
+        >
+          <Icon name="close" size="xs" tone="faint" />
+        </TouchableOpacity>
+      </Card>
     </Animated.View>
   );
 };
@@ -123,11 +126,9 @@ const styles = StyleSheet.create({
     top: 0,
     left: 16,
     right: 16,
+    // Keeps the banner above the screen on Android, which orders by elevation.
+    // The wrapper has no fill, so it casts no shadow: the Card draws its own.
     elevation: 24,
-    shadowColor: statusColours.success.solid,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
   },
 });
 export default ProgressiveUnlockCard;

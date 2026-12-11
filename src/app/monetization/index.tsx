@@ -38,6 +38,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { Promotion } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export default function MonetizationHomeScreen() {
   const { tokens } = useTheme();
@@ -175,17 +176,15 @@ export default function MonetizationHomeScreen() {
           title="Your plan"
           action={{ label: 'See plans', onPress: () => router.push('/monetization/plans') }}
         >
-          <TouchableOpacity
+          <Card
+            padding="lg"
             onPress={() => router.push('/monetization/subscription')}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel={
               subscription
                 ? `You are on ${subscription.planCode}. ${subscriptionStatus?.description ?? ''} You have ${entitlements.entitlements.length} features included.`
                 : 'You are on the free plan. Tap to see what a paid plan adds.'
             }
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-3xl border p-5"
           >
             <View className="flex-row items-start justify-between">
               <View className="flex-1 mr-3">
@@ -231,7 +230,7 @@ export default function MonetizationHomeScreen() {
                 </Text>
               </View>
             ) : null}
-          </TouchableOpacity>
+          </Card>
         </MonetizationSection>
 
         {/* 3 — What is running. */}
@@ -286,12 +285,10 @@ export default function MonetizationHomeScreen() {
         {/* 4 — Performance. `/financial/placements/me/performance/summary`, real. */}
         {performance.isEnabled && performance.summary ? (
           <MonetizationSection title="How it is going">
-            <View
+            <Card
               accessible
               accessibilityRole="text"
               accessibilityLabel={`In the last period your promotions were shown ${performance.summary.totalImpressions.toLocaleString()} times, tapped ${performance.summary.totalClicks.toLocaleString()} times, and cost ${pricing.describe(performance.summary.totalSpend)}.`}
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border p-4"
             >
               <View className="flex-row justify-between mb-3">
                 {[
@@ -315,7 +312,7 @@ export default function MonetizationHomeScreen() {
                   </View>
                 ))}
               </View>
-            </View>
+            </Card>
           </MonetizationSection>
         ) : null}
 
@@ -327,17 +324,11 @@ export default function MonetizationHomeScreen() {
           <MonetizationSection title="Worth a look">
             <View style={{ gap: 8 }}>
               {recommendations.recommendations.slice(0, 2).map((recommendation) => (
-                <TouchableOpacity
+                <Card
                   key={recommendation.recommendationId}
                   onPress={() => router.push(recommendation.route as never)}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={`${recommendation.title}. ${recommendation.reason}.`}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                  }}
-                  className="rounded-2xl border p-4"
                 >
                   <View className="flex-row items-start">
                     <Icon name="sparkles-outline" size="xs" tone="primary" style={{ marginRight: 10, marginTop: 1 }} />
@@ -368,7 +359,7 @@ export default function MonetizationHomeScreen() {
                       </TouchableOpacity>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Card>
               ))}
             </View>
           </MonetizationSection>
@@ -376,10 +367,7 @@ export default function MonetizationHomeScreen() {
 
         {/* 6 — Everything else. */}
         <MonetizationSection title="Manage">
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border overflow-hidden"
-          >
+          <Card padding="none" className="overflow-hidden">
             <MonetizationRow
               icon="megaphone-outline"
               label="Promotions"
@@ -413,7 +401,7 @@ export default function MonetizationHomeScreen() {
               onPress={() => router.push('/monetization/billing')}
               isLast
             />
-          </View>
+          </Card>
         </MonetizationSection>
 
         {/* 7 — Recent charges, from real transactions. */}
@@ -422,10 +410,7 @@ export default function MonetizationHomeScreen() {
             title="Recent charges"
             action={{ label: 'All billing', onPress: () => router.push('/monetization/billing') }}
           >
-            <View
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border overflow-hidden"
-            >
+            <Card padding="none" className="overflow-hidden">
               {recentCharges.map((charge, index) => (
                 <TouchableOpacity
                   key={charge.transactionId}
@@ -459,7 +444,7 @@ export default function MonetizationHomeScreen() {
                   </Text>
                 </TouchableOpacity>
               ))}
-            </View>
+            </Card>
           </MonetizationSection>
         ) : null}
       </ScrollEndScrollView>

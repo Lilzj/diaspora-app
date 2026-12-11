@@ -45,6 +45,7 @@ import type { CommunityDeletionRequest } from '@/types/community-directory';
 import { useCommunityDeletionQueue, useDecideCommunityDeletion } from '@/hooks/communities';
 import { daysUntil } from '@/lib/community/closure';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 const MAX_REASON = 1000;
 
@@ -145,13 +146,7 @@ export default function CommunityDeletionReviewScreen() {
           <ActivityIndicator color={tokens.color.primary[500]} style={{ marginTop: 32 }} />
         ) : queue.isError ? (
           // A refusal, not an empty queue. Which one it is comes from the server.
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-4 mt-4"
-          >
+          <Card className="mt-4">
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
               We could not read the queue
             </Text>
@@ -173,7 +168,7 @@ export default function CommunityDeletionReviewScreen() {
                 Try again
               </Text>
             </TouchableOpacity>
-          </View>
+          </Card>
         ) : queue.requests.length === 0 ? (
           <EmptyState
             icon="checkmark-circle-outline"
@@ -196,15 +191,7 @@ export default function CommunityDeletionReviewScreen() {
               const isRefusing = refusing === item.id;
 
               return (
-                <View
-                  key={item.id}
-                  testID={`deletion-request-${item.id}`}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.surface.border,
-                  }}
-                  className="rounded-2xl border p-4 mb-3"
-                >
+                <Card key={item.id} testID={`deletion-request-${item.id}`} className="mb-3">
                   <TouchableOpacity
                     accessible
                     accessibilityRole="link"
@@ -329,7 +316,7 @@ export default function CommunityDeletionReviewScreen() {
                       />
                     </View>
                   )}
-                </View>
+                </Card>
               );
             })}
           </>

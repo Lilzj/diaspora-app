@@ -2,7 +2,7 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { organizationKind, organizationLine } from '@/lib/domain/organization-summary';
 import { Icon } from '@/components/Icon';
@@ -13,6 +13,7 @@ import type { SavedItems } from '@/components/screens/community-life-events/useS
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
+import { Card } from '@/components/Card';
 
 interface SavedTabProps {
   saved: SavedItems;
@@ -54,11 +55,10 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
         empty={{ icon: 'bookmark-outline', title: 'No saved events match search' }}
       >
         {savedEvents.map((evt) => (
-          <TouchableOpacity
+          <Card
+            className="mb-4 flex-row items-center"
             key={evt.id}
             onPress={() => router.push(`/community-life/event/${evt.id}`)}
-            className="bg-surface-card border border-subtle rounded-3xl p-4 mb-4 flex-row items-center shadow-sm"
-            activeOpacity={0.9}
           >
             <View className="w-16 h-16 rounded-2xl bg-subtle mr-4 overflow-hidden justify-center items-center">
               <Icon name="sparkles" size="md" tone="muted" />
@@ -76,7 +76,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               </View>
             </View>
             <Icon name="chevron-forward" size="xs" tone="faint" />
-          </TouchableOpacity>
+          </Card>
         ))}
       </ListState>
 
@@ -98,11 +98,10 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
         empty={{ icon: 'people-outline', title: 'Not following any hubs yet' }}
       >
         {followedOrgs.map((org) => (
-          <TouchableOpacity
+          <Card
+            className="mb-4 flex-row items-center"
             key={org.organizationId}
             onPress={() => router.push(`/community-life/org/${org.organizationId}`)}
-            className="bg-surface-card border border-subtle rounded-3xl p-4 mb-4 flex-row items-center shadow-sm"
-            activeOpacity={0.9}
           >
             <View className="w-16 h-16 rounded-2xl bg-subtle mr-4 overflow-hidden justify-center items-center">
               <Icon name="home" size="md" tone="muted" />
@@ -120,7 +119,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               </View>
             </View>
             <Icon name="chevron-forward" size="xs" tone="faint" />
-          </TouchableOpacity>
+          </Card>
         ))}
       </ListState>
 

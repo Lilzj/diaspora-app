@@ -19,6 +19,7 @@ import { useLocationStore } from '@/store/location';
 import type { DonationCause } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { palettes } from '@/design-system';
+import { Card } from '@/components/Card';
 
 const SUPPORT_TYPES = ['Monetary', 'Goods / Items', 'Volunteer Service', 'Professional Skills', 'Food & Supplies'];
 
@@ -299,11 +300,11 @@ export default function DonationCausesScreen() {
           }}
         >
           {filtered.map((cause) => (
-            <TouchableOpacity
+            <Card
+              padding="lg"
+              className="mb-4"
               key={cause.id}
               onPress={() => setSelectedCause(cause)}
-              activeOpacity={0.95}
-              className="bg-surface-card border border-subtle rounded-3xl p-5 mb-4 shadow-sm"
             >
               {/* Header */}
               <View className="flex-row items-start justify-between mb-3">
@@ -316,20 +317,20 @@ export default function DonationCausesScreen() {
                     <View className="flex-row items-center mt-1 flex-wrap gap-1">
                       <Text className="text-[11px] font-bold text-content-faint">{cause.organizer}</Text>
                       {cause.isVerified && (
-                        <View className="flex-row items-center gap-1 bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
+                        <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-1.5 py-0.5">
                           <Icon name="checkmark-circle" size="xs" tone="success" />
                           <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
-                        </View>
+                        </Card>
                       )}
-                      <View className="bg-surface-muted border border-subtle px-1.5 py-0.5 rounded-md">
+                      <Card variant="inset" padding="none" className="px-1.5 py-0.5">
                         <Text className="text-[11px] font-bold text-content-muted">{cause.organizerType}</Text>
-                      </View>
+                      </Card>
                     </View>
                   </View>
                 </View>
-                <View className="px-2 py-1 rounded-lg border bg-surface-muted border-subtle">
+                <Card variant="inset" padding="none" className="px-2 py-1">
                   <Text className={`text-[11px] font-bold ${URGENCY_TEXT[cause.urgency] ?? 'text-content-muted'}`}>{cause.urgency.toUpperCase()}</Text>
-                </View>
+                </Card>
               </View>
 
               {/* Description */}
@@ -338,9 +339,9 @@ export default function DonationCausesScreen() {
               {/* Support types */}
               <View className="flex-row flex-wrap gap-1.5 mb-3">
                 {cause.supportTypes.map((t) => (
-                  <View key={t} className="bg-surface-muted border border-subtle px-2.5 py-1 rounded-xl">
+                  <Card variant="inset" padding="none" className="px-2.5 py-1" key={t}>
                     <Text className="text-[11px] font-bold text-primary-600">{t}</Text>
-                  </View>
+                  </Card>
                 ))}
               </View>
 
@@ -371,17 +372,17 @@ export default function DonationCausesScreen() {
                 />
                 ) : null}
                 {cause.contactPhone ? (
-                  <TouchableOpacity
+                  <Button
+                    label="Call"
+                    icon="call-outline"
+                    variant="outline"
+                    fullWidth={false}
+                    className="flex-1"
                     onPress={(e) => { e.stopPropagation(); void handleCall(cause.contactPhone!); }}
-                    className="flex-1 flex-row gap-1 border border-subtle bg-surface-background py-3 rounded-2xl items-center justify-center"
-                    activeOpacity={0.8}
-                  >
-                    <Icon name="call-outline" size="xs" tone="secondary" />
-                    <Text className="text-content-secondary font-bold text-xs">Call</Text>
-                  </TouchableOpacity>
+                  />
                 ) : null}
               </View>
-            </TouchableOpacity>
+            </Card>
           ))}
         </ListState>
       </ScrollEndScrollView>
@@ -406,7 +407,7 @@ export default function DonationCausesScreen() {
           — so raising a cause means starting a campaign.
         </Text>
 
-        <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-5">
+        <Card padding="lg" className="mb-5">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
             Raising money
           </Text>
@@ -422,14 +423,14 @@ export default function DonationCausesScreen() {
             onPress={handleStartCampaign}
             accessibilityHint="Opens the campaign form. Your campaign is created as a draft for review."
           />
-        </View>
+        </Card>
 
         {/*
           The honest half. Naming the gap is the point: a member who needs
           winter coats collected should find out here, not after filling in a
           form that goes nowhere.
         */}
-        <View className="bg-surface-background border border-subtle rounded-3xl p-5">
+        <Card padding="lg">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
             Asking for goods, time or skills
           </Text>
@@ -443,7 +444,7 @@ export default function DonationCausesScreen() {
             In the meantime, the causes listed here that need goods or volunteers each show a
             way to contact the organiser directly.
           </Text>
-        </View>
+        </Card>
       </ModalScreen>
 
       {/* Cause Details Modal */}
@@ -470,23 +471,23 @@ export default function DonationCausesScreen() {
               </View>
             </View>
 
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+            <Card padding="lg" className="mb-6">
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">About this cause</Text>
               <Text className="text-sm text-content-secondary leading-relaxed">{selectedCause.description}</Text>
-            </View>
+            </Card>
 
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-6">
+            <Card padding="lg" className="mb-6">
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Support Types Needed</Text>
               <View className="flex-row flex-wrap gap-2">
                 {selectedCause.supportTypes.map((t: string) => (
-                  <View key={t} className="bg-surface-muted border border-subtle px-3.5 py-1.5 rounded-2xl">
+                  <Card variant="inset" padding="none" className="px-3.5 py-1.5" key={t}>
                     <Text className="text-xs font-bold text-content-muted">{t}</Text>
-                  </View>
+                  </Card>
                 ))}
               </View>
-            </View>
+            </Card>
 
-            <View className="bg-surface-background border border-subtle rounded-3xl p-5 mb-8">
+            <Card padding="lg" className="mb-8">
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
               <View className="gap-2.5">
                 <View className="flex-row justify-between border-b border-subtle/50 pb-2">
@@ -509,7 +510,7 @@ export default function DonationCausesScreen() {
                   * its label beside an empty value. `useState<any>` is what
                   * let it survive the swap. */}
               </View>
-            </View>
+            </Card>
 
             <View className="flex-col gap-3 mb-10">
               {/*
@@ -536,12 +537,12 @@ export default function DonationCausesScreen() {
                   <Text className="text-white font-bold text-sm">Give with Diaspora</Text>
                 </TouchableOpacity>
               ) : (
-                <View className="w-full bg-surface-muted border border-subtle py-3.5 rounded-2xl px-4">
+                <Card variant="inset" padding="none" className="w-full py-3.5 px-4">
                   <Text className="text-[11px] font-bold text-content-tertiary text-center leading-relaxed">
                     This cause needs {selectedCause.supportTypes.join(', ').toLowerCase()} rather than
                     money. Get in touch to arrange it.
                   </Text>
-                </View>
+                </Card>
               )}
 
               {selectedCause.messageableUserId ? (
@@ -553,14 +554,13 @@ export default function DonationCausesScreen() {
               />
               ) : null}
               {selectedCause.contactPhone ? (
-                <TouchableOpacity
+                <Button
+                  label="Call Organizer"
+                  icon="call-outline"
+                  variant="outline"
+                  size="lg"
                   onPress={() => handleCall(selectedCause.contactPhone!)}
-                  className="w-full flex-row gap-1 border border-subtle bg-surface-background py-4 rounded-2xl items-center justify-center"
-                  activeOpacity={0.8}
-                >
-                  <Icon name="call-outline" size="xs" tone="secondary" />
-                  <Text className="text-content-secondary font-bold text-sm">Call Organizer</Text>
-                </TouchableOpacity>
+                />
               ) : null}
             </View>
           </>

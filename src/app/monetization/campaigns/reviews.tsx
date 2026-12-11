@@ -40,6 +40,7 @@ import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { useCampaignReviewQueue, useDecideCampaign } from '@/hooks/monetization-gaps';
 import type { Campaign } from '@/types/monetization-gaps';
+import { Card } from '@/components/Card';
 
 function ReviewRow({ campaign }: { campaign: Campaign }) {
   const { tokens } = useTheme();
@@ -53,12 +54,10 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
 
   if (decided) {
     return (
-      <View
+      <Card
         accessible
         accessibilityRole="text"
         accessibilityLabel={`${campaign.name} was ${decided === 'approve' ? 'approved' : 'rejected'}.`}
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="rounded-2xl border p-4"
       >
         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
           {campaign.name}
@@ -66,15 +65,12 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
         <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold mt-1">
           {decided === 'approve' ? 'Approved.' : 'Rejected.'} It has left the queue.
         </Text>
-      </View>
+      </Card>
     );
   }
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
-    >
+    <Card>
       <View className="flex-row items-start justify-between">
         <Text
           style={{ color: tokens.color.text.primary }}
@@ -88,10 +84,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
       </View>
 
       {/* What a reviewer is actually judging: the words that will be shown. */}
-      <View
-        style={{ backgroundColor: tokens.color.surface.background }}
-        className="rounded-xl p-3 mt-3"
-      >
+      <Card variant="inset" padding="sm" className="mt-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
           {campaign.creative.headline}
         </Text>
@@ -101,7 +94,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
         >
           {campaign.creative.body}
         </Text>
-      </View>
+      </Card>
 
       <Input
         testID={`review-note-${campaign.campaignId}`}
@@ -178,7 +171,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
           {(decide.error as { message?: string }).message ?? 'That did not go through.'}
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 

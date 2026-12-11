@@ -34,6 +34,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTheme } from '@/design-system';
+import { Card } from '@/components/Card';
 import { Icon, type IconName, type IconSize, type IconTone } from '@/components/Icon';
 import type {
   Community,
@@ -573,6 +574,9 @@ export function CommunityRoleBadge({
  * screen reader user navigating a list of 200 communities should hear "Nigerian,
  * national community from Nigeria, verified member, your primary community" as one
  * utterance rather than as five stops.
+ *
+ * A `Card` (Wave 2g). A selected row says so with its check, not a coloured edge:
+ * the same row is the directory's, where nothing is being chosen.
  */
 export function CommunityRow({
   community,
@@ -614,19 +618,14 @@ export function CommunityRow({
     .join(', ');
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="sm"
+      className="flex-row items-center mb-2"
       accessible
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ selected: isSelected }}
       accessibilityLabel={label}
       onPress={onPress}
-      disabled={!onPress}
-      activeOpacity={0.7}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
-      }}
-      className="flex-row items-center rounded-2xl border-2 p-3 mb-2"
       testID={`community-row-${community.slug}`}
     >
       <CommunityAvatar community={community} size={42} showStatusDot />
@@ -687,6 +686,6 @@ export function CommunityRow({
           <Icon name="chevron-forward" size="xs" tone="muted" />
         ) : null
       )}
-    </TouchableOpacity>
+    </Card>
   );
 }

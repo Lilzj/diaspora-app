@@ -65,6 +65,7 @@ import { humanise, relativeTime } from '@/components/community-social';
 import { useModerationQueue } from '@/hooks/community-social';
 import { queueRowLastReportedAt, queueRowReasons } from '@/lib/api/community-social-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 /** The literal the server sends for content that has already gone. */
 const REMOVED_TITLE = '(removed)';
@@ -106,10 +107,7 @@ export default function ModerationQueueScreen() {
             const isGone = item.title === REMOVED_TITLE;
 
             return (
-              <View
-                key={key}
-                className="bg-surface-card border border-subtle rounded-2xl p-4 mb-4"
-              >
+              <Card className="mb-4" key={key}>
                 <View className="flex-row items-start justify-between mb-2">
                   <View className="flex-1 mr-3">
                     {/* `title` is the literal "(removed)" when the content is
@@ -128,11 +126,11 @@ export default function ModerationQueueScreen() {
                     </Text>
                   </View>
 
-                  <View className="bg-surface-muted px-2 py-1 rounded-lg">
+                  <Card variant="inset" padding="none" className="px-2 py-1">
                     <Text className="text-[11px] font-bold text-error-default">
                       {item.reportCount} {item.reportCount === 1 ? 'report' : 'reports'}
                     </Text>
-                  </View>
+                  </Card>
                 </View>
 
                 {/* The reasons, which are the only description of the problem
@@ -163,7 +161,7 @@ export default function ModerationQueueScreen() {
                   Decide this in the staff console, on its case, where the reason and a
                   second check are required and the owner is told.
                 </Text>
-              </View>
+              </Card>
             );
           })}
 
@@ -188,12 +186,12 @@ function QueueSkeleton() {
     <View accessible accessibilityRole="progressbar" accessibilityLabel="Loading the moderation queue">
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {[0, 1, 2].map((row) => (
-          <View key={row} className="bg-surface-card border border-subtle rounded-2xl p-4 mb-4">
+          <Card className="mb-4" key={row}>
             <Skeleton width="70%" height={16} className="mb-2" />
             <Skeleton width="35%" height={12} className="mb-3" />
             <Skeleton width="55%" height={14} className="mb-3" />
             <Skeleton width="100%" height={36} borderRadius={12} />
-          </View>
+          </Card>
         ))}
       </View>
     </View>

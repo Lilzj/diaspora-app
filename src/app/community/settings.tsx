@@ -60,6 +60,7 @@ import {
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Toggle } from '@/components/Toggle';
+import { Card } from '@/components/Card';
 
 /**
  * The categories this overlay applies to.
@@ -251,13 +252,7 @@ export default function CommunitySettingsScreen() {
             value={draft.showInterestedCommunitiesOnProfile}
             onChange={(next) => setFlag('showInterestedCommunitiesOnProfile', next)}
           />
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-3 mb-2"
-          >
+          <Card padding="sm" className="mb-2">
             <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
               Who sees communities I join from now on
             </Text>
@@ -288,7 +283,7 @@ export default function CommunitySettingsScreen() {
                 />
               ))}
             </View>
-          </View>
+          </Card>
 
           <PrivacySwitch
             label="Show my moderator or ambassador roles"
@@ -493,13 +488,7 @@ function PrivacySwitch({
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="flex-row items-center rounded-2xl border p-3 mb-2"
-    >
+    <Card padding="sm" className="flex-row items-center mb-2">
       <View className="flex-1 pr-3">
         <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
           {label}
@@ -517,6 +506,6 @@ function PrivacySwitch({
         accessibilityLabel={label}
         accessibilityHint={hint}
       />
-    </View>
+    </Card>
   );
 }

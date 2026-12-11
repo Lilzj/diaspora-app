@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { fixedColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -40,6 +40,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
+import { Card } from '@/components/Card';
 
 export default function SignupBonusScreen() {
   const { tokens } = useTheme();
@@ -158,15 +159,11 @@ export default function SignupBonusScreen() {
           {/* ── Awarded ──────────────────────────────────────────────────── */}
           {isAwarded ? (
             <CreatorSection title="Where it went">
-              <Pressable
+              <Card
+                className="flex-row items-center"
                 accessibilityRole="button"
                 accessibilityLabel="Open your rewards balance"
                 onPress={() => router.push('/creator/rewards')}
-                style={{
-                  backgroundColor: tokens.color.surface.card,
-                  borderColor: tokens.color.border.default,
-                }}
-                className="flex-row items-center rounded-2xl border p-4"
               >
                 <Icon name="sparkles-outline" size="xs" tone="secondary" />
                 <View className="flex-1 mx-3">
@@ -186,7 +183,7 @@ export default function SignupBonusScreen() {
                   </Text>
                 </View>
                 <Icon name="chevron-forward" size="xs" tone="muted" />
-              </Pressable>
+              </Card>
             </CreatorSection>
           ) : null}
 

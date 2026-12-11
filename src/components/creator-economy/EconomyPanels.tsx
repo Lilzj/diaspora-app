@@ -43,6 +43,7 @@ import type {
 } from '@/types/creator-economy';
 import type { Money, Withdrawal } from '@/types/financial';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // POINTS
@@ -703,14 +704,10 @@ export function ReferralStats({ programme }: { programme: CreatorReferralProgram
     <View className="flex-row flex-wrap -mx-1">
       {figures.map((figure) => (
         <View key={figure.key} className="w-1/2 px-1 mb-2">
-          <View
+          <Card
+            padding="sm"
             accessible
             accessibilityLabel={`${figure.label}: ${figure.value}. ${figure.hint}.`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-3.5"
           >
             <Text
               style={{ color: tokens.color.text.placeholder }}
@@ -730,7 +727,7 @@ export function ReferralStats({ programme }: { programme: CreatorReferralProgram
             >
               {figure.hint}
             </Text>
-          </View>
+          </Card>
         </View>
       ))}
     </View>
@@ -842,16 +839,7 @@ export function RecommendationCard({
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={[
-        {
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-        },
-        layout === 'rail' ? { width: 260, marginRight: 12 } : { marginBottom: 10 },
-      ]}
-      className="rounded-2xl border p-4"
-    >
+    <Card className={layout === 'rail' ? 'mr-3' : 'mb-2.5'} style={layout === 'rail' ? { width: 260 } : undefined}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${recommendation.title}. ${recommendation.body} Why: ${recommendation.reason}. ${recommendation.actionLabel}.`}
@@ -882,10 +870,7 @@ export function RecommendationCard({
           </View>
         </View>
 
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="rounded-xl px-2.5 py-1.5 mt-3"
-        >
+        <Card variant="inset" padding="none" className="px-2.5 py-1.5 mt-3">
           <Text
             style={{ color: tokens.color.text.secondary }}
             className="text-[11px] font-semibold leading-relaxed"
@@ -893,7 +878,7 @@ export function RecommendationCard({
           >
             {recommendation.reason}
           </Text>
-        </View>
+        </Card>
 
         <View className="flex-row items-center mt-3">
           <Text
@@ -917,7 +902,7 @@ export function RecommendationCard({
           <Icon name="close" size="xs" tone="muted" />
         </Pressable>
       ) : null}
-    </View>
+    </Card>
   );
 }
 

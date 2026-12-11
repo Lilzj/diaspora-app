@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 
 interface DraftBannerProps {
   /** What the draft is, in this wizard's own words. */
@@ -31,13 +32,15 @@ export function DraftBanner({ message, onRestore, onDiscard }: DraftBannerProps)
       </View>
       <View className="flex-row">
         <Button label="Restore" size="sm" fullWidth={false} className="mr-2" onPress={onRestore} />
-        <TouchableOpacity
+        <Card
+          variant="inset"
+          padding="none"
+          className="px-3.5 py-2"
           onPress={onDiscard}
           accessibilityRole="button"
-          className="bg-surface-muted border border-subtle px-3.5 py-2 rounded-xl"
         >
           <Text className="text-xs font-bold text-content-tertiary">Discard</Text>
-        </TouchableOpacity>
+        </Card>
       </View>
     </View>
   );

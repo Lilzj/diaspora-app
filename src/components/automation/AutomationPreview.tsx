@@ -40,6 +40,7 @@ import { useTheme } from '@/design-system';
 import { SIMULATION_HEADING } from '@/lib/automation/simulation';
 import type { AutomationPreview, AutomationSimulation } from '@/types/automation';
 import { DependencyList, SimulationMarker, SupportBadge, type DependencyListProps } from './AutomationNotices';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SECTION — the WHEN / IF / THEN blocks
@@ -188,7 +189,9 @@ export function AudienceCard({ audience }: AudienceCardProps) {
   const unknown = audience.provenance !== 'server' || audience.estimatedRecipients === null;
 
   return (
-    <View
+    <Card
+      variant="inset"
+      className="mb-3"
       accessible
       accessibilityRole="text"
       accessibilityLabel={
@@ -196,8 +199,6 @@ export function AudienceCard({ audience }: AudienceCardProps) {
           ? 'Who this reaches is not known yet. It will only go to people who are eligible.'
           : `This reaches ${audience.description}`
       }
-      style={{ backgroundColor: tokens.color.surface.background }}
-      className="rounded-2xl p-4 mb-3"
       testID="automation-audience-card"
     >
       <View className="flex-row items-center mb-1.5">
@@ -246,7 +247,7 @@ export function AudienceCard({ audience }: AudienceCardProps) {
           ))}
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -273,13 +274,7 @@ export function AutomationPreviewCard({
 
   return (
     <View testID="automation-preview">
-      <View
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.surface.border,
-        }}
-        className="rounded-2xl border p-4 mb-3"
-      >
+      <Card className="mb-3">
         <View className="flex-row items-center justify-between mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
@@ -326,7 +321,7 @@ export function AutomationPreviewCard({
             ) : null}
           </View>
         ) : null}
-      </View>
+      </Card>
 
       <View
         accessible
@@ -348,13 +343,7 @@ export function AutomationPreviewCard({
       <BackendGapBanner gapIds={preview.gapIds} />
 
       {preview.dependencies.length > 0 ? (
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="rounded-2xl border p-4"
-        >
+        <Card>
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest mb-1"
@@ -362,7 +351,7 @@ export function AutomationPreviewCard({
             What this needs
           </Text>
           <DependencyList dependencies={preview.dependencies} onNavigate={onNavigate} onAction={onAction} />
-        </View>
+        </Card>
       ) : null}
     </View>
   );
@@ -418,13 +407,7 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
       </View>
 
       {simulation.run.conditionOutcomes.length > 0 ? (
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3">
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest mb-2"
@@ -454,17 +437,11 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
               </Text>
             </View>
           ))}
-        </View>
+        </Card>
       ) : null}
 
       {simulation.wouldHaveDone.length > 0 ? (
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="rounded-2xl border p-4"
-        >
+        <Card>
           {/* "Would have" rather than "did". The tense is the guarantee. */}
           <Text
             style={{ color: tokens.color.text.placeholder }}
@@ -498,7 +475,7 @@ export function SimulationResult({ simulation }: SimulationResultProps) {
               </View>
             </View>
           ))}
-        </View>
+        </Card>
       ) : null}
     </View>
   );

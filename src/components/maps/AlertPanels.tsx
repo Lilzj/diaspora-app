@@ -29,6 +29,7 @@ import { formatRelativeTime } from '@/utils/format';
 import { alertKindLabel } from '@/lib/maps/markers';
 import type { AlertArea, AlertSeverity, CommunityAlert } from '@/types/maps';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 const SEVERITY_META: Record<
   AlertSeverity,
@@ -395,35 +396,29 @@ export function AlertDetailPanel({
         ) : null}
 
         {onShare && alert.isShareable ? (
-          <Pressable
+          <Card
+            padding="none"
+            className="px-4 py-3 items-center justify-center"
             onPress={onShare}
             accessibilityRole="button"
             accessibilityLabel="Share this alert"
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="alert-share"
           >
             <Icon name="share-outline" size="xs" tone="secondary" />
-          </Pressable>
+          </Card>
         ) : null}
 
         {onSave ? (
-          <Pressable
+          <Card
+            padding="none"
+            className="px-4 py-3 items-center justify-center"
             onPress={onSave}
             accessibilityRole="button"
             accessibilityLabel="Save this alert"
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="px-4 py-3 rounded-2xl border items-center justify-center"
             testID="alert-save"
           >
             <Icon name="bookmark-outline" size="xs" tone="secondary" />
-          </Pressable>
+          </Card>
         ) : null}
       </View>
 

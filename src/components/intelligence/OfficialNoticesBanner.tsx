@@ -16,6 +16,7 @@ import { router } from 'expo-router';
 
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import { useOfficialNotices } from '@/hooks/country-intelligence';
+import { Card } from '@/components/Card';
 
 /** How many notices Home shows before "See all". */
 export const HOME_NOTICE_LIMIT = 2;
@@ -54,12 +55,13 @@ export function OfficialNoticesBanner({
       </View>
 
       {notices.slice(0, HOME_NOTICE_LIMIT).map((notice) => (
-        <TouchableOpacity
+        <Card
+          variant="inset"
+          className="mb-2"
           key={notice.officialNoticeId}
           onPress={() => router.push(`/intelligence/notice/${notice.officialNoticeId}` as never)}
           accessibilityRole="button"
           accessibilityLabel={notice.title}
-          className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-2"
         >
           <Text className="text-sm font-bold text-content-primary mb-1" numberOfLines={2}>
             {notice.title}
@@ -73,7 +75,7 @@ export function OfficialNoticesBanner({
             isOfficial={notice.isOfficial}
             compact
           />
-        </TouchableOpacity>
+        </Card>
       ))}
     </View>
   );

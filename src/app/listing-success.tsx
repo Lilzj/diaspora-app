@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, Animated, StyleSheet, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 const CONFETTI_COUNT = 35;
 
@@ -268,11 +269,7 @@ function NextStepCard({
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      className="bg-surface-card border border-subtle rounded-2xl p-4 flex-row items-start mb-3"
-    >
+    <Card className="flex-row items-start mb-3" onPress={onPress}>
       <View className="mr-3">
         <Icon name={icon} size="md" tone="primary" />
       </View>
@@ -281,6 +278,6 @@ function NextStepCard({
         <Text className="text-xs text-content-muted mt-1 leading-relaxed">{description}</Text>
         <Text className="text-xs font-bold text-primary-500 mt-2.5 uppercase tracking-wider">{actionLabel} →</Text>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

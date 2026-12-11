@@ -302,7 +302,7 @@ export default function SeriesDetailScreen() {
             </Text>
 
             {series.status === 'Draft' ? (
-              <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-4">
+              <Card variant="inset" className="mt-4">
                 <Text className="text-xs font-bold text-content-strong">
                   Only you can see this
                 </Text>
@@ -317,7 +317,7 @@ export default function SeriesDetailScreen() {
                   onPress={handlePublish}
                   className="mt-4"
                 />
-              </View>
+              </Card>
             ) : null}
 
             <View className="flex-row items-center mt-2">

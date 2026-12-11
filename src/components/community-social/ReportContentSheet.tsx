@@ -27,10 +27,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 
 import { Sheet } from '@/components/overlays/AppModal';
 import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Input } from '@/components/Input';
 import { useReportContent, useReportReasons } from '@/hooks/community-social';
 import type { CommunityContentType, CommunityReportReason } from '@/types/community-social';
@@ -117,36 +118,20 @@ export function ReportContentSheet({
         ) : reasonsError ? (
           <Text className="text-xs font-bold text-error-default">{reasonsError}</Text>
         ) : (
-          reasons.map((reason) => {
-            const isChosen = chosen === reason.code;
-            return (
-              <TouchableOpacity
-                key={reason.code}
-                accessible
-                accessibilityRole="radio"
-                accessibilityState={{ checked: isChosen }}
-                accessibilityLabel={reason.label}
-                onPress={() => setChosen(reason.code)}
-                className={`rounded-xl border px-3 py-3 mb-2 ${
-                  isChosen ? 'bg-surface-muted border-subtle' : 'bg-surface-card border-subtle'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-bold ${
-                    isChosen ? 'text-content-primary' : 'text-content-secondary'
-                  }`}
-                >
-                  {isChosen ? '● ' : '○ '}
-                  {reason.label}
-                </Text>
-                {/* No per-reason description: the server sends `code`, `label` and
-                    `requiresEvidence` and nothing else. This rendered
-                    `reason.description`, which was `undefined` every time, so the
-                    branch never once ran. Removed rather than left as a guard
-                    against a field that does not exist. */}
-              </TouchableOpacity>
-            );
-          })
+          reasons.map((reason) => (
+            // No per-reason description: the server sends `code`, `label` and
+            // `requiresEvidence` and nothing else. This rendered
+            // `reason.description`, which was `undefined` every time, so the
+            // branch never once ran. Removed rather than left as a guard
+            // against a field that does not exist.
+            <ChoiceCard
+              key={reason.code}
+              title={reason.label}
+              selected={chosen === reason.code}
+              onPress={() => setChosen(reason.code)}
+              className="mb-2"
+            />
+          ))
         )}
 
         {chosen ? (

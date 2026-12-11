@@ -39,6 +39,7 @@ import { REMINDER_OFFSETS } from '@/lib/automation/schedule';
 import { AutomationError } from '@/lib/automation/errors';
 import type { SavedSearchSubject } from '@/types/automation';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // EVENT REMINDER — §12
@@ -143,7 +144,10 @@ export function EventReminderButton({
       createdState === 'scheduled' || existing.some((reminder) => reminder.state === 'scheduled');
 
     return (
-      <View
+      <Card
+        variant="inset"
+        padding="none"
+        className="px-4 py-3 mt-2"
         accessible
         accessibilityRole="text"
         accessibilityLabel={
@@ -151,13 +155,9 @@ export function EventReminderButton({
             ? `Reminder set for ${label ?? 'before this event'}.`
             : `Reminder saved for ${label ?? 'before this event'}. Diaspora cannot send reminders automatically yet.`
         }
-        style={{
-          backgroundColor: tokens.color.surface.background,
-          // In a wrapping row this claims its own line. A reminder summary
-          // squeezed into a third of a screen would be unreadable.
-          ...(compact ? { width: '100%' as const } : {}),
-        }}
-        className="rounded-2xl px-4 py-3 mt-2"
+        // In a wrapping row this claims its own line. A reminder summary
+        // squeezed into a third of a screen would be unreadable.
+        style={compact ? { width: '100%' as const } : {}}
       >
         <View className="flex-row items-center">
           <Icon
@@ -194,26 +194,26 @@ export function EventReminderButton({
             Manage automations →
           </Text>
         </Pressable>
-      </View>
+      </Card>
     );
   }
 
   if (!open) {
+    // Drawn like the "Directions" and "Calendar" tiles it sits beside on the
+    // event screen.
     return (
-      <Pressable
+      <Card
+        variant="inset"
+        padding="none"
+        className={
+          compact
+            ? 'flex-1 items-center justify-center py-3'
+            : 'flex-row items-center justify-center py-3 mt-2'
+        }
         accessibilityRole="button"
         accessibilityLabel={`Remind me about ${eventTitle}`}
         accessibilityHint="Choose how long before the event you want to be reminded"
         onPress={() => setOpen(true)}
-        style={{
-          backgroundColor: tokens.color.surface.background,
-          borderColor: tokens.color.surface.border,
-        }}
-        className={
-          compact
-            ? 'flex-1 items-center justify-center border py-3 rounded-2xl'
-            : 'flex-row items-center justify-center border py-3 rounded-2xl mt-2'
-        }
         testID="event-reminder-button"
       >
         <Icon name="alarm-outline" size="xs" tone="secondary" />
@@ -223,19 +223,16 @@ export function EventReminderButton({
         >
           Remind me
         </Text>
-      </Pressable>
+      </Card>
     );
   }
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-        // Same reason as the summary above: the offsets are a vertical list.
-        ...(compact ? { width: '100%' as const } : {}),
-      }}
-      className="rounded-2xl border p-3 mt-2"
+    <Card
+      padding="sm"
+      className="mt-2"
+      // Same reason as the summary above: the offsets are a vertical list.
+      style={compact ? { width: '100%' as const } : {}}
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
@@ -310,7 +307,7 @@ export function EventReminderButton({
           Cancel
         </Text>
       </Pressable>
-    </View>
+    </Card>
   );
 }
 
@@ -367,12 +364,13 @@ export function SaveSearchButton({
 
   if (saved) {
     return (
-      <View
+      <Card
+        variant="inset"
+        padding="none"
+        className="px-4 py-3"
         accessible
         accessibilityRole="text"
         accessibilityLabel="Search saved. Diaspora cannot watch it automatically yet."
-        style={{ backgroundColor: tokens.color.surface.background }}
-        className="rounded-2xl px-4 py-3"
       >
         <View className="flex-row items-center">
           <Icon name="bookmark" size="xs" tone="secondary" />
@@ -394,23 +392,20 @@ export function SaveSearchButton({
             See your saved searches →
           </Text>
         </Pressable>
-      </View>
+      </Card>
     );
   }
 
   return (
     <View>
-      <Pressable
+      <Card
+        variant="inset"
+        padding="none"
+        className="flex-row items-center justify-center py-3"
         accessibilityRole="button"
         accessibilityLabel="Save this search and be told about new matches"
-        accessibilityState={{ disabled: mutations.create.isPending }}
         disabled={mutations.create.isPending}
         onPress={save}
-        style={{
-          backgroundColor: tokens.color.surface.background,
-          borderColor: tokens.color.surface.border,
-        }}
-        className="flex-row items-center justify-center border py-3 rounded-2xl"
         testID="save-search-button"
       >
         {mutations.create.isPending ? (
@@ -421,7 +416,7 @@ export function SaveSearchButton({
         <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold ml-1.5">
           Save this search
         </Text>
-      </Pressable>
+      </Card>
 
       {error ? (
         <Text

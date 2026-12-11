@@ -36,6 +36,7 @@ import { useAuthStore } from '@/store/auth';
 import { usePrimaryWallet } from '@/hooks/financial';
 import type { AppealStatus, AppealType } from '@/types/trust';
 import { useNotification } from '@/providers/notification-provider';
+import { Card } from '@/components/Card';
 
 // The tracker the screen draws. Not a sequence — three of these are terminal
 // outcomes — which is why `appealTrackerIndex` in `lib/trust-api.ts` owns the
@@ -147,7 +148,7 @@ export default function AppealsScreen() {
     const activeIdx = appealTrackerIndex(currentStatus);
 
     return (
-      <View className="mt-4 bg-surface-background rounded-2xl p-4 border border-faint">
+      <Card variant="inset" className="mt-4">
         <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">Moderation Queue Progress</Text>
         
         <View className="flex-row justify-between items-center relative">
@@ -180,7 +181,7 @@ export default function AppealsScreen() {
             );
           })}
         </View>
-      </View>
+      </Card>
     );
   };
 
@@ -208,7 +209,7 @@ export default function AppealsScreen() {
 
         {/* Appeal Form */}
         {showSubmitForm && (
-          <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-6">
+          <Card padding="lg" className="mb-6">
             <Text className="text-base font-bold text-content-primary mb-4">File Governance Appeal</Text>
 
             <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
@@ -293,7 +294,7 @@ export default function AppealsScreen() {
               onPress={() => void handleSubmitAppeal()}
               className="w-full"
             />
-          </View>
+          </Card>
         )}
 
         {/* Appeals List */}
@@ -315,7 +316,7 @@ export default function AppealsScreen() {
             }}
           >
             {appeals.map((item) => (
-              <View key={item.appealId} className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-4">
+              <Card padding="lg" className="mb-4" key={item.appealId}>
                 <View className="flex-row justify-between items-center mb-2">
                   <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">{item.type} Appeal</Text>
                   <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
@@ -340,7 +341,7 @@ export default function AppealsScreen() {
 
                 {/* Render visual timeline */}
                 {renderWorkflowTracker(item.status)}
-              </View>
+              </Card>
             ))}
           </ListState>
         </View>

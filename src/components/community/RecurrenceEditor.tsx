@@ -35,6 +35,7 @@ import type {
 import { ChipRow } from './CommunityPrimitives';
 import { Chip } from '@/components/Chip';
 import { Input } from '@/components/Input';
+import { Card } from '@/components/Card';
 
 const FREQUENCIES: { value: RecurrenceFrequency; label: string }[] = [
   { value: 'Daily', label: 'Daily' },
@@ -271,9 +272,10 @@ export function RecurrenceEditor({
       </View>
 
       {/* Live preview */}
-      <View
-        style={{ backgroundColor: tokens.color.surface.elevated }}
-        className="rounded-xl p-3 mt-5"
+      <Card
+        variant="elevated"
+        padding="sm"
+        className="mt-5"
         accessible
         accessibilityRole="text"
         accessibilityLabel={`Preview. ${describeDraft(rule)}`}
@@ -296,7 +298,7 @@ export function RecurrenceEditor({
         >
           Diaspora works out the exact dates when you save, so they are the same on every device.
         </Text>
-      </View>
+      </Card>
     </View>
   );
 }

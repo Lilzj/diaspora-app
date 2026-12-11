@@ -27,7 +27,6 @@ export {
 export type { AnalyticsGapNoticeProps } from './AnalyticsNotices';
 
 export {
-  AnalyticsCard,
   AnalyticsChipRow,
   AnalyticsEmptyState,
   AnalyticsRefusal,

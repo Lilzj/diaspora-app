@@ -13,6 +13,7 @@ import type { EventsCalendar } from '@/components/screens/community-life-events/
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
+import { Card } from '@/components/Card';
 
 interface CalendarTabProps {
   calendar: EventsCalendar;
@@ -72,19 +73,18 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
       {/* Header Toggles: Today / Reminder / View Mode */}
       <View className="flex-row justify-between items-center mb-4">
         <View className="flex-row gap-2">
-          <TouchableOpacity
-            onPress={() => setSelectedDateStr(todayStr)}
-            className="bg-surface-card border border-subtle px-3 py-1.5 rounded-xl"
-          >
+          <Card padding="none" className="px-3 py-1.5" onPress={() => setSelectedDateStr(todayStr)}>
             <Text className="text-xs font-bold text-content-secondary">Today</Text>
-          </TouchableOpacity>
+          </Card>
           
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="px-3 py-1.5"
             onPress={() => setReminderModalOpen(true)}
-            className="bg-surface-muted border border-subtle px-3 py-1.5 rounded-xl"
           >
             <Text className="text-xs font-bold text-primary-500">+ Reminder</Text>
-          </TouchableOpacity>
+          </Card>
         </View>
 
         {/* View toggles */}
@@ -103,7 +103,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
 
       {/* Calendar Grid rendering */}
       {calendarView === 'month' && (
-        <View className="bg-surface-card border border-subtle rounded-3xl p-4 shadow-sm mb-5">
+        <Card className="mb-5">
           <View className="flex-row justify-between items-center mb-3 px-1">
             <Text className="text-base font-bold text-content-strong">{calendarMonth.label}</Text>
             <View className="bg-surface-background px-2 py-0.5 rounded border border-subtle">
@@ -158,7 +158,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
               );
             })}
           </View>
-        </View>
+        </Card>
       )}
 
       {/* Day Agenda Details */}
@@ -180,12 +180,12 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
           empty={{ icon: 'cafe-outline', title: 'No schedules or reminders for this date' }}
         >
           {selectedDateEvents.map((item) => (
-            <TouchableOpacity
+            <Card
+              className="flex-row items-center mb-3"
               key={item.id}
               onPress={() => {
                 if (item.type === 'Event') router.push(`/community-life/event/${item.associatedId}`);
               }}
-              className="bg-surface-card border border-subtle p-4 rounded-2xl flex-row items-center mb-3 shadow-sm"
               disabled={item.type !== 'Event'}
             >
               {/* The entry's own colour when the calendar sends one; otherwise a
@@ -201,7 +201,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
                 <Text className="text-sm font-bold text-content-strong">{item.title}</Text>
               </View>
               {item.type === 'Event' && <Icon name="chevron-forward" size="xs" tone="faint" />}
-            </TouchableOpacity>
+            </Card>
           ))}
         </ListState>
       </View>

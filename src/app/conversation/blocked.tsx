@@ -32,13 +32,14 @@
 import React, { useCallback, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList } from 'react-native';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import type { BlockedUser } from '@/types/conversation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 const BLOCKED_QUERY_KEY = ['conversations', 'blocked'] as const;
 
@@ -139,7 +140,7 @@ export default function BlockedUsersScreen() {
             <ListEmpty icon="lock-open-outline" title="No blocked users" message="Users you block will appear here." />
           }
           renderItem={({ item }) => (
-            <View className="bg-surface-card border border-subtle rounded-2xl px-4 py-4 mb-3 flex-row items-center">
+            <Card padding="none" className="px-4 py-4 mb-3 flex-row items-center">
               <View className="w-12 h-12 rounded-full bg-subtle items-center justify-center mr-3">
                 <Icon name="ban-outline" size="xs" tone="muted" />
               </View>
@@ -152,18 +153,18 @@ export default function BlockedUsersScreen() {
                   Blocked {new Date(item.blockedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </Text>
               </View>
-              <TouchableOpacity
+              <Card
+                variant="inset"
+                padding="none"
+                className="px-3 py-2"
                 onPress={() => handleUnblock(item)}
                 disabled={pending[item.userId] === true}
-                style={{ opacity: pending[item.userId] === true ? 0.6 : 1 }}
-                className="bg-surface-muted border border-subtle px-3 py-2 rounded-xl"
-                activeOpacity={0.7}
               >
                 <Text className="text-xs font-bold text-content-secondary">
                   {pending[item.userId] === true ? 'Unblocking…' : 'Unblock'}
                 </Text>
-              </TouchableOpacity>
-            </View>
+              </Card>
+            </Card>
           )}
         />
       </ListState>

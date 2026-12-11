@@ -37,6 +37,7 @@ import {
 import { useCampaigns, usePerformanceSummary } from '@/hooks/monetization-gaps';
 import { usePricing } from '@/providers/pricing-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { Card } from '@/components/Card';
 
 type Bucket = 'all' | 'live' | 'review' | 'finished';
 
@@ -119,14 +120,12 @@ export default function CampaignsScreen() {
             from `financial_ad_performance_days`, not from this client. */}
         {performance.summary ? (
           <View className="mt-5">
-            <View
+            <Card
               accessible
               accessibilityRole="text"
               accessibilityLabel={`Across your campaigns: shown ${performance.summary.totalImpressions.toLocaleString()} times, tapped ${performance.summary.totalClicks.toLocaleString()} times, ${performance.summary.totalConversions.toLocaleString()} results, ${pricing.describe(
                 performance.summary.totalSpend
               )} spent.`}
-              style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-              className="rounded-2xl border p-4"
             >
               <View className="flex-row flex-wrap" style={{ gap: 12 }}>
                 {[
@@ -166,7 +165,7 @@ export default function CampaignsScreen() {
                 </View>
               ) : null}
 
-            </View>
+            </Card>
           </View>
         ) : null}
 

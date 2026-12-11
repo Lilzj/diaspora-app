@@ -48,6 +48,7 @@ import {
 } from '@/lib/api/housing-listings-api';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /** The form's own copy: text fields stay text until save, so "1." is not rejected mid-typing. */
 interface FormState {
@@ -317,9 +318,9 @@ export default function EditHousingListingScreen() {
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Rent</Text>
         {/* The listing's currency, stated rather than chosen. */}
         {currency ? (
-          <View className="flex-row items-center bg-surface-muted rounded-xl px-3 py-2 mb-4">
+          <Card variant="inset" padding="none" className="flex-row items-center px-3 py-2 mb-4">
             <Text className="text-xs font-bold text-content-secondary">Prices are in {currency}.</Text>
-          </View>
+          </Card>
         ) : null}
         <Input
           label={`Rent${currency ? ` (${currency})` : ''}`}
@@ -411,7 +412,12 @@ export default function EditHousingListingScreen() {
             const isCover = photo.mediaId === effectiveCover;
             const isNew = added.some((item) => item.mediaId === photo.mediaId);
             return (
-              <View key={photo.mediaId} className="w-28 h-28 rounded-xl overflow-hidden bg-surface-muted">
+              <Card
+                variant="inset"
+                padding="none"
+                className="w-28 h-28 overflow-hidden"
+                key={photo.mediaId}
+              >
                 <TouchableOpacity
                   className="flex-1"
                   onPress={() => setCoverId(photo.mediaId)}
@@ -437,7 +443,7 @@ export default function EditHousingListingScreen() {
                 >
                   <Icon name="close" size="xs" color={fixedColours.white} />
                 </TouchableOpacity>
-              </View>
+              </Card>
             );
           })}
           <TouchableOpacity

@@ -27,6 +27,7 @@ import { PLATFORM_ATTRIBUTION } from '@/components/intelligence/PostedBy';
 import { useMediaAsset } from '@/hooks/media';
 import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 export default function EmbassyDetailScreen() {
   const bottomInset = useBottomInset();
@@ -60,9 +61,9 @@ export default function EmbassyDetailScreen() {
         <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
           {error ?? 'It may have been removed from the directory.'}
         </Text>
-        <TouchableOpacity onPress={() => backOr()} className="mt-6 bg-surface-muted px-4 py-2.5 rounded-xl">
+        <Card variant="inset" padding="none" className="mt-6 px-4 py-2.5" onPress={() => backOr()}>
           <Text className="text-xs font-bold text-content-secondary uppercase">Go back</Text>
-        </TouchableOpacity>
+        </Card>
       </SafeAreaView>
     );
   }
@@ -84,11 +85,11 @@ export default function EmbassyDetailScreen() {
         <View className="p-6">
           {/* ── The emergency line, first ─────────────────────────────────── */}
           {embassy.emergencyTelephone ? (
-            <TouchableOpacity
+            <Card
+              className="mb-5 flex-row items-center justify-between"
               onPress={() => void Linking.openURL(`tel:${embassy.emergencyTelephone}`)}
               accessibilityRole="button"
               accessibilityLabel={`Call the emergency line, ${embassy.emergencyTelephone}`}
-              className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-5 flex-row items-center justify-between"
             >
               <View className="flex-1 mr-3">
                 <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mb-1">
@@ -99,7 +100,7 @@ export default function EmbassyDetailScreen() {
                 </Text>
               </View>
               <Icon name="call-outline" size="md" tone="primary" />
-            </TouchableOpacity>
+            </Card>
           ) : null}
 
           {/* Every mission is recorded by a Diaspora platform admin (decided
@@ -217,18 +218,18 @@ export default function EmbassyDetailScreen() {
             ))}
           </Section>
 
-          <TouchableOpacity
+          <Card
+            className="flex-row items-center justify-between"
             onPress={() =>
               router.push(`/intelligence/visas?country=${embassy.countryCode}`)
             }
-            className="bg-surface-card border border-subtle rounded-2xl p-4 flex-row items-center justify-between"
             accessibilityRole="button"
           >
             <Text className="text-xs font-bold text-content-secondary">
               Entry rules for {embassy.countryCode}
             </Text>
             <Icon name="chevron-forward" size="xs" tone="faint" />
-          </TouchableOpacity>
+          </Card>
         </View>
       </ScrollEndScrollView>
     </View>
@@ -237,12 +238,12 @@ export default function EmbassyDetailScreen() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-4">
+    <Card className="mb-4">
       <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-3">
         {title}
       </Text>
       {children}
-    </View>
+    </Card>
   );
 }
 
@@ -276,8 +277,8 @@ function ActionRow({
 
 function Chip({ label }: { label: string }) {
   return (
-    <View className="bg-surface-muted rounded-md px-2 py-1 mr-1.5 mb-1.5">
+    <Card variant="inset" padding="none" className="px-2 py-1 mr-1.5 mb-1.5">
       <Text className="text-[11px] font-bold text-content-tertiary">{label}</Text>
-    </View>
+    </Card>
   );
 }

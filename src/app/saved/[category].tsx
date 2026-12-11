@@ -45,6 +45,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { resolveSavedItems, type ResolvedSavedItem } from '@/lib/platform/saved-resolver';
 import { useBookmarkedGuides } from '@/hooks/guides';
 import type { GuideCardResponse } from '@/types/guides';
+import { Card } from '@/components/Card';
 
 export default function SavedCategoryScreen() {
   const { category } = useLocalSearchParams<{ category: string }>();
@@ -55,9 +56,9 @@ export default function SavedCategoryScreen() {
 
 function SavedRow({ title, subtitle, onPress }: { title: string; subtitle?: string | null; onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-2 flex-row items-center"
       onPress={onPress}
-      className="bg-surface-card border border-subtle rounded-2xl p-4 mb-2 flex-row items-center"
       accessibilityRole="button"
       accessibilityLabel={title}
     >
@@ -66,7 +67,7 @@ function SavedRow({ title, subtitle, onPress }: { title: string; subtitle?: stri
         {subtitle ? <Text className="text-[11px] text-content-muted mt-0.5">{subtitle}</Text> : null}
       </View>
       <Icon name="chevron-forward" size="xs" tone="tertiary" />
-    </TouchableOpacity>
+    </Card>
   );
 }
 

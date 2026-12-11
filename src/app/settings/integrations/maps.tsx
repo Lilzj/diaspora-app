@@ -34,6 +34,7 @@ import { describeMapProviders, mapConnection } from '@/lib/integrations/maps';
 import { IntegrationStatusBadge } from '@/components/integrations';
 import { descriptorFor } from '@/lib/integrations/catalog';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function MapIntegrationScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -89,13 +90,7 @@ export default function MapIntegrationScreen() {
         {/* ── §48 ───────────────────────────────────────────────────────── */}
         <Heading title="Location and privacy" />
 
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3">
           {(descriptor?.consent.doesNotStore ?? []).map((item) => (
             <View key={item} className="flex-row items-start mb-1">
               <Text style={{ color: tokens.color.text.placeholder }} className="text-xs mr-2">
@@ -115,7 +110,7 @@ export default function MapIntegrationScreen() {
           >
             {descriptor?.consent.privacyNote}
           </Text>
-        </View>
+        </Card>
 
         {/* Location permission itself is Phase 8's screen. Linking rather than
             re-implementing is §12 applied to a settings surface. */}

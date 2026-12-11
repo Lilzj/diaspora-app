@@ -28,6 +28,7 @@ import type { AnalyticsDefinition } from '@/types/analytics';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Card } from '@/components/Card';
 
 const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 'ok' | 'partial' | 'gap' }> =
   {
@@ -137,13 +138,7 @@ export default function AnalyticsDefinitionsScreen() {
       >
         {groups.map(([domain, entries]) => (
           <AnalyticsSection key={domain} title={domainLabel(domain)}>
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-2xl border overflow-hidden"
-            >
+            <Card padding="none" className="overflow-hidden">
               {entries.map((entry, index) => {
                 const isOpen = expanded === entry.key;
                 const status = STATUS_COPY[entry.status];
@@ -198,17 +193,14 @@ export default function AnalyticsDefinitionsScreen() {
                         </Text>
 
                         {entry.formula ? (
-                          <View
-                            style={{ backgroundColor: tokens.color.surface.background }}
-                            className="rounded-lg px-2.5 py-2 mt-2"
-                          >
+                          <Card variant="inset" padding="none" className="px-2.5 py-2 mt-2">
                             <Text
                               style={{ color: tokens.color.text.placeholder }}
                               className="text-[11px] font-semibold"
                             >
                               {entry.formula}
                             </Text>
-                          </View>
+                          </Card>
                         ) : null}
 
                         <Text
@@ -223,7 +215,7 @@ export default function AnalyticsDefinitionsScreen() {
                   </Pressable>
                 );
               })}
-            </View>
+            </Card>
           </AnalyticsSection>
         ))}
 

@@ -41,6 +41,7 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import type { CommunityInitiative, CommunityInitiativeUpdate } from '@/types/community-directory';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 /** The update form's required fields, named for the member. */
 function missingUpdateFields(title: string, body: string): string[] {
@@ -73,11 +74,11 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 function UpdateCard({ update }: { update: CommunityInitiativeUpdate }) {
   const { tokens } = useTheme();
   return (
-    <View
+    <Card
+      padding="sm"
+      className="mb-2"
       accessible
       accessibilityRole="text"
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-3 mb-2"
       testID={`initiative-update-${update.id}`}
     >
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
@@ -94,7 +95,7 @@ function UpdateCard({ update }: { update: CommunityInitiativeUpdate }) {
         {/* Absent where the author keeps their membership out of view. */}
         {update.author ? ` · ${update.author.displayName}` : ''}
       </Text>
-    </View>
+    </Card>
   );
 }
 
@@ -299,11 +300,7 @@ export default function CommunityInitiativeRoute() {
             <SectionHeading>Updates</SectionHeading>
 
             {item.canPostUpdate ? (
-              <View
-                style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                className="rounded-2xl border p-3 mb-3"
-                testID="initiative-update-form"
-              >
+              <Card padding="sm" className="mb-3" testID="initiative-update-form">
                 <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
                   Post an update
                 </Text>
@@ -355,7 +352,7 @@ export default function CommunityInitiativeRoute() {
                   isLoading={postUpdate.isPending}
                   onPress={() => void submitUpdate()}
                 />
-              </View>
+              </Card>
             ) : null}
 
             {/* Each list through the shared list state (FARCH-007, 27 Nov 2026); a

@@ -8,6 +8,7 @@ import { CreatorDraft } from '@/types/creator';
 import { useCreatorDraftStore } from '@/store/creator-draft';
 import { ContentTypeChip } from './ContentTypeChip';
 import { router } from 'expo-router';
+import { Card } from '@/components/Card';
 
 interface DraftCardProps {
   draft: CreatorDraft;
@@ -83,7 +84,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
   };
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3 shadow-sm">
+    <Card className="mb-3">
       <View className="flex-row justify-between items-start mb-2">
         <View className="flex-row items-center gap-2">
           <ContentTypeChip type={draft.draftType} size="sm" />
@@ -144,24 +145,28 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
         />
 
         <View className="flex-row gap-1.5">
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="flex-row items-center gap-1 px-2.5 py-1.5"
             onPress={handleDuplicate}
-            className="flex-row items-center gap-1 bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl"
           >
             <Icon name="copy-outline" size="xs" tone="secondary" />
             <Text className="text-xs font-bold text-content-secondary">Copy</Text>
-          </TouchableOpacity>
+          </Card>
 
-          <TouchableOpacity
+          <Card
+            variant="inset"
+            padding="none"
+            className="px-2.5 py-1.5"
             onPress={handleDelete}
             accessibilityRole="button"
             accessibilityLabel={`Delete ${draft.title}`}
-            className="bg-surface-background border border-subtle px-2.5 py-1.5 rounded-xl"
           >
             <Icon name="trash-outline" size="xs" tone="error" />
-          </TouchableOpacity>
+          </Card>
         </View>
       </View>
-    </View>
+    </Card>
   );
 };

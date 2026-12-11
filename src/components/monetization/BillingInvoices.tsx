@@ -31,6 +31,7 @@ import type { useInvoices } from '@/hooks/monetization';
 import { describeInvoiceKind, presentInvoiceStatus } from '@/lib/domain/financial-status';
 import { usePricing } from '@/providers/pricing-provider';
 import type { Invoice } from '@/types/financial';
+import { Card } from '@/components/Card';
 
 /** One invoice, and the edges of the card it draws. */
 export interface InvoiceRow {
@@ -133,14 +134,11 @@ export function InvoicesInPlaceOfRows({ invoices }: { invoices: ReturnType<typeo
 
   if (!invoices.isEnabled) {
     return (
-      <View
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="rounded-2xl border p-4"
-      >
+      <Card>
         <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-semibold leading-relaxed">
           Your account cannot see payments yet, so its invoices cannot be shown.
         </Text>
-      </View>
+      </Card>
     );
   }
 

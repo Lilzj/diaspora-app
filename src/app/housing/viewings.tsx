@@ -41,6 +41,7 @@ import {
   type ViewingSide,
 } from '@/lib/api/housing-viewings-api';
 import { useNotification } from '@/providers/notification-provider';
+import { Card } from '@/components/Card';
 
 const OPEN_STATUSES = new Set(['Requested', 'Scheduled']);
 
@@ -271,7 +272,7 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
   };
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3">
+    <Card className="mb-3">
       <View className="flex-row items-start justify-between gap-2">
         <TouchableOpacity
           className="flex-1"
@@ -282,9 +283,9 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
             {viewing.listingTitle}
           </Text>
         </TouchableOpacity>
-        <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
+        <Card variant="inset" padding="none" className="px-2.5 py-1">
           <Text className="text-[11px] font-bold text-content-secondary">{viewingStatusLabel(viewing, side)}</Text>
-        </View>
+        </Card>
       </View>
 
       <View className="flex-row items-center gap-1 mt-1">
@@ -373,6 +374,6 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
           </View>
         </View>
       )}
-    </View>
+    </Card>
   );
 }

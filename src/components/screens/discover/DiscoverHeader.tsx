@@ -10,6 +10,7 @@ import { IconButton } from '@/components/IconButton';
 import { Input } from '@/components/Input';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import type { DiscoverView } from '@/components/screens/discover/useDiscoverView';
+import { Card } from '@/components/Card';
 
 interface DiscoverHeaderProps {
   search: DiscoverSearch;
@@ -56,9 +57,11 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
       {/* What a search sentence from Home was understood as (5 Nov 2026), so a
           wrong reading can be seen and cleared. */}
       {sentence ? (
-        <View
+        <Card
+          variant="inset"
+          padding="none"
+          className="flex-row items-center mt-3 px-3 py-2"
           testID="discover-sentence"
-          className="flex-row items-center mt-3 px-3 py-2 rounded-xl bg-surface-muted border border-subtle"
           accessibilityLiveRegion="polite"
         >
           <View className="flex-1">
@@ -89,7 +92,7 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
           >
             <Text className="text-xs font-bold text-primary-600">Clear</Text>
           </TouchableOpacity>
-        </View>
+        </Card>
       ) : null}
     </View>
   );

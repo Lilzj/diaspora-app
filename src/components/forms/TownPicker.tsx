@@ -19,6 +19,7 @@ import { useAuthStore } from '@/store/auth';
 import { resolveTown, searchTowns, type TownChoice } from '@/lib/platform/town-search';
 import { newIdempotencyKey } from '@/lib/domain/idempotency';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface TownPickerProps {
   label?: string;
@@ -100,11 +101,12 @@ export function TownPicker({
   return (
     <View className="mb-4" testID={testID}>
       {label ? <Text className="text-xs font-bold text-content-secondary mb-2">{label}</Text> : null}
-      <TouchableOpacity
+      <Card
+        padding="none"
+        className="flex-row items-center justify-between px-4 py-3.5"
         onPress={() => setOpen((current) => !current)}
         accessibilityRole="button"
         accessibilityLabel={value ? `${label}: ${value}. Change` : `${label}: choose`}
-        className="flex-row items-center justify-between bg-surface-card border border-subtle rounded-2xl px-4 py-3.5"
       >
         <View className="flex-row items-center gap-1 flex-shrink">
           {value ? <Icon name="location-outline" size="xs" tone="primary" /> : null}
@@ -113,10 +115,10 @@ export function TownPicker({
           </Text>
         </View>
         <Icon name={open ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" />
-      </TouchableOpacity>
+      </Card>
 
       {open ? (
-        <View className="bg-surface-card border border-subtle rounded-2xl mt-2 p-2">
+        <Card padding="none" className="mt-2 p-2">
           <Input
             variant="search"
             value={term}
@@ -162,7 +164,7 @@ export function TownPicker({
               Town search is not available just now. Type the town and use it as typed.
             </Text>
           ) : null}
-        </View>
+        </Card>
       ) : null}
     </View>
   );

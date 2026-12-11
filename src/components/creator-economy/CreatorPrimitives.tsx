@@ -23,6 +23,7 @@ import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 import {
   clampPercentage,
@@ -496,7 +497,12 @@ export function CreatorSection({
   );
 }
 
-/** A card frame. One radius, one border, one shadow, everywhere. */
+/**
+ * A creator card is the shared `Card` since Wave 2g (VI-016, VI-028): 16 px
+ * corners and the `line` edge, like every card in the app. Until then it drew
+ * its own at 24 px. `padded` stays for its callers: off for a card whose content
+ * runs edge to edge.
+ */
 export function CreatorCard({
   children,
   onPress,
@@ -510,26 +516,16 @@ export function CreatorCard({
   padded?: boolean;
   style?: ViewStyle;
 }) {
-  const { tokens } = useTheme();
-  const Container = onPress ? Pressable : View;
-
   return (
-    <Container
+    <Card
       accessible={Boolean(accessibilityLabel)}
-      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={[
-        {
-          backgroundColor: tokens.color.surface.card,
-          borderColor: tokens.color.border.default,
-        },
-        style,
-      ]}
-      className={`rounded-2xl border ${padded ? 'p-4' : ''}`}
+      padding={padded ? 'md' : 'none'}
+      style={style}
     >
       {children}
-    </Container>
+    </Card>
   );
 }
 
@@ -551,15 +547,12 @@ export function QuickAction({
   const colours = useToneColours(tone);
 
   return (
-    <Pressable
+    <Card
+      padding="sm"
+      className="items-center flex-1 min-w-[88px]"
       accessibilityRole="button"
       accessibilityLabel={badge ? `${label}. ${badge} waiting.` : label}
       onPress={onPress}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3 items-center flex-1 min-w-[88px]"
     >
       <View
         style={{ backgroundColor: colours.bg }}
@@ -584,7 +577,7 @@ export function QuickAction({
           <Text className="text-white text-[11px] font-bold">{badge}</Text>
         </View>
       ) : null}
-    </Pressable>
+    </Card>
   );
 }
 
@@ -620,14 +613,7 @@ export function CreatorCardSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <View accessible accessibilityLabel="Loading">
       {Array.from({ length: rows }).map((_, index) => (
-        <View
-          key={index}
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border p-4 mb-3"
-        >
+        <Card className="mb-3" key={index}>
           <View
             style={{ backgroundColor: tokens.color.neutral[200] }}
             className="h-3 rounded-full w-1/3 mb-2.5"
@@ -640,7 +626,7 @@ export function CreatorCardSkeleton({ rows = 3 }: { rows?: number }) {
             style={{ backgroundColor: tokens.color.neutral[200] }}
             className="h-2.5 rounded-full w-2/3"
           />
-        </View>
+        </Card>
       ))}
     </View>
   );

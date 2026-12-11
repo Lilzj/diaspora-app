@@ -59,6 +59,7 @@ import { useAuthStore } from '@/store/auth';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 import type { PaymentMethodKind, PaymentStatus } from '@/types/financial';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
+import { Card } from '@/components/Card';
 
 /**
  * How a payment intent reads to somebody adding money.
@@ -301,16 +302,13 @@ export default function AddMoneyScreen() {
             detail={status.needsReconciliation ? undefined : intent.failureMessage}
           />
 
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mt-4"
-          >
+          <Card className="mt-4">
             <ReviewRow label="Amount" value={intent.amount} />
             {/* What has actually reached the wallet, which is not the same as
                 what was authorised until the capture lands. */}
             <ReviewRow label="Added to your wallet" value={intent.captured} emphasis />
             <ReviewDetailRow label="Reference" value={intent.paymentIntentId} />
-          </View>
+          </Card>
 
           <View className="mt-8" style={{ gap: 10 }}>
             {status.needsReconciliation && isSafeChallengeUrl(challengeUrl) ? (
@@ -369,10 +367,7 @@ export default function AddMoneyScreen() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {!canDeposit && !capabilities.isLoading && !limitsQuery.isLoading ? (
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4 mb-2"
-          >
+          <Card className="mb-2">
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
               {depositsEnabled ? 'No way to take a payment yet' : 'Adding money is switched off here'}
             </Text>
@@ -384,7 +379,7 @@ export default function AddMoneyScreen() {
                 : 'This deployment does not take top-ups at the moment. Your balance still grows '
                   + 'from sales, refunds and credit.'}
             </Text>
-          </View>
+          </Card>
         ) : null}
 
         <View className="mt-6">

@@ -5,6 +5,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { useTrustStore } from '@/store/trust';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function AuditLogScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -19,7 +20,7 @@ export default function AuditLogScreen() {
 
       <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomInset }}>
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+        <Card padding="lg">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Account Activity Trace</Text>
           <Text className="text-sm font-bold text-content-primary mb-6">Sensitive Operations History</Text>
 
@@ -52,7 +53,7 @@ export default function AuditLogScreen() {
               <Text className="text-xs text-content-faint italic text-center py-6">No security events found.</Text>
             )}
           </View>
-        </View>
+        </Card>
 
         <Text className="text-xs text-content-faint text-center leading-relaxed mt-6 px-4">
           Audit logs are tamper-proof read-only security events preserved on secure ledger storage to keep your profile secure.

@@ -50,6 +50,7 @@ import type {
   PaymentIntent,
   PaymentMethodKind,
 } from '@/types/financial';
+import { Card } from '@/components/Card';
 
 /** The five kinds, in the words the client's donation screen already used. */
 const KIND_LABELS: Record<string, { label: string; icon: string; unit: string }> = {
@@ -309,10 +310,7 @@ export default function ContributeScreen() {
                       </>
                     )}
 
-                    <View
-                      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                      className="flex-row items-center rounded-2xl border p-4 mt-4"
-                    >
+                    <Card className="flex-row items-center mt-4">
                       <View className="flex-1 mr-3">
                         <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
                           Contribute anonymously
@@ -329,7 +327,7 @@ export default function ContributeScreen() {
                         onValueChange={setAnonymous}
                         accessibilityLabel="Contribute anonymously"
                       />
-                    </View>
+                    </Card>
 
                     {error ? (
                       <View className="mt-4">

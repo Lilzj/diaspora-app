@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -8,6 +8,7 @@ import { SettingsItem, SettingsGroup } from '@/components/SettingsItem';
 import { ContactSheet, type ContactKind } from '@/components/settings/ContactSheet';
 import { router } from 'expo-router';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function HelpSettingsScreen() {
   const [sheet, setSheet] = useState<ContactKind | null>(null);
@@ -20,10 +21,7 @@ export default function HelpSettingsScreen() {
       <ScrollEndScrollView className="flex-1 px-4 pt-4"
         contentContainerStyle={{ paddingBottom: bottomInset }}>
         {/* Explore Diaspora Hub Entry Point */}
-        <TouchableOpacity
-          onPress={() => router.push('/explore')}
-          className="bg-surface-card border border-line rounded-lg p-4 mb-5 flex-row items-center"
-        >
+        <Card className="mb-5 flex-row items-center" onPress={() => router.push('/explore')}>
           <Icon name="rocket-outline" size="sm" tone="secondary" />
           <View className="flex-1 mx-3">
             <Text className="text-content-primary text-sm font-bold mb-1">
@@ -34,7 +32,7 @@ export default function HelpSettingsScreen() {
             </Text>
           </View>
           <Icon name="chevron-forward" size="sm" tone="muted" />
-        </TouchableOpacity>
+        </Card>
 
         <SettingsGroup>
           {/* All three were inert — chevrons that did nothing when pressed. */}

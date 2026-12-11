@@ -26,7 +26,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
@@ -46,6 +46,7 @@ import {
   CommunityMetricFigure,
 } from './MultiCommunityGapNotice';
 import { CommunityAvatar, CommunityRoleBadge } from './CommunityIdentity';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // STATISTICS — §29
@@ -130,11 +131,7 @@ export function CommunityStatisticsPanel({ statistics }: { statistics: Community
       {/* What the platform says it cannot count, with its reason. Never a zero:
           an uncounted figure and a figure of nothing are different statements. */}
       {(statistics.unavailableMetrics ?? []).length > 0 ? (
-        <View
-          testID="community-statistics-unavailable"
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-3 mb-3"
-        >
+        <Card padding="sm" className="mb-3" testID="community-statistics-unavailable">
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.placeholder }}
@@ -160,15 +157,12 @@ export function CommunityStatisticsPanel({ statistics }: { statistics: Community
               </Text>
             </View>
           ))}
-        </View>
+        </Card>
       ) : null}
 
-      <View
-        style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-        className="rounded-2xl border p-3 mt-1"
-      >
+      <Card padding="sm" className="mt-1">
         <CommunityFreshnessNote freshness={statistics.freshness} />
-      </View>
+      </Card>
     </View>
   );
 }
@@ -203,13 +197,7 @@ function MetricGroup({
       <View className="flex-row flex-wrap -mx-1">
         {metrics.map((metric) => (
           <View key={metric.key} className="w-1/2 px-1 mb-2">
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-2xl border p-3"
-            >
+            <Card padding="sm">
               <CommunityMetricFigure metric={metric} />
               {metric.isRestricted ? (
                 <View className="flex-row items-center mt-1.5">
@@ -222,7 +210,7 @@ function MetricGroup({
                   </Text>
                 </View>
               ) : null}
-            </View>
+            </Card>
           </View>
         ))}
       </View>
@@ -383,7 +371,9 @@ export function CommunityRuleCard({ rule }: { rule: CommunityRule }) {
   const { tokens } = useTheme();
 
   return (
-    <View
+    <Card
+      padding="sm"
+      className="mb-2"
       accessible
       accessibilityRole="text"
       accessibilityLabel={[
@@ -393,11 +383,6 @@ export function CommunityRuleCard({ rule }: { rule: CommunityRule }) {
       ]
         .filter(Boolean)
         .join('. ')}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3 mb-2"
       testID={`community-rule-${rule.id}`}
     >
       <View className="flex-row items-start">
@@ -445,7 +430,7 @@ export function CommunityRuleCard({ rule }: { rule: CommunityRule }) {
           ) : null}
         </View>
       </View>
-    </View>
+    </Card>
   );
 }
 
@@ -558,18 +543,14 @@ export function CommunityRoleHolderCard({
     .join('. ');
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="sm"
+      className="flex-row items-start mb-2"
       accessible
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={label}
       onPress={onPress}
       disabled={!onPress}
-      activeOpacity={0.7}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="flex-row items-start rounded-2xl border p-3 mb-2"
       testID={`community-role-holder-${holder.userId}`}
     >
       <View
@@ -610,7 +591,7 @@ export function CommunityRoleHolderCard({
           </Text>
         ) : null}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }
 
@@ -665,7 +646,9 @@ export function CommunityInitiativeCard({
   const organisers = initiative.organisers.map((organiser) => organiser.displayName).join(', ');
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="sm"
+      className="mb-2"
       accessible
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={[
@@ -681,12 +664,6 @@ export function CommunityInitiativeCard({
         .join('. ')}
       onPress={onPress}
       disabled={!onPress}
-      activeOpacity={0.7}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3 mb-2"
       testID={`community-initiative-${initiative.id}`}
     >
       <View className="flex-row items-center justify-between mb-1.5">
@@ -739,7 +716,7 @@ export function CommunityInitiativeCard({
           Organised by {organisers}
         </Text>
       ) : null}
-    </TouchableOpacity>
+    </Card>
   );
 }
 
@@ -778,7 +755,9 @@ export function CommunityReportCard({
   const age = formatAge(report.createdAt);
 
   return (
-    <View
+    <Card
+      padding="sm"
+      className="mb-2"
       accessible
       accessibilityRole="text"
       accessibilityLabel={[
@@ -791,11 +770,6 @@ export function CommunityReportCard({
       ]
         .filter(Boolean)
         .join('. ')}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3 mb-2"
       testID={`community-report-${report.id}`}
     >
       <View className="flex-row items-center justify-between mb-2">
@@ -867,7 +841,7 @@ export function CommunityReportCard({
       ) : null}
 
       {actions ? <View className="mt-2.5">{actions}</View> : null}
-    </View>
+    </Card>
   );
 }
 

@@ -14,6 +14,7 @@ import { initialsOf } from '@/lib/domain/conversation-identity';
 import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
 import { fixedColours, palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface Props {
   message: Message;
@@ -67,11 +68,11 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   // Verification messages
   if (message.type === 'verification') {
     return (
-      <View className="mx-4 my-2 bg-surface-muted border border-subtle rounded-2xl p-4 items-center">
+      <Card variant="inset" className="mx-4 my-2 items-center">
         <Icon name="checkmark-circle" size="md" tone="success" style={{ marginBottom: 4 }} />
         <Text className="text-sm font-bold text-success-default text-center">{message.text}</Text>
         <Text className="text-[11px] text-success-default font-semibold mt-1">{formatMessageTime(message.createdAt)}</Text>
-      </View>
+      </Card>
     );
   }
 

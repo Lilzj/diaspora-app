@@ -93,6 +93,7 @@ import {
   exceedsBlockLimit,
   newDocumentId,
 } from '@/lib/platform/guide-composer';
+import { Card } from '@/components/Card';
 
 /**
  * A guide draft as this wizard writes it. It is held for the session only, so
@@ -356,10 +357,10 @@ export default function CreateGuideScreen() {
         const label = parts[0]?.trim() || 'View Link';
         const url = parts[1]?.trim() || '#';
         return (
-          <TouchableOpacity key={index} className="my-2 py-1 px-3 border border-subtle bg-surface-muted rounded-lg inline-flex flex-row items-center justify-between">
+          <Card key={index} variant="inset" padding="none" className="my-2 py-1 px-3 inline-flex flex-row items-center justify-between">
             <Text className="text-xs font-bold text-primary-500 underline">{label}</Text>
             <Text className="text-[11px] text-content-faint font-semibold">{url}</Text>
-          </TouchableOpacity>
+          </Card>
         );
       }
       return <Text key={index} className="text-sm text-content-strong leading-relaxed">{token}</Text>;
@@ -666,12 +667,12 @@ export default function CreateGuideScreen() {
                   <ActivityIndicator color={palettes.primary[500]} />
                 </View>
               ) : categories.length === 0 ? (
-                <View className="bg-surface-background border border-subtle rounded-2xl p-4">
+                <Card variant="inset">
                   <Text className="text-xs text-content-muted leading-relaxed font-semibold">
                     We could not load the guide categories. Without one, a guide cannot be filed —
                     check your connection and come back.
                   </Text>
-                </View>
+                </Card>
               ) : (
                 // The shared dropdown with search (14 Oct 2026), the same control
                 // every form uses for a category. It sends the **key**, not the
@@ -719,11 +720,7 @@ export default function CreateGuideScreen() {
                 rows={2}
               />
 
-              <ImagePickerInput
-                label="Cover Photo"
-                value={coverImage}
-                onChangeImage={setCoverImage}
-              />
+              <ImagePickerInput label="Cover Photo" value={coverImage} onChangeImage={setCoverImage} />
             </View>
           )}
 
@@ -732,39 +729,39 @@ export default function CreateGuideScreen() {
             <View className="pb-8">
               {/* AI Assistant panel triggers */}
               <View className="flex-row justify-between mb-4">
-                <TouchableOpacity onPress={() => triggerAiAction('outline')} className="flex-row items-center gap-1 bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
+                <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-2.5 py-1.5" onPress={() => triggerAiAction('outline')}>
                   <Icon name="color-wand-outline" size="xs" tone="tertiary" />
                   <Text className="text-[11px] font-bold text-content-tertiary">AI Outline</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => triggerAiAction('improve')} className="flex-row items-center gap-1 bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
+                </Card>
+                <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-2.5 py-1.5" onPress={() => triggerAiAction('improve')}>
                   <Icon name="sparkles-outline" size="xs" tone="tertiary" />
                   <Text className="text-[11px] font-bold text-content-tertiary">AI Improve</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => triggerAiAction('title')} className="flex-row items-center gap-1 bg-surface-muted px-2.5 py-1.5 rounded-lg border border-subtle">
+                </Card>
+                <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-2.5 py-1.5" onPress={() => triggerAiAction('title')}>
                   <Icon name="bulb-outline" size="xs" tone="tertiary" />
                   <Text className="text-[11px] font-bold text-content-tertiary">AI Titles</Text>
-                </TouchableOpacity>
+                </Card>
               </View>
 
               {/* AI Loading State or Suggestions output */}
               {aiLoading && (
-                <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-4 flex-row items-center">
+                <Card variant="inset" className="mb-4 flex-row items-center">
                   <ActivityIndicator size="small" color={palettes.primary[500]} className="mr-3" />
                   <Text className="text-xs text-content-tertiary font-medium">{aiLoadingText}</Text>
-                </View>
+                </Card>
               )}
 
               {aiSuggestions && (
-                <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-4">
+                <Card variant="inset" className="mb-4">
                   <Text className="text-xs text-content-secondary leading-relaxed font-semibold">{aiSuggestions}</Text>
                   <TouchableOpacity onPress={() => setAiSuggestions(null)} className="mt-2 align-self-end">
                     <Text className="text-[11px] font-bold text-primary-500 uppercase">Dismiss</Text>
                   </TouchableOpacity>
-                </View>
+                </Card>
               )}
 
               {/* Formatting Toolbar */}
-              <View className="flex-row items-center border border-subtle bg-surface-muted rounded-2xl p-2.5 gap-2">
+              <Card variant="inset" padding="none" className="flex-row items-center p-2.5 gap-2">
                 <TouchableOpacity onPress={() => insertTag('tip')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
                   <Icon name="bulb-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Tip</Text>
@@ -785,7 +782,7 @@ export default function CreateGuideScreen() {
                   <Icon name="link-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Link</Text>
                 </TouchableOpacity>
-              </View>
+              </Card>
 
               {/* Guide Editor Input Text Area */}
               <Input
@@ -799,9 +796,9 @@ export default function CreateGuideScreen() {
 
               {/* Live Rich Render Preview */}
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-3">Live Rich Editor Preview</Text>
-              <View className="bg-surface-background rounded-2xl p-4 border border-subtle min-h-[100px]">
+              <Card className="min-h-[100px]">
                 {parseRichPreview(content)}
-              </View>
+              </Card>
             </View>
           )}
 
@@ -809,7 +806,7 @@ export default function CreateGuideScreen() {
           {currentStep === 3 && (
             <View className="pb-8">
               {/* QA Review stats */}
-              <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-6">
+              <Card variant="inset" className="mb-6">
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Estimated Metrics & QA checks</Text>
                 
                 <View className="flex-row justify-between mb-2">
@@ -839,11 +836,11 @@ export default function CreateGuideScreen() {
                     {composedSections.reduce((total, s) => total + s.blocks.length, 0)}
                   </Text>
                 </View>
-              </View>
+              </Card>
 
               {/* Published Article View representation */}
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Article Layout Representation</Text>
-              <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+              <Card padding="lg">
                 <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider mb-2">
                   {categories.find((category) => category.key === selectedCategory)?.name ??
                     selectedCategory ??
@@ -856,7 +853,7 @@ export default function CreateGuideScreen() {
                 <View className="border-t border-faint pt-4">
                   {parseRichPreview(content)}
                 </View>
-              </View>
+              </Card>
             </View>
           )}
         </ScrollView>

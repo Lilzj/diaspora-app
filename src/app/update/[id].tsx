@@ -69,6 +69,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 export default function UpdateDetailScreen() {
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -261,12 +262,12 @@ export default function UpdateDetailScreen() {
               {/* The author, by name: the post carries `author` (14 Oct 2026; this
                   said "A community member" for everybody). An organisation post
                   names the organisation. */}
-              <TouchableOpacity
+              <Card
+                className="flex-row items-center mt-4"
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel="Open this contributor's profile"
                 onPress={() => router.push(`/contributor/${post.authorId}`)}
-                className="flex-row items-center bg-surface-card border border-subtle rounded-2xl p-4 mt-4"
               >
                 <Avatar
                   uri={post.author?.organizationName ? null : post.author?.avatarUrl}
@@ -282,35 +283,37 @@ export default function UpdateDetailScreen() {
                   </Text>
                 </View>
                 <Icon name="chevron-forward" size="xs" tone="faint" />
-              </TouchableOpacity>
+              </Card>
 
               {post.canCancel || post.canWithdraw ? (
                 <View className="flex-row gap-2 mt-4" testID="post-close-actions">
                   {post.canCancel ? (
-                    <TouchableOpacity
+                    <Card
+                      padding="none"
+                      className="flex-1 py-3 items-center"
                       accessible
                       accessibilityRole="button"
                       accessibilityLabel="Mark this alert as over"
                       accessibilityState={{ disabled: closing.isPending }}
                       disabled={closing.isPending}
                       onPress={() => close('cancel')}
-                      className="flex-1 bg-surface-card border border-subtle rounded-xl py-3 items-center"
                     >
                       <Text className="text-xs font-bold text-content-primary">It is over</Text>
-                    </TouchableOpacity>
+                    </Card>
                   ) : null}
                   {post.canWithdraw ? (
-                    <TouchableOpacity
+                    <Card
+                      padding="none"
+                      className="flex-1 py-3 items-center"
                       accessible
                       accessibilityRole="button"
                       accessibilityLabel="Withdraw this alert because the report was wrong"
                       accessibilityState={{ disabled: closing.isPending }}
                       disabled={closing.isPending}
                       onPress={() => close('withdraw')}
-                      className="flex-1 bg-surface-card border border-subtle rounded-xl py-3 items-center"
                     >
                       <Text className="text-xs font-bold text-error-default">Withdraw report</Text>
-                    </TouchableOpacity>
+                    </Card>
                   ) : null}
                 </View>
               ) : null}
@@ -400,21 +403,21 @@ function DetailSkeleton() {
       accessibilityLabel="Loading this post"
     >
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <View className="bg-surface-card rounded-2xl p-4 border border-subtle">
+        <Card>
           <Skeleton width="35%" height={12} className="mb-3" />
           <Skeleton width="85%" height={20} className="mb-3" />
           <Skeleton width="100%" height={14} className="mb-1.5" />
           <Skeleton width="95%" height={14} className="mb-1.5" />
           <Skeleton width="55%" height={14} className="mb-4" />
           <Skeleton width="40%" height={12} />
-        </View>
+        </Card>
         <View className="mt-6">
           <Skeleton width="30%" height={18} className="mb-4" />
           {[0, 1].map((row) => (
-            <View key={row} className="bg-surface-background rounded-2xl p-4 mb-3 border border-faint">
+            <Card variant="inset" className="mb-3" key={row}>
               <Skeleton width="30%" height={12} className="mb-2" />
               <Skeleton width="90%" height={14} />
-            </View>
+            </Card>
           ))}
         </View>
       </View>

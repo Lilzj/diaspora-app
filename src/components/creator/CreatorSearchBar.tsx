@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
 import { Input } from '@/components/Input';
+import { Card } from '@/components/Card';
 
 interface CreatorSearchBarProps {
   onOpenFilterModal: () => void;
@@ -25,14 +26,15 @@ export const CreatorSearchBar: React.FC<CreatorSearchBarProps> = ({ onOpenFilter
       />
 
       {/* Filter Button */}
-      <TouchableOpacity
+      <Card
+        padding="sm"
+        className="items-center justify-center"
         onPress={onOpenFilterModal}
         accessibilityRole="button"
         accessibilityLabel="Filter content"
-        className="bg-surface-card border border-subtle p-3 rounded-2xl shadow-sm items-center justify-center"
       >
         <Icon name="options-outline" size="xs" tone="primary" />
-      </TouchableOpacity>
+      </Card>
 
       {/* Multi select toggle */}
       <IconButton

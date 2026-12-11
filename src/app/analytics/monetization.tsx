@@ -28,7 +28,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ import { useTheme } from '@/design-system';
 import { usePerformanceSummary } from '@/hooks/monetization-gaps';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { usePricing } from '@/providers/pricing-provider';
+import { Card } from '@/components/Card';
 
 function formatDay(iso: string): string {
   const date = new Date(iso);
@@ -82,13 +83,12 @@ export default function PromotionsAnalyticsScreen() {
         title="Your promotions"
         subtitle={`${formatDay(summary.periodStart)} to ${formatDay(summary.periodEnd)}`}
       >
-        <View
+        <Card
+          className="flex-row flex-wrap"
           testID="promotions-analytics-totals"
           accessible
           accessibilityRole="text"
           accessibilityLabel={`Your promotions were shown ${summary.totalImpressions.toLocaleString()} times, tapped ${summary.totalClicks.toLocaleString()} times, led to ${summary.totalConversions.toLocaleString()} actions, and cost ${pricing.describe(summary.totalSpend)}.`}
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="rounded-2xl border p-4 flex-row flex-wrap"
         >
           {[
             { label: 'Shown', value: summary.totalImpressions.toLocaleString() },
@@ -127,7 +127,7 @@ export default function PromotionsAnalyticsScreen() {
               {summary.costPerResult ? pricing.format(summary.costPerResult) : 'No results yet'}
             </Text>
           </View>
-        </View>
+        </Card>
       </MonetizationSection>
 
       <MonetizationSection title="Not shown here">
@@ -143,19 +143,18 @@ export default function PromotionsAnalyticsScreen() {
       </MonetizationSection>
 
       <MonetizationSection title="Each promotion">
-        <Pressable
+        <Card
+          className="flex-row items-center"
           accessibilityRole="button"
           accessibilityLabel="Your campaigns. Each campaign's own figures, day by day."
           onPress={() => router.push('/monetization/campaigns')}
-          style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-          className="flex-row items-center rounded-2xl border p-4"
         >
           <Icon name="megaphone-outline" size="xs" tone="secondary" />
           <Text style={{ color: tokens.color.text.primary }} className="flex-1 mx-3 text-[13px] font-bold">
             Your campaigns, one at a time
           </Text>
           <Icon name="chevron-forward" size="xs" tone="muted" />
-        </Pressable>
+        </Card>
       </MonetizationSection>
     </>
   ) : null;

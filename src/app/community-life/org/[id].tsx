@@ -29,6 +29,7 @@ import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { deleteOrganization, fetchEvents, fetchOrganizationWire } from '@/lib/api/community-life-api';
+import { Card } from '@/components/Card';
 
 /**
  * Where the platform serves a media item's bytes.
@@ -952,7 +953,7 @@ export default function OrgProfileScreen() {
                       </TouchableOpacity>
                     ) : null}
                   </View>
-                  <View className="bg-surface-card border border-subtle rounded-2xl p-4 gap-2 shadow-sm">
+                  <Card className="gap-2">
                     {operatingHours.length > 0 ? (
                       operatingHours.map((oh, idx) => (
                         <View key={oh.id ?? idx} className="flex-row justify-between py-1 border-b border-faint last:border-0">
@@ -967,7 +968,7 @@ export default function OrgProfileScreen() {
                         You have not published any opening hours yet.
                       </Text>
                     )}
-                  </View>
+                  </Card>
                 </View>
               ) : null}
 
@@ -977,7 +978,7 @@ export default function OrgProfileScreen() {
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Leadership / Organizers</Text>
                   <View className="flex-row gap-4">
                     {org.leaders.map((leader, idx) => (
-                      <View key={idx} className="flex-row items-center bg-surface-card border border-subtle p-3 rounded-2xl flex-1 shadow-sm">
+                      <Card padding="sm" className="flex-row items-center flex-1" key={idx}>
                         <View className="w-8 h-8 rounded-full bg-surface-muted items-center justify-center mr-3 overflow-hidden">
                           <Icon name="person" size="xs" tone="muted" />
                         </View>
@@ -985,7 +986,7 @@ export default function OrgProfileScreen() {
                           <Text className="text-xs font-bold text-content-strong">{leader.name}</Text>
                           <Text className="text-[11px] text-content-muted font-bold mt-0.5">{leader.role}</Text>
                         </View>
-                      </View>
+                      </Card>
                     ))}
                   </View>
                 </View>
@@ -1012,7 +1013,7 @@ export default function OrgProfileScreen() {
                 all, and `viewerMembershipStatus` says where the reader stands.
               */}
               {membership.isVisible ? (
-                <View className="bg-surface-muted border border-subtle rounded-3xl p-5 mt-2">
+                <Card variant="inset" padding="lg" className="mt-2">
                   <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
                     {membership.heading}
                   </Text>
@@ -1060,7 +1061,7 @@ export default function OrgProfileScreen() {
                       className="mt-4"
                     />
                   ) : null}
-                </View>
+                </Card>
               ) : null}
             </View>
           )}
@@ -1070,10 +1071,9 @@ export default function OrgProfileScreen() {
             <View>
               {associatedData.events.length > 0 ? (
                 associatedData.events.map((evt) => (
-                  <TouchableOpacity
-                    key={evt.id}
+                  <Card
+                    className="mb-4 flex-row items-center" key={evt.id}
                     onPress={() => router.push(`/community-life/event/${evt.id}`)}
-                    className="bg-surface-card border border-subtle rounded-3xl p-4 mb-4 flex-row items-center shadow-sm"
                   >
                     <View className="flex-1 mr-2">
                       {/* `fetchEvents` maps every row through `toEvent`, so these
@@ -1097,7 +1097,7 @@ export default function OrgProfileScreen() {
                       </View>
                     </View>
                     <Icon name="chevron-forward" size="xs" tone="faint" />
-                  </TouchableOpacity>
+                  </Card>
                 ))
               ) : (
                 <Text className="text-xs text-content-muted italic py-8 text-center">No upcoming events hosted by this organization.</Text>
@@ -1136,17 +1136,16 @@ export default function OrgProfileScreen() {
                 * the real author is served. */}
               {associatedData.guides.length > 0 ? (
                 associatedData.guides.map((item) => (
-                  <TouchableOpacity
-                    key={item.guideId}
+                  <Card
+                    className="mb-2 flex-row items-center" key={item.guideId}
                     onPress={() => router.push(`/guide/${item.guideId}` as never)}
-                    className="bg-surface-card border border-subtle rounded-2xl p-4 mb-2 flex-row items-center"
                   >
                     <Icon name="book-outline" size="xs" tone="secondary" />
                     <Text className="text-[13px] font-bold text-content-strong ml-3 flex-1">
                       {item.title ?? 'Untitled guide'}
                     </Text>
                     <Icon name="chevron-forward" size="xs" tone="muted" />
-                  </TouchableOpacity>
+                  </Card>
                 ))
               ) : (
                 <Text className="text-xs text-content-muted italic py-8 text-center">No guides published by this organization.</Text>
@@ -1172,17 +1171,14 @@ export default function OrgProfileScreen() {
                     What this organisation offers:
                   </Text>
                   {associatedData.providers.map((service, idx) => (
-                    <View
-                      key={idx}
-                      className="bg-surface-card border border-subtle rounded-2xl p-4 mb-2"
-                    >
+                    <Card className="mb-2" key={idx}>
                       <Text className="text-[13px] font-bold text-content-strong">
                         {typeof service === 'string' ? service : (service?.name ?? service?.label ?? 'Service')}
                       </Text>
                       {typeof service !== 'string' && service?.description ? (
                         <Text className="text-[11px] text-content-muted mt-1">{service.description}</Text>
                       ) : null}
-                    </View>
+                    </Card>
                   ))}
                 </>
               ) : (
@@ -1301,11 +1297,13 @@ export default function OrgProfileScreen() {
         }}
       >
         {org.contact?.phone ? (
-          <TouchableOpacity onPress={() => Linking.openURL(`tel:${org.contact?.phone}`)}
-            className="flex-1 flex-row gap-1.5 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted">
+          <Card
+            variant="inset" padding="none" className="flex-1 flex-row gap-1.5 py-3.5 items-center justify-center"
+            onPress={() => Linking.openURL(`tel:${org.contact?.phone}`)}
+          >
             <Icon name="call-outline" size="xs" tone="secondary" />
             <Text className="text-xs font-bold text-content-secondary">Call</Text>
-          </TouchableOpacity>
+          </Card>
         ) : null}
         {canMessage ? (
         <Button

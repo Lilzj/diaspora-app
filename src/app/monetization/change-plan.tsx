@@ -31,7 +31,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,6 +56,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlement } from '@/lib/domain/entitlements';
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
+import { Card } from '@/components/Card';
 
 export default function ChangePlanScreen() {
   const { tokens } = useTheme();
@@ -276,10 +277,7 @@ export default function ChangePlanScreen() {
                   </Text>
                 </View>
               ) : (
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border p-4"
-                >
+                <Card>
                   <LabelledPrice
                     label="Unused time on your plan"
                     price={pricing.resolve({ price: detail.proratedCredit })}
@@ -334,7 +332,7 @@ export default function ChangePlanScreen() {
                       />
                     ) : null}
                   </View>
-                </View>
+                </Card>
               )}
             </MonetizationSection>
           </View>

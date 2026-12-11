@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useSchemeColours } from '@/design-system';
 import { HealthStatusLevel } from '@/types/creator';
+import { Card } from '@/components/Card';
 
 interface ContentHealthBadgeProps {
   /**
@@ -69,16 +70,18 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
   // detail to open.
   if (status === undefined || score === undefined) {
     return (
-      <View
+      <Card
+        variant="inset"
+        padding="none"
+        className="flex-row items-center px-2.5 py-1"
         accessible
         accessibilityRole="text"
         accessibilityLabel="Content health is not measured on this platform."
-        className="flex-row items-center border rounded-xl px-2.5 py-1 bg-surface-muted border-subtle"
       >
         <Text className="text-[11px] font-bold text-content-tertiary uppercase tracking-tight">
           Health not measured
         </Text>
-      </View>
+      </Card>
     );
   }
 

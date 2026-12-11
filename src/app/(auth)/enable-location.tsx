@@ -36,6 +36,7 @@ import { register } from '@/lib/api/auth-api';
 import { clearRegistrationDraft, getRegistrationDraft } from '@/lib/platform/registration-draft';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
+import { Card } from '@/components/Card';
 
 export default function EnableLocationScreen() {
   const params = useLocalSearchParams<{
@@ -168,7 +169,7 @@ export default function EnableLocationScreen() {
           Check your details. We will text a code to your phone to confirm it is yours.
         </Text>
 
-        <View className="rounded-2xl border border-subtle bg-surface-background px-4 py-2">
+        <Card variant="inset" padding="none" className="px-4 py-2">
           {rows.map(([label, value]) => (
             <View key={label} className="flex-row justify-between py-2">
               <Text className="text-sm text-content-muted">{label}</Text>
@@ -177,7 +178,7 @@ export default function EnableLocationScreen() {
               </Text>
             </View>
           ))}
-        </View>
+        </Card>
 
         {error ? (
           <View accessibilityRole="alert" className="mt-6 w-full rounded-2xl bg-error-subtle px-4 py-3">

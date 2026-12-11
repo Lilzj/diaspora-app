@@ -21,6 +21,7 @@
 
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { triggerDefinition } from '@/lib/automation/triggers';
@@ -87,17 +88,13 @@ export const AutomationRow = memo(function AutomationRow({
   }, [automation, subtitle, lastRun]);
 
   return (
-    <Pressable
+    <Card
       accessible
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint="Opens this automation"
       onPress={onPress}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-      }}
-      className="rounded-2xl border p-4 mb-3"
+      className="mb-3"
       testID={`automation-row-${automation.id}`}
     >
       <View className="flex-row items-start">
@@ -166,7 +163,7 @@ export const AutomationRow = memo(function AutomationRow({
           </Text>
         </View>
       ) : null}
-    </Pressable>
+    </Card>
   );
 });
 
@@ -212,14 +209,7 @@ export const SavedSearchRow = memo(function SavedSearchRow({
     : 'Alerts off';
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.surface.border,
-      }}
-      className="rounded-2xl border p-4 mb-3"
-      testID={`saved-search-row-${name}`}
-    >
+    <Card className="mb-3" testID={`saved-search-row-${name}`}>
       <Pressable
         accessible
         accessibilityRole="button"
@@ -270,6 +260,6 @@ export const SavedSearchRow = memo(function SavedSearchRow({
           {alertText}
         </Text>
       </Pressable>
-    </View>
+    </Card>
   );
 });

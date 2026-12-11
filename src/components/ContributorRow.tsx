@@ -1,13 +1,13 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import type { AuthorExpertise as AuthorExpertiseType } from '@/types/social';
 import { Avatar } from './Avatar';
 import { ReputationBadge } from './ReputationBadge';
 import { FollowButton } from './FollowButton';
 import { Icon } from './Icon';
+import { Card } from './Card';
 import { useLiveFollowerCount } from '@/hooks/community-social';
-import { fixedColours } from '@/design-system/tokens';
 
 interface ContributorRowProps {
   contributor: AuthorExpertiseType;
@@ -24,12 +24,7 @@ export function ContributorRow({ contributor, rank }: ContributorRowProps) {
   const onPodium = rank !== undefined && rank >= 1 && rank <= 3;
 
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.8}
-      className="flex-row items-center bg-surface-card rounded-xl p-4 mb-2"
-      style={{ shadowColor: fixedColours.black, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1 }}
-    >
+    <Card onPress={handlePress} className="flex-row items-center mb-2">
       {/* A medal and the rank: one colour of medal cannot say which of the three it is. */}
       {onPodium ? (
         <View className="flex-row items-center gap-0.5 mr-3">
@@ -61,6 +56,6 @@ export function ContributorRow({ contributor, rank }: ContributorRowProps) {
         isFollowing={contributor.isFollowedByUser}
         size="sm"
       />
-    </TouchableOpacity>
+    </Card>
   );
 }

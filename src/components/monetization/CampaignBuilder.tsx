@@ -22,7 +22,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { Chip, FilterChips } from '@/components/Chip';
@@ -43,6 +43,7 @@ import type {
   TargetingOptions,
 } from '@/types/monetization-gaps';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objective
@@ -637,12 +638,10 @@ export function CampaignCreativePreview({
   const { tokens } = useTheme();
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="summary"
       accessibilityLabel={`Preview. ${creative.headline}. ${creative.body}. Button: ${creative.callToActionLabel}. Shown in ${placementLabel}.`}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4"
     >
       <View className="flex-row items-center mb-2.5">
         <View style={{ backgroundColor: tokens.color.neutral[200] }} className="w-8 h-8 rounded-full mr-2.5" />
@@ -678,7 +677,7 @@ export function CampaignCreativePreview({
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-3">
         Shown in {placementLabel}
       </Text>
-    </View>
+    </Card>
   );
 }
 
@@ -788,44 +787,24 @@ export function CampaignTierSelector({
         const price = product.price ? pricing.format(product.price) : null;
 
         return (
-          <TouchableOpacity
+          <ChoiceCard
             key={product.code}
+            title={product.name}
+            description={product.description}
+            selected={isSelected}
             onPress={() => onSelect(product)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: isSelected }}
             accessibilityLabel={`${product.name}. ${price ?? "Price on request"}. ${
               product.durationDays ? `Runs for ${product.durationDays} days.` : ""
             } ${product.description}`}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
-              borderWidth: 2,
-            }}
-            className="rounded-2xl p-4 active:opacity-80"
           >
-            <View className="flex-row items-center justify-between">
+            {price ? (
               <Text
                 style={{ color: tokens.color.text.primary }}
-                className="text-base font-bold tracking-tight"
+                className="text-base font-bold tracking-tight mt-2"
               >
-                {product.name}
+                {price}
               </Text>
-              {price ? (
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-base font-bold tracking-tight"
-                >
-                  {price}
-                </Text>
-              ) : null}
-            </View>
-
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-medium mt-1 leading-relaxed"
-            >
-              {product.description}
-            </Text>
+            ) : null}
 
             {product.durationDays ? (
               <Text
@@ -835,7 +814,7 @@ export function CampaignTierSelector({
                 {`Runs for ${product.durationDays} days`}
               </Text>
             ) : null}
-          </TouchableOpacity>
+          </ChoiceCard>
         );
       })}
     </View>

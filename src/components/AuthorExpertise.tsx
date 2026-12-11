@@ -10,6 +10,7 @@ import { Avatar } from './Avatar';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
 import { useLiveFollowerCount } from '@/hooks/community-social';
+import { Card } from '@/components/Card';
 
 interface AuthorExpertiseProps {
   userId: string;
@@ -89,11 +90,7 @@ export function AuthorExpertise({
 
   // Full variant
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      className="bg-surface-background rounded-xl p-4"
-      activeOpacity={0.7}
-    >
+    <Card variant="inset" onPress={handlePress}>
       <View className="flex-row items-center">
         <Avatar uri={avatarUrl} name={name} size={48} />
         <View className="ml-3 flex-1">
@@ -134,6 +131,6 @@ export function AuthorExpertise({
           {followers.toLocaleString()} {followers === 1 ? 'follower' : 'followers'}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

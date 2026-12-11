@@ -13,6 +13,7 @@ import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ListEmpty, ListState } from '@/components/ListState';
 import type { ConversationMediaGallery } from '@/types/conversation';
+import { Card } from '@/components/Card';
 
 export default function ConversationMediaScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -99,7 +100,7 @@ export default function ConversationMediaScreen() {
             data={media.documents}
             keyExtractor={(_, i) => String(i)}
             renderItem={({ item }) => (
-              <View className="bg-surface-card border border-subtle rounded-xl mx-4 my-1.5 px-4 py-3 flex-row items-center">
+              <Card padding="none" className="mx-4 my-1.5 px-4 py-3 flex-row items-center">
                 <Icon name="document-text-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>{item.fileName}</Text>
@@ -107,7 +108,7 @@ export default function ConversationMediaScreen() {
                     {item.sizeBytes ? `${(item.sizeBytes / 1024).toFixed(0)} KB` : ''}
                   </Text>
                 </View>
-              </View>
+              </Card>
             )}
             ListEmptyComponent={<ListEmpty icon="document-outline" title="No documents yet" />}
             contentContainerStyle={{ paddingVertical: 8 }}
@@ -117,7 +118,7 @@ export default function ConversationMediaScreen() {
             data={media.voice}
             keyExtractor={(_, i) => String(i)}
             renderItem={({ item }) => (
-              <View className="bg-surface-card border border-subtle rounded-xl mx-4 my-1.5 px-4 py-3 flex-row items-center">
+              <Card padding="none" className="mx-4 my-1.5 px-4 py-3 flex-row items-center">
                 <View className="w-10 h-10 rounded-full bg-surface-muted border border-subtle items-center justify-center mr-3">
                   <Icon name="mic-outline" size="xs" tone="primary" />
                 </View>
@@ -127,7 +128,7 @@ export default function ConversationMediaScreen() {
                     {item.durationSeconds}s
                   </Text>
                 </View>
-              </View>
+              </Card>
             )}
             ListEmptyComponent={<ListEmpty icon="mic-outline" title="No voice notes yet" />}
             contentContainerStyle={{ paddingVertical: 8 }}

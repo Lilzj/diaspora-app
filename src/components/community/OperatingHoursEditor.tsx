@@ -32,6 +32,7 @@ import type { OperatingHourWire } from '@/lib/api/community-life-api';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
+import { Card } from '@/components/Card';
 
 /**
  * The days the platform accepts.
@@ -227,7 +228,7 @@ export function OperatingHoursEditor({
   };
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-2xl p-4 gap-3">
+    <Card className="gap-3">
       <View>
         <Text className="text-xs font-bold text-content-strong">Opening hours</Text>
         <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
@@ -321,6 +322,6 @@ export function OperatingHoursEditor({
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </Card>
   );
 }

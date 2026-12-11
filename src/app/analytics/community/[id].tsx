@@ -34,6 +34,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useCommunity, useCommunityScope } from '@/hooks/communities';
 import { AnalyticsSection, SubjectDashboard } from '@/components/analytics';
+import { Card } from '@/components/Card';
 
 export default function CommunityAnalyticsScreen() {
   const { tokens } = useTheme();
@@ -51,13 +52,7 @@ export default function CommunityAnalyticsScreen() {
       gapDetail="Diaspora has no community record to count members from, so member counts, growth and engagement come from a development adapter. The counts of events, organizations, guides, jobs, housing and listings in this community's areas are real — they come from Diaspora's own routes, narrowed by country of origin standing in for a community filter."
     >
       <AnalyticsSection title="Related">
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border overflow-hidden"
-        >
+        <Card padding="none" className="overflow-hidden">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open this community's statistics page"
@@ -106,7 +101,7 @@ export default function CommunityAnalyticsScreen() {
             </View>
             <Icon name="chevron-forward" size="xs" tone="muted" />
           </Pressable>
-        </View>
+        </Card>
       </AnalyticsSection>
     </SubjectDashboard>
   );

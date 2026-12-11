@@ -26,6 +26,7 @@ import { toOrganizationTypeKey } from '@/lib/domain/community-life-catalogue';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 /** The six steps, by the name each one is headed with. */
 const STEPS = ['Category', 'Basic Info', 'Location', 'Contact & Socials', 'Verification', 'Preview & Publish'] as const;
@@ -397,10 +398,7 @@ export default function CreateOrgScreen() {
           <Text className="text-xs text-content-faint font-semibold mt-3">Registering Community Hub...</Text>
         </View>
       ) : (
-        <KeyboardAvoidingView
-          behavior="padding"
-          className="flex-1"
-        >
+        <KeyboardAvoidingView behavior="padding" className="flex-1">
           <ScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           
           {/* STEP 1: CATEGORY */}
@@ -636,7 +634,7 @@ export default function CreateOrgScreen() {
                 />
               </View>
 
-              <View className="bg-surface-background border border-subtle border-dashed rounded-2xl p-6 items-center justify-center mt-2">
+              <Card variant="inset" padding="xl" className="items-center justify-center mt-2">
                 <Icon name="shield-checkmark-outline" size="lg" tone="success" />
                 <Text className="text-xs font-bold text-content-secondary mt-2">
                   Verification is reviewed by hand
@@ -644,7 +642,7 @@ export default function CreateOrgScreen() {
                 <Text className="text-[11px] text-content-muted mt-0.5 text-center max-w-[240px]">
                   Your organisation is saved as a draft. Once an administrator has
                   verified it, it shows the trust checkmark.</Text>
-              </View>
+              </Card>
             </View>
           )}
 
@@ -656,7 +654,7 @@ export default function CreateOrgScreen() {
                 <Text className="text-xs text-content-faint font-semibold font-medium">Review your organization profile before sharing.</Text>
               </View>
 
-              <View className="bg-surface-card border border-subtle rounded-3xl p-4 shadow-sm flex-row items-center">
+              <Card className="flex-row items-center">
                 <View className="w-12 h-12 rounded-2xl bg-subtle justify-center items-center mr-3">
                   <Icon name="home" size="sm" tone="muted" />
                 </View>
@@ -668,7 +666,7 @@ export default function CreateOrgScreen() {
                     <Text className="text-[11px] text-content-muted font-bold flex-1">{formData.areaName}</Text>
                   </View>
                 </View>
-              </View>
+              </Card>
 
               {/*
                 **Who may join, which is a decision the platform stores.**
@@ -685,7 +683,7 @@ export default function CreateOrgScreen() {
                 for a body that has not thought about it, because it admits
                 nobody without a person deciding.
               */}
-              <View className="bg-surface-background border border-subtle rounded-2xl p-4 mt-2">
+              <Card variant="inset" className="mt-2">
                 <Text className="text-xs font-bold text-content-secondary">Who may join</Text>
                 <Text className="text-[11px] text-content-muted font-bold mt-0.5">You can change this later.</Text>
 
@@ -711,7 +709,7 @@ export default function CreateOrgScreen() {
                     className="mt-3"
                   />
                 ) : null}
-              </View>
+              </Card>
             </View>
           )}
          </ScrollView>

@@ -52,6 +52,7 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Card } from '@/components/Card';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -654,24 +655,24 @@ export default function EventDetailScreen() {
           */}
           {event.capacity ? (
             <View className="flex-row gap-2.5 mt-4 pt-3.5 border-t border-faint flex-wrap">
-              <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center gap-1">
+              <Card variant="inset" padding="none" className="px-3 py-1 flex-row items-center gap-1">
                 <Icon name="people-outline" size="xs" tone="muted" />
                 <Text className="text-[11px] font-bold text-content-muted uppercase">
                   {event.capacity.goingCount === 1 ? '1 going' : `${event.capacity.goingCount} going`}
                 </Text>
-              </View>
+              </Card>
 
               {event.capacity.waitlistCount > 0 ? (
-                <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center gap-1">
+                <Card variant="inset" padding="none" className="px-3 py-1 flex-row items-center gap-1">
                   <Icon name="hourglass-outline" size="xs" tone="muted" />
                   <Text className="text-[11px] font-bold text-content-muted uppercase">
                     {event.capacity.waitlistCount} waiting
                   </Text>
-                </View>
+                </Card>
               ) : null}
 
               {event.capacity.maximum != null ? (
-                <View className="bg-surface-muted border border-subtle px-3 py-1 rounded-xl flex-row items-center gap-1">
+                <Card variant="inset" padding="none" className="px-3 py-1 flex-row items-center gap-1">
                   <Icon name="bookmark-outline" size="xs" tone="muted" />
                   <Text className="text-[11px] font-bold text-content-muted uppercase">
                     {event.capacity.isFull
@@ -680,7 +681,7 @@ export default function EventDetailScreen() {
                         ? `${event.capacity.remainingPlaces} of ${event.capacity.maximum} left`
                         : `${event.capacity.maximum} places`}
                   </Text>
-                </View>
+                </Card>
               ) : null}
             </View>
           ) : null}
@@ -1026,7 +1027,7 @@ export default function EventDetailScreen() {
             Event Location Map
           </Text>
           
-          <View className="h-32 bg-surface-muted rounded-2xl overflow-hidden justify-center items-center border border-subtle">
+          <Card variant="inset" padding="none" className="h-32 overflow-hidden justify-center items-center">
             <Icon name="map" size="lg" tone="faint" />
             <Text className="text-xs text-content-muted font-bold mt-2">Mini-Map Preview</Text>
             {/* `|| 51.5` / `|| -0.1` is central London. An event whose venue has
@@ -1042,7 +1043,7 @@ export default function EventDetailScreen() {
                 Lat: {event.location.latitude} · Long: {event.location.longitude}
               </Text>
             )}
-          </View>
+          </Card>
           
           {/* Frontend Phase 16, §10/§12. This used to build a Google Maps URL
               inline, which hardcoded a provider into a product screen and gave
@@ -1061,7 +1062,8 @@ export default function EventDetailScreen() {
             the full width and the wrapping row drops it onto its own line.
           */}
           <View className="flex-row flex-wrap gap-2 mt-3">
-            <TouchableOpacity
+            <Card
+              variant="inset" padding="none" className="flex-1 items-center justify-center py-3"
               onPress={() => {
                 void openExternalDirections(
                   {
@@ -1076,27 +1078,24 @@ export default function EventDetailScreen() {
                   }
                 });
               }}
-              accessibilityRole="button"
-              accessibilityLabel={`Get directions to ${event.title}`}
-              className="flex-1 items-center justify-center bg-surface-background border border-subtle py-3 rounded-2xl active:bg-surface-muted"
+              accessibilityRole="button" accessibilityLabel={`Get directions to ${event.title}`}
             >
               <Icon name="navigate-outline" size="xs" tone="secondary" />
               <Text className="text-[11px] font-bold text-content-secondary mt-1">Directions</Text>
-            </TouchableOpacity>
+            </Card>
 
             {/* §51's contextual discovery: the calendar integration is reached
                 from the event, not only from Settings. One shared sheet — §7
                 forbids a per-screen calendar implementation and this is the
                 only one in the application. */}
-            <TouchableOpacity
-              onPress={() => setCalendarSheetOpen(true)}
-              accessibilityRole="button"
+            <Card
+              variant="inset" padding="none" className="flex-1 items-center justify-center py-3"
+              onPress={() => setCalendarSheetOpen(true)} accessibilityRole="button"
               accessibilityLabel={`Add ${event.title} to a calendar`}
-              className="flex-1 items-center justify-center bg-surface-background border border-subtle py-3 rounded-2xl active:bg-surface-muted"
             >
               <Icon name="calendar-outline" size="xs" tone="secondary" />
               <Text className="text-[11px] font-bold text-content-secondary mt-1">Calendar</Text>
-            </TouchableOpacity>
+            </Card>
 
           {/* Frontend Phase 18, §12. Contextual, not a second automation
               surface: this component takes an event id and nothing else, calls
@@ -1196,11 +1195,13 @@ export default function EventDetailScreen() {
         }}
       >
         {event?.contact?.phone && (
-          <TouchableOpacity onPress={handleCall}
-            className="flex-1 flex-row gap-1.5 border border-subtle py-3.5 rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted">
+          <Card
+            variant="inset" padding="none" className="flex-1 flex-row gap-1.5 py-3.5 items-center justify-center"
+            onPress={handleCall}
+          >
             <Icon name="call-outline" size="xs" tone="secondary" />
             <Text className="text-xs font-bold text-content-secondary">Direct Call</Text>
-          </TouchableOpacity>
+          </Card>
         )}
         <Button
           label="Message organizer"
@@ -1221,11 +1222,7 @@ export default function EventDetailScreen() {
       </Animated.View>
 
       {event ? (
-        <AddToCalendarSheet
-          visible={isCalendarSheetOpen}
-          event={event}
-          onClose={() => setCalendarSheetOpen(false)}
-        />
+        <AddToCalendarSheet visible={isCalendarSheetOpen} event={event} onClose={() => setCalendarSheetOpen(false)} />
       ) : null}
 
       <ReportModal

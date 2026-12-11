@@ -37,6 +37,7 @@ import { useEmailIdentity, useNotificationPreferences } from '@/hooks/integratio
 import { IntegrationGapNotice, IntegrationErrorNotice } from '@/components/integrations';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 const LINK_OUTCOME_TEXT: Record<EmailConfirmOutcome | 'Unknown', string> = {
   Verified: 'Thank you. Your email address is confirmed.',
@@ -253,13 +254,7 @@ export default function EmailIntegrationScreen() {
             {/* Rendered rather than hidden, because a member who cannot switch
                 something off deserves to know why rather than to find no
                 control at all. */}
-            <View
-              style={{
-                backgroundColor: tokens.color.surface.card,
-                borderColor: tokens.color.border.default,
-              }}
-              className="rounded-2xl border p-4 mb-2.5"
-            >
+            <Card className="mb-2.5">
               <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
                 Security and payment email
               </Text>
@@ -270,7 +265,7 @@ export default function EmailIntegrationScreen() {
                 Always on. These tell you if somebody signs in from a new place or if money moves on
                 your account, so they cannot be switched off.
               </Text>
-            </View>
+            </Card>
 
             <Button
               label="All notification settings"

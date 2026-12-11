@@ -63,6 +63,7 @@ import type {
   CreatorMetricSeries,
 } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /**
  * The content-type chips above "Your content", with the words a member reads.
@@ -482,11 +483,12 @@ function TrendChart({ series }: { series: CreatorMetricSeries[] }) {
   );
 
   return (
-    <View
+    <Card
+      variant="inset"
+      padding="none"
+      className="overflow-hidden"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ backgroundColor: tokens.color.surface.background }}
-      className="rounded-2xl overflow-hidden"
     >
       <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
         {lines.map((points, index) => (
@@ -501,7 +503,7 @@ function TrendChart({ series }: { series: CreatorMetricSeries[] }) {
           />
         ))}
       </Svg>
-    </View>
+    </Card>
   );
 }
 

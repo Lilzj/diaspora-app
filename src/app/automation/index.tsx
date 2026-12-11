@@ -32,7 +32,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
@@ -67,6 +67,7 @@ import {
   type AutomationFilterTab,
   type AutomationOwnerKind,
 } from '@/types/automation';
+import { Card } from '@/components/Card';
 
 const TABS: { value: AutomationFilterTab; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -296,7 +297,7 @@ function Summary({
   const { tokens } = useTheme();
 
   return (
-    <View
+    <Card
       accessible
       accessibilityRole="text"
       accessibilityLabel={
@@ -304,8 +305,8 @@ function Summary({
           ? `${activeCount} active of ${totalCount} automations.`
           : `${activeCount} active of ${totalCount} automations. This deployment is not running them at the moment.`
       }
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.surface.border }}
-      className="rounded-2xl border px-4 py-3 mb-3 mt-2"
+      padding="none"
+      className="px-4 py-3 mb-3 mt-2"
     >
       <View className="flex-row items-center">
         <Text style={{ color: tokens.color.text.primary }} className="text-lg font-bold">
@@ -337,7 +338,7 @@ function Summary({
           saved and will start running when it is.
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -406,12 +407,12 @@ function EmptyForTab({
 
 function BrowseTemplatesCard() {
   return (
-    <Pressable
+    <Card
+      className="mt-4 flex-row items-center"
       accessibilityRole="button"
       accessibilityLabel="Browse ready-made automations"
       accessibilityHint="Opens a list of automations you can set up in a few taps"
       onPress={() => router.push('/automation/templates' as never)}
-      className="bg-surface-card border border-line rounded-lg p-4 mt-4 flex-row items-center"
     >
       <Icon name="albums-outline" size="sm" tone="secondary" />
       <View className="flex-1 ml-3">
@@ -421,7 +422,7 @@ function BrowseTemplatesCard() {
         </Text>
       </View>
       <Icon name="chevron-forward" size="sm" tone="muted" />
-    </Pressable>
+    </Card>
   );
 }
 

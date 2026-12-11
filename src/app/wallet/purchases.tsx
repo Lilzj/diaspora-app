@@ -13,7 +13,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -40,6 +40,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { MonetizationPurchase, Placement } from '@/types/financial';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export default function PurchasesScreen() {
   const { tokens } = useTheme();
@@ -140,14 +141,11 @@ export default function PurchasesScreen() {
             {purchases.length > 0 ? (
               <>
                 <SectionHeading title="Everything you have bought" spacedAbove={running.length > 0} />
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border overflow-hidden"
-                >
+                <Card padding="none" className="overflow-hidden">
                   {purchases.map((purchase) => (
                     <PurchaseRow key={purchase.purchaseId} purchase={purchase} />
                   ))}
-                </View>
+                </Card>
               </>
             ) : null}
 
@@ -189,13 +187,11 @@ function PlacementCard({ placement }: { placement: Placement }) {
   const status = presentPlacementStatus(placement.status);
 
   return (
-    <TouchableOpacity
+    <Card
+      className="flex-row items-center"
       onPress={() => router.push(`/wallet/placements/${placement.placementId}`)}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`${placement.kind} on ${describeSubjectType(placement.subjectType)}. ${status.description}${placement.endsAt ? ` Ends ${formatRelativeTime(placement.endsAt)}.` : ''}`}
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="flex-row items-center rounded-2xl border p-4"
     >
       <View
         style={{ backgroundColor: tokens.color.neutral[100] }}
@@ -221,7 +217,7 @@ function PlacementCard({ placement }: { placement: Placement }) {
       </View>
 
       <Icon name="chevron-forward" size="xs" tone="muted" />
-    </TouchableOpacity>
+    </Card>
   );
 }
 

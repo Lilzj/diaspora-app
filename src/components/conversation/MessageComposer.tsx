@@ -12,6 +12,7 @@ import { IconButton } from '@/components/IconButton';
 import { Input } from '@/components/Input';
 import { ReplyBubble } from './ReplyBubble';
 import type { ReplyReference } from '@/types/conversation';
+import { Card } from '@/components/Card';
 
 interface Props {
   onSend: (text: string) => void;
@@ -83,13 +84,13 @@ export function MessageComposer({
       {/* Reply preview */}
       {replyTo && (
         <View className="flex-row items-center px-4 pt-3 pb-1">
-          <View className="flex-1 bg-surface-muted border border-subtle rounded-xl px-3 py-2">
+          <Card variant="inset" padding="none" className="flex-1 px-3 py-2">
             <View className="flex-row items-center gap-1 mb-0.5">
               <Icon name="arrow-undo-outline" size="xs" tone="warning" />
               <Text className="text-[11px] font-bold text-warning-default">Replying to {replyTo.senderName}</Text>
             </View>
             <Text className="text-xs text-content-tertiary" numberOfLines={1}>{replyTo.previewText}</Text>
-          </View>
+          </Card>
           <TouchableOpacity
             onPress={onClearReply}
             className="ml-2 p-2"

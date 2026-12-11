@@ -55,6 +55,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import type { CommunityFeedRanking, CommunityPost } from '@/types/community-social';
 import { router } from 'expo-router';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 /**
  * The store's sort onto the module's ranking.
@@ -202,13 +203,13 @@ function UpdatesSkeleton() {
     >
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {[0, 1, 2].map((card) => (
-          <View key={card} className="bg-surface-card rounded-2xl p-4 mb-3 border border-subtle">
+          <Card className="mb-3" key={card}>
             <Skeleton width="35%" height={12} className="mb-3" />
             <Skeleton width="80%" height={18} className="mb-2" />
             <Skeleton width="95%" height={14} className="mb-1.5" />
             <Skeleton width="60%" height={14} className="mb-3" />
             <Skeleton width="45%" height={12} />
-          </View>
+          </Card>
         ))}
       </View>
     </View>

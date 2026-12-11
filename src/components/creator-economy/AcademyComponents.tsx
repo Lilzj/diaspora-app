@@ -37,6 +37,7 @@ import type {
   LessonQuizResult,
 } from '@/types/creator-economy';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Course
@@ -418,10 +419,7 @@ function LessonBlockView({
 
     case 'checklist':
       return (
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="rounded-2xl p-4 my-3"
-        >
+        <Card variant="inset" className="my-3">
           {block.items.map((item, index) => (
             <View key={index} className="flex-row items-start mb-2.5 last:mb-0">
               <Icon name="square-outline" size="xs" tone="muted" style={{ marginTop: 2 }} />
@@ -433,7 +431,7 @@ function LessonBlockView({
               </Text>
             </View>
           ))}
-        </View>
+        </Card>
       );
 
     case 'quote':
@@ -461,15 +459,11 @@ function LessonBlockView({
 
     case 'action':
       return (
-        <Pressable
+        <Card
+          className="my-3 flex-row items-center"
           accessibilityRole="button"
           accessibilityLabel={`${block.label}${block.description ? `. ${block.description}` : ''}`}
           onPress={() => onAction?.(block.route)}
-          style={{
-            backgroundColor: tokens.color.surface.elevated,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border p-4 my-3 flex-row items-center"
         >
           <View className="flex-1 mr-3">
             <Text
@@ -488,7 +482,7 @@ function LessonBlockView({
             ) : null}
           </View>
           <Icon name="arrow-forward" size="xs" tone="primary" />
-        </Pressable>
+        </Card>
       );
 
     default:
@@ -652,17 +646,14 @@ export function QuizView({
             })}
 
             {outcome?.explanation ? (
-              <View
-                style={{ backgroundColor: tokens.color.surface.elevated }}
-                className="rounded-xl p-3 mt-1.5"
-              >
+              <Card variant="inset" padding="sm" className="mt-1.5">
                 <Text
                   style={{ color: tokens.color.text.secondary }}
                   className="text-[11px] font-semibold leading-relaxed"
                 >
                   {outcome.explanation}
                 </Text>
-              </View>
+              </Card>
             ) : null}
           </View>
         );
@@ -762,15 +753,12 @@ export function EducationBadge({
   const { tokens } = useTheme();
 
   return (
-    <View
+    <Card
+      padding="sm"
+      className="items-center w-[104px] mr-2.5"
       accessible
       accessibilityLabel={`${label}. ${isEarned ? 'Earned.' : 'Not earned yet.'}`}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-        opacity: isEarned ? 1 : 0.45,
-      }}
-      className="rounded-2xl border p-3 items-center w-[104px] mr-2.5"
+      style={{ opacity: isEarned ? 1 : 0.45 }}
     >
       <Icon name={icon} size="md" tone="primary" style={{ marginBottom: 6 }} />
       <Text
@@ -786,6 +774,6 @@ export function EducationBadge({
       >
         {isEarned ? 'Earned' : 'Locked'}
       </Text>
-    </View>
+    </Card>
   );
 }

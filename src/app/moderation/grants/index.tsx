@@ -24,6 +24,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useAdminGrants, useGrantAdminActions } from '@/hooks/grant-admin';
 import { isGrantAdminRefusal, type AdminGrant, type GrantWindowAction } from '@/lib/creator/grant-admin-api';
 import { grantCategoryLabel } from '@/lib/domain/creator-economy';
+import { Card } from '@/components/Card';
 
 /** "₦500,000", or "NGN 500,000" where the phone cannot format the currency. */
 function formatGrantAmount(money: AdminGrant['fundingAmount']): string {
@@ -115,12 +116,12 @@ export default function GrantAdminScreen() {
         ) : null}
 
         {refused ? (
-          <View className="bg-surface-card border border-subtle rounded-2xl p-4" accessibilityRole="alert">
+          <Card accessibilityRole="alert">
             <Text className="text-sm font-bold text-content-primary">You can’t manage grants</Text>
             <Text className="text-xs text-content-muted mt-1 leading-relaxed">
               Posting and closing grants is for the platform’s administrators.
             </Text>
-          </View>
+          </Card>
         ) : error ? (
           <Text className="text-xs text-error-default" accessibilityRole="alert">
             The grants could not be loaded. Pull to try again.
@@ -136,7 +137,7 @@ export default function GrantAdminScreen() {
         {grants.map((grant) => {
           const isOpen = grant.isPublished && (grant.state === 'Open' || grant.state === 'ClosingSoon');
           return (
-            <View key={grant.grantId} className="bg-surface-card border border-subtle rounded-2xl p-4 mb-3">
+            <Card className="mb-3" key={grant.grantId}>
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
                   <Text className="text-[11px] font-bold uppercase tracking-widest text-primary-600">
@@ -180,7 +181,7 @@ export default function GrantAdminScreen() {
                   </TouchableOpacity>
                 ) : null}
               </View>
-            </View>
+            </Card>
           );
         })}
       </ScrollEndScrollView>

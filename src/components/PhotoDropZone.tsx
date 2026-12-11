@@ -90,7 +90,7 @@ export function PhotoDropZone({
         accessibilityRole="button"
         accessibilityLabel={busy ? `${label}, ${busyLabel ?? 'uploading'}` : `${label}. ${prompt}`}
         accessibilityState={{ disabled: inert, busy }}
-        className={`h-40 border-2 border-dashed border-line rounded-2xl bg-surface-background justify-center items-center overflow-hidden ${
+        className={`h-40 border-2 border-dashed border-line rounded-lg justify-center items-center overflow-hidden ${
           disabled && !busy ? 'opacity-50' : ''
         }`}
       >

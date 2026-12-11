@@ -52,6 +52,7 @@ import { CommunityScopeNote } from './MultiCommunityGapNotice';
 import { CommunityUnavailablePanel } from './CommunityStatePanels';
 import { CommunityBadge } from './CommunityIdentity';
 import { photoUriOf } from '@/lib/platform/media-url';
+import { Card } from '@/components/Card';
 
 /** What a member calls each section. Used in headings and in the §74 copy. */
 export const DOMAIN_LABELS: Record<CommunityContentDomain, { title: string; subject: string }> = {
@@ -511,15 +512,11 @@ function CommunityLifeRow({
   const place = [location?.areaName, location?.cityName].filter(Boolean).join(', ');
 
   return (
-    <View
+    <Card
+      padding="sm"
       accessible
       accessibilityRole="text"
       accessibilityLabel={[title, secondary, place].filter(Boolean).join('. ')}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3"
     >
       <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
         {title}
@@ -540,6 +537,6 @@ function CommunityLifeRow({
           {place}
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }

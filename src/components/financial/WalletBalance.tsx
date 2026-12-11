@@ -29,6 +29,7 @@ import { presentWalletStatus } from '@/lib/domain/financial-status';
 import { describeMoney, isZero } from '@/lib/domain/money';
 import type { Wallet } from '@/types/financial';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 interface WalletBalanceProps {
   wallet: Wallet;
@@ -190,10 +191,7 @@ export function WalletLifetimeTotals({ wallet }: { wallet: Wallet }) {
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="flex-row rounded-2xl border p-4"
-    >
+    <Card className="flex-row">
       <View className="flex-1">
         <LabelledAmount label="Received in total" value={wallet.lifetimeCredits} tone="credit" size="medium" />
       </View>
@@ -204,21 +202,15 @@ export function WalletLifetimeTotals({ wallet }: { wallet: Wallet }) {
       <View className="flex-1">
         <LabelledAmount label="Spent in total" value={wallet.lifetimeDebits} tone="default" size="medium" />
       </View>
-    </View>
+    </Card>
   );
 }
 
 /** What the dashboard shows while the first balance is on its way. */
 export function WalletBalanceSkeleton() {
-  const { tokens } = useTheme();
 
   return (
-    <View
-      accessibilityLabel="Loading your balance"
-      accessibilityRole="progressbar"
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-3xl border p-5"
-    >
+    <Card padding="lg" accessibilityLabel="Loading your balance" accessibilityRole="progressbar">
       <Skeleton width={120} height={12} borderRadius={6} />
       <View className="h-4" />
       <Skeleton width={180} height={40} borderRadius={10} />
@@ -237,7 +229,7 @@ export function WalletBalanceSkeleton() {
           <Skeleton width={70} height={16} borderRadius={6} />
         </View>
       </View>
-    </View>
+    </Card>
   );
 }
 

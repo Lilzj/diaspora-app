@@ -34,6 +34,7 @@ import { resolveDeviceLocationProvider, resolveLocationPermissionProvider } from
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 const steps = ['Basics', 'Contact Info', 'Services & Menu', 'Photos', 'Business Hours', 'Preview'];
 
@@ -732,17 +733,15 @@ export default function PostScreen() {
                 onChangeText={setAddressLine}
                 className="mb-4"
               />
-              <TouchableOpacity
-                disabled={isPinning}
-                onPress={() => void pinFromDevice()}
-                accessibilityRole="button"
-                className="self-start flex-row items-center px-4 py-2.5 rounded-2xl bg-surface-background border border-subtle mb-2"
+              <Card
+                variant="inset" padding="none" className="self-start flex-row items-center px-4 py-2.5 mb-2"
+                disabled={isPinning} onPress={() => void pinFromDevice()} accessibilityRole="button"
               >
                 <Icon name="locate-outline" size="xs" tone="secondary" />
                 <Text className="text-xs font-bold text-content-secondary ml-2">
                   {isPinning ? 'Finding you…' : pin ? 'Pin set: use my location again' : "I'm at the business: use my location"}
                 </Text>
-              </TouchableOpacity>
+              </Card>
               {pinNote ? <Text className="text-xs text-content-muted mb-4">{pinNote}</Text> : <View className="mb-4" />}
 
               <PhoneInputWithCode
@@ -826,7 +825,7 @@ export default function PostScreen() {
 
               {/* Current Services & Menu List */}
               <Text className="text-sm font-bold text-content-strong mb-3">Current Offerings ({services.length})</Text>
-              <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-6">
+              <Card variant="inset" className="mb-6">
                 {services.map((svc) => (
                   <View key={svc.id} className="flex-row items-center justify-between py-2.5 border-b border-faint last:border-b-0">
                     <View className="flex-1 mr-2">
@@ -846,10 +845,10 @@ export default function PostScreen() {
                 {services.length === 0 && (
                   <Text className="text-xs text-content-faint text-center py-3">No services or menu items added yet.</Text>
                 )}
-              </View>
+              </Card>
 
               {/* Add Custom Service Form */}
-              <View className="bg-surface-card border border-subtle rounded-2xl p-4">
+              <Card>
                 <Text className="text-xs font-bold text-content-strong uppercase tracking-widest mb-3">Add Custom Item</Text>
                 <Input
                   label="Service / Item Name"
@@ -888,7 +887,7 @@ export default function PostScreen() {
                   onPress={handleAddService}
                   className="mt-2"
                 />
-              </View>
+              </Card>
             </View>
           )}
 
@@ -896,12 +895,12 @@ export default function PostScreen() {
           {currentStep === 3 && (
             <View className="pb-8">
               {/* Photo Motivation Box */}
-              <View className="bg-surface-muted border border-subtle p-4 rounded-2xl mb-6">
+              <Card variant="inset" className="mb-6">
                 <Text className="text-sm font-bold text-primary-600 mb-1">Double your customer conversions</Text>
                 <Text className="text-xs text-content-tertiary leading-relaxed">
                   Listings with real photos get 3x more views and higher customer trust in the directory. Add up to 4 high-quality photos.
                 </Text>
-              </View>
+              </Card>
 
               {/* The same control as the housing and marketplace wizards, and
                   for the same reason: asking a member for a photograph is one
@@ -927,9 +926,9 @@ export default function PostScreen() {
                 {uploadedPhotos.length > 0 && (
                   <View className="flex-row flex-wrap gap-3 mb-3">
                     {uploadedPhotos.map((photo, index) => (
-                      <View
+                      <Card
+                        variant="inset" padding="none" className="w-[30%] h-24 overflow-hidden relative"
                         key={`${photo.uri}-${index}`}
-                        className="w-[30%] h-24 bg-surface-muted rounded-xl overflow-hidden relative border border-subtle"
                       >
                         <Image
                           source={{ uri: photo.uri }}
@@ -956,7 +955,7 @@ export default function PostScreen() {
                         >
                           <Icon name="close" size="xs" color={fixedColours.white} />
                         </TouchableOpacity>
-                      </View>
+                      </Card>
                     ))}
                   </View>
                 )}
@@ -1039,11 +1038,11 @@ export default function PostScreen() {
               </TouchableOpacity>
 
               {holidayExpanded && (
-                <View className="bg-surface-background border border-faint p-4 rounded-2xl mt-1">
+                <Card variant="inset" className="mt-1">
                   <Text className="text-xs text-content-muted leading-relaxed">
                     Set specific custom closing hours for national holidays, bank breaks, or seasonal vacations. (Feature details coming soon).
                   </Text>
-                </View>
+                </Card>
               )}
             </View>
           )}
@@ -1056,7 +1055,7 @@ export default function PostScreen() {
               </Text>
 
               {/* Published page preview card block */}
-              <View className="bg-surface-card rounded-3xl border border-subtle overflow-hidden shadow-sm shadow-neutral-100">
+              <Card padding="none" className="overflow-hidden">
                 {/* Photo Display Carousel representation
                     The fallback here was a hardcoded Unsplash photograph of a
                     restaurant interior, so a listing with no picture previewed
@@ -1126,14 +1125,14 @@ export default function PostScreen() {
                   {services.length > 0 && (
                     <View className="mb-4">
                       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Services & Menu</Text>
-                      <View className="bg-surface-background rounded-2xl p-3 border border-faint">
+                      <Card variant="inset" padding="sm">
                         {services.map((svc) => (
                           <View key={svc.id} className="flex-row justify-between py-1.5 border-b border-faint last:border-b-0">
                             <Text className="text-xs text-content-strong font-bold">{svc.name}</Text>
                             <Text className="text-xs text-content-tertiary font-semibold">{currencySymbol}{svc.minPrice} — {currencySymbol}{svc.maxPrice}</Text>
                           </View>
                         ))}
-                      </View>
+                      </Card>
                     </View>
                   )}
 
@@ -1155,7 +1154,7 @@ export default function PostScreen() {
 
                   {/* Hours preview */}
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Business Hours</Text>
-                  <View className="bg-surface-background rounded-2xl p-3 border border-faint">
+                  <Card variant="inset" padding="sm">
                     {businessHours.slice(0, 3).map((h) => (
                       <View key={h.day} className="flex-row justify-between mb-1">
                         <Text className="text-xs text-content-tertiary font-semibold">{h.day}</Text>
@@ -1165,9 +1164,9 @@ export default function PostScreen() {
                       </View>
                     ))}
                     <Text className="text-[11px] text-content-faint text-center font-bold mt-1">Show other days...</Text>
-                  </View>
+                  </Card>
                 </View>
-              </View>
+              </Card>
             </View>
           )}
 

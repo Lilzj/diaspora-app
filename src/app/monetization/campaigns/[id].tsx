@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -44,6 +44,7 @@ import { presentCampaignStatus, isCampaignRunnable } from '@/lib/domain/monetiza
 import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import { useNotification } from '@/providers/notification-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { Card } from '@/components/Card';
 
 export default function CampaignDetailScreen() {
   const { tokens } = useTheme();
@@ -306,17 +307,14 @@ export default function CampaignDetailScreen() {
         </MonetizationSection>
 
         <MonetizationSection title="Details">
-          <View
-            style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-            className="rounded-2xl border p-4"
-          >
+          <Card>
             <Row label="Goal" value={objective.label} />
             <Row label="Judged by" value={objective.leadMetric} />
             <Row label="Shown in" value={describePlacements(campaign.placements)} />
             <Row label="Starts" value={new Date(campaign.startsAt).toLocaleDateString()} />
             <Row label="Ends" value={new Date(campaign.endsAt).toLocaleDateString()} />
             <Row label="Budget type" value={campaign.budgetKind === 'Total' ? 'Total' : 'Per day'} />
-          </View>
+          </Card>
         </MonetizationSection>
 
         {campaign.status !== 'Draft' ? (
@@ -436,20 +434,16 @@ function Action({
   const { tokens } = useTheme();
   const colour = tone === 'destructive' ? tokens.color.error.default : tokens.color.text.primary;
 
+  // A destructive action says so in its icon and label, not with a red edge.
   return (
-    <TouchableOpacity
+    <Card
       onPress={onPress}
       disabled={isBusy}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`${label}. ${hint}`}
-      accessibilityState={{ disabled: isBusy, busy: isBusy }}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tone === 'destructive' ? `${tokens.color.error.default}44` : tokens.color.border.default,
-        opacity: isBusy ? 0.6 : 1,
-      }}
-      className="flex-row items-center rounded-2xl border p-4"
+      accessibilityState={{ busy: isBusy }}
+      style={{ opacity: isBusy ? 0.6 : 1 }}
+      className="flex-row items-center"
     >
       <Icon name={icon} size="sm" tone={tone === 'destructive' ? 'error' : 'primary'} style={{ marginRight: 12 }} />
       <View className="flex-1">
@@ -463,6 +457,6 @@ function Action({
           {hint}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 }

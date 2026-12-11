@@ -49,6 +49,7 @@ import { invalidateForMembershipChange } from '@/hooks/communities';
 import { getCommunityFeatureFlags } from '@/config/multi-community-gaps';
 import { MultiCommunityGapNotice } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function NotificationsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -158,13 +159,13 @@ export default function NotificationsScreen() {
 
       {getCommunityFeatureFlags().multiCommunityEnabled ? (
         <View className="px-4 pb-3">
-          <TouchableOpacity
+          <Card
+            padding="sm"
+            className="flex-row items-center"
             accessible
             accessibilityRole="button"
             accessibilityLabel="Choose which communities each kind of notification covers"
             onPress={() => router.push('/community/settings')}
-            activeOpacity={0.8}
-            className="flex-row items-center bg-surface-card rounded-2xl border border-faint p-3"
           >
             <Icon name="earth-outline" size="xs" tone="primary" style={{ marginRight: 10 }} />
             <View className="flex-1">
@@ -174,7 +175,7 @@ export default function NotificationsScreen() {
               </Text>
             </View>
             <Icon name="chevron-forward" size="xs" tone="faint" />
-          </TouchableOpacity>
+          </Card>
 
           {/* GAP-013. Said plainly rather than papered over with a filter chip
               that could not work. */}

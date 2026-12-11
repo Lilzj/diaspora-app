@@ -15,7 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -27,6 +27,7 @@ import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 const PRIORITY_ORDER: Record<CommunityGapPriority, number> = {
   critical: 0,
@@ -76,13 +77,7 @@ export default function MultiCommunityGapsScreen() {
       ) : (
         <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
           {/* Summary */}
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-3 mb-4"
-          >
+          <Card padding="sm" className="mb-4">
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-semibold leading-relaxed"
@@ -110,7 +105,7 @@ export default function MultiCommunityGapsScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Card>
 
           {/* Flags — §76. Every one on, because every capability is built. */}
           <Text
@@ -120,13 +115,7 @@ export default function MultiCommunityGapsScreen() {
           >
             Feature flags
           </Text>
-          <View
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.border.default,
-            }}
-            className="rounded-2xl border p-3 mb-5"
-          >
+          <Card padding="sm" className="mb-5">
             {Object.entries(flags).map(([flag, value]) => (
               <View key={flag} className="flex-row items-center justify-between py-1">
                 <Text
@@ -138,7 +127,7 @@ export default function MultiCommunityGapsScreen() {
                 <Icon name={value ? 'checkmark-circle' : 'close-circle'} size="xs" tone={value ? 'success' : 'muted'} />
               </View>
             ))}
-          </View>
+          </Card>
 
           {/* Gaps */}
           {sorted.map((gap) => (
@@ -176,7 +165,9 @@ function GapCard({
           : { color: tokens.color.text.placeholder, surface: tokens.color.neutral[100] };
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="sm"
+      className="mb-2"
       accessible
       accessibilityRole="button"
       accessibilityState={{ expanded: isExpanded }}
@@ -184,12 +175,6 @@ function GapCard({
         isExpanded ? 'Collapse' : 'Expand for the required contract'
       }`}
       onPress={onToggle}
-      activeOpacity={0.8}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3 mb-2"
       testID={`gap-card-${gap.id}`}
     >
       <View className="flex-row items-center mb-1.5">
@@ -279,7 +264,7 @@ function GapCard({
           ) : null}
         </View>
       ) : null}
-    </TouchableOpacity>
+    </Card>
   );
 }
 

@@ -8,6 +8,7 @@ import type { ListState } from '@/components/ListState';
 import { useCreatorDirectory } from '@/hooks/creator-economy';
 import { useLiveFollowerCount } from '@/hooks/community-social';
 import type { PublicCreator } from '@/types/creator-economy';
+import { Card } from '@/components/Card';
 
 interface ContributorDirectoryProps {
   query: string;
@@ -75,20 +76,20 @@ export function useContributorDirectory({ query, countryCode }: ContributorDirec
         </View>
       ),
       error: directory.isError ? (
-        <View className="bg-surface-card rounded-3xl border border-subtle p-5 mb-5">
+        <Card padding="lg" className="mb-5">
           <Text className="text-sm font-bold text-content-primary">Contributors could not be loaded</Text>
           <TouchableOpacity onPress={() => void directory.refetch()} className="mt-2" accessibilityRole="button">
             <Text className="text-sm font-bold text-primary-500">Try again</Text>
           </TouchableOpacity>
-        </View>
+        </Card>
       ) : null,
       // Read, and nobody listed. Drawn where the rows would be, so only when there are none.
       children: (
-        <View className="bg-surface-card rounded-3xl border border-subtle p-5">
+        <Card padding="lg">
           <Text className="text-sm text-content-muted">
             {query.trim() ? 'No contributor matches that search.' : 'Nobody is listed as a contributor yet.'}
           </Text>
-        </View>
+        </Card>
       ),
     },
     footer: read ? (
@@ -119,12 +120,12 @@ export function ContributorRow({ creator }: { creator: PublicCreator }) {
   const followers = useLiveFollowerCount(creator.userId ?? undefined, creator.followers);
 
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-2 flex-row items-center"
       onPress={() => target && router.push(target as never)}
       disabled={!target}
       accessibilityRole="button"
       accessibilityLabel={`${creator.displayName}, ${creator.contentPublished} published`}
-      className="bg-surface-card rounded-2xl border border-subtle p-4 mb-2 flex-row items-center"
     >
       <View className="mr-3">
         {/* `Avatar` keys its photograph to the address, so a row handed the next
@@ -145,6 +146,6 @@ export function ContributorRow({ creator }: { creator: PublicCreator }) {
         </Text>
       </View>
       <Icon name="chevron-forward" size="xs" tone="faint" />
-    </TouchableOpacity>
+    </Card>
   );
 }

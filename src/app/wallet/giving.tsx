@@ -41,6 +41,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { Contribution, Donation } from '@/types/financial';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 /** The four non-monetary kinds, in the words the donation screen already uses. */
 function describeContributionKind(kind: string): string {
@@ -197,14 +198,7 @@ export default function GivingScreen() {
                     schedule.status === 'Active' || schedule.status === 'Retrying';
 
                   return (
-                    <View
-                      key={schedule.recurringDonationId}
-                      style={{
-                        backgroundColor: tokens.color.surface.elevated,
-                        borderColor: tokens.color.border.default,
-                      }}
-                      className="rounded-2xl border p-4 mb-3"
-                    >
+                    <Card variant="elevated" className="mb-3" key={schedule.recurringDonationId}>
                       <View className="flex-row items-start justify-between">
                         <View className="flex-1 pr-3">
                           <Text
@@ -313,7 +307,7 @@ export default function GivingScreen() {
                           </Text>
                         </TouchableOpacity>
                       ) : null}
-                    </View>
+                    </Card>
                   );
                 })}
 
@@ -341,14 +335,11 @@ export default function GivingScreen() {
                 >
                   Donations
                 </Text>
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border overflow-hidden"
-                >
+                <Card padding="none" className="overflow-hidden">
                   {donations.map((donation) => (
                     <DonationRow key={donation.donationId} donation={donation} />
                   ))}
-                </View>
+                </Card>
               </>
             ) : null}
 
@@ -361,14 +352,11 @@ export default function GivingScreen() {
                 >
                   Contributions
                 </Text>
-                <View
-                  style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-                  className="rounded-2xl border overflow-hidden"
-                >
+                <Card padding="none" className="overflow-hidden">
                   {contributions.map((contribution) => (
                     <ContributionRow key={contribution.contributionId} contribution={contribution} />
                   ))}
-                </View>
+                </Card>
               </>
             ) : null}
 
@@ -461,9 +449,8 @@ function AnonymousNote() {
   const { tokens } = useTheme();
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.surface.card, borderColor: tokens.color.border.default }}
-      className="rounded-2xl border p-4 mt-8"
+    <Card
+      className="mt-8"
       accessible
       accessibilityLabel="Anonymous gifts do not appear here. When you give anonymously, Diaspora stores no record of who you are, so your receipt reference is the only way to identify it."
     >
@@ -480,6 +467,6 @@ function AnonymousNote() {
         Anything you gave anonymously is not listed here. Diaspora stores no record of who made it — keep
         your receipt reference, because it is the only way to identify the gift later.
       </Text>
-    </View>
+    </Card>
   );
 }

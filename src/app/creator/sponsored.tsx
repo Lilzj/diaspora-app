@@ -41,6 +41,7 @@ import { formatCount, presentSponsoredState } from '@/lib/domain/creator-economy
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { formatRelativeTime } from '@/utils/format';
 import type { SponsoredContentItem } from '@/types/creator-economy';
+import { Card } from '@/components/Card';
 
 type Group = 'live' | 'pending' | 'finished';
 
@@ -300,10 +301,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
 
       {/* Performance is the simulated half, and is marked as such per card. */}
       {item.performance && item.performance.length > 0 ? (
-        <View
-          style={{ backgroundColor: tokens.color.surface.background }}
-          className="rounded-xl p-3 mt-3"
-        >
+        <Card variant="inset" padding="sm" className="mt-3">
           <View className="flex-row items-center justify-between mb-2">
             <Text
               style={{ color: tokens.color.text.placeholder }}
@@ -334,7 +332,7 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
               </View>
             ))}
           </View>
-        </View>
+        </Card>
       ) : null}
 
       {item.rejectionReason ? (

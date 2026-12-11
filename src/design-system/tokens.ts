@@ -202,7 +202,13 @@ export const schemeColours = {
   dark: {
     'surface-background': neutralDark[50],
     'surface-card': neutralDark[200],
-    'surface-muted': neutralDark[200],
+    /*
+     * One step above the card, not equal to it (Wave 2g). Muted equalled card,
+     * so in dark mode anything muted on a card vanished: an inset panel, an icon
+     * disc, a chip, and the pressed fill a card takes. Muted text on it is
+     * 4.68:1, still AA.
+     */
+    'surface-muted': neutralDark[300],
     'surface-elevated': neutralDark[300],
     'surface-inverse': neutralDark[900],
 

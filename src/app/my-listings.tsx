@@ -59,6 +59,7 @@ import { fetchMyHousingListings } from '@/lib/api/housing-listings-api';
 import { describeRent, toHousingCardListing } from '@/lib/platform/housing-cards';
 import { placeLabelOf } from '@/lib/platform/listing-place';
 import { holdingsFromFailure } from '@/lib/analytics/owner-holdings';
+import { Card } from '@/components/Card';
 
 // The two "mine" routes answer with the cards the searches send, and are read
 // as those cards (RMD-009). They were read as `MyMarketplaceListing` and
@@ -240,12 +241,12 @@ export default function MyListingsScreen() {
           ListHeaderComponent={
             <View className="mb-3">
               {data?.partial ? (
-                <View className="bg-surface-muted border border-subtle rounded-2xl px-4 py-3 mb-2">
+                <Card variant="inset" padding="none" className="px-4 py-3 mb-2">
                   <Text className="text-xs text-content-secondary leading-relaxed">
                     Part of this list could not be loaded, so something of yours may be missing.
                     Pull down to try again.
                   </Text>
-                </View>
+                </Card>
               ) : null}
               <Text className="text-[11px] text-content-faint leading-relaxed">
                 Everything you have listed on Diaspora: items, homes and businesses, published or
@@ -254,7 +255,7 @@ export default function MyListingsScreen() {
             </View>
           }
           renderItem={({ item }: { item: OwnedListing }) => (
-            <View className="bg-surface-card border border-subtle rounded-2xl px-4 py-4 mb-3">
+            <Card padding="none" className="px-4 py-4 mb-3">
               <View className="flex-row items-start">
                 <Icon name={ROW_ICON[item.kind]} size="md" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
@@ -282,7 +283,7 @@ export default function MyListingsScreen() {
                   onPress={() => router.push(item.href)}
                 />
               </View>
-            </View>
+            </Card>
           )}
         />
       </ListState>

@@ -38,6 +38,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { FilterChips } from '@/components/Chip';
 import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
@@ -492,11 +493,11 @@ export default function EditMarketplaceListingScreen() {
                   const isRemoved = removed.includes(mediaId);
                   const uri = photoUriOf(mediaId, 'small');
                   return (
-                    <View
+                    <Card
                       key={mediaId}
-                      className={`w-[30%] h-24 bg-surface-muted rounded-xl overflow-hidden relative border border-subtle ${
-                        isRemoved ? 'opacity-40' : ''
-                      }`}
+                      variant="inset"
+                      padding="none"
+                      className={`w-[30%] h-24 overflow-hidden relative ${isRemoved ? 'opacity-40' : ''}`}
                     >
                       {uri ? (
                         <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
@@ -522,15 +523,16 @@ export default function EditMarketplaceListingScreen() {
                           <Icon name="close" size="xs" color={fixedColours.white} />
                         )}
                       </TouchableOpacity>
-                    </View>
+                    </Card>
                   );
                 })}
                 {added.map((photo, index) => (
-                  <View
-                    key={photo.mediaId}
-                    className="w-[30%] h-24 bg-surface-muted rounded-xl overflow-hidden relative border border-primary-500"
-                  >
+                  <Card key={photo.mediaId} variant="inset" padding="none" className="w-[30%] h-24 overflow-hidden relative">
                     <Image source={{ uri: photo.previewUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+                    {/* Not saved yet. An amber edge said so; the card's edge is the same for every card now. */}
+                    <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded">
+                      <Text className="text-[11px] font-bold text-content-strong">NEW</Text>
+                    </View>
                     <TouchableOpacity
                       onPress={() => setAdded((prev) => prev.filter((item) => item.mediaId !== photo.mediaId))}
                       accessibilityRole="button"
@@ -539,7 +541,7 @@ export default function EditMarketplaceListingScreen() {
                     >
                       <Icon name="close" size="xs" color={fixedColours.white} />
                     </TouchableOpacity>
-                  </View>
+                  </Card>
                 ))}
               </View>
             ) : null}

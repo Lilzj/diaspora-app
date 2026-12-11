@@ -10,6 +10,7 @@ import { Avatar } from '@/components/Avatar';
 import { ReputationBadge } from '@/components/ReputationBadge';
 import { Icon } from '@/components/Icon';
 import { useExploreStore } from '@/store/explore';
+import { Card } from '@/components/Card';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuthStore();
@@ -125,9 +126,9 @@ export default function ProfileScreen() {
 
               Above Wallet because it is the identity everything below belongs
               to. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3 mt-2"
             onPress={() => router.push('/creator/profile')}
-            className="w-full bg-surface-card border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Profile. Your public page, your about section and your badges."
           >
@@ -139,7 +140,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-content-secondary font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Purchases & tenancies.
               Placed beside Wallet because it answers the neighbouring question:
@@ -152,9 +153,9 @@ export default function ProfileScreen() {
               record of it in the app. It is also the only honest home for "rate
               this": both review routes gate on a completed transaction, so the
               control belongs beside the transaction. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3 mt-2"
             onPress={() => router.push('/my-transactions')}
-            className="w-full bg-surface-card border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Purchases and tenancies. What you have bought and where you rent."
           >
@@ -166,15 +167,15 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-content-secondary font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Wallet Card — B15's financial surface. Placed above Creator Studio
               because money is the thing people come looking for, and because
               B13's billing notifications deep-link to /wallet, which has to be
               reachable without one. */}
-          <TouchableOpacity
+          <Card
             onPress={() => router.push('/wallet')}
-            className="w-full bg-surface-muted border border-secondary-500/20 rounded-3xl p-4 flex-row items-center justify-between mb-3 mt-2"
+            className="w-full flex-row items-center justify-between mb-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Wallet. See your balance, transactions and payments."
           >
@@ -186,15 +187,15 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-secondary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Grow Card — Phase 6's business surface. Sits below the wallet
               because it is the layer above it: the wallet is your money, this is
               what you sell and promote with it. One entry point rather than
               scattering promotion, plan and billing rows through the profile. */}
-          <TouchableOpacity
+          <Card
             onPress={() => router.push('/monetization')}
-            className="w-full bg-surface-muted border border-primary-500/20 rounded-3xl p-4 flex-row items-center justify-between mb-3 mt-2"
+            className="w-full flex-row items-center justify-between mb-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
           >
@@ -206,16 +207,16 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Analytics Card — Frontend Phase 15. The one entry point into the
               analytics tree, and the hub behind it decides what this member is
               actually offered: a creator sees their reach, a seller sees listing
               performance, a platform administrator sees the platform. A dashboard
               they have no capability for is not rendered there at all. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3 mt-2"
             onPress={() => router.push('/analytics')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Analytics. What Diaspora can tell you about your content, your money and your community."
           >
@@ -229,7 +230,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-content-muted font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Creator Studio — one card, because there is now one screen.
 
@@ -238,9 +239,9 @@ export default function ProfileScreen() {
               were two screens about the same work, and putting both here made
               the tab the place where a member first had to guess which one they
               wanted. */}
-          <TouchableOpacity
+          <Card
             onPress={() => router.push('/creator')}
-            className="w-full bg-surface-muted border border-secondary-500/20 rounded-3xl p-4 flex-row items-center justify-between mb-3 mt-2"
+            className="w-full flex-row items-center justify-between mb-3 mt-2"
             accessibilityRole="button"
             accessibilityLabel="Creator Studio. Your standing, everything you have published, your organisations and your creator programme."
           >
@@ -254,12 +255,12 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-secondary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Trust & Safety Center Card */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/profile/trust-center')}
-            className="w-full bg-surface-muted border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
           >
             <View className="flex-row items-center flex-1 mr-3">
               <Icon name="shield-checkmark-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
@@ -269,15 +270,15 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-success-default font-bold text-xs font-bold">VIEW →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Settings. `/settings` was in the notification route allow-list with
               no screen behind it, and the eight screens beneath it had no index
               — each was only reachable from whatever happened to link to it.
               Appearance (Light / Dark / System) lives there. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-4"
             onPress={() => router.push('/settings')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-4"
             accessibilityRole="button"
             accessibilityLabel="Settings. Appearance, language, notifications and privacy."
           >
@@ -291,7 +292,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-content-muted font-bold text-xs font-bold">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Remediation Wave K — the hiring workflow's two entry points.
               `Diaspora.Modules.Jobs` has served applications, decisions,
@@ -300,9 +301,9 @@ export default function ProfileScreen() {
               no way to see what happened, and no way to become an employer at
               all. Both live here rather than under Settings because an
               application is something a member *has*, like their saved items. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/job/applications')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
             accessibilityRole="button"
             accessibilityLabel="My applications. Roles you have applied to, and whether the employer has opened them."
           >
@@ -316,14 +317,14 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Viewings — 15 Sep 2026. Both sides of the diary: requests for the
               member's homes, which nothing in the app used to show a landlord,
               and the member's own requests to see a home. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/housing/viewings')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
             accessibilityRole="button"
             accessibilityLabel="Viewings. Requests to see your homes, and homes you asked to see."
           >
@@ -337,15 +338,15 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* The work profile. Its only way in used to be a refusal on Apply —
               "Create your profile first" — so a member who made one could never
               find it again. Applying needs no profile now; this is where a member
               adds a headline or changes who can find them. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/job/candidate-profile')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
             accessibilityRole="button"
             accessibilityLabel="Work profile. An optional headline for employers, and who can find you."
           >
@@ -359,16 +360,16 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* One entry, two destinations, because the platform has no route
               that lists the employers a member belongs to — the dashboard
               resolves a sole membership and refuses otherwise. So the workspace
               is offered, and it explains itself when there is nothing behind
               it rather than this screen guessing. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/job/hiring')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
             accessibilityRole="button"
             accessibilityLabel="Hiring. Review applicants, shortlist, interview and make offers."
           >
@@ -382,12 +383,12 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Explore Diaspora Hub Card */}
-          <TouchableOpacity
+          <Card
             onPress={() => router.push('/explore')}
-            className="w-full bg-surface-muted border border-info-default/20 rounded-3xl p-4 flex-row items-center justify-between mb-4"
+            className="w-full flex-row items-center justify-between mb-4"
           >
             <View className="flex-row items-center flex-1 mr-3">
               <Icon name="rocket-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
@@ -406,16 +407,16 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-info-default font-bold text-xs font-bold">ENTER →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Frontend Phase 18 — Automations. §6 asks for one Automation Center
               rather than a management screen per module, and this is the single
               entry point into it. Placed here rather than under Settings
               because an automation is something a member *has*, like their
               saved items, not something they configure once. */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/automation')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
             accessibilityRole="button"
             accessibilityLabel="Automations. Set things up once and let Diaspora watch for you."
           >
@@ -429,13 +430,13 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/* Saved: the one screen for everything saved, guides included
               (UAT, 3 Nov 2026: a member who saved a guide could not find it). */}
-          <TouchableOpacity
+          <Card
+            className="w-full flex-row items-center justify-between mb-3"
             onPress={() => router.push('/saved')}
-            className="w-full bg-surface-background border border-subtle rounded-3xl p-4 flex-row items-center justify-between mb-3"
             accessibilityRole="button"
             accessibilityLabel="Saved. Guides, homes, jobs and everything else you saved."
             testID="profile-saved"
@@ -450,7 +451,7 @@ export default function ProfileScreen() {
               </View>
             </View>
             <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-          </TouchableOpacity>
+          </Card>
 
           {/*
             Removed: a "Profile 75% Complete" ring, a 2 yrs / helpful votes /

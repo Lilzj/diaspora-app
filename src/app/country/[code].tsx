@@ -48,6 +48,7 @@ import { useCommunityFeed } from '@/hooks/community-social';
 import { backOr } from '@/lib/platform/navigation';
 
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 export default function CountryPageScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   // Any country, from the ISO list (21 Oct 2026). The page read a fixture of
@@ -108,15 +109,16 @@ export default function CountryPageScreen() {
               </Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mb-6 gap-2">
                 {guideCategories.slice(0, 8).map((category) => (
-                  <TouchableOpacity
+                  <Card
+                    padding="none"
+                    className="px-4 py-3 flex-row items-center mr-2"
                     key={category.key}
                     onPress={() =>
                       router.push({ pathname: '/(tabs)/discover', params: { tab: 'Guides' } } as never)
                     }
-                    className="bg-surface-card border border-subtle rounded-2xl px-4 py-3 flex-row items-center mr-2 shadow-sm"
                   >
                     <Text className="text-xs font-bold text-content-secondary">{category.name}</Text>
-                  </TouchableOpacity>
+                  </Card>
                 ))}
               </ScrollView>
             </>
@@ -134,7 +136,7 @@ export default function CountryPageScreen() {
               </Text>
 
               {intelligence.intelligence.statistics.urgentNoticeCount > 0 ? (
-                <View className="bg-surface-muted border border-subtle rounded-2xl p-4 mb-3">
+                <Card variant="inset" className="mb-3">
                   <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mb-1">
                     {intelligence.intelligence.statistics.urgentNoticeCount} urgent{' '}
                     {intelligence.intelligence.statistics.urgentNoticeCount === 1
@@ -154,7 +156,7 @@ export default function CountryPageScreen() {
                       {alert.title}
                     </Text>
                   ))}
-                </View>
+                </Card>
               ) : null}
 
               {/* Emergency numbers are carried in full on the dashboard — "making
@@ -162,7 +164,7 @@ export default function CountryPageScreen() {
                   indefensible" — so they are rendered here rather than linked. */}
               {intelligence.intelligence.emergency &&
               intelligence.intelligence.emergency.contacts.length > 0 ? (
-                <View className="bg-surface-card border border-faint rounded-2xl p-4 mb-3">
+                <Card className="mb-3">
                   <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
                     Emergency numbers
                   </Text>
@@ -186,7 +188,7 @@ export default function CountryPageScreen() {
                       </Text>
                     </View>
                   ))}
-                </View>
+                </Card>
               ) : null}
 
               {/* Added 7 Oct 2026: notices had no list screen at all. */}
@@ -231,11 +233,11 @@ export default function CountryPageScreen() {
               ))}
             </View>
           ) : (
-            <View className="bg-surface-card rounded-2xl p-4 border border-faint mb-6">
+            <Card className="mb-6">
               <Text className="text-xs text-content-faint text-center font-bold">
                 {trending.error ?? 'No trending guides published yet.'}
               </Text>
-            </View>
+            </Card>
           )}
 
           {/* Recent Updates list */}
@@ -250,31 +252,28 @@ export default function CountryPageScreen() {
             >
               <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
                 {[0, 1].map((row) => (
-                  <View
-                    key={row}
-                    className="bg-surface-card rounded-2xl p-4 mb-3 border border-subtle"
-                  >
+                  <Card className="mb-3" key={row}>
                     <Skeleton width="40%" height={12} className="mb-3" />
                     <Skeleton width="85%" height={16} className="mb-2" />
                     <Skeleton width="60%" height={14} />
-                  </View>
+                  </Card>
                 ))}
               </View>
             </View>
           ) : updates.error ? (
             // A failed rail says it failed. The rail it replaced could not fail,
             // because it read an array that was always there.
-            <View className="bg-surface-card rounded-2xl p-4 border border-faint mb-6">
+            <Card className="mb-6">
               <Text className="text-xs text-content-faint text-center font-bold">
                 {updates.error}
               </Text>
-            </View>
+            </Card>
           ) : updates.posts.length > 0 ? (
             updates.posts.map((post) => <CommunityPostCard key={post.postId} post={post} />)
           ) : (
-            <View className="bg-surface-card rounded-2xl p-4 border border-faint mb-6">
+            <Card className="mb-6">
               <Text className="text-xs text-content-faint text-center font-bold">No active local updates reported today.</Text>
-            </View>
+            </Card>
           )}
         </View>
       </CountryPageList>
@@ -342,14 +341,14 @@ function CountryPageList({ countryCode, children }: { countryCode: string; child
 /** One row into the Country Intelligence Platform. Rendered only when it leads somewhere. */
 function IntelligenceLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="mb-2 flex-row items-center justify-between"
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="bg-surface-card border border-faint rounded-2xl p-4 mb-2 flex-row items-center justify-between"
     >
       <Text className="text-xs font-bold text-content-secondary flex-1 mr-2">{label}</Text>
       <Icon name="chevron-forward" size="xs" tone="faint" />
-    </TouchableOpacity>
+    </Card>
   );
 }

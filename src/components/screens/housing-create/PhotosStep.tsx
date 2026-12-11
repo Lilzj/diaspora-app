@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
 import { fixedColours } from '@/design-system';
 import type { HousingPhotos } from '@/components/screens/housing-create/useHousingPhotos';
+import { Card } from '@/components/Card';
 
 interface PhotosStepProps {
   photos: HousingPhotos;
@@ -59,9 +60,11 @@ export function PhotosStep({ photos }: PhotosStepProps) {
         {galleryPhotos.length > 0 && (
           <View className="flex-row flex-wrap gap-3.5 mb-3">
             {galleryPhotos.map((photo, index) => (
-              <View
+              <Card
+                variant="inset"
+                padding="none"
+                className="w-[85px] h-[85px] overflow-hidden relative"
                 key={`${photo.mediaId}-${index}`}
-                className="w-[85px] h-[85px] rounded-2xl overflow-hidden border border-subtle relative bg-surface-muted"
               >
                 <Image
                   source={{ uri: photo.previewUri }}
@@ -78,7 +81,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
                 >
                   <Icon name="close" size="xs" color={fixedColours.white} />
                 </TouchableOpacity>
-              </View>
+              </Card>
             ))}
           </View>
         )}

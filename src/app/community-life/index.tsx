@@ -195,11 +195,8 @@ export default function CommunityLifeScreen() {
                 <Icon name={destination.icon} size="xs" tone="primary" />
               </View>
               {destination.count !== undefined && destination.count > 0 ? (
-                <View
-                  style={{ backgroundColor: tokens.color.primary[500] }}
-                  className="rounded-full min-w-[20px] h-5 px-1.5 items-center justify-center"
-                >
-                  <Text className="text-white text-[11px] font-bold">
+                <View className="rounded-full min-w-[20px] h-5 px-1.5 items-center justify-center bg-surface-muted">
+                  <Text className="text-content-primary text-[11px] font-bold">
                     {countLabel(destination.count, destination.countAtLeast)}
                   </Text>
                 </View>

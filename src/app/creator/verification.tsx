@@ -52,6 +52,7 @@ import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Card } from '@/components/Card';
 
 const APPEAL_MINIMUM = 20;
 
@@ -453,7 +454,9 @@ export default function CreatorVerificationScreen() {
 
           {/* ── Not eligible ─────────────────────────────────────────────── */}
           {verification.state === 'NotEligible' ? (
-            <Pressable
+            <Card
+              variant="elevated"
+              className="mb-6 flex-row items-center"
               accessibilityRole="button"
               accessibilityLabel="Check whether you can apply now"
               onPress={() => {
@@ -468,8 +471,6 @@ export default function CreatorVerificationScreen() {
                 }
                 start();
               }}
-              style={{ backgroundColor: tokens.color.surface.elevated }}
-              className="rounded-2xl p-4 mb-6 flex-row items-center"
             >
               <Icon name="refresh-outline" size="xs" tone="secondary" />
               <Text
@@ -479,7 +480,7 @@ export default function CreatorVerificationScreen() {
                 Check again
               </Text>
               <Icon name="chevron-forward" size="xs" tone="muted" />
-            </Pressable>
+            </Card>
           ) : null}
         </View>
       ) : null}

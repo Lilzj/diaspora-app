@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { router } from 'expo-router';
 import { backOr } from '@/lib/platform/navigation';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Release notes
@@ -53,7 +54,7 @@ export default function ReleaseNotesScreen() {
       <ScreenHeader title="Release Notes" subtitle="What's New" />
 
       <ScrollEndScrollView className="flex-1 px-6 pt-5" showsVerticalScrollIndicator={false}>
-        <View className="items-center bg-surface-card rounded-3xl border border-subtle p-6 py-10">
+        <Card padding="xl" className="items-center py-10">
           <Icon name="newspaper-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
 
           <Text
@@ -74,7 +75,7 @@ export default function ReleaseNotesScreen() {
           </Text>
 
           <Button label="Go back" fullWidth={false} onPress={() => backOr()} className="mt-6" />
-        </View>
+        </Card>
 
         <View className="h-2" />
       </ScrollEndScrollView>

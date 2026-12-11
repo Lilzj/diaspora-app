@@ -31,7 +31,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -58,6 +58,7 @@ import {
 import { canPerform } from '@/lib/community/access';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 export type GovernanceKind = 'rules' | 'moderators' | 'ambassadors';
 
@@ -285,17 +286,13 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
                 ) : null}
 
                 {/* §36: community rules are additive to the platform's own. */}
-                <TouchableOpacity
+                <Card
+                  padding="sm"
+                  className="flex-row items-center mt-5"
                   accessible
                   accessibilityRole="button"
                   accessibilityLabel="Read Diaspora’s platform guidelines"
                   onPress={() => router.push('/profile/community-guidelines')}
-                  activeOpacity={0.8}
-                  style={{
-                    backgroundColor: tokens.color.surface.card,
-                    borderColor: tokens.color.border.default,
-                  }}
-                  className="flex-row items-center rounded-2xl border p-3 mt-5"
                 >
                   <Icon name="library-outline" size="xs" tone="secondary" />
                   <Text
@@ -305,7 +302,7 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
                     Diaspora’s platform guidelines
                   </Text>
                   <Icon name="chevron-forward" size="xs" tone="muted" />
-                </TouchableOpacity>
+                </Card>
               </>
             ) : null}
 

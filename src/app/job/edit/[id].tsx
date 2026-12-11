@@ -15,7 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -46,6 +46,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
 import type { JobResponse } from '@/types/jobs-hiring';
 import { palettes } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 // The choices are the platform's own words for each value (`job-detail-api`),
 // the ones the job page prints — not a second list. They cover every value the
@@ -327,18 +328,18 @@ function Toggle({
   onToggle: () => void;
 }) {
   return (
-    <TouchableOpacity
+    <Card
+      className="flex-row items-center justify-between mt-4"
       accessibilityRole="switch"
       accessibilityState={{ checked }}
       onPress={onToggle}
-      className="flex-row items-center justify-between p-4 rounded-2xl border border-subtle bg-surface-card mt-4"
     >
       <View className="flex-1 mr-3">
         <Text className="text-sm font-bold text-content-primary">{label}</Text>
         {hint ? <Text className="text-xs text-content-muted mt-0.5">{hint}</Text> : null}
       </View>
       <Icon name={checked ? 'checkbox' : 'square-outline'} size="sm" tone={checked ? 'selection-control' : 'muted'} />
-    </TouchableOpacity>
+    </Card>
   );
 }
 

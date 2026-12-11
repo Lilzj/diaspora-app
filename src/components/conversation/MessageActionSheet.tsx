@@ -3,12 +3,13 @@
  */
 
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
+import { Card } from '@/components/Card';
 
 interface Props {
   visible: boolean;
@@ -72,9 +73,9 @@ export function MessageActionSheet({
     >
       {/* Message preview */}
       {message.text && !message.isDeleted && (
-        <View className="mb-4 bg-surface-background border border-faint rounded-2xl px-4 py-3">
+        <Card variant="inset" padding="none" className="mb-4 px-4 py-3">
           <Text className="text-sm text-content-secondary" numberOfLines={2}>{message.text}</Text>
-        </View>
+        </Card>
       )}
 
       {/* Actions */}

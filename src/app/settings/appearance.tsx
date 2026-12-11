@@ -18,6 +18,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Card } from '@/components/Card';
 import { Icon, type IconName } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScreenScrollView } from '@/components/layout/bottom-inset';
@@ -63,14 +64,11 @@ export default function AppearanceSettingsScreen() {
       <ScreenHeader title="Appearance" showBack />
 
       <ScreenScrollView contentContainerStyle={{ padding: 16 }}>
-        <View
+        <Card
+          padding="none"
+          className="overflow-hidden"
           accessibilityRole="radiogroup"
           accessibilityLabel="Appearance"
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.surface.border,
-          }}
-          className="rounded-2xl border overflow-hidden"
         >
           {OPTIONS.map((option, index) => {
             const selected = preference === option.value;
@@ -128,7 +126,7 @@ export default function AppearanceSettingsScreen() {
               </TouchableOpacity>
             );
           })}
-        </View>
+        </Card>
 
         <Text
           style={{ color: tokens.color.text.secondary }}

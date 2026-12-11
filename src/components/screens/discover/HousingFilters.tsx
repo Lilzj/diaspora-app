@@ -2,9 +2,9 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { ScrollView, Text, View, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Chip, FilterChips } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Input } from '@/components/Input';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { amountInputText } from '@/lib/platform/discover-filters';
@@ -157,23 +157,13 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
 
       {/* Verified Host toggle */}
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Trust Level</Text>
-      <TouchableOpacity
+      <ChoiceCard
+        multiple
+        title="Show only Verified Hosts"
+        selected={filterVerifiedHost}
         onPress={() => setFilterVerifiedHost(!filterVerifiedHost)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: filterVerifiedHost }}
-        className={`flex-row items-center justify-between p-4 rounded-2xl mb-6 ${
-                    filterVerifiedHost ? 'bg-surface-muted border border-subtle' : 'bg-surface-background'
-                  }`}
-      >
-        <Text className="text-sm font-semibold text-content-primary">
-          Show only Verified Hosts
-        </Text>
-        <Icon
-          name={filterVerifiedHost ? 'checkbox' : 'square-outline'}
-          size="sm"
-          tone={filterVerifiedHost ? 'selection-control' : 'muted'}
-        />
-      </TouchableOpacity>
+        className="mb-6"
+      />
     </ScrollView>
   );
 }

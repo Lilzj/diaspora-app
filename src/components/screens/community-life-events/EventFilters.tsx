@@ -6,6 +6,7 @@ import { View, Text } from 'react-native';
 import { FilterChips } from '@/components/Chip';
 import { EVENT_RADII_KM } from '@/lib/domain/events-nearby';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
+import { Card } from '@/components/Card';
 
 const RADIUS_OPTIONS = EVENT_RADII_KM.map((radius) => ({ value: String(radius), label: `${radius} km` }));
 
@@ -27,7 +28,7 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
   } = eventSearch;
 
   return (
-    <View className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3 gap-3">
+    <Card className="mb-3 gap-3">
       {/* How far, when the list is the circle around the member */}
       {eventScope === 'nearby' ? (
         <View className="flex-row justify-between items-center border-b border-faint pb-2.5">
@@ -76,6 +77,6 @@ export function EventFilters({ eventSearch }: EventFiltersProps) {
           className="flex-1 justify-end ml-3"
         />
       </View>
-    </View>
+    </Card>
   );
 }

@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path, Rect, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { FeatureGate } from '@/components/FeatureGate';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Card } from '@/components/Card';
 
 export default function CreateSelectorScreen() {
   // Under the tab bar, which is in the layout flow and reserves the safe
@@ -202,16 +203,16 @@ export default function CreateSelectorScreen() {
       <ScrollView className="flex-1 px-6 mt-2" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomInset }}>
         {options.map((opt) => (
-          <TouchableOpacity
+          <Card
+            padding="lg"
+            className="flex-row items-start mb-5"
             key={opt.id}
             onPress={() => router.push(opt.route as never)}
-            activeOpacity={0.9}
-            className="flex-row items-start p-5 mb-5 bg-surface-card rounded-3xl border border-faint shadow-sm shadow-neutral-100"
           >
             {/* SVG Illustration wrapper */}
-            <View className="bg-surface-background p-3 rounded-2xl border border-faint mr-4">
+            <Card variant="inset" padding="sm" className="mr-4">
               {opt.icon}
-            </View>
+            </Card>
 
             <View className="flex-1">
               <View className="flex-row items-center mb-1">
@@ -229,7 +230,7 @@ export default function CreateSelectorScreen() {
                 </Text>
               </View>
             </View>
-          </TouchableOpacity>
+          </Card>
         ))}
         <View className="h-8" />
       </ScrollView>

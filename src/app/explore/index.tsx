@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { useExploreStore } from '@/store/explore';
@@ -9,6 +9,7 @@ import { useLaunchTour } from '@/components/explore/useLaunchTour';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Explore hub
@@ -99,7 +100,7 @@ export default function ExploreDashboardScreen() {
             Your Walkthroughs
           </Text>
 
-          <View className="flex-row justify-between items-center bg-surface-background border border-subtle rounded-2xl p-3">
+          <Card variant="inset" padding="sm" className="flex-row justify-between items-center">
             <View className="flex-row items-center flex-1 mr-3">
               <Icon name="search" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View className="flex-1">
@@ -109,12 +110,12 @@ export default function ExploreDashboardScreen() {
                 </Text>
               </View>
             </View>
-            <View className="bg-surface-muted px-2.5 py-1 rounded-lg">
+            <Card variant="inset" padding="none" className="px-2.5 py-1">
               <Text className="text-[11px] font-bold text-primary-500">
                 {toursCompleted}/{totalTours}
               </Text>
-            </View>
-          </View>
+            </Card>
+          </Card>
 
           {/* Was in the header, where a word this long left the title no room. */}
           <Button
@@ -141,10 +142,11 @@ export default function ExploreDashboardScreen() {
             {FEATURE_TOURS.map((tour) => {
               const isCompletedTour = store.completedTours.includes(tour.id);
               return (
-                <TouchableOpacity
+                <Card
+                  variant="inset"
+                  className="flex-row items-center justify-between"
                   key={tour.id}
                   onPress={() => launchTour(tour.id)}
-                  className="bg-surface-background border border-subtle rounded-2xl p-4 flex-row items-center justify-between"
                   accessible={true}
                   accessibilityRole="button"
                   accessibilityLabel={`Replay ${tour.title}. ${isCompletedTour ? 'Completed before' : 'Not completed yet'}`}
@@ -166,7 +168,7 @@ export default function ExploreDashboardScreen() {
                     )}
                     <Text className="text-xs text-primary-500 font-bold">REPLAY →</Text>
                   </View>
-                </TouchableOpacity>
+                </Card>
               );
             })}
           </View>
@@ -182,7 +184,7 @@ export default function ExploreDashboardScreen() {
             Not available yet
           </Text>
 
-          <View className="bg-surface-background border border-subtle rounded-2xl p-4 mb-2.5">
+          <Card variant="inset" className="mb-2.5">
             <Text className="text-xs font-bold text-content-primary mb-1">
               Diaspora does not have tutorials yet
             </Text>
@@ -198,9 +200,9 @@ export default function ExploreDashboardScreen() {
               onPress={() => router.push('/(tabs)/knowledge')}
               className="self-start mt-3"
             />
-          </View>
+          </Card>
 
-          <View className="bg-surface-background border border-subtle rounded-2xl p-4">
+          <Card variant="inset">
             <Text className="text-xs font-bold text-content-primary mb-1">
               There are no release notes to show
             </Text>
@@ -208,7 +210,7 @@ export default function ExploreDashboardScreen() {
               Diaspora does not publish a changelog in the app, so there is nothing here describing
               what changed in this build.
             </Text>
-          </View>
+          </Card>
         </View>
 
         <View className="h-2" />

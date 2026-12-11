@@ -24,6 +24,7 @@ import {
   MarketplaceState,
 } from '@/components/screens/discover/MarketplaceResults';
 import { discoverLoading, type DiscoverResultsProps } from '@/components/screens/discover/DiscoverRows';
+import { Card } from '@/components/Card';
 
 /**
  * Above the rows: the space the results start with, and the tab's notes. Not on
@@ -62,11 +63,11 @@ function DiscoverSkeleton({ activeTab }: { activeTab: string }) {
           [1, 2, 3].map((n) => <JobCardSkeleton key={n} />)
         ) : (
           [1, 2, 3].map((n) => (
-            <View key={n} className="bg-surface-card p-4 rounded-3xl border border-subtle opacity-60">
+            <Card className="opacity-60" key={n}>
               <View className="h-32 bg-subtle rounded-xl mb-4" />
               <View className="h-6 bg-subtle rounded w-2/3 mb-2" />
               <View className="h-4 bg-subtle rounded w-1/2" />
-            </View>
+            </Card>
           ))
         )}
       </View>
@@ -77,7 +78,7 @@ function DiscoverSkeleton({ activeTab }: { activeTab: string }) {
 /** The Community tab: not a list, a way into the Community Life hub. */
 function CommunityLifeIntro() {
   return (
-    <View className="bg-surface-card border border-subtle rounded-3xl p-6 items-center py-10 shadow-sm">
+    <Card padding="xl" className="items-center py-10">
       <View className="mb-4">
         <Icon name="sparkles-outline" size="xl" tone="primary" />
       </View>
@@ -92,7 +93,7 @@ function CommunityLifeIntro() {
         fullWidth={false}
         onPress={() => router.push('/community-life')}
       />
-    </View>
+    </Card>
   );
 }
 

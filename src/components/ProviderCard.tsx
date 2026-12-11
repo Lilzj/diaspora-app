@@ -1,10 +1,10 @@
 import React, { memo } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { Card } from './Card';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
-import { fixedColours } from '@/design-system/tokens';
 
 interface ProviderCardProps {
   listingId: string;
@@ -41,18 +41,7 @@ export const ProviderCard = memo(function ProviderCard({
 
   if (variant === 'featured') {
     return (
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        className="w-[280px] bg-surface-card rounded-2xl overflow-hidden mr-4"
-        style={{
-          shadowColor: fixedColours.black,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.08,
-          shadowRadius: 8,
-          elevation: 3,
-        }}
-      >
+      <Card onPress={handlePress} padding="none" className="w-[280px] overflow-hidden mr-4">
         <Image
           source={{ uri: coverImageUrl }}
           style={{ width: '100%', height: 140 }}
@@ -87,24 +76,13 @@ export const ProviderCard = memo(function ProviderCard({
             )}
           </View>
         </View>
-      </TouchableOpacity>
+      </Card>
     );
   }
 
   // List variant
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.9}
-      className="flex-row bg-surface-card rounded-xl p-3 mb-3"
-      style={{
-        shadowColor: fixedColours.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 2,
-        elevation: 1,
-      }}
-    >
+    <Card onPress={handlePress} padding="sm" className="flex-row mb-3">
       <Image
         source={{ uri: coverImageUrl }}
         style={{ width: 104, height: 104, borderRadius: 12 }}
@@ -145,6 +123,6 @@ export const ProviderCard = memo(function ProviderCard({
           </Text>
         )}
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 });

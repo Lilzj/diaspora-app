@@ -66,6 +66,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
 
 const SECTIONS: { domain: CommunityContentDomain; route: string; icon: IconName }[] =
   [
@@ -198,17 +199,14 @@ export default function CommunityProfileScreen() {
 
         {closure.request &&
         (closure.request.status === 'AwaitingReview' || closure.request.status === 'Approved') ? (
-          <TouchableOpacity
+          <Card
+            padding="sm"
+            className="flex-row items-center mx-4 mb-3"
             accessible
             accessibilityRole="button"
             accessibilityLabel="This community is waiting to close. Open the request."
             testID="community-closure-banner"
             onPress={() => router.push(`/community/${slug}/close` as never)}
-            style={{
-              backgroundColor: tokens.color.surface.card,
-              borderColor: tokens.color.warning.default,
-            }}
-            className="flex-row items-center rounded-2xl border px-3 py-3 mx-4 mb-3"
           >
             <Icon name="time-outline" size="xs" tone="warning" />
             <View className="flex-1 ml-2.5">
@@ -225,7 +223,7 @@ export default function CommunityProfileScreen() {
               </Text>
             </View>
             <Icon name="chevron-forward" size="xs" tone="muted" />
-          </TouchableOpacity>
+          </Card>
         ) : null}
 
         {/* Identity */}
@@ -517,15 +515,9 @@ export default function CommunityProfileScreen() {
             <View className="flex-row flex-wrap -mx-1">
               {(statistics.data?.metrics ?? []).slice(0, 4).map((metric) => (
                 <View key={metric.key} className="w-1/2 px-1 mb-2">
-                  <View
-                    style={{
-                      backgroundColor: tokens.color.surface.card,
-                      borderColor: tokens.color.border.default,
-                    }}
-                    className="rounded-2xl border p-3"
-                  >
+                  <Card padding="sm">
                     <CommunityMetricFigure metric={metric} />
-                  </View>
+                  </Card>
                 </View>
               ))}
             </View>
@@ -740,17 +732,13 @@ function NavRow({
   const { tokens } = useTheme();
 
   return (
-    <TouchableOpacity
+    <Card
+      padding="sm"
+      className="flex-row items-center mb-2"
       accessible
       accessibilityRole="button"
       accessibilityLabel={badge ? `${label}. ${badge} only.` : label}
       onPress={onPress}
-      activeOpacity={0.7}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="flex-row items-center rounded-2xl border p-3 mb-2"
     >
       <Icon name={icon} size="xs" tone="secondary" />
       <Text
@@ -773,6 +761,6 @@ function NavRow({
         </View>
       ) : null}
       <Icon name="chevron-forward" size="xs" tone="muted" />
-    </TouchableOpacity>
+    </Card>
   );
 }

@@ -36,6 +36,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchSessions, revokeOtherSessions, revokeSession } from '@/lib/api/auth-api';
 import { useAuthStore } from '@/store/auth';
 import type { AuthSession } from '@/types/auth';
+import { Card } from '@/components/Card';
 
 /** "2 hours ago" from an ISO timestamp, without pulling in a date library. */
 function lastSeenLabel(iso: string): string {
@@ -161,7 +162,7 @@ export default function AccountSecurityScreen() {
         )}
 
         {/* Trusted Devices Section */}
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-4">
+        <Card padding="lg" className="mb-4">
           <View className="flex-row justify-between items-center mb-4">
             <View>
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Active Sessions</Text>
@@ -207,12 +208,14 @@ export default function AccountSecurityScreen() {
                   </View>
 
                   {!item.isCurrent && (
-                    <TouchableOpacity
+                    <Card
+                      variant="inset"
+                      padding="none"
+                      className="px-3 py-1.5"
                       onPress={() => handleRevokeDevice(item.id, item.deviceName)}
-                      className="bg-surface-muted border border-subtle px-3 py-1.5 rounded-xl"
                     >
                       <Text className="text-[11px] font-bold text-error-default uppercase">Revoke</Text>
-                    </TouchableOpacity>
+                    </Card>
                   )}
                 </View>
               ))}
@@ -228,10 +231,10 @@ export default function AccountSecurityScreen() {
               ) : null}
             </ListState>
           </View>
-        </View>
+        </Card>
 
         {/* Dynamic OTP Security configuration */}
-        <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-6">
+        <Card padding="lg" className="mb-6">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Layered Authentication</Text>
           
           {/* ── The way in to a password that could not be changed ────────────
@@ -331,15 +334,16 @@ export default function AccountSecurityScreen() {
             </View>
             <Text className="text-xs font-bold text-content-faint uppercase">Coming Soon</Text>
           </View>
-        </View>
+        </Card>
 
         {/* Frontend Phase 16, §5/§50. The connection centre, reachable from the
             account surface as well as from Settings. */}
-        <TouchableOpacity
+        <Card
+          padding="lg"
+          className="mb-6 flex-row justify-between items-center"
           onPress={() => router.push('/settings/integrations')}
           accessibilityRole="button"
           accessibilityLabel="Connected services. Manage calendars, notifications, payments and connected accounts."
-          className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm mb-6 flex-row justify-between items-center"
         >
           <View className="flex-1 mr-4">
             <Text className="text-xs font-bold text-content-strong">Connected services</Text>
@@ -348,7 +352,7 @@ export default function AccountSecurityScreen() {
             </Text>
           </View>
           <Icon name="chevron-forward" size="xs" tone="faint" />
-        </TouchableOpacity>
+        </Card>
 
       </ScrollEndScrollView>
     </View>

@@ -62,6 +62,7 @@ import { useDeviceDrafts } from '@/lib/platform/device-drafts';
 import { useCreatorTimelineStore } from '@/store/creator-timeline';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 import type { CreatorTimelineEvent, UnifiedContentItem } from '@/types/creator';
+import { Card } from '@/components/Card';
 
 type WorkspaceView = 'grid' | 'timeline';
 
@@ -174,18 +175,18 @@ export function useWorkspaceSection(
             which is why the route carries the flag.
           */}
           {timelineStore.isLoading && timelineStore.events.length === 0 && (
-            <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
+            <Card padding="xl" className="items-center py-10">
               <ActivityIndicator />
               <Text className="text-[11px] text-content-muted text-center mt-3">
                 Reading your activity history…
               </Text>
-            </View>
+            </Card>
           )}
 
           {!timelineStore.isLoading
             && !timelineStore.isUnavailable
             && timelineStore.events.length === 0 && (
-            <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
+            <Card padding="xl" className="items-center py-10">
               <Icon name="time-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
               <Text className="text-xs font-bold text-content-strong text-center">
                 {timelineStore.isCreator
@@ -199,7 +200,7 @@ export function useWorkspaceSection(
                   : 'Publish a guide, list something, post an event or write an update, and '
                     + 'it appears here.'}
               </Text>
-            </View>
+            </Card>
           )}
         </View>
       ) : null,
@@ -207,7 +208,7 @@ export function useWorkspaceSection(
       ListFooterComponent: showsTimeline ? (
         <View className="px-5">
           {!timelineStore.isLoading && timelineStore.isUnavailable && (
-            <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
+            <Card padding="xl" className="items-center py-10">
               <Icon name="warning-outline" size="lg" tone="warning" style={{ marginBottom: 8 }} />
               <Text className="text-xs font-bold text-content-strong text-center">
                 Your activity history could not be loaded
@@ -223,21 +224,22 @@ export function useWorkspaceSection(
               >
                 <Text className="text-[11px] font-bold text-content-strong">Try again</Text>
               </TouchableOpacity>
-            </View>
+            </Card>
           )}
 
           {timelineStore.hasMore && timelineStore.events.length > 0 && (
-            <TouchableOpacity
+            <Card
+              padding="none"
+              className="items-center py-3 mt-2"
               onPress={() => timelineStore.loadMore(user?.fullName ?? '')}
               disabled={timelineStore.isLoading}
               accessibilityRole="button"
               accessibilityLabel="Load more activity"
-              className="items-center py-3 mt-2 rounded-2xl bg-surface-card border border-subtle"
             >
               <Text className="text-[11px] font-bold text-content-strong">
                 {timelineStore.isLoading ? 'Loading…' : 'Show earlier activity'}
               </Text>
-            </TouchableOpacity>
+            </Card>
           )}
         </View>
       ) : null,
@@ -399,12 +401,12 @@ function WorkspaceSectionHeader({
           reading is wired, writing is not. There is no unified status route, no
           duplicate route and no bulk route in any module. */}
       {contentStore.coverageNote ? (
-        <View className="bg-surface-muted border border-subtle rounded-2xl px-4 py-3 mb-3">
+        <Card variant="inset" padding="none" className="px-4 py-3 mb-3">
           <Text className="text-xs font-bold text-content-strong">Some lists are not shown</Text>
           <Text className="text-[11px] text-content-secondary leading-relaxed mt-1">
             {contentStore.coverageNote}
           </Text>
-        </View>
+        </Card>
       ) : null}
 
       {/* The section has a loading state for the first time: four HTTP reads
@@ -528,9 +530,9 @@ function WorkspaceSectionHeader({
 
           {/* Saved with "Save & Exit", or left part-way: on this phone, not yet on Diaspora. */}
           {deviceDrafts.drafts.map((draft) => (
-            <View
+            <Card
+              className="mb-3"
               key={draft.kind}
-              className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3"
               accessibilityLabel={`Unfinished ${draft.label}: ${draft.title}`}
             >
               <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
@@ -558,11 +560,11 @@ function WorkspaceSectionHeader({
                   fullWidth={false}
                 />
               </View>
-            </View>
+            </Card>
           ))}
 
           {draftItems.length === 0 && draftStore.drafts.length === 0 && deviceDrafts.drafts.length === 0 && (
-            <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
+            <Card padding="xl" className="items-center py-10">
               <Icon name="pencil-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
               {/* Was "Diaspora cannot list your drafts yet — there is no route
                   for them". `GET /guides/mine/drafts` is that route and answers
@@ -574,7 +576,7 @@ function WorkspaceSectionHeader({
               <Text className="text-[11px] text-content-muted text-center leading-relaxed mt-1 max-w-[280px]">
                 Anything you start and do not publish will wait here.
               </Text>
-            </View>
+            </Card>
           )}
         </View>
       )}
@@ -591,7 +593,7 @@ function WorkspaceSectionHeader({
           ))}
 
           {contentStore.archivedItems.length === 0 && (
-            <View className="items-center py-10 bg-surface-card border border-subtle rounded-3xl p-6">
+            <Card padding="xl" className="items-center py-10">
               <Icon name="archive-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
               {/* Was "Diaspora cannot list your archive yet — no route serves
                   archived content". The three listing routes bind
@@ -603,7 +605,7 @@ function WorkspaceSectionHeader({
               <Text className="text-[11px] text-content-muted text-center leading-relaxed mt-1 max-w-[280px]">
                 Anything you archive keeps its history and can be restored from the item itself.
               </Text>
-            </View>
+            </Card>
           )}
         </View>
       )}
@@ -626,7 +628,7 @@ function WorkspaceSectionHeader({
           ))}
 
           {filteredContentItems.length === 0 && viewMode === 'grid' && (
-            <View className="items-center py-12 bg-surface-card border border-subtle rounded-3xl p-6 my-4">
+            <Card padding="xl" className="items-center py-12 my-4">
               <Icon name="color-palette-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
               {/* Was "Diaspora cannot list your published content yet — no
                   route serves a creator's own items". Four routes do, and this
@@ -651,7 +653,7 @@ function WorkspaceSectionHeader({
                 onPress={() => router.push('/guide/create')}
                 fullWidth={false}
               />
-            </View>
+            </Card>
           )}
         </View>
       )}

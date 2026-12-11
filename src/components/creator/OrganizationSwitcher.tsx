@@ -23,6 +23,7 @@ import { FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { useMyOrganizations } from '@/hooks/community-life';
 import type { MyProgrammeOrganization } from '@/lib/api/community-programme-api';
+import { Card } from '@/components/Card';
 
 type RoleTab = 'all' | 'owner' | 'manager' | 'moderator' | 'member';
 
@@ -60,23 +61,23 @@ export const OrganizationSwitcher: React.FC = () => {
 
   if (isError) {
     return (
-      <View className="bg-surface-card border border-subtle rounded-2xl p-4 mb-6">
+      <Card className="mb-6">
         <Text className="text-sm font-bold text-content-primary">Your organisations could not be loaded</Text>
         <TouchableOpacity onPress={refetch} className="mt-2" accessibilityRole="button">
           <Text className="text-sm font-bold text-primary-500">Try again</Text>
         </TouchableOpacity>
-      </View>
+      </Card>
     );
   }
 
   if (organizations.length === 0) {
     return (
-      <View className="bg-surface-card border border-subtle rounded-2xl p-4 mb-6">
+      <Card className="mb-6">
         <Text className="text-sm font-bold text-content-primary">You are not part of an organisation yet</Text>
         <Text className="text-xs text-content-muted mt-1 leading-relaxed">
           Create one to run events, campaigns and announcements for your community, or join one from its page.
         </Text>
-      </View>
+      </Card>
     );
   }
 
@@ -92,10 +93,7 @@ export const OrganizationSwitcher: React.FC = () => {
       />
 
       {filtered.map((org: MyProgrammeOrganization) => (
-        <View
-          key={org.organizationId}
-          className="bg-surface-card border border-subtle rounded-3xl p-4 mb-3"
-        >
+        <Card className="mb-3" key={org.organizationId}>
           <View className="flex-row items-center justify-between">
             <View className="flex-1 mr-3">
               <View className="flex-row items-center gap-1">
@@ -115,7 +113,7 @@ export const OrganizationSwitcher: React.FC = () => {
             onPress={() => router.push(`/community-life/org/${encodeURIComponent(org.organizationId)}` as never)}
             className="mt-3"
           />
-        </View>
+        </Card>
       ))}
     </View>
   );

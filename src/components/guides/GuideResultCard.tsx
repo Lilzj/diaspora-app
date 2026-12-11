@@ -36,11 +36,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { memo } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
 import type { GuideCardResponse } from '@/types/guides';
+import { Card } from '@/components/Card';
 
 interface GuideResultCardProps {
   guide: GuideCardResponse;
@@ -61,11 +62,11 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
   const updated = guide.updatedAt ?? guide.publishedAt;
 
   return (
-    <Pressable
+    <Card
+      className="mb-3"
       onPress={() => router.push(`/guide/${guide.guideId}`)}
       accessibilityRole="button"
       accessibilityLabel={`${guide.title}, ${guide.readingTimeMinutes} minute read`}
-      className="bg-surface-card border border-faint rounded-2xl p-4 mb-3"
       testID={`guide-card-${guide.guideId}`}
     >
       <View className="flex-row items-center mb-1.5 flex-wrap">
@@ -108,9 +109,9 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
       {guide.tags.length > 0 ? (
         <View className="flex-row flex-wrap mb-2">
           {guide.tags.slice(0, 4).map((tag) => (
-            <View key={tag} className="bg-surface-muted rounded-md px-2 py-0.5 mr-1.5 mb-1">
+            <Card key={tag} variant="inset" padding="none" className="px-2 py-0.5 mr-1.5 mb-1">
               <Text className="text-[11px] font-bold text-content-tertiary">#{tag}</Text>
-            </View>
+            </Card>
           ))}
         </View>
       ) : null}
@@ -154,7 +155,7 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
             .join(' · ')}
         </Text>
       ) : null}
-    </Pressable>
+    </Card>
   );
 });
 

@@ -52,6 +52,7 @@ import type {
 } from '@/types/analytics';
 import { AnalyticsEmptyState } from './AnalyticsPrimitives';
 import { fixedColours } from '@/design-system/tokens';
+import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BREAKDOWN — §8, §41
@@ -81,13 +82,7 @@ export function BreakdownPanel({
   const largest = Math.max(...breakdown.buckets.map((bucket) => bucket.value), 1);
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
+    <Card>
       {/* The whole panel as one sentence, first, so a screen reader gets the
           shape before it walks the rows. */}
       <View
@@ -203,7 +198,7 @@ export function BreakdownPanel({
           .
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -235,13 +230,7 @@ export function LeaderboardPanel({
   }
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border overflow-hidden"
-    >
+    <Card padding="none" className="overflow-hidden">
       {leaderboard.rows.map((row, index) => {
         const spoken = [
           `Number ${row.position}.`,
@@ -328,7 +317,7 @@ export function LeaderboardPanel({
           </View>
         );
       })}
-    </View>
+    </Card>
   );
 }
 
@@ -366,13 +355,7 @@ export function FunnelPanel({
   });
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
+    <Card>
       <View
         accessible
         accessibilityRole="text"
@@ -520,7 +503,7 @@ export function FunnelPanel({
           measured as one journey.
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -554,13 +537,7 @@ export function RetentionGrid({
   const cellWidth = 52;
 
   return (
-    <View
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderColor: tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-4"
-    >
+    <Card>
       {/* §33: the measurement window must be stated. It is a required field on
           the type, and this is where it is honoured. */}
       <Text
@@ -689,7 +666,7 @@ export function RetentionGrid({
           ))}
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 

@@ -393,14 +393,7 @@ export default function CreateCampaignScreen() {
         {/* Terms — a real gate, refused server-side too */}
         <Section title="Before you submit" style={{ marginHorizontal: -20 }}>
           <View className="px-5">
-            <Card
-              style={{
-                borderColor:
-                  showValidation && !acceptedTerms
-                    ? tokens.color.border.error
-                    : tokens.color.border.default,
-              }}
-            >
+            <Card>
               <View className="flex-row items-start">
                 <Toggle
                   value={acceptedTerms}

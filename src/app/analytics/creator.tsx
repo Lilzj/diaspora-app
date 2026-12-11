@@ -43,9 +43,9 @@ import { Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { AnalyticsSection, SubjectDashboard } from '@/components/analytics';
+import { Card } from '@/components/Card';
 
 export default function CreatorAnalyticsScreen() {
-  const { tokens } = useTheme();
 
   return (
     <SubjectDashboard
@@ -58,13 +58,7 @@ export default function CreatorAnalyticsScreen() {
       gapDetail="Your views, saves, comments, shares, helpful votes and new followers come from Diaspora. Breakdowns by source, community, country and content type are not counted yet, so any shown here come from a development adapter. Reach, follower totals and profile views are not measured yet, and your revenue is in your wallet."
     >
       <AnalyticsSection title="Related">
-        <View
-          style={{
-            backgroundColor: tokens.color.surface.card,
-            borderColor: tokens.color.border.default,
-          }}
-          className="rounded-2xl border overflow-hidden"
-        >
+        <Card padding="none" className="overflow-hidden">
           <RelatedRow
             icon="stats-chart-outline"
             label="Your creator dashboard"
@@ -84,7 +78,7 @@ export default function CreatorAnalyticsScreen() {
             onPress={() => router.push('/creator/sponsored')}
             isLast
           />
-        </View>
+        </Card>
       </AnalyticsSection>
     </SubjectDashboard>
   );

@@ -46,6 +46,7 @@ import { Card, CommunityStatusBadge, ProgressBar,
   CommunityCover,
 } from './CommunityPrimitives';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
@@ -193,6 +194,9 @@ export function MembershipCard({
  * choosing one of a set — a screen reader user needs to hear which is selected
  * and that selecting one deselects the others. A full tier is `disabled`, and
  * the reason is in the label rather than only in the styling.
+ *
+ * A `ChoiceCard`, so the chosen tier takes the selection edge and its radio,
+ * not the 2 px amber edge it drew for itself (Wave 2g).
  */
 export function MembershipTierCard({
   tier,
@@ -228,120 +232,92 @@ export function MembershipTierCard({
       : '';
 
   return (
-    <Card
-      onPress={isDisabled ? undefined : onSelect}
+    <ChoiceCard
+      title={tier.name}
+      description={tier.description}
+      selected={isSelected}
+      onPress={onSelect}
+      disabled={isDisabled}
       accessibilityLabel={`${tier.name}. ${priceLabel}. ${tier.benefits.length} benefits. ${reason}`}
-      style={{
-        borderColor: isSelected ? tokens.color.primary[500] : tokens.color.border.default,
-        borderWidth: isSelected ? 2 : 1,
-        opacity: isDisabled ? tokens.opacity.disabled : 1,
-      }}
     >
-      <View
-        accessible
-        accessibilityRole="radio"
-        accessibilityState={{ checked: isSelected, disabled: isDisabled }}
-        accessibilityLabel={`${tier.name}, ${priceLabel}`}
-      >
-        <View className="flex-row items-start justify-between">
-          <View className="flex-1 pr-3">
-            <View className="flex-row items-center">
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-sm font-bold tracking-tight"
-              >
-                {tier.name}
-              </Text>
-              {tier.isRecommended ? (
-                <View
-                  style={{ backgroundColor: tokens.color.neutral[100] }}
-                  className="rounded-full px-2 py-0.5 ml-2"
-                >
-                  <Text
-                    style={{ color: tokens.color.primary[700] }}
-                    className="text-[11px] font-bold uppercase tracking-widest"
-                  >
-                    Popular
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-
+      <View className="flex-row items-center flex-wrap mt-2">
+        {tier.price ? (
+          <AmountDisplay value={tier.price} size="small" accessibilityPrefix={tier.name} />
+        ) : (
+          <Text
+            style={{ color: tokens.color.success.default }}
+            className="text-sm font-bold tracking-tight"
+          >
+            Free
+          </Text>
+        )}
+        <Text
+          style={{ color: tokens.color.text.placeholder }}
+          className="text-[11px] font-bold ml-1.5"
+        >
+          {tier.billingPeriod === 'Yearly'
+            ? 'per year'
+            : tier.billingPeriod === 'Monthly'
+              ? 'per month'
+              : tier.billingPeriod === 'Quarterly'
+                ? 'per quarter'
+                : tier.billingPeriod === 'Lifetime'
+                  ? 'for life'
+                  : 'one off'}
+        </Text>
+        {tier.isRecommended ? (
+          <View
+            style={{ backgroundColor: tokens.color.neutral[100] }}
+            className="rounded-full px-2 py-0.5 ml-2"
+          >
             <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-semibold mt-1 leading-relaxed"
+              style={{ color: tokens.color.text.primary }}
+              className="text-[11px] font-bold uppercase tracking-widest"
             >
-              {tier.description}
-            </Text>
-          </View>
-
-          <View className="items-end">
-            {tier.price ? (
-              <AmountDisplay value={tier.price} size="small" accessibilityPrefix={tier.name} />
-            ) : (
-              <Text
-                style={{ color: tokens.color.success.default }}
-                className="text-sm font-bold tracking-tight"
-              >
-                Free
-              </Text>
-            )}
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold mt-0.5"
-            >
-              {tier.billingPeriod === 'Yearly'
-                ? 'per year'
-                : tier.billingPeriod === 'Monthly'
-                  ? 'per month'
-                  : tier.billingPeriod === 'Quarterly'
-                    ? 'per quarter'
-                    : tier.billingPeriod === 'Lifetime'
-                      ? 'for life'
-                      : 'one off'}
-            </Text>
-          </View>
-        </View>
-
-        {tier.benefits.length > 0 ? (
-          <View className="mt-3">
-            {tier.benefits.slice(0, 4).map((benefit) => (
-              <View key={benefit.id} className="flex-row items-start mb-1.5">
-                <Icon
-                  name={benefit.isActive ? 'checkmark-circle' : 'ellipse-outline'}
-                  size="xs"
-                  tone={benefit.isActive ? 'success' : 'muted'}
-                  style={{ marginTop: 1.5 }}
-                />
-                <Text
-                  style={{
-                    color: benefit.isActive
-                      ? tokens.color.text.secondary
-                      : tokens.color.text.placeholder,
-                  }}
-                  className="text-[11px] font-semibold ml-1.5 flex-1"
-                >
-                  {benefit.title}
-                  {benefit.isActive ? '' : ' (coming soon)'}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-
-        {reason ? (
-          <View className="flex-row items-center mt-2">
-            <Icon name="lock-closed-outline" size="xs" tone="warning" />
-            <Text
-              style={{ color: tokens.color.warning.default }}
-              className="text-[11px] font-bold ml-1 flex-1"
-            >
-              {reason}
+              Popular
             </Text>
           </View>
         ) : null}
       </View>
-    </Card>
+
+      {tier.benefits.length > 0 ? (
+        <View className="mt-3">
+          {tier.benefits.slice(0, 4).map((benefit) => (
+            <View key={benefit.id} className="flex-row items-start mb-1.5">
+              <Icon
+                name={benefit.isActive ? 'checkmark-circle' : 'ellipse-outline'}
+                size="xs"
+                tone={benefit.isActive ? 'success' : 'muted'}
+                style={{ marginTop: 1.5 }}
+              />
+              <Text
+                style={{
+                  color: benefit.isActive
+                    ? tokens.color.text.secondary
+                    : tokens.color.text.placeholder,
+                }}
+                className="text-[11px] font-semibold ml-1.5 flex-1"
+              >
+                {benefit.title}
+                {benefit.isActive ? '' : ' (coming soon)'}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {reason ? (
+        <View className="flex-row items-center mt-2">
+          <Icon name="lock-closed-outline" size="xs" tone="warning" />
+          <Text
+            style={{ color: tokens.color.warning.default }}
+            className="text-[11px] font-bold ml-1 flex-1"
+          >
+            {reason}
+          </Text>
+        </View>
+      ) : null}
+    </ChoiceCard>
   );
 }
 
@@ -411,7 +387,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
 
           {next ? (
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold mt-1"
             >
               Next: {readableDate(next.date)} at {next.time}
@@ -449,10 +425,7 @@ export function OccurrenceRow({
       style={{ opacity: occurrence.status === 'Cancelled' ? 0.6 : 1 }}
     >
       <View className="flex-row items-center">
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="w-12 items-center rounded-xl py-2"
-        >
+        <Card variant="inset" padding="none" className="w-12 items-center py-2">
           <Text
             style={{ color: tokens.color.text.primary }}
             className="text-base font-bold tracking-tight"
@@ -465,7 +438,7 @@ export function OccurrenceRow({
           >
             {new Date(`${occurrence.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })}
           </Text>
-        </View>
+        </Card>
 
         <View className="flex-1 ml-3">
           <Text

@@ -35,6 +35,7 @@ import { useResidenceEditor, useResidenceTimeline } from '@/hooks/residence';
 import { toIsoDay, type ResidenceWire } from '@/lib/location/residence';
 import { allCountries } from '@/lib/reference/countries';
 import { clearSightings, dismissSuggestion, suggestRelocation } from '@/lib/location/relocation-hint';
+import { Card } from '@/components/Card';
 
 type Mode = 'idle' | 'moving' | 'adding' | 'leaving';
 
@@ -262,7 +263,7 @@ export default function ResidenceScreen() {
             away for six months by saying no.
           */}
           {hinted !== null && (
-            <View className="bg-surface-muted border border-subtle rounded-3xl p-5">
+            <Card variant="inset" padding="lg">
               <Text className="text-sm font-bold text-content-primary">
                 Living in {allCountries.find((country) => country.code === hinted)?.name ?? hinted} now?
               </Text>
@@ -296,10 +297,10 @@ export default function ResidenceScreen() {
                   <Text className="text-xs font-bold text-content-muted">No, just visiting</Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </Card>
           )}
 
-          <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm">
+          <Card padding="lg">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
               Your countries
             </Text>
@@ -328,7 +329,7 @@ export default function ResidenceScreen() {
                 ))}
               </View>
             </ListState>
-          </View>
+          </Card>
 
           {mode === 'idle' && (
             <View className="gap-3">
@@ -362,7 +363,7 @@ export default function ResidenceScreen() {
           )}
 
           {mode !== 'idle' && (
-            <View className="bg-surface-card border border-subtle rounded-3xl p-5 shadow-sm gap-4">
+            <Card padding="lg" className="gap-4">
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
                 {mode === 'moving'
                   ? 'Record a move'
@@ -451,7 +452,7 @@ export default function ResidenceScreen() {
                   onPress={mode === 'leaving' ? handleLeave : handleMove}
                 />
               </View>
-            </View>
+            </Card>
           )}
         </ListState>
       </KeyboardAwareScrollView>

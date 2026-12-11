@@ -7,6 +7,7 @@ import { asHousingCardListing, describeRent, type HousingCardWire } from '@/lib/
 import { placeOf } from '@/lib/platform/listing-place';
 import { lifestyleBadge } from '@/lib/domain/housing-lifestyle';
 import { Button } from './Button';
+import { Card } from './Card';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
 // Remediation Wave E. A listing may now genuinely have no photograph — the
@@ -76,18 +77,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
 
   if (variant === 'featured') {
     return (
-      <TouchableOpacity
-        onPress={handlePress}
-        activeOpacity={0.9}
-        className="w-[280px] bg-surface-card rounded-2xl overflow-hidden mr-4 border border-subtle"
-        style={{
-          shadowColor: fixedColours.black,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.08,
-          shadowRadius: 8,
-          elevation: 3,
-        }}
-      >
+      <Card onPress={handlePress} padding="none" className="w-[280px] overflow-hidden mr-4">
         <View className="relative">
           <ListingPhoto uri={coverImage} style={{ width: '100%', height: 140 }} />
           {/* Top Row: Save heart & category */}
@@ -138,24 +128,13 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             <Text className="text-[11px] text-content-faint font-bold uppercase">{availabilityDate}</Text>
           </View>
         </View>
-      </TouchableOpacity>
+      </Card>
     );
   }
 
   // Standard List View Layout
   return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.9}
-      className="bg-surface-card rounded-3xl border border-subtle overflow-hidden mb-4 shadow-sm"
-      style={{
-        shadowColor: fixedColours.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 1,
-      }}
-    >
+    <Card onPress={handlePress} padding="none" className="overflow-hidden mb-4">
       <View className="relative">
         <ListingPhoto uri={coverImage} style={{ width: '100%', height: 160 }} />
         {/* Floating elements on cover */}
@@ -265,6 +244,6 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           </View>
         </View>
       </View>
-    </TouchableOpacity>
+    </Card>
   );
 });
