@@ -35,6 +35,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '@/design-system';
 import { Icon } from '@/components/Icon';
 import { Notice, NoticeText } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import {
   MULTI_COMMUNITY_GAPS,
   areMultiCommunityGapsEnabled,
@@ -316,19 +317,7 @@ export function CommunityMetricFigure({
           </Text>
         ) : null}
 
-        {isSimulated ? (
-          <View
-            style={{ backgroundColor: tokens.color.warning.surface }}
-            className="ml-2 px-1.5 py-0.5 rounded"
-          >
-            <Text
-              style={{ color: tokens.color.warning.default }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              Estimate
-            </Text>
-          </View>
-        ) : null}
+        {isSimulated ? <StatusPill tone="warning" label="Estimate" size="sm" className="ml-2 self-baseline" accessible={false} /> : null}
       </View>
 
       <Text
@@ -522,24 +511,15 @@ export function CommunityAssociationNote({
  * silence would leave a simulated figure unmarked.
  */
 export function CommunitySourceBadge({ source }: { source: DataSource }) {
-  const { tokens } = useTheme();
   if (source === 'backend') return null;
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.warning.surface }}
-      className="px-1.5 py-0.5 rounded self-start"
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      label="Preview data"
+      size="sm"
       accessibilityLabel="Development data, not a real community"
-    >
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className="text-[11px] font-bold uppercase tracking-wider"
-      >
-        Preview data
-      </Text>
-    </View>
+    />
   );
 }
 

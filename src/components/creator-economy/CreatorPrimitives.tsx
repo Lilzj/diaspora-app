@@ -20,11 +20,12 @@
 
 import React from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
-import { Icon, type IconName, type IconTone } from '@/components/Icon';
-import { useTheme } from '@/design-system';
+import { Icon, iconToneColour, type IconName } from '@/components/Icon';
+import { useSchemeColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
+import { StatusPill, STATUS_ICON_TONE, STATUS_TEXT } from '@/components/StatusPill';
 import {
   clampPercentage,
   describeMetricChange,
@@ -36,59 +37,12 @@ import {
 import type { CreatorMetric, CreatorProgress, CreatorRequirement } from '@/types/creator-economy';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tone resolution
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * A tone, resolved to a foreground and a background.
- *
- * One place, so a "warning" looks the same on a milestone, an earning and a
- * grant. `brand` is the primary palette rather than a semantic colour — it is
- * for the states that are neither good nor bad but *notable*, like Top creator.
- */
-export function useToneColours(tone: StatusTone): { fg: string; bg: string } {
-  const { tokens, colorScheme } = useTheme();
-  const isDark = colorScheme === 'dark';
-
-  switch (tone) {
-    case 'success':
-      return { fg: tokens.color.success.default, bg: tokens.color.success.surface };
-    case 'warning':
-      return { fg: tokens.color.warning.default, bg: tokens.color.warning.surface };
-    case 'error':
-      return { fg: tokens.color.error.default, bg: tokens.color.error.surface };
-    case 'info':
-      return { fg: tokens.color.info.default, bg: tokens.color.info.surface };
-    case 'brand':
-      return { fg: tokens.color.primary[isDark ? 400 : 600], bg: tokens.color.primary[isDark ? 900 : 50] };
-    default:
-      return {
-        fg: tokens.color.text.secondary,
-        bg: isDark ? tokens.color.surface.elevated : tokens.color.neutral[100],
-      };
-  }
-}
-
-/**
- * The icon tone for each tone. A status keeps its colour, and a neutral icon
- * takes the secondary role its `fg` is. `brand` would be amber, which an icon
- * never is (OD-2), so a brand icon takes the primary role.
- */
-export const STATUS_ICON_TONES: Record<StatusTone, IconTone> = {
-  neutral: 'secondary',
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  error: 'error',
-  brand: 'primary',
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Status chip
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * A status chip.
+ * A status chip, drawn by the shared `StatusPill` since Wave 2i (VI-064). Its
+ * own tone map went with it: a tone's colour is `StatusPill`'s, everywhere.
  *
  * Takes a `StatusPresentation` rather than a raw status string, so the mapping
  * from state to words lives in `lib/creator-economy.ts` where it is testable,
@@ -101,25 +55,14 @@ export function CreatorStatusChip({
   presentation: StatusPresentation;
   size?: 'small' | 'medium';
 }) {
-  const colours = useToneColours(presentation.tone);
-  const isSmall = size === 'small';
-
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone={presentation.tone}
+      label={presentation.label}
+      icon={presentation.icon as IconName}
+      size={size === 'small' ? 'sm' : 'md'}
       accessibilityLabel={presentation.description}
-      style={{ backgroundColor: colours.bg }}
-      className={`flex-row items-center self-start rounded-full ${isSmall ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
-    >
-      <Icon name={presentation.icon as IconName} size="xs" tone={STATUS_ICON_TONES[presentation.tone]} />
-      <Text
-        style={{ color: colours.fg }}
-        className={`font-bold uppercase tracking-wider ml-1 ${isSmall ? 'text-[11px]' : 'text-[11px]'}`}
-      >
-        {presentation.label}
-      </Text>
-    </View>
+    />
   );
 }
 
@@ -149,7 +92,6 @@ export function StatTile({
 }) {
   const { tokens } = useTheme();
   const change = describeMetricChange(metric);
-  const changeColours = useToneColours(change?.tone ?? 'neutral');
 
   const valueText =
     metric.format === 'percentage'
@@ -207,13 +149,10 @@ export function StatTile({
             <Icon
               name={change.text.startsWith('+') ? 'arrow-up' : 'arrow-down'}
               size="xs"
-              tone={STATUS_ICON_TONES[change.tone]}
+              tone={STATUS_ICON_TONE[change.tone]}
             />
           ) : null}
-          <Text
-            style={{ color: changeColours.fg }}
-            className="text-[11px] font-bold ml-0.5"
-          >
+          <Text className={`text-[11px] font-bold ml-0.5 ${STATUS_TEXT[change.tone]}`}>
             {change.text}
           </Text>
         </View>
@@ -233,6 +172,8 @@ export function StatTile({
  * the bar is the same information in words, so the bar is decoration and the
  * meaning survives without it. `accessibilityValue` gives a screen reader the
  * number as well as the sentence, which is what a `progressbar` role expects.
+ *
+ * The bar and its figure take the tone's colour from `StatusPill`'s one map.
  */
 export function CreatorProgressBar({
   progress,
@@ -248,7 +189,7 @@ export function CreatorProgressBar({
   height?: number;
 }) {
   const { tokens } = useTheme();
-  const colours = useToneColours(tone);
+  const fill = iconToneColour(useSchemeColours(), STATUS_ICON_TONE[tone]);
   const percentage = clampPercentage(progress.percentage);
 
   return (
@@ -268,8 +209,8 @@ export function CreatorProgressBar({
             {progress.unit ? ` ${progress.unit}` : ''}
           </Text>
           <Text
-            style={{ color: colours.fg, fontVariant: ['tabular-nums'] }}
-            className="text-[11px] font-bold"
+            style={{ fontVariant: ['tabular-nums'] }}
+            className={`text-[11px] font-bold ${STATUS_TEXT[tone]}`}
           >
             {Math.round(percentage)}%
           </Text>
@@ -281,7 +222,7 @@ export function CreatorProgressBar({
         className="rounded-full overflow-hidden"
       >
         <View
-          style={{ backgroundColor: colours.fg, width: `${percentage}%`, height }}
+          style={{ backgroundColor: fill, width: `${percentage}%`, height }}
           className="rounded-full"
         />
       </View>
@@ -316,7 +257,7 @@ export function RequirementList({
   return (
     <View>
       {requirements.map((requirement) => {
-        const tone: StatusTone = requirement.isMet ? 'success' : 'neutral';
+        const tone: StatusTone = requirement.isMet ? 'positive' : 'neutral';
         return (
           <RequirementRow
             key={requirement.key}
@@ -343,7 +284,6 @@ function RequirementRow({
   borderColor: string;
 }) {
   const { tokens } = useTheme();
-  const colours = useToneColours(tone);
   const hasAction = Boolean(!requirement.isMet && requirement.actionRoute && onAction);
 
   const countable =
@@ -360,14 +300,12 @@ function RequirementRow({
       style={{ borderBottomColor: borderColor }}
       className="flex-row items-start border-b py-3"
     >
-      <View
-        style={{ backgroundColor: colours.bg }}
-        className="w-6 h-6 rounded-full items-center justify-center mr-3 mt-0.5"
-      >
+      {/* A neutral disc: the tone is the icon's (Wave 2i). */}
+      <View className="w-6 h-6 rounded-full items-center justify-center mr-3 mt-0.5 bg-surface-muted">
         <Icon
           name={requirement.isMet ? 'checkmark' : 'ellipse-outline'}
           size="xs"
-          tone={STATUS_ICON_TONES[tone]}
+          tone={STATUS_ICON_TONE[tone]}
         />
       </View>
 
@@ -544,7 +482,6 @@ export function QuickAction({
   badge?: number;
 }) {
   const { tokens } = useTheme();
-  const colours = useToneColours(tone);
 
   return (
     <Card
@@ -554,11 +491,9 @@ export function QuickAction({
       accessibilityLabel={badge ? `${label}. ${badge} waiting.` : label}
       onPress={onPress}
     >
-      <View
-        style={{ backgroundColor: colours.bg }}
-        className="w-10 h-10 rounded-full items-center justify-center mb-2"
-      >
-        <Icon name={icon as IconName} size="xs" tone={STATUS_ICON_TONES[tone]} />
+      {/* Decoration: a neutral disc, the tone in the icon (Wave 2i). */}
+      <View className="w-10 h-10 rounded-full items-center justify-center mb-2 bg-surface-muted">
+        <Icon name={icon as IconName} size="xs" tone={STATUS_ICON_TONE[tone]} />
       </View>
 
       <Text

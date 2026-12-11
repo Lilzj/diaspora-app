@@ -23,46 +23,40 @@
 
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
+import { useSchemeColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { formatRelativeTime } from '@/utils/format';
 import { alertKindLabel } from '@/lib/maps/markers';
 import type { AlertArea, AlertSeverity, CommunityAlert } from '@/types/maps';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon, iconToneColour, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { StatusPill, STATUS_ICON_TONE, type StatusTone } from '@/components/StatusPill';
 
-const SEVERITY_META: Record<
-  AlertSeverity,
-  { label: string; icon: IconName; tone: 'error' | 'warning' | 'info' }
-> = {
-  critical: { label: 'Emergency', icon: 'alert-circle', tone: 'error' },
-  high: { label: 'Urgent', icon: 'warning', tone: 'error' },
+/**
+ * Each severity's word, icon and tone (`status-tone.ts`). Emergency and urgent
+ * stay negative and community a warning; a notice is a fact with no verdict, so
+ * it is neutral where it was blue. The alert card's edge takes the same tone.
+ */
+const SEVERITY_META: Record<AlertSeverity, { label: string; icon: IconName; tone: StatusTone }> = {
+  critical: { label: 'Emergency', icon: 'alert-circle', tone: 'negative' },
+  high: { label: 'Urgent', icon: 'warning', tone: 'warning' },
   moderate: { label: 'Community', icon: 'information-circle', tone: 'warning' },
-  low: { label: 'Notice', icon: 'chatbubble-ellipses-outline', tone: 'info' },
+  low: { label: 'Notice', icon: 'chatbubble-ellipses-outline', tone: 'neutral' },
 };
 
+/** Drawn by the shared `StatusPill` since Wave 2i (VI-064). */
 export function AlertSeverityBadge({ severity }: { severity: AlertSeverity }) {
-  const { tokens } = useTheme();
   const meta = SEVERITY_META[severity];
-  const tone = tokens.color[meta.tone];
 
   return (
-    <View
-      style={{ backgroundColor: tone.surface }}
-      className="flex-row items-center px-2 py-0.5 rounded-full self-start"
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone={meta.tone}
+      label={meta.label}
+      icon={meta.icon}
+      size="sm"
       accessibilityLabel={`${meta.label} alert`}
-    >
-      <Icon name={meta.icon} size="xs" tone={meta.tone} />
-      <Text
-        style={{ color: tone.default }}
-        className="text-[11px] font-bold uppercase tracking-wider ml-1"
-      >
-        {meta.label}
-      </Text>
-    </View>
+    />
   );
 }
 
@@ -73,34 +67,34 @@ export function AlertSeverityBadge({ severity }: { severity: AlertSeverity }) {
  * differently. An amended alert may say something different from what they read
  * an hour ago, and one expiring in twenty minutes is about to stop being
  * relevant — both are worth a word, and neither is visible from the body text.
+ *
+ * A `StatusPill` since Wave 2i, like the severity badge across the row from it;
+ * it was coloured words with no pill. An update is a fact (neutral, where it was
+ * blue), and an alert about to expire is a warning.
  */
 export function AlertStatusBadge({ alert }: { alert: CommunityAlert }) {
-  const { tokens } = useTheme();
-
   const expiresInMs = alert.expiresAt ? new Date(alert.expiresAt).getTime() - Date.now() : null;
   const expiringSoon = expiresInMs !== null && expiresInMs > 0 && expiresInMs < 60 * 60 * 1000;
 
   if (alert.status === 'Updated') {
     return (
-      <Text
-        style={{ color: tokens.color.info.default }}
-        className="text-[11px] font-bold uppercase tracking-wider"
+      <StatusPill
+        tone="neutral"
+        label={alert.updatedAt ? `Updated ${formatRelativeTime(alert.updatedAt)}` : 'Updated'}
+        size="sm"
         accessibilityLabel="This alert has been updated since it was first published"
-      >
-        Updated {alert.updatedAt ? formatRelativeTime(alert.updatedAt) : ''}
-      </Text>
+      />
     );
   }
 
   if (expiringSoon) {
     return (
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className="text-[11px] font-bold uppercase tracking-wider"
+      <StatusPill
+        tone="warning"
+        label={`Expires in ${Math.round(expiresInMs / 60000)} min`}
+        size="sm"
         accessibilityLabel={`This alert expires in about ${Math.round(expiresInMs / 60000)} minutes`}
-      >
-        Expires in {Math.round(expiresInMs / 60000)} min
-      </Text>
+      />
     );
   }
 
@@ -117,6 +111,7 @@ export function AlertCard({
   compact?: boolean;
 }) {
   const { tokens } = useTheme();
+  const schemeColours = useSchemeColours();
   const meta = SEVERITY_META[alert.severity];
 
   const label = [
@@ -192,7 +187,8 @@ export function AlertCard({
 
   const style = {
     backgroundColor: tokens.color.surface.card,
-    borderColor: `${tokens.color[meta.tone].default}33`,
+    // The severity's tone at a fifth, from `StatusPill`'s one map.
+    borderColor: `${iconToneColour(schemeColours, STATUS_ICON_TONE[meta.tone])}33`,
   };
 
   if (!onPress) {

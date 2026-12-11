@@ -39,16 +39,10 @@ import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { INTEGRATION_GAPS } from '@/config/integration-gaps';
 import { INTEGRATION_PROVIDER_GAPS } from '@/config/integration-provider-gaps';
-import {
-  isBlockedByBuild,
-  isUsable,
-  requiresSimulationMarker,
-  statusDescription,
-  statusLabel,
-} from '@/lib/integrations/status';
+import { requiresSimulationMarker, statusDescription, statusLabel } from '@/lib/integrations/status';
 import type { IntegrationMode, IntegrationStatus } from '@/types/integrations';
-import { Icon } from '@/components/Icon';
 import { Notice, NoticeText } from '@/components/Notice';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -151,30 +145,17 @@ export function ProviderGapNotice({
  * surface that shows a connection, and is why nobody has to remember.
  */
 export function SimulationMarker({ mode, compact = false }: { mode: IntegrationMode; compact?: boolean }) {
-  const { tokens } = useTheme();
-
   if (!requiresSimulationMarker(mode)) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      label="Simulated"
+      icon="flask-outline"
+      size={compact ? 'sm' : 'md'}
       accessibilityLabel="Simulated. Nothing has been sent to the real service."
-      style={{
-        backgroundColor: tokens.color.warning.surface,
-        borderColor: `${tokens.color.warning.default}44`,
-      }}
-      className={`flex-row items-center rounded-full border ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'} self-start`}
       testID="integration-simulation-marker"
-    >
-      <Icon name="flask-outline" size="xs" tone="warning" />
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
-      >
-        Simulated
-      </Text>
-    </View>
+    />
   );
 }
 
@@ -182,15 +163,27 @@ export function SimulationMarker({ mode, compact = false }: { mode: IntegrationM
 // STATUS BADGE — §31
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** The colour each status carries. Never the only signal — the label is always shown. */
-function toneFor(status: IntegrationStatus, tokens: ReturnType<typeof useTheme>['tokens']) {
-  if (isUsable(status)) return tokens.color.success.default;
-  if (status === 'ERROR' || status === 'PERMISSION_DENIED' || status === 'REAUTH_REQUIRED') {
-    return tokens.color.warning.default;
-  }
-  if (isBlockedByBuild(status)) return tokens.color.text.placeholder;
-  return tokens.color.text.secondary;
-}
+/**
+ * The tone each status carries, by its meaning (`status-tone.ts`). Never the
+ * only signal — the label is always shown. Until Wave 2i every usable status
+ * was green, a failure was amber, and a connection under way was grey.
+ */
+const STATUS_TONE: Record<IntegrationStatus, StatusTone> = {
+  CONNECTED: 'positive',
+  SYNCED: 'positive',
+  CONNECTING: 'pending',
+  SYNCING: 'pending',
+  PARTIALLY_CONNECTED: 'warning',
+  REAUTH_REQUIRED: 'warning',
+  PERMISSION_DENIED: 'warning',
+  // A development provider is a provenance caveat, like "Development data".
+  DEVELOPMENT: 'warning',
+  ERROR: 'negative',
+  NOT_CONNECTED: 'neutral',
+  DISCONNECTED: 'neutral',
+  UNAVAILABLE: 'neutral',
+  BACKEND_GAP: 'neutral',
+};
 
 /**
  * The state of one connection.
@@ -212,20 +205,11 @@ export function IntegrationStatusBadge({
   showDescription?: boolean;
 }) {
   const { tokens } = useTheme();
-  const tone = toneFor(status, tokens);
 
   return (
     <View testID={`integration-status-${status}`}>
       <View className="flex-row items-center flex-wrap">
-        <View
-          style={{ backgroundColor: `${tone}1A`, borderColor: `${tone}44` }}
-          className="flex-row items-center rounded-full border px-2.5 py-1 mr-2"
-        >
-          <View style={{ backgroundColor: tone }} className="w-1.5 h-1.5 rounded-full mr-1.5" />
-          <Text style={{ color: tone }} className="text-[11px] font-bold uppercase tracking-widest">
-            {statusLabel(status)}
-          </Text>
-        </View>
+        <StatusPill tone={STATUS_TONE[status]} label={statusLabel(status)} className="mr-2" />
 
         <SimulationMarker mode={mode} compact />
       </View>

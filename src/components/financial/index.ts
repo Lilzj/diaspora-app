@@ -9,7 +9,7 @@
 export { AmountDisplay, LabelledAmount, CurrencyDisplay } from './AmountDisplay';
 export type { AmountSize, AmountTone } from './AmountDisplay';
 
-export { StatusBadge, StatusBanner, useStatusColours } from './StatusBadge';
+export { StatusBadge, StatusBanner } from './StatusBadge';
 
 export {
   FinancialErrorView,

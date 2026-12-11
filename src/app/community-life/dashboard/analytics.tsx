@@ -91,7 +91,7 @@ export default function OrganizationAnalyticsScreen() {
               title="Event attendance"
               unit="people"
               points={analytics.eventAttendance}
-              tone="progress"
+              tone="pending"
             />
           ) : null}
           {analytics.donationTotals !== null ? (
@@ -106,7 +106,7 @@ export default function OrganizationAnalyticsScreen() {
             title="Volunteer hours"
             unit="hours"
             points={analytics.volunteerHours}
-            tone="progress"
+            tone="pending"
           />
           <SeriesPanel
             title="Poll participation"
@@ -144,7 +144,7 @@ function SeriesPanel({
   title: string;
   unit: string;
   points: TimeSeriesPoint[];
-  tone: 'positive' | 'progress' | 'neutral';
+  tone: 'positive' | 'pending' | 'neutral';
 }) {
   const { tokens } = useTheme();
 
@@ -218,7 +218,7 @@ function SeriesPanel({
                     backgroundColor:
                       tone === 'positive'
                         ? tokens.color.success.default
-                        : tone === 'progress'
+                        : tone === 'pending'
                           ? tokens.color.info.default
                           : tokens.color.neutral[400],
                     borderRadius: 2,

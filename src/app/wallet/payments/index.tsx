@@ -20,6 +20,7 @@ import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import { Chip } from '@/components/Chip';
+import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -202,19 +203,7 @@ function PaymentRow({ payment }: { payment: PaymentIntent }) {
         </Text>
         <View className="mt-1.5 flex-row" style={{ gap: 6 }}>
           <StatusBadge status={status} size="sm" />
-          {partiallyRefunded ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-full px-2 py-0.5 self-start justify-center"
-            >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold uppercase tracking-wider"
-              >
-                Part refunded
-              </Text>
-            </View>
-          ) : null}
+          {partiallyRefunded ? <StatusPill tone="warning" label="Part refunded" size="sm" /> : null}
         </View>
       </View>
 

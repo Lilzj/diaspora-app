@@ -10,6 +10,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
+import { StatusPill } from './StatusPill';
 // Remediation Wave E. A listing may now genuinely have no photograph — the
 // development handler no longer substitutes a stock one — so the cover slot has
 // to render the absence rather than an empty `<Image>`.
@@ -167,11 +168,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           <Text className="text-lg font-bold text-content-primary leading-snug flex-1" numberOfLines={2}>
             {title}
           </Text>
-          {availabilityDate === 'Available Now' && (
-            <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
-              <Text className="text-[11px] font-bold text-success-default uppercase">● Available Now</Text>
-            </View>
-          )}
+          {availabilityDate === 'Available Now' && <StatusPill tone="positive" label="Available now" size="sm" />}
         </View>
 
         {/* Location & Host verification */}

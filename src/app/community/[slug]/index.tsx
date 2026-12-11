@@ -61,6 +61,7 @@ import {
   communityStatusLabel,
   communityTypeLabel,
 } from '@/components/community-directory';
+import { communityStatusTone } from '@/components/community-directory/CommunityIdentity';
 import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -68,6 +69,7 @@ import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 
 const SECTIONS: { domain: CommunityContentDomain; route: string; icon: IconName }[] =
   [
@@ -254,17 +256,11 @@ export default function CommunityProfileScreen() {
                   showDiscovering
                 />
                 {record.status !== 'Active' ? (
-                  <View
-                    style={{ backgroundColor: tokens.color.warning.surface }}
-                    className="px-2 py-0.5 rounded-full ml-1.5"
-                  >
-                    <Text
-                      style={{ color: tokens.color.warning.default }}
-                      className="text-[11px] font-bold uppercase tracking-wider"
-                    >
-                      {communityStatusLabel(record.status)}
-                    </Text>
-                  </View>
+                  <StatusPill
+                    tone={communityStatusTone(record.status)}
+                    label={communityStatusLabel(record.status)}
+                    className="ml-1.5"
+                  />
                 ) : null}
               </View>
             </View>
@@ -723,19 +719,7 @@ function NavRow({
       >
         {label}
       </Text>
-      {badge ? (
-        <View
-          style={{ backgroundColor: tokens.color.info.surface }}
-          className="px-2 py-0.5 rounded-full mr-1.5"
-        >
-          <Text
-            style={{ color: tokens.color.info.default }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
-            {badge}
-          </Text>
-        </View>
-      ) : null}
+      {badge ? <StatusPill tone="neutral" label={badge} size="sm" className="mr-1.5" /> : null}
       <Icon name="chevron-forward" size="xs" tone="muted" />
     </Card>
   );

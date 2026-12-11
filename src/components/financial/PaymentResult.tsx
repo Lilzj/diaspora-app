@@ -26,8 +26,9 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
+import { STATUS_ICON_TONE } from '@/components/StatusPill';
 import { AmountDisplay } from './AmountDisplay';
-import { StatusBadge, statusIconTone, useStatusColours } from './StatusBadge';
+import { StatusBadge } from './StatusBadge';
 import { presentPaymentStatus, presentRefundStatus, describeRefundReason } from '@/lib/domain/financial-status';
 import { describeMoney, isZero } from '@/lib/domain/money';
 import { formatRelativeTime } from '@/utils/format';
@@ -55,7 +56,6 @@ export function PaymentPendingView({
   isChecking?: boolean;
 }) {
   const { tokens } = useTheme();
-  const { fg, bg } = { fg: tokens.color.info.default, bg: tokens.color.info.surface };
 
   return (
     <View
@@ -68,11 +68,11 @@ export function PaymentPendingView({
           : `Confirming your payment of ${describeMoney(payment.amount)}. Please do not pay again.`
       }
     >
-      <View style={{ backgroundColor: bg }} className="w-20 h-20 rounded-full items-center justify-center mb-6">
+      <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
         {hasTimedOut ? (
-          <Icon name="hourglass-outline" size="lg" tone="info" />
+          <Icon name="hourglass-outline" size="lg" tone={STATUS_ICON_TONE.pending} />
         ) : (
-          <ActivityIndicator size="large" color={fg} />
+          <ActivityIndicator size="large" color={tokens.color.info.default} />
         )}
       </View>
 
@@ -138,7 +138,6 @@ export function PaymentResultView({
 }: PaymentResultProps) {
   const { tokens } = useTheme();
   const status = presentPaymentStatus(payment.status);
-  const { background } = useStatusColours(status.tone);
 
   const succeeded = status.isSettled && payment.status !== 'Refunded';
 
@@ -171,8 +170,8 @@ export function PaymentResultView({
       accessibilityLiveRegion="assertive"
       accessibilityLabel={`${headline}. ${describeMoney(payment.amount)}. ${body}`}
     >
-      <View style={{ backgroundColor: background }} className="w-20 h-20 rounded-full items-center justify-center mb-6">
-        <Icon name={status.icon as IconName} size="lg" tone={statusIconTone(status.tone)} />
+      <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
+        <Icon name={status.icon as IconName} size="lg" tone={STATUS_ICON_TONE[status.tone]} />
       </View>
 
       <Text

@@ -53,6 +53,12 @@ this page writes them out.
   for the edge, so it follows dark mode. The old fixed `bg-*-surface` colours do not, and
   nothing fills with them. A feature Diaspora does not have yet is `unavailable`, neutral with
   a clock, not a warning: amber told members to be careful of something simply not built.
+- **A status is one of six tones** (`src/lib/domain/status-tone.ts`): `positive` (it went well),
+  `pending` (not decided yet), `warning` (needs attention), `negative` (failed or refused),
+  `neutral` (a fact with no verdict) and `brand` (promoted, top creator, nothing else). Every
+  module names its statuses in these words, so one state is one colour everywhere (VI-064).
+- **A status pill is a `StatusPill`:** the muted surface in every tone, with the colour in the
+  words and the icon. Every tone reads at 4.5:1 or more on it in both schemes.
 
 ### Charts
 
@@ -104,6 +110,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `Card` | Every card, and every panel inside one. | `outlined` (the default): the card surface, a 1 px `line` edge, 16 px corners, 16 px padding. `elevated`: the raised surface with the card shadow and no edge, only for a card floating over other content. `inset`: muted, 12 px, no edge, for a panel inside a card. `padding` is 12, 16, 20 or 24 px, or none. `onPress` makes the whole card one button that takes the muted fill when pressed. `className` places and arranges it and never draws it; a state shows in the content, not in the edge. |
 | `ChoiceCard` | An option drawn as a card. | Neutral card, a two-pixel selection border and a teal radio or check when chosen. An icon or, in its place, a `leading` flag, avatar or logo. |
 | `Notice` | Every message about the screen it sits on: information, a warning, an error, a confirmation, or a feature not built yet. | `info`, `warning`, `error` or `success`: the status colour at 10% with a 30% edge; `unavailable`: muted with a `line` edge and a clock. 16 px corners and padding, or 12 with `compact` inside a card. The icon carries the tone; a one-line title and the message stay in the content colours. Up to two small outline actions, never the primary; `onDismiss` adds a close button. No internal codes: a gap's code belongs in the developers' registers, which a release build cannot open (VI-069). |
+| `StatusPill` | Every status badge: a payment's state, an application's, a member's role, a simulated figure. | The muted surface in every tone, `rounded-full`, 24 px (`md`) or 20 px (`sm`). The 11 px uppercase micro-label and an optional icon in the tone's colour, from the one tone map (`STATUS_TEXT`, `STATUS_ICON_TONE`). Never pressable: a pressable pill is a chip. |
 | `Toggle` | Every on/off switch. | Teal when on. |
 | `Sheet` | Pickers, menus, filters and action lists anchored to the bottom. | One scrim, one grab handle, a header with one close button, a pinned footer, the bottom safe area, lifting above the keyboard. Light status-bar icons over the scrim. |
 | `Dialog` | A centred confirmation or message, including every alert. | The scrim, a 24 px card no wider than 420 px, `Button`s in its footer with one amber answer. Light status-bar icons over the scrim. |
@@ -125,6 +132,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `inputs.test.ts` | A `TextInput` is drawn anywhere but `Input` (the code-entry boxes are allowed, with their reason); an `Input`'s `className` draws (a colour, edge, radius, height, padding or type); or the focus edge is under 3:1 against the resting edge or a surface, in either scheme. |
 | `cards.test.ts` | A box with a surface fill and corners of 12 px or more is drawn anywhere but `Card` (icon tiles and pills are not cards; the listed exceptions carry their reasons); a `Card`'s `className` or `style` draws a fill, an edge, corners or a shadow; or `Card` leaves the 16 px corners or the `line` edge. |
 | `notices.test.ts` | A panel with a status fill, or with a status or brand-amber edge, is drawn anywhere but `Notice` (pills, icon discs and full-width strips are not notices; the listed exception carries its reason); a gap code (`gap.id`, `missingContract`, a written `…-GAP-008`) reaches text or a label a member reads or hears, outside a `__DEV__` branch and the three developers' registers; or a `Notice`'s `className` or `style` draws. |
+| `status-pills.test.ts` | A pill or a small tag with a status colour in its fill, edge or words is drawn anywhere but `StatusPill` (dots, icon discs, progress bars and pressable chips are not status pills); one of the old tone maps comes back; a module names its tones in its own words again; a `StatusPill`'s `className` or `style` draws; or a tone's words fall under 4.5:1 on the pill in either scheme. |
 | `headers.test.ts` | A back arrow is drawn anywhere but `ScreenHeader` (the chat header, the guide reader's bar, two calendars' previous-month arrows and the photo gallery's move-earlier arrow are allowed, with their reasons); a header sits inside a `SafeAreaView` that pads the top as well, or whose edges are not written in place; or the safe-area provider starts without the window's insets. |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
 

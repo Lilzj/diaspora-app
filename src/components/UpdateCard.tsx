@@ -37,9 +37,9 @@ import type { AuthorSummary } from '@/types/social';
 import { UPDATE_CATEGORY_ICON_NAMES } from '@/types/update';
 import { Icon, type IconName, type IconTone } from './Icon';
 import { ReputationBadge } from './ReputationBadge';
+import { StatusPill, type StatusTone } from './StatusPill';
 import { useCommunityCapabilities, useReact } from '@/hooks/community-social';
 import { corroboratingReactionFor, toReactionTally } from '@/lib/api/community-social-api';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 
 interface UpdateCardProps {
@@ -48,24 +48,22 @@ interface UpdateCardProps {
 }
 
 /**
- * Literal hex rather than tokens because these are semantic constants that must
- * not follow a theme: an emergency is red in both schemes.
+ * Each urgency's words, tone and icon, drawn by `StatusPill`: the colour is in
+ * the words and the icon, on the muted surface, so it reads in both schemes.
+ * (The solid fills this replaced were the answer to pale fills that glared in
+ * dark mode, Android UAT, 3 Nov 2026.) An emergency is a danger, so it is drawn
+ * as `negative`; a normal or low alert is a plain fact.
  *
  * Keyed in **the server's spelling**. They were keyed `Emergency`/`Urgent`/… and
  * the wire sends `emergency`/`urgent`/…, so every lookup missed and the render
  * read `.bg` off `undefined`. `labels.ts` fixed the same four values for the
  * post card and this copy was left behind.
  */
-const ACCESSIBLE_URGENCY_STYLES: Record<
-  string,
-  { text: string; bg: string; border: string; label: string; icon?: IconName }
-> = {
-  // Solid, with white text, so they read the same in both schemes. The pale
-  // fills with dark text glared in dark mode (Android UAT, 3 Nov 2026).
-  emergency: { text: fixedColours.white, bg: statusColours.error.solid, border: statusColours.error.solid, label: 'EMERGENCY', icon: 'alert-circle' },
-  urgent: { text: fixedColours.white, bg: statusColours.warning.solid, border: statusColours.warning.solid, label: 'URGENT', icon: 'warning-outline' },
-  normal: { text: fixedColours.white, bg: statusColours.info.solid, border: statusColours.info.solid, label: 'NORMAL' },
-  low: { text: fixedColours.white, bg: palettes.neutral[500], border: palettes.neutral[500], label: 'LOW' },
+const URGENCY_PRESENTATION: Record<string, { tone: StatusTone; label: string; icon?: IconName }> = {
+  emergency: { tone: 'negative', label: 'Emergency', icon: 'alert-circle' },
+  urgent: { tone: 'warning', label: 'Urgent', icon: 'warning-outline' },
+  normal: { tone: 'neutral', label: 'Normal' },
+  low: { tone: 'neutral', label: 'Low' },
 };
 
 /** How the platform's three verification states are worded and coloured. */
@@ -164,8 +162,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
 
   // Both fall back rather than indexing blind: an urgency or a status this
   // build has not met is a label to soften, not a crash.
-  const urgencyStyle =
-    ACCESSIBLE_URGENCY_STYLES[update.urgency] ?? ACCESSIBLE_URGENCY_STYLES.normal;
+  const urgency = URGENCY_PRESENTATION[update.urgency] ?? URGENCY_PRESENTATION.normal;
   const verification =
     VERIFICATION_PRESENTATION[update.verificationStatus] ?? VERIFICATION_PRESENTATION.unverified;
 
@@ -181,22 +178,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
         <Card>
           {/* Top Header: Urgency badge & Expiry time */}
           <View className="flex-row items-center justify-between mb-3">
-            <View
-              style={{
-                backgroundColor: urgencyStyle.bg,
-                borderColor: urgencyStyle.border,
-                borderWidth: 1,
-              }}
-              className="px-2.5 py-0.5 rounded-full flex-row items-center gap-1"
-            >
-              {urgencyStyle.icon ? <Icon name={urgencyStyle.icon} size="xs" color={urgencyStyle.text} /> : null}
-              <Text
-                style={{ color: urgencyStyle.text }}
-                className="text-xs font-bold tracking-wider"
-              >
-                {urgencyStyle.label}
-              </Text>
-            </View>
+            <StatusPill tone={urgency.tone} label={urgency.label} icon={urgency.icon} />
             <Text className="text-xs text-content-faint font-bold">
               Expires {expiresIn}
             </Text>

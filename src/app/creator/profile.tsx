@@ -377,7 +377,7 @@ export default function CreatorProfileScreen() {
                   unit: '%',
                 }}
                 subject="Profile completeness"
-                tone={profile.completeness.percentage >= 90 ? 'success' : 'brand'}
+                tone={profile.completeness.percentage >= 90 ? 'positive' : 'brand'}
                 showFigures={false}
               />
               <Text

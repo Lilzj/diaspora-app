@@ -66,6 +66,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { NotificationChannel } from './notification';
+import type { StatusTone } from '@/lib/domain/status-tone';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SUPPORT STATUS — §70
@@ -161,7 +162,7 @@ export interface AutomationStatePresentation {
   /** A short sentence for the member. Not jargon, not an error code. */
   description: string;
   /** Semantic tone. The *label* carries the meaning; this only reinforces it. */
-  tone: 'neutral' | 'positive' | 'caution' | 'critical' | 'muted';
+  tone: StatusTone;
   /** Announced by a screen reader in place of the badge. §62. */
   accessibilityLabel: string;
 }
@@ -173,7 +174,7 @@ export const AUTOMATION_STATUS_PRESENTATION: Record<
   DRAFT: {
     label: 'Draft',
     description: 'Not running yet. You can finish setting this up whenever you like.',
-    tone: 'muted',
+    tone: 'neutral',
     accessibilityLabel: 'Draft, not running',
   },
   ACTIVE: {
@@ -185,25 +186,25 @@ export const AUTOMATION_STATUS_PRESENTATION: Record<
   PAUSED: {
     label: 'Paused',
     description: 'Temporarily stopped. Nothing will run until you resume it.',
-    tone: 'caution',
+    tone: 'neutral',
     accessibilityLabel: 'Paused',
   },
   DISABLED: {
     label: 'Off',
     description: 'Switched off. It will not run again unless you turn it back on.',
-    tone: 'muted',
+    tone: 'neutral',
     accessibilityLabel: 'Switched off',
   },
   EXPIRED: {
     label: 'Finished',
     description: 'This automation reached its end date or its run limit.',
-    tone: 'muted',
+    tone: 'neutral',
     accessibilityLabel: 'Finished, reached its end date or run limit',
   },
   NEEDS_ATTENTION: {
     label: 'Needs attention',
     description: 'Something this automation depends on has stopped working.',
-    tone: 'critical',
+    tone: 'negative',
     accessibilityLabel: 'Needs attention',
   },
 };
@@ -215,7 +216,7 @@ export const AUTOMATION_RUN_PRESENTATION: Record<
   RUNNING: {
     label: 'Running',
     description: 'This run is in progress.',
-    tone: 'neutral',
+    tone: 'pending',
     accessibilityLabel: 'Running',
   },
   COMPLETED: {
@@ -227,31 +228,31 @@ export const AUTOMATION_RUN_PRESENTATION: Record<
   PARTIALLY_COMPLETED: {
     label: 'Partly done',
     description: 'Some actions succeeded and at least one did not.',
-    tone: 'caution',
+    tone: 'warning',
     accessibilityLabel: 'Partly done, some actions did not succeed',
   },
   FAILED: {
     label: 'Failed',
     description: 'Nothing this automation was asked to do was done.',
-    tone: 'critical',
+    tone: 'negative',
     accessibilityLabel: 'Failed',
   },
   SKIPPED: {
     label: 'Skipped',
     description: 'The trigger happened but your conditions were not met, so nothing was done.',
-    tone: 'muted',
+    tone: 'neutral',
     accessibilityLabel: 'Skipped, conditions were not met',
   },
   CANCELLED: {
     label: 'Cancelled',
     description: 'This run was stopped before it finished.',
-    tone: 'muted',
+    tone: 'neutral',
     accessibilityLabel: 'Cancelled',
   },
   TIMED_OUT: {
     label: 'Timed out',
     description: 'This run took too long and was stopped.',
-    tone: 'critical',
+    tone: 'negative',
     accessibilityLabel: 'Timed out',
   },
 };

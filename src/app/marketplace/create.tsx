@@ -19,6 +19,7 @@ import { PhotoDropZone } from '@/components/PhotoDropZone';
 import { usePhotoUpload } from '@/hooks/photo-upload';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { fixedColours } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -1211,9 +1212,7 @@ export default function CreateListingScreen() {
                     <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
                       {selectedCategoryObj?.name || 'Other'} · {intent}
                     </Text>
-                    <View className="bg-surface-muted px-2 py-0.5 rounded border border-subtle">
-                      <Text className="text-[11px] font-bold text-info-default uppercase">{condition}</Text>
-                    </View>
+                    <StatusPill tone="neutral" label={condition} size="sm" />
                   </View>
                   <Text className="text-lg font-bold text-content-primary leading-snug">{title || 'Untitled Item'}</Text>
                   <View className="flex-row items-center gap-1 mt-1">

@@ -34,6 +34,7 @@ import { useTheme } from '@/design-system';
 import { CREATOR_GAPS, areCreatorGapsEnabled } from '@/config/creator-gaps';
 import { Icon } from '@/components/Icon';
 import { Notice, NoticeText } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 
 export interface CreatorGapNoticeProps {
   /** A key from `CREATOR_GAPS`. An unknown key renders nothing. */
@@ -121,25 +122,16 @@ export function PartiallyRealNotice({
  * mark the real parts as fake; this marks only the figure.
  */
 export function SimulatedFigure({ label = 'Simulated' }: { label?: string }) {
-  const { tokens } = useTheme();
   if (!areCreatorGapsEnabled()) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      label={label}
+      icon="flask-outline"
+      size="sm"
       accessibilityLabel={`${label}. This figure is not from the Diaspora backend.`}
-      style={{ backgroundColor: tokens.color.warning.surface }}
-      className="flex-row items-center self-start rounded-full px-2 py-0.5"
-    >
-      <Icon name="flask-outline" size="xs" tone="warning" />
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className="text-[11px] font-bold uppercase tracking-widest ml-1"
-      >
-        {label}
-      </Text>
-    </View>
+    />
   );
 }
 

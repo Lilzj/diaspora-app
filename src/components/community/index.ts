@@ -27,7 +27,6 @@ export { CommunityScreen } from './CommunityScreen';
 export type { CommunityScreenProps } from './CommunityScreen';
 
 export {
-  useToneColours,
   CommunityCover,
   CommunityStatusBadge,
   CommunityStatusPanel,

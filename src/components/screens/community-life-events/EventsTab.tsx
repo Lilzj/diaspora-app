@@ -7,9 +7,10 @@ import { router } from 'expo-router';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { eventHost } from '@/lib/api/event-host';
 import { eventDistanceLabel } from '@/lib/domain/events-nearby';
-import type { Event, EventCategory } from '@/types/community-life';
+import type { Event, EventCategory, RSVPStatus } from '@/types/community-life';
 import { describeEventPrice } from '@/lib/api/event-wire';
 import { Icon } from '@/components/Icon';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { ListState } from '@/components/ListState';
 import { ListSkeleton } from '@/components/screens/community-life-events/ListSkeleton';
 import { EventSearchBar } from '@/components/screens/community-life-events/EventSearchBar';
@@ -23,8 +24,21 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
-import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+
+/**
+ * The member's RSVP as a tone (Wave 2i). Going, checked in and attended went well;
+ * the waiting list needs their attention, as it does on a registration; the rest are facts.
+ */
+const RSVP_TONE: Record<NonNullable<RSVPStatus>, StatusTone> = {
+  Going: 'positive',
+  CheckedIn: 'positive',
+  Attended: 'positive',
+  Waitlisted: 'warning',
+  Interested: 'neutral',
+  Cancelled: 'neutral',
+  NoShow: 'neutral',
+};
 
 /**
  * What an empty event list should say, given what the search actually narrowed by.
@@ -184,12 +198,14 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                 </Text>
               </View>
 
-              {/* RSVP Badge (if RSVP'd) */}
+              {/* RSVP Badge (if RSVP'd), with a check only when the member is going or went. */}
               {item.rsvpStatus && (
-                <View className="absolute top-4 left-20 flex-row items-center gap-1 bg-success-solid px-2.5 py-1 rounded-full">
-                  <Icon name="checkmark" size="xs" color={fixedColours.white} />
-                  <Text className="text-white text-[11px] font-bold uppercase">{item.rsvpStatus}</Text>
-                </View>
+                <StatusPill
+                  tone={RSVP_TONE[item.rsvpStatus] ?? 'neutral'}
+                  icon={RSVP_TONE[item.rsvpStatus] === 'positive' ? 'checkmark' : undefined}
+                  label={item.rsvpStatus}
+                  className="absolute top-4 left-20"
+                />
               )}
 
               {/* Save Heart & Share icon group */}

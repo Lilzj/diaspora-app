@@ -21,6 +21,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import type {
   NavigationState,
@@ -272,19 +273,8 @@ export function RouteSummaryCard({
           </Text>
         </View>
 
-        {route.isPrimary ? (
-          <View
-            style={{ backgroundColor: tokens.color.success.surface }}
-            className="px-2 py-1 rounded-full"
-          >
-            <Text
-              style={{ color: tokens.color.success.default }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              Best
-            </Text>
-          </View>
-        ) : null}
+        {/* Centred on the two lines beside it, as the tag was. */}
+        {route.isPrimary ? <StatusPill tone="positive" label="Best" className="self-center" /> : null}
       </View>
 
       {route.travelMode === 'transit' && route.departureAt ? (

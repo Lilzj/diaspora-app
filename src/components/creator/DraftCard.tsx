@@ -4,6 +4,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { StatusPill } from '@/components/StatusPill';
 import { CreatorDraft } from '@/types/creator';
 import { useCreatorDraftStore } from '@/store/creator-draft';
 import { ContentTypeChip } from './ContentTypeChip';
@@ -88,10 +89,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
       <View className="flex-row justify-between items-start mb-2">
         <View className="flex-row items-center gap-2">
           <ContentTypeChip type={draft.draftType} size="sm" />
-          <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded-full flex-row items-center">
-            <View className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1" />
-            <Text className="text-[11px] font-bold text-success-default uppercase">Autosaved</Text>
-          </View>
+          <StatusPill tone="positive" label="Autosaved" size="sm" className="self-center" />
         </View>
 
         <Text className="text-[11px] text-content-faint font-semibold">{draft.lastEdited}</Text>

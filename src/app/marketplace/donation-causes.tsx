@@ -7,6 +7,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { FilterChips } from '@/components/Chip';
 import { ModalScreen } from '@/components/overlays/AppModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -119,11 +120,16 @@ function toCauseView(cause: DonationCause): CauseView {
   };
 }
 
-const URGENCY_TEXT: Record<string, string> = { // On the chip's Text: on its View the colour never reached the words (VI-077).
-  'Urgent': 'text-error-default',
-  'High': 'text-warning-default',
-  'Moderate': 'text-warning-default',
-  'Ongoing': 'text-success-default',
+/**
+ * Each urgency's tone. Urgent and High ask for a supporter's attention; Moderate
+ * and Ongoing are facts about the need. Moderate was drawn like High (visual
+ * audit §4), and Urgent in the red that means failed or refused.
+ */
+const URGENCY_TONE: Record<string, StatusTone> = {
+  Urgent: 'warning',
+  High: 'warning',
+  Moderate: 'neutral',
+  Ongoing: 'neutral',
 };
 
 export default function DonationCausesScreen() {
@@ -317,10 +323,7 @@ export default function DonationCausesScreen() {
                     <View className="flex-row items-center mt-1 flex-wrap gap-1">
                       <Text className="text-[11px] font-bold text-content-faint">{cause.organizer}</Text>
                       {cause.isVerified && (
-                        <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-1.5 py-0.5">
-                          <Icon name="checkmark-circle" size="xs" tone="success" />
-                          <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
-                        </Card>
+                        <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" />
                       )}
                       <Card variant="inset" padding="none" className="px-1.5 py-0.5">
                         <Text className="text-[11px] font-bold text-content-muted">{cause.organizerType}</Text>
@@ -328,9 +331,7 @@ export default function DonationCausesScreen() {
                     </View>
                   </View>
                 </View>
-                <Card variant="inset" padding="none" className="px-2 py-1">
-                  <Text className={`text-[11px] font-bold ${URGENCY_TEXT[cause.urgency] ?? 'text-content-muted'}`}>{cause.urgency.toUpperCase()}</Text>
-                </Card>
+                <StatusPill tone={URGENCY_TONE[cause.urgency] ?? 'neutral'} label={cause.urgency} />
               </View>
 
               {/* Description */}
@@ -463,10 +464,7 @@ export default function DonationCausesScreen() {
               <View className="flex-row items-center gap-2">
                 <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
                 {selectedCause.isVerified && (
-                  <View className="flex-row items-center gap-1 bg-surface-muted border border-success-default/30 px-1.5 py-0.5 rounded">
-                    <Icon name="checkmark-circle" size="xs" tone="success" />
-                    <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
-                  </View>
+                  <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" />
                 )}
               </View>
             </View>

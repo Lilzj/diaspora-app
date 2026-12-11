@@ -32,6 +32,8 @@ import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
+import { Button } from '@/components/Button';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { Tabs } from '@/components/Tabs';
 import { Icon, type IconName } from '@/components/Icon';
 import { servedIconName } from '@/lib/platform/served-icon';
@@ -72,18 +74,15 @@ function useGateCountry(): string | null {
   return user?.residenceCountry ?? null;
 }
 
-/** How a verification row reads, from its latest case. */
-function rowState(status: VerificationStatus | null): { label: string; icon?: IconName; boxClass: string; textClass: string } {
-  if (isVerificationGranted(status)) {
-    return { label: 'Approved', icon: 'checkmark-circle', boxClass: 'bg-surface-muted border-success-default', textClass: 'text-success-default' };
-  }
-  if (isVerificationInFlight(status)) {
-    return { label: 'In review', boxClass: 'bg-surface-muted border-subtle', textClass: 'text-content-secondary' };
-  }
-  if (needsMemberAction(status)) {
-    return { label: 'Action needed', boxClass: 'bg-surface-muted border-warning-default', textClass: 'text-warning-default' };
-  }
-  return { label: 'Verify', boxClass: 'bg-primary-500/10 border-primary-500/30', textClass: 'text-primary-500' };
+/**
+ * How a verification row reads, from its latest case. A case's state is a status; with no case yet
+ * there is nothing to report, only something to do, so it has no tone and draws as a button.
+ */
+function rowState(status: VerificationStatus | null): { label: string; icon?: IconName; tone?: StatusTone } {
+  if (isVerificationGranted(status)) return { label: 'Approved', icon: 'checkmark-circle', tone: 'positive' };
+  if (isVerificationInFlight(status)) return { label: 'In review', tone: 'pending' };
+  if (needsMemberAction(status)) return { label: 'Action needed', tone: 'warning' };
+  return { label: 'Verify' };
 }
 
 export default function TrustCenterScreen() {
@@ -133,22 +132,24 @@ export default function TrustCenterScreen() {
     }
   };
 
-  const getAccountStateTone = (state: string): { box: string; text: string } => {
+  // The account's state in the one status vocabulary (Wave 2i): a review is pending, not a warning;
+  // a request for more information and limited access need the member's attention.
+  const getAccountStateTone = (state: string): StatusTone => {
     switch (state) {
       case 'DiasporaVerified':
-        return { box: 'bg-surface-muted border-success-default/30', text: 'text-success-default' };
-      case 'LimitedAccess':
-        return { box: 'bg-surface-background border-subtle', text: 'text-content-muted' };
+        return 'positive';
       case 'DiasporaVerificationPending':
       case 'VerificationUnderReview':
       case 'AppealPending':
-        return { box: 'bg-surface-muted border-warning-default/30', text: 'text-warning-default' };
-      case 'VerificationRejected':
+        return 'pending';
+      case 'LimitedAccess':
       case 'RequiresMoreInformation':
+        return 'warning';
+      case 'VerificationRejected':
       case 'Suspended':
-        return { box: 'bg-surface-muted border-error-default/20', text: 'text-error-default' };
+        return 'negative';
       default:
-        return { box: 'bg-surface-muted border-subtle', text: 'text-content-muted' };
+        return 'neutral';
     }
   };
 
@@ -201,11 +202,7 @@ export default function TrustCenterScreen() {
               <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">Community Access Status</Text>
               <Text className="text-2xl font-bold text-content-primary tracking-tight mt-0.5">Diaspora Verification</Text>
             </View>
-            <View className={`px-3 py-1.5 rounded-xl border ${getAccountStateTone(accountState).box}`}>
-              <Text className={`text-xs font-bold uppercase tracking-wider ${getAccountStateTone(accountState).text}`}>
-                {getAccountStateLabel(accountState)}
-              </Text>
-            </View>
+            <StatusPill tone={getAccountStateTone(accountState)} label={getAccountStateLabel(accountState)} />
           </View>
 
           {accountState === 'LimitedAccess' ? (
@@ -301,6 +298,7 @@ export default function TrustCenterScreen() {
                     { id: 'Email', label: 'Email Verified', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
                   ] as const).map((v) => {
                     const state = rowState(v.status);
+                    const open = () => router.push(v.route as never);
                     return (
                       <View key={v.id} className="flex-row items-center justify-between border-b border-faint pb-3 last:border-b-0 last:pb-0">
                         <View className="flex-row items-center flex-1 mr-4">
@@ -311,15 +309,24 @@ export default function TrustCenterScreen() {
                           </View>
                         </View>
 
-                        <TouchableOpacity
-                          onPress={() => router.push(v.route as never)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`${v.label}: ${state.label}`}
-                          className={`flex-row items-center gap-1 px-3 py-1.5 rounded-xl border ${state.boxClass}`}
-                        >
-                          {state.icon ? <Icon name={state.icon} size="xs" tone="success" /> : null}
-                          <Text className={`text-[11px] font-bold uppercase ${state.textClass}`}>{state.label}</Text>
-                        </TouchableOpacity>
+                        {state.tone ? (
+                          <TouchableOpacity
+                            onPress={open}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${v.label}: ${state.label}`}
+                          >
+                            <StatusPill tone={state.tone} label={state.label} icon={state.icon} accessible={false} />
+                          </TouchableOpacity>
+                        ) : (
+                          <Button
+                            label={state.label}
+                            onPress={open}
+                            accessibilityLabel={`${v.label}: ${state.label}`}
+                            variant="outline"
+                            size="sm"
+                            fullWidth={false}
+                          />
+                        )}
                       </View>
                     );
                   })}
@@ -422,12 +429,12 @@ export default function TrustCenterScreen() {
                   <Card padding="lg" key={f.featureId}>
                     <View className="flex-row justify-between items-center mb-3">
                       <Text className="text-sm font-bold text-content-primary">{f.name}</Text>
-                      <View className={`flex-row items-center gap-1 px-2 py-1 rounded-full border ${f.isUnlocked ? 'bg-surface-muted border-success-default' : 'bg-surface-background border-subtle'}`}>
-                        {f.isUnlocked ? <Icon name="checkmark-circle" size="xs" tone="success" /> : null}
-                        <Text className={`text-[11px] font-bold uppercase ${f.isUnlocked ? 'text-success-default' : 'text-content-faint'}`}>
-                          {f.isUnlocked ? 'Unlocked' : 'Locked'}
-                        </Text>
-                      </View>
+                      <StatusPill
+                        tone={f.isUnlocked ? 'positive' : 'neutral'}
+                        label={f.isUnlocked ? 'Unlocked' : 'Locked'}
+                        icon={f.isUnlocked ? 'checkmark-circle' : 'lock-closed-outline'}
+                        className="self-center"
+                      />
                     </View>
 
                     {/* Requirements List */}

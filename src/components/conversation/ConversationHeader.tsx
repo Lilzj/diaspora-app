@@ -12,8 +12,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { StatusPill } from '@/components/StatusPill';
 import { OnlineIndicator } from './OnlineIndicator';
 import type { Conversation } from '@/types/conversation';
 import {
@@ -72,10 +72,7 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
               {title}
             </Text>
             {other?.trust.isVerified && (
-              <View className="flex-row items-center gap-1 bg-surface-muted border border-subtle rounded px-1 py-0.5">
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-                <Text className="text-[11px] font-bold text-success-default">VERIFIED</Text>
-              </View>
+              <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" className="self-center" />
             )}
           </View>
           {other ? (

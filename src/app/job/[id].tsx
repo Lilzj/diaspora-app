@@ -35,6 +35,8 @@ import { JobCard } from '@/components/JobCard';
 import { ReportModal } from '@/components/ReportModal';
 import { ScreenHeader, type HeaderAction } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { Notice } from '@/components/Notice';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { PromoteEntry } from '@/components/monetization';
 import { useTheme } from '@/design-system';
 import { useExpressInterest, useJob, useManageJob, useSimilarJobs } from '@/hooks/job-detail';
@@ -425,10 +427,7 @@ export default function JobDetailScreen() {
               <Text className="text-sm font-bold text-primary-500">{job.employer.displayName}</Text>
             </TouchableOpacity>
             {job.employer.isVerified ? (
-              <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
-                <Icon name="checkmark-circle" size="xs" tone="info" />
-                <Text className="text-[11px] font-bold uppercase text-info-default">Verified employer</Text>
-              </View>
+              <StatusPill tone="positive" label="Verified employer" icon="checkmark-circle" />
             ) : null}
           </View>
 
@@ -465,10 +464,9 @@ export default function JobDetailScreen() {
 
         {/* Why it cannot be applied to, when it cannot. */}
         {standing.explanation && standing.tone !== 'open' ? (
-          <View className={`mx-4 mt-3 p-4 rounded-2xl border ${TONE_CARD[standing.tone]}`}>
-            <Text className={`text-sm font-bold ${TONE_TEXT[standing.tone]}`}>{standing.label}</Text>
-            <Text className="text-sm text-content-secondary mt-1 leading-relaxed">{standing.explanation}</Text>
-          </View>
+          <Notice title={standing.label} className="mx-4 mt-3">
+            {standing.explanation}
+          </Notice>
         ) : null}
 
         {/* The owner's view: the employer's team, the server's answer. */}
@@ -755,34 +753,17 @@ export default function JobDetailScreen() {
   );
 }
 
-const TONE_PILL: Record<JobStanding['tone'], string> = {
-  open: 'bg-surface-muted',
-  paused: 'bg-surface-muted',
-  closed: 'bg-surface-muted',
-  private: 'bg-surface-muted',
-};
-
-const TONE_TEXT: Record<JobStanding['tone'], string> = {
-  open: 'text-success-default',
-  paused: 'text-warning-default',
-  closed: 'text-content-secondary',
-  private: 'text-info-default',
-};
-
-const TONE_CARD: Record<JobStanding['tone'], string> = {
-  open: 'bg-surface-muted border-success-default',
-  paused: 'bg-surface-muted border-warning-default',
-  closed: 'bg-surface-card border-subtle',
-  private: 'bg-surface-muted border-info-default',
+/** A job's standing in the one status vocabulary: open is good news; paused, closed and private are facts. */
+const STANDING_TONE: Record<JobStanding['tone'], StatusTone> = {
+  open: 'positive',
+  paused: 'neutral',
+  closed: 'neutral',
+  private: 'neutral',
 };
 
 /** The standing, in words as well as colour. */
 function StandingPill({ standing }: { standing: JobStanding }) {
-  return (
-    <View className={`px-2.5 py-1 rounded-full ${TONE_PILL[standing.tone]}`}>
-      <Text className={`text-[11px] font-bold uppercase tracking-wider ${TONE_TEXT[standing.tone]}`}>{standing.label}</Text>
-    </View>
-  );
+  return <StatusPill tone={STANDING_TONE[standing.tone]} label={standing.label} />;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

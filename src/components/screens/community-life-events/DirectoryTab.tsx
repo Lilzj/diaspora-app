@@ -22,6 +22,7 @@ import type {
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
 import { Card } from '@/components/Card';
+import { StatusPill } from '@/components/StatusPill';
 
 const ORG_CATEGORIES: OrgCategory[] = [
   'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
@@ -107,10 +108,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
                     {organizationKind(org)}
                   </Text>
                   {org.isVerified && (
-                    <View className="bg-surface-muted px-1.5 py-0.5 rounded flex-row items-center gap-1">
-                      <Icon name="checkmark-circle" size="xs" tone="success" />
-                      <Text className="text-[11px] font-bold text-success-default mr-0.5">VERIFIED</Text>
-                    </View>
+                    <StatusPill tone="positive" icon="checkmark-circle" label="Verified" size="sm" />
                   )}
                 </View>
                 

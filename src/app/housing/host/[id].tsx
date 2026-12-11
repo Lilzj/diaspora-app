@@ -27,6 +27,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { HousingCard } from '@/components/HousingCard';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { searchHousing } from '@/lib/api/housing-listings-api';
 import {
   fetchLandlordProfile,
@@ -209,12 +210,7 @@ export default function LandlordProfileScreen() {
             {/* The tick is the platform's own `trust.isVerified`; the wording
                 beside it is printed only where Trust sent one. A default badge
                 would be this screen deciding what the platform verified. */}
-            {landlord.isVerified ? (
-              <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded border border-subtle">
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-                <Text className="text-[11px] font-bold text-success-default uppercase">VERIFIED</Text>
-              </View>
-            ) : null}
+            {landlord.isVerified ? <StatusPill tone="positive" label="Verified" icon="checkmark-circle" /> : null}
             {landlord.badge ? (
               <Text className="text-[11px] font-bold text-content-muted uppercase bg-surface-background border border-subtle px-2 py-0.5 rounded">
                 {landlord.badge}

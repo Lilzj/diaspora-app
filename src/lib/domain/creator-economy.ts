@@ -39,13 +39,15 @@ import type {
   SponsoredContentState,
 } from '@/types/creator-economy';
 import { formatRelativeTime } from '@/utils/format';
+import type { StatusTone } from '@/lib/domain/status-tone';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // STATUS PRESENTATION
 // ═════════════════════════════════════════════════════════════════════════════
 
 /** A semantic tone, resolved to a token by whichever component renders it. */
-export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'error' | 'brand';
+/** The one status vocabulary (Wave 2i); this module used to say success, info and error. */
+export type { StatusTone };
 
 export interface StatusPresentation {
   label: string;
@@ -77,28 +79,28 @@ export function presentCreatorStatus(status: CreatorStatus): StatusPresentation 
     case 'Contributor':
       return {
         label: 'Contributor',
-        tone: 'info',
+        tone: 'pending',
         icon: 'create-outline',
         description: 'You have published content the community can use.',
       };
     case 'EmergingCreator':
       return {
         label: 'Emerging creator',
-        tone: 'info',
+        tone: 'pending',
         icon: 'trending-up-outline',
         description: 'Your work is reaching people and your audience is growing.',
       };
     case 'VerifiedCreator':
       return {
         label: 'Verified creator',
-        tone: 'success',
+        tone: 'positive',
         icon: 'checkmark-circle-outline',
         description: 'Diaspora has verified you as a creator.',
       };
     case 'EstablishedCreator':
       return {
         label: 'Established creator',
-        tone: 'success',
+        tone: 'positive',
         icon: 'ribbon-outline',
         description: 'You are one of the community’s consistent contributors.',
       };
@@ -126,7 +128,7 @@ export function presentCreatorStatus(status: CreatorStatus): StatusPresentation 
     case 'Suspended':
       return {
         label: 'Suspended',
-        tone: 'error',
+        tone: 'negative',
         icon: 'close-circle-outline',
         description: 'Your creator account is suspended. Contact support to appeal.',
       };
@@ -152,7 +154,7 @@ export function presentVerificationState(state: CreatorVerificationState): Statu
     case 'Eligible':
       return {
         label: 'Ready to apply',
-        tone: 'info',
+        tone: 'pending',
         icon: 'sparkles-outline',
         description: 'You meet the requirements. You can apply for creator verification.',
       };
@@ -166,7 +168,7 @@ export function presentVerificationState(state: CreatorVerificationState): Statu
     case 'Submitted':
       return {
         label: 'Submitted',
-        tone: 'info',
+        tone: 'pending',
         icon: 'paper-plane-outline',
         description: 'Your application has been received.',
       };
@@ -187,14 +189,14 @@ export function presentVerificationState(state: CreatorVerificationState): Statu
     case 'Approved':
       return {
         label: 'Approved',
-        tone: 'success',
+        tone: 'positive',
         icon: 'checkmark-circle-outline',
         description: 'You are a verified creator.',
       };
     case 'Rejected':
       return {
         label: 'Not approved',
-        tone: 'error',
+        tone: 'negative',
         icon: 'close-circle-outline',
         description: 'Your application was not approved. The reason is shown below.',
       };
@@ -208,7 +210,7 @@ export function presentVerificationState(state: CreatorVerificationState): Statu
     case 'Suspended':
       return {
         label: 'Suspended',
-        tone: 'error',
+        tone: 'negative',
         icon: 'ban-outline',
         description: 'Your creator verification is suspended.',
       };
@@ -234,13 +236,13 @@ export function presentMilestoneState(state: CreatorMilestoneState): StatusPrese
     case 'Locked':
       return { label: 'Locked', tone: 'neutral', icon: 'lock-closed-outline', description: 'Not started yet.' };
     case 'InProgress':
-      return { label: 'In progress', tone: 'info', icon: 'ellipse-outline', description: 'You are working toward this.' };
+      return { label: 'In progress', tone: 'pending', icon: 'ellipse-outline', description: 'You are working toward this.' };
     case 'AlmostComplete':
       return { label: 'Almost there', tone: 'warning', icon: 'flame-outline', description: 'You are close to completing this.' };
     case 'Completed':
-      return { label: 'Ready to claim', tone: 'success', icon: 'gift-outline', description: 'Completed. Claim your reward.' };
+      return { label: 'Ready to claim', tone: 'positive', icon: 'gift-outline', description: 'Completed. Claim your reward.' };
     case 'Claimed':
-      return { label: 'Claimed', tone: 'success', icon: 'checkmark-done-outline', description: 'Completed and claimed.' };
+      return { label: 'Claimed', tone: 'positive', icon: 'checkmark-done-outline', description: 'Completed and claimed.' };
     case 'Expired':
       return { label: 'Expired', tone: 'neutral', icon: 'time-outline', description: 'This milestone is no longer available.' };
     default:
@@ -253,15 +255,15 @@ export function presentChallengeState(state: CreatorChallengeState): StatusPrese
     case 'Upcoming':
       return { label: 'Starting soon', tone: 'neutral', icon: 'calendar-outline', description: 'This challenge has not opened yet.' };
     case 'Open':
-      return { label: 'Open', tone: 'info', icon: 'flag-outline', description: 'You can join this challenge.' };
+      return { label: 'Open', tone: 'pending', icon: 'flag-outline', description: 'You can join this challenge.' };
     case 'Joined':
-      return { label: 'Joined', tone: 'info', icon: 'checkmark-outline', description: 'You have joined. No tasks completed yet.' };
+      return { label: 'Joined', tone: 'pending', icon: 'checkmark-outline', description: 'You have joined. No tasks completed yet.' };
     case 'InProgress':
-      return { label: 'In progress', tone: 'info', icon: 'walk-outline', description: 'You are part way through.' };
+      return { label: 'In progress', tone: 'pending', icon: 'walk-outline', description: 'You are part way through.' };
     case 'Completed':
-      return { label: 'Completed', tone: 'success', icon: 'gift-outline', description: 'All tasks done. Claim your reward.' };
+      return { label: 'Completed', tone: 'positive', icon: 'gift-outline', description: 'All tasks done. Claim your reward.' };
     case 'Claimed':
-      return { label: 'Reward claimed', tone: 'success', icon: 'checkmark-done-outline', description: 'Completed and rewarded.' };
+      return { label: 'Reward claimed', tone: 'positive', icon: 'checkmark-done-outline', description: 'Completed and rewarded.' };
     case 'Failed':
       return { label: 'Not completed', tone: 'warning', icon: 'close-outline', description: 'The challenge ended before you finished.' };
     case 'Expired':
@@ -346,23 +348,23 @@ export function presentEarningState(state: CreatorEarningState): StatusPresentat
     case 'Available':
       return {
         label: 'Available',
-        tone: 'success',
+        tone: 'positive',
         icon: 'checkmark-circle-outline',
         description: 'Cleared and in your wallet.',
       };
     case 'Processing':
       return {
         label: 'Processing',
-        tone: 'info',
+        tone: 'pending',
         icon: 'sync-outline',
         description: 'On its way to your payout destination.',
       };
     case 'Paid':
-      return { label: 'Paid out', tone: 'success', icon: 'arrow-up-circle-outline', description: 'Paid to you.' };
+      return { label: 'Paid out', tone: 'positive', icon: 'arrow-up-circle-outline', description: 'Paid to you.' };
     case 'Failed':
-      return { label: 'Failed', tone: 'error', icon: 'alert-circle-outline', description: 'This payment did not go through.' };
+      return { label: 'Failed', tone: 'negative', icon: 'alert-circle-outline', description: 'This payment did not go through.' };
     case 'Reversed':
-      return { label: 'Reversed', tone: 'error', icon: 'return-down-back-outline', description: 'This earning was reversed.' };
+      return { label: 'Reversed', tone: 'negative', icon: 'return-down-back-outline', description: 'This earning was reversed.' };
     case 'Refunded':
       return { label: 'Refunded', tone: 'neutral', icon: 'return-down-back-outline', description: 'The payer was refunded.' };
     case 'Cancelled':
@@ -377,21 +379,21 @@ export function presentGrantApplicationState(state: GrantApplicationState): Stat
     case 'Draft':
       return { label: 'Draft', tone: 'neutral', icon: 'document-outline', description: 'Saved but not submitted.' };
     case 'Submitted':
-      return { label: 'Submitted', tone: 'info', icon: 'paper-plane-outline', description: 'Your application has been received.' };
+      return { label: 'Submitted', tone: 'pending', icon: 'paper-plane-outline', description: 'Your application has been received.' };
     case 'UnderReview':
       return { label: 'Under review', tone: 'warning', icon: 'hourglass-outline', description: 'The panel is considering it.' };
     case 'MoreInformationRequested':
       return { label: 'More information needed', tone: 'warning', icon: 'help-circle-outline', description: 'The panel needs something else from you.' };
     case 'Approved':
-      return { label: 'Approved', tone: 'success', icon: 'checkmark-circle-outline', description: 'Your grant was approved.' };
+      return { label: 'Approved', tone: 'positive', icon: 'checkmark-circle-outline', description: 'Your grant was approved.' };
     case 'Rejected':
-      return { label: 'Not approved', tone: 'error', icon: 'close-circle-outline', description: 'Your application was not approved.' };
+      return { label: 'Not approved', tone: 'negative', icon: 'close-circle-outline', description: 'Your application was not approved.' };
     case 'Withdrawn':
       return { label: 'Withdrawn', tone: 'neutral', icon: 'arrow-undo-outline', description: 'You withdrew this application.' };
     case 'Active':
-      return { label: 'Active', tone: 'success', icon: 'play-circle-outline', description: 'Your grant is running.' };
+      return { label: 'Active', tone: 'positive', icon: 'play-circle-outline', description: 'Your grant is running.' };
     case 'Completed':
-      return { label: 'Completed', tone: 'success', icon: 'checkmark-done-outline', description: 'Your grant is finished.' };
+      return { label: 'Completed', tone: 'positive', icon: 'checkmark-done-outline', description: 'Your grant is finished.' };
     default:
       return { label: humanise(state), tone: 'neutral', icon: 'ellipse-outline', description: humanise(state) };
   }
@@ -406,21 +408,21 @@ export function presentSponsoredState(state: SponsoredContentState): StatusPrese
     case 'PendingApproval':
       return { label: 'Awaiting approval', tone: 'warning', icon: 'hourglass-outline', description: 'Diaspora is reviewing it.' };
     case 'Approved':
-      return { label: 'Approved', tone: 'success', icon: 'checkmark-circle-outline', description: 'Approved and waiting to start.' };
+      return { label: 'Approved', tone: 'positive', icon: 'checkmark-circle-outline', description: 'Approved and waiting to start.' };
     case 'Scheduled':
-      return { label: 'Scheduled', tone: 'info', icon: 'calendar-outline', description: 'It starts on the date shown.' };
+      return { label: 'Scheduled', tone: 'pending', icon: 'calendar-outline', description: 'It starts on the date shown.' };
     case 'Active':
-      return { label: 'Running', tone: 'success', icon: 'megaphone-outline', description: 'Live and being shown.' };
+      return { label: 'Running', tone: 'positive', icon: 'megaphone-outline', description: 'Live and being shown.' };
     case 'Paused':
-      return { label: 'Paused', tone: 'warning', icon: 'pause-circle-outline', description: 'Delivery is paused.' };
+      return { label: 'Paused', tone: 'neutral', icon: 'pause-circle-outline', description: 'Delivery is paused.' };
     case 'Expired':
       return { label: 'Ended', tone: 'neutral', icon: 'time-outline', description: 'This promotion has ended.' };
     case 'Rejected':
-      return { label: 'Not approved', tone: 'error', icon: 'close-circle-outline', description: 'This promotion was not approved.' };
+      return { label: 'Not approved', tone: 'negative', icon: 'close-circle-outline', description: 'This promotion was not approved.' };
     case 'Cancelled':
       return { label: 'Cancelled', tone: 'neutral', icon: 'ban-outline', description: 'You cancelled this promotion.' };
     case 'Completed':
-      return { label: 'Completed', tone: 'success', icon: 'checkmark-done-outline', description: 'This promotion ran to completion.' };
+      return { label: 'Completed', tone: 'positive', icon: 'checkmark-done-outline', description: 'This promotion ran to completion.' };
     default:
       return { label: humanise(state), tone: 'neutral', icon: 'ellipse-outline', description: humanise(state) };
   }
@@ -431,11 +433,11 @@ export function presentSignupBonusState(state: SignupBonusState): StatusPresenta
     case 'NotEligible':
       return { label: 'Not eligible', tone: 'neutral', icon: 'information-circle-outline', description: 'This bonus is not available on your account.' };
     case 'Eligible':
-      return { label: 'Available', tone: 'success', icon: 'gift-outline', description: 'Your welcome bonus is waiting.' };
+      return { label: 'Available', tone: 'positive', icon: 'gift-outline', description: 'Your welcome bonus is waiting.' };
     case 'Pending':
       return { label: 'Almost there', tone: 'warning', icon: 'hourglass-outline', description: 'A few things left before it is awarded.' };
     case 'Awarded':
-      return { label: 'Awarded', tone: 'success', icon: 'checkmark-circle-outline', description: 'Your bonus points are in your balance.' };
+      return { label: 'Awarded', tone: 'positive', icon: 'checkmark-circle-outline', description: 'Your bonus points are in your balance.' };
     case 'AlreadyClaimed':
       return { label: 'Already claimed', tone: 'neutral', icon: 'checkmark-done-outline', description: 'You have already had this bonus.' };
     case 'Expired':
@@ -563,7 +565,7 @@ export function describeMetricChange(metric: CreatorMetric): {
 
   return {
     text: `${rose ? '+' : '−'}${magnitude.toFixed(magnitude < 10 ? 1 : 0)}%`,
-    tone: better ? 'success' : 'warning',
+    tone: better ? 'positive' : 'warning',
   };
 }
 

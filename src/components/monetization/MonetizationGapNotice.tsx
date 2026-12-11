@@ -22,10 +22,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
-import { useTheme } from '@/design-system';
+import { StatusPill } from '@/components/StatusPill';
 import { MONETIZATION_GAPS, areMonetizationGapsEnabled } from '@/config/monetization-gaps';
 
 export interface MonetizationGapNoticeProps {
@@ -73,24 +71,15 @@ export function MonetizationGapNotice({ gapKey, compact = false, detail }: Monet
  * mark the real parts as fake; this marks only the panel.
  */
 export function SimulatedFigureBadge({ label = 'Simulated' }: { label?: string }) {
-  const { tokens } = useTheme();
   if (!areMonetizationGapsEnabled()) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      label={label}
+      icon="flask-outline"
+      size="sm"
       accessibilityLabel={`${label}. This figure is not from the Diaspora backend.`}
-      style={{ backgroundColor: tokens.color.warning.surface }}
-      className="flex-row items-center self-start rounded-full px-2 py-0.5"
-    >
-      <Icon name="flask-outline" size="xs" tone="warning" />
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className="text-[11px] font-bold uppercase tracking-widest ml-1"
-      >
-        {label}
-      </Text>
-    </View>
+    />
   );
 }

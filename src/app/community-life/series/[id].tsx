@@ -46,6 +46,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { publishEventSeries } from '@/lib/api/community-life-api';
 import type { EventOccurrence } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
@@ -276,18 +277,7 @@ export default function SeriesDetailScreen() {
           <View className="px-5 pt-4">
             {/* Series marker — the thing that makes §11's distinction visible */}
             <View className="flex-row items-center mb-2">
-              <View
-                style={{ backgroundColor: tokens.color.neutral[100] }}
-                className="flex-row items-center rounded-full px-2.5 py-1"
-              >
-                <Icon name="repeat" size="xs" tone="secondary" />
-                <Text
-                  style={{ color: tokens.color.secondary[600] }}
-                  className="text-[11px] font-bold uppercase tracking-widest ml-1"
-                >
-                  Repeating event
-                </Text>
-              </View>
+              <StatusPill tone="neutral" icon="repeat" label="Repeating event" />
               <View className="ml-2">
                 <CommunityStatusBadge state={state} size="small" />
               </View>

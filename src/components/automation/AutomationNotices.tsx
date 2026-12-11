@@ -41,6 +41,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Notice, type NoticeAction, type NoticeTone } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -118,27 +119,19 @@ export interface SimulationMarkerProps {
  * Rendered by `<AutomationStatusBadge>` automatically, and available on its own
  * for the surfaces that show simulated data without a status — a run detail, a
  * saved search list.
+ *
+ * A warning, like every "Simulated" marker in the app: it was drawn in blue.
  */
 export function SimulationMarker({ subject = 'This', compact = false }: SimulationMarkerProps) {
-  const { tokens } = useTheme();
-
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      label="Simulated"
+      icon="flask-outline"
+      size={compact ? 'sm' : 'md'}
       accessibilityLabel={`${subject} is simulated. It did not really happen.`}
-      style={{ backgroundColor: `${tokens.color.info.default}18` }}
-      className={`flex-row items-center rounded-full ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
       testID="automation-simulation-marker"
-    >
-      <Icon name="flask-outline" size="xs" tone="info" />
-      <Text
-        style={{ color: tokens.color.info.default }}
-        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
-      >
-        Simulated
-      </Text>
-    </View>
+    />
   );
 }
 
@@ -146,24 +139,8 @@ export function SimulationMarker({ subject = 'This', compact = false }: Simulati
 // STATUS BADGES — §5 · §62
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** Maps a presentation tone to the palette. One place, so tones stay consistent. */
-function toneColors(
-  tone: AutomationStatePresentation['tone'],
-  tokens: ReturnType<typeof useTheme>['tokens']
-): { text: string; surface: string } {
-  switch (tone) {
-    case 'positive':
-      return { text: tokens.color.success.default, surface: tokens.color.success.surface };
-    case 'caution':
-      return { text: tokens.color.warning.default, surface: tokens.color.warning.surface };
-    case 'critical':
-      return { text: tokens.color.error.default, surface: tokens.color.error.surface };
-    case 'neutral':
-      return { text: tokens.color.info.default, surface: tokens.color.info.surface };
-    case 'muted':
-      return { text: tokens.color.text.placeholder, surface: tokens.color.surface.background };
-  }
-}
+// Every badge here is the shared `StatusPill` since Wave 2i (VI-064), its tone
+// the presentation's and its colour `StatusPill`'s. This file's own tone map went.
 
 export interface AutomationStatusBadgeProps {
   status: AutomationStatus;
@@ -177,29 +154,19 @@ export function AutomationStatusBadge({
   isSimulated,
   compact = false,
 }: AutomationStatusBadgeProps) {
-  const { tokens } = useTheme();
   const presentation = AUTOMATION_STATUS_PRESENTATION[status];
-  const colors = toneColors(presentation.tone, tokens);
 
   return (
     <View className="flex-row items-center">
-      <View
-        accessible
-        accessibilityRole="text"
+      <StatusPill
+        tone={presentation.tone}
+        label={presentation.label}
+        size={compact ? 'sm' : 'md'}
         // The full sentence, not the word. A screen reader user gets the
         // meaning; a sighted user gets the word plus the colour. §62.
         accessibilityLabel={presentation.accessibilityLabel}
-        style={{ backgroundColor: colors.surface }}
-        className={`rounded-full ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
         testID={`automation-status-${status}`}
-      >
-        <Text
-          style={{ color: colors.text }}
-          className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
-        >
-          {presentation.label}
-        </Text>
-      </View>
+      />
 
       {isSimulated ? (
         <View className="ml-1.5">
@@ -217,27 +184,17 @@ export interface RunStatusBadgeProps {
 }
 
 export function RunStatusBadge({ status, isSimulated, compact = false }: RunStatusBadgeProps) {
-  const { tokens } = useTheme();
   const presentation = AUTOMATION_RUN_PRESENTATION[status];
-  const colors = toneColors(presentation.tone, tokens);
 
   return (
     <View className="flex-row items-center">
-      <View
-        accessible
-        accessibilityRole="text"
+      <StatusPill
+        tone={presentation.tone}
+        label={presentation.label}
+        size={compact ? 'sm' : 'md'}
         accessibilityLabel={presentation.accessibilityLabel}
-        style={{ backgroundColor: colors.surface }}
-        className={`rounded-full ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
         testID={`automation-run-status-${status}`}
-      >
-        <Text
-          style={{ color: colors.text }}
-          className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
-        >
-          {presentation.label}
-        </Text>
-      </View>
+      />
 
       {isSimulated ? (
         <View className="ml-1.5">
@@ -264,17 +221,18 @@ const SUPPORT_PRESENTATION: Record<
   PARTIAL: {
     label: 'Partly ready',
     description: 'Some of this works and some of it is still being built.',
-    tone: 'caution',
+    tone: 'warning',
   },
+  // Partly working: it runs only while the app is open (`status-tone.ts`). It was drawn in blue.
   DEVELOPMENT: {
     label: 'On this device',
     description: 'This works while Diaspora is open, and cannot run in the background yet.',
-    tone: 'neutral',
+    tone: 'warning',
   },
   BACKEND_GAP: {
     label: 'Coming',
     description: 'Diaspora cannot run this automatically yet. Your setup is saved.',
-    tone: 'muted',
+    tone: 'neutral',
   },
 };
 
@@ -292,26 +250,16 @@ export interface SupportBadgeProps {
  * the one a single badge would misrepresent.
  */
 export function SupportBadge({ support, compact = false }: SupportBadgeProps) {
-  const { tokens } = useTheme();
   const presentation = SUPPORT_PRESENTATION[support];
-  const colors = toneColors(presentation.tone, tokens);
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone={presentation.tone}
+      label={presentation.label}
+      size={compact ? 'sm' : 'md'}
       accessibilityLabel={`${presentation.label}. ${presentation.description}`}
-      style={{ backgroundColor: colors.surface }}
-      className={`rounded-full ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
       testID={`automation-support-${support}`}
-    >
-      <Text
-        style={{ color: colors.text }}
-        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest`}
-      >
-        {presentation.label}
-      </Text>
-    </View>
+    />
   );
 }
 

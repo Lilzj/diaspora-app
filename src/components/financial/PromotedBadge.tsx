@@ -21,9 +21,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
-import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { useSubjectPlacements } from '@/hooks/financial';
 import type { MonetizationSubjectType } from '@/types/financial';
 
@@ -41,31 +39,20 @@ interface PromotedBadgeProps {
  * for the same answer.
  */
 export function PromotedBadge({ subjectType, subjectId, size = 'sm' }: PromotedBadgeProps) {
-  const { tokens } = useTheme();
   const { data } = useSubjectPlacements(subjectType, subjectId);
 
   const active = data?.find((placement) => placement.isActive);
   if (!active) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="brand"
+      label="Promoted"
+      icon="megaphone-outline"
+      size={size}
       // Spelled out for a screen reader: "Promoted" alone is a word somebody
       // could read as praise rather than as a disclosure.
       accessibilityLabel="Promoted. The owner paid for this to appear higher."
-      style={{ backgroundColor: tokens.color.neutral[100], borderColor: tokens.color.border.default }}
-      className={`flex-row items-center self-start rounded-full border ${
-        size === 'sm' ? 'px-2 py-0.5' : 'px-2.5 py-1'
-      }`}
-    >
-      <Icon name="megaphone-outline" size="xs" tone="secondary" style={{ marginRight: 3 }} />
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[11px]' : 'text-[11px]'}`}
-      >
-        Promoted
-      </Text>
-    </View>
+    />
   );
 }

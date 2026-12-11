@@ -27,6 +27,7 @@ import { FilterChips, type FilterOption } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import { useMyApplications, useWithdrawApplication } from '@/hooks/jobs-hiring';
@@ -52,6 +53,22 @@ const STATUS_LABELS: Record<ApplicationStatus, string> = {
   Accepted: 'Accepted',
   Rejected: 'Not successful',
   Withdrawn: 'Withdrawn',
+};
+
+/**
+ * Each wire status's tone, keyed the same way. Every status was drawn in grey,
+ * so an accepted application looked like nothing had happened (VI-064).
+ */
+const STATUS_TONE: Record<ApplicationStatus, StatusTone> = {
+  Submitted: 'pending',
+  UnderReview: 'pending',
+  Shortlisted: 'pending',
+  InterviewScheduled: 'pending',
+  InterviewCompleted: 'pending',
+  OfferExtended: 'positive',
+  Accepted: 'positive',
+  Rejected: 'negative',
+  Withdrawn: 'neutral',
 };
 
 /** Whether to show only the applications still under consideration. */
@@ -259,21 +276,13 @@ function ApplicationRow({
       </TouchableOpacity>
 
       <View className="flex-row items-center flex-wrap gap-2 mt-3">
-        <View className="px-2.5 py-1 rounded-full bg-surface-background border border-faint">
-          <Text className="text-[11px] font-bold uppercase text-content-tertiary">
-            {STATUS_LABELS[application.status]}
-          </Text>
-        </View>
+        <StatusPill tone={STATUS_TONE[application.status]} label={STATUS_LABELS[application.status]} size="sm" />
 
         {/* The honest line, and the reason this screen exists. `hasBeenViewed`
             is the server's fact about whether a human at the employer has
             opened it — not an inference from the status. */}
         {waiting ? (
-          <View className="px-2.5 py-1 rounded-full bg-surface-muted">
-            <Text className="text-[11px] font-bold uppercase text-warning-default">
-              Not opened · {application.daysWaiting}d
-            </Text>
-          </View>
+          <StatusPill tone="warning" label={`Not opened · ${application.daysWaiting}d`} size="sm" />
         ) : null}
 
         {application.attachmentCount > 0 ? (

@@ -47,6 +47,7 @@ import { FreshnessNote, SourcedFigure } from './MapsGapNotice';
 import { HEAT_GRADIENT, WITHHELD_FILL, WITHHELD_STROKE } from '@/lib/maps/heat-shapes';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { StatusPill } from '@/components/StatusPill';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -639,19 +640,7 @@ export function ScoreDimensionRow({ dimension }: { dimension: ScoreDimension }) 
           >
             {dimension.label}
           </Text>
-          {isSimulated ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="ml-1.5 px-1 py-0.5 rounded"
-            >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold uppercase tracking-wider"
-              >
-                Est
-              </Text>
-            </View>
-          ) : null}
+          {isSimulated ? <StatusPill tone="warning" label="Est" size="sm" className="ml-1.5" /> : null}
         </View>
 
         <View className="flex-row items-center">

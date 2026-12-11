@@ -19,7 +19,7 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import type { PriceView } from '@/lib/domain/pricing';
 
@@ -86,20 +86,10 @@ export function PriceTag({ price, size = 'medium', align = 'left', hideNote = fa
         </Text>
       </View>
 
+      {/* Hidden, like the figures: the tag's one label already says the price was reduced. */}
       {price.discountLabel ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ backgroundColor: tokens.color.success.surface }}
-          className="flex-row items-center self-start rounded-full px-2 py-0.5 mt-1"
-        >
-          <Icon name="pricetag" size="xs" tone="success" />
-          <Text
-            style={{ color: tokens.color.success.default }}
-            className="text-[11px] font-bold uppercase tracking-wider ml-1"
-          >
-            {price.discountLabel}
-          </Text>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="self-start mt-1">
+          <StatusPill tone="positive" label={price.discountLabel} icon="pricetag" size="sm" />
         </View>
       ) : null}
 

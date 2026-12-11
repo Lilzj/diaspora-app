@@ -9,6 +9,7 @@ import { useLaunchTour } from '@/components/explore/useLaunchTour';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { StatusPill } from '@/components/StatusPill';
 import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -161,10 +162,7 @@ export default function ExploreDashboardScreen() {
                   </View>
                   <View className="flex-row items-center gap-1.5">
                     {isCompletedTour && (
-                      <View className="flex-row items-center gap-1 bg-surface-muted px-1.5 py-0.5 rounded">
-                        <Icon name="checkmark-circle" size="xs" tone="success" />
-                        <Text className="text-[11px] text-success-default font-bold">COMPLETED</Text>
-                      </View>
+                      <StatusPill tone="positive" label="Completed" icon="checkmark-circle" size="sm" />
                     )}
                     <Text className="text-xs text-primary-500 font-bold">REPLAY →</Text>
                   </View>

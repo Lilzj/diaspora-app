@@ -7,13 +7,15 @@
 // colour. Any two of the three would be enough for most people; all three is
 // what §28 requires, because the colour alone is invisible to a large minority
 // and the icon alone is ambiguous.
+//
+// Drawn by `StatusPill` since Wave 2i, so a tone has the same colour here as in
+// every other module (VI-064).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
-import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Notice, type NoticeTone } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import type { StatusPresentation, StatusTone } from '@/lib/domain/financial-status';
 
 interface StatusBadgeProps {
@@ -23,93 +25,34 @@ interface StatusBadgeProps {
   iconless?: boolean;
 }
 
-export function useStatusColours(tone: StatusTone) {
-  const { tokens, colorScheme } = useTheme();
-  const isDark = colorScheme === 'dark';
-
-  switch (tone) {
-    case 'positive':
-      return { foreground: tokens.color.success.default, background: tokens.color.success.surface };
-    case 'negative':
-      return { foreground: tokens.color.error.default, background: tokens.color.error.surface };
-    case 'warning':
-      return { foreground: tokens.color.warning.default, background: tokens.color.warning.surface };
-    case 'pending':
-      return { foreground: tokens.color.info.default, background: tokens.color.info.surface };
-    default:
-      return {
-        foreground: tokens.color.text.secondary,
-        background: isDark ? tokens.color.surface.elevated : tokens.color.neutral[100],
-      };
-  }
-}
-
-/** The tone a status icon takes: the role `useStatusColours` gives the foreground. */
-export function statusIconTone(tone: StatusTone): IconTone {
-  switch (tone) {
-    case 'positive':
-      return 'success';
-    case 'negative':
-      return 'error';
-    case 'warning':
-      return 'warning';
-    case 'pending':
-      return 'info';
-    default:
-      return 'secondary';
-  }
-}
-
 export function StatusBadge({ status, size = 'md', iconless = false }: StatusBadgeProps) {
-  const { foreground, background } = useStatusColours(status.tone);
-
   return (
-    <View
-      accessible
+    <StatusPill
+      tone={status.tone}
+      label={status.label}
+      icon={iconless ? undefined : (status.icon as IconName)}
+      size={size}
       // The presentation's `description` is a full sentence — "Paid. The payment
       // completed successfully." — which is what somebody who cannot see the
       // colour needs, rather than the single word the badge shows.
       accessibilityLabel={status.description}
-      accessibilityRole="text"
-      style={{ backgroundColor: background }}
-      className={`flex-row items-center self-start rounded-full ${
-        size === 'sm' ? 'px-2 py-0.5' : 'px-2.5 py-1'
-      }`}
-    >
-      {!iconless ? (
-        <Icon
-          name={status.icon as IconName}
-          size="xs"
-          tone={statusIconTone(status.tone)}
-          style={{ marginRight: 4 }}
-        />
-      ) : null}
-      <Text
-        style={{ color: foreground }}
-        className={`font-bold uppercase tracking-wider ${size === 'sm' ? 'text-[11px]' : 'text-[11px]'}`}
-      >
-        {status.label}
-      </Text>
-    </View>
+    />
   );
 }
 
 /**
- * The notice a status reads as, by what it means. `pending` (under way) and
- * `neutral` (the state something is simply in) are information, not warnings.
+ * The notice a status reads as, by what it means. `pending` (under way),
+ * `neutral` (the state something is simply in) and `brand` are information,
+ * not warnings. Every tone is named, so a new one cannot fall through unread.
  */
-function noticeToneFor(tone: StatusTone): NoticeTone {
-  switch (tone) {
-    case 'positive':
-      return 'success';
-    case 'negative':
-      return 'error';
-    case 'warning':
-      return 'warning';
-    default:
-      return 'info';
-  }
-}
+export const STATUS_NOTICE_TONE: Record<StatusTone, NoticeTone> = {
+  positive: 'success',
+  pending: 'info',
+  warning: 'warning',
+  negative: 'error',
+  neutral: 'info',
+  brand: 'info',
+};
 
 /**
  * A larger, quieter variant for the top of a detail screen, where the status is
@@ -125,7 +68,7 @@ export function StatusBanner({
 }) {
   return (
     <Notice
-      tone={noticeToneFor(status.tone)}
+      tone={STATUS_NOTICE_TONE[status.tone]}
       icon={status.icon as IconName}
       title={status.label}
       accessibilityLabel={detail ? `${status.description} ${detail}` : status.description}

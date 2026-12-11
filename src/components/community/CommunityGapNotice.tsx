@@ -41,6 +41,7 @@ import { COMMUNITY_GAPS, areCommunityGapsEnabled } from '@/config/community-gaps
 import type { DataSource, Sourced } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
 import { Notice, NoticeText } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 
 export interface CommunityGapNoticeProps {
   /** A key from `COMMUNITY_GAPS`. An unknown key renders nothing. */
@@ -136,49 +137,31 @@ export function PartlyRealNotice({
  * screen would mark the real parts as fake; this marks only the figure.
  */
 export function SimulatedFigure({ label = 'Simulated' }: { label?: string }) {
-  const { tokens } = useTheme();
   if (!areCommunityGapsEnabled()) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      icon="flask-outline"
+      label={label}
+      size="sm"
       accessibilityLabel={`${label}. This figure is not from the Diaspora backend.`}
-      style={{ backgroundColor: tokens.color.warning.surface }}
-      className="flex-row items-center self-start rounded-full px-2 py-0.5"
-    >
-      <Icon name="flask-outline" size="xs" tone="warning" />
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className="text-[11px] font-bold uppercase tracking-widest ml-1"
-      >
-        {label}
-      </Text>
-    </View>
+    />
   );
 }
 
 /** The counterpart, for a figure that genuinely came from a certified backend. */
 export function VerifiedFigure({ label = 'Verified' }: { label?: string }) {
-  const { tokens } = useTheme();
   if (!areCommunityGapsEnabled()) return null;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="positive"
+      icon="shield-checkmark-outline"
+      label={label}
+      size="sm"
       accessibilityLabel={`${label}. This figure comes from the Diaspora platform.`}
-      style={{ backgroundColor: tokens.color.success.surface }}
-      className="flex-row items-center self-start rounded-full px-2 py-0.5"
-    >
-      <Icon name="shield-checkmark-outline" size="xs" tone="success" />
-      <Text
-        style={{ color: tokens.color.success.default }}
-        className="text-[11px] font-bold uppercase tracking-widest ml-1"
-      >
-        {label}
-      </Text>
-    </View>
+    />
   );
 }
 

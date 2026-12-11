@@ -7,6 +7,7 @@ import { GuideQualityBadge } from './GuideQualityBadge';
 import { AuthorExpertise } from './AuthorExpertise';
 import { Icon } from './Icon';
 import { Card } from './Card';
+import { StatusPill } from './StatusPill';
 import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { fixedColours } from '@/design-system/tokens';
@@ -238,10 +239,14 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
 
           {/* Confidence Stats indicator & last verified row */}
           <View className="flex-row items-center flex-wrap gap-y-1 mt-3 pt-2 border-t border-faint">
-            <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded mr-2">
-              <Icon name="shield-checkmark-outline" size="xs" tone="success" />
-              <Text className="text-sm font-bold text-success-default">{lastVerifiedStr}</Text>
-            </View>
+            {/* "Not verified" was drawn green, with a tick, like a verified guide. */}
+            <StatusPill
+              tone={guide.lastVerifiedAt ? 'positive' : 'neutral'}
+              label={lastVerifiedStr}
+              icon={guide.lastVerifiedAt ? 'shield-checkmark-outline' : 'shield-outline'}
+              size="sm"
+              className="mr-2"
+            />
             <View className="flex-row items-center gap-1">
               <Icon name="thumbs-up-outline" size="xs" tone="faint" />
               <Text className="text-sm text-content-faint font-bold">{guide.helpfulCount} helpful ·</Text>

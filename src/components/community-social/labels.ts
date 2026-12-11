@@ -24,7 +24,6 @@ import type {
   CommunityReactionKey,
 } from '@/types/community-social';
 import type { IconName } from '@/components/Icon';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
 
 /**
  * A camelCase wire value as a sentence-cased phrase.
@@ -65,34 +64,6 @@ export function categoryIcon(category: CommunityPostCategory | null): IconName {
 export function categoryLabel(category: CommunityPostCategory | null): string {
   if (!category) return 'Community';
   return humanise(category);
-}
-
-/**
- * The colours an urgency draws in.
- *
- * Literal hex rather than tokens because these four are semantic constants that
- * must not follow a theme: an emergency is red in both schemes, and the same
- * four values are already spelled out in `UpdateCard` for the same reason.
- */
-const URGENCY_STYLES: Record<string, { text: string; background: string; border: string }> = {
-  // Solid, with white text, so they read the same in both schemes. The pale
-  // fills with dark text glared in dark mode (Android UAT, 3 Nov 2026).
-  emergency: { text: fixedColours.white, background: statusColours.error.solid, border: statusColours.error.solid },
-  urgent: { text: fixedColours.white, background: statusColours.warning.solid, border: statusColours.warning.solid },
-  normal: { text: fixedColours.white, background: palettes.neutral[600], border: palettes.neutral[600] },
-  // `low` is a real level and had no entry, so it fell through to `normal`'s
-  // styling and was indistinguishable from it. `elevated` had an entry and is
-  // not a level the platform has ever had.
-  low: { text: fixedColours.white, background: palettes.neutral[500], border: palettes.neutral[500] },
-};
-
-export function urgencyStyle(urgency: CommunityPostUrgency | null): {
-  text: string;
-  background: string;
-  border: string;
-} {
-  if (!urgency) return URGENCY_STYLES.normal;
-  return URGENCY_STYLES[urgency] ?? URGENCY_STYLES.normal;
 }
 
 /**

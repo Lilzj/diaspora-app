@@ -54,6 +54,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { StatusPill } from '@/components/StatusPill';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
@@ -743,11 +744,7 @@ export default function ListingDetailScreen() {
                 )}
               </View>
             </View>
-            {listing.seller.isVerified && (
-              <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
-                <Text className="text-[11px] font-bold text-success-default uppercase">Verified</Text>
-              </View>
-            )}
+            {listing.seller.isVerified && <StatusPill tone="positive" label="Verified" className="self-center" />}
           </View>
 
           {/* Render Seller Community Trust Labels in detail page */}
