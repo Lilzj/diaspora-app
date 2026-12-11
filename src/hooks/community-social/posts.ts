@@ -37,6 +37,7 @@ import type {
   UpdatePostRequest,
 } from '@/types/community-social';
 import { mapKeys } from '@/lib/api/maps-api';
+import { readOutcome } from '@/lib/transport/read-outcome';
 import { invalidateFeeds, invalidatePost, messageFor, shouldRetry } from './shared';
 
 // ── Capabilities ─────────────────────────────────────────────────────────────
@@ -164,6 +165,30 @@ export function useCommunityFeed(
 export interface UsePostResult {
   post: CommunityPost | null;
   isLoading: boolean;
+  /**
+   * True when the server answered that the post is not there: a 404 or a 410.
+   *
+   * The server sends 404 for a post that never existed, one taken down by
+   * moderation and one outside the viewer's audience, so this is "not there for
+   * you" rather than "deleted". Asking again gets the same answer, so a screen
+   * offers a way back, not "Try again".
+   */
+  isNotFound: boolean;
+  /** True when the server answered 401: reading this needs a session. */
+  isSignedOut: boolean;
+  /**
+   * True while the read is held: the app believes it is offline, so React Query
+   * keeps the read and sends it by itself once the app is online again. Not
+   * loading, not failed, and no answer, so a screen must not draw what it draws
+   * for one. On a phone this is what one unanswered request leads to: it marks
+   * the app offline, and the retry waits.
+   */
+  isHeld: boolean;
+  /**
+   * A sentence for the member when the read failed, for any reason. With
+   * neither answer flag above set, nothing answered (no signal, a timeout, a
+   * 500), the post may well be there, and "Try again" is the honest offer.
+   */
   error: string | null;
   refresh: () => void;
 }
@@ -177,9 +202,14 @@ export function usePost(postId: string | null): UsePostResult {
     retry: shouldRetry,
   });
 
+  const status = (query.error as { response?: { status?: number } } | null)?.response?.status;
+
   return {
     post: query.data ?? null,
     isLoading: query.isLoading,
+    isNotFound: query.isError && readOutcome(query.error) === 'gone',
+    isSignedOut: query.isError && status === 401,
+    isHeld: query.isPaused,
     error: messageFor(query),
     refresh: () => void query.refetch(),
   };

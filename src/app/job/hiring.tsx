@@ -165,7 +165,43 @@ export default function HiringWorkspaceScreen() {
     );
   }
 
-  if (dashboard.error || !dashboard.dashboard) {
+  // A failed read is not "no workspace" (11 Dec 2026). Both used to draw the
+  // same panel, so a dropped connection told an employer they had none and
+  // offered to register another. Only the server's 404 says none; anything
+  // else is unknown, and the panel says so and offers to ask again.
+  if (!dashboard.dashboard && dashboard.error && !dashboard.isNotFound) {
+    return (
+      <View className="flex-1 bg-surface-background">
+        <ScreenHeader title="Hiring" />
+        <EmptyState
+          layout="screen"
+          alert
+          icon="cloud-offline-outline"
+          title="We could not load your hiring workspace"
+          message={dashboard.error}
+          actions={[{ label: 'Try again', onPress: dashboard.refresh }]}
+        />
+      </View>
+    );
+  }
+
+  // Held while the app believes it is offline: no answer yet, and the read goes
+  // out by itself once it is online.
+  if (!dashboard.dashboard && dashboard.isHeld) {
+    return (
+      <View className="flex-1 bg-surface-background">
+        <ScreenHeader title="Hiring" />
+        <EmptyState
+          layout="screen"
+          icon="cloud-offline-outline"
+          title="You are offline"
+          message="Your hiring workspace will open by itself when you are back online."
+        />
+      </View>
+    );
+  }
+
+  if (!dashboard.dashboard || dashboard.isNotFound) {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Hiring" />
@@ -173,17 +209,15 @@ export default function HiringWorkspaceScreen() {
           layout="screen"
           icon="business-outline"
           title="No hiring workspace"
-          message={
-            dashboard.error ??
-            'You are not a member of an employer on this platform, or you belong to more than one and we cannot tell which you meant.'
-          }
+          // Our sentence, not the server's: its 404 says "That employer does
+          // not exist.", about an employer the member never named.
+          message="You are not a member of an employer on this platform, or you belong to more than one and we cannot tell which you meant."
           // The route out. The platform has no way to list the employers a
           // member belongs to, so this screen genuinely cannot tell "you have
           // none" from "you have several" — and registering is the useful
           // answer to the first.
           actions={[
             { label: 'Register an employer', primary: true, onPress: () => router.push('/employer/register') },
-            { label: 'Try again', onPress: dashboard.refresh },
           ]}
         />
       </View>
