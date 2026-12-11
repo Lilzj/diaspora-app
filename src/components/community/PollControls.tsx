@@ -253,7 +253,7 @@ export function PollResults({ result, poll }: { result: PollResult; poll: Commun
           <ProgressBar
             percentage={option.percentage}
             label={`${option.label}: ${option.count} ${option.count === 1 ? 'vote' : 'votes'}, ${option.percentage} per cent${option.isMyChoice ? '. This was your choice.' : ''}`}
-            tone={option.isMyChoice ? 'positive' : 'progress'}
+            tone={option.isMyChoice ? 'positive' : 'pending'}
             height={10}
           />
 

@@ -552,7 +552,7 @@ export function CampaignCard({
           <ProgressBar
             percentage={percentage.value}
             label={`${money} raised, ${percentage.value} per cent of the target`}
-            tone={campaign.status === 'GoalReached' ? 'positive' : 'progress'}
+            tone={campaign.status === 'GoalReached' ? 'positive' : 'pending'}
           />
         ) : null}
 

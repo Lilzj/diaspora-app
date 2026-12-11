@@ -48,8 +48,9 @@ import type {
   DataFreshness,
   DataSource,
 } from '@/types/analytics';
-import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
+import { StatusPill, STATUS_ICON_TONE, STATUS_TEXT, type StatusTone } from '@/components/StatusPill';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -157,7 +158,8 @@ export function AnalyticsGapUnavailable({ gapKey }: { gapKey: string }) {
 interface StatusPresentation {
   label: string;
   icon: IconName;
-  tone: 'neutral' | 'info' | 'warning' | 'error' | 'success';
+  /** The one vocabulary (`status-tone.ts`) since Wave 2i; this module used to say success, info and error. */
+  tone: StatusTone;
   /** A whole sentence for a screen reader. Never a fragment. */
   spoken: string;
 }
@@ -169,12 +171,15 @@ interface StatusPresentation {
  * `STALE` are the pair most often merged and are the pair it matters most to
  * keep apart: one means "this is real and being refreshed", the other means
  * "this is old and you are offline". A member acting on the second needs to know.
+ *
+ * An estimate is a caveat on provenance, so it is a warning like development
+ * data; a refresh is in progress, so it is pending.
  */
 const STATUS_PRESENTATION: Record<AnalyticsDataStatus, StatusPresentation> = {
   LIVE: {
     label: 'Up to date',
     icon: 'checkmark-circle-outline',
-    tone: 'success',
+    tone: 'positive',
     spoken: 'These figures are up to date.',
   },
   PARTIAL: {
@@ -186,13 +191,13 @@ const STATUS_PRESENTATION: Record<AnalyticsDataStatus, StatusPresentation> = {
   ESTIMATED: {
     label: 'Estimated',
     icon: 'analytics-outline',
-    tone: 'info',
+    tone: 'warning',
     spoken: 'These figures are estimates rather than exact counts.',
   },
   CACHED: {
     label: 'Refreshing',
     icon: 'sync-outline',
-    tone: 'info',
+    tone: 'pending',
     spoken: 'Showing the last figures received while newer ones are fetched.',
   },
   STALE: {
@@ -222,6 +227,10 @@ const STATUS_PRESENTATION: Record<AnalyticsDataStatus, StatusPresentation> = {
   },
 };
 
+/**
+ * What state the dataset is in, drawn by the shared `StatusPill` since Wave 2i
+ * (VI-064). The icon is the second channel and the label is the third. §55.
+ */
 export function DataStatusBadge({
   status,
   compact = false,
@@ -229,51 +238,17 @@ export function DataStatusBadge({
   status: AnalyticsDataStatus;
   compact?: boolean;
 }) {
-  const { tokens } = useTheme();
   const presentation = STATUS_PRESENTATION[status];
 
-  const colour =
-    presentation.tone === 'success'
-      ? tokens.color.success.default
-      : presentation.tone === 'warning'
-        ? tokens.color.warning.default
-        : presentation.tone === 'error'
-          ? tokens.color.error.default
-          : presentation.tone === 'info'
-            ? tokens.color.info.default
-            : tokens.color.text.placeholder;
-
-  const surface =
-    presentation.tone === 'success'
-      ? tokens.color.success.surface
-      : presentation.tone === 'warning'
-        ? tokens.color.warning.surface
-        : presentation.tone === 'error'
-          ? tokens.color.error.surface
-          : presentation.tone === 'info'
-            ? tokens.color.info.surface
-            : tokens.color.neutral[100];
-
-  const iconTone: IconTone = presentation.tone === 'neutral' ? 'muted' : presentation.tone;
-
   return (
-    <View
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone={presentation.tone}
+      label={presentation.label}
+      icon={presentation.icon}
+      size={compact ? 'sm' : 'md'}
       accessibilityLabel={presentation.spoken}
-      style={{ backgroundColor: surface }}
-      className={`flex-row items-center self-start rounded-full ${compact ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
       testID={`analytics-status-${status}`}
-    >
-      {/* The icon is the second channel and the label is the third. §55. */}
-      <Icon name={presentation.icon} size="xs" tone={iconTone} />
-      <Text
-        style={{ color: colour }}
-        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
-      >
-        {presentation.label}
-      </Text>
-    </View>
+    />
   );
 }
 
@@ -292,6 +267,10 @@ export function describeDataStatus(status: AnalyticsDataStatus): string {
  * Renders nothing at all for the ordinary case — a backend-sourced server
  * aggregate — because a marker on every figure is a marker nobody reads. It
  * appears exactly when there is something worth saying.
+ *
+ * Its tones are the dataset badge's, from `StatusPill`'s one map: a simulated
+ * or estimated figure is a caveat (warning), and a figure worked out on the
+ * phone from real data is a plain source (neutral).
  */
 export function MetricProvenance({
   source,
@@ -302,31 +281,26 @@ export function MetricProvenance({
   computation: AnalyticsComputation;
   compact?: boolean;
 }) {
-  const { tokens } = useTheme();
-
   const isOrdinary = source === 'backend' && computation === 'server-aggregate';
   if (isOrdinary) return null;
 
-  const { label, icon, colour, tone } =
+  const { label, icon, tone } =
     source === 'simulated'
       ? {
           label: 'Simulated',
           icon: 'flask-outline' as const,
-          colour: tokens.color.warning.default,
           tone: 'warning' as const,
         }
       : computation === 'client-derived'
         ? {
             label: 'Worked out on your phone',
             icon: 'phone-portrait-outline' as const,
-            colour: tokens.color.info.default,
-            tone: 'info' as const,
+            tone: 'neutral' as const,
           }
         : {
             label: 'Estimated',
             icon: 'analytics-outline' as const,
-            colour: tokens.color.info.default,
-            tone: 'info' as const,
+            tone: 'warning' as const,
           };
 
   return (
@@ -338,10 +312,11 @@ export function MetricProvenance({
       {/* Hidden from the screen reader deliberately: `describeMetric()` already
           puts this sentence into the card's own accessibility label, and
           announcing it twice makes every tile read like a disclaimer. */}
-      <Icon name={icon} size="xs" tone={tone} />
+      <Icon name={icon} size="xs" tone={STATUS_ICON_TONE[tone]} />
       <Text
-        style={{ color: colour }}
-        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
+        className={`${compact ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1 ${
+          STATUS_TEXT[tone]
+        }`}
       >
         {label}
       </Text>

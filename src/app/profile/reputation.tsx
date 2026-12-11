@@ -29,6 +29,7 @@ import { ReputationBadge } from '@/components/ReputationBadge';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { StatusPill } from '@/components/StatusPill';
 import { ListState } from '@/components/ListState';
 import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputation';
 import type { WireReputationDimension, WireReputationProfile } from '@/types/trust';
@@ -230,11 +231,12 @@ export default function ReputationDashboard() {
                   {b.title}
                 </Text>
               </View>
-              <View className={`px-2 py-0.5 rounded ${b.unlocked ? 'bg-surface-muted' : 'bg-surface-muted'}`}>
-                <Text className={`text-[11px] font-bold uppercase ${b.unlocked ? 'text-success-default' : 'text-content-faint'}`}>
-                  {b.unlocked ? 'UNLOCKED' : 'LOCKED'}
-                </Text>
-              </View>
+              <StatusPill
+                tone={b.unlocked ? 'positive' : 'neutral'}
+                label={b.unlocked ? 'Unlocked' : 'Locked'}
+                size="sm"
+                className="self-center"
+              />
             </View>
           ))}
         </Card>

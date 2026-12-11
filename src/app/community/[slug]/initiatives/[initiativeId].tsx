@@ -32,7 +32,7 @@ import {
 import {
   formatInitiativeDate,
   initiativeCounts,
-  useInitiativeStatusTone,
+  initiativeStatusTone,
 } from '@/components/community-directory/CommunityPanels';
 import { CommunityUnavailablePanel } from '@/components/community-directory/CommunityStatePanels';
 import { governanceWriteError } from '@/components/community-directory/CommunityGovernanceEditor';
@@ -42,6 +42,7 @@ import { Input } from '@/components/Input';
 import type { CommunityInitiative, CommunityInitiativeUpdate } from '@/types/community-directory';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { StatusPill } from '@/components/StatusPill';
 
 /** The update form's required fields, named for the member. */
 function missingUpdateFields(title: string, body: string): string[] {
@@ -116,7 +117,6 @@ export default function CommunityInitiativeRoute() {
   const stillNeeded = missingUpdateFields(title, body);
 
   const item: CommunityInitiative | undefined = initiative.data;
-  const tone = useInitiativeStatusTone(item?.status ?? 'Planned');
   const readError = initiative.error as { message?: string } | null;
 
   const participationError = governanceWriteError(join.error ?? leave.error);
@@ -171,14 +171,7 @@ export default function CommunityInitiativeRoute() {
         ) : (
           <View>
             <View className="flex-row items-center mb-2">
-              <View style={{ backgroundColor: tone.surface }} className="px-2 py-0.5 rounded-full">
-                <Text
-                  style={{ color: tone.color }}
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                >
-                  {item.status}
-                </Text>
-              </View>
+              <StatusPill tone={initiativeStatusTone(item.status)} label={item.status} />
               {item.isOrganiser ? (
                 <Text
                   style={{ color: tokens.color.text.placeholder }}

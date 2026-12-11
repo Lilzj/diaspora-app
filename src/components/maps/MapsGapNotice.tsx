@@ -34,6 +34,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import { MAPS_GAPS, areMapsGapsEnabled } from '@/config/maps-gaps';
 import { MAP_PROVIDER_GAPS } from '@/config/map-provider-gaps';
@@ -169,19 +170,8 @@ export function SourcedFigure({
             {suffix}
           </Text>
         ) : null}
-        {isSimulated ? (
-          <View
-            style={{ backgroundColor: tokens.color.warning.surface }}
-            className="ml-2 px-1.5 py-0.5 rounded"
-          >
-            <Text
-              style={{ color: tokens.color.warning.default }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              Estimate
-            </Text>
-          </View>
-        ) : null}
+        {/* On the figure's baseline, as the tag was; a pill's own place is the top of the row. */}
+        {isSimulated ? <StatusPill tone="warning" label="Estimate" size="sm" className="ml-2 self-baseline" /> : null}
       </View>
 
       {label ? (
@@ -352,24 +342,15 @@ export function EstimateQualifier({
  * silence would leave a simulated figure unmarked.
  */
 export function SourceBadge({ source }: { source: DataSource }) {
-  const { tokens } = useTheme();
   if (source === 'backend') return null;
 
   return (
-    <View
-      style={{ backgroundColor: tokens.color.warning.surface }}
-      className="px-1.5 py-0.5 rounded self-start"
-      accessible
-      accessibilityRole="text"
+    <StatusPill
+      tone="warning"
+      label="Preview data"
+      size="sm"
       accessibilityLabel="Development data, not a real measurement"
-    >
-      <Text
-        style={{ color: tokens.color.warning.default }}
-        className="text-[11px] font-bold uppercase tracking-wider"
-      >
-        Preview data
-      </Text>
-    </View>
+    />
   );
 }
 

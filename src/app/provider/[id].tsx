@@ -54,6 +54,7 @@ import { ReviewCard } from '@/components/ReviewCard';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { StatusPill } from '@/components/StatusPill';
 import { ReportModal } from '@/components/ReportModal';
 import { ProviderNotificationModal } from '@/components/ProviderNotificationModal';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -314,10 +315,7 @@ export default function ProviderDetailScreen() {
           <View className="flex-row items-start mb-1">
             <Text className="text-2xl font-bold text-content-primary flex-1">{provider.name}</Text>
             {provider.verification?.isVerified && (
-              <View className="bg-surface-muted px-2 py-1 rounded-full flex-row items-center gap-1 ml-2 mt-1">
-                <Icon name="checkmark-circle" size="xs" tone="info" />
-                <Text className="text-info-default text-xs font-medium">Verified</Text>
-              </View>
+              <StatusPill tone="positive" label="Verified" icon="checkmark-circle" className="ml-2 mt-1" />
             )}
           </View>
           <Text className="text-sm text-content-muted mb-4">

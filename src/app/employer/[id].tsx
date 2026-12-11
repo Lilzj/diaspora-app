@@ -25,12 +25,12 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
-import { Icon } from '@/components/Icon';
 import { JobCard } from '@/components/JobCard';
 import { ListState } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
+import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import { useEmployerJobs, useEmployerProfile } from '@/hooks/employer-profile';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
@@ -158,20 +158,12 @@ export default function EmployerProfileScreen() {
                 {/* The chip is the server's `isVerified`; the badge beside it is Trust's
                     own label, printed only when Trust granted one. */}
                 {employer.isVerified ? (
-                  <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Icon name="checkmark-circle" size="xs" tone="info" />
-                    <Text className="text-[11px] font-bold uppercase text-info-default">Verified employer</Text>
-                  </View>
+                  <StatusPill tone="positive" label="Verified employer" icon="checkmark-circle" />
                 ) : (
-                  <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Text className="text-[11px] font-bold uppercase text-content-muted">Not verified by Diaspora</Text>
-                  </View>
+                  <StatusPill tone="neutral" label="Not verified by Diaspora" />
                 )}
-                {employer.isIntermediary ? (
-                  <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                    <Text className="text-[11px] font-bold uppercase text-warning-default">Recruiter or agency</Text>
-                  </View>
-                ) : null}
+                {/* A kind of employer, not a verdict, so neutral: the sentence below says what it means. */}
+                {employer.isIntermediary ? <StatusPill tone="neutral" label="Recruiter or agency" /> : null}
               </View>
 
               {employer.isVerified && employer.verificationBadge ? (

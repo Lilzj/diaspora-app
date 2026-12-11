@@ -16,6 +16,5 @@ export {
   isUrgencyWorthBadging,
   reactionIcon,
   relativeTime,
-  urgencyStyle,
   visibilityLabel,
 } from './labels';

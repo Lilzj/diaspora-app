@@ -20,10 +20,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
-import { Chip as SelectableChip } from '@/components/Chip';
+import { Chip } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon, type IconName } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
+import { StatusPill } from '@/components/StatusPill';
 import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/entitlements';
 import { pricePerMonth } from '@/lib/domain/pricing';
@@ -100,10 +101,9 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
       onPress={onSelect}
       accessibilityLabel={spoken}
     >
+      {/* Where this plan stands against the member's own: a fact, not a verdict, so neutral. */}
       {isCurrent || relativeToCurrent === 'downgrade' ? (
-        <View className="flex-row mt-2">
-          {isCurrent ? <Chip tone="success" label="Current" /> : <Chip tone="neutral" label="Lower tier" />}
-        </View>
+        <StatusPill label={isCurrent ? 'Current' : 'Lower tier'} className="mt-2" />
       ) : null}
 
       <View className="mt-3">
@@ -176,20 +176,6 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
   );
 }
 
-function Chip({ tone, label }: { tone: 'success' | 'neutral'; label: string }) {
-  const { tokens } = useTheme();
-  const background = tone === 'success' ? tokens.color.success.surface : tokens.color.neutral[100];
-  const foreground = tone === 'success' ? tokens.color.success.default : tokens.color.text.secondary;
-
-  return (
-    <View style={{ backgroundColor: background }} className="rounded-full px-2.5 py-1">
-      <Text style={{ color: foreground }} className="text-[11px] font-bold uppercase tracking-wider">
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 /**
  * The audience picker.
  *
@@ -209,7 +195,7 @@ export function AudiencePicker({
   return (
     <View accessibilityRole="radiogroup" className="flex-row flex-wrap" style={{ gap: 8 }}>
       {audiences.map((audience) => (
-        <SelectableChip
+        <Chip
           key={audience.key}
           label={audience.title}
           icon={audience.icon as IconName}

@@ -8,6 +8,7 @@ import React, { memo } from 'react';
 import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { providerPlaceLine } from '@/lib/platform/listing-place';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { Image as ExpoImage } from 'expo-image';
@@ -58,12 +59,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
           </Text>
           {/* The badge is now the server's own
               `isVerified`, not a fixture's status string. */}
-          {item.isVerified && (
-            <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded">
-              <Icon name="checkmark-circle" size="xs" tone="success" />
-              <Text className="text-[11px] text-success-default font-bold">VERIFIED</Text>
-            </View>
-          )}
+          {item.isVerified && <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" />}
         </View>
         <Text className="text-lg font-bold text-content-primary mb-1">{item.name}</Text>
         <View className="flex-row items-center gap-1 mb-3">

@@ -53,6 +53,7 @@ import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
+import { StatusPill } from '@/components/StatusPill';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -1002,10 +1003,7 @@ export default function EventDetailScreen() {
               </Text>
             </View>
             {host?.isVerified && (
-              <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded flex-row items-center gap-0.5">
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-                <Text className="text-[11px] font-bold text-success-default uppercase">Verified</Text>
-              </View>
+              <StatusPill tone="positive" icon="checkmark-circle" label="Verified" size="sm" className="self-center" />
             )}
           </TouchableOpacity>
         </View>

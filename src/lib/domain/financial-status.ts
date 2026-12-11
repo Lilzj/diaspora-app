@@ -30,9 +30,11 @@ import type {
   WalletStatus,
   WithdrawalStatus,
 } from '@/types/financial';
+import type { StatusTone } from '@/lib/domain/status-tone';
 
 /** How strongly a state should read. Maps onto the design system's semantic colours. */
-export type StatusTone = 'positive' | 'pending' | 'negative' | 'neutral' | 'warning';
+/** The one status vocabulary (Wave 2i). */
+export type { StatusTone };
 
 export interface StatusPresentation {
   /** Two or three words, sentence case. */

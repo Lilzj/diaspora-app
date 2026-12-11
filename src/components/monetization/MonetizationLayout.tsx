@@ -11,6 +11,7 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 
@@ -73,7 +74,8 @@ export function MonetizationSection({
  *
  * `badge` carries a count; `marker` carries the "simulated" flag for a
  * destination with no backend behind it, so the dashboard says which of its
- * links lead somewhere real before somebody taps.
+ * links lead somewhere real before somebody taps. `markerTone` is the marker's
+ * tone when it marks something else, such as an invoice's state.
  */
 export function MonetizationRow({
   icon,
@@ -81,6 +83,7 @@ export function MonetizationRow({
   hint,
   badge,
   marker,
+  markerTone = 'warning',
   onPress,
   isLast = false,
 }: {
@@ -89,6 +92,7 @@ export function MonetizationRow({
   hint?: string;
   badge?: string | number;
   marker?: string;
+  markerTone?: StatusTone;
   onPress: () => void;
   isLast?: boolean;
 }) {
@@ -121,19 +125,7 @@ export function MonetizationRow({
           <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold" numberOfLines={1}>
             {label}
           </Text>
-          {marker ? (
-            <View
-              style={{ backgroundColor: tokens.color.warning.surface }}
-              className="rounded-full px-1.5 py-0.5 ml-2"
-            >
-              <Text
-                style={{ color: tokens.color.warning.default }}
-                className="text-[11px] font-bold uppercase tracking-widest"
-              >
-                {marker}
-              </Text>
-            </View>
-          ) : null}
+          {marker ? <StatusPill tone={markerTone} label={marker} size="sm" className="ml-2 self-center" /> : null}
         </View>
 
         {hint ? (

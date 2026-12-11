@@ -44,6 +44,7 @@ import {
 import type { Recommendation } from '@/types/recommendations';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from './Icon';
+import { StatusPill } from './StatusPill';
 import { Card } from '@/components/Card';
 
 export interface RecommendationCardProps {
@@ -158,12 +159,7 @@ export function RecommendationCard({
       ) : null}
 
       <View className="flex-row flex-wrap gap-1 mb-2">
-        {item.isVerified ? (
-          <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
-            <Icon name="checkmark-circle" size="xs" tone="success" />
-            <Text className="text-[11px] font-bold text-success-default">Verified</Text>
-          </View>
-        ) : null}
+        {item.isVerified ? <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" /> : null}
         {item.isFeatured ? (
           <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
             <Icon name="star" size="xs" tone="primary" />

@@ -21,12 +21,13 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useTheme } from '@/design-system';
+import { useSchemeColours, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
-import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { Icon, iconToneColour, type IconName, type IconTone } from '@/components/Icon';
+import { STATUS_ICON_TONE, STATUS_TEXT } from '@/components/StatusPill';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { clampPercentage } from '@/lib/domain/creator-economy';
-import { CreatorCard, useToneColours } from './CreatorPrimitives';
+import { CreatorCard } from './CreatorPrimitives';
 import type {
   CreatorCertificate,
   CreatorCourse,
@@ -194,8 +195,9 @@ export function CourseProgressBar({
 }) {
   const { tokens } = useTheme();
   const percentage = clampPercentage(progress.percentage);
-  const isComplete = progress.state === 'Completed';
-  const colours = useToneColours(isComplete ? 'success' : 'brand');
+  const tone = progress.state === 'Completed' ? 'positive' : 'brand';
+  // The bar and its figure take the tone's colour from `StatusPill`'s one map.
+  const fill = iconToneColour(useSchemeColours(), STATUS_ICON_TONE[tone]);
 
   return (
     <View
@@ -211,7 +213,7 @@ export function CourseProgressBar({
         >
           {progress.lessonsCompleted} of {progress.lessonCount} lessons
         </Text>
-        <Text style={{ color: colours.fg }} className="text-[11px] font-bold">
+        <Text className={`text-[11px] font-bold ${STATUS_TEXT[tone]}`}>
           {Math.round(percentage)}%
         </Text>
       </View>
@@ -221,7 +223,7 @@ export function CourseProgressBar({
         className="h-1.5 rounded-full overflow-hidden"
       >
         <View
-          style={{ backgroundColor: colours.fg, width: `${percentage}%` }}
+          style={{ backgroundColor: fill, width: `${percentage}%` }}
           className="h-full rounded-full"
         />
       </View>
@@ -252,7 +254,6 @@ export function LessonCard({
   isLocked?: boolean;
 }) {
   const { tokens } = useTheme();
-  const colours = useToneColours(lesson.isComplete ? 'success' : 'neutral');
 
   return (
     <Pressable
@@ -266,16 +267,12 @@ export function LessonCard({
       style={{ borderBottomColor: tokens.color.border.default, opacity: isLocked ? 0.5 : 1 }}
       className="flex-row items-center border-b py-3.5"
     >
-      <View
-        style={{ backgroundColor: colours.bg }}
-        className="w-8 h-8 rounded-full items-center justify-center mr-3"
-      >
+      {/* A neutral disc: the tone is the mark's (Wave 2i). */}
+      <View className="w-8 h-8 rounded-full items-center justify-center mr-3 bg-surface-muted">
         {lesson.isComplete ? (
-          <Icon name="checkmark" size="xs" tone="success" />
+          <Icon name="checkmark" size="xs" tone={STATUS_ICON_TONE.positive} />
         ) : (
-          <Text style={{ color: colours.fg }} className="text-[11px] font-bold">
-            {index + 1}
-          </Text>
+          <Text className={`text-[11px] font-bold ${STATUS_TEXT.neutral}`}>{index + 1}</Text>
         )}
       </View>
 
@@ -539,24 +536,25 @@ export function QuizView({
     onRetry();
   }, [onRetry]);
 
-  const resultColours = useToneColours(result?.passed ? 'success' : 'warning');
+  const resultTone = result?.passed ? 'positive' : 'warning';
 
   return (
     <View>
       {result ? (
-        <View
+        // A quiet panel: the result's tone is in its icon and its words, not its fill (Wave 2i).
+        <Card
+          variant="inset"
           accessible
           accessibilityLabel={`${result.passed ? 'Passed' : 'Not passed'}. ${result.correctCount} of ${result.totalCount} correct.`}
-          style={{ backgroundColor: resultColours.bg }}
-          className="rounded-2xl p-4 mb-5 flex-row items-center"
+          className="mb-5 flex-row items-center"
         >
           <Icon
             name={result.passed ? 'checkmark-circle' : 'refresh-circle'}
             size="md"
-            tone={result.passed ? 'success' : 'warning'}
+            tone={STATUS_ICON_TONE[resultTone]}
           />
           <View className="ml-3 flex-1">
-            <Text style={{ color: resultColours.fg }} className="text-sm font-bold">
+            <Text className={`text-sm font-bold ${STATUS_TEXT[resultTone]}`}>
               {result.passed ? 'Passed' : 'Not quite'}
             </Text>
             <Text
@@ -567,7 +565,7 @@ export function QuizView({
               {result.passed ? '. This lesson is complete.' : `. You need ${quiz.passMark} to pass.`}
             </Text>
           </View>
-        </View>
+        </Card>
       ) : null}
 
       {quiz.questions.map((question, questionIndex) => {

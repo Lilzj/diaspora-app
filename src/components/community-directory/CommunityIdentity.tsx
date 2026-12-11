@@ -35,7 +35,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTheme } from '@/design-system';
 import { Card } from '@/components/Card';
-import { Icon, type IconName, type IconSize, type IconTone } from '@/components/Icon';
+import { Icon, type IconName, type IconSize } from '@/components/Icon';
+import { STATUS_ICON_TONE, StatusPill, type StatusTone } from '@/components/StatusPill';
 import type {
   Community,
   CommunityAssociation,
@@ -191,6 +192,25 @@ export function communityStatusLabel(status: CommunityStatus): string {
 }
 
 /**
+ * A lifecycle state's tone, one answer for every pill that shows it (Wave 2i).
+ * Being set up waits on Diaspora's review; a suspended community needs the
+ * member's attention, as its avatar's dot says; a closed or unanswered one is
+ * a plain fact.
+ */
+export function communityStatusTone(status: CommunityStatus): StatusTone {
+  switch (status) {
+    case 'Active':
+      return 'positive';
+    case 'Pending':
+      return 'pending';
+    case 'Suspended':
+      return 'warning';
+    default:
+      return 'neutral';
+  }
+}
+
+/**
  * Where a community comes from, as words.
  *
  * A country name where there is one, a region where there is not, and "Across
@@ -330,6 +350,10 @@ export function CommunityBadge({
  * "Viewing" on every card the member scrolls past would be noise. It is available
  * via `showDiscovering` for the one place it is meaningful: the community profile
  * header, where "you are not a member of this" is worth stating.
+ *
+ * Drawn by `StatusPill` since Wave 2i. A membership is a fact, so it is neutral,
+ * unless it is a verdict: verified, awaiting approval, declined or revoked. The
+ * primary community's star sits beside the pill, in the pill's tone.
  */
 export function MembershipStatePill({
   state,
@@ -342,115 +366,52 @@ export function MembershipStatePill({
   showDiscovering?: boolean;
   size?: 'xs' | 'sm';
 }) {
-  const { tokens } = useTheme();
-
   if (state === 'None') return null;
   if (state === 'Discovering' && !showDiscovering) return null;
 
-  const style = pillStyleFor(state, tokens);
+  const { tone, icon } = membershipPill(state);
   const label = membershipStateLabel(state);
+  const pill = (
+    <StatusPill
+      tone={tone}
+      icon={icon}
+      label={label}
+      size={size === 'xs' ? 'sm' : 'md'}
+      accessibilityLabel={isPrimary ? `${label}. This is your primary community.` : label}
+      testID={`membership-state-pill-${state}`}
+    />
+  );
+
+  if (!isPrimary) return pill;
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={isPrimary ? `${label}. This is your primary community.` : label}
-      style={{ backgroundColor: style.surface, borderColor: `${style.color}44` }}
-      className={`flex-row items-center self-start rounded-full border ${
-        size === 'xs' ? 'px-1.5 py-0.5' : 'px-2 py-1'
-      }`}
-      testID={`membership-state-pill-${state}`}
-    >
-      <Icon name={style.icon} size="xs" tone={style.iconTone} />
-      <Text
-        style={{ color: style.color }}
-        className={`font-bold uppercase tracking-wider ml-1 ${
-          size === 'xs' ? 'text-[11px]' : 'text-[11px]'
-        }`}
-      >
-        {label}
-      </Text>
-      {isPrimary ? (
-        <>
-          <Text style={{ color: style.color }} className="text-[11px] font-bold mx-1">
-            ·
-          </Text>
-          <Icon name="star" size="xs" tone={style.iconTone} />
-        </>
-      ) : null}
+    <View className="flex-row items-center self-start">
+      {pill}
+      <Icon name="star" size="xs" tone={STATUS_ICON_TONE[tone]} style={{ marginLeft: 4 }} />
     </View>
   );
 }
 
-type Tokens = ReturnType<typeof useTheme>['tokens'];
-
-/**
- * `iconTone` is the role of `color`, except where `color` is teal or amber: an
- * icon is neither unless it is money, a selection control or a brand moment.
- */
-function pillStyleFor(
-  state: CommunityMembershipState,
-  tokens: Tokens
-): { color: string; surface: string; icon: IconName; iconTone: IconTone } {
+function membershipPill(state: CommunityMembershipState): { tone: StatusTone; icon: IconName } {
   switch (state) {
     case 'VerifiedMember':
-      return {
-        color: tokens.color.success.default,
-        surface: tokens.color.success.surface,
-        icon: 'shield-checkmark',
-        iconTone: 'success',
-      };
+      return { tone: 'positive', icon: 'shield-checkmark' };
     case 'Member':
-      return {
-        color: tokens.color.secondary[500],
-        surface: tokens.color.neutral[100],
-        icon: 'people',
-        iconTone: 'secondary',
-      };
+      return { tone: 'neutral', icon: 'people' };
     case 'Following':
-      return {
-        color: tokens.color.info.default,
-        surface: tokens.color.info.surface,
-        icon: 'notifications',
-        iconTone: 'info',
-      };
+      return { tone: 'neutral', icon: 'notifications' };
     case 'Interested':
-      return {
-        color: tokens.color.primary[600],
-        surface: tokens.color.neutral[100],
-        icon: 'bookmark',
-        iconTone: 'secondary',
-      };
+      return { tone: 'neutral', icon: 'bookmark' };
     case 'PendingApproval':
-      return {
-        color: tokens.color.warning.default,
-        surface: tokens.color.warning.surface,
-        icon: 'hourglass-outline',
-        iconTone: 'warning',
-      };
+      return { tone: 'pending', icon: 'hourglass-outline' };
     case 'Revoked':
     case 'Declined':
-      return {
-        color: tokens.color.error.default,
-        surface: tokens.color.error.surface,
-        icon: 'close-circle-outline',
-        iconTone: 'error',
-      };
+      return { tone: 'negative', icon: 'close-circle-outline' };
     case 'Left':
-      return {
-        color: tokens.color.text.placeholder,
-        surface: tokens.color.neutral[100],
-        icon: 'exit-outline',
-        iconTone: 'muted',
-      };
+      return { tone: 'neutral', icon: 'exit-outline' };
     case 'Discovering':
     default:
-      return {
-        color: tokens.color.text.placeholder,
-        surface: tokens.color.neutral[100],
-        icon: 'eye-outline',
-        iconTone: 'muted',
-      };
+      return { tone: 'neutral', icon: 'eye-outline' };
   }
 }
 
@@ -484,6 +445,17 @@ export function rolesForDisplay(roles: CommunityRole[]): CommunityRole[] {
   return ['Owner', ...shown.filter((role) => role !== 'Owner' && role !== 'Administrator')];
 }
 
+/** A role is a fact, so every role's pill is neutral (Wave 2i); its icon and words tell them apart. */
+const ROLE_BADGES: Record<Exclude<CommunityRole, 'Member'>, { label: string; icon: IconName }> = {
+  Moderator: { label: 'Moderator', icon: 'shield-half-outline' },
+  Ambassador: { label: 'Ambassador', icon: 'ribbon-outline' },
+  Administrator: { label: 'Admin', icon: 'construct-outline' },
+  // Since 11 Sep 2026: whoever founded the community. Always an administrator as
+  // well, so a row that carries both shows Owner first and does not need to say
+  // Admin beside it — see `rolesForDisplay`.
+  Owner: { label: 'Owner', icon: 'key-outline' },
+};
+
 export function CommunityRoleBadge({
   role,
   size = 'sm',
@@ -491,71 +463,19 @@ export function CommunityRoleBadge({
   role: CommunityRole;
   size?: 'xs' | 'sm';
 }) {
-  const { tokens } = useTheme();
-
   if (role === 'Member') return null;
 
-  // `iconTone` is neutral where `color` is amber or teal, as in `pillStyleFor`.
-  const config: Record<
-    Exclude<CommunityRole, 'Member'>,
-    { label: string; icon: IconName; iconTone: IconTone; color: string; surface: string }
-  > = {
-    Moderator: {
-      label: 'Moderator',
-      icon: 'shield-half-outline',
-      iconTone: 'info',
-      color: tokens.color.info.default,
-      surface: tokens.color.info.surface,
-    },
-    Ambassador: {
-      label: 'Ambassador',
-      icon: 'ribbon-outline',
-      iconTone: 'secondary',
-      color: tokens.color.primary[600],
-      surface: tokens.color.neutral[100],
-    },
-    Administrator: {
-      label: 'Admin',
-      icon: 'construct-outline',
-      iconTone: 'secondary',
-      color: tokens.color.secondary[500],
-      surface: tokens.color.neutral[100],
-    },
-    // Since 11 Sep 2026: whoever founded the community. Always an administrator as
-    // well, so a row that carries both shows Owner first and does not need to say
-    // Admin beside it — see `rolesForDisplay`.
-    Owner: {
-      label: 'Owner',
-      icon: 'key-outline',
-      iconTone: 'secondary',
-      color: tokens.color.primary[700],
-      surface: tokens.color.neutral[100],
-    },
-  };
-
-  const style = config[role];
+  const badge = ROLE_BADGES[role];
 
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={`${style.label} of this community`}
-      style={{ backgroundColor: style.surface, borderColor: `${style.color}44` }}
-      className={`flex-row items-center self-start rounded-full border ${
-        size === 'xs' ? 'px-1.5 py-0.5' : 'px-2 py-1'
-      }`}
+    <StatusPill
+      tone="neutral"
+      icon={badge.icon}
+      label={badge.label}
+      size={size === 'xs' ? 'sm' : 'md'}
+      accessibilityLabel={`${badge.label} of this community`}
       testID={`community-role-badge-${role}`}
-    >
-      <Icon name={style.icon} size="xs" tone={style.iconTone} />
-      <Text
-        style={{ color: style.color }}
-        className={`font-bold uppercase tracking-wider ml-1 ${
-          size === 'xs' ? 'text-[11px]' : 'text-[11px]'
-        }`}
-      >
-        {style.label}
-      </Text>
-    </View>
+    />
   );
 }
 
@@ -664,17 +584,13 @@ export function CommunityRow({
         <View className="flex-row items-center flex-wrap mt-1.5">
           <MembershipStatePill state={membershipState} isPrimary={isPrimary} size="xs" />
           {status && status !== 'Active' ? (
-            <View
-              style={{ backgroundColor: tokens.color.neutral[100] }}
-              className="px-1.5 py-0.5 rounded-full ml-1.5"
-            >
-              <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-bold uppercase tracking-wider"
-              >
-                {communityStatusLabel(status)}
-              </Text>
-            </View>
+            <StatusPill
+              tone={communityStatusTone(status)}
+              label={communityStatusLabel(status)}
+              size="sm"
+              className="ml-1.5"
+              accessible={false}
+            />
           ) : null}
         </View>
       </View>

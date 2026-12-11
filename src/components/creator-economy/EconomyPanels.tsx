@@ -23,11 +23,12 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { AmountDisplay, StatusBadge } from '@/components/financial';
+import { STATUS_ICON_TONE, STATUS_TEXT } from '@/components/StatusPill';
 import { formatCount, formatPoints, presentEarningState } from '@/lib/domain/creator-economy';
 import { presentWithdrawalStatus } from '@/lib/domain/financial-status';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
-import { CreatorCard, CreatorStatusChip, STATUS_ICON_TONES, useToneColours } from './CreatorPrimitives';
+import { CreatorCard } from './CreatorPrimitives';
 import { SimulatedFigure } from './CreatorGapNotice';
 import type {
   CreatorEarning,
@@ -502,7 +503,6 @@ export function EarningRow({
 }) {
   const { tokens } = useTheme();
   const presentation = presentEarningState(earning.state);
-  const colours = useToneColours(presentation.tone);
   const Container = onPress ? Pressable : View;
 
   const isNegative = earning.state === 'Reversed' || earning.state === 'Refunded';
@@ -526,11 +526,9 @@ export function EarningRow({
       style={{ borderBottomColor: tokens.color.border.default }}
       className="flex-row items-center border-b py-3.5"
     >
-      <View
-        style={{ backgroundColor: colours.bg }}
-        className="w-10 h-10 rounded-full items-center justify-center mr-3"
-      >
-        <Icon name={presentation.icon as IconName} size="xs" tone={STATUS_ICON_TONES[presentation.tone]} />
+      {/* A neutral disc: the state's tone is in its icon and its word (Wave 2i). */}
+      <View className="w-10 h-10 rounded-full items-center justify-center mr-3 bg-surface-muted">
+        <Icon name={presentation.icon as IconName} size="xs" tone={STATUS_ICON_TONE[presentation.tone]} />
       </View>
 
       <View className="flex-1 mr-3">
@@ -542,10 +540,7 @@ export function EarningRow({
           {earning.description}
         </Text>
         <View className="flex-row items-center mt-1">
-          <Text
-            style={{ color: colours.fg }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
+          <Text className={`text-[11px] font-bold uppercase tracking-wider ${STATUS_TEXT[presentation.tone]}`}>
             {presentation.label}
           </Text>
           <Text
@@ -604,11 +599,11 @@ export function EarningRow({
  * tell somebody they received more than their bank did. The fee is named
  * underneath rather than silently absorbed into either.
  *
- * **The badge comes from `financial-status`, not `presentEarningState`.** The
- * two speak different tone vocabularies — `positive`/`pending`/`negative` here,
- * `success`/`info`/`warning` on the creator side — and `useToneColours` returns
- * grey for every word it does not recognise. Passed the wrong one, a paid payout
- * and a failed payout render identically.
+ * **The badge comes from `financial-status`, not `presentEarningState`.** A
+ * payout is a withdrawal, and its states are the withdrawal's. The two modules
+ * used to speak different tone vocabularies, and the creator side's colour map
+ * drew grey for every word it did not recognise, so a paid payout and a failed
+ * one rendered identically. Both speak `StatusTone` since Wave 2i.
  */
 export function PayoutRow({ payout }: { payout: Withdrawal }) {
   const { tokens } = useTheme();
@@ -739,11 +734,10 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
 
   const tone =
     referral.state === 'Rewarded' || referral.state === 'Qualified'
-      ? 'success'
+      ? 'positive'
       : referral.state === 'Rejected' || referral.state === 'Expired'
         ? 'neutral'
-        : 'info';
-  const colours = useToneColours(tone);
+        : 'pending';
 
   return (
     <View
@@ -760,11 +754,9 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
       style={{ borderBottomColor: tokens.color.border.default }}
       className="flex-row items-start border-b py-3.5"
     >
-      <View
-        style={{ backgroundColor: colours.bg }}
-        className="w-9 h-9 rounded-full items-center justify-center mr-3"
-      >
-        <Text style={{ color: colours.fg }} className="text-[12px] font-bold">
+      {/* A neutral disc: the state's tone is in its initial and its word (Wave 2i). */}
+      <View className="w-9 h-9 rounded-full items-center justify-center mr-3 bg-surface-muted">
+        <Text className={`text-[12px] font-bold ${STATUS_TEXT[tone]}`}>
           {referral.inviteeLabel.charAt(0).toUpperCase()}
         </Text>
       </View>
@@ -777,10 +769,7 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
         >
           {referral.inviteeLabel}
         </Text>
-        <Text
-          style={{ color: colours.fg }}
-          className="text-[11px] font-bold uppercase tracking-wider mt-0.5"
-        >
+        <Text className={`text-[11px] font-bold uppercase tracking-wider mt-0.5 ${STATUS_TEXT[tone]}`}>
           {String(referral.state)}
         </Text>
         {referral.stateReason ? (

@@ -48,6 +48,7 @@ import {
 import { CommunityAvatar, CommunityRoleBadge } from './CommunityIdentity';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // STATISTICS — §29
@@ -439,7 +440,11 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
   const expired = expires ? expires.getTime() < Date.now() : false;
 
   return (
-    <View
+    // A pinned notice is a card like the others, marked by its pill: a tinted fill is what stayed
+    // pale in dark mode (Wave 2i).
+    <Card
+      padding="sm"
+      className="mb-2"
       accessible
       accessibilityRole="text"
       accessibilityLabel={[
@@ -451,27 +456,10 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
       ]
         .filter(Boolean)
         .join('. ')}
-      style={{
-        backgroundColor: notice.isPinned ? tokens.color.info.surface : tokens.color.surface.card,
-        borderColor: notice.isPinned
-          ? `${tokens.color.info.default}44`
-          : tokens.color.border.default,
-      }}
-      className="rounded-2xl border p-3 mb-2"
       testID={`community-notice-${notice.id}`}
     >
       <View className="flex-row items-center mb-1.5">
-        {notice.isPinned ? (
-          <>
-            <Icon name="pin" size="xs" tone="info" />
-            <Text
-              style={{ color: tokens.color.info.default }}
-              className="text-[11px] font-bold uppercase tracking-widest ml-1 mr-2"
-            >
-              Pinned
-            </Text>
-          </>
-        ) : null}
+        {notice.isPinned ? <StatusPill icon="pin" label="Pinned" size="sm" className="mr-2" /> : null}
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold flex-1"
@@ -498,7 +486,7 @@ export function CommunityNoticeCard({ notice }: { notice: CommunityNotice }) {
       >
         {notice.body}
       </Text>
-    </View>
+    </Card>
   );
 }
 
@@ -594,16 +582,22 @@ export function formatInitiativeDate(date: string): string {
   });
 }
 
-/** The status pill's colours, shared by the card and the detail screen. */
-export function useInitiativeStatusTone(status: CommunityInitiative['status']) {
-  const { tokens } = useTheme();
-  return status === 'Active'
-    ? { color: tokens.color.success.default, surface: tokens.color.success.surface }
-    : status === 'Planned'
-      ? { color: tokens.color.info.default, surface: tokens.color.info.surface }
-      : status === 'Cancelled'
-        ? { color: tokens.color.error.default, surface: tokens.color.error.surface }
-        : { color: tokens.color.text.placeholder, surface: tokens.color.neutral[100] };
+/**
+ * The status pill's tone, shared by the card and the detail screen (Wave 2i). Planned
+ * is not begun yet; active and completed went well; a cancelled one did not happen.
+ */
+export function initiativeStatusTone(status: CommunityInitiative['status']): StatusTone {
+  switch (status) {
+    case 'Active':
+    case 'Completed':
+      return 'positive';
+    case 'Planned':
+      return 'pending';
+    case 'Cancelled':
+      return 'negative';
+    default:
+      return 'neutral';
+  }
 }
 
 /** "3 taking part · 2 updates" — counts the server made, never a percentage. */
@@ -629,7 +623,6 @@ export function CommunityInitiativeCard({
   onPress?: () => void;
 }) {
   const { tokens } = useTheme();
-  const statusTone = useInitiativeStatusTone(initiative.status);
   const organisers = initiative.organisers.map((organiser) => organiser.displayName).join(', ');
 
   return (
@@ -654,17 +647,7 @@ export function CommunityInitiativeCard({
       testID={`community-initiative-${initiative.id}`}
     >
       <View className="flex-row items-center justify-between mb-1.5">
-        <View
-          style={{ backgroundColor: statusTone.surface }}
-          className="px-2 py-0.5 rounded-full"
-        >
-          <Text
-            style={{ color: statusTone.color }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
-            {initiative.status}
-          </Text>
-        </View>
+        <StatusPill tone={initiativeStatusTone(initiative.status)} label={initiative.status} size="sm" />
 
         {initiative.targetDate ? (
           <Text
@@ -732,12 +715,9 @@ export function CommunityReportCard({
 }) {
   const { tokens } = useTheme();
 
-  const statusTone =
-    report.status === 'Open'
-      ? { color: tokens.color.warning.default, surface: tokens.color.warning.surface }
-      : report.status === 'Escalated'
-        ? { color: tokens.color.error.default, surface: tokens.color.error.surface }
-        : { color: tokens.color.text.placeholder, surface: tokens.color.neutral[100] };
+  // An open report waits on this moderator; an escalated one waits on Diaspora; the rest are decided.
+  const statusTone: StatusTone =
+    report.status === 'Open' ? 'warning' : report.status === 'Escalated' ? 'pending' : 'neutral';
 
   const age = formatAge(report.createdAt);
 
@@ -761,17 +741,7 @@ export function CommunityReportCard({
     >
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center">
-          <View
-            style={{ backgroundColor: statusTone.surface }}
-            className="px-2 py-0.5 rounded-full"
-          >
-            <Text
-              style={{ color: statusTone.color }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              {report.status}
-            </Text>
-          </View>
+          <StatusPill tone={statusTone} label={report.status} size="sm" />
           <Text
             style={{ color: tokens.color.text.secondary }}
             className="text-[11px] font-bold uppercase tracking-wider ml-2"

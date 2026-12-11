@@ -84,12 +84,12 @@ describe('the tones carry the meaning the brief requires', () => {
   it('never presents a pending earning as a good outcome', () => {
     // §17: pending revenue must not read as money the member has.
     expect(presentEarningState('Pending').tone).toBe('warning');
-    expect(presentEarningState('Available').tone).toBe('success');
+    expect(presentEarningState('Available').tone).toBe('positive');
     expect(presentEarningState('Pending').description).toMatch(/cannot withdraw/i);
   });
 
   it('distinguishes a suspended creator from a restricted one', () => {
-    expect(presentCreatorStatus('Suspended').tone).toBe('error');
+    expect(presentCreatorStatus('Suspended').tone).toBe('negative');
     expect(presentCreatorStatus('Restricted').tone).toBe('warning');
   });
 
@@ -254,7 +254,7 @@ describe('metric change presentation', () => {
   it('reads a rise as good when higher is better', () => {
     expect(describeMetricChange(metric({ changePercentage: 12.4 }))).toEqual({
       text: '+12%',
-      tone: 'success',
+      tone: 'positive',
     });
   });
 
@@ -273,7 +273,7 @@ describe('metric change presentation', () => {
       describeMetricChange(
         metric({ key: 'reports', changePercentage: -30, higherIsBetter: false })
       )
-    ).toEqual({ text: '−30%', tone: 'success' });
+    ).toEqual({ text: '−30%', tone: 'positive' });
   });
 
   it('treats a change under half a percent as no change', () => {

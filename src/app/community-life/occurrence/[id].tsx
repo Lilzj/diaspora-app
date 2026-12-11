@@ -49,6 +49,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 
 export default function OccurrenceScreen() {
   const { showAlert } = useNotification();
@@ -178,21 +179,8 @@ export default function OccurrenceScreen() {
         />
       ) : (
         <View className="px-5 pt-4">
-          {/* Occurrence marker — the counterpart to the series badge */}
-          <View className="flex-row items-center mb-3">
-            <View
-              style={{ backgroundColor: tokens.color.info.surface }}
-              className="flex-row items-center rounded-full px-2.5 py-1"
-            >
-              <Icon name="calendar" size="xs" tone="info" />
-              <Text
-                style={{ color: tokens.color.info.default }}
-                className="text-[11px] font-bold uppercase tracking-widest ml-1"
-              >
-                One date
-              </Text>
-            </View>
-          </View>
+          {/* Occurrence marker — the counterpart to the series badge. What kind of event it is: a fact. */}
+          <StatusPill tone="neutral" icon="calendar" label="One date" className="mb-3" />
 
           <CommunityStatusPanel
             state={occurrenceState}

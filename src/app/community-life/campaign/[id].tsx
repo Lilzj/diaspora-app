@@ -373,7 +373,7 @@ export default function CampaignScreen() {
                       ? ` of ${campaign.progress.target.value.symbol ?? ''}${campaign.progress.target.value.amount.toLocaleString()}`
                       : ''
                   }, ${campaign.progress.percentage.value} per cent`}
-                  tone={campaign.status === 'GoalReached' ? 'positive' : 'progress'}
+                  tone={campaign.status === 'GoalReached' ? 'positive' : 'pending'}
                   height={10}
                 />
               ) : null}

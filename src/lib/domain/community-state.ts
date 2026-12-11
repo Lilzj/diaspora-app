@@ -40,6 +40,7 @@ import type {
   VolunteerAssignmentStatus,
 } from '@/types/community-advanced';
 import type { GivingStatus, PaymentStatus } from '@/types/financial';
+import type { StatusTone } from '@/lib/domain/status-tone';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Presentation vocabulary
@@ -52,7 +53,8 @@ import type { GivingStatus, PaymentStatus } from '@/types/financial';
  * is not decoration: §46 forbids communicating state through colour alone, and
  * a member with a colour-vision difference reads the icon and the label.
  */
-export type StateTone = 'neutral' | 'progress' | 'positive' | 'caution' | 'negative';
+/** A state's tone, in the one status vocabulary (Wave 2i). */
+export type StateTone = StatusTone;
 
 export interface StateDescriptor {
   /** Two or three words, sentence case. What the badge says. */
@@ -91,7 +93,7 @@ const MEMBERSHIP_STATES: Record<MembershipStatus, StateDescriptor> = {
   },
   Ineligible: {
     label: 'Not eligible',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'alert-circle-outline',
     detail: 'Some requirements are outstanding. They are listed below.',
     isPending: false,
@@ -107,7 +109,7 @@ const MEMBERSHIP_STATES: Record<MembershipStatus, StateDescriptor> = {
   },
   Pending: {
     label: 'Pending review',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'hourglass-outline',
     detail: 'The organisation is reviewing your application.',
     isPending: true,
@@ -131,7 +133,7 @@ const MEMBERSHIP_STATES: Record<MembershipStatus, StateDescriptor> = {
   },
   PaymentPending: {
     label: 'Confirming payment',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'sync-outline',
     detail: 'We are confirming your payment with the provider.',
     isPending: true,
@@ -155,7 +157,7 @@ const MEMBERSHIP_STATES: Record<MembershipStatus, StateDescriptor> = {
   },
   RenewalDue: {
     label: 'Renewal due',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'refresh-outline',
     detail: 'Your membership needs renewing to stay active.',
     isPending: false,
@@ -281,7 +283,7 @@ const SERIES_STATES: Record<EventSeriesStatus, StateDescriptor> = {
   },
   Paused: {
     label: 'Paused',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'pause-outline',
     detail: 'Upcoming occurrences are hidden while this is paused.',
     isPending: false,
@@ -332,7 +334,7 @@ const OCCURRENCE_STATES: Record<OccurrenceStatus, StateDescriptor> = {
   },
   Rescheduled: {
     label: 'Rescheduled',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'swap-horizontal-outline',
     detail: 'This occurrence has moved from its original date.',
     isPending: false,
@@ -379,7 +381,7 @@ const REGISTRATION_STATES: Record<RegistrationStatus, StateDescriptor> = {
   },
   Waitlisted: {
     label: 'On the waiting list',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'list-outline',
     detail: 'You will be told if a place opens up.',
     isPending: true,
@@ -447,7 +449,7 @@ export function canCancelRegistration(status: RegistrationStatus): boolean {
 const GIVING_STATES: Record<string, StateDescriptor> = {
   Pending: {
     label: 'Processing',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'sync-outline',
     detail: 'We are confirming this with the payment provider.',
     isPending: true,
@@ -551,7 +553,7 @@ const CAMPAIGN_STATES: Record<CampaignStatus, StateDescriptor> = {
   },
   PendingReview: {
     label: 'In review',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'hourglass-outline',
     detail: 'Diaspora is reviewing this campaign before it goes live.',
     isPending: true,
@@ -583,7 +585,7 @@ const CAMPAIGN_STATES: Record<CampaignStatus, StateDescriptor> = {
   },
   Paused: {
     label: 'Paused',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'pause-outline',
     detail: 'Donations are paused for now.',
     isPending: false,
@@ -599,7 +601,7 @@ const CAMPAIGN_STATES: Record<CampaignStatus, StateDescriptor> = {
   },
   DeadlineReached: {
     label: 'Deadline passed',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'time-outline',
     detail: 'The deadline for this campaign has passed.',
     isPending: false,
@@ -615,7 +617,7 @@ const CAMPAIGN_STATES: Record<CampaignStatus, StateDescriptor> = {
   },
   Refunding: {
     label: 'Refunding',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'return-down-back-outline',
     detail: 'Donations to this campaign are being refunded.',
     isPending: true,
@@ -734,7 +736,7 @@ const VOLUNTEER_APPLICATION_STATES: Record<VolunteerApplicationStatus, StateDesc
   },
   Pending: {
     label: 'Pending',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'hourglass-outline',
     detail: 'The organiser is reviewing your application.',
     isPending: true,
@@ -758,7 +760,7 @@ const VOLUNTEER_APPLICATION_STATES: Record<VolunteerApplicationStatus, StateDesc
   },
   Waitlisted: {
     label: 'Waitlisted',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'list-outline',
     detail: 'You are on the waiting list for this opportunity.',
     isPending: true,
@@ -826,7 +828,7 @@ export function canWithdrawVolunteerApplication(status: VolunteerApplicationStat
 const VOLUNTEER_ASSIGNMENT_STATES: Record<VolunteerAssignmentStatus, StateDescriptor> = {
   Assigned: {
     label: 'Assigned',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'clipboard-outline',
     detail: 'You have been assigned. Please confirm you can make it.',
     isPending: false,
@@ -858,7 +860,7 @@ const VOLUNTEER_ASSIGNMENT_STATES: Record<VolunteerAssignmentStatus, StateDescri
   },
   NoShow: {
     label: 'Did not attend',
-    tone: 'caution',
+    tone: 'warning',
     icon: 'remove-circle-outline',
     detail: 'You were not checked in for this shift.',
     isPending: false,
@@ -893,7 +895,7 @@ const POLL_STATES: Record<PollStatus, StateDescriptor> = {
   },
   Scheduled: {
     label: 'Opens soon',
-    tone: 'progress',
+    tone: 'pending',
     icon: 'time-outline',
     detail: 'This poll has not opened yet.',
     isPending: false,

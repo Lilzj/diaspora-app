@@ -21,6 +21,7 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Notice, NoticeText } from '@/components/Notice';
+import { StatusPill, STATUS_ICON_TONE } from '@/components/StatusPill';
 import { AmountDisplay } from '@/components/financial';
 import {
   formatPoints,
@@ -32,7 +33,7 @@ import {
 } from '@/lib/domain/creator-economy';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
-import { CreatorCard, CreatorProgressBar, CreatorStatusChip, useToneColours } from './CreatorPrimitives';
+import { CreatorCard, CreatorProgressBar, CreatorStatusChip } from './CreatorPrimitives';
 import type {
   CommunityGrant,
   CreatorChallenge,
@@ -52,35 +53,29 @@ import { fixedColours } from '@/design-system/tokens';
  * A points reward renders as a count with its unit, and any other kind as the
  * server's own label. It drew a money reward through `AmountDisplay` from an
  * `amount` no route sends, for a kind the platform never sets.
+ *
+ * A `StatusPill` since Wave 2i. What a programme pays is a fact with no verdict,
+ * so it is neutral: it was drawn in brand, which is kept for promoted and top
+ * creator (OD-2).
  */
 export function RewardPill({ reward }: { reward: CreatorMilestoneReward }) {
-  const colours = useToneColours('brand');
-
   return (
-    <View
-      accessible
-      accessibilityLabel={`Reward: ${reward.label}`}
-      style={{ backgroundColor: colours.bg }}
-      className="flex-row items-center self-start rounded-full px-2.5 py-1"
-    >
-      <Icon
-        name={
-          reward.kind === 'money'
-            ? 'cash-outline'
-            : reward.kind === 'badge'
-              ? 'ribbon-outline'
-              : 'sparkles-outline'
-        }
-        size="xs"
-        tone="primary"
-      />
-
-      <Text style={{ color: colours.fg }} className="text-[11px] font-bold ml-1">
-        {reward.kind === 'points' && typeof reward.points === 'number'
+    <StatusPill
+      tone="neutral"
+      label={
+        reward.kind === 'points' && typeof reward.points === 'number'
           ? formatPoints(reward.points)
-          : reward.label}
-      </Text>
-    </View>
+          : reward.label
+      }
+      icon={
+        reward.kind === 'money'
+          ? 'cash-outline'
+          : reward.kind === 'badge'
+            ? 'ribbon-outline'
+            : 'sparkles-outline'
+      }
+      accessibilityLabel={`Reward: ${reward.label}`}
+    />
   );
 }
 
@@ -145,7 +140,7 @@ export function MilestoneCard({
           <CreatorProgressBar
             progress={milestone.progress}
             subject={milestone.title}
-            tone={isClaimable ? 'success' : 'brand'}
+            tone={isClaimable ? 'positive' : 'brand'}
           />
         </View>
       ) : null}
@@ -270,7 +265,7 @@ export function ChallengeCard({
           <CreatorProgressBar
             progress={challenge.progress}
             subject={challenge.title}
-            tone={challenge.state === 'Completed' || challenge.state === 'Claimed' ? 'success' : 'brand'}
+            tone={challenge.state === 'Completed' || challenge.state === 'Claimed' ? 'positive' : 'brand'}
           />
         </View>
       ) : null}
@@ -318,7 +313,6 @@ export function ChallengeTaskRow({
   onAction?: (route: string) => void;
 }) {
   const { tokens } = useTheme();
-  const colours = useToneColours(task.isComplete ? 'success' : 'neutral');
 
   return (
     <View
@@ -329,11 +323,13 @@ export function ChallengeTaskRow({
       style={{ borderBottomColor: tokens.color.border.default }}
       className="flex-row items-start border-b py-3"
     >
-      <View
-        style={{ backgroundColor: colours.bg }}
-        className="w-6 h-6 rounded-full items-center justify-center mr-3 mt-0.5"
-      >
-        <Icon name={task.isComplete ? 'checkmark' : 'ellipse-outline'} size="xs" tone={task.isComplete ? 'success' : 'secondary'} />
+      {/* A neutral disc: the tone is the icon's (Wave 2i). */}
+      <View className="w-6 h-6 rounded-full items-center justify-center mr-3 mt-0.5 bg-surface-muted">
+        <Icon
+          name={task.isComplete ? 'checkmark' : 'ellipse-outline'}
+          size="xs"
+          tone={STATUS_ICON_TONE[task.isComplete ? 'positive' : 'neutral']}
+        />
       </View>
 
       <View className="flex-1">

@@ -43,6 +43,7 @@ import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { StatusPill } from '@/components/StatusPill';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import {
@@ -482,15 +483,14 @@ function ApplicantRow({
               {applicantLabel(application)}
             </Text>
             {application.applicantIsVerified === true ? (
-              <View
+              <StatusPill
+                tone="positive"
+                label="Verified"
+                icon="checkmark-circle"
+                size="sm"
                 accessibilityLabel="Verified account"
-                className="ml-2 flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted"
-              >
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-                <Text className="text-[11px] font-bold uppercase text-success-default">
-                  Verified
-                </Text>
-              </View>
+                className="ml-2 self-center"
+              />
             ) : null}
           </View>
           {application.candidateHeadline ? (
@@ -503,11 +503,7 @@ function ApplicantRow({
           </Text>
         </View>
 
-        {!application.hasBeenViewed ? (
-          <View className="px-2 py-1 rounded-full bg-surface-muted">
-            <Text className="text-[11px] font-bold uppercase text-warning-default">New</Text>
-          </View>
-        ) : null}
+        {!application.hasBeenViewed ? <StatusPill tone="warning" label="New" size="sm" /> : null}
       </View>
 
       {/* `daysWaiting` is null once decided, so this line is about people still

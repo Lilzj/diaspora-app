@@ -12,6 +12,7 @@ import {
 } from '@/store/location';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { StatusPill } from '@/components/StatusPill';
 import { resolveAddress, suggestAddresses, type AddressSuggestion } from '@/lib/maps/address-search';
 import { newIdempotencyKey } from '@/lib/domain/idempotency';
 import { countryByCode } from '@/lib/platform/calling-code';
@@ -224,10 +225,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                 </Text>
               </View>
             </View>
-            <View className="bg-surface-muted px-2.5 py-1 rounded-full flex-row items-center">
-              <View className="w-1.5 h-1.5 bg-success-default rounded-full mr-1.5" />
-              <Text className="text-[11px] font-bold text-success-default uppercase">ACTIVE</Text>
-            </View>
+            <StatusPill tone="positive" label="Active" className="self-center" />
           </Card>
 
           {/* Auto-detect & Travel Mode actions */}

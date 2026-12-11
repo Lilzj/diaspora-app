@@ -105,7 +105,7 @@ describe('§62 · status is carried by words, not by colour', () => {
     // the feature.
     const presentation = AUTOMATION_RUN_PRESENTATION.SKIPPED;
 
-    expect(presentation.tone).not.toBe('critical');
+    expect(presentation.tone).not.toBe('negative');
     expect(presentation.description).not.toMatch(/fail|error|wrong/i);
   });
 });

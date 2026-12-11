@@ -16,7 +16,6 @@ export {
 export type { CreatorGapNoticeProps } from './CreatorGapNotice';
 
 export {
-  useToneColours,
   CreatorStatusChip,
   StatTile,
   CreatorProgressBar,

@@ -25,7 +25,7 @@
 import React from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { useTheme } from '@/design-system';
+import { useSchemeColours, useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
 import { useMediaAsset } from '@/hooks/media';
 import { Button } from '@/components/Button';
@@ -35,8 +35,9 @@ import type { StateDescriptor, StateTone } from '@/lib/domain/community-state';
 import type { Money } from '@/types/financial';
 import type { Sourced } from '@/types/community-advanced';
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
-import { Icon, type IconTone } from '@/components/Icon';
+import { Icon, iconToneColour, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { STATUS_ICON_TONE, STATUS_TEXT, StatusPill } from '@/components/StatusPill';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Media
@@ -105,40 +106,13 @@ export function CommunityCover({
 // Status
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Maps a tone to a foreground and a surface. One place, so the two agree. */
-export function useToneColours(tone: StateTone): { fg: string; bg: string } {
-  const { tokens } = useTheme();
-
-  switch (tone) {
-    case 'positive':
-      return { fg: tokens.color.success.default, bg: tokens.color.success.surface };
-    case 'caution':
-      return { fg: tokens.color.warning.default, bg: tokens.color.warning.surface };
-    case 'negative':
-      return { fg: tokens.color.error.default, bg: tokens.color.error.surface };
-    case 'progress':
-      return { fg: tokens.color.info.default, bg: tokens.color.info.surface };
-    default:
-      return { fg: tokens.color.text.secondary, bg: tokens.color.surface.elevated };
-  }
-}
-
-/** The icon's tone for each state tone: the role of the `fg` its words are drawn in. */
-const STATE_ICON_TONE: Record<StateTone, IconTone> = {
-  positive: 'success',
-  caution: 'warning',
-  negative: 'error',
-  progress: 'info',
-  neutral: 'secondary',
-};
-
 /**
  * A lifecycle state, rendered.
  *
- * The icon is not decoration and is deliberately not `accessibilityElementsHidden`
- * as a group: the whole badge is one accessible element whose label is the
- * state's own words, so a screen reader says "Pending review" rather than
- * "image, Pending review".
+ * Drawn by `StatusPill` since Wave 2i (VI-064), in the state's own tone, icon
+ * and words. The icon is not decoration: the whole badge is one accessible
+ * element whose label is the state's own words, so a screen reader says
+ * "Pending review" rather than "image, Pending review".
  */
 export function CommunityStatusBadge({
   state,
@@ -147,29 +121,22 @@ export function CommunityStatusBadge({
   state: StateDescriptor;
   size?: 'small' | 'medium';
 }) {
-  const { fg, bg } = useToneColours(state.tone);
-  const isSmall = size === 'small';
-
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={state.label}
-      style={{ backgroundColor: bg }}
-      className={`flex-row items-center self-start rounded-full ${isSmall ? 'px-2 py-0.5' : 'px-2.5 py-1'}`}
-    >
-      <Icon name={state.icon as never} size="xs" tone={STATE_ICON_TONE[state.tone]} />
-      <Text
-        style={{ color: fg }}
-        className={`${isSmall ? 'text-[11px]' : 'text-[11px]'} font-bold uppercase tracking-widest ml-1`}
-      >
-        {state.label}
-      </Text>
-    </View>
+    <StatusPill
+      tone={state.tone}
+      icon={state.icon as IconName}
+      label={state.label}
+      size={size === 'small' ? 'sm' : 'md'}
+    />
   );
 }
 
-/** The badge plus its sentence, for a detail screen. */
+/**
+ * The badge plus its sentence, for a detail screen.
+ *
+ * A neutral panel since Wave 2i: the state's colour is in its icon and its
+ * words, never the fill, which stayed pale in dark mode (November UAT).
+ */
 export function CommunityStatusPanel({
   state,
   extra,
@@ -178,19 +145,17 @@ export function CommunityStatusPanel({
   extra?: string | null;
 }) {
   const { tokens } = useTheme();
-  const { fg, bg } = useToneColours(state.tone);
 
   return (
-    <View
-      style={{ backgroundColor: bg, borderColor: `${fg}33` }}
-      className="rounded-2xl border p-4"
+    <Card
+      variant="inset"
       accessible
       accessibilityRole="text"
       accessibilityLabel={`${state.label}. ${state.detail}${extra ? ` ${extra}` : ''}`}
     >
       <View className="flex-row items-center mb-1.5">
-        <Icon name={state.icon as never} size="xs" tone={STATE_ICON_TONE[state.tone]} />
-        <Text style={{ color: fg }} className="text-[11px] font-bold uppercase tracking-widest ml-1.5">
+        <Icon name={state.icon as IconName} size="xs" tone={STATUS_ICON_TONE[state.tone]} />
+        <Text className={`text-[11px] font-bold uppercase tracking-widest ml-1.5 ${STATUS_TEXT[state.tone]}`}>
           {state.label}
         </Text>
       </View>
@@ -210,7 +175,7 @@ export function CommunityStatusPanel({
           {extra}
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -229,6 +194,8 @@ export function CommunityStatusPanel({
  * The percentage is **passed in**, never computed here from a raised and a
  * target. §24 and §17: the server does the arithmetic, and a component that
  * divided two `Money` values would be the client inventing a financial figure.
+ *
+ * The bar is drawn in its tone's colour from `StatusPill`'s one tone map.
  */
 export function ProgressBar({
   percentage,
@@ -243,7 +210,7 @@ export function ProgressBar({
   height?: number;
 }) {
   const { tokens } = useTheme();
-  const { fg } = useToneColours(tone);
+  const fill = iconToneColour(useSchemeColours(), STATUS_ICON_TONE[tone]);
   const clamped = Math.max(0, Math.min(100, percentage));
 
   return (
@@ -261,7 +228,7 @@ export function ProgressBar({
     >
       <View
         style={{
-          backgroundColor: fg,
+          backgroundColor: fill,
           width: `${clamped}%`,
           height: '100%',
           borderRadius: height / 2,

@@ -521,13 +521,13 @@ export default function CreatorStudioScreen() {
             <CreatorSection title="Quick actions" subtitle="The things creators do most">
               <View className="flex-row flex-wrap -mx-1">
                 {[
-                  { icon: 'create-outline', label: 'Write a guide', route: '/guide/create', tone: 'brand' as const },
-                  { icon: 'megaphone-outline', label: 'Post update', route: '/update/create', tone: 'info' as const },
-                  { icon: 'calendar-outline', label: 'Host event', route: '/community-life/event/create', tone: 'info' as const },
+                  { icon: 'create-outline', label: 'Write a guide', route: '/guide/create', tone: 'neutral' as const },
+                  { icon: 'megaphone-outline', label: 'Post update', route: '/update/create', tone: 'pending' as const },
+                  { icon: 'calendar-outline', label: 'Host event', route: '/community-life/event/create', tone: 'pending' as const },
                   { icon: 'stats-chart-outline', label: 'Analytics', route: '/creator/analytics', tone: 'neutral' as const },
-                  { icon: 'wallet-outline', label: 'Revenue', route: '/creator/revenue', tone: 'success' as const },
-                  { icon: 'school-outline', label: 'Academy', route: '/creator/academy', tone: 'brand' as const },
-                  { icon: 'people-outline', label: 'Invite', route: '/creator/referrals', tone: 'info' as const },
+                  { icon: 'wallet-outline', label: 'Revenue', route: '/creator/revenue', tone: 'positive' as const },
+                  { icon: 'school-outline', label: 'Academy', route: '/creator/academy', tone: 'neutral' as const },
+                  { icon: 'people-outline', label: 'Invite', route: '/creator/referrals', tone: 'pending' as const },
                   // Was `/creator/content`, a third surface for published work
                   // that redirects here now. The tile keeps its place and its
                   // label, and scrolls to the Workspace section rather than

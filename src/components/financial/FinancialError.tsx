@@ -23,36 +23,36 @@ import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
+import { STATUS_ICON_TONE, type StatusTone } from '@/components/StatusPill';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { BACKEND_GAPS, type BackendGapId } from '@/config/financial-gaps';
 import { Icon, type IconName } from '@/components/Icon';
+import { STATUS_NOTICE_TONE } from './StatusBadge';
 
-function iconFor(error: FinancialError): { name: IconName; tone: 'error' | 'warning' | 'info' } {
+/**
+ * A failure's icon, and its tone in the one status vocabulary: `negative` for a
+ * fault, `warning` for one to wait out, `pending` for one that only informs
+ * (signed out, not allowed, not found).
+ */
+function iconFor(error: FinancialError): { name: IconName; tone: StatusTone } {
   switch (error.kind) {
     case 'offline':
     case 'network':
     case 'timeout':
       return { name: 'cloud-offline-outline', tone: 'warning' };
     case 'unauthenticated':
-      return { name: 'log-in-outline', tone: 'info' };
+      return { name: 'log-in-outline', tone: 'pending' };
     case 'forbidden':
-      return { name: 'lock-closed-outline', tone: 'info' };
+      return { name: 'lock-closed-outline', tone: 'pending' };
     case 'unavailable':
       return { name: 'construct-outline', tone: 'warning' };
     case 'rateLimited':
       return { name: 'hourglass-outline', tone: 'warning' };
     case 'notFound':
-      return { name: 'help-circle-outline', tone: 'info' };
+      return { name: 'help-circle-outline', tone: 'pending' };
     default:
-      return { name: 'alert-circle-outline', tone: 'error' };
+      return { name: 'alert-circle-outline', tone: 'negative' };
   }
-}
-
-function useToneColours(tone: 'error' | 'warning' | 'info') {
-  const { tokens } = useTheme();
-  if (tone === 'warning') return { fg: tokens.color.warning.default, bg: tokens.color.warning.surface };
-  if (tone === 'info') return { fg: tokens.color.info.default, bg: tokens.color.info.surface };
-  return { fg: tokens.color.error.default, bg: tokens.color.error.surface };
 }
 
 interface ErrorProps {
@@ -85,16 +85,12 @@ function resolveAction(error: FinancialError, onRetry?: () => void): { label: st
 export function FinancialErrorView({ error, onRetry, action }: ErrorProps) {
   const { tokens } = useTheme();
   const { name, tone } = iconFor(error);
-  const { bg } = useToneColours(tone);
   const resolved = action ?? resolveAction(error, onRetry);
 
   return (
     <View className="flex-1 items-center justify-center px-8 py-12">
-      <View
-        style={{ backgroundColor: bg }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-5"
-      >
-        <Icon name={name} size="lg" tone={tone} />
+      <View className="w-16 h-16 rounded-full bg-surface-muted items-center justify-center mb-5">
+        <Icon name={name} size="lg" tone={STATUS_ICON_TONE[tone]} />
       </View>
 
       <Text
@@ -134,7 +130,7 @@ export function FinancialErrorInline({ error, onRetry, action }: ErrorProps) {
 
   return (
     <Notice
-      tone={tone}
+      tone={STATUS_NOTICE_TONE[tone]}
       icon={name}
       title={error.message}
       accessibilityLabel={`${error.message}${error.hint ? `. ${error.hint}` : ''}`}

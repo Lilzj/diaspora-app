@@ -40,6 +40,7 @@ import { useBookmark, useReact } from '@/hooks/community-social';
 import type { CommunityPost, CommunityReactionKey } from '@/types/community-social';
 
 import { Icon } from '@/components/Icon';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { PollBlock } from './PollBlock';
 import { ReactionBar } from './ReactionBar';
 import {
@@ -47,11 +48,16 @@ import {
   categoryLabel,
   isUrgencyWorthBadging,
   relativeTime,
-  urgencyStyle,
   visibilityLabel,
   humanise,
 } from './labels';
 import { Card } from '@/components/Card';
+
+/**
+ * An urgency's tone (Wave 2i): an emergency is the critical level, urgent needs the
+ * member's attention, and anything else is a plain fact. `normal` draws no badge.
+ */
+const URGENCY_TONE: Record<string, StatusTone> = { emergency: 'negative', urgent: 'warning' };
 
 interface CommunityPostCardProps {
   post: CommunityPost;
@@ -80,8 +86,6 @@ export function CommunityPostCard({
 }: CommunityPostCardProps) {
   const reactions = useReact({ contentType: 'post', contentId: post.postId });
   const bookmarks = useBookmark({ contentType: 'post', contentId: post.postId });
-
-  const urgency = urgencyStyle(post.urgency);
 
   const react = useCallback(
     async (key: CommunityReactionKey, on: boolean) => {
@@ -139,14 +143,11 @@ export function CommunityPostCard({
         </View>
 
         {isUrgencyWorthBadging(post.urgency) ? (
-          <View
-            className="px-2 py-0.5 rounded-full border"
-            style={{ backgroundColor: urgency.background, borderColor: urgency.border }}
-          >
-            <Text className="text-[11px] font-bold tracking-wider" style={{ color: urgency.text }}>
-              {humanise(post.urgency ?? '').toUpperCase()}
-            </Text>
-          </View>
+          <StatusPill
+            tone={URGENCY_TONE[post.urgency ?? ''] ?? 'neutral'}
+            label={humanise(post.urgency ?? '')}
+            size="sm"
+          />
         ) : null}
       </View>
 

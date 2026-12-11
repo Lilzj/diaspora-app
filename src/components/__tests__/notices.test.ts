@@ -7,8 +7,8 @@
  * builds most ended in an internal code such as `FRONTEND-PHASE16-GAP-008`
  * (VI-069). This guard holds four things:
  *
- * 1. A panel with a status fill is a `Notice`. A pill or an icon disc keeps its
- *    tint: those are `StatusPill`'s and `EmptyState`'s, in their own PRs.
+ * 1. A panel with a status fill is a `Notice`. A pill is `StatusPill`'s
+ *    (`status-pills.test.ts`), and an icon disc is `EmptyState`'s, in its own PR.
  * 2. A panel does not borrow a status colour for its edge either: an alert is
  *    a `Notice`, not a card with a red outline.
  * 3. No gap code reaches the screen, in text or in what a screen reader says.
@@ -289,7 +289,7 @@ describe('notices', () => {
     expect(one('<View className="rounded-2xl border border-error-default/30 bg-surface-card p-4" />').panels).toHaveLength(1);
     expect(one('<Card style={{ borderColor: tokens.color.warning.default }} />').panels).toHaveLength(1);
     expect(one('<View style={{ backgroundColor: tokens.color.surface.elevated, borderColor: tokens.color.primary[500] }} className="rounded-2xl border px-4 py-3" />').panels).toHaveLength(1);
-    // A pill and an icon disc keep their tints: StatusPill and EmptyState take them.
+    // A pill is StatusPill's (status-pills.test.ts) and an icon disc is EmptyState's: not notices.
     expect(one('<View className="rounded-full bg-warning-default/10 px-2 py-0.5" />').panels).toHaveLength(0);
     expect(one('<View className="w-12 h-12 rounded-xl bg-info-default/10" />').panels).toHaveLength(0);
     expect(one('<View className="rounded-2xl bg-surface-card p-4" />').panels).toHaveLength(0);

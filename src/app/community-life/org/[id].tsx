@@ -30,6 +30,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { deleteOrganization, fetchEvents, fetchOrganizationWire } from '@/lib/api/community-life-api';
 import { Card } from '@/components/Card';
+import { StatusPill } from '@/components/StatusPill';
 
 /**
  * Where the platform serves a media item's bytes.
@@ -689,12 +690,7 @@ export default function OrgProfileScreen() {
             <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded">
               {org.organizationTypeName ?? org.organizationTypeKey}
             </Text>
-            {org.isVerified && (
-              <View className="bg-surface-muted px-2.5 py-0.5 rounded flex-row items-center gap-0.5 border border-subtle">
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-                <Text className="text-[11px] font-bold text-success-default uppercase">Verified Hub</Text>
-              </View>
-            )}
+            {org.isVerified && <StatusPill tone="positive" icon="checkmark-circle" label="Verified hub" size="sm" />}
           </View>
 
           <Text className="text-xl font-bold text-content-primary leading-snug">{org.name}</Text>

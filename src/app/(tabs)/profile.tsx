@@ -9,6 +9,7 @@ import { useMyReputation } from '@/hooks/trust';
 import { Avatar } from '@/components/Avatar';
 import { ReputationBadge } from '@/components/ReputationBadge';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { useExploreStore } from '@/store/explore';
 import { Card } from '@/components/Card';
 
@@ -88,10 +89,7 @@ export default function ProfileScreen() {
               {user?.fullName ?? 'Your profile'}
             </Text>
             {isVerifiedMember ? (
-              <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded">
-                <Icon name="checkmark-circle" size="xs" tone="success" />
-                <Text className="text-xs text-success-default font-bold">VERIFIED</Text>
-              </View>
+              <StatusPill tone="positive" label="Verified" icon="checkmark-circle" className="self-center" />
             ) : null}
           </View>
 

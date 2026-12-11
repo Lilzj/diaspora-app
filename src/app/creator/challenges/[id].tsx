@@ -195,7 +195,7 @@ export default function ChallengeDetailScreen() {
                   subject={challenge.title}
                   tone={
                     challenge.state === 'Completed' || challenge.state === 'Claimed'
-                      ? 'success'
+                      ? 'positive'
                       : 'brand'
                   }
                 />

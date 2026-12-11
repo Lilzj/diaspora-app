@@ -28,12 +28,21 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 
 const PRIORITY_ORDER: Record<CommunityGapPriority, number> = {
   critical: 0,
   high: 1,
   medium: 2,
   low: 3,
+};
+
+/** Critical is the gravest level; high needs attention; medium and low are plain facts. */
+const PRIORITY_TONE: Record<CommunityGapPriority, StatusTone> = {
+  critical: 'negative',
+  high: 'warning',
+  medium: 'neutral',
+  low: 'neutral',
 };
 
 export default function MultiCommunityGapsScreen() {
@@ -155,15 +164,6 @@ function GapCard({
 }) {
   const { tokens } = useTheme();
 
-  const priorityTone =
-    gap.priority === 'critical'
-      ? { color: tokens.color.error.default, surface: tokens.color.error.surface }
-      : gap.priority === 'high'
-        ? { color: tokens.color.warning.default, surface: tokens.color.warning.surface }
-        : gap.priority === 'medium'
-          ? { color: tokens.color.info.default, surface: tokens.color.info.surface }
-          : { color: tokens.color.text.placeholder, surface: tokens.color.neutral[100] };
-
   return (
     <Card
       padding="sm"
@@ -178,14 +178,7 @@ function GapCard({
       testID={`gap-card-${gap.id}`}
     >
       <View className="flex-row items-center mb-1.5">
-        <View style={{ backgroundColor: priorityTone.surface }} className="px-2 py-0.5 rounded-full">
-          <Text
-            style={{ color: priorityTone.color }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
-            {gap.priority}
-          </Text>
-        </View>
+        <StatusPill tone={PRIORITY_TONE[gap.priority]} label={gap.priority} size="sm" />
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold ml-2 flex-1"

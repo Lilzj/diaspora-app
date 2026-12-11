@@ -16,6 +16,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/design-system';
+import { STATUS_TEXT } from '../StatusPill';
 import { UpdateCard } from '../UpdateCard';
 import type { UpdateSummary } from '@/types/update';
 import type { ReactionSummaryResponse } from '@/types/community-social';
@@ -303,5 +304,30 @@ describe('vocabulary the wire actually speaks', () => {
   it('survives a verification status this build has never met', () => {
     renderCard(anUpdate({ verificationStatus: 'quarantined' as never }));
     expect(screen.getByText(/Police checkpoint/)).toBeTruthy();
+  });
+});
+
+/**
+ * The urgency is a status pill, in one tone map with every other status (visual
+ * audit, Wave 2i). Its solid red, amber, blue and grey fills are gone: only an
+ * emergency is drawn as a danger, and a normal alert is a plain fact.
+ */
+describe('the urgency pill', () => {
+  it.each([
+    ['emergency', 'Emergency', 'negative'],
+    ['urgent', 'Urgent', 'warning'],
+    ['normal', 'Normal', 'neutral'],
+    ['low', 'Low', 'neutral'],
+  ] as const)('says a %s alert is "%s", in the %s tone', (urgency, label, tone) => {
+    renderCard(anUpdate({ urgency }));
+
+    expect(screen.getByLabelText(label)).toBeTruthy();
+    expect(String(screen.getByText(label).props.className)).toContain(STATUS_TEXT[tone]);
+  });
+
+  it('draws an urgency this build has never met as a normal one', () => {
+    renderCard(anUpdate({ urgency: 'catastrophic' as never }));
+
+    expect(String(screen.getByText('Normal').props.className)).toContain(STATUS_TEXT.neutral);
   });
 });

@@ -81,6 +81,7 @@ function InvoiceCardRow({ row }: { row: InvoiceRow }) {
           invoice.issuedAt
         ).toLocaleDateString()} · ${pricing.format(invoice.total)}`}
         marker={invoice.status === 'Paid' ? undefined : status.label}
+        markerTone={status.tone}
         onPress={() => router.push(`/monetization/invoices/${invoice.invoiceId}`)}
         isLast={row.last}
       />

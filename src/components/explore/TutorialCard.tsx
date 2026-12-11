@@ -4,6 +4,7 @@ import { useExploreStore } from '@/store/explore';
 import { Tutorial } from '@/types/explore';
 import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { fixedColours } from '@/design-system';
 import { Card } from '@/components/Card';
 
@@ -127,12 +128,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
       <View className="flex-1 mr-4">
         {/* Top Badging row */}
         <View className="flex-row items-center gap-1.5 mb-1.5">
-          {isCompleted && (
-            <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded">
-              <Icon name="checkmark-circle" size="xs" tone="success" />
-              <Text className="text-[11px] text-success-default font-bold">COMPLETED</Text>
-            </View>
-          )}
+          {isCompleted && <StatusPill tone="positive" label="Completed" icon="checkmark-circle" size="sm" />}
           <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
             <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
           </View>
