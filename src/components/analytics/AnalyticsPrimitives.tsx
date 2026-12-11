@@ -30,8 +30,8 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { useTheme } from '@/design-system';
-import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { EmptyState } from '@/components/EmptyState';
 import { ListEmpty } from '@/components/ListState';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -272,39 +272,19 @@ export function AnalyticsRefusal({
   action?: 'upgrade' | 'sign-in';
   onAction?: () => void;
 }) {
-  const { tokens } = useTheme();
-
   const actionLabel =
     action === 'upgrade' ? 'See plans' : action === 'sign-in' ? 'Sign in' : null;
 
+  // The refusal is the whole screen (`AnalyticsScreen` draws it under the header
+  // and nothing else), and this step is its one way forward: primary (OD-2).
   return (
-    <View className="flex-1 items-center justify-center px-8 py-16">
-      <View
-        style={{ backgroundColor: tokens.color.neutral[100] }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-4"
-      >
-        <Icon name="lock-closed-outline" size="md" tone="muted" />
-      </View>
-
-      <Text
-        accessibilityRole="header"
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold tracking-tight text-center"
-      >
-        Not available to you
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.placeholder }}
-        className="text-xs font-semibold text-center mt-2 leading-relaxed"
-      >
-        {detail}
-      </Text>
-
-      {actionLabel && onAction ? (
-        <Button label={actionLabel} fullWidth={false} onPress={onAction} className="mt-6" />
-      ) : null}
-    </View>
+    <EmptyState
+      layout="screen"
+      icon="lock-closed-outline"
+      title="Not available to you"
+      message={detail}
+      actions={[actionLabel && onAction ? { label: actionLabel, onPress: onAction, primary: true } : null]}
+    />
   );
 }
 

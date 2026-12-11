@@ -39,6 +39,7 @@ import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { COMMUNITY_GAPS, areCommunityGapsEnabled } from '@/config/community-gaps';
 import type { DataSource, Sourced } from '@/types/community-advanced';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Notice, NoticeText } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
@@ -215,7 +216,6 @@ export function SourcedValue<T>({
  * ticket.
  */
 export function CommunityGapUnavailable({ gapKey }: { gapKey: string }) {
-  const { tokens } = useTheme();
   const gap = COMMUNITY_GAPS[gapKey];
   // A capability the backend serves is not a gap, whatever the build flag
   // says. Without this a release build draws a dead end over a working
@@ -225,29 +225,12 @@ export function CommunityGapUnavailable({ gapKey }: { gapKey: string }) {
 
 
   return (
-    <View className="flex-1 items-center justify-center px-8 py-16">
-      <View
-        style={{ backgroundColor: tokens.color.surface.elevated }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-4"
-      >
-        <Icon name="construct-outline" size="lg" tone="muted" />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold tracking-tight text-center"
-        accessibilityRole="header"
-      >
-        {gap?.title ?? 'Not available yet'}
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.placeholder }}
-        className="text-xs font-semibold text-center mt-2 leading-relaxed"
-      >
-        Diaspora cannot do this yet. We will let you know as soon as it arrives.
-      </Text>
-    </View>
+    <EmptyState
+      layout="screen"
+      icon="construct-outline"
+      title={gap?.title ?? 'Not available yet'}
+      message="Diaspora cannot do this yet. We will let you know as soon as it arrives."
+    />
   );
 }
 

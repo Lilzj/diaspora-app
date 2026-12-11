@@ -97,10 +97,12 @@ export default function EditEventScreen() {
     return (
       <Frame>
         <EmptyState
+          layout="screen"
+          alert={!notFound}
           icon={notFound ? 'search' : 'cloud-offline-outline'}
           title={notFound ? 'Event not found' : 'Could not open this event'}
-          description={notFound ? 'This event is not there any more.' : editErrorMessage(query.error)}
-          action={notFound ? undefined : <Button label="Try again" onPress={() => void query.refetch()} />}
+          message={notFound ? 'This event is not there any more.' : editErrorMessage(query.error)}
+          actions={notFound ? undefined : [{ label: 'Try again', onPress: () => void query.refetch() }]}
         />
       </Frame>
     );
@@ -112,7 +114,12 @@ export default function EditEventScreen() {
   if (!isOrganiser) {
     return (
       <Frame>
-        <EmptyState icon="lock-closed-outline" title="You can only edit your own events" description="This event is organised by someone else." />
+        <EmptyState
+          layout="screen"
+          icon="lock-closed-outline"
+          title="You can only edit your own events"
+          message="This event is organised by someone else."
+        />
       </Frame>
     );
   }
@@ -121,7 +128,7 @@ export default function EditEventScreen() {
   if (locked) {
     return (
       <Frame>
-        <EmptyState icon="calendar-outline" title="This event cannot be edited" description={locked} />
+        <EmptyState layout="screen" icon="calendar-outline" title="This event cannot be edited" message={locked} />
       </Frame>
     );
   }

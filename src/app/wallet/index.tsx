@@ -23,7 +23,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
-import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { useTheme } from '@/design-system';
 import {
   AccessGate,
@@ -52,7 +52,7 @@ import { presentSubscriptionStatus, presentWalletStatus } from '@/lib/domain/fin
 import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 
@@ -448,44 +448,17 @@ function WalletLink({ icon, label, onPress }: { icon: IconName; label: string; o
  * B15 opens a financial identity when Trust approves a verification. Before
  * that, `GET /wallets/me` answers with an empty array, and the honest rendering
  * says the wallet does not exist yet rather than showing a zero balance.
+ *
+ * It stands where the balance would, and the hub's other actions still work
+ * below it, so its step is outlined rather than the screen's primary action.
  */
 function NoWalletYet() {
-  const { tokens } = useTheme();
-
   return (
-    <Card
-      padding="xl"
-      className="items-center"
-      accessible
-      accessibilityLabel="You do not have a Diaspora wallet yet. One opens automatically once your verification is approved."
-    >
-      <View
-        style={{ backgroundColor: tokens.color.info.surface }}
-        className="w-14 h-14 rounded-full items-center justify-center mb-4"
-      >
-        <Icon name="wallet-outline" size="lg" tone="info" />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold text-center tracking-tight mb-2"
-      >
-        Your wallet opens after verification
-      </Text>
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-xs font-medium text-center leading-relaxed"
-      >
-        Once your Diaspora verification is approved, a wallet is created for you automatically. There is
-        nothing to set up.
-      </Text>
-
-      <Button
-        label="Start verification"
-        fullWidth={false}
-        className="mt-5"
-        onPress={() => router.push('/verification/diaspora')}
-      />
-    </Card>
+    <EmptyState
+      icon="wallet-outline"
+      title="Your wallet opens after verification"
+      message="Once your Diaspora verification is approved, a wallet is created for you automatically. There is nothing to set up."
+      actions={[{ label: 'Start verification', onPress: () => router.push('/verification/diaspora') }]}
+    />
   );
 }

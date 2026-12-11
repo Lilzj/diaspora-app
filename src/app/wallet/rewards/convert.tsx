@@ -24,6 +24,7 @@ import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
@@ -218,40 +219,33 @@ export default function ConvertRewardsScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Convert points" showBack />
-        <View className="flex-1 items-center justify-center px-8">
-          <Icon name="swap-horizontal-outline" size="xl" tone="muted" />
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-base font-bold tracking-tight mt-4 text-center"
-          >
-            You cannot convert points right now
-          </Text>
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-xs font-semibold mt-2 text-center leading-relaxed"
-          >
-            {/*
-              The server's sentence where it sent one; a bare code goes through
-              the one shared map in lib/reward-conversion-text.ts, and is never
-              shown as a code. This screen kept a table of its own, keyed on a
-              code the server never sends.
-            */}
-            {conversionReasonText(policy.ineligibleReason)}
-          </Text>
-          {/*
-            A hold is the one refusal a member can ask about (RWD-14, CS-4a): an
-            appeal of their own hold, which an approval lifts. Every other
-            refusal is the member's to change or the deployment's.
-          */}
-          {isRewardHold(policy.ineligibleCode) && memberId ? (
-            <Button
-              label="Ask for a review"
-              fullWidth={false}
-              className="mt-5"
-              onPress={() => router.push(rewardHoldReviewRoute(memberId))}
-            />
-          ) : null}
-        </View>
+        {/*
+          The server's sentence where it sent one; a bare code goes through
+          the one shared map in lib/reward-conversion-text.ts, and is never
+          shown as a code. This screen kept a table of its own, keyed on a
+          code the server never sends.
+
+          A hold is the one refusal a member can ask about (RWD-14, CS-4a): an
+          appeal of their own hold, which an approval lifts. Every other
+          refusal is the member's to change or the deployment's. The refusal
+          is all the screen shows, so asking is its one way forward, and its
+          primary action (OD-2).
+        */}
+        <EmptyState
+          layout="screen"
+          icon="swap-horizontal-outline"
+          title="You cannot convert points right now"
+          message={conversionReasonText(policy.ineligibleReason)}
+          actions={[
+            isRewardHold(policy.ineligibleCode) && memberId
+              ? {
+                  label: 'Ask for a review',
+                  primary: true,
+                  onPress: () => router.push(rewardHoldReviewRoute(memberId)),
+                }
+              : null,
+          ]}
+        />
       </SafeAreaView>
     );
   }

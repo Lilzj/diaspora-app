@@ -1,20 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Icon, type IconName } from './Icon';
+import { ActivityIndicator, View } from 'react-native';
+import { EmptyState, type EmptyStateAction } from './EmptyState';
+import { type IconName } from './Icon';
 
-import { Button } from '@/components/Button';
-import { useTheme } from '@/design-system';
 import { palettes } from '@/design-system/tokens';
-
-/**
- * Title and sentence read out as one. A title that already ends a sentence is not
- * given a second full stop: "Your invoices could not be loaded.. Check your
- * connection" is what a screen reader said until it was.
- */
-function spoken(title: string, message?: string | null): string {
-  if (!message) return title;
-  return /[.!?…]$/.test(title) ? `${title} ${message}` : `${title}. ${message}`;
-}
 
 /** Something a list says in place of its rows, in the screen's own words. */
 export interface ListMessage {
@@ -23,63 +12,25 @@ export interface ListMessage {
   title: string;
   /** The sentence under the title. For an error, the server's own where it gave one. */
   message?: string | null;
-  /** A next step: "Post a job", "Clear filters". */
-  action?: { label: string; onPress: () => void };
+  /** A next step: "Post a job", "Clear filters". Outlined unless it is the screen's one primary action. */
+  action?: EmptyStateAction;
   /** For a test that finds this message by id, as the area components it replaces were found. */
   testID?: string;
 }
 
 /**
- * An empty list, said in the screen's words.
- *
- * The look the community, creator and analytics areas had each arrived at on
- * their own: a glyph in a soft circle, a short heavy title, one sentence, and
- * a next step where there is one. Read out as one sentence, title and body.
+ * An empty list, said in the screen's words, drawn by `EmptyState`: a glyph in
+ * a neutral disc, a title, one sentence, and a next step where there is one.
+ * Title and sentence are read out as one.
  */
 export function ListEmpty({ icon = 'albums-outline', title, message, action, testID }: ListMessage) {
-  const { tokens } = useTheme();
-
-  return (
-    <View className="items-center px-8 py-12">
-      {/* One sentence to a screen reader; the action below stays reachable on its own. */}
-      <View
-        accessible
-        accessibilityLabel={spoken(title, message)}
-        className="items-center"
-        testID={testID}
-      >
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="w-14 h-14 rounded-full items-center justify-center mb-3"
-        >
-          <Icon name={icon} size="md" tone="muted" />
-        </View>
-        <Text
-          accessibilityRole="header"
-          style={{ color: tokens.color.text.primary }}
-          className="text-sm font-bold tracking-tight text-center"
-        >
-          {title}
-        </Text>
-        {message ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-xs font-semibold text-center mt-1.5 leading-relaxed"
-          >
-            {message}
-          </Text>
-        ) : null}
-      </View>
-      {action ? (
-        <Button label={action.label} fullWidth={false} className="mt-5" onPress={action.onPress} />
-      ) : null}
-    </View>
-  );
+  return <EmptyState icon={icon} title={title} message={message} actions={[action]} testID={testID} />;
 }
 
 /**
  * A list that could not be read. Never drawn as empty: "nothing here" after a
- * failed read is a claim about the list that nobody checked.
+ * failed read is a claim about the list that nobody checked. Announced as one
+ * alert; "Try again" comes first where the screen can offer it.
  */
 export function ListError({
   icon = 'cloud-offline-outline',
@@ -89,56 +40,15 @@ export function ListError({
   testID,
   onRetry,
 }: ListMessage & { onRetry?: () => void }) {
-  const { tokens } = useTheme();
-
   return (
-    <View className="items-center px-8 py-12">
-      {/* Announced as one alert; the buttons below stay reachable on their own. */}
-      <View
-        accessible
-        accessibilityRole="alert"
-        accessibilityLabel={spoken(title, message)}
-        className="items-center"
-        testID={testID}
-      >
-        <View
-          style={{ backgroundColor: tokens.color.surface.elevated }}
-          className="w-14 h-14 rounded-full items-center justify-center mb-3"
-        >
-          <Icon name={icon} size="md" tone="muted" />
-        </View>
-        <Text
-          style={{ color: tokens.color.text.primary }}
-          className="text-sm font-bold tracking-tight text-center"
-        >
-          {title}
-        </Text>
-        {message ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-xs font-semibold text-center mt-1.5 leading-relaxed"
-          >
-            {message}
-          </Text>
-        ) : null}
-      </View>
-      {onRetry ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Try again"
-          onPress={onRetry}
-          style={{ borderColor: tokens.color.border.default }}
-          className="rounded-full border px-5 py-3 mt-5"
-        >
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-            Try again
-          </Text>
-        </Pressable>
-      ) : null}
-      {action ? (
-        <Button label={action.label} fullWidth={false} className="mt-3" onPress={action.onPress} />
-      ) : null}
-    </View>
+    <EmptyState
+      alert
+      icon={icon}
+      title={title}
+      message={message}
+      actions={[onRetry && { label: 'Try again', onPress: onRetry }, action]}
+      testID={testID}
+    />
   );
 }
 

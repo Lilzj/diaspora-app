@@ -20,13 +20,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme } from '@/design-system';
-import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { Notice } from '@/components/Notice';
 import type { AccessRefusal } from '@/lib/domain/financial-access';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 
 const ICONS: Record<string, IconName> = {
   signedOut: 'log-in-outline',
@@ -71,8 +69,6 @@ export function AccessGate({
   refusal: AccessRefusal;
   compact?: boolean;
 }) {
-  const { tokens } = useTheme();
-
   if (refusal.allowed) return null;
 
   const action = actionFor(refusal);
@@ -95,31 +91,15 @@ export function AccessGate({
     );
   }
 
+  // The whole screen: the gate is all it shows, so its one step (sign in,
+  // start verification, the Trust centre) is the screen's primary action (OD-2).
   return (
-    <View className="flex-1 items-center justify-center px-8 py-12">
-      <View
-        style={{ backgroundColor: tokens.color.info.surface }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-5"
-      >
-        <Icon name={icon} size="lg" tone="info" />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-lg font-bold text-center tracking-tight mb-2"
-        accessibilityRole="header"
-      >
-        {heading}
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-sm font-medium text-center leading-relaxed mb-6"
-      >
-        {refusal.message}
-      </Text>
-
-      {action ? <Button label={action.label} fullWidth={false} onPress={action.onPress} /> : null}
-    </View>
+    <EmptyState
+      layout="screen"
+      icon={icon}
+      title={heading}
+      message={refusal.message}
+      actions={[action && { ...action, primary: true }]}
+    />
   );
 }

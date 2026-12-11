@@ -83,6 +83,7 @@ import type { CommentResponse, CommunityReactionKey } from '@/types/community-so
 import { Skeleton } from '@/components/Skeleton';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 
@@ -138,7 +139,7 @@ export interface CommentThreadList {
   };
   /** For `CommentThreadComposer`, at the foot of the list's header. */
   composer: CommentThreadComposerProps;
-  /** For a `ListState` in the list's empty slot: loading, could not load, or no comments, in the thread's own look. */
+  /** For a `ListState` in the list's empty slot: loading (the thread's own skeleton), could not load, or no comments. */
   states: {
     loading: boolean;
     skeleton: React.ReactElement;
@@ -393,22 +394,13 @@ function ThreadLoading() {
 
 function ThreadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <Card variant="inset" className="items-center">
-      <Text className="text-xs font-bold text-content-strong">
-        We could not load the discussion
-      </Text>
-      <Text className="text-[11px] text-content-muted text-center mt-1 leading-relaxed">
-        {message}
-      </Text>
-      <Button
-        label="Try again"
-        accessibilityLabel="Try loading the comments again"
-        onPress={onRetry}
-        size="sm"
-        fullWidth={false}
-        className="mt-3"
-      />
-    </Card>
+    <EmptyState
+      alert
+      icon="cloud-offline-outline"
+      title="We could not load the discussion"
+      message={message}
+      actions={[{ label: 'Try again', accessibilityLabel: 'Try loading the comments again', onPress: onRetry }]}
+    />
   );
 }
 
@@ -417,15 +409,7 @@ function ThreadError({ message, onRetry }: { message: string; onRetry: () => voi
  * this state, because it had fixtures to fall back on.
  */
 function ThreadEmpty() {
-  return (
-    <Card variant="inset" padding="lg" className="items-center">
-      <Icon name="chatbubble-outline" size="md" tone="primary" style={{ marginBottom: 4 }} />
-      <Text className="text-xs font-bold text-content-strong">No comments yet</Text>
-      <Text className="text-[11px] text-content-muted text-center mt-1 leading-relaxed">
-        Be the first to add something.
-      </Text>
-    </Card>
-  );
+  return <EmptyState icon="chatbubble-outline" title="No comments yet" message="Be the first to add something." />;
 }
 
 /** Under the rows: the next page, asked for with a button, and how many comments there are. */

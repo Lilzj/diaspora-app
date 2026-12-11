@@ -146,8 +146,6 @@ describe('hex colours written out', () => {
     [path.join('design-system', 'tokens.ts')]: 'palette definitions',
     // Picks its own dark value for each banner (`isDark ? … : …`).
     [path.join('providers', 'notification-provider.tsx')]: 'chooses per scheme',
-    // A warm ring behind the lock icon; nothing is written on it.
-    [path.join('components', 'FeatureGate.tsx')]: 'decorative badge',
   };
   const outside = (file: string) =>
     !Object.keys(ALLOWED).includes(path.relative(SRC, file))

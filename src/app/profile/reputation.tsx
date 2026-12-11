@@ -26,7 +26,7 @@ import { HOW_TO_EARN_WITHOUT_RULES, waysToEarn, waysToLose } from '@/lib/domain/
 import { XP_IS_NOT_MONEY } from '@/lib/platform/reward-copy';
 import { ReputationDimensionCard, type ReputationBreakdownRow } from '@/components/ReputationDimension';
 import { ReputationBadge } from '@/components/ReputationBadge';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { StatusPill } from '@/components/StatusPill';
@@ -86,7 +86,7 @@ export default function ReputationDashboard() {
   // nobody had tried.
   //
   // The hook owns the fetch now, so the screen cannot be reached without it.
-  const { reputation, error } = useMyReputation();
+  const { reputation, error, refresh } = useMyReputation();
   const ledger = useMyReputationEvents();
   const { rules, isLoading: rulesLoading, error: rulesError } = useReputationRules();
   const earning = waysToEarn(rules);
@@ -101,13 +101,14 @@ export default function ReputationDashboard() {
             <ActivityIndicator />
           </View>
         ) : (
-          <View className="flex-1 items-center justify-center px-8">
-            <Icon name="trending-down-outline" size="lg" tone="primary" style={{ marginBottom: 8 }} />
-            <Text className="text-sm font-bold text-content-strong text-center">
-              We could not load your reputation
-            </Text>
-            <Text className="text-xs text-content-muted mt-1 text-center leading-relaxed">{error}</Text>
-          </View>
+          <EmptyState
+            alert
+            layout="screen"
+            icon="cloud-offline-outline"
+            title="We could not load your reputation"
+            message={error}
+            actions={[{ label: 'Try again', onPress: refresh }]}
+          />
         )}
       </View>
     );

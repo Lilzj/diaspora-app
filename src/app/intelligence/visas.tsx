@@ -28,6 +28,7 @@ import { View, Text } from 'react-native';
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
@@ -86,16 +87,12 @@ export default function VisaAdvisoriesScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Entry rules" showBack />
-        <View className="flex-1 items-center justify-center p-6">
-          <Icon name="id-card-outline" size="xl" tone="primary" style={{ marginBottom: 8 }} />
-          <Text className="text-sm font-bold text-content-strong text-center">
-            Choose a destination
-          </Text>
-          <Text className="text-xs text-content-faint text-center mt-1 leading-relaxed max-w-[280px]">
-            Entry rules are always about one country. Open a country page to see
-            the rules for it.
-          </Text>
-        </View>
+        <EmptyState
+          layout="screen"
+          icon="id-card-outline"
+          title="Choose a destination"
+          message="Entry rules are always about one country. Open a country page to see the rules for it."
+        />
       </View>
     );
   }

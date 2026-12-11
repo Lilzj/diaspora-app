@@ -223,6 +223,12 @@ describe('when the profile cannot be shown', () => {
     renderPage();
 
     expect(screen.getByText('We could not load this employer')).toBeTruthy();
+    // Announced at once, title and sentence as one (Wave 2k).
+    expect(
+      screen.getByRole('alert', {
+        name: 'We could not load this employer. We could not reach the jobs service just now. Check your connection and try again.',
+      })
+    ).toBeTruthy();
     expect(screen.queryByText('This employer is not on Diaspora')).toBeNull();
     fireEvent.press(screen.getByText('Try again'));
     expect(refresh).toHaveBeenCalled();
@@ -233,6 +239,13 @@ describe('when the profile cannot be shown', () => {
     renderPage();
 
     expect(screen.getByText('This employer is not on Diaspora')).toBeTruthy();
+    // A fact, not a failure: a heading, never an alert.
+    expect(
+      screen.getByRole('header', {
+        name: 'This employer is not on Diaspora. The link may be wrong, or the profile may have been removed.',
+      })
+    ).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

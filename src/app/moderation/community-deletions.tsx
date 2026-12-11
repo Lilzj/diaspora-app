@@ -145,34 +145,22 @@ export default function CommunityDeletionReviewScreen() {
           <ActivityIndicator color={tokens.color.primary[500]} style={{ marginTop: 32 }} />
         ) : queue.isError ? (
           // A refusal, not an empty queue. Which one it is comes from the server.
-          <Card className="mt-4">
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
-              We could not read the queue
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-semibold leading-relaxed"
-            >
-              {queue.error instanceof Error
+          <EmptyState
+            alert
+            icon="cloud-offline-outline"
+            title="We could not read the queue"
+            message={
+              queue.error instanceof Error
                 ? queue.error.message
-                : 'This is for Diaspora administrators. If you are one, try again.'}
-            </Text>
-            <TouchableOpacity
-              accessible
-              accessibilityRole="button"
-              onPress={() => void queue.refetch()}
-              className="mt-3"
-            >
-              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
-                Try again
-              </Text>
-            </TouchableOpacity>
-          </Card>
+                : 'This is for Diaspora administrators. If you are one, try again.'
+            }
+            actions={[{ label: 'Try again', onPress: () => void queue.refetch() }]}
+          />
         ) : queue.requests.length === 0 ? (
           <EmptyState
             icon="checkmark-circle-outline"
             title="Nothing waiting"
-            description="No community is waiting on a decision from Diaspora."
+            message="No community is waiting on a decision from Diaspora."
           />
         ) : (
           <>

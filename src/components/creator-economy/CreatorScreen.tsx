@@ -30,14 +30,12 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
-  Text,
   View,
 } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
-import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { EmptyState } from '@/components/EmptyState';
 import { AccessGate, FinancialErrorView } from '@/components/financial';
 import { ListState } from '@/components/ListState';
 import type { CreatorRefusal } from '@/lib/domain/creator-access';
@@ -243,8 +241,6 @@ export function CreatorScreen<T = unknown>({
  * and everything else is delegated rather than reimplemented.
  */
 function CreatorRefusalView({ refusal }: { refusal: CreatorRefusal }) {
-  const { tokens } = useTheme();
-
   if (refusal.allowed) return null;
 
   if (refusal.reason !== 'creatorSuspended' && refusal.reason !== 'creatorRestricted') {
@@ -253,45 +249,22 @@ function CreatorRefusalView({ refusal }: { refusal: CreatorRefusal }) {
 
   const isSuspended = refusal.reason === 'creatorSuspended';
 
+  // The refusal is the whole screen, and an appeal is its one way forward:
+  // primary (OD-2).
   return (
-    <View className="flex-1 items-center justify-center px-8">
-      <View
-        style={{
-          backgroundColor: isSuspended ? tokens.color.error.surface : tokens.color.warning.surface,
-        }}
-        className="w-16 h-16 rounded-full items-center justify-center mb-4"
-      >
-        <Icon
-          name={isSuspended ? 'ban-outline' : 'alert-circle-outline'}
-          size="lg"
-          tone={isSuspended ? 'error' : 'warning'}
-        />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-base font-bold tracking-tight text-center"
-        accessibilityRole="header"
-      >
-        {isSuspended ? 'Your creator account is suspended' : 'Some creator features are paused'}
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.placeholder }}
-        className="text-xs font-semibold text-center mt-2 leading-relaxed"
-      >
-        {refusal.message}
-      </Text>
-
-      {refusal.action === 'appeal' ? (
-        <Button
-          label="Open appeals"
-          accessibilityLabel="Open your appeals"
-          onPress={() => router.push('/profile/appeals')}
-          fullWidth={false}
-          className="mt-6"
-        />
-      ) : null}
-    </View>
+    <EmptyState
+      layout="screen"
+      icon={isSuspended ? 'ban-outline' : 'lock-closed-outline'}
+      title={isSuspended ? 'Your creator account is suspended' : 'Some creator features are paused'}
+      message={refusal.message}
+      actions={[
+        refusal.action === 'appeal' && {
+          label: 'Open appeals',
+          accessibilityLabel: 'Open your appeals',
+          onPress: () => router.push('/profile/appeals'),
+          primary: true,
+        },
+      ]}
+    />
   );
 }

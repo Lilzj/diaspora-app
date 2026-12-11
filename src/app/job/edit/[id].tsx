@@ -84,10 +84,12 @@ export default function EditJobScreen() {
     return (
       <Frame>
         <EmptyState
+          layout="screen"
+          alert
           icon="cloud-offline-outline"
           title="Could not open this job"
-          description={loadError}
-          action={<Button label="Try again" onPress={() => void refresh()} />}
+          message={loadError}
+          actions={[{ label: 'Try again', onPress: () => void refresh() }]}
         />
       </Frame>
     );
@@ -96,7 +98,7 @@ export default function EditJobScreen() {
   if (isNotFound || !job) {
     return (
       <Frame>
-        <EmptyState icon="search" title="Job not found" description="This job is not there any more." />
+        <EmptyState layout="screen" icon="search" title="Job not found" message="This job is not there any more." />
       </Frame>
     );
   }
@@ -105,7 +107,12 @@ export default function EditJobScreen() {
   if (!job.canManage) {
     return (
       <Frame>
-        <EmptyState icon="lock-closed-outline" title="You can only edit your own job" description="This job is managed by another employer." />
+        <EmptyState
+          layout="screen"
+          icon="lock-closed-outline"
+          title="You can only edit your own job"
+          message="This job is managed by another employer."
+        />
       </Frame>
     );
   }
@@ -113,7 +120,12 @@ export default function EditJobScreen() {
   if (job.status === 'Archived') {
     return (
       <Frame>
-        <EmptyState icon="archive-outline" title="This job has been removed" description="A removed job cannot be changed." />
+        <EmptyState
+          layout="screen"
+          icon="archive-outline"
+          title="This job has been removed"
+          message="A removed job cannot be changed."
+        />
       </Frame>
     );
   }

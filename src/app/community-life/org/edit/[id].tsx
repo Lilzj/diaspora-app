@@ -85,10 +85,12 @@ export default function EditOrganizationScreen() {
     return (
       <Frame>
         <EmptyState
+          layout="screen"
+          alert={!notFound}
           icon={notFound ? 'search' : 'cloud-offline-outline'}
           title={notFound ? 'Organisation not found' : 'Could not open this organisation'}
-          description={notFound ? 'This organisation is not there any more.' : editErrorMessage(query.error)}
-          action={notFound ? undefined : <Button label="Try again" onPress={() => void query.refetch()} />}
+          message={notFound ? 'This organisation is not there any more.' : editErrorMessage(query.error)}
+          actions={notFound ? undefined : [{ label: 'Try again', onPress: () => void query.refetch() }]}
         />
       </Frame>
     );
@@ -101,9 +103,10 @@ export default function EditOrganizationScreen() {
     return (
       <Frame>
         <EmptyState
+          layout="screen"
           icon="lock-closed-outline"
           title="You can only edit your own organisations"
-          description="Only this organisation's owner or administrators can change its page."
+          message="Only this organisation's owner or administrators can change its page."
         />
       </Frame>
     );
@@ -112,7 +115,12 @@ export default function EditOrganizationScreen() {
   if (wire.status === 'Archived') {
     return (
       <Frame>
-        <EmptyState icon="archive-outline" title="This organisation has been removed" description="A removed organisation cannot be changed." />
+        <EmptyState
+          layout="screen"
+          icon="archive-outline"
+          title="This organisation has been removed"
+          message="A removed organisation cannot be changed."
+        />
       </Frame>
     );
   }
