@@ -41,6 +41,7 @@ import { shareHtmlAsPdf } from '@/lib/platform/receipt-document';
 import { isZero } from '@/lib/domain/money';
 import { describeInvoiceKind, presentInvoiceStatus } from '@/lib/domain/financial-status';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function InvoiceScreen() {
   const { tokens } = useTheme();
@@ -231,18 +232,14 @@ export default function InvoiceScreen() {
         </View>
 
         {invoice.paymentIntentId ? (
-          <Card
-            className="flex-row items-center mt-3"
-            onPress={() => router.push(`/wallet/payments/${invoice.paymentIntentId}`)}
-            accessibilityRole="button"
-            accessibilityLabel="See the payment that settled this invoice"
-          >
-            <Icon name="card-outline" size="xs" tone="secondary" style={{ marginRight: 12 }} />
-            <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold">
-              See the payment
-            </Text>
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Card>
+          <ListGroup className="mt-3">
+            <ListRow
+              icon="card-outline"
+              title="See the payment"
+              onPress={() => router.push(`/wallet/payments/${invoice.paymentIntentId}`)}
+              accessibilityLabel="See the payment that settled this invoice"
+            />
+          </ListGroup>
         ) : null}
       </ScrollEndScrollView>
     </Shell>

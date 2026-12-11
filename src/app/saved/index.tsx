@@ -20,14 +20,13 @@ import React, { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useBookmarkedGuides } from '@/hooks/guides';
 import { useSavedStore } from '@/store/saved';
 import { SAVED_COLLECTION_CONFIG, type SavedContentType } from '@/types/saved';
-import { Card } from '@/components/Card';
 
 /** Always shown, so a member sees where a saved thing will appear. */
 const CORE_KINDS: readonly SavedContentType[] = [
@@ -95,31 +94,24 @@ export default function SavedScreen() {
           </Text>
         ) : null}
 
-        {kinds.map((kind) => {
-          const config = SAVED_COLLECTION_CONFIG[kind];
-          const count = countOf(kind);
-          const label = countLabel(count, kind === 'Guide' && guidesMore);
-          return (
-            <Card
-              padding="lg"
-              className="mb-3 flex-row items-center justify-between"
-              key={kind}
-              testID={`saved-kind-${kind}`}
-              onPress={() => router.push(`/saved/${kind}` as never)}
-              accessibilityRole="button"
-              accessibilityLabel={`${config.label}, ${label}`}
-            >
-              <View className="flex-row items-center flex-1 mr-3">
-                <Icon name={config.iconName} size="md" tone="primary" style={{ marginRight: 12 }} />
-                <View className="flex-1">
-                  <Text className="text-sm font-bold text-content-strong">{config.label}</Text>
-                  <Text className="text-xs text-content-faint font-semibold mt-0.5">{label}</Text>
-                </View>
-              </View>
-              <Icon name="chevron-forward" size="xs" tone="faint" />
-            </Card>
-          );
-        })}
+        <ListGroup className="mb-3">
+          {kinds.map((kind) => {
+            const config = SAVED_COLLECTION_CONFIG[kind];
+            const count = countOf(kind);
+            const label = countLabel(count, kind === 'Guide' && guidesMore);
+            return (
+              <ListRow
+                key={kind}
+                icon={config.iconName}
+                title={config.label}
+                value={label}
+                testID={`saved-kind-${kind}`}
+                onPress={() => router.push(`/saved/${kind}` as never)}
+                accessibilityLabel={`${config.label}, ${label}`}
+              />
+            );
+          })}
+        </ListGroup>
       </ScrollEndScrollView>
     </View>
   );

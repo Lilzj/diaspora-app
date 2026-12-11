@@ -1,7 +1,12 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Switch } from 'react-native';
-import { Icon, type IconName } from './Icon';
-import { Card } from '@/components/Card';
+import type { IconName } from './Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
+
+/**
+ * Settings' rows, drawn by the one `ListRow` (Wave 2j). The props stay so the
+ * settings screens read as they did; the row and the group are `ListRow`'s and
+ * `ListGroup`'s.
+ */
 
 interface SettingsItemProps {
   /** An icon name, not an emoji (Wave 2c, VI-010). */
@@ -24,28 +29,15 @@ export function SettingsItem({
   variant = 'default',
 }: SettingsItemProps) {
   return (
-    <TouchableOpacity
+    <ListRow
+      icon={icon}
+      title={title}
+      subtitle={subtitle}
       onPress={onPress}
-      activeOpacity={0.7}
-      className="flex-row items-center py-4 px-4"
-    >
-      {icon && (
-        <View className="w-10 h-10 rounded-xl bg-surface-muted items-center justify-center mr-3">
-          <Icon name={icon} size="sm" tone={variant === 'danger' ? 'error' : 'secondary'} />
-        </View>
-      )}
-      <View className="flex-1">
-        <Text
-          className={`font-medium ${
-            variant === 'danger' ? 'text-error-default' : 'text-content-primary'
-          }`}
-        >
-          {title}
-        </Text>
-        {subtitle && <Text className="text-sm text-content-muted mt-0.5">{subtitle}</Text>}
-      </View>
-      {rightElement ?? (showChevron ? <Icon name="chevron-forward" size="xs" tone="faint" /> : null)}
-    </TouchableOpacity>
+      trailing={rightElement}
+      chevron={Boolean(onPress) && showChevron && !rightElement}
+      variant={variant}
+    />
   );
 }
 
@@ -56,13 +48,8 @@ interface SettingsGroupProps {
 
 export function SettingsGroup({ title, children }: SettingsGroupProps) {
   return (
-    <View className="mb-6">
-      {title && (
-        <Text className="text-xs font-semibold text-content-faint uppercase tracking-wider px-4 mb-2">
-          {title}
-        </Text>
-      )}
-      <Card padding="none" className="overflow-hidden">{children}</Card>
-    </View>
+    <ListGroup title={title} className="mb-6">
+      {children}
+    </ListGroup>
   );
 }

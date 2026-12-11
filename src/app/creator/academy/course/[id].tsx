@@ -14,11 +14,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import {
   CourseProgressBar,
@@ -207,31 +208,17 @@ export default function CourseDetailScreen() {
               title="Best done after"
               subtitle="Not a rule — you can start this whenever you like"
             >
-              <CreatorCard padded={false}>
-                {unmetPrerequisites.map((entry, index) => (
-                  <Pressable
+              <ListGroup>
+                {unmetPrerequisites.map((entry) => (
+                  <ListRow
                     key={entry.courseId}
-                    accessibilityRole="button"
+                    icon={servedIconName(entry.icon, 'book-outline')}
+                    title={entry.title}
                     accessibilityLabel={`Open ${entry.title}`}
                     onPress={() => router.push(`/creator/academy/course/${entry.courseId}` as never)}
-                    style={{
-                      borderBottomColor: tokens.color.border.default,
-                      borderBottomWidth: index === unmetPrerequisites.length - 1 ? 0 : 1,
-                    }}
-                    className="flex-row items-center px-4 py-3.5"
-                  >
-                    <Icon name={servedIconName(entry.icon, 'book-outline')} size="xs" tone="primary" style={{ marginRight: 12 }} />
-                    <Text
-                      style={{ color: tokens.color.text.primary }}
-                      className="text-[13px] font-bold flex-1"
-                      numberOfLines={1}
-                    >
-                      {entry.title}
-                    </Text>
-                    <Icon name="chevron-forward" size="xs" tone="muted" />
-                  </Pressable>
+                  />
                 ))}
-              </CreatorCard>
+              </ListGroup>
             </CreatorSection>
           ) : null}
 

@@ -57,6 +57,7 @@ import { toFinancialError, type FinancialError } from '@/lib/transport/financial
 import { useNotification } from '@/providers/notification-provider';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function PromotionDetailScreen() {
   const { tokens } = useTheme();
@@ -364,18 +365,14 @@ export default function PromotionDetailScreen() {
 
         {/* The thing being promoted, so the member can get to it. */}
         {promotion.target ? (
-          <Card
-            className="flex-row items-center mt-3"
-            onPress={() => router.push(promotion.target!.entityRoute(promotion.subjectId) as never)}
-            accessibilityRole="button"
-            accessibilityLabel={`Open the ${promotion.target.noun} this promotion is on`}
-          >
-            <Icon name={promotion.target.icon as never} size="sm" tone="secondary" style={{ marginRight: 12 }} />
-            <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold">
-              See the {promotion.target.noun}
-            </Text>
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Card>
+          <ListGroup className="mt-3">
+            <ListRow
+              icon={promotion.target.icon as IconName}
+              title={`See the ${promotion.target.noun}`}
+              onPress={() => router.push(promotion.target!.entityRoute(promotion.subjectId) as never)}
+              accessibilityLabel={`Open the ${promotion.target.noun} this promotion is on`}
+            />
+          </ListGroup>
         ) : null}
 
         {/* The payment behind it. Real, and linked to the real receipt. */}

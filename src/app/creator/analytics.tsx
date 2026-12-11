@@ -62,8 +62,9 @@ import type {
   CreatorMetric,
   CreatorMetricSeries,
 } from '@/types/creator-economy';
-import { Icon } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 
 /**
@@ -243,7 +244,7 @@ export default function CreatorAnalyticsScreen() {
 
             {/* ── Where else to look ───────────────────────────────────────── */}
             <CreatorSection title="Related">
-              <CreatorCard padded={false}>
+              <ListGroup>
                 {/* Frontend Phase 15. The same figures, from the platform's creator
                     dataset, with comparison against the previous period and a
                     top-content board. It was labelled "Reach and audience", and
@@ -271,9 +272,8 @@ export default function CreatorAnalyticsScreen() {
                   label="Business analytics"
                   hint="Promotions, campaigns and premium data"
                   onPress={() => router.push('/monetization/analytics')}
-                  isLast
                 />
-              </CreatorCard>
+              </ListGroup>
             </CreatorSection>
 
             {summary?.freshnessNote ? (
@@ -485,45 +485,17 @@ function TrendChart({ series }: { series: CreatorMetricSeries[] }) {
   );
 }
 
+/** A link from this dashboard. Drawn by `ListRow`; its group draws the line between rows. */
 function RelatedRow({
   icon,
   label,
   hint,
   onPress,
-  isLast = false,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
-  isLast?: boolean;
 }) {
-  const { tokens } = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${hint}.`}
-      onPress={onPress}
-      style={{
-        borderBottomColor: tokens.color.border.default,
-        borderBottomWidth: isLast ? 0 : 1,
-      }}
-      className="flex-row items-center px-4 py-3.5"
-    >
-      <Icon name={icon as never} size="xs" tone="secondary" />
-      <View className="flex-1 mx-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-          {label}
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {hint}
-        </Text>
-      </View>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Pressable>
-  );
+  return <ListRow icon={icon} title={label} subtitle={hint} onPress={onPress} />;
 }

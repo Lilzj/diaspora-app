@@ -83,6 +83,7 @@ import {
 } from '@/components/creator-economy';
 import { FinancialErrorView } from '@/components/financial';
 import { Icon, type IconName } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { ListState } from '@/components/ListState';
 import { BadgeShelf, BadgeSheet } from '@/components/creator/BadgeShelf';
 import { ContentHealthBadge } from '@/components/creator/ContentHealthBadge';
@@ -237,6 +238,11 @@ export default function CreatorStudioScreen() {
     [milestones.milestones, challenges.challenges, academy.courses, grants.grants, referrals.programme, sponsored.items]
   );
   const revenueSummary = revenue.canRead ? revenue.summary : null;
+  // The verification row under "Your standing", until the member is verified.
+  const verificationRow =
+    verification.verification && verification.verification.state !== 'Approved'
+      ? presentVerificationState(verification.verification.state)
+      : null;
   // The 30-day tiles: the creator's real analytics, less what it cannot measure.
   const headline = useMemo(() => {
     const unavailable = new Set(creatorAnalytics.unavailableMetrics ?? []);
@@ -414,28 +420,15 @@ export default function CreatorStudioScreen() {
                     <Icon name="chevron-forward" size="xs" tone="muted" />
                   </View>
 
-                  {verification.verification && verification.verification.state !== 'Approved' ? (
-                    <Card
-                      variant="elevated"
-                      padding="sm"
-                      className="flex-row items-center mt-4"
-                      accessibilityRole="button"
-                      accessibilityLabel={`Creator verification: ${presentVerificationState(verification.verification.state).description}`}
-                      onPress={() => router.push('/creator/verification')}
-                    >
-                      <Icon
-                        name={presentVerificationState(verification.verification.state).icon as never}
-                        size="xs"
-                        tone="secondary"
+                  {verificationRow ? (
+                    <ListGroup className="mt-4">
+                      <ListRow
+                        icon={verificationRow.icon as IconName}
+                        title={verificationRow.description}
+                        accessibilityLabel={`Creator verification: ${verificationRow.description}`}
+                        onPress={() => router.push('/creator/verification')}
                       />
-                      <Text
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-[11px] font-bold ml-2 flex-1"
-                      >
-                        {presentVerificationState(verification.verification.state).description}
-                      </Text>
-                      <Icon name="chevron-forward" size="xs" tone="muted" />
-                    </Card>
+                    </ListGroup>
                   ) : null}
                 </Card>
               </TourSpotlight>
@@ -671,74 +664,79 @@ export default function CreatorStudioScreen() {
         {/* ═══ PROGRAMME ════════════════════════════════════════════════════ */}
         {section === 'programme' ? (
           <CreatorSection title="Your creator programme">
-            <ProgrammeRow
-              icon="trophy-outline"
-              label="Milestones"
-              hint={
-                counts?.claimableMilestones
-                  ? `${counts.claimableMilestones} ready to claim`
-                  : 'Track what you have achieved'
-              }
-              badge={counts?.claimableMilestones}
-              onPress={() => router.push('/creator/milestones')}
-            />
-            <ProgrammeRow
-              icon="flag-outline"
-              label="Challenges"
-              hint={
-                counts?.activeChallenges
-                  ? `${counts.activeChallenges} in progress`
-                  : 'Time-limited goals with rewards'
-              }
-              badge={counts?.activeChallenges}
-              onPress={() => router.push('/creator/challenges')}
-            />
-            <ProgrammeRow
-              icon="school-outline"
-              label="Creator Academy"
-              hint={
-                counts?.coursesInProgress
-                  ? `${counts.coursesInProgress} ${counts.coursesInProgress === 1 ? 'course' : 'courses'} in progress`
-                  : 'Courses on writing, safety and monetization'
-              }
-              onPress={() => router.push('/creator/academy')}
-            />
-            <ProgrammeRow
-              icon="cash-outline"
-              label="Community grants"
-              hint={counts?.openGrants ? `${counts.openGrants} open now` : 'Funding for community work'}
-              onPress={() => router.push('/creator/grants')}
-            />
-            <ProgrammeRow
-              icon="megaphone-outline"
-              label="Sponsored content"
-              hint={counts.activeSponsoredContent ? `${counts.activeSponsoredContent} live` : 'Promote your best work'}
-              onPress={() => router.push('/creator/sponsored')}
-            />
-            <ProgrammeRow
-              icon="gift-outline"
-              label="Rewards"
-              hint="Spend your points"
-              onPress={() => router.push('/creator/rewards')}
-            />
-            <ProgrammeRow
-              icon="people-outline"
-              label="Referrals"
-              hint={
-                counts?.pendingReferrals
-                  ? `${counts.pendingReferrals} pending`
-                  : 'Invite people and earn points'
-              }
-              badge={counts?.pendingReferrals}
-              onPress={() => router.push('/creator/referrals')}
-            />
-            <ProgrammeRow
-              icon="podium-outline"
-              label="Leaderboards"
-              hint="See where you stand"
-              onPress={() => router.push('/creator/leaderboard')}
-              isLast
-            />
+            <ListGroup>
+              <ProgrammeRow
+                icon="trophy-outline"
+                label="Milestones"
+                hint={
+                  counts?.claimableMilestones
+                    ? `${counts.claimableMilestones} ready to claim`
+                    : 'Track what you have achieved'
+                }
+                badge={counts?.claimableMilestones}
+                onPress={() => router.push('/creator/milestones')}
+              />
+              <ProgrammeRow
+                icon="flag-outline"
+                label="Challenges"
+                hint={
+                  counts?.activeChallenges
+                    ? `${counts.activeChallenges} in progress`
+                    : 'Time-limited goals with rewards'
+                }
+                badge={counts?.activeChallenges}
+                onPress={() => router.push('/creator/challenges')}
+              />
+              <ProgrammeRow
+                icon="school-outline"
+                label="Creator Academy"
+                hint={
+                  counts?.coursesInProgress
+                    ? `${counts.coursesInProgress} ${counts.coursesInProgress === 1 ? 'course' : 'courses'} in progress`
+                    : 'Courses on writing, safety and monetization'
+                }
+                onPress={() => router.push('/creator/academy')}
+              />
+              <ProgrammeRow
+                icon="cash-outline"
+                label="Community grants"
+                hint={counts?.openGrants ? `${counts.openGrants} open now` : 'Funding for community work'}
+                onPress={() => router.push('/creator/grants')}
+              />
+              <ProgrammeRow
+                icon="megaphone-outline"
+                label="Sponsored content"
+                hint={
+                  counts.activeSponsoredContent
+                    ? `${counts.activeSponsoredContent} live`
+                    : 'Promote your best work'
+                }
+                onPress={() => router.push('/creator/sponsored')}
+              />
+              <ProgrammeRow
+                icon="gift-outline"
+                label="Rewards"
+                hint="Spend your points"
+                onPress={() => router.push('/creator/rewards')}
+              />
+              <ProgrammeRow
+                icon="people-outline"
+                label="Referrals"
+                hint={
+                  counts?.pendingReferrals
+                    ? `${counts.pendingReferrals} pending`
+                    : 'Invite people and earn points'
+                }
+                badge={counts?.pendingReferrals}
+                onPress={() => router.push('/creator/referrals')}
+              />
+              <ProgrammeRow
+                icon="podium-outline"
+                label="Leaderboards"
+                hint="See where you stand"
+                onPress={() => router.push('/creator/leaderboard')}
+              />
+            </ListGroup>
           </CreatorSection>
         ) : null}
       </View>
@@ -767,61 +765,31 @@ export default function CreatorStudioScreen() {
   );
 }
 
-/** One row in the programme list. Icon, label, hint, optional count, chevron. */
+/**
+ * One row in the programme list: icon, label, hint, the count waiting as its value, chevron. Drawn by
+ * `ListRow`; its group draws the line between rows.
+ */
 function ProgrammeRow({
   icon,
   label,
   hint,
   badge,
   onPress,
-  isLast = false,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   badge?: number;
   onPress: () => void;
-  isLast?: boolean;
 }) {
-  const { tokens } = useTheme();
-
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
+    <ListRow
+      icon={icon}
+      title={label}
+      subtitle={hint}
+      value={badge ? String(badge) : undefined}
       accessibilityLabel={`${label}. ${hint}${badge ? `. ${badge} waiting` : ''}`}
-      style={{ borderBottomColor: tokens.color.border.default }}
-      className={`flex-row items-center py-3.5 ${isLast ? '' : 'border-b'}`}
-    >
-      <View
-        style={{ backgroundColor: tokens.color.surface.elevated }}
-        className="w-9 h-9 rounded-2xl items-center justify-center mr-3"
-      >
-        <Icon name={icon as never} size="xs" tone="secondary" />
-      </View>
-
-      <View className="flex-1 mr-2">
-        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-          {label}
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {hint}
-        </Text>
-      </View>
-
-      {badge ? (
-        <View
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="min-w-5 h-5 rounded-full items-center justify-center px-1.5 mr-1.5"
-        >
-          <Text className="text-white text-[11px] font-bold">{badge}</Text>
-        </View>
-      ) : null}
-
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Pressable>
+      onPress={onPress}
+    />
   );
 }

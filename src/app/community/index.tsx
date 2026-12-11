@@ -53,7 +53,7 @@ import {
   MultiCommunityGapNotice,
   communityTypeLabel,
 } from '@/components/community-directory';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 const TYPE_FILTERS: (CommunityType | 'All')[] = [
   'All',
@@ -403,28 +403,15 @@ export default function CommunityDiscoveryScreen() {
               </View>
             ) : null}
 
-            <Card
-              padding="sm"
-              className="flex-row items-center"
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel="Compare communities side by side"
-              onPress={() => router.push('/community/compare')}
-            >
-              <Icon name="git-compare-outline" size="xs" tone="primary" />
-              <View className="flex-1 ml-2.5">
-                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-                  Compare communities
-                </Text>
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-semibold mt-0.5"
-                >
-                  Put two or three side by side
-                </Text>
-              </View>
-              <Icon name="chevron-forward" size="xs" tone="muted" />
-            </Card>
+            <ListGroup>
+              <ListRow
+                icon="git-compare-outline"
+                title="Compare communities"
+                subtitle="Put two or three side by side"
+                accessibilityLabel="Compare communities side by side"
+                onPress={() => router.push('/community/compare')}
+              />
+            </ListGroup>
 
             {directory.isSimulated ? (
               <TouchableOpacity

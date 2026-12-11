@@ -50,11 +50,13 @@ describe('the job card bottom row', () => {
 
 // The same overflow on My Profile (Android UAT, 3 Nov 2026): a long description
 // on a menu card ran into its "OPEN →". The text column now shrinks and wraps.
-describe('the My Profile menu cards', () => {
+describe('the My Profile menu', () => {
   const profile: string = fs.readFileSync(path.join(process.cwd(), 'src', 'app', '(tabs)', 'profile.tsx'), 'utf8');
 
-  it('let the text column wrap beside the OPEN label', () => {
-    expect(profile).not.toMatch(/<View className="flex-row items-center">\s*<Text className="text-2xl mr-3">[^\n]*<\/Text>\s*<View>/);
-    expect(profile).toContain('<View className="flex-row items-center flex-1 mr-3">');
+  // The menu cards' text column once could not wrap beside their "OPEN →" label. The rows are ListRows now
+  // (Wave 2j), whose text column takes the width beside the chevron, and nothing says "OPEN →".
+  it('draws its rows with ListRow, and no row says "OPEN →"', () => {
+    expect(profile).toMatch(/<ListRow\b/);
+    expect(profile).not.toMatch(/OPEN →/);
   });
 });

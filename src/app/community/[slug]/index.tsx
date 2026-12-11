@@ -66,8 +66,9 @@ import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
 
@@ -202,31 +203,21 @@ export default function CommunityProfileScreen() {
 
         {closure.request &&
         (closure.request.status === 'AwaitingReview' || closure.request.status === 'Approved') ? (
-          <Card
-            padding="sm"
-            className="flex-row items-center mx-4 mb-3"
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="This community is waiting to close. Open the request."
+          // A message about this community to its owner, with the way to its request: a notice, not a menu row.
+          <Notice
+            tone={closure.request.status === 'Approved' ? 'warning' : 'info'}
+            icon="time-outline"
+            title={
+              closure.request.status === 'Approved'
+                ? 'This community is due to close'
+                : 'Diaspora is reviewing your request to close this'
+            }
+            className="mx-4 mb-3"
             testID="community-closure-banner"
-            onPress={() => router.push(`/community/${slug}/close` as never)}
+            actions={[{ label: 'Open the request', onPress: () => router.push(`/community/${slug}/close` as never) }]}
           >
-            <Icon name="time-outline" size="xs" tone="warning" />
-            <View className="flex-1 ml-2.5">
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-                {closure.request.status === 'Approved'
-                  ? 'This community is due to close'
-                  : 'Diaspora is reviewing your request to close this'}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-semibold"
-              >
-                Only you can see this. Everything here carries on as normal until then.
-              </Text>
-            </View>
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Card>
+            Only you can see this. Everything here carries on as normal until then.
+          </Notice>
         ) : null}
 
         {/* Identity */}
@@ -500,68 +491,70 @@ export default function CommunityProfileScreen() {
         <View className="px-4 mt-5">
           <SectionHeading title="About this community" />
 
-          {/* Members and their roles — real, unlike the role directory rows
-              below, which still read the simulated adapter. Members only. */}
-          {canPerform('view-members', capabilities.data) ? (
-            <NavRow
-              icon="people-outline"
-              label="Members"
-              badge={canPerform('manage-roles', capabilities.data) ? 'Manage roles' : undefined}
-              onPress={() => router.push(`/community/${slug}/members` as never)}
-            />
-          ) : null}
+          <ListGroup className="mb-2">
+            {/* Members and their roles — real, unlike the role directory rows
+                below, which still read the simulated adapter. Members only. */}
+            {canPerform('view-members', capabilities.data) ? (
+              <NavRow
+                icon="people-outline"
+                label="Members"
+                badge={canPerform('manage-roles', capabilities.data) ? 'Manage roles' : undefined}
+                onPress={() => router.push(`/community/${slug}/members` as never)}
+              />
+            ) : null}
 
-          <NavRow
-            icon="document-text-outline"
-            label="Community rules"
-            onPress={() => router.push(`/community/${slug}/rules`)}
-          />
-          <NavRow
-            icon="shield-half-outline"
-            label={`Moderators${moderators.data?.length ? ` (${moderators.data.length})` : ''}`}
-            onPress={() => router.push(`/community/${slug}/moderators`)}
-          />
-          <NavRow
-            icon="ribbon-outline"
-            label={`Ambassadors${ambassadors.data?.length ? ` (${ambassadors.data.length})` : ''}`}
-            onPress={() => router.push(`/community/${slug}/ambassadors`)}
-          />
-          <NavRow
-            icon="rocket-outline"
-            label="Community initiatives"
-            onPress={() => router.push(`/community/${slug}/initiatives`)}
-          />
-
-          {showModerationLink ? (
             <NavRow
-              icon="flag-outline"
-              label="Moderation queue"
-              badge="Moderator"
-              onPress={() => router.push(`/community/${slug}/moderation`)}
+              icon="document-text-outline"
+              label="Community rules"
+              onPress={() => router.push(`/community/${slug}/rules`)}
             />
-          ) : null}
-
-          {/* The owner's two. Both are capability-gated, so nobody else sees the
-              door — and neither of them performs anything on its own screen
-              either: one opens a request Diaspora reviews, the other makes an
-              offer somebody else has to accept. */}
-          {canPerform('transfer-ownership', capabilities.data) ? (
             <NavRow
-              icon="swap-horizontal-outline"
-              label="Hand this community over"
-              badge="Owner"
-              onPress={() => router.push(`/community/${slug}/ownership` as never)}
+              icon="shield-half-outline"
+              label={`Moderators${moderators.data?.length ? ` (${moderators.data.length})` : ''}`}
+              onPress={() => router.push(`/community/${slug}/moderators`)}
             />
-          ) : null}
-
-          {canPerform('request-deletion', capabilities.data) ? (
             <NavRow
-              icon="close-circle-outline"
-              label="Close this community"
-              badge="Owner"
-              onPress={() => router.push(`/community/${slug}/close` as never)}
+              icon="ribbon-outline"
+              label={`Ambassadors${ambassadors.data?.length ? ` (${ambassadors.data.length})` : ''}`}
+              onPress={() => router.push(`/community/${slug}/ambassadors`)}
             />
-          ) : null}
+            <NavRow
+              icon="rocket-outline"
+              label="Community initiatives"
+              onPress={() => router.push(`/community/${slug}/initiatives`)}
+            />
+
+            {showModerationLink ? (
+              <NavRow
+                icon="flag-outline"
+                label="Moderation queue"
+                badge="Moderator"
+                onPress={() => router.push(`/community/${slug}/moderation`)}
+              />
+            ) : null}
+
+            {/* The owner's two. Both are capability-gated, so nobody else sees the
+                door — and neither of them performs anything on its own screen
+                either: one opens a request Diaspora reviews, the other makes an
+                offer somebody else has to accept. */}
+            {canPerform('transfer-ownership', capabilities.data) ? (
+              <NavRow
+                icon="swap-horizontal-outline"
+                label="Hand this community over"
+                badge="Owner"
+                onPress={() => router.push(`/community/${slug}/ownership` as never)}
+              />
+            ) : null}
+
+            {canPerform('request-deletion', capabilities.data) ? (
+              <NavRow
+                icon="close-circle-outline"
+                label="Close this community"
+                badge="Owner"
+                onPress={() => router.push(`/community/${slug}/close` as never)}
+              />
+            ) : null}
+          </ListGroup>
         </View>
 
         {/* Ambassadors preview */}
@@ -701,26 +694,13 @@ function NavRow({
   badge?: string;
   onPress: () => void;
 }) {
-  const { tokens } = useTheme();
-
   return (
-    <Card
-      padding="sm"
-      className="flex-row items-center mb-2"
-      accessible
-      accessibilityRole="button"
+    <ListRow
+      icon={icon}
+      title={label}
+      trailing={badge ? <StatusPill tone="neutral" label={badge} size="sm" /> : undefined}
       accessibilityLabel={badge ? `${label}. ${badge} only.` : label}
       onPress={onPress}
-    >
-      <Icon name={icon} size="xs" tone="secondary" />
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xs font-bold ml-3 flex-1"
-      >
-        {label}
-      </Text>
-      {badge ? <StatusPill tone="neutral" label={badge} size="sm" className="mr-1.5" /> : null}
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Card>
+    />
   );
 }

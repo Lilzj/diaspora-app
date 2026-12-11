@@ -47,13 +47,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuthStore } from '@/store/auth';
 import { SubjectDashboard } from '@/components/analytics';
 import { useOwnerHoldings } from '@/hooks/analytics';
 import { OWNER_HOLDINGS_EMPTY } from '@/lib/analytics/owner-holdings';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function LandlordAnalyticsScreen() {
   // The landlord subject is the caller's own account. The id comes from the
@@ -81,19 +80,14 @@ export default function LandlordAnalyticsScreen() {
     >
       {/* 15 Sep 2026. "Viewings" above counts agreed viewings only, and nothing
           in the app let a landlord agree one — so it could never move. */}
-      <View className="mx-5 mt-4 mb-8">
-        <Card
-          className="flex-row items-center justify-between"
+      <ListGroup className="mx-5 mt-4 mb-8">
+        <ListRow
+          icon="calendar-outline"
+          title="Viewing requests"
+          subtitle="Agree a time, or decline, for people who asked to see your homes"
           onPress={() => router.push({ pathname: '/housing/viewings', params: { side: 'landlord' } })}
-          accessibilityRole="button"
-        >
-          <View className="flex-1 mr-3">
-            <Text className="text-sm font-bold text-content-primary">Viewing requests</Text>
-            <Text className="text-xs text-content-muted mt-0.5">Agree a time, or decline, for people who asked to see your homes</Text>
-          </View>
-          <Text className="text-primary-500 font-bold text-xs">OPEN →</Text>
-        </Card>
-      </View>
+        />
+      </ListGroup>
     </SubjectDashboard>
   );
 }

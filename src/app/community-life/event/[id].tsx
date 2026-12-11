@@ -53,6 +53,7 @@ import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 
 export default function EventDetailScreen() {
@@ -699,21 +700,17 @@ export default function EventDetailScreen() {
           somebody as arrived at the door.
         */}
         {isOrganiser ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="See who is coming and check people in"
-            onPress={() => router.push(`/community-life/attendees?eventId=${id}` as never)}
-            className="flex-row items-center justify-between bg-surface-card border-b border-faint px-6 py-4 mb-3 active:bg-surface-muted"
-          >
-            <View className="flex-row items-center">
-              <Icon name="people-outline" size="xs" tone="muted" />
-              <Text className="text-xs font-bold text-content-secondary ml-2">Who is coming</Text>
-            </View>
-            <View className="flex-row items-center">
-              <Text className="text-[11px] font-bold text-content-muted mr-1">Check people in</Text>
-              <Icon name="chevron-forward" size="xs" tone="faint" />
-            </View>
-          </TouchableOpacity>
+          <View className="bg-surface-card px-6 py-4 border-b border-faint mb-3">
+            <ListGroup>
+              <ListRow
+                icon="people-outline"
+                title="Who is coming"
+                subtitle="Check people in"
+                accessibilityLabel="See who is coming and check people in"
+                onPress={() => router.push(`/community-life/attendees?eventId=${id}` as never)}
+              />
+            </ListGroup>
+          </View>
         ) : null}
 
         {/*

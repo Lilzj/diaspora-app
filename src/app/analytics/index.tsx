@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,7 +38,7 @@ import { trackAnalyticsEvent } from '@/lib/analytics/events';
 import { AnalyticsSection } from '@/components/analytics';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsSubject } from '@/types/analytics';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 interface HubEntry {
   key: string;
@@ -276,40 +276,19 @@ export default function AnalyticsHubScreen() {
       >
         {sections.map((section) => (
           <AnalyticsSection key={section.title} title={section.title} subtitle={section.subtitle}>
-            <Card padding="none" className="overflow-hidden">
+            <ListGroup>
               {section.entries
                 .filter((entry) => entry.isVisible)
-                .map((entry, index) => (
-                  <Pressable
+                .map((entry) => (
+                  <ListRow
                     key={entry.key}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${entry.label}. ${entry.hint}.`}
+                    icon={entry.icon}
+                    title={entry.label}
+                    subtitle={entry.hint}
                     onPress={() => router.push(entry.route as never)}
-                    style={{
-                      borderTopColor: tokens.color.border.default,
-                      borderTopWidth: index === 0 ? 0 : 1,
-                    }}
-                    className="flex-row items-center px-4 py-3.5"
-                  >
-                    <Icon name={entry.icon} size="xs" tone="secondary" />
-                    <View className="flex-1 mx-3">
-                      <Text
-                        style={{ color: tokens.color.text.primary }}
-                        className="text-[13px] font-bold"
-                      >
-                        {entry.label}
-                      </Text>
-                      <Text
-                        style={{ color: tokens.color.text.placeholder }}
-                        className="text-[11px] font-semibold mt-0.5"
-                      >
-                        {entry.hint}
-                      </Text>
-                    </View>
-                    <Icon name="chevron-forward" size="xs" tone="muted" />
-                  </Pressable>
+                  />
                 ))}
-            </Card>
+            </ListGroup>
           </AnalyticsSection>
         ))}
 

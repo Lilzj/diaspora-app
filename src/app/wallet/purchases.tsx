@@ -39,8 +39,8 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { MonetizationPurchase, Placement } from '@/types/financial';
-import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function PurchasesScreen() {
   const { tokens } = useTheme();
@@ -130,11 +130,11 @@ export default function PurchasesScreen() {
             {running.length > 0 ? (
               <>
                 <SectionHeading title="Running now" />
-                <View style={{ gap: 10 }}>
+                <ListGroup>
                   {running.map((placement) => (
                     <PlacementCard key={placement.placementId} placement={placement} />
                   ))}
-                </View>
+                </ListGroup>
               </>
             ) : null}
 
@@ -152,13 +152,13 @@ export default function PurchasesScreen() {
             {placements.length > running.length ? (
               <>
                 <SectionHeading title="Finished" spacedAbove />
-                <View style={{ gap: 10 }}>
+                <ListGroup>
                   {placements
                     .filter((placement) => !placement.isActive && placement.status !== 'Scheduled')
                     .map((placement) => (
                       <PlacementCard key={placement.placementId} placement={placement} />
                     ))}
-                </View>
+                </ListGroup>
               </>
             ) : null}
           </>
@@ -183,41 +183,23 @@ function SectionHeading({ title, spacedAbove }: { title: string; spacedAbove?: b
 }
 
 function PlacementCard({ placement }: { placement: Placement }) {
-  const { tokens } = useTheme();
   const status = presentPlacementStatus(placement.status);
 
   return (
-    <Card
-      className="flex-row items-center"
+    <ListRow
+      icon="flash-outline"
+      title={`${placement.kind} · ${describeSubjectType(placement.subjectType)}`}
+      subtitle={
+        placement.endsAt
+          ? placement.isActive
+            ? `Ends ${formatRelativeTime(placement.endsAt)}`
+            : `Ended ${formatRelativeTime(placement.endsAt)}`
+          : 'No end date'
+      }
+      trailing={<StatusBadge status={status} size="sm" />}
       onPress={() => router.push(`/wallet/placements/${placement.placementId}`)}
-      accessibilityRole="button"
       accessibilityLabel={`${placement.kind} on ${describeSubjectType(placement.subjectType)}. ${status.description}${placement.endsAt ? ` Ends ${formatRelativeTime(placement.endsAt)}.` : ''}`}
-    >
-      <View
-        style={{ backgroundColor: tokens.color.neutral[100] }}
-        className="w-10 h-10 rounded-full items-center justify-center mr-3"
-      >
-        <Icon name="flash-outline" size="sm" tone="primary" />
-      </View>
-
-      <View className="flex-1 mr-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-          {placement.kind} · {describeSubjectType(placement.subjectType)}
-        </Text>
-        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-0.5">
-          {placement.endsAt
-            ? placement.isActive
-              ? `Ends ${formatRelativeTime(placement.endsAt)}`
-              : `Ended ${formatRelativeTime(placement.endsAt)}`
-            : 'No end date'}
-        </Text>
-        <View className="mt-1.5">
-          <StatusBadge status={status} size="sm" />
-        </View>
-      </View>
-
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Card>
+    />
   );
 }
 

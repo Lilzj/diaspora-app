@@ -28,7 +28,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -46,6 +46,7 @@ import {
 } from '@/components/creator-economy';
 import { CreatorCardSlice } from '@/components/creator-economy/CreatorCardSlice';
 import { AmountDisplay, FinancialErrorInline, LabelledAmount } from '@/components/financial';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { ListState } from '@/components/ListState';
 import { Notice, NoticeText } from '@/components/Notice';
 import { useCreatorAccess, useCreatorEarnings, useCreatorRevenue } from '@/hooks/creator-economy';
@@ -270,7 +271,7 @@ export default function CreatorRevenueScreen() {
             </CreatorSection>
 
             <CreatorSection title="Your money">
-              <CreatorCard padded={false}>
+              <ListGroup>
                 <WalletLink
                   icon="wallet-outline"
                   label="Wallet"
@@ -294,9 +295,8 @@ export default function CreatorRevenueScreen() {
                   label="Billing"
                   hint="What you have paid Diaspora"
                   onPress={() => router.push('/monetization/billing')}
-                  isLast
                 />
-              </CreatorCard>
+              </ListGroup>
             </CreatorSection>
 
             {summary ? (
@@ -530,45 +530,17 @@ function FilterChip({
   );
 }
 
+/** A link into the wallet. Drawn by `ListRow`; its group draws the line between rows. */
 function WalletLink({
   icon,
   label,
   hint,
   onPress,
-  isLast = false,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
-  isLast?: boolean;
 }) {
-  const { tokens } = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${hint}.`}
-      onPress={onPress}
-      style={{
-        borderBottomColor: tokens.color.border.default,
-        borderBottomWidth: isLast ? 0 : 1,
-      }}
-      className="flex-row items-center px-4 py-3.5"
-    >
-      <Icon name={icon as never} size="xs" tone="secondary" />
-      <View className="flex-1 mx-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-          {label}
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {hint}
-        </Text>
-      </View>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Pressable>
-  );
+  return <ListRow icon={icon} title={label} subtitle={hint} onPress={onPress} />;
 }

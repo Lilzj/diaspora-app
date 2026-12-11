@@ -18,7 +18,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -34,6 +34,7 @@ import {
   SimulatedFigure,
 } from '@/components/creator-economy';
 import { AmountDisplay } from '@/components/financial';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { ListState } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
 import { useCreatorAccess, useCreatorSponsoredContent } from '@/hooks/creator-economy';
@@ -187,7 +188,7 @@ export default function SponsoredContentScreen() {
 
         {/* ── Where the real machinery lives ───────────────────────────── */}
         <CreatorSection title="Managed in monetization">
-          <CreatorCard padded={false}>
+          <ListGroup>
             <ManageRow
               icon="pricetags-outline"
               label="Promotion packages"
@@ -205,9 +206,8 @@ export default function SponsoredContentScreen() {
               label="Billing"
               hint="What you have paid"
               onPress={() => router.push('/monetization/billing')}
-              isLast
             />
-          </CreatorCard>
+          </ListGroup>
         </CreatorSection>
       </View>
     </CreatorScreen>
@@ -353,45 +353,17 @@ function SponsoredCard({ item }: { item: SponsoredContentItem }) {
   );
 }
 
+/** A link into monetization. Drawn by `ListRow`; its group draws the line between rows. */
 function ManageRow({
   icon,
   label,
   hint,
   onPress,
-  isLast = false,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   hint: string;
   onPress: () => void;
-  isLast?: boolean;
 }) {
-  const { tokens } = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${hint}.`}
-      onPress={onPress}
-      style={{
-        borderBottomColor: tokens.color.border.default,
-        borderBottomWidth: isLast ? 0 : 1,
-      }}
-      className="flex-row items-center px-4 py-3.5"
-    >
-      <Icon name={icon as never} size="xs" tone="secondary" />
-      <View className="flex-1 mx-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-          {label}
-        </Text>
-        <Text
-          style={{ color: tokens.color.text.placeholder }}
-          className="text-[11px] font-semibold mt-0.5"
-        >
-          {hint}
-        </Text>
-      </View>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Pressable>
-  );
+  return <ListRow icon={icon} title={label} subtitle={hint} onPress={onPress} />;
 }

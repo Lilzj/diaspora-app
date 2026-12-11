@@ -39,7 +39,7 @@ import { router } from 'expo-router';
 
 import { Button } from '@/components/Button';
 import { Chip, FilterChips } from '@/components/Chip';
-import { Icon } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
@@ -403,22 +403,16 @@ function EmptyForTab({
 
 function BrowseTemplatesCard() {
   return (
-    <Card
-      className="mt-4 flex-row items-center"
-      accessibilityRole="button"
-      accessibilityLabel="Browse ready-made automations"
-      accessibilityHint="Opens a list of automations you can set up in a few taps"
-      onPress={() => router.push('/automation/templates' as never)}
-    >
-      <Icon name="albums-outline" size="sm" tone="secondary" />
-      <View className="flex-1 ml-3">
-        <Text className="text-sm font-bold text-content-primary">Browse ready-made ones</Text>
-        <Text className="text-[11px] font-semibold text-content-secondary mt-0.5">
-          Set one up in a few taps
-        </Text>
-      </View>
-      <Icon name="chevron-forward" size="sm" tone="muted" />
-    </Card>
+    <ListGroup className="mt-4">
+      <ListRow
+        icon="albums-outline"
+        title="Browse ready-made ones"
+        subtitle="Set one up in a few taps"
+        accessibilityLabel="Browse ready-made automations"
+        accessibilityHint="Opens a list of automations you can set up in a few taps"
+        onPress={() => router.push('/automation/templates' as never)}
+      />
+    </ListGroup>
   );
 }
 

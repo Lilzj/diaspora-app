@@ -30,6 +30,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { deleteOrganization, fetchEvents, fetchOrganizationWire } from '@/lib/api/community-life-api';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 
 /**
@@ -1131,18 +1132,16 @@ export default function OrgProfileScreen() {
                 * renders what the reference has and links to the guide, where
                 * the real author is served. */}
               {associatedData.guides.length > 0 ? (
-                associatedData.guides.map((item) => (
-                  <Card
-                    className="mb-2 flex-row items-center" key={item.guideId}
-                    onPress={() => router.push(`/guide/${item.guideId}` as never)}
-                  >
-                    <Icon name="book-outline" size="xs" tone="secondary" />
-                    <Text className="text-[13px] font-bold text-content-strong ml-3 flex-1">
-                      {item.title ?? 'Untitled guide'}
-                    </Text>
-                    <Icon name="chevron-forward" size="xs" tone="muted" />
-                  </Card>
-                ))
+                <ListGroup className="mb-2">
+                  {associatedData.guides.map((item) => (
+                    <ListRow
+                      key={item.guideId}
+                      icon="book-outline"
+                      title={item.title ?? 'Untitled guide'}
+                      onPress={() => router.push(`/guide/${item.guideId}` as never)}
+                    />
+                  ))}
+                </ListGroup>
               ) : (
                 <Text className="text-xs text-content-muted italic py-8 text-center">No guides published by this organization.</Text>
               )}

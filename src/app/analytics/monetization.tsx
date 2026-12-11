@@ -29,7 +29,6 @@
 
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -41,6 +40,7 @@ import { usePerformanceSummary } from '@/hooks/monetization-gaps';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { usePricing } from '@/providers/pricing-provider';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 function formatDay(iso: string): string {
   const date = new Date(iso);
@@ -143,18 +143,14 @@ export default function PromotionsAnalyticsScreen() {
       </MonetizationSection>
 
       <MonetizationSection title="Each promotion">
-        <Card
-          className="flex-row items-center"
-          accessibilityRole="button"
-          accessibilityLabel="Your campaigns. Each campaign's own figures, day by day."
-          onPress={() => router.push('/monetization/campaigns')}
-        >
-          <Icon name="megaphone-outline" size="xs" tone="secondary" />
-          <Text style={{ color: tokens.color.text.primary }} className="flex-1 mx-3 text-[13px] font-bold">
-            Your campaigns, one at a time
-          </Text>
-          <Icon name="chevron-forward" size="xs" tone="muted" />
-        </Card>
+        <ListGroup>
+          <ListRow
+            icon="megaphone-outline"
+            title="Your campaigns, one at a time"
+            accessibilityLabel="Your campaigns. Each campaign's own figures, day by day."
+            onPress={() => router.push('/monetization/campaigns')}
+          />
+        </ListGroup>
       </MonetizationSection>
     </>
   ) : null;

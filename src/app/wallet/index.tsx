@@ -52,8 +52,9 @@ import { presentSubscriptionStatus, presentWalletStatus } from '@/lib/domain/fin
 import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function WalletScreen() {
   const { tokens } = useTheme();
@@ -336,60 +337,30 @@ export default function WalletScreen() {
             billing rows, which is §23's "do not duplicate the same feature in
             multiple navigation trees". */}
 
-        <Card
-          className="flex-row items-center mt-6"
-          onPress={() => router.push('/monetization')}
-          accessibilityRole="button"
-          accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
-        >
-          <View
-            style={{ backgroundColor: tokens.color.neutral[100] }}
-            className="w-10 h-10 rounded-full items-center justify-center mr-3"
-          >
-            <Icon name="trending-up-outline" size="sm" tone="money" />
-          </View>
+        <ListGroup className="mt-6">
+          <ListRow
+            icon="trending-up-outline"
+            title="Grow"
+            subtitle="Promotions, plans and advertising"
+            onPress={() => router.push('/monetization')}
+            accessibilityLabel="Grow. Promotions, plans, advertising and billing for what you sell on Diaspora."
+          />
 
-          <View className="flex-1">
-            <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-              Grow
-            </Text>
-            <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold mt-0.5">
-              Promotions, plans and advertising
-            </Text>
-          </View>
+          {/* ── Subscription ────────────────────────────────────────────── */}
 
-          <Icon name="chevron-forward" size="xs" tone="muted" />
-        </Card>
-
-        {/* ── Subscription ────────────────────────────────────────────── */}
-
-        {subscription ? (
-          <Card
-            className="flex-row items-center mt-6"
-            onPress={() => router.push('/wallet/subscription')}
-            accessibilityRole="button"
-            accessibilityLabel={`Your plan. ${presentSubscriptionStatus(subscription.status).description}`}
-          >
-            <View
-              style={{ backgroundColor: tokens.color.neutral[100] }}
-              className="w-10 h-10 rounded-full items-center justify-center mr-3"
-            >
-              <Icon name="star-outline" size="sm" tone="primary" />
-            </View>
-
-            <View className="flex-1">
-              <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-                Your plan
-              </Text>
-              <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold mt-0.5">
-                {presentSubscriptionStatus(subscription.status).label}
-                {subscription.cancelAtPeriodEnd ? ' · ends this period' : ''}
-              </Text>
-            </View>
-
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Card>
-        ) : null}
+          {subscription ? (
+            <ListRow
+              icon="star-outline"
+              title="Your plan"
+              subtitle={
+                presentSubscriptionStatus(subscription.status).label +
+                (subscription.cancelAtPeriodEnd ? ' · ends this period' : '')
+              }
+              onPress={() => router.push('/wallet/subscription')}
+              accessibilityLabel={`Your plan. ${presentSubscriptionStatus(subscription.status).description}`}
+            />
+          ) : null}
+        </ListGroup>
 
         {/* ── Lifetime totals ─────────────────────────────────────────── */}
 
@@ -455,35 +426,20 @@ export default function WalletScreen() {
 
         {/* ── Everything else ─────────────────────────────────────────── */}
 
-        <View className="mt-6" style={{ gap: 8 }}>
+        <ListGroup className="mt-6">
           <WalletLink icon="bag-handle-outline" label="Purchases and promotions" onPress={() => router.push('/wallet/purchases')} />
           <WalletLink icon="heart-outline" label="Your giving" onPress={() => router.push('/wallet/giving')} />
           <WalletLink icon="card-outline" label="Payment history" onPress={() => router.push('/wallet/payments')} />
           <WalletLink icon="shield-outline" label="How payments work" onPress={() => router.push('/wallet/protection')} />
-        </View>
+        </ListGroup>
       </ScrollEndScrollView>
     </SafeAreaView>
   );
 }
 
-function WalletLink({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
-  const { tokens } = useTheme();
-
-  return (
-    <Card
-      padding="none"
-      className="flex-row items-center px-4 py-3.5"
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <Icon name={icon as never} size="sm" tone="secondary" />
-      <Text style={{ color: tokens.color.text.primary }} className="flex-1 text-sm font-bold tracking-tight ml-3">
-        {label}
-      </Text>
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </Card>
-  );
+/** One of the wallet's other screens: a row in the group at the foot of the hub. */
+function WalletLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return <ListRow icon={icon} title={label} onPress={onPress} />;
 }
 
 /**

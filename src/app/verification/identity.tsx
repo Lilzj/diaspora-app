@@ -39,6 +39,7 @@ import { mediaDocumentReference } from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 /** Exactly `IdentityVerificationHandler.AcceptedDocuments`. */
 type IdentityDocumentType =
@@ -216,7 +217,7 @@ export default function IdentityVerificationScreen() {
             <Text className="text-xl font-bold text-content-primary mb-2">Select Document Type</Text>
             <Text className="text-xs text-content-faint mb-6 uppercase tracking-wider font-semibold">Government-issued document required</Text>
 
-            <View className="gap-3">
+            <ListGroup>
               {([
                 { id: 'Passport', name: 'Passport', icon: 'id-card-outline' },
                 { id: 'DriverLicense', name: 'Driving License', icon: 'id-card-outline' },
@@ -225,21 +226,9 @@ export default function IdentityVerificationScreen() {
                 { id: 'ResidencePermit', name: 'Residence Permit', icon: 'home-outline' },
                 { id: 'StudentPermit', name: 'Student Permit', icon: 'school-outline' },
               ] as const).map((item) => (
-                <Card
-                  variant="inset"
-                  padding="lg"
-                  className="flex-row items-center justify-between"
-                  key={item.id}
-                  onPress={() => handleSelectDoc(item.id)}
-                >
-                  <View className="flex-row items-center">
-                    <Icon name={item.icon} size="md" tone="primary" style={{ marginRight: 16 }} />
-                    <Text className="text-base font-bold text-content-primary">{item.name}</Text>
-                  </View>
-                  <Icon name="chevron-forward" size="xs" tone="faint" />
-                </Card>
+                <ListRow key={item.id} icon={item.icon} title={item.name} onPress={() => handleSelectDoc(item.id)} />
               ))}
-            </View>
+            </ListGroup>
           </View>
         )}
 

@@ -10,7 +10,8 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
+import { ListRow } from '@/components/ListRow';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
@@ -70,12 +71,14 @@ export function MonetizationSection({
 }
 
 /**
- * A navigation row.
+ * A navigation row, drawn by `ListRow` (Wave 2j).
  *
- * `badge` carries a count; `marker` carries the "simulated" flag for a
- * destination with no backend behind it, so the dashboard says which of its
- * links lead somewhere real before somebody taps. `markerTone` is the marker's
- * tone when it marks something else, such as an invoice's state.
+ * `badge` carries a count, shown as the row's value; `marker` carries the
+ * "simulated" flag for a destination with no backend behind it, so the
+ * dashboard says which of its links lead somewhere real before somebody taps.
+ * `markerTone` is the marker's tone when it marks something else, such as an
+ * invoice's state. Its callers set rows in a card of their own, so the row
+ * keeps the hairline under it unless it `isLast`.
  */
 export function MonetizationRow({
   icon,
@@ -96,62 +99,20 @@ export function MonetizationRow({
   onPress: () => void;
   isLast?: boolean;
 }) {
-  const { tokens } = useTheme();
+  const count = badge != null ? `${badge}` : undefined;
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={[label, hint, badge != null ? `${badge}` : null, marker]
-        .filter(Boolean)
-        .join('. ')}
-      style={{
-        backgroundColor: tokens.color.surface.card,
-        borderBottomColor: tokens.color.border.default,
-        borderBottomWidth: isLast ? 0 : 1,
-      }}
-      className="flex-row items-center px-4 py-3.5"
-    >
-      <View
-        style={{ backgroundColor: tokens.color.neutral[100] }}
-        className="w-9 h-9 rounded-xl items-center justify-center mr-3"
-      >
-        <Icon name={icon as never} size="xs" tone="secondary" />
-      </View>
-
-      <View className="flex-1 mr-2">
-        <View className="flex-row items-center">
-          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold" numberOfLines={1}>
-            {label}
-          </Text>
-          {marker ? <StatusPill tone={markerTone} label={marker} size="sm" className="ml-2 self-center" /> : null}
-        </View>
-
-        {hint ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-medium leading-relaxed mt-0.5"
-            numberOfLines={2}
-          >
-            {hint}
-          </Text>
-        ) : null}
-      </View>
-
-      {badge != null ? (
-        <View
-          style={{ backgroundColor: tokens.color.neutral[100] }}
-          className="rounded-full px-2 py-0.5 mr-2"
-        >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
-            {badge}
-          </Text>
-        </View>
-      ) : null}
-
-      <Icon name="chevron-forward" size="xs" tone="muted" />
-    </TouchableOpacity>
+    <View className={isLast ? undefined : 'border-b border-subtle'}>
+      <ListRow
+        icon={icon as IconName}
+        title={label}
+        subtitle={hint}
+        value={count}
+        trailing={marker ? <StatusPill tone={markerTone} label={marker} size="sm" accessible={false} /> : undefined}
+        onPress={onPress}
+        accessibilityLabel={[label, hint, count, marker].filter(Boolean).join('. ')}
+      />
+    </View>
   );
 }
 

@@ -52,7 +52,7 @@ import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice, NoticeText } from '@/components/Notice';
 
 const APPEAL_MINIMUM = 20;
@@ -413,33 +413,32 @@ export default function CreatorVerificationScreen() {
 
           {/* ── Not eligible ─────────────────────────────────────────────── */}
           {verification.state === 'NotEligible' ? (
-            <Card
-              variant="elevated"
-              className="mb-6 flex-row items-center"
-              accessibilityRole="button"
-              accessibilityLabel="Check whether you can apply now"
-              onPress={() => {
-                if (unmet.length > 0) {
-                  // `info`, not `success`: the member asked whether they can
-                  // apply and the answer is no. Styling that green tells them
-                  // in colour the opposite of what it tells them in words.
-                  // Found by capability-claims.test.ts, which rejects a success
-                  // alert whose own copy says the thing has not happened.
-                  showAlert({ type: 'info', title: 'Not yet', message: `You still have ${unmet.length} requirement${unmet.length === 1 ? '' : 's'} to complete.` });
-                  return;
-                }
-                start();
-              }}
-            >
-              <Icon name="refresh-outline" size="xs" tone="secondary" />
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-bold ml-2.5 flex-1"
-              >
-                Check again
-              </Text>
-              <Icon name="chevron-forward" size="xs" tone="muted" />
-            </Card>
+            <ListGroup className="mb-6">
+              {/* Checks in place, opening nothing: no chevron. */}
+              <ListRow
+                icon="refresh-outline"
+                title="Check again"
+                chevron={false}
+                accessibilityLabel="Check whether you can apply now"
+                onPress={() => {
+                  if (unmet.length > 0) {
+                    // `info`, not `success`: the member asked whether they can
+                    // apply and the answer is no. Styling that green tells them
+                    // in colour the opposite of what it tells them in words.
+                    // Found by capability-claims.test.ts, which rejects a success
+                    // alert whose own copy says the thing has not happened.
+                    showAlert({
+                      type: 'info',
+                      title: 'Not yet',
+                      message:
+                        `You still have ${unmet.length} requirement${unmet.length === 1 ? '' : 's'} to complete.`,
+                    });
+                    return;
+                  }
+                  start();
+                }}
+              />
+            </ListGroup>
           ) : null}
         </View>
       ) : null}

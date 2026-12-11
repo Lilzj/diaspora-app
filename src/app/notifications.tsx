@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Icon } from '@/components/Icon';
 import { NotificationItem } from '@/components/NotificationItem';
 import { ListEmpty, ListState } from '@/components/ListState';
 import {
@@ -49,7 +48,7 @@ import { invalidateForMembershipChange } from '@/hooks/communities';
 import { getCommunityFeatureFlags } from '@/config/multi-community-gaps';
 import { MultiCommunityGapNotice } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 export default function NotificationsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -159,23 +158,14 @@ export default function NotificationsScreen() {
 
       {getCommunityFeatureFlags().multiCommunityEnabled ? (
         <View className="px-4 pb-3">
-          <Card
-            padding="sm"
-            className="flex-row items-center"
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="Choose which communities each kind of notification covers"
-            onPress={() => router.push('/community/settings')}
-          >
-            <Icon name="earth-outline" size="xs" tone="primary" style={{ marginRight: 10 }} />
-            <View className="flex-1">
-              <Text className="text-xs font-bold text-content-strong">Notifications by community</Text>
-              <Text className="text-[11px] font-semibold text-content-muted mt-0.5">
-                Choose which communities each kind of notification covers
-              </Text>
-            </View>
-            <Icon name="chevron-forward" size="xs" tone="faint" />
-          </Card>
+          <ListGroup>
+            <ListRow
+              icon="earth-outline"
+              title="Notifications by community"
+              subtitle="Choose which communities each kind of notification covers"
+              onPress={() => router.push('/community/settings')}
+            />
+          </ListGroup>
 
           {/* GAP-013. Said plainly rather than papered over with a filter chip
               that could not work. */}

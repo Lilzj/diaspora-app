@@ -15,7 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -45,6 +45,7 @@ import type { DonationCause, PaymentIntent, PaymentMethodKind } from '@/types/fi
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 const SUGGESTED = [5, 10, 25, 50];
 
@@ -197,24 +198,17 @@ export default function DonateScreen() {
             platform they are the majority, and a donate screen that pretended
             otherwise would be misrepresenting the community. */}
         {otherCauses.length > 0 ? (
-          <TouchableOpacity
-            onPress={() => router.push('/wallet/contribute')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={`${otherCauses.length} causes need goods, time or skills rather than money`}
-            style={{ backgroundColor: tokens.color.neutral[100], borderColor: `${tokens.color.secondary[500]}33` }}
-            className="flex-row items-center rounded-2xl border p-4 mt-4"
-          >
-            <Icon name="people-outline" size="sm" tone="secondary" />
-            <Text
-              style={{ color: tokens.color.secondary[700] }}
-              className="flex-1 text-xs font-bold leading-relaxed ml-3"
-            >
-              {otherCauses.length} {otherCauses.length === 1 ? 'cause needs' : 'causes need'} goods, time
-              or skills rather than money.
-            </Text>
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </TouchableOpacity>
+          <ListGroup className="mt-4">
+            <ListRow
+              icon="people-outline"
+              title={
+                `${otherCauses.length} ${otherCauses.length === 1 ? 'cause needs' : 'causes need'} goods, time ` +
+                'or skills rather than money.'
+              }
+              onPress={() => router.push('/wallet/contribute')}
+              accessibilityLabel={`${otherCauses.length} causes need goods, time or skills rather than money`}
+            />
+          </ListGroup>
         ) : null}
 
         {selected ? (

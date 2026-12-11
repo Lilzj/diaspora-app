@@ -30,7 +30,8 @@ import {
   useOrganizationDashboard,
 } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 interface DashboardLink {
   key: string;
@@ -215,9 +216,20 @@ export default function OrganizationDashboardScreen() {
                   reason="Your role in this organisation does not include any management permissions. You can still see the overview above."
                 />
               ) : (
-                permitted.map((link) => (
-                  <View key={link.key} className="mb-2.5">
-                    <Card
+                <ListGroup className="mb-2.5">
+                  {permitted.map((link) => (
+                    <ListRow
+                      key={link.key}
+                      icon={link.icon}
+                      title={link.label}
+                      subtitle={link.hint}
+                      value={link.badge ? String(link.badge) : undefined}
+                      accessibilityLabel={
+                        link.badge
+                          ? `${link.label}, ${link.badge}. ${link.hint}.`
+                          : `${link.label}. ${link.hint}.`
+                      }
+                      accessibilityHint={`Opens ${link.label.toLowerCase()}`}
                       onPress={() => {
                         trackCommunityEvent('community.organization.section.viewed', {
                           organizationId: id as string,
@@ -225,47 +237,9 @@ export default function OrganizationDashboardScreen() {
                         });
                         router.push(link.route as never);
                       }}
-                      accessibilityLabel={
-                        link.badge
-                          ? `${link.label}, ${link.badge}. ${link.hint}.`
-                          : `${link.label}. ${link.hint}.`
-                      }
-                      accessibilityHint={`Opens ${link.label.toLowerCase()}`}
-                    >
-                      <View className="flex-row items-center">
-                        <View
-                          style={{ backgroundColor: tokens.color.neutral[100] }}
-                          className="w-10 h-10 rounded-xl items-center justify-center"
-                        >
-                          <Icon name={link.icon} size="xs" tone="primary" />
-                        </View>
-
-                        <View className="flex-1 ml-3">
-                          <Text
-                            style={{ color: tokens.color.text.primary }}
-                            className="text-sm font-bold tracking-tight"
-                          >
-                            {link.label}
-                          </Text>
-                          <Text
-                            style={{ color: tokens.color.text.placeholder }}
-                            className="text-[11px] font-semibold mt-0.5"
-                          >
-                            {link.hint}
-                          </Text>
-                        </View>
-
-                        {link.badge ? (
-                          <View className="rounded-full min-w-[22px] h-5.5 px-1.5 items-center justify-center mr-2 bg-surface-muted">
-                            <Text className="text-content-primary text-[11px] font-bold">{link.badge}</Text>
-                          </View>
-                        ) : null}
-
-                        <Icon name="chevron-forward" size="xs" tone="muted" />
-                      </View>
-                    </Card>
-                  </View>
-                ))
+                    />
+                  ))}
+                </ListGroup>
               )}
             </View>
           </Section>

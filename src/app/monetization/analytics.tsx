@@ -48,6 +48,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { GATED_FEATURES } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 
 const PREMIUM_KEY = 'analytics.advanced';
 
@@ -125,29 +126,15 @@ export default function AnalyticsScreen() {
             from the advertising module's own rollup. Free to reach — it is the
             member's own spend, not the premium dataset. */}
         <MonetizationSection title="Go further">
-          <Card
-            className="flex-row items-center"
-            accessibilityRole="button"
-            accessibilityLabel="Promotions analytics. What your promotions were shown, tapped and cost."
-            onPress={() => router.push('/analytics/monetization')}
-          >
-            <Icon name="trending-up-outline" size="xs" tone="secondary" />
-            <View className="flex-1 mx-3">
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-[13px] font-bold"
-              >
-                Promotion performance
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-semibold mt-0.5"
-              >
-                Shown, tapped, actions and spend
-              </Text>
-            </View>
-            <Icon name="chevron-forward" size="xs" tone="muted" />
-          </Card>
+          <ListGroup>
+            <ListRow
+              icon="trending-up-outline"
+              title="Promotion performance"
+              subtitle="Shown, tapped, actions and spend"
+              onPress={() => router.push('/analytics/monetization')}
+              accessibilityLabel="Promotions analytics. What your promotions were shown, tapped and cost."
+            />
+          </ListGroup>
         </MonetizationSection>
 
         {/* The gate. The server's refusal counts as much as the device's
