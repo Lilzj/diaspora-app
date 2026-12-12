@@ -4,6 +4,7 @@ import { View, Text, ActivityIndicator } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { FollowButton } from '@/components/FollowButton';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 import { usePublicCreatorByUser } from '@/hooks/creator-economy';
 import { PublicReputationPanel } from '@/components/creator/ReputationPanel';
 import { useFollowState } from '@/hooks/community-social';
@@ -31,9 +32,9 @@ export function ContributorHeader({ userId }: { userId: string }) {
 
   if (isLoading) {
     return (
-      <View className="bg-surface-card px-6 py-6 border-b border-faint items-center">
+      <Gutter className="bg-surface-card py-6 border-b border-faint items-center">
         <ActivityIndicator />
-      </View>
+      </Gutter>
     );
   }
 
@@ -41,7 +42,7 @@ export function ContributorHeader({ userId }: { userId: string }) {
   const followers = followState.data?.followerCount ?? creator?.followers ?? 0;
 
   return (
-    <View className="bg-surface-card px-6 py-5 border-b border-faint">
+    <Gutter className="bg-surface-card py-5 border-b border-faint">
       <View className="flex-row items-center">
         {/* The member's photo; initials only when they have none (UAT, 3 Nov 2026). */}
         <View className="mr-4">
@@ -98,6 +99,6 @@ export function ContributorHeader({ userId }: { userId: string }) {
           <PublicReputationPanel creatorId={creator.creatorId} />
         </View>
       ) : null}
-    </View>
+    </Gutter>
   );
 }

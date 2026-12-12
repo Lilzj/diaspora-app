@@ -37,6 +37,7 @@ import { coordinatesOf } from '@/lib/platform/place-coordinates';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { formatPay } from '@/lib/api/job-detail-api';
 import {
   currencyForCountry,
@@ -114,6 +115,7 @@ const POSTING_EMPLOYER_KEY = ['jobs-hiring', 'posting', 'employer'] as const;
 
 export default function CreateJobScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const client = useQueryClient();
 
@@ -457,17 +459,15 @@ export default function CreateJobScreen() {
       <WizardHeader name={`Post a job · ${employerName}`} steps={STEPS} step={step} />
       {step === 0 ? (
         <TouchableOpacity
-          accessibilityRole="button"
-          onPress={() => setMode('simple')}
-          className="self-start px-5 pt-2"
-          testID="job-back-to-simple"
+          accessibilityRole="button" onPress={() => setMode('simple')} testID="job-back-to-simple"
+          className="self-start pt-2" style={{ paddingHorizontal: gutter }}
         >
           <Text className="text-xs font-bold text-primary-600">← Back to the simple form</Text>
         </TouchableOpacity>
       ) : null}
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
-        <ScrollView className="flex-1 px-5 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView className="flex-1 pt-2" contentContainerStyle={{ paddingHorizontal: gutter }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {step === 0 ? (
             <View className="pb-8">
               <SectionLabel>Category</SectionLabel>

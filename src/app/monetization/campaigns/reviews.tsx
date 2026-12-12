@@ -41,6 +41,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { useCampaignReviewQueue, useDecideCampaign } from '@/hooks/monetization-gaps';
 import type { Campaign } from '@/types/monetization-gaps';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 function ReviewRow({ campaign }: { campaign: Campaign }) {
   const { tokens } = useTheme();
@@ -176,6 +177,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
 }
 
 export default function CampaignReviewsScreen() {
+  const gutter = useScreenGutter();
   const insets = useSafeAreaInsets();
   const queue = useCampaignReviewQueue();
 
@@ -186,7 +188,7 @@ export default function CampaignReviewsScreen() {
       <ScreenHeader title="Review queue" />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
       >
         {/* The 403 stays outside the list's states: it is the platform's answer
             to who reviews, drawn as the statement it is, not a failed read. */}

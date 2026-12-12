@@ -41,6 +41,7 @@ import {
 import { describeMembership } from '@/lib/domain/community-state';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { MembershipStatus, OrganizationMember } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 type Filter = '' | 'Pending' | 'Active' | 'Suspended' | 'Expired';
 
@@ -81,7 +82,7 @@ export default function OrganizationMembersScreen() {
       const state = describeMembership(member.status);
 
       return (
-        <View className="px-5 mb-3">
+        <Gutter className="mb-3">
           <Card
             accessibilityLabel={`${member.displayName}, ${member.tierName}, ${state.label}. Role: ${member.role}.`}
           >
@@ -200,7 +201,7 @@ export default function OrganizationMembersScreen() {
               </View>
             ) : null}
           </Card>
-        </View>
+        </Gutter>
       );
     },
     [tokens, canApproveMembers, isDeciding, decideMembership, showAlert]
@@ -213,12 +214,12 @@ export default function OrganizationMembersScreen() {
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       sticky={
         capabilities.canManageMembers ? (
-          <View
+          <Gutter
             style={{
               backgroundColor: tokens.color.surface.card,
               borderBottomColor: tokens.color.border.default,
             }}
-            className="border-b px-5 py-3"
+            className="border-b py-3"
           >
             <Input
               variant="search"
@@ -228,7 +229,7 @@ export default function OrganizationMembersScreen() {
               placeholder="Search by name"
               returnKeyType="search"
             />
-          </View>
+          </Gutter>
         ) : undefined
       }
       list={
@@ -239,7 +240,7 @@ export default function OrganizationMembersScreen() {
               renderItem: renderMember,
               // The shell draws the list's loading and error; the list says when it is empty.
               ListEmptyComponent: (
-                <View className="px-5">
+                <Gutter>
                   <ListState
                     isEmpty
                     empty={{
@@ -251,10 +252,10 @@ export default function OrganizationMembersScreen() {
                           : 'No member is in this state.',
                     }}
                   />
-                </View>
+                </Gutter>
               ),
               ListFooterComponent: (
-                <View className="px-5">
+                <Gutter>
                   {hasNextPage ? (
                     <View className="mb-4">
                       {isFetchingNextPage ? (
@@ -266,22 +267,22 @@ export default function OrganizationMembersScreen() {
                       )}
                     </View>
                   ) : null}
-                </View>
+                </Gutter>
               ),
             }
           : undefined
       }
     >
       {!capabilities.canManageMembers ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           <InlineRefusal
             icon="lock-closed-outline"
             reason="Managing members is limited to Owners and Administrators. If you think you should have this, ask an administrator of the organisation to change your role."
           />
-        </View>
+        </Gutter>
       ) : (
         <>
-          <View className="px-5 pt-4 pb-3">
+          <Gutter className="pt-4 pb-3">
             <ChipRow
               accessibilityLabel="Filter members"
               options={[
@@ -294,12 +295,12 @@ export default function OrganizationMembersScreen() {
               value={filter}
               onChange={setFilter}
             />
-          </View>
+          </Gutter>
 
           {decide.isError ? (
-            <View className="px-5 mb-3">
+            <Gutter className="mb-3">
               <FinancialErrorInline error={decide.error as FinancialError} />
-            </View>
+            </Gutter>
           ) : null}
         </>
       )}

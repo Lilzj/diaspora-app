@@ -84,6 +84,9 @@ export function AnalyticsSection({
  * Used for period, comparison, granularity and content-type selection. The
  * `accessibilityState.selected` is what makes a screen reader announce which one
  * is active — without it, the row reads as five identical buttons.
+ *
+ * No side padding of its own (Wave 2l): every caller draws it inside padded
+ * content, the sticky band or a section, which sets its edge.
  */
 export function AnalyticsChipRow<T extends string>({
   options,
@@ -103,7 +106,6 @@ export function AnalyticsChipRow<T extends string>({
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityLabel={accessibilityLabel}
-      contentContainerStyle={{ paddingRight: 16 }}
     >
       {options.map((option) => (
         <Chip

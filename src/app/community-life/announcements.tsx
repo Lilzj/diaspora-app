@@ -40,11 +40,12 @@ import {
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { AnnouncementScope, CommunityAnnouncement } from '@/types/community-advanced';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Gutter } from '@/components/layout/gutter';
 
 /** One announcement. Module-level, so the list keeps a row until its announcement changes. */
 function renderAnnouncement({ item }: ListRenderItemInfo<CommunityAnnouncement>) {
   return (
-    <View className="px-5 mb-2.5">
+    <Gutter className="mb-2.5">
       <AnnouncementCard
         announcement={item}
         onPress={() => {
@@ -55,7 +56,7 @@ function renderAnnouncement({ item }: ListRenderItemInfo<CommunityAnnouncement>)
           if (item.actionRoute) router.push(item.actionRoute as never);
         }}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -140,7 +141,7 @@ export default function AnnouncementsScreen() {
               renderItem: renderAnnouncement,
               // The shell draws the feed's loading and error; the list says when it is empty.
               ListEmptyComponent: (
-                <View className="px-5">
+                <Gutter>
                   <ListState
                     isEmpty
                     empty={{
@@ -149,10 +150,10 @@ export default function AnnouncementsScreen() {
                       message: 'When a community you belong to has something to say, it will be here and in your notifications.',
                     }}
                   />
-                </View>
+                </Gutter>
               ),
               ListFooterComponent: (
-                <View className="px-5">
+                <Gutter>
                   {hasNextPage && announcements.length > 0 ? (
                     <View className="mb-4">
                       {isFetchingNextPage ? (
@@ -169,13 +170,13 @@ export default function AnnouncementsScreen() {
                     icon="notifications-outline"
                     reason="Announcements also arrive in your Diaspora notifications. You choose which ones reach you in Settings."
                   />
-                </View>
+                </Gutter>
               ),
             }
       }
     >
       {isComposing ? (
-        <View className="px-5 pt-4">
+        <Gutter className="pt-4">
           <InlineRefusal
             icon="notifications-outline"
             reason="This goes to every member of the organisation through their normal Diaspora notifications. They can change how they are notified in their own settings."
@@ -239,9 +240,9 @@ export default function AnnouncementsScreen() {
               </Text>
             </Card>
           </View>
-        </View>
+        </Gutter>
       ) : (
-        <View className="px-5 pt-4 pb-4">
+        <Gutter className="pt-4 pb-4">
           <ChipRow
             accessibilityLabel="Filter announcements"
             options={[
@@ -254,7 +255,7 @@ export default function AnnouncementsScreen() {
             value={filter}
             onChange={setFilter}
           />
-        </View>
+        </Gutter>
       )}
     </CommunityScreen>
   );

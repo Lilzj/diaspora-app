@@ -58,6 +58,7 @@ import {
   useWithdrawCommunityOwnershipOffer,
 } from '@/hooks/communities';
 import { backOr } from '@/lib/platform/navigation';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const MAX_MESSAGE = 500;
 
@@ -84,6 +85,7 @@ function couldHoldIt(member: CommunityMember): boolean {
 const NO_CANDIDATES: CommunityMember[] = [];
 
 export default function CommunityOwnershipScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { tokens } = useTheme();
   const { showAlert } = useNotification();
@@ -248,7 +250,9 @@ export default function CommunityOwnershipScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
-        <CommunityUnavailablePanel reason="loading" subject="this community" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="loading" subject="this community" />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -259,7 +263,9 @@ export default function CommunityOwnershipScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
-        <CommunityUnavailablePanel reason="forbidden" subject="handing this community over" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="forbidden" subject="handing this community over" />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -275,7 +281,7 @@ export default function CommunityOwnershipScreen() {
         data={candidateRows}
         keyExtractor={(member) => member.userId}
         renderItem={renderCandidate}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
         ListHeaderComponent={
           <>
             {/* ── Offers waiting on this member's answer ────────────────────── */}

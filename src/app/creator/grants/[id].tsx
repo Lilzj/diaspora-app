@@ -51,6 +51,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement, GrantApplicationField } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function GrantDetailScreen() {
   const { showAlert } = useNotification();
@@ -268,7 +269,7 @@ export default function GrantDetailScreen() {
       }
     >
       {grant ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           {/* ── Funding ──────────────────────────────────────────────────── */}
           <CreatorCard style={{ marginBottom: 20 }}>
             <View className="flex-row items-start justify-between mb-3">
@@ -495,7 +496,7 @@ export default function GrantDetailScreen() {
             A panel at Diaspora reviews every application. Nothing about a decision happens on your
             phone.
           </Text>
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

@@ -12,6 +12,7 @@ import {
   countryByCode,
   MIN_NATIONAL_DIGITS,
 } from '@/lib/platform/calling-code';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * The phone number a member registers with.
@@ -95,14 +96,14 @@ export default function PhoneScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader variant="large" title="Your phone number" />
-        <View className="px-6 pt-4" accessibilityRole="alert">
+        <Gutter className="pt-4" accessibilityRole="alert">
           <Text className="text-error-default text-sm font-semibold">
             We do not have your country of residence yet.
           </Text>
           <Text className="text-content-muted text-xs font-semibold mt-1">
             Go back and choose the country you live in, then enter your number.
           </Text>
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -125,7 +126,7 @@ export default function PhoneScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6 pt-5">
+        <Gutter className="pt-5">
           <Text className="text-sm font-semibold text-content-secondary mb-2">
             {residence.name} phone number
           </Text>
@@ -161,11 +162,11 @@ export default function PhoneScreen() {
             number from {params.originCountryName || 'your country of origin'} cannot be used to
             verify where you live now.
           </Text>
-        </View>
+        </Gutter>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           <Button label="Continue" disabled={!canContinue} onPress={handleContinue} />
-        </View>
+        </Gutter>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

@@ -40,8 +40,10 @@ import { useNotification } from '@/providers/notification-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function SubscriptionScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -126,7 +128,7 @@ export default function SubscriptionScreen() {
   if (!query.isLoading && !subscription) {
     return (
       <Shell>
-        <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
+        <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}>
           <MonetizationEmpty
             icon="ribbon-outline"
             title="You are on the free plan"
@@ -153,7 +155,7 @@ export default function SubscriptionScreen() {
   return (
     <Shell>
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         {query.isLoading || !subscription ? (

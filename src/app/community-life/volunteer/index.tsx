@@ -24,6 +24,7 @@ import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { VolunteerOpportunity } from '@/types/community-advanced';
 import { Input } from '@/components/Input';
+import { Gutter } from '@/components/layout/gutter';
 
 const CAUSES = [
   { value: '', label: 'All causes' },
@@ -38,12 +39,12 @@ const CAUSES = [
 /** One opportunity. Module-level, so the list keeps a row until its opportunity changes. */
 function renderOpportunity({ item }: ListRenderItemInfo<VolunteerOpportunity>) {
   return (
-    <View className="px-5 mb-3">
+    <Gutter className="mb-3">
       <OpportunityCard
         opportunity={item}
         onPress={() => router.push(`/community-life/volunteer/${item.opportunityId}` as never)}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -92,12 +93,12 @@ export default function VolunteerListScreen() {
         { icon: 'clipboard-outline', label: 'My volunteering', onPress: () => router.push('/community-life/volunteer/dashboard') },
       ]}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <Input
             variant="search"
@@ -107,7 +108,7 @@ export default function VolunteerListScreen() {
             placeholder="Stewarding, teaching, driving…"
             returnKeyType="search"
           />
-        </View>
+        </Gutter>
       }
       list={{
         data: opportunities,
@@ -115,7 +116,7 @@ export default function VolunteerListScreen() {
         renderItem: renderOpportunity,
         // The shell draws the list's loading and error; the list says when it is empty.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               isEmpty
               empty={{
@@ -137,10 +138,10 @@ export default function VolunteerListScreen() {
                     : undefined,
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {hasNextPage && opportunities.length > 0 ? (
               <View className="mb-4">
                 {isFetchingNextPage ? (
@@ -160,11 +161,11 @@ export default function VolunteerListScreen() {
                 onPress={() => router.push('/community-life/volunteer/dashboard')}
               />
             </View>
-          </View>
+          </Gutter>
         ),
       }}
     >
-      <View className="px-5 pt-4 pb-4">
+      <Gutter className="pt-4 pb-4">
         <ChipRow accessibilityLabel="Filter by cause" options={CAUSES} value={cause} onChange={setCause} />
         <View className="flex-row mt-1">
           <ChipRow
@@ -190,7 +191,7 @@ export default function VolunteerListScreen() {
             />
           </View>
         ) : null}
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

@@ -41,6 +41,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { CurrencyNote } from '@/components/CurrencyNote';
 import { Toggle } from '@/components/Toggle';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
+import { Gutter } from '@/components/layout/gutter';
 
 const CATEGORIES: { value: CampaignCategory; label: string }[] = [
   { value: 'Medical', label: 'Medical' },
@@ -267,7 +268,7 @@ export default function CreateCampaignScreen() {
         </View>
       }
     >
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         <InlineRefusal
           icon="information-circle-outline"
           reason="Your campaign is saved as a draft. Nothing is public until you submit it and Diaspora has reviewed it — and it can only take donations once it has been connected to a Diaspora giving cause."
@@ -306,128 +307,127 @@ export default function CreateCampaignScreen() {
           multiline: true,
           required: true,
         })}
+      </Gutter>
 
-        <Section title="A picture" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
-            {/* Optional, and honestly so. A campaign with no picture renders a
-                placeholder rather than a blank rectangle — see `CommunityCover`. */}
-            <ImagePickerInput
-              label="Cover image"
-              value={coverImage}
-              onChangeImage={setCoverImage}
-              aspect={[16, 9]}
-            />
-          </View>
-        </Section>
+      <Section title="A picture">
+        <Gutter>
+          {/* Optional, and honestly so. A campaign with no picture renders a
+              placeholder rather than a blank rectangle — see `CommunityCover`. */}
+          <ImagePickerInput
+            label="Cover image"
+            value={coverImage}
+            onChangeImage={setCoverImage}
+            aspect={[16, 9]}
+          />
+        </Gutter>
+      </Section>
 
-        <Section title="The target" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
-            <CurrencyNote currency={memberCurrency} />
-            {!currencySupported ? (
-              <Text className="text-xs font-bold text-error-default mb-3">
-                Diaspora cannot collect money in {currency} yet, so a campaign cannot be started from your country.
-              </Text>
-            ) : null}
-            {field(`How much, in ${currency || 'your currency'}`, targetAmount, setTargetAmount, {
-              id: 'target',
-              hint: '4000',
-              keyboard: 'decimal-pad',
-              required: true,
-            })}
-            {/* A date, picked, rather than a format a member has to know. `YYYY-MM-DD`
-                as a placeholder asks somebody to type a machine's date format from
-                memory and offers no feedback when they get it wrong — and the
-                deadline is what decides when a campaign stops collecting. The
-                picker already existed and this screen was not using it; it emits
-                the same `YYYY-MM-DD` the request expects, so nothing downstream
-                changes. */}
-            <DatePickerInput
-              label="Deadline (optional)"
-              value={deadline}
-              onChangeDate={setDeadline}
-              placeholder="No deadline"
-            />
-          </View>
-        </Section>
+      <Section title="The target">
+        <Gutter>
+          <CurrencyNote currency={memberCurrency} />
+          {!currencySupported ? (
+            <Text className="text-xs font-bold text-error-default mb-3">
+              Diaspora cannot collect money in {currency} yet, so a campaign cannot be started from your country.
+            </Text>
+          ) : null}
+          {field(`How much, in ${currency || 'your currency'}`, targetAmount, setTargetAmount, {
+            id: 'target',
+            hint: '4000',
+            keyboard: 'decimal-pad',
+            required: true,
+          })}
+          {/* A date, picked, rather than a format a member has to know. `YYYY-MM-DD`
+              as a placeholder asks somebody to type a machine's date format from
+              memory and offers no feedback when they get it wrong — and the
+              deadline is what decides when a campaign stops collecting. The
+              picker already existed and this screen was not using it; it emits
+              the same `YYYY-MM-DD` the request expects, so nothing downstream
+              changes. */}
+          <DatePickerInput
+            label="Deadline (optional)"
+            value={deadline}
+            onChangeDate={setDeadline}
+            placeholder="No deadline"
+          />
+        </Gutter>
+      </Section>
 
-        <Section title="Who it is for" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
+      <Section title="Who it is for">
+        <Gutter>
+          <ChipRow
+            accessibilityLabel="Who benefits"
+            options={BENEFICIARIES}
+            value={beneficiaryType}
+            onChange={setBeneficiaryType}
+          />
+          <View className="h-3" />
+          {field('Their name', beneficiaryName, setBeneficiaryName, {
+            id: 'beneficiary',
+            hint: 'The Adeyemi family',
+            required: true,
+          })}
+        </Gutter>
+      </Section>
+
+      {organizations.length > 0 ? (
+        <Section
+          title="Running it as"
+          subtitle="An organisation campaign is administered by that organisation"
+        >
+          <Gutter>
             <ChipRow
-              accessibilityLabel="Who benefits"
-              options={BENEFICIARIES}
-              value={beneficiaryType}
-              onChange={setBeneficiaryType}
+              accessibilityLabel="Who is running the campaign"
+              options={[
+                { value: '', label: 'Me' },
+                ...organizations.map((organization) => ({
+                  value: organization.organizationId,
+                  label: organization.name,
+                })),
+              ]}
+              value={organizationId}
+              onChange={setOrganizationId}
             />
-            <View className="h-3" />
-            {field('Their name', beneficiaryName, setBeneficiaryName, {
-              id: 'beneficiary',
-              hint: 'The Adeyemi family',
-              required: true,
-            })}
-          </View>
+          </Gutter>
         </Section>
+      ) : null}
 
-        {organizations.length > 0 ? (
-          <Section
-            title="Running it as"
-            subtitle="An organisation campaign is administered by that organisation"
-            style={{ marginHorizontal: -20 }}
-          >
-            <View className="px-5">
-              <ChipRow
-                accessibilityLabel="Who is running the campaign"
-                options={[
-                  { value: '', label: 'Me' },
-                  ...organizations.map((organization) => ({
-                    value: organization.organizationId,
-                    label: organization.name,
-                  })),
-                ]}
-                value={organizationId}
-                onChange={setOrganizationId}
+      {/* Terms — a real gate, refused server-side too */}
+      <Section title="Before you submit">
+        <Gutter>
+          <Card>
+            <View className="flex-row items-start">
+              <Toggle
+                value={acceptedTerms}
+                onValueChange={setAcceptedTerms}
+                accessibilityLabel="I accept the fundraising terms"
+                accessibilityHint="Required before a campaign can be submitted"
               />
-            </View>
-          </Section>
-        ) : null}
-
-        {/* Terms — a real gate, refused server-side too */}
-        <Section title="Before you submit" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
-            <Card>
-              <View className="flex-row items-start">
-                <Toggle
-                  value={acceptedTerms}
-                  onValueChange={setAcceptedTerms}
-                  accessibilityLabel="I accept the fundraising terms"
-                  accessibilityHint="Required before a campaign can be submitted"
-                />
-                <Text
-                  style={{ color: tokens.color.text.secondary }}
-                  className="text-[11px] font-semibold ml-3 flex-1 leading-relaxed"
-                >
-                  I confirm the money raised will be used for what I have described, that I have the
-                  beneficiary's permission to fundraise for them, and that I will publish an update
-                  saying how it was spent. Diaspora may ask for evidence before publishing.
-                </Text>
-              </View>
-            </Card>
-
-            {showValidation && !acceptedTerms ? (
               <Text
-                style={{ color: tokens.color.error.default }}
-                className="text-[11px] font-bold mt-1.5"
-                accessibilityLiveRegion="polite"
+                style={{ color: tokens.color.text.secondary }}
+                className="text-[11px] font-semibold ml-3 flex-1 leading-relaxed"
               >
-                You need to accept the terms before saving.
+                I confirm the money raised will be used for what I have described, that I have the
+                beneficiary's permission to fundraise for them, and that I will publish an update
+                saying how it was spent. Diaspora may ask for evidence before publishing.
               </Text>
-            ) : null}
-
-            <View className="mt-4">
-              <SecondaryButton label="Cancel" onPress={() => backOr()} />
             </View>
+          </Card>
+
+          {showValidation && !acceptedTerms ? (
+            <Text
+              style={{ color: tokens.color.error.default }}
+              className="text-[11px] font-bold mt-1.5"
+              accessibilityLiveRegion="polite"
+            >
+              You need to accept the terms before saving.
+            </Text>
+          ) : null}
+
+          <View className="mt-4">
+            <SecondaryButton label="Cancel" onPress={() => backOr()} />
           </View>
-        </Section>
-      </View>
+        </Gutter>
+      </Section>
     </CommunityScreen>
   );
 }

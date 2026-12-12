@@ -57,6 +57,7 @@ import {
 } from './CommunityGovernanceEditor';
 import { canPerform } from '@/lib/community/access';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { ListGroup, ListRow } from '@/components/ListRow';
 
 export type GovernanceKind = 'rules' | 'moderators' | 'ambassadors';
@@ -113,6 +114,7 @@ const KIND_COPY: Record<
 
 export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
   const { slug } = useLocalSearchParams<{ slug: string }>();
 
   const community = useCommunity(slug);
@@ -184,7 +186,7 @@ export function CommunityGovernanceScreen({ kind }: { kind: GovernanceKind }) {
       />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
         <Text

@@ -14,6 +14,7 @@ import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 interface CalendarTabProps {
   calendar: EventsCalendar;
@@ -68,8 +69,8 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
   }, [calendarEvents, selectedDateStr]);
 
   return (
-    <View className="p-5">
-      
+    <Gutter className="py-5">
+
       {/* Header Toggles: Today / Reminder / View Mode */}
       <View className="flex-row justify-between items-center mb-4">
         <View className="flex-row gap-2">
@@ -205,6 +206,6 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
           ))}
         </ListState>
       </View>
-    </View>
+    </Gutter>
   );
 }

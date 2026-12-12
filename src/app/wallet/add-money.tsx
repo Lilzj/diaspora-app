@@ -60,6 +60,7 @@ import { useMemberCurrency } from '@/lib/domain/member-currency';
 import type { PaymentMethodKind, PaymentStatus } from '@/types/financial';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * How a payment intent reads to somebody adding money.
@@ -124,6 +125,7 @@ function isSafeChallengeUrl(value: string | null | undefined): value is string {
 }
 
 export default function AddMoneyScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -286,7 +288,7 @@ export default function AddMoneyScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Add money" showBack />
 
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+        <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
           <View className="items-center py-8">
             <Text
               style={{ color: tokens.color.text.primary }}
@@ -365,7 +367,7 @@ export default function AddMoneyScreen() {
           platform default: on Android 15+ the window does not resize, so there
           is nothing for the default to react to. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {!canDeposit && !capabilities.isLoading && !limitsQuery.isLoading ? (
           <Card className="mb-2">
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
@@ -426,13 +428,13 @@ export default function AddMoneyScreen() {
         ) : null}
       </ScrollView>
 
-      <View
+      <Gutter
         style={{
           paddingBottom: insets.bottom + 12,
           borderTopColor: tokens.color.border.default,
           backgroundColor: tokens.color.surface.card,
         }}
-        className="px-5 pt-4 border-t"
+        className="pt-4 border-t"
       >
         <PaymentConfirmButton
           label="Add money"
@@ -450,7 +452,7 @@ export default function AddMoneyScreen() {
             ?? (!method ? 'Choose how you would like to pay.' : amountError)
           }
         />
-      </View>
+      </Gutter>
     </KeyboardAvoidingView>
     </SafeAreaView>
   );

@@ -249,9 +249,12 @@ export function CommunityUnavailablePanel({
 
   const body = detail?.trim() ? detail.trim() : copy.body;
 
+  // No side padding of its own (Wave 2l): drawn inside padded content as often as
+  // on its own screen, so whoever draws it puts it on the gutter. The body's
+  // 300 dp measure is what keeps its words narrow.
   return (
     <View
-      className={compact ? 'py-4 px-4 items-center' : 'py-10 px-6 items-center'}
+      className={compact ? 'py-4 items-center' : 'py-10 items-center'}
       testID={`community-unavailable-${reason}`}
     >
       <View

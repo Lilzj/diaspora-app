@@ -15,6 +15,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 import { useTheme } from '@/design-system';
 import { useCommunityEvents } from '@/hooks/community-life';
@@ -43,8 +44,9 @@ export function CommunityEventsSection({
   const { tokens } = useTheme();
   const { events, isLoading, isError, refetch } = useCommunityEvents(communityId, limit);
 
+  // A section of the community's screen, on the screen gutter (Wave 2l).
   return (
-    <View className="px-4">
+    <Gutter>
       {!hideHeading ? (
         <View className="flex-row items-center justify-between mb-2">
           <Text accessibilityRole="header" style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
@@ -86,7 +88,7 @@ export function CommunityEventsSection({
           ))}
         </ListGroup>
       )}
-    </View>
+    </Gutter>
   );
 }
 

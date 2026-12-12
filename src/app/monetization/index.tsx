@@ -39,8 +39,10 @@ import type { Promotion } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function MonetizationHomeScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -120,7 +122,7 @@ export default function MonetizationHomeScreen() {
       <ScreenHeader title="Grow" showBack />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         {/* 1 — Anything that needs attention now. */}

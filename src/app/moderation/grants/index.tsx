@@ -20,6 +20,7 @@ import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { useNotification } from '@/providers/notification-provider';
 import { useAdminGrants, useGrantAdminActions } from '@/hooks/grant-admin';
 import { isGrantAdminRefusal, type AdminGrant, type GrantWindowAction } from '@/lib/creator/grant-admin-api';
@@ -56,6 +57,7 @@ function stateWords(grant: AdminGrant): string {
 
 export default function GrantAdminScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { grants, isLoading, error, refetch, isRefetching } = useAdminGrants();
   const { setWindow } = useGrantAdminActions();
@@ -91,8 +93,8 @@ export default function GrantAdminScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Grants" />
       <ScrollEndScrollView
-        className="flex-1 px-5 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        className="flex-1 pt-4"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
       >
         <Text className="text-xs text-content-muted leading-relaxed mb-4">

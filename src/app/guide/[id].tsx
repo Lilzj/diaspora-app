@@ -76,6 +76,7 @@ import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
 import { palettes, schemeColours } from '@/design-system';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -87,6 +88,7 @@ export default function GuideReaderScreen() {
   const viewerId = useAuthStore((state) => state.user?.userId ?? null);
   // The reader's bar pads the status bar itself, as ScreenHeader does.
   const insetTop = React.useContext(SafeAreaInsetsContext)?.top ?? 0;
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   /**
@@ -155,7 +157,7 @@ export default function GuideReaderScreen() {
     contentId: string;
   } | null>(null);
   const comments = useCommentThreadList({
-    target: { contentType: 'guide', contentId: guide?.guideId ?? '' }, thread, inset: 24,
+    target: { contentType: 'guide', contentId: guide?.guideId ?? '' }, thread, inset: gutter,
     onReport: (commentId) => setReportTarget({ contentType: 'comment', contentId: commentId }),
   });
 
@@ -349,20 +351,20 @@ export default function GuideReaderScreen() {
 
   if (!guide) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Icon name="book-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
-        <Text className="text-base font-bold text-content-primary text-center">
-          {isNotFound ? 'This guide is not available' : 'We could not load this guide'}
-        </Text>
-        <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
-          {isNotFound
-            ? 'It may have been unpublished, or it may be a draft its author has not shared yet.'
-            : (error ?? 'Check your connection and try again.')}
-        </Text>
-        <View className="flex-row mt-6 gap-3">
-          {!isNotFound ? <Button label="Try again" size="sm" fullWidth={false} onPress={refresh} /> : null}
-          <Button label="Go back" variant="neutral" size="sm" fullWidth={false} onPress={() => backOr()} />
-        </View>
+      <SafeAreaView className="flex-1 bg-surface-card">
+        <Gutter className="flex-1 items-center justify-center py-6">
+          <Icon name="book-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
+          <Text className="text-base font-bold text-content-primary text-center">{isNotFound ? 'This guide is not available' : 'We could not load this guide'}</Text>
+          <Text className="text-xs text-content-muted text-center mt-2 leading-relaxed max-w-[280px]">
+            {isNotFound
+              ? 'It may have been unpublished, or it may be a draft its author has not shared yet.'
+              : (error ?? 'Check your connection and try again.')}
+          </Text>
+          <View className="flex-row mt-6 gap-3">
+            {!isNotFound ? <Button label="Try again" size="sm" fullWidth={false} onPress={refresh} /> : null}
+            <Button label="Go back" variant="neutral" size="sm" fullWidth={false} onPress={() => backOr()} />
+          </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -415,9 +417,9 @@ export default function GuideReaderScreen() {
 
       {/* The reader's own bar, not ScreenHeader: in reading mode its page, title and icons take
           the reading theme, and an IconButton's icon takes the app's scheme (VI-085). Drawn to the
-          same measure, 48 dp buttons in a 56 dp bar, and it pads the status bar itself. */}
+          same measure, 48 dp buttons in a 56 dp bar, glyphs (12 dp in) on the gutter; it pads the status bar itself. */}
       <View style={{ paddingTop: insetTop, borderBottomWidth: StyleSheet.hairlineWidth }} className={`border-subtle ${getThemeBg()}`}>
-        <View className="min-h-14 flex-row items-center px-2">
+        <View className="min-h-14 flex-row items-center" style={{ paddingHorizontal: gutter - 12 }}>
           <ReaderButton icon="arrow-back" label="Go back" onPress={() => backOr()} tone={readerTone('primary')} />
           <Text accessibilityRole="header" className={`flex-1 px-2 text-heading-md font-semibold ${getThemeTitleColor()}`} numberOfLines={1}>
             {guide.title}
@@ -444,9 +446,7 @@ export default function GuideReaderScreen() {
 
       {/* Sticky Reading Mode Panel Adjustments */}
       {isReadingMode && (
-        <View className={`border-b border-subtle px-6 py-2.5 flex-row flex-wrap items-center justify-between gap-y-2 bg-surface-muted ${
-          readingTheme === 'dark' ? 'bg-neutral-800 border-neutral-800' : ''
-        }`}>
+        <Gutter className={`border-b border-subtle py-2.5 flex-row flex-wrap items-center justify-between gap-y-2 bg-surface-muted ${readingTheme === 'dark' ? 'bg-neutral-800 border-neutral-800' : ''}`}>
           <View className="flex-row items-center gap-1">
             <Text className="text-xs font-bold text-content-muted mr-2">Fonts:</Text>
             {(['S', 'M', 'L', 'XL'] as const).map((sz) => (
@@ -474,7 +474,7 @@ export default function GuideReaderScreen() {
               accessibilityLabel="Reading theme"
             />
           </View>
-        </View>
+        </Gutter>
       )}
 
       {/* The comment box and every reply box sit at the bottom of a long
@@ -512,7 +512,7 @@ export default function GuideReaderScreen() {
 
             {/* Kindle-Style Position Resume Banner */}
             {showResumeBanner && (
-              <View className="bg-surface-muted border-b border-subtle px-6 py-3.5 flex-row items-center justify-between">
+              <Gutter className="bg-surface-muted border-b border-subtle py-3.5 flex-row items-center justify-between">
                 <Text className="text-xs font-bold text-content-strong flex-1 mr-4">
                   Resume from {Math.round((resumeFrom.current ?? 0) * 100)}% through?
                 </Text>
@@ -526,11 +526,11 @@ export default function GuideReaderScreen() {
                     onPress={() => setShowResumeBanner(false)}
                   />
                 </View>
-              </View>
+              </Gutter>
             )}
 
-            <View
-              className="px-6 pt-6"
+            <Gutter
+              className="pt-6"
               onLayout={(event) => {
                 bodyFrame.current.contentTop = event.nativeEvent.layout.y;
               }}
@@ -764,12 +764,12 @@ export default function GuideReaderScreen() {
                   this list's rows (FARCH-004); the compose box ends the header. */}
               <Text className="text-lg font-bold text-content-primary mb-4">Discussion</Text>
               <CommentThreadComposer {...comments.composer} />
-            </View>
+            </Gutter>
           </>
         }
-        ListEmptyComponent={<View className="px-6"><ListState {...comments.states} /></View>}
+        ListEmptyComponent={<Gutter><ListState {...comments.states} /></Gutter>}
         ListFooterComponent={
-          <View className="px-6 pb-16">
+          <Gutter className="pb-16">
             <View className="mb-8">{comments.footer}</View>
             {/* More in the same category.
                 It used to be `mockGuides.filter(g => g.guideId !== guide.guideId)
@@ -821,7 +821,7 @@ export default function GuideReaderScreen() {
                 onRemove={() => performWorkspaceAction('delete', 'Guide', guide.guideId)}
               />
             ) : null}
-          </View>
+          </Gutter>
         }
       />
       </KeyboardAvoidingView>

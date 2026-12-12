@@ -46,10 +46,12 @@ import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const SUGGESTED = [5, 10, 25, 50];
 
 export default function DonateScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -162,7 +164,7 @@ export default function DonateScreen() {
 
       {/* The donation amount field sits below the cause list; with a plain
           ScrollView the keyboard covered it and the confirm button. */}
-      <KeyboardAwareScrollView contentContainerStyle={{ padding: 20 }}>
+      <KeyboardAwareScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter }}>
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-bold uppercase tracking-widest mb-3"
@@ -277,13 +279,13 @@ export default function DonateScreen() {
       </KeyboardAwareScrollView>
 
       {selected ? (
-        <View
+        <Gutter
           style={{
             paddingBottom: insets.bottom + 12,
             borderTopColor: tokens.color.border.default,
             backgroundColor: tokens.color.surface.card,
           }}
-          className="px-5 pt-4 border-t"
+          className="pt-4 border-t"
         >
           {/* `amountError` explains a number that will not do, on the field
               itself. Nothing typed at all is not an error and said nothing —
@@ -304,7 +306,7 @@ export default function DonateScreen() {
             disabled={!canContinue}
             accessibilityLabel="Review your donation"
           />
-        </View>
+        </Gutter>
       ) : null}
 
       {selected && amount ? (

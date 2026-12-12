@@ -60,6 +60,7 @@ import { describeRent, toHousingCardListing } from '@/lib/platform/housing-cards
 import { placeLabelOf } from '@/lib/platform/listing-place';
 import { holdingsFromFailure } from '@/lib/analytics/owner-holdings';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 // The two "mine" routes answer with the cards the searches send, and are read
 // as those cards (RMD-009). They were read as `MyMarketplaceListing` and
@@ -192,6 +193,7 @@ const ROW_ICON: Readonly<Record<OwnedListing['kind'], IconName>> = {
 
 export default function MyListingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
@@ -237,7 +239,7 @@ export default function MyListingsScreen() {
               action={{ label: 'Create Listing', onPress: () => router.push('/(tabs)/post') }}
             />
           }
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: bottomInset }}
           ListHeaderComponent={
             <View className="mb-3">
               {data?.partial ? (

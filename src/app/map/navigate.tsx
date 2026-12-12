@@ -49,6 +49,7 @@ import { trackMapsEvent } from '@/lib/maps/analytics';
 import { canUseLocation } from '@/store/map-session';
 import type { GeoPoint, MapViewport, TravelMode } from '@/types/maps';
 import { backOr } from '@/lib/platform/navigation';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function NavigationScreen() {
   const { tokens } = useTheme();
@@ -220,9 +221,9 @@ export default function NavigationScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
         <ScreenHeader title="Navigate" />
-        <View className="px-4 pt-4">
+        <Gutter className="pt-4">
           <MapErrorState kind="invalid-coordinates" />
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -252,14 +253,14 @@ export default function NavigationScreen() {
         )}
       </View>
 
-      <View className="px-4 pb-4 pt-3">
+      <Gutter className="pb-4 pt-3">
         <NavigationBanner
           state={state}
           onCancel={handleCancel}
           onRecalculate={() => dispatch({ type: 'POSITION', location: state.position! })}
           onOpenExternal={handleExternal}
         />
-      </View>
+      </Gutter>
     </View>
   );
 }

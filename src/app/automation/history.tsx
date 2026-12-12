@@ -38,6 +38,7 @@ import { trackAutomationEvent } from '@/lib/automation/events';
 import type { AutomationRun, AutomationRunStatus } from '@/types/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const FILTERS: { value: AutomationRunStatus | null; label: string }[] = [
   { value: null, label: 'Everything' },
@@ -48,6 +49,7 @@ const FILTERS: { value: AutomationRunStatus | null; label: string }[] = [
 ];
 
 export default function AutomationHistoryScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const params = useLocalSearchParams<{ automationId?: string }>();
   const automationId = params.automationId ?? null;
@@ -97,7 +99,8 @@ export default function AutomationHistoryScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="px-4 pt-2 pb-1"
+        className="pt-2 pb-1"
+        contentContainerStyle={{ paddingHorizontal: gutter }}
         accessibilityRole="tablist"
       >
         {FILTERS.map((filter) => (
@@ -118,7 +121,7 @@ export default function AutomationHistoryScreen() {
         loadingLabel="Loading history"
         error={
           error && runs.length === 0 ? (
-            <View className="px-4 pt-4">
+            <Gutter className="pt-4">
               <AutomationErrorNotice
                 message={
                   error.blame === 'platform'
@@ -140,7 +143,7 @@ export default function AutomationHistoryScreen() {
                 blame={error.blame}
                 onRetry={refetch}
               />
-            </View>
+            </Gutter>
           ) : null
         }
       >
@@ -151,7 +154,7 @@ export default function AutomationHistoryScreen() {
           renderItem={renderRow}
           onEndReached={hasMore ? loadMore : undefined}
           onEndReachedThreshold={0.5}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: bottomInset }}
           refreshControl={refreshControl}
           ListEmptyComponent={
             <ListEmpty

@@ -24,6 +24,7 @@ import { ListGroup, ListRow } from '@/components/ListRow';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { useBookmarkedGuides } from '@/hooks/guides';
 import { useSavedStore } from '@/store/saved';
 import { SAVED_COLLECTION_CONFIG, type SavedContentType } from '@/types/saved';
@@ -47,6 +48,7 @@ function countLabel(count: number, more = false): string {
 }
 
 export default function SavedScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { isLoaded, isLoading, error, load, getCountByType, savedItems } = useSavedStore();
   const guides = useBookmarkedGuides();
@@ -73,9 +75,9 @@ export default function SavedScreen() {
       <ScreenHeader title="Saved" />
 
       <ScrollEndScrollView
-        className="flex-1 px-6 pt-5"
+        className="flex-1 pt-5"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
       >
         <Text className="text-xs text-content-muted mb-4 leading-relaxed">
           Everything you saved, by kind. Tap Save on a guide, or the heart on a home, job, event or

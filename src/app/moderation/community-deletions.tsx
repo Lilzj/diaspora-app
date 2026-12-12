@@ -45,6 +45,7 @@ import { useCommunityDeletionQueue, useDecideCommunityDeletion } from '@/hooks/c
 import { daysUntil } from '@/lib/community/closure';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const MAX_REASON = 1000;
 
@@ -56,6 +57,7 @@ function formatDate(iso: string): string {
 
 
 export default function CommunityDeletionReviewScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { tokens } = useTheme();
   const { showAlert } = useNotification();
@@ -136,7 +138,7 @@ export default function CommunityDeletionReviewScreen() {
       <ScreenHeader onBack={() => backOr()} title="Communities asked to close" />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingTop: 0, paddingBottom: bottomInset }}
         refreshControl={
           <RefreshControl refreshing={false} onRefresh={() => void queue.refetch()} />
         }

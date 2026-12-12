@@ -43,6 +43,7 @@ import type { CommunityInitiative, CommunityInitiativeUpdate } from '@/types/com
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The update form's required fields, named for the member. */
 function missingUpdateFields(title: string, body: string): string[] {
@@ -101,6 +102,7 @@ function UpdateCard({ update }: { update: CommunityInitiativeUpdate }) {
 }
 
 export default function CommunityInitiativeRoute() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const { slug, initiativeId } = useLocalSearchParams<{ slug: string; initiativeId: string }>();
 
@@ -148,7 +150,7 @@ export default function CommunityInitiativeRoute() {
       />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
         {community.isLoading || initiative.isLoading ? (

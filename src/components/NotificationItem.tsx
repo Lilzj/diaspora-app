@@ -35,6 +35,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import { relativeTime } from '@/components/community-social';
 import { fixedColours } from '@/design-system/tokens';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { Icon, type IconName } from './Icon';
 
 interface NotificationItemProps {
@@ -123,6 +124,8 @@ export function NotificationItem({
 }: NotificationItemProps) {
   const peekAnim = useRef(new Animated.Value(0)).current;
   const swipeableRef = useRef<SwipeableMethods>(null);
+  // The row spans the inbox; its content sits on the screen gutter.
+  const gutter = useScreenGutter();
 
   // ── A recycled row arrives closed ───────────────────────────────────────
   //
@@ -182,9 +185,10 @@ export function NotificationItem({
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.7}
-        className={`flex-row p-4 border-b border-faint items-start ${
+        className={`flex-row py-4 border-b border-faint items-start ${
           !isRead ? 'bg-surface-muted' : 'bg-surface-card'
         }`}
+        style={{ paddingHorizontal: gutter }}
       >
         <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-3 mt-0.5">
           {/* A toned icon follows the scheme; the check-mark glyph it replaces took

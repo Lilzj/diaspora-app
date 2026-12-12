@@ -25,6 +25,7 @@ import { DraftBanner } from '@/components/forms/DraftBanner';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 // ── Where this wizard's data goes, after Wave D-4 ────────────────────────────
 //
@@ -99,6 +100,7 @@ interface VerificationDraftData {
 
 export default function DiasporaVerificationWizard() {
   useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.diasporaVerification); // ID documents (FSEC-008)
+  const gutter = useScreenGutter();
   const tokens = useThemeTokens();
   const authStore = useAuthStore();
   const { submitDiaspora, error: submitError } = useSubmitVerification();
@@ -350,7 +352,6 @@ export default function DiasporaVerificationWizard() {
     }
   };
 
-
   if (isLoadingExisting) {
     return (
       <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card items-center justify-center">
@@ -375,10 +376,10 @@ export default function DiasporaVerificationWizard() {
 
       {/* Offline Status warning, under the header: the header owns the status bar's inset */}
       {!isOnline && (
-        <View className="bg-red-500 py-2 px-6 flex-row items-center justify-center gap-1">
+        <Gutter className="bg-red-500 py-2 flex-row items-center justify-center gap-1">
           <Icon name="warning" size="xs" color={fixedColours.white} />
           <Text className="text-white text-xs font-bold uppercase tracking-wider">Network Offline · Draft Saving Locally</Text>
-        </View>
+        </Gutter>
       )}
 
       <KeyboardAvoidingView
@@ -394,11 +395,11 @@ export default function DiasporaVerificationWizard() {
             onDiscard={handleDiscardDraft}
           />
         )}
-        <ScrollView 
-          className="flex-1 px-6 pt-4" 
-          showsVerticalScrollIndicator={false} 
+        <ScrollView
+          className="flex-1 pt-4"
+          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: gutter, paddingBottom: 24 }}
         >
         {/* STEP 0: DOCUMENT TYPE SELECTOR */}
         {step === 0 && (
@@ -632,7 +633,6 @@ export default function DiasporaVerificationWizard() {
             </Card>
           </View>
         )}
-
       </ScrollView>
 
       {/* Reusable Country Dropdown Modal */}
@@ -757,7 +757,7 @@ function ExistingSubmission({ status, submittedAt }: { status: VerificationStatu
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader title="Diaspora Verification" />
-      <View className="flex-1 px-6 justify-center">
+      <Gutter className="flex-1 justify-center">
         <Icon name={approved ? 'checkmark-circle' : 'hourglass-outline'} size="xl" tone={approved ? 'success' : 'primary'} style={{ alignSelf: 'center', marginBottom: 16 }} />
         <Text className="text-xl font-bold text-content-primary text-center mb-2">
           {approved
@@ -781,7 +781,7 @@ function ExistingSubmission({ status, submittedAt }: { status: VerificationStatu
         ) : (
           <Button label="Back" variant="outline" onPress={() => backOr()} className="w-full" />
         )}
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

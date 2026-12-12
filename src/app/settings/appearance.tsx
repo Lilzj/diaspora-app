@@ -23,6 +23,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScreenScrollView } from '@/components/layout/bottom-inset';
 import { useTheme, type ThemePreference } from '@/design-system';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 interface Option {
   value: ThemePreference;
@@ -53,6 +54,7 @@ const OPTIONS: Option[] = [
 ];
 
 export default function AppearanceSettingsScreen() {
+  const gutter = useScreenGutter();
   const { tokens, preference, setPreference, colorScheme } = useTheme();
 
   return (
@@ -63,7 +65,7 @@ export default function AppearanceSettingsScreen() {
     >
       <ScreenHeader title="Appearance" showBack />
 
-      <ScreenScrollView contentContainerStyle={{ padding: 16 }}>
+      <ScreenScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter }}>
         <Card
           padding="none"
           className="overflow-hidden"

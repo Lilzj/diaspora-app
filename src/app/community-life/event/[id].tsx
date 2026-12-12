@@ -55,9 +55,11 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -500,7 +502,7 @@ export default function EventDetailScreen() {
 
   if (errorMsg || !event) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
+      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
         <Icon name="warning" size="xl" tone="error" />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Event Not Found'}</Text>
         <Text className="text-xs text-content-faint mt-1.5 text-center leading-relaxed">
@@ -546,7 +548,6 @@ export default function EventDetailScreen() {
         onBottomNavVisibilityChange={setIsBottomNavVisible}
         contentContainerStyle={{ paddingBottom: isBottomNavVisible ? 160 : 100 }}
       >
-        
         {/* Photo Gallery with pagination dots */}
         <View className="bg-surface-card relative">
           <ScrollView
@@ -593,7 +594,7 @@ export default function EventDetailScreen() {
         </View>
 
         {/* Title & Core Meta */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row items-center justify-between mb-2">
             <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
               {event.category}
@@ -687,7 +688,7 @@ export default function EventDetailScreen() {
               ) : null}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
         {/*
           **The screen counted check-ins and offered no way to make one.**
@@ -700,7 +701,7 @@ export default function EventDetailScreen() {
           somebody as arrived at the door.
         */}
         {isOrganiser ? (
-          <View className="bg-surface-card px-6 py-4 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-4 border-b border-faint mb-3">
             <ListGroup>
               <ListRow
                 icon="people-outline"
@@ -710,7 +711,7 @@ export default function EventDetailScreen() {
                 onPress={() => router.push(`/community-life/attendees?eventId=${id}` as never)}
               />
             </ListGroup>
-          </View>
+          </Gutter>
         ) : null}
 
         {/*
@@ -726,7 +727,7 @@ export default function EventDetailScreen() {
           Shown only to the organiser, and only while it is still a draft.
         */}
         {isOrganiser && event.status === 'Draft' ? (
-          <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
               <Icon name="eye-off-outline" size="xs" tone="strong" />
               <Text className="text-xs font-bold text-content-strong ml-2 uppercase tracking-widest">
@@ -746,11 +747,11 @@ export default function EventDetailScreen() {
               onPress={handlePublish}
               className="mt-4"
             />
-          </View>
+          </Gutter>
         ) : null}
 
         {/* RSVP Management */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           {/*
             **The badge here said "📲 Check-in (Future)" and check-in shipped.**
 
@@ -938,19 +939,18 @@ export default function EventDetailScreen() {
               </Text>
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
         {/* Description section */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">About Event</Text>
           <Text className="text-sm text-content-secondary leading-relaxed font-semibold">{event.description}</Text>
-        </View>
+        </Gutter>
 
         {/* Agenda Section */}
         {event.agenda && event.agenda.length > 0 && (
-          <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Event Agenda</Text>
-            
             <View className="border-l-2 border-subtle pl-4 ml-2 gap-4">
               {event.agenda.map((item, idx) => (
                 <View key={item.id || idx} className="relative">
@@ -965,7 +965,7 @@ export default function EventDetailScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Gutter>
         )}
 
         {/* Host / Organizer Info */}
@@ -977,7 +977,7 @@ export default function EventDetailScreen() {
           null for that; the section just was not asking.
         */}
         {host ? (
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Hosted By</Text>
           <TouchableOpacity
             onPress={() => {
@@ -1003,14 +1003,14 @@ export default function EventDetailScreen() {
               <StatusPill tone="positive" icon="checkmark-circle" label="Verified" size="sm" className="self-center" />
             )}
           </TouchableOpacity>
-        </View>
+        </Gutter>
         ) : null}
 
         {/* The community it was posted in, when the host chose one. */}
         <EventCommunityLink communityId={event.communityId} />
 
         {/* Maps Direction Simulation */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           {/*
             The "🚗 Directions (Future)" chip that was here denied a capability
             sitting forty lines below it: "Get directions" opens the device's
@@ -1118,7 +1118,7 @@ export default function EventDetailScreen() {
               />
             ) : null}
           </View>
-        </View>
+        </Gutter>
 
         {/* ── Reporting this event — Remediation Wave B′ ──────────────────────
             This was a bare `showAlert` reading **"Report Submitted — Thank you.
@@ -1182,7 +1182,7 @@ export default function EventDetailScreen() {
           borderTopColor: tokens.color.neutral[200],
           paddingTop: 16,
           paddingBottom: isBottomNavVisible ? 16 : 16 + insets.bottom,
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter,
           flexDirection: 'row',
           gap: 12,
           alignItems: 'center',

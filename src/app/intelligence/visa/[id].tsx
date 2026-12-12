@@ -28,9 +28,11 @@ import { PostedBy } from '@/components/intelligence/PostedBy';
 import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function VisaAdvisoryScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { advisory, isLoading, error } = useVisaAdvisory(id);
@@ -51,7 +53,11 @@ export default function VisaAdvisoryScreen() {
 
   if (!advisory) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
+      <SafeAreaView
+        edges={['top']}
+        className="flex-1 bg-surface-background items-center justify-center py-6"
+        style={{ paddingHorizontal: gutter }}
+      >
         <Icon name="id-card-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           This advisory is not available
@@ -71,7 +77,7 @@ export default function VisaAdvisoryScreen() {
       <ScreenHeader title={`Entering ${advisory.countryCode}`} showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
-        <View className="p-6">
+        <Gutter className="py-6">
           {/* Who this is about — first, and unmissable. The words say which
               case it is; the card is the same for both. */}
           <Card className="mb-5">
@@ -210,7 +216,7 @@ export default function VisaAdvisoryScreen() {
               ))}
             </View>
           ) : null}
-        </View>
+        </Gutter>
       </ScrollEndScrollView>
     </View>
   );

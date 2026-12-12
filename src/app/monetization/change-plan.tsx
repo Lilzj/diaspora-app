@@ -58,8 +58,10 @@ import { toFinancialError, type FinancialError } from '@/lib/transport/financial
 import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function ChangePlanScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -174,7 +176,7 @@ export default function ChangePlanScreen() {
   if (!subscriptionQuery.isLoading && !subscription) {
     return (
       <Shell>
-        <View className="p-5">
+        <Gutter className="py-5">
           <ListState
             error={
               subscriptionQuery.isError ? (
@@ -192,7 +194,7 @@ export default function ChangePlanScreen() {
               action: { label: 'See plans', onPress: () => router.replace('/monetization/plans') },
             }}
           />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -202,7 +204,7 @@ export default function ChangePlanScreen() {
   return (
     <Shell>
       <ScrollEndScrollView
-        endNavigation={false} contentContainerStyle={{ padding: 20, paddingBottom: 24 }}>
+        endNavigation={false} contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }}>
         <MonetizationGapNotice gapKey="planChange" />
 
         <View className="mt-5">
@@ -337,13 +339,13 @@ export default function ChangePlanScreen() {
       </ScrollEndScrollView>
 
       {selected && detail?.isPermitted ? (
-        <View
+        <Gutter
           style={{
             paddingBottom: insets.bottom + 12,
             borderTopColor: tokens.color.border.default,
             backgroundColor: tokens.color.surface.card,
           }}
-          className="px-5 pt-4 border-t"
+          className="pt-4 border-t"
         >
           <PaymentConfirmButton
             label={`Move to ${selected.plan.name}`}
@@ -353,7 +355,7 @@ export default function ChangePlanScreen() {
             disabled={!canTransact}
             disabledReason={blockedBy?.hint ?? null}
           />
-        </View>
+        </Gutter>
       ) : null}
     </Shell>
   );

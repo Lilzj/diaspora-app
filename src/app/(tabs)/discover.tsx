@@ -107,6 +107,7 @@ import {
   useDiscoverRows,
 } from '@/components/screens/discover/DiscoverRows';
 import { DiscoverFilterSheet } from '@/components/screens/discover/DiscoverFilterSheet';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function DiscoverScreen() {
   // Under the tab bar, which is in the layout flow and reserves the safe
@@ -169,9 +170,9 @@ export default function DiscoverScreen() {
                 community anybody declared. A list that implied otherwise would be the
                 exact conflation this phase exists to remove. */}
             {originFilter.source === 'community' ? (
-              <View className="px-4 mb-2">
+              <Gutter className="mb-2">
                 <CommunityScopeNote projection={communityProjection} compact />
-              </View>
+              </Gutter>
             ) : null}
 
             {/* Radius configuration slider */}

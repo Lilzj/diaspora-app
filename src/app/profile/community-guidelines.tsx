@@ -4,13 +4,16 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function CommunityGuidelinesScreen() {
+  const gutter = useScreenGutter();
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Community Guidelines" />
 
-      <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} activeTab="profile">
+      <ScrollEndScrollView className="flex-1 py-6" showsVerticalScrollIndicator={false} activeTab="profile"
+        contentContainerStyle={{ paddingHorizontal: gutter }}>
         
         {/* Core Premise */}
         <Card padding="lg" className="mb-4">

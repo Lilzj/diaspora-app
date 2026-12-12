@@ -46,8 +46,10 @@ import { useNotification } from '@/providers/notification-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { Notice, NoticeText } from '@/components/Notice';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function CampaignDetailScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { showAlert, showToast } = useNotification();
@@ -134,7 +136,7 @@ export default function CampaignDetailScreen() {
   if (!isEnabled) {
     return (
       <Shell title="Campaign">
-        <ScrollEndScrollView contentContainerStyle={{ padding: 20 }}>
+        <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter }}>
           <MonetizationGapNotice gapKey="campaigns" />
         </ScrollEndScrollView>
       </Shell>
@@ -152,10 +154,10 @@ export default function CampaignDetailScreen() {
   if (isLoading) {
     return (
       <Shell title="Campaign">
-        <View className="p-5" accessible accessibilityLabel="Loading the campaign." style={{ gap: 12 }}>
+        <Gutter className="py-5" accessible accessibilityLabel="Loading the campaign." style={{ gap: 12 }}>
           <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-3xl h-40" />
           <View style={{ backgroundColor: tokens.color.neutral[100], opacity: 0.6 }} className="rounded-2xl h-28" />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -163,7 +165,7 @@ export default function CampaignDetailScreen() {
   if (!campaign) {
     return (
       <Shell title="Campaign">
-        <View className="p-5">
+        <Gutter className="py-5">
           <MonetizationEmpty
             icon="albums-outline"
             title="Campaign not found"
@@ -173,7 +175,7 @@ export default function CampaignDetailScreen() {
               onPress: () => router.replace('/monetization/campaigns'),
             }}
           />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -184,7 +186,7 @@ export default function CampaignDetailScreen() {
   return (
     <Shell title={campaign.name}>
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         <MonetizationGapNotice gapKey="campaigns" compact />

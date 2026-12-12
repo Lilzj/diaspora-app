@@ -47,6 +47,7 @@ import { useNotification } from '@/providers/notification-provider';
 import type { JobResponse } from '@/types/jobs-hiring';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 // The choices are the platform's own words for each value (`job-detail-api`),
 // the ones the job page prints — not a second list. They cover every value the
@@ -185,8 +186,8 @@ function EditJobForm({ job }: { job: JobResponse }) {
       <ScreenHeader title="Edit job" showBack onBack={() => backOr(`/job/${job.jobId}`)} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
-        <ScrollView className="flex-1 px-5 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View className="pb-8">
+        <ScrollView className="flex-1 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Gutter className="pb-8">
             <Input
               label="Job title"
               value={form.title}
@@ -299,10 +300,10 @@ function EditJobForm({ job }: { job: JobResponse }) {
                 onToggle={() => update('offersRelocationAssistance', !form.offersRelocationAssistance)}
               />
             ) : null}
-          </View>
+          </Gutter>
         </ScrollView>
 
-        <View className="px-5 py-4 border-t border-faint bg-surface-card" style={{ paddingBottom: Math.max(16, bottomInset) }}>
+        <Gutter className="py-4 border-t border-faint bg-surface-card" style={{ paddingBottom: Math.max(16, bottomInset) }}>
           {stillNeeded.length > 0 ? (
             <Text className="text-xs font-semibold text-content-muted mb-3">Still needed: {stillNeeded.join(', ')}</Text>
           ) : valueProblem ? (
@@ -314,7 +315,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
             disabled={!isChanged || stillNeeded.length > 0 || valueProblem !== null || isSaving}
             onPress={save}
           />
-        </View>
+        </Gutter>
       </KeyboardAvoidingView>
     </View>
   );

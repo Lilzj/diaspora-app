@@ -29,6 +29,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const PRIORITY_ORDER: Record<CommunityGapPriority, number> = {
   critical: 0,
@@ -47,6 +48,7 @@ const PRIORITY_TONE: Record<CommunityGapPriority, StatusTone> = {
 
 export default function MultiCommunityGapsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -78,13 +80,15 @@ export default function MultiCommunityGapsScreen() {
       <ScreenHeader title="What is not connected" subtitle={`Multi-community · ${gaps.length} entries`} />
 
       {!isEnabled ? (
-        <CommunityUnavailablePanel
-          reason="feature-disabled"
-          subject="The gap register"
-          detail="This screen only exists in a development or internal test build. There is nothing simulated in this build to explain."
-        />
+        <Gutter>
+          <CommunityUnavailablePanel
+            reason="feature-disabled"
+            subject="The gap register"
+            detail="This screen only exists in a development or internal test build. There is nothing simulated in this build to explain."
+          />
+        </Gutter>
       ) : (
-        <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
+        <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}>
           {/* Summary */}
           <Card padding="sm" className="mb-4">
             <Text

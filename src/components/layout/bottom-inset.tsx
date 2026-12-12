@@ -43,6 +43,7 @@ import React, { useCallback, useState } from 'react';
 import { ScrollView, View, type LayoutChangeEvent, type ScrollViewProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NAV_BAR_HEIGHT } from '@/components/navigation/destinations';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * What sits between a screen's content and the bottom of the display.
@@ -160,6 +161,9 @@ export interface FloatingFooterProps {
  *
  * Pair with `edges` that exclude `'bottom'` on the screen's `SafeAreaView`, or
  * the inset is counted twice.
+ *
+ * It spans the window and puts its content on the screen gutter (Wave 2l), so a
+ * pinned action lines up with the list under it instead of sitting 16 dp in.
  */
 export function FloatingFooter({
   children,
@@ -170,6 +174,7 @@ export function FloatingFooter({
   testID,
 }: FloatingFooterProps) {
   const chromeInset = useChromeInset(chrome);
+  const sideGutter = useScreenGutter();
 
   return (
     <View
@@ -178,8 +183,9 @@ export function FloatingFooter({
       style={[
         {
           position: 'absolute',
-          left: 16,
-          right: 16,
+          left: 0,
+          right: 0,
+          paddingHorizontal: sideGutter,
           bottom: chromeInset + gutter,
         },
         style,

@@ -37,6 +37,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { LessonQuizResult } from '@/types/creator-economy';
 import { backOr } from '@/lib/platform/navigation';
 import { appRouteFor } from '@/lib/platform/server-route';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function LessonViewerScreen() {
   const { tokens } = useTheme();
@@ -211,7 +212,7 @@ export default function LessonViewerScreen() {
       }
     >
       {lesson ? (
-        <View className="px-5 pt-4">
+        <Gutter className="pt-4">
           {lesson.isComplete && !isQuiz ? (
             <Notice tone="success" className="mb-4" accessibilityLabel="You have already completed this lesson.">
               You have already done this one
@@ -249,7 +250,7 @@ export default function LessonViewerScreen() {
               ? 'Diaspora marks the quiz. The answers are not in the app.'
               : 'Your progress is saved to your account, not just this device.'}
           </Text>
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

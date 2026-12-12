@@ -44,11 +44,13 @@ import { usePresence } from '@/hooks/presence';
 import { isGapPreviewBuild } from '@/config/gap-preview';
 import { areAutomationGapsEnabled } from '@/config/automation-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
 
 export default function AutomationSettingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const { tokens } = useTheme();
   const { presence } = usePresence();
@@ -70,7 +72,7 @@ export default function AutomationSettingsScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Automation settings" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {isLoading ? (
           <View className="py-16 items-center">
             <ActivityIndicator color={tokens.color.primary[500]} />

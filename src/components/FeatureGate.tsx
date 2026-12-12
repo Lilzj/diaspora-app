@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/auth';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
+import { Gutter } from '@/components/layout/gutter';
 
 interface FeatureGateProps {
   children: React.ReactNode;
@@ -67,11 +68,11 @@ export function LockedFeatureCard({ featureName, fullScreen = true }: LockedFeat
   // The support links it always had, as text actions. Kept beside the state, not
   // at the screen's foot, where they would sit under the gesture bar.
   const links = (
-    <View className="flex-row flex-wrap justify-center pb-6">
+    <Gutter className="flex-row flex-wrap justify-center pb-6">
       <Button variant="ghost" size="sm" fullWidth={false} label="Guidelines" onPress={() => router.push('/profile/community-guidelines')} />
       <Button variant="ghost" size="sm" fullWidth={false} label="Privacy Policy" onPress={() => router.push('/profile/privacy-settings')} />
       <Button variant="ghost" size="sm" fullWidth={false} label="Trust Center" onPress={() => router.push('/profile/trust-center')} />
-    </View>
+    </Gutter>
   );
 
   return fullScreen ? (

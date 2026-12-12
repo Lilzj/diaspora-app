@@ -41,6 +41,7 @@ import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { usePricing } from '@/providers/pricing-provider';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 function formatDay(iso: string): string {
   const date = new Date(iso);
@@ -48,6 +49,7 @@ function formatDay(iso: string): string {
 }
 
 export default function PromotionsAnalyticsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -162,7 +164,7 @@ export default function PromotionsAnalyticsScreen() {
     >
       <ScreenHeader title="Promotions" showBack />
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         {body}

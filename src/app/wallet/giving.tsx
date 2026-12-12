@@ -42,6 +42,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { Contribution, Donation } from '@/types/financial';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The four non-monetary kinds, in the words the donation screen already uses. */
 function describeContributionKind(kind: string): string {
@@ -56,6 +57,7 @@ function describeContributionKind(kind: string): string {
 }
 
 export default function GivingScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -115,7 +117,7 @@ export default function GivingScreen() {
       />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={tokens.color.primary[500]} />
         }

@@ -39,6 +39,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { RewardHistoryEntry } from '@/types/financial-gaps';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -177,7 +178,7 @@ export default function RewardsScreen() {
         }}
         onEndReachedThreshold={0.6}
         ListHeaderComponent={
-          <View className="p-5">
+          <Gutter className="py-5">
 
             {balanceQuery.isLoading || !balance ? (
               <View className="py-10 items-center">
@@ -335,7 +336,7 @@ export default function RewardsScreen() {
                 ) : null}
               </>
             )}
-          </View>
+          </Gutter>
         }
         renderItem={renderReward}
         // A failed history read said "No points yet" (FARCH-007, 27 Nov 2026): the
@@ -343,10 +344,12 @@ export default function RewardsScreen() {
         ListEmptyComponent={
           <ListState
             loading={historyQuery.isLoading}
-            skeleton={<TransactionListSkeleton rows={5} />}
+            skeleton={<TransactionListSkeleton rows={5} spansScreen />}
             error={
               historyQuery.isError && historyQuery.error ? (
-                <FinancialErrorInline error={historyQuery.error as FinancialError} onRetry={historyQuery.refetch} />
+                <Gutter>
+                  <FinancialErrorInline error={historyQuery.error as FinancialError} onRetry={historyQuery.refetch} />
+                </Gutter>
               ) : null
             }
             isEmpty
@@ -376,11 +379,11 @@ function RewardRow({ entry }: { entry: RewardHistoryEntry }) {
   const isNegative = entry.points < 0;
 
   return (
-    <View
+    <Gutter
       accessible
       accessibilityLabel={`${entry.reason}. ${isNegative ? 'minus ' : 'plus '}${Math.abs(entry.points)} points. ${formatRelativeTime(entry.occurredAt)}.`}
       style={{ borderBottomColor: tokens.color.border.default }}
-      className="flex-row items-center border-b px-5 py-3.5"
+      className="flex-row items-center border-b py-3.5"
     >
       <View
         style={{ backgroundColor: isDark ? tokens.color.surface.elevated : tokens.color.neutral[100] }}
@@ -408,6 +411,6 @@ function RewardRow({ entry }: { entry: RewardHistoryEntry }) {
         {isNegative ? '−' : '+'}
         {Math.abs(entry.points).toLocaleString()}
       </Text>
-    </View>
+    </Gutter>
   );
 }

@@ -63,6 +63,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /** A wire entry as display text: a plain string, or the named field of an object. */
 function labelOf(entry: unknown, field: 'name' | 'text'): string {
@@ -547,34 +548,32 @@ export default function HousingDetailScreen() {
 
   if (failure === 'unreachable') {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Icon name="warning-outline" size="xl" tone="warning" style={{ marginBottom: 12 }} />
-        <Text className="text-base font-bold text-content-primary text-center">
-          We could not load this home
-        </Text>
-        <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
-          Diaspora could not be reached just now, so we cannot say whether this home is still
-          listed. Check your connection and try again.
-        </Text>
-        <Button
-          label="Try again"
-          className="mt-6 w-full"
-          onPress={() => setAttempt((count) => count + 1)}
-        />
-        <Button label="Go back" variant="outline" className="mt-3 w-full" onPress={() => backOr()} />
+      <SafeAreaView className="flex-1 bg-surface-card">
+        <Gutter className="flex-1 items-center justify-center py-6">
+          <Icon name="warning-outline" size="xl" tone="warning" style={{ marginBottom: 12 }} />
+          <Text className="text-base font-bold text-content-primary text-center">
+            We could not load this home
+          </Text>
+          <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
+            Diaspora could not be reached just now, so we cannot say whether this home is still
+            listed. Check your connection and try again.
+          </Text>
+          <Button label="Try again" className="mt-6 w-full" onPress={() => setAttempt((count) => count + 1)} />
+          <Button label="Go back" variant="outline" className="mt-3 w-full" onPress={() => backOr()} />
+        </Gutter>
       </SafeAreaView>
     );
   }
 
   if (!listing) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 12 }} />
-        <Text className="text-base font-bold text-content-primary">This home is no longer listed</Text>
-        <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[240px]">
-          It may have been let or taken down by the landlord.
-        </Text>
-        <Button label="Go back" className="mt-6 w-full" onPress={() => backOr()} />
+      <SafeAreaView className="flex-1 bg-surface-card">
+        <Gutter className="flex-1 items-center justify-center py-6">
+          <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 12 }} />
+          <Text className="text-base font-bold text-content-primary">This home is no longer listed</Text>
+          <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[240px]">It may have been let or taken down by the landlord.</Text>
+          <Button label="Go back" className="mt-6 w-full" onPress={() => backOr()} />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -699,27 +698,29 @@ export default function HousingDetailScreen() {
         </View>
 
         {isOwner && analyticsRoute ? (
-          <Card className="mx-5 mt-4 flex-row items-center justify-between">
-            <View className="flex-1 mr-3">
-              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
-                Your home
-              </Text>
-              <Text className="text-xs text-content-muted mt-1">
-                You listed this home on Diaspora.
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => router.push(analyticsRoute as never)}
-              accessibilityRole="link"
-              className="py-1"
-            >
-              <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
-            </TouchableOpacity>
-          </Card>
+          <Gutter className="mt-4">
+            <Card className="flex-row items-center justify-between">
+              <View className="flex-1 mr-3">
+                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
+                  Your home
+                </Text>
+                <Text className="text-xs text-content-muted mt-1">
+                  You listed this home on Diaspora.
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => router.push(analyticsRoute as never)}
+                accessibilityRole="link"
+                className="py-1"
+              >
+                <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
+              </TouchableOpacity>
+            </Card>
+          </Gutter>
         ) : null}
 
         {/* Basic Property Header card */}
-        <View className="bg-surface-card px-6 py-6 border-b border-subtle shadow-sm">
+        <Gutter className="bg-surface-card py-6 border-b border-subtle shadow-sm">
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="bg-surface-muted px-2.5 py-1 rounded-full border border-subtle">
               <Text className="text-[11px] font-bold text-primary-600 uppercase">{listing.listingType} · {listing.propertyType}</Text>
@@ -730,7 +731,6 @@ export default function HousingDetailScreen() {
           </View>
 
           <Text className="text-xl font-bold text-content-primary leading-tight mb-2">{listing.title}</Text>
-          
           <View className="flex-row items-center justify-between mb-4 flex-wrap gap-2">
             <View className="flex-row items-center gap-1 flex-shrink">
               <Icon name="location-outline" size="xs" tone="muted" />
@@ -814,10 +814,10 @@ export default function HousingDetailScreen() {
               <NoEscrowDisclosure />
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
         {/* Property Parameters & Details overview */}
-        <View className="bg-surface-card px-6 py-5 mt-3 border-y border-subtle">
+        <Gutter className="bg-surface-card py-5 mt-3 border-y border-subtle">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Listing Details</Text>
           <View className="flex-row flex-wrap gap-y-4">
             <View className="w-1/2 flex-row items-center">
@@ -859,11 +859,11 @@ export default function HousingDetailScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </Gutter>
 
         {/* Lifestyle Match Badges */}
         {listing.lifestyleMatches && listing.lifestyleMatches.length > 0 && (
-          <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+          <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">Lifestyle Match</Text>
             <View className="flex-row flex-wrap gap-2">
               {listing.lifestyleMatches.map((badge, idx) => {
@@ -876,21 +876,21 @@ export default function HousingDetailScreen() {
                 );
               })}
             </View>
-          </View>
+          </Gutter>
         )}
 
         {/* Description */}
-        <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+        <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">About the property</Text>
           <Text className="text-sm text-content-secondary leading-relaxed">{listing.description}</Text>
-        </View>
+        </Gutter>
 
         {/* Amenities. The server sends each as { key, name, group, … }, and a
             house rule as { ruleId, text, order }; this rendered them as text,
             and React refuses to render an object: opening any home that had an
             amenity or a rule crashed the app (14 Oct 2026). */}
         {listing.amenities && listing.amenities.length > 0 && (
-          <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+          <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Included Amenities</Text>
             <View className="flex-row flex-wrap gap-y-3">
               {listing.amenities.map((item, idx) => (
@@ -900,12 +900,12 @@ export default function HousingDetailScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Gutter>
         )}
 
         {/* House Rules */}
         {listing.houseRules && listing.houseRules.length > 0 && (
-          <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+          <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">House Rules</Text>
             {listing.houseRules.map((rule, idx) => (
               <View key={idx} className="flex-row items-start mb-3">
@@ -913,11 +913,11 @@ export default function HousingDetailScreen() {
                 <Text className="text-xs text-content-tertiary font-semibold leading-relaxed flex-1">{labelOf(rule, 'text')}</Text>
               </View>
             ))}
-          </View>
+          </Gutter>
         )}
 
         {/* Location & Map Preview */}
-        <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+        <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Map & Surroundings</Text>
           {listing.location.landmark && (
             <Text className="text-xs text-content-muted font-bold mb-3">
@@ -940,10 +940,10 @@ export default function HousingDetailScreen() {
               radiusKm={5}
             />
           )}
-        </View>
+        </Gutter>
 
         {/* Host Profile Profile Widget */}
-        <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+        <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Property Host</Text>
           
           <View className="flex-row items-center justify-between mb-4 bg-surface-background/50 p-4 border border-faint rounded-2xl">
@@ -1027,10 +1027,10 @@ export default function HousingDetailScreen() {
               <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">Host Type</Text>
             </View>
           </View>
-        </View>
+        </Gutter>
 
         {/* Contact actions section */}
-        <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+        <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Contact Host</Text>
 
           {/* Phase 11: no deposit protection exists, so say how to deal safely. */}
@@ -1083,11 +1083,11 @@ export default function HousingDetailScreen() {
             loadingLabel="Sending your request…"
             accessibilityHint="Asks the host to show you the property. Does not reserve it."
           />
-        </View>
+        </Gutter>
 
         {/* Nearby Platform Integrations (Location-first links) */}
         {(nearbyJobs.length > 0 || nearbyProviders.length > 0 || nearbyGuides.length > 0) && (
-          <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+          <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1.5">Nearby Community Hub</Text>
             <Text className="text-[11px] text-content-faint font-semibold mb-5 leading-relaxed">
               Diaspora places that matter nearby. Explore jobs, guides, and providers inside {listing.location.cityName}:
@@ -1148,20 +1148,20 @@ export default function HousingDetailScreen() {
                 ))}
               </View>
             )}
-          </View>
+          </Gutter>
         )}
 
         {/* The host removes their listing; nobody reports their own (13 Oct 2026). */}
         {/* Edit beside Remove (14 Oct 2026): until then changing the rent meant removing the home. */}
         {isOwner ? (
-          <View className="px-6 pt-4">
+          <Gutter className="pt-4">
             <Button
               label="Edit listing"
               variant="outline"
               icon="create-outline"
               onPress={() => router.push(`/housing/edit/${listing.id}` as never)}
             />
-          </View>
+          </Gutter>
         ) : null}
         {isOwner ? (
           <OwnerRemoveButton
@@ -1176,12 +1176,12 @@ export default function HousingDetailScreen() {
 
         {/* Suggested similar listings */}
         {similarListings.length > 0 && (
-          <View className="p-6 mb-12 bg-surface-card border-t border-subtle">
+          <Gutter className="py-6 mb-12 bg-surface-card border-t border-subtle">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Similar Housing Nearby</Text>
             {similarListings.map((item) => (
               <HousingCard key={item.id} listing={item} />
             ))}
-          </View>
+          </Gutter>
         )}
       </ScrollEndScrollView>
 

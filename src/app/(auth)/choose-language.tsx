@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, FlatList } from 'react-native';
+import { FlatList } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -7,9 +7,11 @@ import { Button } from '@/components/Button';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { supportedLanguages } from '@/lib/reference/languages';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function ChooseLanguageScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const [selected, setSelected] = useState('en');
@@ -25,7 +27,7 @@ export default function ChooseLanguageScreen() {
       <FlatList
         data={supportedLanguages}
         keyExtractor={(item) => item.code}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         renderItem={({ item }) => (
           <ChoiceCard
             title={item.name}
@@ -36,9 +38,9 @@ export default function ChooseLanguageScreen() {
         )}
       />
 
-      <View className="px-6 py-6">
+      <Gutter className="py-6">
         <Button label="Continue" onPress={() => router.push('/(auth)/choose-origin')} />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

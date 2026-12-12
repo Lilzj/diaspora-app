@@ -24,6 +24,7 @@ import { CreatorCard, CreatorScreen, LeaderboardHeader, LeaderboardRow } from '@
 import { ListState } from '@/components/ListState';
 import { useCreatorLeaderboard } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
+import { Gutter } from '@/components/layout/gutter';
 
 const SCOPES = [
   { key: 'top-creators', label: 'Top creators' },
@@ -73,12 +74,12 @@ export default function CreatorLeaderboardScreen() {
         isRefreshing,
       }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <ScrollView
             horizontal
@@ -129,10 +130,10 @@ export default function CreatorLeaderboardScreen() {
               );
             })}
           </View>
-        </View>
+        </Gutter>
       }
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {/* The first read and its failure are the shell's to draw (`load`); the list draws its empty. */}
         <ListState
           isEmpty={!leaderboard || leaderboard.entries.length === 0}
@@ -199,7 +200,7 @@ export default function CreatorLeaderboardScreen() {
         >
           Diaspora produces this ranking. Nothing here is ordered on your phone.
         </Text>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 
 interface WizardFooterProps {
   /** Shown when there is a previous step. Omit on the first. */
@@ -54,16 +55,16 @@ export function WizardFooter({
       {/* Named, not implied: a disabled Next with no reason sends a member
           scrolling the whole form for what they missed. */}
       {problem || stillNeeded.length > 0 ? (
-        <View className="px-6 pt-3 flex-row items-start">
+        <Gutter className="pt-3 flex-row items-start">
           <Icon name="alert-circle-outline" size="xs" tone="tertiary" />
           <Text className="text-[11px] font-semibold text-content-tertiary ml-1.5 flex-1">
             {stillNeeded.length > 0 ? `Still needed: ${stillNeeded.join(', ')}` : problem}
           </Text>
-        </View>
+        </Gutter>
       ) : null}
 
-      <View
-        className="px-6 pt-4 border-t border-faint bg-surface-card"
+      <Gutter
+        className="pt-4 border-t border-faint bg-surface-card"
         style={{ paddingBottom: Math.max(16, bottomInset) }}
       >
         <View className="flex-row gap-3">
@@ -87,7 +88,7 @@ export function WizardFooter({
             onPress={onNext}
           />
         </View>
-      </View>
+      </Gutter>
     </>
   );
 }

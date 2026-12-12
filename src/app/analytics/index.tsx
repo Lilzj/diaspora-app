@@ -39,6 +39,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsSubject } from '@/types/analytics';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 interface HubEntry {
   key: string;
@@ -51,6 +52,7 @@ interface HubEntry {
 }
 
 export default function AnalyticsHubScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const isEnabled = useAnalyticsGapsEnabled();
@@ -272,7 +274,7 @@ export default function AnalyticsHubScreen() {
 
       <ScrollEndScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
       >
         {sections.map((section) => (
           <AnalyticsSection key={section.title} title={section.title} subtitle={section.subtitle}>

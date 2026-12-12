@@ -37,6 +37,7 @@ import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { PaymentIntent } from '@/types/financial';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'All' },
@@ -49,6 +50,7 @@ const FILTERS: { key: string | undefined; label: string }[] = [
 const TAKE = 50;
 
 export default function PaymentHistoryScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -93,7 +95,7 @@ export default function PaymentHistoryScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 12, gap: 8 }}
           accessibilityRole="tablist"
         >
           {FILTERS.map((option) => (
@@ -112,7 +114,7 @@ export default function PaymentHistoryScreen() {
 
       <ListState
         loading={query.isLoading}
-        skeleton={<TransactionListSkeleton rows={7} />}
+        skeleton={<TransactionListSkeleton rows={7} spansScreen />}
         error={
           query.isError && payments.length === 0 ? (
             <FinancialErrorView error={query.error as FinancialError} onRetry={query.refetch} />
@@ -149,14 +151,14 @@ export default function PaymentHistoryScreen() {
           }
           ListFooterComponent={
             payments.length >= TAKE ? (
-              <View className="px-5 py-6">
+              <Gutter className="py-6">
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-semibold text-center"
                 >
                   Showing your {TAKE} most recent payments.
                 </Text>
-              </View>
+              </Gutter>
             ) : undefined
           }
         />
@@ -166,6 +168,7 @@ export default function PaymentHistoryScreen() {
 }
 
 function PaymentRow({ payment }: { payment: PaymentIntent }) {
+  const gutter = useScreenGutter();
   const { tokens, colorScheme } = useTheme();
   const isDark = colorScheme === 'dark';
 
@@ -180,8 +183,8 @@ function PaymentRow({ payment }: { payment: PaymentIntent }) {
       accessibilityRole="button"
       accessibilityLabel={`${payment.description}. ${describeMoney(payment.amount)}. ${status.description} ${formatRelativeTime(payment.createdAt)}.`}
       accessibilityHint="Opens the full details of this payment"
-      style={{ borderBottomColor: tokens.color.border.default }}
-      className="flex-row items-center border-b px-5 py-3.5"
+      style={{ borderBottomColor: tokens.color.border.default, paddingHorizontal: gutter }}
+      className="flex-row items-center border-b py-3.5"
     >
       <View
         style={{ backgroundColor: isDark ? tokens.color.surface.elevated : tokens.color.neutral[100] }}

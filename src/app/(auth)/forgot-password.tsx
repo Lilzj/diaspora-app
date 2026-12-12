@@ -9,6 +9,7 @@ import { Input } from '@/components/Input';
 import { forgotPassword } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Starts account recovery.
@@ -81,7 +82,7 @@ export default function ForgotPasswordScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader variant="large" title="Your code is on its way" />
 
-        <View className="flex-1 px-6 justify-between">
+        <Gutter className="flex-1 justify-between">
           <View className="pt-4">
             <View className="w-16 h-16 rounded-full bg-surface-muted items-center justify-center mb-6">
               {/* Neutral by intent — a chat bubble or an envelope would name a
@@ -111,7 +112,7 @@ export default function ForgotPasswordScreen() {
               <Text className="text-sm text-content-muted font-medium">Back to sign in</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -128,7 +129,7 @@ export default function ForgotPasswordScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6 pt-5">
+        <Gutter className="pt-5">
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
 
           <Input
@@ -155,9 +156,9 @@ export default function ForgotPasswordScreen() {
               ) : null}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           <Button
             label="Send recovery code"
             isLoading={isLoading}
@@ -170,7 +171,7 @@ export default function ForgotPasswordScreen() {
           >
             <Text className="text-sm text-content-muted font-medium">Back to sign in</Text>
           </TouchableOpacity>
-        </View>
+        </Gutter>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

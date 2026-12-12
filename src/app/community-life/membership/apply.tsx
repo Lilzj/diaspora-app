@@ -41,6 +41,7 @@ import { moneyProps, trackCommunityEvent } from '@/lib/platform/community-analyt
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { backOr } from '@/lib/platform/navigation';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * The application questions.
@@ -186,63 +187,65 @@ export default function MembershipApplyScreen() {
           onAction={() => backOr()}
         />
       ) : (
-        <View className="px-5 pt-4">
-          {/* What is being applied for */}
-          <Card>
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-bold uppercase tracking-widest"
-            >
-              You are applying for
-            </Text>
-            <View className="flex-row items-end justify-between mt-2">
-              <View className="flex-1 pr-3">
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-base font-bold tracking-tight"
-                >
-                  {tier.name}
-                </Text>
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-semibold mt-0.5"
-                >
-                  {programme.organizationName}
-                </Text>
-              </View>
-              {tier.price ? (
-                <View className="items-end">
-                  <AmountDisplay value={tier.price} size="medium" accessibilityPrefix="Membership price" />
+        <>
+          <Gutter className="pt-4">
+            {/* What is being applied for */}
+            <Card>
+              <Text
+                style={{ color: tokens.color.text.placeholder }}
+                className="text-[11px] font-bold uppercase tracking-widest"
+              >
+                You are applying for
+              </Text>
+              <View className="flex-row items-end justify-between mt-2">
+                <View className="flex-1 pr-3">
+                  <Text
+                    style={{ color: tokens.color.text.primary }}
+                    className="text-base font-bold tracking-tight"
+                  >
+                    {tier.name}
+                  </Text>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-[11px] font-bold"
+                    className="text-[11px] font-semibold mt-0.5"
                   >
-                    {tier.billingPeriod === 'Yearly'
-                      ? 'per year'
-                      : tier.billingPeriod === 'Monthly'
-                        ? 'per month'
-                        : tier.billingPeriod === 'Quarterly'
-                          ? 'per quarter'
-                          : tier.billingPeriod === 'Lifetime'
-                            ? 'once, for life'
-                            : 'one off'}
+                    {programme.organizationName}
                   </Text>
                 </View>
-              ) : (
-                <Text
-                  style={{ color: tokens.color.success.default }}
-                  className="text-base font-bold tracking-tight"
-                >
-                  Free
-                </Text>
-              )}
-            </View>
-          </Card>
+                {tier.price ? (
+                  <View className="items-end">
+                    <AmountDisplay value={tier.price} size="medium" accessibilityPrefix="Membership price" />
+                    <Text
+                      style={{ color: tokens.color.text.placeholder }}
+                      className="text-[11px] font-bold"
+                    >
+                      {tier.billingPeriod === 'Yearly'
+                        ? 'per year'
+                        : tier.billingPeriod === 'Monthly'
+                          ? 'per month'
+                          : tier.billingPeriod === 'Quarterly'
+                            ? 'per quarter'
+                            : tier.billingPeriod === 'Lifetime'
+                              ? 'once, for life'
+                              : 'one off'}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text
+                    style={{ color: tokens.color.success.default }}
+                    className="text-base font-bold tracking-tight"
+                  >
+                    Free
+                  </Text>
+                )}
+              </View>
+            </Card>
+          </Gutter>
 
           {/* Benefits review — §8's "Review Benefits" step */}
           {tier.benefits.length > 0 ? (
-            <Section title="What you get" style={{ marginHorizontal: -20 }}>
-              <View className="px-5">
+            <Section title="What you get">
+              <Gutter>
                 <Card>
                   {tier.benefits.map((benefit) => (
                     <View key={benefit.id} className="flex-row items-start py-2">
@@ -272,7 +275,7 @@ export default function MembershipApplyScreen() {
                     </View>
                   ))}
                 </Card>
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
@@ -280,9 +283,8 @@ export default function MembershipApplyScreen() {
           <Section
             title="A few questions"
             subtitle="The organisation reads these before deciding"
-            style={{ marginHorizontal: -20 }}
           >
-            <View className="px-5">
+            <Gutter>
               {QUESTIONS.map((question) => {
                 const value = answers[question.id] ?? '';
                 const isMissing = showValidation && question.required && !value.trim();
@@ -312,12 +314,12 @@ export default function MembershipApplyScreen() {
                   </View>
                 );
               })}
-            </View>
+            </Gutter>
           </Section>
 
           {/* What happens next — every branch, stated up front */}
-          <Section title="What happens next" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="What happens next">
+            <Gutter>
               <Card>
                 <DetailRow
                   label="Step 1"
@@ -358,9 +360,9 @@ export default function MembershipApplyScreen() {
                   />
                 </View>
               ) : null}
-            </View>
+            </Gutter>
           </Section>
-        </View>
+        </>
       )}
     </CommunityScreen>
   );

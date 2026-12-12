@@ -52,6 +52,7 @@ import type { AnalyticsVerdict } from '@/lib/analytics/access';
 import { AnalyticsGapUnavailable, AnalyticsProvenanceHeader, hasSuppressedMetrics } from './AnalyticsNotices';
 import { AnalyticsRefusal, AnalyticsSkeleton } from './AnalyticsPrimitives';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter } from '@/components/layout/gutter';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader, type HeaderAction } from '@/components/ScreenHeader';
 
@@ -153,15 +154,15 @@ export function AnalyticsScreen({
   return frame(
     <>
       {sticky ? (
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           {sticky}
-        </View>
+        </Gutter>
       ) : null}
 
       <Body
@@ -180,7 +181,8 @@ export function AnalyticsScreen({
           ) : undefined
         }
       >
-        <View className="px-5 pt-4">
+        {/* Every analytics screen's content is on the gutter, so the screens never pad themselves. */}
+        <Gutter className="pt-4">
           {/* The provenance strip. Above the figures, always. */}
           {dataset ? (
             <View className="mb-5">
@@ -198,7 +200,7 @@ export function AnalyticsScreen({
           <ListState loading={isLoading} skeleton={<AnalyticsSkeleton rows={4} />}>
             {children}
           </ListState>
-        </View>
+        </Gutter>
       </Body>
     </>
   );

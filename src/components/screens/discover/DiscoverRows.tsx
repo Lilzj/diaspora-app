@@ -43,6 +43,7 @@ import type { OriginFilter } from '@/components/screens/discover/useOriginFilter
 import type { ProviderTab } from '@/components/screens/discover/useProviderTab';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import type { DiscoverView } from '@/components/screens/discover/useDiscoverView';
+import { Gutter } from '@/components/layout/gutter';
 
 /** Everything the tab's results read. */
 export interface DiscoverResultsProps {
@@ -202,9 +203,9 @@ function rowCard(row: DiscoverRow): React.ReactElement {
   }
 }
 
-/** One row, in the results' margin. */
+/** One row, on the screen gutter. */
 export function renderDiscoverRow({ item: row, index }: ListRenderItemInfo<DiscoverRow>) {
-  const card = <View className="px-6">{rowCard(row)}</View>;
+  const card = <Gutter>{rowCard(row)}</Gutter>;
 
   // The results are the third spotlight anchor, and the first row stands for
   // them. Steps that described a badge on an individual card point here: a

@@ -22,16 +22,17 @@ import { ListState } from '@/components/ListState';
 import { useMyOrganizations, usePolls } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CommunityPoll } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 /** One poll. Module-level, so the list keeps a row until its poll changes. */
 function renderPoll({ item }: ListRenderItemInfo<CommunityPoll>) {
   return (
-    <View className="px-5 mb-3">
+    <Gutter className="mb-3">
       <PollCard
         poll={item}
         onPress={() => router.push(`/community-life/poll/${item.pollId}` as never)}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -77,7 +78,7 @@ export default function PollListScreen() {
         renderItem: renderPoll,
         // The shell draws the list's loading and error; the list says when it is empty.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               isEmpty
               empty={{
@@ -92,10 +93,10 @@ export default function PollListScreen() {
                   : undefined,
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {hasNextPage && polls.length > 0 ? (
               <View className="mb-4">
                 {isFetchingNextPage ? (
@@ -117,11 +118,11 @@ export default function PollListScreen() {
                 />
               </View>
             ) : null}
-          </View>
+          </Gutter>
         ),
       }}
     >
-      <View className="px-5 pt-4 pb-4">
+      <Gutter className="pt-4 pb-4">
         <ChipRow
           accessibilityLabel="Filter polls"
           options={[
@@ -132,7 +133,7 @@ export default function PollListScreen() {
           value={state}
           onChange={setState}
         />
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

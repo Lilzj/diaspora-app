@@ -45,6 +45,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
 import { IconButton } from '@/components/IconButton';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 interface OverlayBaseProps {
   visible: boolean;
@@ -442,7 +443,8 @@ export function ModalScreen({
   const { tokens, colorScheme } = useTheme();
   const insets = useSafeAreaInsets();
   const close = closeDisabled ? () => undefined : onClose;
-  const gutter = tokens.spacing[5];
+  // The screen gutter, as every screen has it, so a full-screen page lines up with the one under it.
+  const gutter = useScreenGutter();
   const onShow = useModalStatusBar(visible, colorScheme === 'dark' ? 'light-content' : 'dark-content');
 
   return (

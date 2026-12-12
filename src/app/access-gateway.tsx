@@ -17,8 +17,10 @@ import Svg, { Path, Circle } from 'react-native-svg';
 import { useNotification } from '@/providers/notification-provider';
 import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function AccessGatewayScreen() {
+  const gutter = useScreenGutter();
   const tokens = useThemeTokens();
   const { user, signOut, setAccountState, setExploringLimited } = useAuthStore();
   // Why the account is suspended, and until when, from the server's access decision (7 Nov 2026).
@@ -278,7 +280,7 @@ export default function AccessGatewayScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card">
       {/* Access Header */}
-      <View className="px-6 py-4 flex-row items-center justify-between border-b border-faint bg-surface-card">
+      <Gutter className="py-4 flex-row items-center justify-between border-b border-faint bg-surface-card">
         <View className="flex-row items-center">
           <Avatar uri={user?.avatarUrl} name={user?.fullName || 'User'} size={38} />
           <View className="ml-3">
@@ -289,13 +291,13 @@ export default function AccessGatewayScreen() {
         <Card variant="inset" padding="none" className="px-3 py-1.5" onPress={handleLogout}>
           <Text className="text-xs font-bold text-error-default">Sign Out</Text>
         </Card>
-      </View>
+      </Gutter>
 
       {/* The appeal/more-information states put a multiline field at the
           bottom of this screen, which the keyboard covered. */}
       <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 24 }}
         showsVerticalScrollIndicator={false}
       >
         

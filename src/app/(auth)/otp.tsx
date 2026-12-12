@@ -47,10 +47,12 @@ import { isIntegrationError } from '@/lib/integrations/errors';
 import { registerPushToken } from '@/lib/integrations/push-lifecycle';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
 import { useThemeTokens } from '@/design-system';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const OTP_LENGTH = 6;
 
 export default function OtpScreen() {
+  const gutter = useScreenGutter();
   const tokens = useThemeTokens();
 
   /**
@@ -308,7 +310,7 @@ export default function OtpScreen() {
         /* The numeric keyboard opens the moment this screen appears, and the
            screen had no scroll container at all — so Verify and Resend were
            simply behind the keyboard with no way to reach either. */
-        <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20 }}>
+        <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 20 }}>
           <View className="flex-row justify-between mb-6">
             {otp.map((digit, index) => (
               <TextInput

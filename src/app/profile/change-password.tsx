@@ -13,6 +13,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { meetsPasswordRules } from '@/lib/domain/password-policy';
 import { PasswordRequirements } from '@/components/PasswordRequirements';
 import { backOr } from '@/lib/platform/navigation';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Changes the password of a member who is already signed in.
@@ -119,7 +120,7 @@ export default function ChangePasswordScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6">
+        <Gutter>
           {/* ── Say what the server actually does ─────────────────────────────
               This first read "You will stay signed in on this device. Your other
               devices are not affected." The server disagrees: it answered
@@ -194,16 +195,16 @@ export default function ChangePasswordScreen() {
               ) : null}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           <Button
             label="Change password"
             isLoading={isLoading}
             disabled={!canSubmit}
             onPress={handleSubmit}
           />
-        </View>
+        </Gutter>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

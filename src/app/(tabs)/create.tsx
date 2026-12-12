@@ -6,8 +6,10 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function CreateSelectorScreen() {
+  const gutter = useScreenGutter();
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
@@ -200,8 +202,8 @@ export default function CreateSelectorScreen() {
         subtitle="What would you like to contribute to the diaspora community today?"
         showBack={false}
       />
-      <ScrollView className="flex-1 px-6 mt-2" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollView className="flex-1 mt-2" showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {options.map((opt) => (
           <Card
             padding="lg"

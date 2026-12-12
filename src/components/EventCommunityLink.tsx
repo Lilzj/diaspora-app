@@ -7,9 +7,10 @@
 // where it was posted, it just cannot open a page it cannot read.
 
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { ListGroup, ListRow } from './ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 import { useNamedCommunity } from '@/hooks/communities';
 
@@ -22,7 +23,7 @@ export function EventCommunityLink({ communityId }: { communityId: string | null
   const slug = community?.slug ?? null;
 
   return (
-    <View className="bg-surface-card px-6 py-4 border-b border-faint mb-3">
+    <Gutter className="bg-surface-card py-4 border-b border-faint mb-3">
       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
         Posted in
       </Text>
@@ -36,6 +37,6 @@ export function EventCommunityLink({ communityId }: { communityId: string | null
           onPress={slug ? () => router.push(`/community/${slug}` as never) : undefined}
         />
       </ListGroup>
-    </View>
+    </Gutter>
   );
 }

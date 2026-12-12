@@ -23,6 +23,7 @@ import { useCampaigns, useCommunityAccess } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CampaignCategory, FundraisingCampaign } from '@/types/community-advanced';
 import { Input } from '@/components/Input';
+import { Gutter } from '@/components/layout/gutter';
 
 const CATEGORIES: { value: CampaignCategory | ''; label: string }[] = [
   { value: '', label: 'All causes' },
@@ -40,12 +41,12 @@ const CATEGORIES: { value: CampaignCategory | ''; label: string }[] = [
 /** One campaign. Module-level, so the list keeps a row until its campaign changes. */
 function renderCampaign({ item }: ListRenderItemInfo<FundraisingCampaign>) {
   return (
-    <View className="px-5 mb-4">
+    <Gutter className="mb-4">
       <CampaignCard
         campaign={item}
         onPress={() => router.push(`/community-life/campaign/${item.campaignId}` as never)}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -106,12 +107,12 @@ export default function CampaignListScreen() {
           : undefined
       }
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <Input
             variant="search"
@@ -121,7 +122,7 @@ export default function CampaignListScreen() {
             placeholder="Search campaigns"
             returnKeyType="search"
           />
-        </View>
+        </Gutter>
       }
       list={{
         data: campaigns,
@@ -129,7 +130,7 @@ export default function CampaignListScreen() {
         renderItem: renderCampaign,
         // The shell draws the list's loading and error; the list says when it is empty.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               isEmpty
               empty={{
@@ -145,10 +146,10 @@ export default function CampaignListScreen() {
                   : undefined,
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {hasNextPage && campaigns.length > 0 ? (
               <View className="mb-4">
                 {isFetchingNextPage ? (
@@ -170,11 +171,11 @@ export default function CampaignListScreen() {
                 />
               </View>
             ) : null}
-          </View>
+          </Gutter>
         ),
       }}
     >
-      <View className="px-5 pt-4 pb-4">
+      <Gutter className="pt-4 pb-4">
         <ChipRow
           accessibilityLabel="Whose campaigns"
           options={[
@@ -191,7 +192,7 @@ export default function CampaignListScreen() {
           value={category}
           onChange={setCategory}
         />
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

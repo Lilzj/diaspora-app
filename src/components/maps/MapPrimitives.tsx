@@ -36,6 +36,7 @@ import type {
 } from '@/types/maps';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LOCATION PERMISSION — §5
@@ -390,11 +391,15 @@ export function CategoryFilterBar({
   counts?: Partial<Record<DiscoveryCategory, number>>;
   onToggle: (category: DiscoveryCategory) => void;
 }) {
+  // A band across the map screen: the chips start on the screen gutter and
+  // scroll to the screen's edges (Wave 2l).
+  const gutter = useScreenGutter();
+
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
+      contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}
       testID="map-category-filters"
     >
       {categories.map((category) => {

@@ -78,6 +78,7 @@ import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * An alert draft as this wizard writes it. It is held for the session only, so
@@ -197,6 +198,7 @@ const TEMPLATES: {
 export default function CreateUpdateScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   // Held for this session only, as it always was: see `device-drafts`.
   const { bannerVisible: draftBannerVisible, save, restore, discard: discardDraft, clear: clearDraft } =
@@ -367,8 +369,8 @@ export default function CreateUpdateScreen() {
         />
       )}
 
-      <ScrollView className="flex-1 px-6 pt-4" keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollView className="flex-1 pt-4" keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         
         {/* Quick Templates Panel */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
@@ -544,13 +546,13 @@ export default function CreateUpdateScreen() {
       </ScrollView>
 
       {/* Action Footer buttons */}
-      <View className="px-6 py-4 border-t border-faint bg-surface-card">
+      <Gutter className="py-4 border-t border-faint bg-surface-card">
         <Button
           label={isSubmitting ? 'Posting…' : 'Publish Local Alert'}
           disabled={!message.trim() || !selectedCategory || isSubmitting}
           onPress={handlePublish}
         />
-      </View>
+      </Gutter>
       </KeyboardAvoidingView>
     </SafeAreaView>
   </FeatureGate>

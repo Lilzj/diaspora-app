@@ -8,6 +8,7 @@ import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import { fixedColours } from '@/design-system/tokens';
+import { Gutter } from '@/components/layout/gutter';
 
 interface OfflineBannerProps {
   lists: CommunityLifeLists;
@@ -17,7 +18,7 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
   const { isRetrying, handleRetryConnection } = lists;
 
   return (
-    <View className="bg-warning-solid px-6 py-2 flex-row justify-between items-center z-20">
+    <Gutter className="bg-warning-solid py-2 flex-row justify-between items-center z-20">
       <View className="flex-row items-center gap-2">
         {/* White on the solid warning fill, the same in either scheme. */}
         <Icon name="cloud-offline-outline" size="xs" color={fixedColours.white} />
@@ -40,6 +41,6 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
           <Text className="text-white text-[11px] font-bold uppercase">Retry</Text>
         )}
       </TouchableOpacity>
-    </View>
+    </Gutter>
   );
 }

@@ -56,6 +56,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import { parseNextAction } from '@/lib/integrations/payments';
 import type { Donation } from '@/types/financial';
 import { backOr } from '@/lib/platform/navigation';
+import { Gutter } from '@/components/layout/gutter';
 
 /** Preset amounts in major units. §12 asks for presets plus a custom amount. */
 const PRESETS = [5, 10, 25, 50, 100];
@@ -193,7 +194,7 @@ export default function DonateScreen() {
 
     return (
       <CommunityScreen title="Your donation" subtitle={campaign?.title} showBack={false}>
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           <CommunityStatusPanel state={state} />
 
           <Card style={{ marginTop: 16 }}>
@@ -274,7 +275,7 @@ export default function DonateScreen() {
               />
             </View>
           </View>
-        </View>
+        </Gutter>
       </CommunityScreen>
     );
   }
@@ -314,7 +315,7 @@ export default function DonateScreen() {
       {!campaign ? (
         <EmptyState icon="heart-outline" title="Campaign not found" body="It may have been closed." />
       ) : !canCollect ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           <EmptyState
             icon="lock-closed-outline"
             title="This campaign is not taking donations"
@@ -326,65 +327,67 @@ export default function DonateScreen() {
             action="Back to the campaign"
             onAction={() => backOr()}
           />
-        </View>
+        </Gutter>
       ) : (
-        <View className="px-5 pt-5">
-          {/* Amount */}
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-sm font-bold tracking-tight mb-3"
-          >
-            How much would you like to give?
-          </Text>
+        <>
+          <Gutter className="pt-5">
+            {/* Amount */}
+            <Text
+              accessibilityRole="header"
+              style={{ color: tokens.color.text.primary }}
+              className="text-sm font-bold tracking-tight mb-3"
+            >
+              How much would you like to give?
+            </Text>
 
-          <View
-            className="flex-row flex-wrap"
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Donation amount"
-          >
-            {PRESETS.map((value) => (
-              <Chip
-                key={value}
-                label={`${symbol}${value}`}
-                selected={preset === value}
-                onPress={() => {
-                  setPreset(value);
-                  setCustomAmount('');
-                }}
-                accessibilityRole="radio"
-                className="mr-2.5 mb-2.5"
-              />
-            ))}
-          </View>
+            <View
+              className="flex-row flex-wrap"
+              accessibilityRole="radiogroup"
+              accessibilityLabel="Donation amount"
+            >
+              {PRESETS.map((value) => (
+                <Chip
+                  key={value}
+                  label={`${symbol}${value}`}
+                  selected={preset === value}
+                  onPress={() => {
+                    setPreset(value);
+                    setCustomAmount('');
+                  }}
+                  accessibilityRole="radio"
+                  className="mr-2.5 mb-2.5"
+                />
+              ))}
+            </View>
 
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-xs font-bold mb-1 mt-2"
-            nativeID="custom-amount-label"
-          >
-            Or another amount
-          </Text>
-          <Input
-            accessibilityLabel="Custom donation amount"
-            accessibilityHint={`In ${currency}`}
-            keyboardType="decimal-pad"
-            value={customAmount}
-            onChangeText={(text) => {
-              setCustomAmount(text);
-              setPreset(null);
-            }}
-            placeholder="0.00"
-            leading={
-              <Text style={{ color: tokens.color.text.primary }} className="text-base">
-                {symbol}
-              </Text>
-            }
-          />
+            <Text
+              style={{ color: tokens.color.text.primary }}
+              className="text-xs font-bold mb-1 mt-2"
+              nativeID="custom-amount-label"
+            >
+              Or another amount
+            </Text>
+            <Input
+              accessibilityLabel="Custom donation amount"
+              accessibilityHint={`In ${currency}`}
+              keyboardType="decimal-pad"
+              value={customAmount}
+              onChangeText={(text) => {
+                setCustomAmount(text);
+                setPreset(null);
+              }}
+              placeholder="0.00"
+              leading={
+                <Text style={{ color: tokens.color.text.primary }} className="text-base">
+                  {symbol}
+                </Text>
+              }
+            />
+          </Gutter>
 
           {/* Options */}
-          <Section title="Options" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Options">
+            <Gutter>
               <Card>
                 <View className="flex-row items-center justify-between py-1">
                   <View className="flex-1 pr-3">
@@ -474,12 +477,12 @@ export default function DonateScreen() {
                   placeholder="Thinking of you all."
                 />
               </View>
-            </View>
+            </Gutter>
           </Section>
 
           {/* Review */}
-          <Section title="Review" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Review">
+            <Gutter>
               <Card>
                 <DetailRow
                   label="You give"
@@ -501,9 +504,9 @@ export default function DonateScreen() {
                   reason="Diaspora will confirm this with the payment provider before it counts. If anything goes wrong you will be told, and you will not be charged twice for tapping again."
                 />
               </View>
-            </View>
+            </Gutter>
           </Section>
-        </View>
+        </>
       )}
     </CommunityScreen>
   );

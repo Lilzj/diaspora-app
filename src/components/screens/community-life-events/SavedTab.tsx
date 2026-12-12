@@ -14,6 +14,7 @@ import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 interface SavedTabProps {
   saved: SavedItems;
@@ -26,8 +27,8 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
   const { eventsLoading, eventsError, orgsLoading, orgsError, refresh } = lists;
 
   return (
-    <View className="p-5">
-      
+    <Gutter className="py-5">
+
       {/* Search bar inside Saved Tab to search saved items */}
       <Input
         variant="search"
@@ -123,6 +124,6 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
         ))}
       </ListState>
 
-    </View>
+    </Gutter>
   );
 }

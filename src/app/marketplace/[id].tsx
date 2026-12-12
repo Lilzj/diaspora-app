@@ -58,6 +58,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function ListingDetailScreen() {
   const { showAlert } = useNotification();
@@ -392,41 +393,38 @@ export default function ListingDetailScreen() {
 
   if (failure === 'unreachable') {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Icon name="warning-outline" size="xl" tone="warning" style={{ marginBottom: 16 }} />
-        <Text className="text-lg font-bold text-content-strong text-center">
-          We could not load this item
-        </Text>
-        <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed max-w-[260px]">
-          Diaspora could not be reached just now, so we cannot say whether this item is still
-          listed. Check your connection and try again.
-        </Text>
-        <Button
-          label="Try again"
-          fullWidth={false}
-          className="mt-6"
-          onPress={() => setAttempt((count) => count + 1)}
-        />
-        <Card
-          variant="inset" padding="none" className="px-6 py-3 mt-3" onPress={() => backOr()} accessibilityRole="button"
-        >
-          <Text className="text-content-secondary font-bold text-xs">Back to Discover</Text>
-        </Card>
+      <SafeAreaView className="flex-1 bg-surface-card">
+        <Gutter className="flex-1 items-center justify-center py-6">
+          <Icon name="warning-outline" size="xl" tone="warning" style={{ marginBottom: 16 }} />
+          <Text className="text-lg font-bold text-content-strong text-center">
+            We could not load this item
+          </Text>
+          <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed max-w-[260px]">
+            Diaspora could not be reached just now, so we cannot say whether this item is still
+            listed. Check your connection and try again.
+          </Text>
+          <Button label="Try again" fullWidth={false} className="mt-6" onPress={() => setAttempt((count) => count + 1)} />
+          <Card
+            variant="inset" padding="none" className="px-6 py-3 mt-3" onPress={() => backOr()} accessibilityRole="button"
+          >
+            <Text className="text-content-secondary font-bold text-xs">Back to Discover</Text>
+          </Card>
+        </Gutter>
       </SafeAreaView>
     );
   }
 
   if (!listing) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 16 }} />
-        <Text className="text-lg font-bold text-content-strong text-center">
-          This item is no longer listed
-        </Text>
-        <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed">
-          It may have been sold or taken down by its seller.
-        </Text>
-        <Button label="Back to Discover" fullWidth={false} className="mt-6" onPress={() => backOr()} />
+      <SafeAreaView className="flex-1 bg-surface-card">
+        <Gutter className="flex-1 items-center justify-center py-6">
+          <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 16 }} />
+          <Text className="text-lg font-bold text-content-strong text-center">
+            This item is no longer listed
+          </Text>
+          <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed">It may have been sold or taken down by its seller.</Text>
+          <Button label="Back to Discover" fullWidth={false} className="mt-6" onPress={() => backOr()} />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -543,27 +541,29 @@ export default function ListingDetailScreen() {
         </View>
 
         {canManage && analyticsRoute ? (
-          <Card className="mx-5 mt-4 flex-row items-center justify-between">
-            <View className="flex-1 mr-3">
-              <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
-                Your item
-              </Text>
-              <Text className="text-xs text-content-muted mt-1">
-                You listed this item on Diaspora.
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => router.push(analyticsRoute as never)}
-              accessibilityRole="link"
-              className="py-1"
-            >
-              <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
-            </TouchableOpacity>
-          </Card>
+          <Gutter className="mt-4">
+            <Card className="flex-row items-center justify-between">
+              <View className="flex-1 mr-3">
+                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
+                  Your item
+                </Text>
+                <Text className="text-xs text-content-muted mt-1">
+                  You listed this item on Diaspora.
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => router.push(analyticsRoute as never)}
+                accessibilityRole="link"
+                className="py-1"
+              >
+                <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
+              </TouchableOpacity>
+            </Card>
+          </Gutter>
         ) : null}
 
         {/* Pricing & Intent summary block */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row justify-between items-center mb-2 flex-wrap gap-2">
             <Card variant="inset" padding="none" className="px-3 py-1">
               <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">{listing.intent}</Text>
@@ -686,16 +686,16 @@ export default function ListingDetailScreen() {
               </View>
             )}
           </View>
-        </View>
+        </Gutter>
 
         {/* Description section */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Description</Text>
           <Text className="text-sm text-content-secondary leading-relaxed font-semibold">{listing.description}</Text>
-        </View>
+        </Gutter>
 
         {/* Seller Info section */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-6">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-6">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Seller Profile</Text>
           <View className="flex-row items-center mb-4">
             <View className="w-12 h-12 rounded-full bg-surface-muted items-center justify-center border border-subtle mr-4">
@@ -775,14 +775,14 @@ export default function ListingDetailScreen() {
               </View>
             )}
           </View>
-        </View>
+        </Gutter>
 
         {/* Reaching the seller, in the page like housing and jobs (16 Oct 2026).
             It was a bar pinned over the bottom of the screen that covered the
             report link, and it was offered to the seller on their own item.
             Call appears only when the seller asked to be called. */}
         {!canManage ? (
-          <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <ContactActionRow
               actions={[
                 ...(listing.seller.contactPhone
@@ -804,11 +804,11 @@ export default function ListingDetailScreen() {
                 },
               ]}
             />
-          </View>
+          </Gutter>
         ) : null}
 
         {/* Cross-Module Integration Hub: Nearby Ecosystem (Updates, Jobs, Housing, Services) */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row items-center justify-between mb-4 flex-wrap gap-2">
             <View>
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Local Proximity Hub</Text>
@@ -905,44 +905,44 @@ export default function ListingDetailScreen() {
               </View>
             )}
           </View>
-        </View>
+        </Gutter>
 
         {/* Similar Listings */}
         {similarListings.length > 0 && (
-          <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Suggested Similar Listings</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
               {similarListings.map((item) => (
                 <MarketplaceCard key={item.id} listing={item} variant="featured" />
               ))}
             </ScrollView>
-          </View>
+          </Gutter>
         )}
 
         {/* Nearby Alternatives */}
         {nearbyAlternatives.length > 0 && (
-          <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Nearby Alternatives</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
               {nearbyAlternatives.map((item) => (
                 <MarketplaceCard key={item.id} listing={item} variant="featured" />
               ))}
             </ScrollView>
-          </View>
+          </Gutter>
         )}
 
         {/* The seller removes their listing; nobody reports their own (13 Oct 2026). */}
         {/* Editing beside removing (14 Oct 2026): before this the only way to
             fix a price or a typo was to remove the listing and list it again. */}
         {canManage ? (
-          <View className="px-6 pt-4">
+          <Gutter className="pt-4">
             <Button
               label="Edit listing"
               variant="outline"
               icon="create-outline"
               onPress={() => router.push(`/marketplace/edit/${encodeURIComponent(listing.id)}`)}
             />
-          </View>
+          </Gutter>
         ) : null}
         {canManage ? (
           <OwnerRemoveButton

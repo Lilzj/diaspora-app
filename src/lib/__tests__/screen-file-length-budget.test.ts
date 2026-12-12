@@ -41,7 +41,7 @@ const OVER_BUDGET: Record<string, number> = {
   'guide/create.tsx': 882,
   'automation/create.tsx': 854,
   'verification/diaspora.tsx': 798,
-  'job/[id].tsx': 814,
+  'job/[id].tsx': 813,
   'creator/index.tsx': 795,
   'community/[slug]/index.tsx': 706,
   'community-life/campaign/[id].tsx': 771,

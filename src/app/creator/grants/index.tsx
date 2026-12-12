@@ -12,7 +12,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -37,6 +37,7 @@ import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-ac
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { grantCategoryLabel, OPEN_GRANT_STATES } from '@/lib/domain/creator-economy';
 import type { CommunityGrant, GrantApplication } from '@/types/creator-economy';
+import { Gutter } from '@/components/layout/gutter';
 
 type Tab = 'open' | 'mine';
 
@@ -113,12 +114,12 @@ export default function CommunityGrantsScreen() {
         isRefreshing,
       }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <SegmentedControl
             segments={[
@@ -135,10 +136,10 @@ export default function CommunityGrantsScreen() {
             size="sm"
             accessibilityLabel="Grants"
           />
-        </View>
+        </Gutter>
       }
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {/* Something needs a response. Shown on both tabs — a deadline that is
             only visible on the tab somebody is not looking at is a deadline
             they will miss. A warning with one way forward, so a Notice with
@@ -240,7 +241,7 @@ export default function CommunityGrantsScreen() {
           A panel at Diaspora decides every grant. Nothing about eligibility or a decision is worked
           out on your phone.
         </Text>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

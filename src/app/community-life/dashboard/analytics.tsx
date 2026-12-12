@@ -33,6 +33,7 @@ import {
 } from '@/components/community';
 import { useOrganizationAnalytics, useOrganizationCapabilities } from '@/hooks/community-life';
 import type { AnalyticsPeriod, TimeSeriesPoint } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
   { value: '7d', label: '7 days' },
@@ -59,12 +60,12 @@ export default function OrganizationAnalyticsScreen() {
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
     >
       {!capabilities.canViewAnalytics ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           <InlineRefusal
             icon="lock-closed-outline"
             reason="Analytics are limited to roles with the reporting permission. Ask an administrator of the organisation if you need access."
           />
-        </View>
+        </Gutter>
       ) : !analytics ? (
         <EmptyState
           icon="analytics-outline"
@@ -72,13 +73,15 @@ export default function OrganizationAnalyticsScreen() {
           body="There is no data for this organisation over this period."
         />
       ) : (
-        <View className="px-5 pt-4">
-          <ChipRow
-            accessibilityLabel="Reporting period"
-            options={PERIODS}
-            value={period}
-            onChange={setPeriod}
-          />
+        <>
+          <Gutter className="pt-4">
+            <ChipRow
+              accessibilityLabel="Reporting period"
+              options={PERIODS}
+              value={period}
+              onChange={setPeriod}
+            />
+          </Gutter>
 
           <SeriesPanel
             title="Members"
@@ -115,13 +118,13 @@ export default function OrganizationAnalyticsScreen() {
             tone="neutral"
           />
 
-          <View className="mt-6">
+          <Gutter className="mt-6">
             <InlineRefusal
               icon="information-circle-outline"
               reason="Every figure here is computed by Diaspora when you ask for it, so it is as fresh as the moment you opened this screen. Attendance and giving are not counted by this report — those belong to events and payments — so they are left out rather than shown as zero."
             />
-          </View>
-        </View>
+          </Gutter>
+        </>
       )}
     </CommunityScreen>
   );
@@ -157,8 +160,8 @@ function SeriesPanel({
   const change = first === 0 ? 0 : Math.round(((latest - first) / first) * 100);
 
   return (
-    <Section title={title} style={{ marginHorizontal: -20 }}>
-      <View className="px-5">
+    <Section title={title}>
+      <Gutter>
         <Card>
           <View
             accessible
@@ -239,7 +242,7 @@ function SeriesPanel({
 
           </View>
         </Card>
-      </View>
+      </Gutter>
     </Section>
   );
 }

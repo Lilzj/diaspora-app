@@ -44,6 +44,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function LandlordProfileScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -149,31 +150,33 @@ export default function LandlordProfileScreen() {
     const unreachable = failure === 'unreachable';
 
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
-        <View className="mb-3">
-          <Icon
-            name={unreachable ? 'warning-outline' : 'person-outline'}
-            size="xl"
-            tone={unreachable ? 'warning' : 'primary'}
+      <SafeAreaView className="flex-1 bg-surface-card">
+        <Gutter className="flex-1 items-center justify-center py-6">
+          <View className="mb-3">
+            <Icon
+              name={unreachable ? 'warning-outline' : 'person-outline'}
+              size="xl"
+              tone={unreachable ? 'warning' : 'primary'}
+            />
+          </View>
+          <Text className="text-base font-bold text-content-primary text-center">
+            {unreachable ? 'We could not load this landlord' : 'This landlord is not listed'}
+          </Text>
+          <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
+            {unreachable
+              ? 'Diaspora could not be reached just now, so we cannot say whether this landlord is still listed. Check your connection and try again.'
+              : 'The profile may have been closed. Any homes they listed are no longer shown either.'}
+          </Text>
+          {unreachable ? (
+            <Button label="Try again" className="mt-6 w-full" onPress={retry} />
+          ) : null}
+          <Button
+            label="Go back"
+            variant={unreachable ? 'outline' : 'primary'}
+            className="mt-3 w-full"
+            onPress={() => backOr()}
           />
-        </View>
-        <Text className="text-base font-bold text-content-primary text-center">
-          {unreachable ? 'We could not load this landlord' : 'This landlord is not listed'}
-        </Text>
-        <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
-          {unreachable
-            ? 'Diaspora could not be reached just now, so we cannot say whether this landlord is still listed. Check your connection and try again.'
-            : 'The profile may have been closed. Any homes they listed are no longer shown either.'}
-        </Text>
-        {unreachable ? (
-          <Button label="Try again" className="mt-6 w-full" onPress={retry} />
-        ) : null}
-        <Button
-          label="Go back"
-          variant={unreachable ? 'outline' : 'primary'}
-          className="mt-3 w-full"
-          onPress={() => backOr()}
-        />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -191,7 +194,7 @@ export default function LandlordProfileScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottomInset }}
       >
-        <View className="bg-surface-card px-6 py-6 border-b border-subtle shadow-sm items-center">
+        <Gutter className="bg-surface-card py-6 border-b border-subtle shadow-sm items-center">
           <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-3 border-2 border-primary-500">
             <Text className="text-3xl font-bold text-primary-500">
               {landlord.name.substring(0, 1).toUpperCase()}
@@ -245,13 +248,13 @@ export default function LandlordProfileScreen() {
               {landlord.bio}
             </Text>
           ) : null}
-        </View>
+        </Gutter>
 
         {/* Only the channels this landlord published. A profile read is not a
             viewing, so the platform withholds a telephone number until one is
             booked — and an empty row is better than a dead button. */}
         {landlord.ownerUserId || landlord.phoneNumber || landlord.email || landlord.websiteUrl ? (
-          <View className="bg-surface-card p-6 mt-3 border-y border-subtle">
+          <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
               Get in touch
             </Text>
@@ -302,10 +305,10 @@ export default function LandlordProfileScreen() {
                 </Card>
               ) : null}
             </View>
-          </View>
+          </Gutter>
         ) : null}
 
-        <View className="p-6 mb-10 mt-3 bg-surface-card border-y border-subtle">
+        <Gutter className="py-6 mb-10 mt-3 bg-surface-card border-y border-subtle">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
             Homes from {landlord.name}
           </Text>
@@ -324,7 +327,7 @@ export default function LandlordProfileScreen() {
               <Text className="text-xs text-content-muted font-bold">No homes listed just now.</Text>
             </View>
           )}
-        </View>
+        </Gutter>
       </ScrollEndScrollView>
     </View>
   );

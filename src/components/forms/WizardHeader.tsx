@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 
 import { ScreenHeader, type HeaderTextAction } from '@/components/ScreenHeader';
+import { Gutter } from '@/components/layout/gutter';
 
 interface WizardProgressProps {
   /** The wizard, in the member's words: "List a home", "Register Hub". */
@@ -26,7 +27,7 @@ export function WizardProgress({ name, step, total }: WizardProgressProps) {
   const shown = Math.min(Math.max(step + 1, 1), total);
 
   return (
-    <View className="bg-surface-card border-b border-faint px-6 py-3">
+    <Gutter className="bg-surface-card border-b border-faint py-3">
       <View className="flex-row justify-between items-center mb-2">
         <Text
           className="text-xs font-bold text-content-faint uppercase tracking-widest flex-1 mr-3"
@@ -47,7 +48,7 @@ export function WizardProgress({ name, step, total }: WizardProgressProps) {
       >
         <View className="h-full bg-primary-500 rounded-full" style={{ width: `${(shown / total) * 100}%` }} />
       </View>
-    </View>
+    </Gutter>
   );
 }
 

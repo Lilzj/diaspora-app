@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 interface EventsHeaderProps {
   place: EventsPlace;
@@ -14,6 +15,7 @@ interface EventsHeaderProps {
 
 export function EventsHeader({ place }: EventsHeaderProps) {
   const { selectedLocation, placeName, setIsLocationModalOpen } = place;
+  const gutter = useScreenGutter();
 
   return (
     <>
@@ -42,7 +44,8 @@ export function EventsHeader({ place }: EventsHeaderProps) {
         onPress={() => setIsLocationModalOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={`Showing ${placeName}. Choose a town`}
-        className="bg-surface-card px-5 py-3 flex-row items-center gap-1"
+        className="bg-surface-card py-3 flex-row items-center gap-1"
+        style={{ paddingHorizontal: gutter }}
         activeOpacity={0.7}
       >
         <Icon name="location-outline" size="xs" tone="secondary" />

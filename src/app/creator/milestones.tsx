@@ -27,6 +27,7 @@ import { orderMilestones } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorMilestone } from '@/types/creator-economy';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function CreatorMilestonesScreen() {
   const { tokens } = useTheme();
@@ -107,12 +108,12 @@ export default function CreatorMilestonesScreen() {
       }}
       sticky={
         categories.length > 2 ? (
-          <View
+          <Gutter
             style={{
               backgroundColor: tokens.color.surface.card,
               borderBottomColor: tokens.color.border.default,
             }}
-            className="border-b px-5 py-3"
+            className="border-b py-3"
           >
             <ScrollView
               horizontal
@@ -131,11 +132,11 @@ export default function CreatorMilestonesScreen() {
                 />
               ))}
             </ScrollView>
-          </View>
+          </Gutter>
         ) : undefined
       }
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {claim.isError ? (
           <View className="mb-4">
             <FinancialErrorInline error={claim.error as FinancialError} />
@@ -190,7 +191,7 @@ export default function CreatorMilestonesScreen() {
           Diaspora decides when a milestone is complete. The progress figures here are its, not
           worked out on your phone.
         </Text>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

@@ -59,9 +59,8 @@ import { feedbackFor, useHomeFeed, useRecommendationFeedback } from '@/hooks/rec
 import { routeForRecommendation } from '@/lib/api/recommendations-api';
 import type { FeedSection, Recommendation } from '@/types/recommendations';
 import { readSearch } from '@/lib/platform/search-intent';
-import { resolveSearch } from '@/lib/platform/search-place';
+import { resolveSearch, type SentenceSearch } from '@/lib/platform/search-place';
 import { outsideMessage, searchAtHome, sentenceParams } from '@/lib/platform/search-sentence';
-import type { SentenceSearch } from '@/lib/platform/search-place';
 
 // Frontend Phase 13 — Multi-Community Expansion (§16).
 //
@@ -85,8 +84,10 @@ import { useCommunityContext } from '@/hooks/communities';
 import { getCommunityFeatureFlags } from '@/config/multi-community-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function HomeScreen() {
+  const gutter = useScreenGutter();
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
@@ -260,8 +261,8 @@ export default function HomeScreen() {
   return (
     <FeatureGate featureName="Home Feed">
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-      {/* Header Panel: Home's own bar on the header surface; its buttons are header-sized (Wave 2f) */}
-      <View className="pl-6 pr-2 py-3 flex-row items-center justify-between bg-surface-card border-subtle" style={{ borderBottomWidth: StyleSheet.hairlineWidth }}>
+      {/* Header Panel: Home's own bar on the header surface; its buttons are header-sized (Wave 2f), and the bell's glyph sits on the gutter, 12 dp inside the button */}
+      <View className="py-3 flex-row items-center justify-between bg-surface-card border-subtle" style={{ borderBottomWidth: StyleSheet.hairlineWidth, paddingLeft: gutter, paddingRight: gutter - 12 }}>
         <View className="flex-row items-center">
           <Avatar uri={user?.avatarUrl} name={user?.fullName || 'Member'} size={38} />
           <View className="ml-3">
@@ -310,7 +311,7 @@ export default function HomeScreen() {
         }
       >
         {/* Search Bar */}
-        <View className="px-6 my-4">
+        <Gutter className="my-4">
           <TourSpotlight spotlightKey="search_button" style={{ width: '100%' }}>
             <Input
               variant="search"
@@ -353,7 +354,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </Card>
           ) : null}
-        </View>
+        </Gutter>
 
         {/* Official notices for the country the member is in (8 Oct 2026).
             Above the community band: a notice is the platform speaking to
@@ -365,7 +366,7 @@ export default function HomeScreen() {
 
         {/* Frontend Phase 13, §16. The community band. */}
         {communityFlags.multiCommunityEnabled ? (
-          <View className="px-6 mb-4">
+          <Gutter className="mb-4">
             {communityContext.hasNoCommunities && !communityContext.isLoading ? (
               // §9/§71: a member with no community is a supported state, not an
               // error. The invitation is an offer, and the app works without it.
@@ -440,14 +441,14 @@ export default function HomeScreen() {
                 </View>
               </Card>
             ) : null}
-          </View>
+          </Gutter>
         ) : null}
 
         {/* Quick Actions Row */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 20 }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 20 }}
           className="mb-2"
         >
           <QuickActionChip label="Find Services" icon="search" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Providers' } } as never)} />
@@ -497,7 +498,7 @@ export default function HomeScreen() {
               rather than inferred from an empty section — a generic feed and
               an absent feed are different things. */}
           {feed?.isColdStart ? (
-            <View className="px-6 mb-4">
+            <Gutter className="mb-4">
               <Card
                 className="flex-row items-center"
                 accessible
@@ -517,7 +518,7 @@ export default function HomeScreen() {
                 </View>
                 <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
               </Card>
-            </View>
+            </Gutter>
           ) : null}
 
           {/* Rule 1. In the order the server sent, keyed by `key`. Nothing
@@ -579,6 +580,7 @@ function FeedSectionRail({
   onDismiss: (item: Recommendation) => void;
   onImpression: (item: Recommendation) => void;
 }) {
+  const gutter = useScreenGutter();
   // A section can only arrive with items — the server drops an under-filled one
   // — but a local dismissal can empty one between two renders, and an empty rail
   // with a heading reads as a broken screen.
@@ -599,7 +601,7 @@ function FeedSectionRail({
           profile can still cold-start one rail by never having used that part of
           the app. Saying so is what makes the rail's contents explicable. */}
       {section.isColdStart ? (
-        <Text className="px-6 mb-2 text-[11px] font-bold text-content-faint uppercase tracking-wider">
+        <Text className="mb-2 text-[11px] font-bold text-content-faint uppercase tracking-wider" style={{ paddingHorizontal: gutter }}>
           Popular picks
         </Text>
       ) : null}
@@ -607,7 +609,7 @@ function FeedSectionRail({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 16 }}
       >
         {section.items.map((item) => (
           <RecommendationCard
@@ -633,10 +635,8 @@ function FeedSkeleton() {
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {[0, 1].map((rail) => (
           <View key={rail} className="mb-6">
-            <View className="px-6 mb-3">
-              <Skeleton width="45%" height={20} />
-            </View>
-            <View className="flex-row px-6">
+            <Gutter className="mb-3"><Skeleton width="45%" height={20} /></Gutter>
+            <Gutter className="flex-row">
               {[0, 1].map((card) => (
                 <Card className="w-[280px] mr-4" key={card}>
                   <Skeleton width="30%" height={16} className="mb-3" />
@@ -645,7 +645,7 @@ function FeedSkeleton() {
                   <Skeleton width="40%" height={14} />
                 </Card>
               ))}
-            </View>
+            </Gutter>
           </View>
         ))}
       </View>

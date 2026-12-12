@@ -53,6 +53,7 @@ import { allCountries } from '@/lib/reference/countries';
 import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -74,6 +75,7 @@ const COUNTRY_DOCUMENT_OPTIONS: { key: WireVerificationDocumentType; label: stri
 ];
 
 export default function CountryVerificationScreen() {
+  const gutter = useScreenGutter();
   // The member uploads a residence document here (FSEC-008).
   useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.countryVerification);
   const { showAlert } = useNotification();
@@ -190,7 +192,7 @@ export default function CountryVerificationScreen() {
   if (current && (isVerificationInFlight(current.status) || isVerificationGranted(current.status))) {
     const approved = isVerificationGranted(current.status);
     return (
-      <SafeAreaView className="flex-1 bg-surface-background items-center justify-center p-6">
+      <SafeAreaView className="flex-1 bg-surface-background items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
         <Icon
           name={approved ? 'checkmark-circle' : 'hourglass-outline'}
           size="xl"
@@ -223,7 +225,7 @@ export default function CountryVerificationScreen() {
           ScrollView the keyboard covered them and the submit button. */}
       <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 24 }}
+        contentContainerStyle={{ paddingVertical: 24, paddingHorizontal: gutter }}
         showsVerticalScrollIndicator={false}
       >
         

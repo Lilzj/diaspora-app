@@ -7,8 +7,10 @@ import { SettingsItem, SettingsGroup } from '@/components/SettingsItem';
 import { ContactSheet, type ContactKind } from '@/components/settings/ContactSheet';
 import { router } from 'expo-router';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function HelpSettingsScreen() {
+  const gutter = useScreenGutter();
   const [sheet, setSheet] = useState<ContactKind | null>(null);
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
@@ -16,8 +18,8 @@ export default function HelpSettingsScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Help & Support" />
-      <ScrollEndScrollView className="flex-1 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* Explore Diaspora Hub Entry Point */}
         <ListGroup className="mb-5">
           <ListRow

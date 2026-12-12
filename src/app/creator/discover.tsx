@@ -33,6 +33,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { PublicCreator } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Gutter } from '@/components/layout/gutter';
 
 const CATEGORIES = [
   { key: 'all', label: 'Everyone' },
@@ -57,9 +58,9 @@ function openCreator(creator: PublicCreator) {
 /** One creator. Module-level, so the list keeps a row until its creator changes. */
 function renderCreator({ item }: ListRenderItemInfo<PublicCreator>) {
   return (
-    <View className="px-5">
+    <Gutter>
       <CreatorDirectoryCard creator={item} onPress={openCreator} />
-    </View>
+    </Gutter>
   );
 }
 
@@ -101,12 +102,12 @@ export default function CreatorDiscoverScreen() {
       availability={{ gapKey: 'discovery', isEnabled: directory.isEnabled }}
       load={{ error: directory.error, onRetry: directory.refetch }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <Input
             variant="search"
@@ -163,7 +164,7 @@ export default function CreatorDiscoverScreen() {
               />
             ))}
           </ScrollView>
-        </View>
+        </Gutter>
       }
       list={{
         data: creators,
@@ -171,7 +172,7 @@ export default function CreatorDiscoverScreen() {
         renderItem: renderCreator,
         // The error is the shell's (`load.error`); the list draws the rest.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               loading={directory.isLoading}
               loadingLabel="Loading creators"
@@ -196,10 +197,10 @@ export default function CreatorDiscoverScreen() {
                   : undefined,
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {directory.hasNextPage && creators.length > 0 ? (
               <Button
                 label="Load more"
@@ -219,7 +220,7 @@ export default function CreatorDiscoverScreen() {
               Creators who have turned off discovery are not in these results at all. Diaspora decides
               who is listed.
             </Text>
-          </View>
+          </Gutter>
         ),
       }}
     >

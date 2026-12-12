@@ -55,6 +55,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import type { GuideBlockKind, GuideResponse, GuideSectionInput } from '@/types/guides';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** The block kinds whose whole meaning is their text, and so can be edited here. */
 const TEXT_KINDS: Partial<Record<GuideBlockKind, string>> = {
@@ -106,6 +107,7 @@ function normalise(sections: GuideSectionInput[]): GuideSectionInput[] {
 }
 
 export default function EditGuideScreen() {
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const guideId = typeof id === 'string' && id.length > 0 ? id : null;
   const back = () => backOr(guideId ? `/guide/${guideId}` : '/(tabs)');
@@ -223,10 +225,10 @@ export default function EditGuideScreen() {
 
   if (isLoading || (loaded && !base)) {
     content = (
-      <View className="p-4">
+      <Gutter className="py-4">
         <Skeleton height={48} className="mb-4" />
         <Skeleton height={160} />
-      </View>
+      </Gutter>
     );
   } else if (!loaded && error && !isNotFound) {
     // Nothing answered: no signal, a timeout, a 500. The guide may be fine, so
@@ -287,7 +289,7 @@ export default function EditGuideScreen() {
     content = (
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
         <Input label="Title" value={title} onChangeText={setTitle} maxLength={GUIDE_TITLE_MAX_LENGTH} className="mb-4" />

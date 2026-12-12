@@ -2,8 +2,9 @@
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { TouchableOpacity, Text } from 'react-native';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 import type { EventsTabs } from '@/components/screens/community-life-events/useEventsTabs';
 
 interface EventsTabBarProps {
@@ -14,7 +15,7 @@ export function EventsTabBar({ tabs }: EventsTabBarProps) {
   const { activeTab, setActiveTab } = tabs;
 
   return (
-    <View className="bg-surface-card border-b border-faint flex-row px-4 justify-between">
+    <Gutter className="bg-surface-card border-b border-faint flex-row justify-between">
       {([
         { key: 'events', label: 'Events', icon: 'sparkles-outline' },
         { key: 'directory', label: 'Directory', icon: 'business-outline' },
@@ -41,6 +42,6 @@ export function EventsTabBar({ tabs }: EventsTabBarProps) {
           </TouchableOpacity>
         );
       })}
-    </View>
+    </Gutter>
   );
 }

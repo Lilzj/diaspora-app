@@ -8,6 +8,7 @@ import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Chips, SectionLabel } from '@/components/jobs/JobFormParts';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { currencyForResidence } from '@/lib/domain/member-currency';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
 import {
@@ -53,9 +54,16 @@ export function SimpleJobForm({
   bottomInset,
   residenceCountry,
 }: SimpleJobFormProps) {
+  const gutter = useScreenGutter();
+
   return (
     <KeyboardAvoidingView behavior="padding" className="flex-1">
-      <ScrollView className="flex-1 px-5 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 pt-2"
+        contentContainerStyle={{ paddingHorizontal: gutter }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <Text className="text-xs text-content-muted mb-4 leading-relaxed">
           For short work: a day of cleaning, a shift at a hotel, help on a building site. People
           tap &quot;I&apos;m interested&quot; and it lands in your Diaspora messages.

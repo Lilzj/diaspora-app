@@ -69,6 +69,7 @@ import { photoUriOf } from '@/lib/platform/media-url';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { archiveProvider } from '@/lib/api/provider-registration-api';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * One image, resolved from a Media reference.
@@ -209,7 +210,7 @@ export default function ProviderDetailScreen() {
   if (isNotFound || (!provider && !isError)) {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-        <View className="flex-1 items-center justify-center px-8">
+        <Gutter className="flex-1 items-center justify-center">
           <View className="mb-6">
             <Icon name="search" size="xl" tone="primary" />
           </View>
@@ -221,7 +222,7 @@ export default function ProviderDetailScreen() {
             date.
           </Text>
           <Button label="Go back" variant="outline" className="mt-6" onPress={() => backOr()} />
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -229,7 +230,7 @@ export default function ProviderDetailScreen() {
   if (isError || !provider) {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
-        <View className="flex-1 items-center justify-center px-8">
+        <Gutter className="flex-1 items-center justify-center">
           <View className="mb-6">
             <Icon name="warning-outline" size="xl" tone="warning" />
           </View>
@@ -241,7 +242,7 @@ export default function ProviderDetailScreen() {
             simply nothing to show yet.
           </Text>
           <Button label="Try again" variant="outline" className="mt-6" onPress={refetch} />
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -309,7 +310,7 @@ export default function ProviderDetailScreen() {
         {/* Cover. It runs up under the status bar; the header floats over it. */}
         <ProviderImage media={provider.coverMedia} width="100%" height={300} />
 
-        <View className="bg-surface-card rounded-t-3xl -mt-6 pt-6 px-6">
+        <Gutter className="bg-surface-card rounded-t-3xl -mt-6 pt-6">
           {/* Title & verification. `verification.isVerified` is the server's own
               answer — the badge is never derived from a string comparison here. */}
           <View className="flex-row items-start mb-1">
@@ -517,7 +518,7 @@ export default function ProviderDetailScreen() {
             <Button
               label="Edit business"
               fullWidth={false}
-              className="mx-6 mb-2"
+              className="mb-2"
               onPress={() => router.push(`/provider/edit/${provider.providerId}` as never)}
             />
           ) : null}
@@ -532,7 +533,7 @@ export default function ProviderDetailScreen() {
               <Text className="text-sm text-content-faint">Report this listing</Text>
             </TouchableOpacity>
           ) : null}
-        </View>
+        </Gutter>
       </ScrollEndScrollView>
 
       <ReportModal

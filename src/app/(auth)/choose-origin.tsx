@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, FlatList } from 'react-native';
+import { Text, FlatList } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -8,9 +8,11 @@ import { ChoiceCard } from '@/components/ChoiceCard';
 import { SearchBar } from '@/components/SearchBar';
 import { allCountries } from '@/lib/reference/countries';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function ChooseOriginScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const params = useLocalSearchParams<{ fullName: string; email: string }>();
@@ -42,19 +44,19 @@ export default function ChooseOriginScreen() {
         subtitle="Where are you originally from? This helps us personalise your experience."
       />
 
-      <View className="px-6 mb-4">
+      <Gutter className="mb-4">
         <SearchBar
           value={search}
           onChangeText={setSearch}
           placeholder="Search countries..."
           editable
         />
-      </View>
+      </Gutter>
 
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.code}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         renderItem={({ item }) => (
           <ChoiceCard
             leading={<Text className="text-2xl">{item.flag}</Text>}
@@ -66,13 +68,13 @@ export default function ChooseOriginScreen() {
         )}
       />
 
-      <View className="px-6 py-6">
+      <Gutter className="py-6">
         <Button
           label="Continue"
           disabled={!selected}
           onPress={handleContinue}
         />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

@@ -6,8 +6,10 @@ import { Icon } from '@/components/Icon';
 import { useTrustStore } from '@/store/trust';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function AuditLogScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -18,8 +20,8 @@ export default function AuditLogScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Security Audit Logs" />
 
-      <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 py-6" showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <Card padding="lg">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Account Activity Trace</Text>
           <Text className="text-sm font-bold text-content-primary mb-6">Sensitive Operations History</Text>

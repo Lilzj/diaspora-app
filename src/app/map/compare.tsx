@@ -26,6 +26,7 @@ import { trackMapsEvent } from '@/lib/maps/analytics';
 import { AREA_RADII_KM, DEFAULT_AREA_RADIUS_KM, type AreaPoint, type AreaReport } from '@/lib/maps/geo-client';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 const COUNT_ROWS: readonly [string, string][] = [
   ['housing', 'Homes'],
@@ -109,7 +110,7 @@ export default function AreaComparisonScreen() {
       <ScreenHeader title="Compare areas" />
 
       <ScrollView contentContainerStyle={{ paddingBottom: bottomInset }} keyboardShouldPersistTaps="handled">
-        <View className="px-4 pt-4">
+        <Gutter className="pt-4">
           <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
             {`First: ${label(a, a ? `Within ${radiusKm} km of you` : 'not chosen yet')}`}
           </Text>
@@ -165,33 +166,35 @@ export default function AreaComparisonScreen() {
               );
             })}
           </View>
-        </View>
+        </Gutter>
 
         {!a || !b ? (
-          <View className="px-4 pt-4">
+          <Gutter className="pt-4">
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
               Choose two places to put side by side.
             </Text>
-          </View>
+          </Gutter>
         ) : comparison.isLoading ? (
           <MapLoadingState label="Loading the comparison…" />
         ) : comparison.isError ? (
-          <View className="px-4 pt-4">
+          <Gutter className="pt-4">
             <MapErrorState kind={classifyError(comparison.error)} onRetry={() => void comparison.refetch()} />
-          </View>
+          </Gutter>
         ) : comparison.data && comparison.data.areas.length >= 2 ? (
           <>
-            <View className="px-4 pt-4 pb-2">
+            <Gutter className="pt-4 pb-2">
               <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold leading-relaxed">
                 {`What is within ${comparison.data.radiusKm} km of each. We do not pick a winner — which area suits you depends on things this app does not know about.`}
               </Text>
-            </View>
-            <ComparisonTable areas={comparison.data.areas.slice(0, 2)} />
+            </Gutter>
+            <Gutter>
+              <ComparisonTable areas={comparison.data.areas.slice(0, 2)} />
+            </Gutter>
           </>
         ) : (
-          <View className="px-4 pt-4">
+          <Gutter className="pt-4">
             <MapErrorState kind="no-results" />
-          </View>
+          </Gutter>
         )}
       </ScrollView>
     </View>
@@ -229,7 +232,7 @@ function ComparisonTable({ areas }: { areas: AreaReport[] }) {
   ];
 
   return (
-    <Card className="mx-4" testID="area-comparison">
+    <Card testID="area-comparison">
       <View className="flex-row pb-2">
         <View className="flex-1" />
         {areas.map((area, index) => (

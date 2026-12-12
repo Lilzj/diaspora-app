@@ -26,6 +26,7 @@ import { PromotionRow } from '@/components/monetization';
 import { usePromotions } from '@/hooks/monetization';
 import type { PromotionFilter } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const FILTERS: { key: PromotionFilter; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -35,6 +36,7 @@ const FILTERS: { key: PromotionFilter; label: string }[] = [
 ];
 
 export default function PromotionsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -80,7 +82,7 @@ export default function PromotionsScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 12, gap: 8 }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 12, gap: 8 }}
         >
           {FILTERS.map((entry) => {
             const count = counts[entry.key];
@@ -102,7 +104,7 @@ export default function PromotionsScreen() {
       </View>
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         {/* The read's failure stays the whole-screen return above: the chips'

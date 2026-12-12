@@ -28,11 +28,13 @@ import { MAPS_GAP_LIST } from '@/config/maps-gaps';
 import { MAP_PROVIDER_GAP_LIST } from '@/config/map-provider-gaps';
 import { describeNativeAvailability } from '@/lib/maps/providers/native-map';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 type Tab = 'providers' | 'backend' | 'provider-gaps';
 
 export default function MapDiagnosticsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -45,42 +47,44 @@ export default function MapDiagnosticsScreen() {
     <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Map diagnostics" />
 
-      <View
-        accessibilityRole="tablist"
-        style={{ backgroundColor: tokens.color.neutral[100] }}
-        className="flex-row rounded-2xl p-1 mx-4 mb-3"
-      >
-        {(
-          [
-            ['providers', 'Providers'],
-            ['backend', `Backend (${MAPS_GAP_LIST.length})`],
-            ['provider-gaps', `Vendors (${MAP_PROVIDER_GAP_LIST.length})`],
-          ] as const
-        ).map(([value, label]) => {
-          const isActive = tab === value;
-          return (
-            <Pressable
-              key={value}
-              onPress={() => setTab(value)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isActive }}
-              accessibilityLabel={label}
-              style={{ backgroundColor: isActive ? tokens.color.surface.card : 'transparent' }}
-              className="flex-1 py-2.5 rounded-xl items-center"
-              testID={`diagnostics-tab-${value}`}
-            >
-              <Text
-                style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
-                className="text-[11px] font-bold"
+      <Gutter className="mb-3">
+        <View
+          accessibilityRole="tablist"
+          style={{ backgroundColor: tokens.color.neutral[100] }}
+          className="flex-row rounded-2xl p-1"
+        >
+          {(
+            [
+              ['providers', 'Providers'],
+              ['backend', `Backend (${MAPS_GAP_LIST.length})`],
+              ['provider-gaps', `Vendors (${MAP_PROVIDER_GAP_LIST.length})`],
+            ] as const
+          ).map(([value, label]) => {
+            const isActive = tab === value;
+            return (
+              <Pressable
+                key={value}
+                onPress={() => setTab(value)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={label}
+                style={{ backgroundColor: isActive ? tokens.color.surface.card : 'transparent' }}
+                className="flex-1 py-2.5 rounded-xl items-center"
+                testID={`diagnostics-tab-${value}`}
               >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+                <Text
+                  style={{ color: isActive ? tokens.color.text.primary : tokens.color.text.placeholder }}
+                  className="text-[11px] font-bold"
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Gutter>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: bottomInset, gap: 10 }}>
+      <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingTop: 0, paddingBottom: bottomInset, gap: 10 }}>
         {tab === 'providers' ? (
           <>
             <Card>

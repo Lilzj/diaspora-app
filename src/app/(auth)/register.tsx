@@ -11,6 +11,7 @@ import { Dialog } from '@/components/overlays/AppModal';
 import { setRegistrationDraft } from '@/lib/platform/registration-draft';
 import { checkPassword } from '@/lib/api/auth-api';
 import { normaliseReferralCode, REFERRAL_CODE_MAX_LENGTH } from '@/lib/domain/referral-code';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The server's floor, mirrored so the member is told before the round trip.
@@ -24,6 +25,7 @@ import { normaliseReferralCode, REFERRAL_CODE_MAX_LENGTH } from '@/lib/domain/re
 // four copies of the rule is four chances for them to disagree.
 
 export default function RegisterScreen() {
+  const gutter = useScreenGutter();
   // An invitation link lands here with `?ref=CODE` (`lib/app-links.ts` maps the
   // shared `/join/CODE` link onto it). The member can also type one in.
   const { ref } = useLocalSearchParams<{ ref?: string }>();
@@ -110,7 +112,7 @@ export default function RegisterScreen() {
         behavior="padding"
         className="flex-1"
       >
-        <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled">
+        <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter }} keyboardShouldPersistTaps="handled">
           <Text className="text-base text-content-muted mb-8 leading-relaxed">
             Welcome to Diaspora! Let's get your profile set up so you can find verified local services, read trusted guides, and connect with other residents.
           </Text>
@@ -186,7 +188,7 @@ export default function RegisterScreen() {
           </View>
         </ScrollView>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           <Button
             label={isCheckingPassword ? 'Checking your password…' : 'Next: Choose Origin'}
             disabled={!canContinue || isCheckingPassword}
@@ -200,7 +202,7 @@ export default function RegisterScreen() {
               Already have an account? <Text className="font-bold text-primary-500">Sign in</Text>
             </Text>
           </TouchableOpacity>
-        </View>
+        </Gutter>
       </KeyboardAvoidingView>
 
       {/* Info Modal for Terms/Privacy */}

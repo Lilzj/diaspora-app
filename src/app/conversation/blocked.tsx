@@ -40,11 +40,13 @@ import { ConversationHub } from '@/lib/transport/conversation-hub';
 import type { BlockedUser } from '@/types/conversation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const BLOCKED_QUERY_KEY = ['conversations', 'blocked'] as const;
 
 export default function BlockedUsersScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { showAlert } = useNotification();
@@ -133,7 +135,7 @@ export default function BlockedUsersScreen() {
         <FlatList
           data={blocked ?? []}
           keyExtractor={(item) => item.userId}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           refreshing={isRefetching}
           onRefresh={() => refetch()}
           ListEmptyComponent={

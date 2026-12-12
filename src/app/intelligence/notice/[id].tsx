@@ -27,6 +27,7 @@ import { useContentComments, useContentEngagement, useReact } from '@/hooks/comm
 import { useNotification } from '@/providers/notification-provider';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 function day(iso: string | null): string | null {
   if (!iso) return null;
@@ -38,6 +39,7 @@ function day(iso: string | null): string | null {
 
 export default function NoticeScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { notice, isLoading, error } = useOfficialNotice(id ?? null);
 
@@ -57,7 +59,7 @@ export default function NoticeScreen() {
     target: { contentType: 'notice', contentId: notice?.card.officialNoticeId ?? '' },
     thread,
     onReport: setReportedCommentId,
-    inset: 24,
+    inset: gutter,
   });
 
   if (isLoading) {
@@ -75,7 +77,11 @@ export default function NoticeScreen() {
 
   if (!notice) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
+      <SafeAreaView
+        edges={['top']}
+        className="flex-1 bg-surface-background items-center justify-center py-6"
+        style={{ paddingHorizontal: gutter }}
+      >
         <Icon name="megaphone-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           This notice is not available
@@ -102,7 +108,7 @@ export default function NoticeScreen() {
         {...comments.list}
         contentContainerStyle={{ paddingBottom: bottomInset }}
         ListHeaderComponent={
-          <View className="px-6 pt-6">
+          <Gutter className="pt-6">
             <View className="flex-row items-center flex-wrap mb-3">
               <Text className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md mr-2 bg-surface-muted text-content-secondary">
                 {card.severity}
@@ -166,14 +172,14 @@ export default function NoticeScreen() {
               <Text className="text-lg font-bold text-content-primary mb-4">Discussion</Text>
               <CommentThreadComposer {...comments.composer} />
             </View>
-          </View>
+          </Gutter>
         }
         ListEmptyComponent={
-          <View className="px-6">
+          <Gutter>
             <ListState {...comments.states} />
-          </View>
+          </Gutter>
         }
-        ListFooterComponent={<View className="px-6 pb-6">{comments.footer}</View>}
+        ListFooterComponent={<Gutter className="pb-6">{comments.footer}</Gutter>}
       />
 
       <ReportContentSheet

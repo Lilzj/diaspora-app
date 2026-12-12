@@ -26,6 +26,7 @@ import { ListState } from '@/components/ListState';
 import { useCommunityAccess, useSeriesList } from '@/hooks/community-life';
 import { useLocationStore } from '@/store/location';
 import type { EventSeries } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 const STATUSES = [
   { value: '' as const, label: 'All' },
@@ -37,12 +38,12 @@ const STATUSES = [
 /** One series. Module-level, so the list keeps a row until its series changes. */
 function renderSeries({ item }: ListRenderItemInfo<EventSeries>) {
   return (
-    <View className="px-5 mb-3">
+    <Gutter className="mb-3">
       <SeriesCard
         series={item}
         onPress={() => router.push(`/community-life/series/${item.seriesId}` as never)}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -96,7 +97,7 @@ export default function SeriesListScreen() {
         renderItem: renderSeries,
         // The shell draws the list's loading and error; the list says when it is empty.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               isEmpty
               empty={{
@@ -109,10 +110,10 @@ export default function SeriesListScreen() {
                   : undefined,
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {hasNextPage && series.length > 0 ? (
               <View className="mt-2 mb-4">
                 {isFetchingNextPage ? (
@@ -134,11 +135,11 @@ export default function SeriesListScreen() {
                 />
               </View>
             ) : null}
-          </View>
+          </Gutter>
         ),
       }}
     >
-      <View className="px-5 pt-4 pb-4">
+      <Gutter className="pt-4 pb-4">
         <ChipRow
           accessibilityLabel="Filter by status"
           options={STATUSES}
@@ -158,7 +159,7 @@ export default function SeriesListScreen() {
             />
           </View>
         ) : null}
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

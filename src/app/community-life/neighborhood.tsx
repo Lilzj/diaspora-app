@@ -35,6 +35,7 @@ import { useAreaActivity, useEventsAroundPoint } from '@/hooks/community-life';
 import { useMemberPoint } from '@/hooks/member-point';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { Event } from '@/types/community-life';
+import { Gutter } from '@/components/layout/gutter';
 
 const RADII_KM = [1, 2, 5, 10] as const;
 type Radius = (typeof RADII_KM)[number];
@@ -76,26 +77,26 @@ export default function AreaEventsScreen() {
       }}
     >
       {!point ? (
-        <View className="px-5 mt-4">
+        <Gutter className="mt-4">
           <InlineRefusal
             icon="locate-outline"
             reason="Diaspora knows your country but not where in it you are, so there is nothing to look around. You can set your location from the location bar, or turn location on in Settings."
           />
-        </View>
+        </Gutter>
       ) : (
         <>
-          <View className="px-5 pt-4">
+          <Gutter className="pt-4">
             <ChipRow
               accessibilityLabel="How far around"
               options={RADII_KM.map((value) => ({ value: String(value), label: `${value} km` }))}
               value={String(radiusKm)}
               onChange={(value) => setRadiusKm(toRadius(value))}
             />
-          </View>
+          </Gutter>
 
           {activity ? (
             <Section title="What is happening around here" style={{ marginTop: 8 }}>
-              <View className="px-5">
+              <Gutter>
                 <Card>
                   <View className="flex-row justify-between">
                     {(
@@ -123,11 +124,11 @@ export default function AreaEventsScreen() {
                     {`Counted within ${activity.radiusKm} km; events over the last ${activity.windowDays} days and still to come.`}
                   </Text>
                 </Card>
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
-          <View className="px-5 mt-4">
+          <Gutter className="mt-4">
             <View className="mb-4">
               <VerifiedFigure label={`Real — events within ${radiusKm} km`} />
             </View>
@@ -146,11 +147,11 @@ export default function AreaEventsScreen() {
             >
               {events.events.map((event) => <AreaEventCard key={event.id} event={event} />)}
             </ListState>
-          </View>
+          </Gutter>
         </>
       )}
 
-      <View className="px-5 mt-8">
+      <Gutter className="mt-8">
         <PrimaryButton
           label="Post an event here"
           icon="add"
@@ -163,7 +164,7 @@ export default function AreaEventsScreen() {
         >
           Local events use Diaspora&apos;s normal event form, so they show up everywhere events do.
         </Text>
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

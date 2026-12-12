@@ -9,7 +9,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -20,6 +20,7 @@ import { useCreatorAccess, useCreatorChallenges } from '@/hooks/creator-economy'
 import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-access';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorChallenge } from '@/types/creator-economy';
+import { Gutter } from '@/components/layout/gutter';
 
 type Group = 'active' | 'open' | 'finished';
 
@@ -82,12 +83,12 @@ export default function CreatorChallengesScreen() {
       availability={{ gapKey: 'challenges', isEnabled: query.isEnabled, refusal }}
       load={{ error: query.error, onRetry: query.refetch, onRefresh: handleRefresh, isRefreshing }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <SegmentedControl
             segments={GROUPS.map((item) => ({ value: item.key, label: item.label }))}
@@ -96,10 +97,10 @@ export default function CreatorChallengesScreen() {
             size="sm"
             accessibilityLabel="Challenges"
           />
-        </View>
+        </Gutter>
       }
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {/* The error is the shell's (`load.error`); the list draws the rest. */}
         <ListState
           loading={query.isLoading}
@@ -125,7 +126,7 @@ export default function CreatorChallengesScreen() {
           Progress is counted by Diaspora. Joining a challenge does not change anything you already
           published.
         </Text>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

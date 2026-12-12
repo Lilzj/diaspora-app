@@ -32,8 +32,10 @@ import { Skeleton } from '@/components/Skeleton';
 import type { Conversation, InboxFilter } from '@/types/conversation';
 import { palettes } from '@/design-system';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function MessagesScreen() {
+  const gutter = useScreenGutter();
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
@@ -172,7 +174,7 @@ export default function MessagesScreen() {
   // Not authenticated
   if (!isAuthenticated) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-background items-center justify-center px-8">
+      <SafeAreaView className="flex-1 bg-surface-background items-center justify-center" style={{ paddingHorizontal: gutter }}>
         <Icon name="chatbubble-outline" size="xl" tone="primary" style={{ marginBottom: 24 }} />
         <Text className="text-xl font-bold text-content-primary text-center mb-3">
           Sign in to Message
@@ -206,14 +208,14 @@ export default function MessagesScreen() {
       />
 
       {/* Search */}
-      <View className="px-4 pb-3">
+      <Gutter className="pb-3">
         <Input
           variant="search"
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder="Search conversations..."
         />
-      </View>
+      </Gutter>
 
       {/* Filter bar */}
       {!searchQuery && (
@@ -231,8 +233,8 @@ export default function MessagesScreen() {
       <ListState
         loading={isLoadingConversations && !refreshing}
         skeleton={
-          <View
-            className="flex-1 px-4 pt-4"
+          <Gutter
+            className="flex-1 pt-4"
             accessible
             accessibilityRole="progressbar"
             accessibilityLabel="Loading conversations"
@@ -253,7 +255,7 @@ export default function MessagesScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Gutter>
         }
         error={
           conversationsError && conversations.length === 0

@@ -49,10 +49,12 @@ import { GATED_FEATURES } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const PREMIUM_KEY = 'analytics.advanced';
 
 export default function AnalyticsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -83,7 +85,7 @@ export default function AnalyticsScreen() {
       <ScreenHeader title="Analytics" showBack />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         {/* The free tier. Real counts of the member's own promotions — not a

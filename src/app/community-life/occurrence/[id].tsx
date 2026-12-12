@@ -49,6 +49,7 @@ import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function OccurrenceScreen() {
   const { showAlert } = useNotification();
@@ -176,35 +177,37 @@ export default function OccurrenceScreen() {
           body="This occurrence may have been removed from the series."
         />
       ) : (
-        <View className="px-5 pt-4">
-          {/* Occurrence marker — the counterpart to the series badge. What kind of event it is: a fact. */}
-          <StatusPill tone="neutral" icon="calendar" label="One date" className="mb-3" />
+        <>
+          <Gutter className="pt-4">
+            {/* Occurrence marker — the counterpart to the series badge. What kind of event it is: a fact. */}
+            <StatusPill tone="neutral" icon="calendar" label="One date" className="mb-3" />
 
-          <CommunityStatusPanel
-            state={occurrenceState}
-            extra={
-              occurrence.originalDate
-                ? `This was originally ${readableDate(occurrence.originalDate)}.`
-                : (occurrence.cancellationReason ?? undefined)
-            }
-          />
+            <CommunityStatusPanel
+              state={occurrenceState}
+              extra={
+                occurrence.originalDate
+                  ? `This was originally ${readableDate(occurrence.originalDate)}.`
+                  : (occurrence.cancellationReason ?? undefined)
+              }
+            />
 
-          {/* The member's own registration */}
-          {registrationStatus !== 'NotRegistered' ? (
-            <View className="mt-3">
-              <CommunityStatusPanel
-                state={registrationState}
-                extra={
-                  registration?.waitlistPosition
-                    ? `You are number ${registration.waitlistPosition} on the list.`
-                    : undefined
-                }
-              />
-            </View>
-          ) : null}
+            {/* The member's own registration */}
+            {registrationStatus !== 'NotRegistered' ? (
+              <View className="mt-3">
+                <CommunityStatusPanel
+                  state={registrationState}
+                  extra={
+                    registration?.waitlistPosition
+                      ? `You are number ${registration.waitlistPosition} on the list.`
+                      : undefined
+                  }
+                />
+              </View>
+            ) : null}
+          </Gutter>
 
-          <Section title="Details" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Details">
+            <Gutter>
               <Card>
                 <DetailRow label="Date" icon="calendar-outline" value={readableDate(occurrence.date)} />
                 <DetailRow
@@ -229,22 +232,22 @@ export default function OccurrenceScreen() {
                   }
                 />
               </Card>
-            </View>
+            </Gutter>
           </Section>
 
           {occurrence.isFull && showRegister ? (
-            <View className="mt-3">
+            <Gutter className="mt-3">
               <InlineRefusal
                 icon="list-outline"
                 reason="Every place for this date is taken. You can join the waiting list and Diaspora will tell you if one opens up."
               />
-            </View>
+            </Gutter>
           ) : null}
 
           {/* Back to the pattern this date belongs to */}
           {series ? (
-            <Section title="Part of a series" style={{ marginHorizontal: -20 }}>
-              <View className="px-5">
+            <Section title="Part of a series">
+              <Gutter>
                 <ListGroup>
                   <ListRow
                     icon="repeat"
@@ -258,61 +261,63 @@ export default function OccurrenceScreen() {
                     onPress={() => router.push(`/community-life/series/${series.seriesId}` as never)}
                   />
                 </ListGroup>
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
-          {/* Attendees and organizer controls */}
-          {canOrganize ? (
-            <View className="mt-6">
-              <SecondaryButton
-                label="Manage attendees"
-                icon="people-outline"
-                onPress={() =>
-                  router.push(
-                    `/community-life/attendees?occurrenceId=${occurrence.occurrenceId}` as never
-                  )
-                }
-              />
-              {!isCancelled && !isPast ? (
-                <View className="mt-3">
-                  <SecondaryButton
-                    label="Cancel just this date"
-                    icon="close-circle-outline"
-                    disabled={updateOccurrence.isPending}
-                    onPress={() =>
-                      showAlert({ type: 'warning', title: 'Cancel this date?', message: 'Only this occurrence is cancelled. The rest of the series carries on, and everyone registered for this date is told.', buttons: [
-                          { text: 'Keep it', style: 'cancel' },
-                          {
-                            text: 'Cancel this date',
-                            style: 'destructive',
-                            onPress: () =>
-                              updateOccurrence.mutate({
-                                occurrenceId: occurrence.occurrenceId,
-                                request: {
-                                  status: 'Cancelled',
-                                  reason: 'The organiser cancelled this date.',
-                                },
-                              }),
-                          },
-                        ] })
-                    }
-                  />
-                </View>
-              ) : null}
-            </View>
-          ) : null}
+          <Gutter>
+            {/* Attendees and organizer controls */}
+            {canOrganize ? (
+              <View className="mt-6">
+                <SecondaryButton
+                  label="Manage attendees"
+                  icon="people-outline"
+                  onPress={() =>
+                    router.push(
+                      `/community-life/attendees?occurrenceId=${occurrence.occurrenceId}` as never
+                    )
+                  }
+                />
+                {!isCancelled && !isPast ? (
+                  <View className="mt-3">
+                    <SecondaryButton
+                      label="Cancel just this date"
+                      icon="close-circle-outline"
+                      disabled={updateOccurrence.isPending}
+                      onPress={() =>
+                        showAlert({ type: 'warning', title: 'Cancel this date?', message: 'Only this occurrence is cancelled. The rest of the series carries on, and everyone registered for this date is told.', buttons: [
+                            { text: 'Keep it', style: 'cancel' },
+                            {
+                              text: 'Cancel this date',
+                              style: 'destructive',
+                              onPress: () =>
+                                updateOccurrence.mutate({
+                                  occurrenceId: occurrence.occurrenceId,
+                                  request: {
+                                    status: 'Cancelled',
+                                    reason: 'The organiser cancelled this date.',
+                                  },
+                                }),
+                            },
+                          ] })
+                      }
+                    />
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
 
-          {/* Reminders come from B13. This phase adds no delivery. */}
-          {!isCancelled && !isPast && registrationStatus === 'Registered' ? (
-            <View className="mt-4">
-              <InlineRefusal
-                icon="notifications-outline"
-                reason="Diaspora will remind you before this starts, through your usual notifications. You can change how you are reminded in Settings."
-              />
-            </View>
-          ) : null}
-        </View>
+            {/* Reminders come from B13. This phase adds no delivery. */}
+            {!isCancelled && !isPast && registrationStatus === 'Registered' ? (
+              <View className="mt-4">
+                <InlineRefusal
+                  icon="notifications-outline"
+                  reason="Diaspora will remind you before this starts, through your usual notifications. You can change how you are reminded in Settings."
+                />
+              </View>
+            ) : null}
+          </Gutter>
+        </>
       )}
     </CommunityScreen>
   );

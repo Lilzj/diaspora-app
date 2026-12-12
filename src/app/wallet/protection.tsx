@@ -33,6 +33,7 @@ import { BACKEND_GAPS } from '@/config/financial-gaps';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Notice, NoticeText } from '@/components/Notice';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** What genuinely protects a transaction on this platform today. */
 const REAL_PROTECTIONS = [
@@ -68,6 +69,7 @@ const REAL_PROTECTIONS = [
 ];
 
 export default function ProtectionScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const gap = BACKEND_GAPS.protection;
@@ -79,7 +81,7 @@ export default function ProtectionScreen() {
     >
       <ScreenHeader title="Protection" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
         {/* The honest headline. Stated first, before anything reassuring, so
             nobody reads the reassurance and assumes the guarantee. A warning:
             it is about money, and about checking before you pay. */}

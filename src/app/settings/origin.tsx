@@ -6,9 +6,11 @@ import { ScrollEndFlatList } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { allCountries } from '@/lib/reference/countries';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function OriginSettingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const [selected, setSelected] = useState('CI');
@@ -19,7 +21,7 @@ export default function OriginSettingsScreen() {
       <ScrollEndFlatList
         data={allCountries}
         keyExtractor={(item) => item.code}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => setSelected(item.code)}

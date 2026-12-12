@@ -63,6 +63,7 @@ import { useAuthStore } from '@/store/auth';
 import type { Event } from '@/types/community-life';
 import { Icon, type IconName } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** A destination on the hub's quick grid. */
 interface Destination {
@@ -83,6 +84,7 @@ function countLabel(count: number, atLeast?: boolean): string {
 
 export default function CommunityLifeScreen() {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
   const access = useCommunityAccess();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const accountState = useAuthStore((state) => state.user?.accountState);
@@ -175,7 +177,7 @@ export default function CommunityLifeScreen() {
         from the count rather than hard-coded, so adding a ninth destination
         cannot reintroduce the hole.
       */}
-      <View className="px-5 pt-5 flex-row flex-wrap justify-between">
+      <Gutter className="pt-5 flex-row flex-wrap justify-between">
         {destinations.map((destination) => (
           <Card
             key={destination.key}
@@ -227,7 +229,7 @@ export default function CommunityLifeScreen() {
             />
           )
         )}
-      </View>
+      </Gutter>
 
       {/* ── For You — B14's surface, rendered in the order given ───────────── */}
       {summary.recommendations.length > 0 ? (
@@ -238,7 +240,7 @@ export default function CommunityLifeScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+            contentContainerStyle={{ paddingHorizontal: gutter, gap: 12 }}
           >
             {summary.recommendations.map((recommendation) => (
               <RecommendationCard
@@ -278,7 +280,7 @@ export default function CommunityLifeScreen() {
         action={myMemberships.data.length ? 'See all' : undefined}
         onAction={() => router.push('/community-life/memberships')}
       >
-        <View className="px-5">
+        <Gutter>
           <ListState
             loading={myMemberships.isLoading}
             loadingLabel="Loading your memberships"
@@ -312,7 +314,7 @@ export default function CommunityLifeScreen() {
               </View>
             ))}
           </ListState>
-        </View>
+        </Gutter>
       </Section>
 
       {/* ── Near you — REAL B12 events ─────────────────────────────────────── */}
@@ -321,7 +323,7 @@ export default function CommunityLifeScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+            contentContainerStyle={{ paddingHorizontal: gutter, gap: 12 }}
           >
             {summary.nearbyEvents.slice(0, 6).map((event) => (
               <NearbyEventCard key={event.id} event={event} />
@@ -337,7 +339,7 @@ export default function CommunityLifeScreen() {
           action="See all"
           onAction={() => router.push('/community-life/campaign')}
         >
-          <View className="px-5">
+          <Gutter>
             {summary.activeCampaigns.slice(0, 2).map((campaign) => (
               <View key={campaign.campaignId} className="mb-3">
                 <CampaignCard
@@ -346,7 +348,7 @@ export default function CommunityLifeScreen() {
                 />
               </View>
             ))}
-          </View>
+          </Gutter>
         </Section>
       ) : null}
 
@@ -357,7 +359,7 @@ export default function CommunityLifeScreen() {
           action="See all"
           onAction={() => router.push('/community-life/volunteer')}
         >
-          <View className="px-5">
+          <Gutter>
             {summary.openOpportunities.slice(0, 3).map((opportunity) => (
               <View key={opportunity.opportunityId} className="mb-2.5">
                 <OpportunityCard
@@ -366,14 +368,14 @@ export default function CommunityLifeScreen() {
                 />
               </View>
             ))}
-          </View>
+          </Gutter>
         </Section>
       ) : null}
 
       {/* ── Open polls ─────────────────────────────────────────────────────── */}
       {summary.openPolls.length > 0 ? (
         <Section title="Have your say" action="See all" onAction={() => router.push('/community-life/poll')}>
-          <View className="px-5">
+          <Gutter>
             {summary.openPolls.slice(0, 2).map((poll) => (
               <View key={poll.pollId} className="mb-2.5">
                 <PollCard
@@ -382,7 +384,7 @@ export default function CommunityLifeScreen() {
                 />
               </View>
             ))}
-          </View>
+          </Gutter>
         </Section>
       ) : null}
 
@@ -392,7 +394,7 @@ export default function CommunityLifeScreen() {
           polls, so those are not shown here rather than shown as zero. */}
       {summary.areaActivity ? (
         <Section title="Around you" subtitle={summary.areaActivity.displayName}>
-          <View className="px-5">
+          <Gutter>
             <Card
               onPress={() =>
                 // The area around the member (14 Oct 2026): the catalogue
@@ -423,7 +425,7 @@ export default function CommunityLifeScreen() {
                 />
               </View>
             </Card>
-          </View>
+          </Gutter>
         </Section>
       ) : null}
 
@@ -435,7 +437,7 @@ export default function CommunityLifeScreen() {
           action="See all"
           onAction={() => router.push('/community-life/announcements')}
         >
-          <View className="px-5">
+          <Gutter>
             {summary.announcements.slice(0, 3).map((announcement) => (
               <View key={announcement.announcementId} className="mb-2.5">
                 <AnnouncementCard
@@ -448,14 +450,14 @@ export default function CommunityLifeScreen() {
                 />
               </View>
             ))}
-          </View>
+          </Gutter>
         </Section>
       ) : null}
 
       {/* ── My organisations ───────────────────────────────────────────────── */}
       {summary.myOrganizations.length > 0 ? (
         <Section title="My organisations" subtitle="Communities you help run">
-          <View className="px-5">
+          <Gutter>
             <ListGroup className="mb-2.5">
               {summary.myOrganizations.map((organization) => (
                 <ListRow
@@ -469,7 +471,7 @@ export default function CommunityLifeScreen() {
                 />
               ))}
             </ListGroup>
-          </View>
+          </Gutter>
         </Section>
       ) : null}
 
@@ -486,13 +488,13 @@ export default function CommunityLifeScreen() {
         empty={{ icon: 'people-outline', title: 'Nothing here yet', message: 'Once communities near you start posting, this is where you will find them.' }}
       />
 
-      <View className="px-5 mt-8">
+      <Gutter className="mt-8">
         <SecondaryButton
           label="Browse all events and organisations"
           icon="compass-outline"
           onPress={() => router.push('/community-life/events')}
         />
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

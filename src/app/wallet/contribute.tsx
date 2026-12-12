@@ -51,6 +51,7 @@ import type {
   PaymentMethodKind,
 } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** The five kinds, in the words the client's donation screen already used. */
 const KIND_LABELS: Record<string, { label: string; icon: string; unit: string }> = {
@@ -62,6 +63,7 @@ const KIND_LABELS: Record<string, { label: string; icon: string; unit: string }>
 };
 
 export default function ContributeScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { showToast } = useNotification();
@@ -195,7 +197,7 @@ export default function ContributeScreen() {
     >
       <ScreenHeader title="Contribute" showBack />
 
-      <KeyboardAwareScrollView contentContainerStyle={{ padding: 20 }}>
+      <KeyboardAwareScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter }}>
         {fundsQuery.isLoading ? (
           <Text style={{ color: tokens.color.text.placeholder }} className="text-sm font-semibold text-center py-10">
             Loading funds…
@@ -343,13 +345,13 @@ export default function ContributeScreen() {
       </KeyboardAwareScrollView>
 
       {selected && kind ? (
-        <View
+        <Gutter
           style={{
             paddingBottom: insets.bottom + 12,
             borderTopColor: tokens.color.border.default,
             backgroundColor: tokens.color.surface.card,
           }}
-          className="px-5 pt-4 border-t"
+          className="pt-4 border-t"
         >
           {/* This footer appears only once a campaign and a kind are chosen, so
               the one thing `canSubmit` can still be waiting for is the figure —
@@ -372,7 +374,7 @@ export default function ContributeScreen() {
             loadingLabel="Sending…"
             accessibilityLabel={isMonetary ? 'Review your contribution' : 'Confirm your pledge'}
           />
-        </View>
+        </Gutter>
       ) : null}
 
       {selected && amount && isMonetary ? (

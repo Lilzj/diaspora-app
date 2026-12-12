@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
@@ -36,6 +36,7 @@ import {
 } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorCourse } from '@/types/creator-economy';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function CreatorAcademyScreen() {
   const { tokens } = useTheme();
@@ -120,12 +121,12 @@ export default function CreatorAcademyScreen() {
       }}
       sticky={
         academy.sections.length > 0 ? (
-          <View
+          <Gutter
             style={{
               backgroundColor: tokens.color.surface.card,
               borderBottomColor: tokens.color.border.default,
             }}
-            className="border-b px-5 py-3"
+            className="border-b py-3"
           >
             <ScrollView
               horizontal
@@ -144,12 +145,12 @@ export default function CreatorAcademyScreen() {
                 />
               ))}
             </ScrollView>
-          </View>
+          </Gutter>
         ) : undefined
       }
     >
       {/* The first read is the shell's to draw (`load.isLoading`); the list draws its empties. */}
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {/* ── Continue ─────────────────────────────────────────────── */}
         {inProgress.length > 0 ? (
           <CreatorSection title="Continue" subtitle="Pick up where you left off">
@@ -273,7 +274,7 @@ export default function CreatorAcademyScreen() {
             </Notice>
           </CreatorSection>
         ) : null}
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

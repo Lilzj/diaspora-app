@@ -9,8 +9,10 @@ import { router } from 'expo-router';
 import { useNotification } from '@/providers/notification-provider';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { appVersionLabel } from '@/lib/platform/app-version';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function AboutSettingsScreen() {
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
@@ -18,8 +20,8 @@ export default function AboutSettingsScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="About" />
-      <ScrollEndScrollView className="flex-1 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* The mark, not a letter "D"; the version this binary was built as, not a
             hand-written one (visual audit VI-071). */}
         <View className="items-center mb-8">

@@ -71,6 +71,7 @@ import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter } from '@/components/layout/gutter';
 
 const SECTIONS: { domain: CommunityContentDomain; route: string; icon: IconName }[] =
   [
@@ -160,7 +161,7 @@ export default function CommunityProfileScreen() {
   if (community.isLoading) {
     return (
       <SafeAreaView style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-        <CommunityUnavailablePanel reason="loading" subject="this community" />
+        <Gutter><CommunityUnavailablePanel reason="loading" subject="this community" /></Gutter>
       </SafeAreaView>
     );
   }
@@ -169,19 +170,21 @@ export default function CommunityProfileScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader title="Community" />
-        <CommunityUnavailablePanel
-          reason={community.unavailable ?? 'not-found'}
-          subject="this community"
-          detail={community.data?.statusReason}
-          gapKey="communityProfile"
-          onAction={
-            community.unavailable === 'not-found'
-              ? () => router.replace('/community')
-              : community.unavailable === 'error' || community.unavailable === 'offline'
-                ? () => void community.refetch()
-                : undefined
-          }
-        />
+        <Gutter>
+          <CommunityUnavailablePanel
+            reason={community.unavailable ?? 'not-found'}
+            subject="this community"
+            detail={community.data?.statusReason}
+            gapKey="communityProfile"
+            onAction={
+              community.unavailable === 'not-found'
+                ? () => router.replace('/community')
+                : community.unavailable === 'error' || community.unavailable === 'offline'
+                  ? () => void community.refetch()
+                  : undefined
+            }
+          />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -196,32 +199,33 @@ export default function CommunityProfileScreen() {
 
       <ScrollEndScrollView contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset }} showsVerticalScrollIndicator={false}>
         {!isOnline ? (
-          <View className="px-4 mb-3">
+          <Gutter className="mb-3">
             <CommunityOfflineBanner savedAt={context.hydratedFrom} />
-          </View>
+          </Gutter>
         ) : null}
 
         {closure.request &&
         (closure.request.status === 'AwaitingReview' || closure.request.status === 'Approved') ? (
           // A message about this community to its owner, with the way to its request: a notice, not a menu row.
-          <Notice
-            tone={closure.request.status === 'Approved' ? 'warning' : 'info'}
-            icon="time-outline"
-            title={
-              closure.request.status === 'Approved'
-                ? 'This community is due to close'
-                : 'Diaspora is reviewing your request to close this'
-            }
-            className="mx-4 mb-3"
-            testID="community-closure-banner"
-            actions={[{ label: 'Open the request', onPress: () => router.push(`/community/${slug}/close` as never) }]}
-          >
-            Only you can see this. Everything here carries on as normal until then.
-          </Notice>
+          <Gutter className="mb-3">
+            <Notice
+              tone={closure.request.status === 'Approved' ? 'warning' : 'info'}
+              icon="time-outline"
+              title={
+                closure.request.status === 'Approved'
+                  ? 'This community is due to close'
+                  : 'Diaspora is reviewing your request to close this'
+              }
+              testID="community-closure-banner"
+              actions={[{ label: 'Open the request', onPress: () => router.push(`/community/${slug}/close` as never) }]}
+            >
+              Only you can see this. Everything here carries on as normal until then.
+            </Notice>
+          </Gutter>
         ) : null}
 
         {/* Identity */}
-        <View className="px-4">
+        <Gutter>
           <View className="flex-row items-start">
             <CommunityAvatar community={record} size={64} showStatusDot />
 
@@ -301,10 +305,10 @@ export default function CommunityProfileScreen() {
               Members post in {record.supportedLanguages.join(', ')}
             </Text>
           ) : null}
-        </View>
+        </Gutter>
 
         {/* §33 actions */}
-        <View className="px-4 mt-4">
+        <Gutter className="mt-4">
           <View className="flex-row flex-wrap -mx-1">
             {offers.has('join') ? (
               <ActionButton
@@ -388,7 +392,6 @@ export default function CommunityProfileScreen() {
               />
             ) : null}
           </View>
-
           {/* The owner is the one member the platform will not let leave — see
               `canLeave`. A missing button with no reason reads as a fault, so
               the reason is said. `roles` only chooses the words here; whether
@@ -401,7 +404,6 @@ export default function CommunityProfileScreen() {
               You own this community, so you can’t leave it.
             </Text>
           ) : null}
-
           {/* Where nothing is offered, say why rather than showing an empty row. */}
           {offers.size === 0 ? (
             <View
@@ -437,22 +439,22 @@ export default function CommunityProfileScreen() {
               That did not go through. It may or may not have worked — check before trying again.
             </Text>
           ) : null}
-        </View>
+        </Gutter>
 
         {/* Pinned notices */}
         {(notices.data ?? []).filter((n) => n.isPinned).length > 0 ? (
-          <View className="px-4 mt-5">
+          <Gutter className="mt-5">
             {/* Real since 20 Oct 2026: `GET /communities/{id}/notices`. */}
             {(notices.data ?? [])
               .filter((notice) => notice.isPinned)
               .map((notice) => (
                 <CommunityNoticeCard key={notice.id} notice={notice} />
               ))}
-          </View>
+          </Gutter>
         ) : null}
 
         {/* Statistics preview */}
-        <View className="px-4 mt-5">
+        <Gutter className="mt-5">
           <SectionHeading
             title="This community in numbers"
             actionLabel="All figures"
@@ -485,10 +487,10 @@ export default function CommunityProfileScreen() {
               ))}
             </View>
           )}
-        </View>
+        </Gutter>
 
         {/* Governance links — hidden, not disabled, when not permitted. */}
-        <View className="px-4 mt-5">
+        <Gutter className="mt-5">
           <SectionHeading title="About this community" />
 
           <ListGroup className="mb-2">
@@ -532,7 +534,6 @@ export default function CommunityProfileScreen() {
                 onPress={() => router.push(`/community/${slug}/moderation`)}
               />
             ) : null}
-
             {/* The owner's two. Both are capability-gated, so nobody else sees the
                 door — and neither of them performs anything on its own screen
                 either: one opens a request Diaspora reviews, the other makes an
@@ -555,23 +556,22 @@ export default function CommunityProfileScreen() {
               />
             ) : null}
           </ListGroup>
-        </View>
+        </Gutter>
 
         {/* Ambassadors preview */}
         {(ambassadors.data?.length ?? 0) > 0 ? (
-          <View className="px-4 mt-5">
+          <Gutter className="mt-5">
             <SectionHeading
               title="People who help here"
               actionLabel="See all"
               onAction={() => router.push(`/community/${slug}/ambassadors`)}
             />
-
             {/* Real since 20 Oct 2026: `GET /communities/{id}/roles`, each
                 holder as they chose to be seen. */}
             {(ambassadors.data ?? []).slice(0, 2).map((holder) => (
               <CommunityRoleHolderCard key={holder.userId} holder={holder} />
             ))}
-          </View>
+          </Gutter>
         ) : null}
 
         {/* Events posted in this community — exact, by community id, so shown
@@ -588,24 +588,24 @@ export default function CommunityProfileScreen() {
         {/* Content sections */}
         <View>
           {!canProject ? (
-            <View className="px-4 mb-4">
+            <Gutter className="mb-4">
               <MultiCommunityGapNotice
                 gapKey="communityScopedContent"
                 detail={`${record.name} covers more than one country, and Diaspora can only match content to a community by the country each person or business came from. Until content can say which community it is for, this community’s guides, jobs and listings cannot be gathered here.`}
               />
-            </View>
+            </Gutter>
           ) : null}
 
           {canProject
             ? SECTIONS.map(({ domain, route }) => (
-                <View key={domain} className="mb-5">
+                <Gutter key={domain} className="mb-5">
                   <CommunityContentSection
                     domain={domain}
                     limit={2}
                     hideScopeNote={domain !== 'guide'}
                     onSeeAll={() => router.push(`/community/${slug}/${route}`)}
                   />
-                </View>
+                </Gutter>
               ))
             : null}
         </View>

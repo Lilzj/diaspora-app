@@ -22,10 +22,12 @@ import { useAutomationRun } from '@/hooks/automation';
 import { AutomationErrorNotice, RunDetail } from '@/components/automation';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function AutomationRunScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const { tokens } = useTheme();
   const params = useLocalSearchParams<{ runId?: string; automationId?: string }>();
@@ -44,7 +46,7 @@ export default function AutomationRunScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title={run?.automationName ?? 'Run'} showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {isLoading ? (
           <View className="py-16 items-center">
             <ActivityIndicator color={tokens.color.primary[500]} />

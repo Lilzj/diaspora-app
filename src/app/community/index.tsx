@@ -54,6 +54,7 @@ import {
   communityTypeLabel,
 } from '@/components/community-directory';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const TYPE_FILTERS: (CommunityType | 'All')[] = [
   'All',
@@ -144,6 +145,7 @@ function TypeChips({
 }
 
 export default function CommunityDiscoveryScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const context = useCommunityContext();
   const isOnline = useConnectivityStore((s) => s.isOnline);
@@ -196,7 +198,7 @@ export default function CommunityDiscoveryScreen() {
       <ScrollEndFlashList
         data={directory.entries}
         keyExtractor={keyOf}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 40 }}
         // §77: 1,200 communities cost the same to scroll as 20. The list draws the
         // rows near the screen and recycles the rest, and reads the next page as
         // the member nears the end. After a page fails it waits for "Try again"

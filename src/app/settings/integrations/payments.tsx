@@ -43,6 +43,7 @@ import { usePaymentMethods } from '@/hooks/integrations';
 import { canInitiatePayment } from '@/lib/api/integrations-api';
 import { fetchCapabilities, financialKeys } from '@/lib/api/financial-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import {
   IntegrationGapNotice,
   IntegrationStatusBadge,
@@ -51,6 +52,7 @@ import {
 import { Card } from '@/components/Card';
 
 export default function PaymentIntegrationScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -78,7 +80,7 @@ export default function PaymentIntegrationScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Payments" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <Heading title="Status" />
 
         {capabilities.isLoading ? (

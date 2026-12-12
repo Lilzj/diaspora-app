@@ -15,6 +15,7 @@ import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
 import { fixedColours, palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 interface Props {
   message: Message;
@@ -53,26 +54,30 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   const [playingId, setPlayingId] = useState<string | null>(null);
   const voicePlaying = playingId === message.messageId;
   const tokens = useThemeTokens();
+  // Every row spans the thread; its side inset is the screen gutter.
+  const gutter = useScreenGutter();
 
   // System messages
   if (message.type === 'system') {
     return (
-      <View className="items-center my-3 px-4">
+      <Gutter className="items-center my-3">
         <View className="bg-surface-muted border border-subtle px-4 py-1.5 rounded-full">
           <Text className="text-[11px] text-content-muted font-semibold text-center">{message.text}</Text>
         </View>
-      </View>
+      </Gutter>
     );
   }
 
   // Verification messages
   if (message.type === 'verification') {
     return (
-      <Card variant="inset" className="mx-4 my-2 items-center">
-        <Icon name="checkmark-circle" size="md" tone="success" style={{ marginBottom: 4 }} />
-        <Text className="text-sm font-bold text-success-default text-center">{message.text}</Text>
-        <Text className="text-[11px] text-success-default font-semibold mt-1">{formatMessageTime(message.createdAt)}</Text>
-      </Card>
+      <Gutter className="my-2">
+        <Card variant="inset" className="items-center">
+          <Icon name="checkmark-circle" size="md" tone="success" style={{ marginBottom: 4 }} />
+          <Text className="text-sm font-bold text-success-default text-center">{message.text}</Text>
+          <Text className="text-[11px] text-success-default font-semibold mt-1">{formatMessageTime(message.createdAt)}</Text>
+        </Card>
+      </Gutter>
     );
   }
 
@@ -87,7 +92,8 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   return (
     <Pressable
       onLongPress={() => !message.isDeleted && onLongPress?.(message)}
-      className={`flex-row items-end mb-1 px-4 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
+      className={`flex-row items-end mb-1 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
+      style={{ paddingHorizontal: gutter }}
     >
       {/* Avatar (other user) */}
       {!isCurrentUser && showAvatar && (

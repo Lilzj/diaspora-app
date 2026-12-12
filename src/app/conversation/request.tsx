@@ -11,6 +11,7 @@ import { ListState } from '@/components/ListState';
 import { useConversationStore } from '@/store/conversation';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function ConversationRequestsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -33,11 +34,11 @@ export default function ConversationRequestsScreen() {
       />
 
       {/* Info banner */}
-      <View className="bg-surface-muted border-b border-subtle px-4 py-3">
+      <Gutter className="bg-surface-muted border-b border-subtle py-3">
         <Text className="text-xs font-semibold text-warning-default">
           Review requests before accepting. You won't receive messages until you accept.
         </Text>
-      </View>
+      </Gutter>
 
       {/* A failed read is said, not drawn as "No pending requests" (FARCH-007,
           27 Nov 2026): the store swallowed it, so an outage read as an empty inbox. */}

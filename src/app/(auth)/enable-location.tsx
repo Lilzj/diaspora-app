@@ -38,6 +38,7 @@ import { clearRegistrationDraft, getRegistrationDraft } from '@/lib/platform/reg
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function EnableLocationScreen() {
   const params = useLocalSearchParams<{
@@ -158,7 +159,7 @@ export default function EnableLocationScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface-card justify-between">
-      <View className="flex-1 px-6 pt-12">
+      <Gutter className="flex-1 pt-12">
         <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6 self-center">
           <Icon name="checkmark-circle" size="xl" tone="success" />
         </View>
@@ -186,9 +187,9 @@ export default function EnableLocationScreen() {
             {error.hint}
           </Notice>
         ) : null}
-      </View>
+      </Gutter>
 
-      <View className="px-6 pb-6">
+      <Gutter className="pb-6">
         <Button
           label={isSubmitting ? 'Creating your account…' : 'Create my account'}
           variant="primary"
@@ -202,7 +203,7 @@ export default function EnableLocationScreen() {
           disabled={isSubmitting}
           onPress={() => router.back()}
         />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

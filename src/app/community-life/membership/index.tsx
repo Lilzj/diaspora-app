@@ -32,6 +32,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { OrgCategory } from '@/types/community-life';
 import type { MembershipProgramme } from '@/types/community-advanced';
 import { Input } from '@/components/Input';
+import { Gutter } from '@/components/layout/gutter';
 
 const CATEGORIES: { value: OrgCategory | 'All'; label: string }[] = [
   { value: 'All', label: 'All' },
@@ -54,12 +55,12 @@ const PRICE_BANDS: { value: 'any' | 'free' | 'paid'; label: string }[] = [
 /** One programme. Module-level, so the list keeps a row until its programme changes. */
 function renderProgramme({ item }: ListRenderItemInfo<MembershipProgramme>) {
   return (
-    <View className="px-5 mb-3">
+    <Gutter className="mb-3">
       <MembershipProgrammeCard
         programme={item}
         onPress={() => router.push(`/community-life/membership/${item.organizationId}` as never)}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -109,12 +110,12 @@ export default function MembershipDiscoveryScreen() {
       subtitle={totalCount !== null ? `${totalCount} with membership` : undefined}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <Input
             variant="search"
@@ -125,7 +126,7 @@ export default function MembershipDiscoveryScreen() {
             placeholder="Associations, churches, networks…"
             returnKeyType="search"
           />
-        </View>
+        </Gutter>
       }
       list={{
         data: programmes,
@@ -133,7 +134,7 @@ export default function MembershipDiscoveryScreen() {
         renderItem: renderProgramme,
         // The shell draws the list's loading and error; the list says when it is empty.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               isEmpty
               empty={{
@@ -162,10 +163,10 @@ export default function MembershipDiscoveryScreen() {
                 },
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {hasNextPage && programmes.length > 0 ? (
               <View className="mt-2 mb-4">
                 {isFetchingNextPage ? (
@@ -177,11 +178,11 @@ export default function MembershipDiscoveryScreen() {
                 )}
               </View>
             ) : null}
-          </View>
+          </Gutter>
         ),
       }}
     >
-      <View className="px-5 pt-4 pb-4">
+      <Gutter className="pt-4 pb-4">
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mb-2">
           Category
         </Text>
@@ -230,7 +231,7 @@ export default function MembershipDiscoveryScreen() {
             />
           </View>
         ) : null}
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

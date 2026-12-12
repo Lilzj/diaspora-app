@@ -42,6 +42,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function SignupBonusScreen() {
   const { tokens } = useTheme();
@@ -105,7 +106,7 @@ export default function SignupBonusScreen() {
       }
     >
       {bonus && presentation ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           {/* ── The offer ────────────────────────────────────────────────── */}
           <View
             style={{
@@ -201,7 +202,7 @@ export default function SignupBonusScreen() {
             Diaspora awards the points, not this app. Accepting tells Diaspora you want the bonus;
             your balance updates when Diaspora says so.
           </Text>
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

@@ -53,6 +53,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorReward } from '@/types/creator-economy';
+import { Gutter } from '@/components/layout/gutter';
 
 type Tab = 'spend' | 'earn' | 'history';
 
@@ -162,7 +163,7 @@ export default function CreatorRewardsScreen() {
         isRefreshing,
       }}
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {points.data ? (
           <PointsBalanceCard
             points={points.data}
@@ -341,7 +342,7 @@ export default function CreatorRewardsScreen() {
             </CreatorCard>
           </ListState>
         ) : null}
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

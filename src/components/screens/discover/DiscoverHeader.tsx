@@ -11,6 +11,7 @@ import { Input } from '@/components/Input';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import type { DiscoverView } from '@/components/screens/discover/useDiscoverView';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 interface DiscoverHeaderProps {
   search: DiscoverSearch;
@@ -24,7 +25,7 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
   const { setIsLocationSelectorOpen, setIsFilterModalOpen, isMapView, setIsMapView } = view;
 
   return (
-    <View className="bg-surface-card border-b border-faint px-6 py-4 shadow-sm shadow-neutral-100">
+    <Gutter className="bg-surface-card border-b border-faint py-4 shadow-sm shadow-neutral-100">
       
       {/* Top Header Location & Toggle */}
       <DiscoverPlaceHeader
@@ -94,6 +95,6 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
           </TouchableOpacity>
         </Card>
       ) : null}
-    </View>
+    </Gutter>
   );
 }

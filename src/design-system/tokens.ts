@@ -431,6 +431,26 @@ export const spacing = {
 } as const;
 
 // ---------------------------------------------------------------------------
+// LAYOUT
+// ---------------------------------------------------------------------------
+
+/**
+ * One screen gutter and one content width: owner decision OD-8, VI-087.
+ *
+ * The visual audit measured three gutters, 16, 20 and 24 dp, across 152
+ * screens, so the left edge of content moved as a member went from screen to
+ * screen. The owner chose 20, the most common. `contentMaxWidth` stops a tablet
+ * getting a stretched phone: content is never wider than 640 dp, and is centred.
+ *
+ * Screens never read these numbers. `useScreenGutter()` and `Gutter`
+ * (`components/layout/gutter.tsx`) apply them, and `gutters.test.ts` holds that.
+ */
+export const layout = {
+  screenGutter: 20,
+  contentMaxWidth: 640,
+} as const;
+
+// ---------------------------------------------------------------------------
 // BORDER RADIUS
 // ---------------------------------------------------------------------------
 

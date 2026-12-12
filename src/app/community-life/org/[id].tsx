@@ -32,6 +32,7 @@ import { deleteOrganization, fetchEvents, fetchOrganizationWire } from '@/lib/ap
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * Where the platform serves a media item's bytes.
@@ -118,6 +119,7 @@ const ORG_TABS = (['About', 'Events', 'Updates', 'Guides', 'Providers', 'Gallery
 
 export default function OrgProfileScreen() {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -635,7 +637,7 @@ export default function OrgProfileScreen() {
 
   if (errorMsg || !org) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center p-6">
+      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
         <Icon name="warning" size="xl" tone="error" />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Hub Profile Not Found'}</Text>
         <Button label="Back to directory" onPress={() => backOr()} fullWidth={false} className="mt-6" />
@@ -656,7 +658,6 @@ export default function OrgProfileScreen() {
         onBottomNavVisibilityChange={setIsBottomNavVisible}
         contentContainerStyle={{ paddingBottom: isBottomNavVisible ? 160 : 100 }}
       >
-        
         {/* Cover Photo
           *
           * `org.coverImage` and `org.logo` are not fields. The response carries
@@ -683,7 +684,7 @@ export default function OrgProfileScreen() {
         </View>
 
         {/* Title, Category & Verification */}
-        <View className="bg-surface-card px-6 pt-12 pb-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card pt-12 pb-5 border-b border-faint mb-3">
           <View className="flex-row items-center gap-2 mb-1.5 flex-wrap">
             {/* `category` is not a field either; the response spells the
               * readable form `organizationTypeName` (and the key
@@ -764,7 +765,7 @@ export default function OrgProfileScreen() {
                 ))}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
         {/*
           **A draft is invisible and nothing said so.**
@@ -778,7 +779,7 @@ export default function OrgProfileScreen() {
           while it is still a draft.
         */}
         {canManage && org.status === 'Draft' ? (
-          <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+          <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
               <Icon name="eye-off-outline" size="xs" tone="strong" />
               <Text className="text-xs font-bold text-content-strong ml-2 uppercase tracking-widest">
@@ -797,7 +798,7 @@ export default function OrgProfileScreen() {
               onPress={handlePublish}
               className="mt-4"
             />
-          </View>
+          </Gutter>
         ) : null}
 
         {/* ── "Community Reputation" ────────────────────────────────────────
@@ -822,7 +823,7 @@ export default function OrgProfileScreen() {
           * the response does carry — the verification state, and the membership
           * and event counts in `statistics`.
           */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">This organisation</Text>
 
           <View className="flex-row items-center justify-between mb-3">
@@ -868,7 +869,7 @@ export default function OrgProfileScreen() {
               </Text>
             </View>
           </View>
-        </View>
+        </Gutter>
 
         {/* Tab Row Navigation */}
         <Tabs
@@ -880,8 +881,7 @@ export default function OrgProfileScreen() {
         />
 
         {/* Tab Contents */}
-        <View className="px-6 pb-12">
-          
+        <Gutter className="pb-12">
           {/* ABOUT TAB */}
           {activeTab === 'About' && (
             <View className="gap-5">
@@ -1262,7 +1262,7 @@ export default function OrgProfileScreen() {
               </Text>
             </TouchableOpacity>
           )}
-        </View>
+        </Gutter>
       </ScrollEndScrollView>
 
       <ReportModal
@@ -1284,7 +1284,7 @@ export default function OrgProfileScreen() {
           borderTopColor: tokens.color.neutral[200],
           paddingTop: 16,
           paddingBottom: isBottomNavVisible ? 16 : 16 + insets.bottom,
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter,
           flexDirection: 'row',
           gap: 12,
           alignItems: 'center',

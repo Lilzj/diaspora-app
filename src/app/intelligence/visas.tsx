@@ -37,6 +37,7 @@ import { useVisaAdvisories } from '@/hooks/country-intelligence';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import type { VisaAdvisoryResponse } from '@/types/country-intelligence';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 // ── One row per rule (FARCH-004, 27 Nov 2026) ────────────────────────────────
 //
@@ -72,6 +73,7 @@ function GroupGap({ trailingItem }: { trailingItem?: VisaListRow }) {
 }
 
 export default function VisaAdvisoriesScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   // `country` is the **destination**. `nationality` is who is travelling, and
@@ -128,7 +130,7 @@ export default function VisaAdvisoriesScreen() {
           keyExtractor={visaRowKey}
           getItemType={visaRowType}
           ItemSeparatorComponent={GroupGap}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           onEndReachedThreshold={0.4}
           onEndReached={results.loadMore}
           ListHeaderComponent={

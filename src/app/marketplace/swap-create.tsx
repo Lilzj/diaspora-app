@@ -50,6 +50,7 @@ import { currencyForResidence } from '@/lib/domain/member-currency';
 import { useMarketplaceCategories } from '@/hooks/marketplace-categories';
 import { draftCategoryKey, marketplaceCategoryIcon } from '@/lib/domain/marketplace-categories';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const CONDITIONS = ['New', 'Like New', 'Very Good', 'Good', 'Fair'];
 
@@ -70,6 +71,7 @@ const TOP_UPS: { value: SwapTopUp; label: string }[] = [
 
 export default function SwapCreateScreen() {
   const insets = useSafeAreaInsets();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
 
   // Whether this member may list, as the Marketplace service itself says — the
@@ -205,7 +207,7 @@ export default function SwapCreateScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Offer a swap" showBack />
-        <ScrollView className="flex-1 px-6 pt-6">
+        <ScrollView className="flex-1 pt-6" contentContainerStyle={{ paddingHorizontal: gutter }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Listing swaps is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Listing an item needs a verified Diaspora account. Once your account is verified, you can
@@ -225,10 +227,10 @@ export default function SwapCreateScreen() {
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView
-          className="flex-1 px-6 pt-4"
+          className="flex-1 pt-4"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: insets.bottom + 120 }}
         >
           {current.key === 'offering' && (
             <View>

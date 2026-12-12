@@ -34,6 +34,7 @@ import { useMyApplications, useWithdrawApplication } from '@/hooks/jobs-hiring';
 import { isAwaitingFirstView } from '@/lib/api/jobs-hiring-api';
 import type { ApplicationCardResponse, ApplicationStatus } from '@/types/jobs-hiring';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * What each wire status is called on screen.
@@ -84,6 +85,7 @@ const NO_APPLICATIONS: ApplicationCardResponse[] = [];
 
 export default function MyApplicationsScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -150,13 +152,11 @@ export default function MyApplicationsScreen() {
   // or whether a withdrawal is in flight, changes (FARCH-004).
   const renderApplication = useCallback(
     ({ item: application }: ListRenderItemInfo<ApplicationCardResponse>) => (
-      <View className="px-4">
-        <ApplicationRow
-          application={application}
-          isWithdrawing={isWithdrawing}
-          onWithdraw={() => confirmWithdraw(application)}
-        />
-      </View>
+      <ApplicationRow
+        application={application}
+        isWithdrawing={isWithdrawing}
+        onWithdraw={() => confirmWithdraw(application)}
+      />
     ),
     [confirmWithdraw, isWithdrawing]
   );
@@ -175,7 +175,7 @@ export default function MyApplicationsScreen() {
         data={listed ? applications : NO_APPLICATIONS}
         keyExtractor={(application) => application.applicationId}
         renderItem={renderApplication}
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
@@ -184,7 +184,7 @@ export default function MyApplicationsScreen() {
                 list: a failed refresh must not blank rows the member was reading.
                 With no rows to keep, the list below says it could not be read. */}
             {error && applications.length > 0 ? (
-              <Notice tone="error" className="mx-4 mt-4" actions={[{ label: 'Try again', onPress: refresh }]}>
+              <Notice tone="error" className="mt-4" actions={[{ label: 'Try again', onPress: refresh }]}>
                 {error}
               </Notice>
             ) : null}
@@ -196,14 +196,14 @@ export default function MyApplicationsScreen() {
               size="sm"
               scroll={false}
               accessibilityLabel="Which applications"
-              className="px-4 pt-4"
+              className="pt-4"
             />
 
             {/* `totalCount` is what the SERVER said the population is. It is null
                 when the route declined to count, and null is not zero — so the line
                 is omitted rather than rendered as "0 applications". */}
             {typeof totalCount === 'number' ? (
-              <Text className="px-4 pt-3 text-xs font-semibold text-content-faint">
+              <Text className="pt-3 text-xs font-semibold text-content-faint">
                 {totalCount} {totalCount === 1 ? 'application' : 'applications'}
                 {waitingCount > 0 ? ` · ${waitingCount} not opened yet` : ''}
               </Text>
@@ -235,7 +235,7 @@ export default function MyApplicationsScreen() {
         }
         ListFooterComponent={
           listed && hasMore ? (
-            <View className="px-4 py-4">
+            <View className="py-4">
               <Button
                 label={isFetchingMore ? 'Loading…' : 'Show more'}
                 variant="outline"

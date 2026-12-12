@@ -69,6 +69,7 @@ import {
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { ScopePicker, SCOPE_PRESENTATION, SupportBadge } from '@/components/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import type {
   AutomationOwnerKind,
   AutomationSupportStatus,
@@ -89,6 +90,7 @@ const CATEGORY_ORDER: AutomationTemplateCategory[] = [
 export default function AutomationTemplatesScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const { tokens } = useTheme();
 
@@ -132,7 +134,7 @@ export default function AutomationTemplatesScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Ready-made automations" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-xs font-medium leading-relaxed mt-2 mb-3"

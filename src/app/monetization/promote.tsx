@@ -71,8 +71,10 @@ import { useLocationStore } from '@/store/location';
 import type { PaymentIntent, PaymentMethodKind, PromotionQuote } from '@/types/financial';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function PromoteScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -263,7 +265,7 @@ export default function PromoteScreen() {
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollEndScrollView
         endNavigation={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
         <Text
@@ -380,13 +382,13 @@ export default function PromoteScreen() {
       </ScrollEndScrollView>
 
       {canReview ? (
-        <View
+        <Gutter
           style={{
             paddingBottom: insets.bottom + 12,
             borderTopColor: tokens.color.border.default,
             backgroundColor: tokens.color.surface.card,
           }}
-          className="px-5 pt-4 border-t"
+          className="pt-4 border-t"
         >
           <Button
             label={`Review · ${price.formatted}`}
@@ -404,7 +406,7 @@ export default function PromoteScreen() {
               {blockedBy.hint ?? blockedBy.message}
             </Text>
           ) : null}
-        </View>
+        </Gutter>
       ) : null}
 
       {/* Payment is Phase 5's sheet, unchanged. This screen knows nothing about
@@ -465,6 +467,7 @@ function StepLabel({ index, label }: { index: number; label: string }) {
  * the honest answer to "what can I promote?"
  */
 function PromoteEntryPoints() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -493,7 +496,7 @@ function PromoteEntryPoints() {
     >
       <ScreenHeader title="Promote" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}>
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-sm font-medium leading-relaxed mb-6"

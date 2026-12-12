@@ -49,6 +49,7 @@ import { backOr } from '@/lib/platform/navigation';
 
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 export default function CountryPageScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   // Any country, from the ISO list (21 Oct 2026). The page read a fixture of
@@ -70,6 +71,7 @@ export default function CountryPageScreen() {
   const intelligence = useCountryIntelligence(code);
   // The status bar's height, for the hero's text alone: the header pads its own.
   const insetTop = React.useContext(SafeAreaInsetsContext)?.top ?? 0;
+  const gutter = useScreenGutter();
 
   if (!country) {
     return (
@@ -91,39 +93,46 @@ export default function CountryPageScreen() {
       <CountryPageList countryCode={country.code}>
         {/* The country itself; its real figures are in Official Information below.
             Its text starts below the status bar and the header's 56 dp bar. */}
-        <View className="bg-surface-card px-6 pb-6 border-b border-faint" style={{ paddingTop: insetTop + 64 }}>
+        <Gutter className="bg-surface-card pb-6 border-b border-faint" style={{ paddingTop: insetTop + 64 }}>
           <Text className="text-4xl">{countryFlagEmoji(country.code)}</Text>
           <Text className="text-2xl font-bold text-content-primary mt-2">{country.name}</Text>
           <Text className="text-xs text-content-muted mt-1">
             Guides, local updates and people who know {country.name}.
           </Text>
-        </View>
+        </Gutter>
 
-        <View className="px-6 pt-6">
-          
-          {/* Quick Categories Navigation shortcuts */}
-          {guideCategories.length > 0 ? (
-            <>
+        {/* Quick Categories Navigation shortcuts. The chips scroll to the screen's
+            edges, so they sit outside the column below. */}
+        {guideCategories.length > 0 ? (
+          <View className="pt-6">
+            <Gutter>
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                 Guides about {country.name}
               </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mb-6 gap-2">
-                {guideCategories.slice(0, 8).map((category) => (
-                  <Card
-                    padding="none"
-                    className="px-4 py-3 flex-row items-center mr-2"
-                    key={category.key}
-                    onPress={() =>
-                      router.push({ pathname: '/(tabs)/discover', params: { tab: 'Guides' } } as never)
-                    }
-                  >
-                    <Text className="text-xs font-bold text-content-secondary">{category.name}</Text>
-                  </Card>
-                ))}
-              </ScrollView>
-            </>
-          ) : null}
+            </Gutter>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="flex-row mb-6 gap-2"
+              contentContainerStyle={{ paddingHorizontal: gutter }}
+            >
+              {guideCategories.slice(0, 8).map((category) => (
+                <Card
+                  padding="none"
+                  className="px-4 py-3 flex-row items-center mr-2"
+                  key={category.key}
+                  onPress={() =>
+                    router.push({ pathname: '/(tabs)/discover', params: { tab: 'Guides' } } as never)
+                  }
+                >
+                  <Text className="text-xs font-bold text-content-secondary">{category.name}</Text>
+                </Card>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
 
+        <Gutter className={guideCategories.length > 0 ? undefined : 'pt-6'}>
           {/* ── Official information ──────────────────────────────────────
               The Country Intelligence Platform, reached for the first time.
               The band renders only what the server says exists for this country
@@ -275,7 +284,7 @@ export default function CountryPageScreen() {
               <Text className="text-xs text-content-faint text-center font-bold">No active local updates reported today.</Text>
             </Card>
           )}
-        </View>
+        </Gutter>
       </CountryPageList>
 
       <ScreenHeader transparent />
@@ -286,9 +295,9 @@ export default function CountryPageScreen() {
 /** A contributor to this country, in the page's margin. Module-level, so the list keeps a row until its contributor changes. */
 function renderContributor({ item }: ListRenderItemInfo<PublicCreator>) {
   return (
-    <View className="px-6">
+    <Gutter>
       <ContributorRow creator={item} />
-    </View>
+    </Gutter>
   );
 }
 
@@ -320,17 +329,17 @@ function CountryPageList({ countryCode, children }: { countryCode: string; child
         <>
           {children}
           {/* The contributors in this country, from the real directory. */}
-          <View className="px-6 mt-4">{directory.heading}</View>
+          <Gutter className="mt-4">{directory.heading}</Gutter>
         </>
       }
       ListEmptyComponent={
-        <View className="px-6">
+        <Gutter>
           <ListState {...directory.state} />
-        </View>
+        </Gutter>
       }
       ListFooterComponent={
         <>
-          <View className="px-6 pb-6">{directory.footer}</View>
+          <Gutter className="pb-6">{directory.footer}</Gutter>
           <View className="h-8" />
         </>
       }

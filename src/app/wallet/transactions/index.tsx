@@ -37,6 +37,7 @@ import { useTransactions } from '@/hooks/financial';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The filters worth offering.
@@ -58,6 +59,7 @@ const FILTERS: { key: string | undefined; label: string }[] = [
 const PAGE_SIZE = 50;
 
 export default function TransactionHistoryScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -104,7 +106,7 @@ export default function TransactionHistoryScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 12, gap: 8 }}
           accessibilityRole="tablist"
         >
           {FILTERS.map((option) => (
@@ -123,7 +125,7 @@ export default function TransactionHistoryScreen() {
 
       <ListState
         loading={query.isLoading}
-        skeleton={<TransactionListSkeleton rows={8} />}
+        skeleton={<TransactionListSkeleton rows={8} spansScreen />}
         error={
           query.isError && transactions.length === 0 ? (
             <FinancialErrorView error={query.error as FinancialError} onRetry={query.refetch} />
@@ -153,6 +155,7 @@ export default function TransactionHistoryScreen() {
             <TransactionRow
               transaction={item}
               onPress={() => router.push(`/wallet/transactions/${item.transactionId}`)}
+              spansScreen
             />
           )}
           ListEmptyComponent={
@@ -185,7 +188,7 @@ function PageLimitFooter() {
   const { tokens } = useTheme();
 
   return (
-    <View className="px-5 py-6 items-center">
+    <Gutter className="py-6 items-center">
       <Text
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-semibold text-center leading-relaxed"
@@ -205,6 +208,6 @@ function PageLimitFooter() {
           Open your full statement
         </Text>
       </TouchableOpacity>
-    </View>
+    </Gutter>
   );
 }

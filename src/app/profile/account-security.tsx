@@ -38,6 +38,7 @@ import { fetchSessions, revokeOtherSessions, revokeSession } from '@/lib/api/aut
 import { useAuthStore } from '@/store/auth';
 import type { AuthSession } from '@/types/auth';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** "2 hours ago" from an ISO timestamp, without pulling in a date library. */
 function lastSeenLabel(iso: string): string {
@@ -56,6 +57,7 @@ function lastSeenLabel(iso: string): string {
 }
 
 export default function AccountSecurityScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -139,8 +141,8 @@ export default function AccountSecurityScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Account Security" />
 
-      <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 py-6" showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
 
         {/* FSEC-006. The one place this fact has ever been visible to anybody.
             It was recorded in the store from the day session storage was

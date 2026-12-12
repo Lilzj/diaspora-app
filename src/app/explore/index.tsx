@@ -11,6 +11,7 @@ import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { StatusPill } from '@/components/StatusPill';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Explore hub
@@ -96,7 +97,7 @@ export default function ExploreDashboardScreen() {
 
       <ScrollEndScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Tour progress — a count of local tours, not a percentage of nothing */}
-        <View className="bg-surface-card px-6 py-5 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Your Walkthroughs
           </Text>
@@ -128,10 +129,10 @@ export default function ExploreDashboardScreen() {
             onPress={() => setShowWelcome(true)}
             className="self-start mt-3"
           />
-        </View>
+        </Gutter>
 
         {/* Replay Tours Directory — the real, local capability */}
-        <View className="bg-surface-card py-5 px-6 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">
             Product Tours
           </Text>
@@ -170,14 +171,14 @@ export default function ExploreDashboardScreen() {
               );
             })}
           </View>
-        </View>
+        </Gutter>
 
         {/*
           The honest part. Two features this screen used to advertise, named so
           the member understands they are absent rather than broken — and told
           where the real written knowledge lives, which is the Knowledge Hub.
         */}
-        <View className="bg-surface-card py-5 px-6 border-b border-faint mb-3">
+        <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Not available yet
           </Text>
@@ -209,7 +210,7 @@ export default function ExploreDashboardScreen() {
               what changed in this build.
             </Text>
           </Card>
-        </View>
+        </Gutter>
 
         <View className="h-2" />
       </ScrollEndScrollView>

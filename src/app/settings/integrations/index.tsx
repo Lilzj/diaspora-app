@@ -40,8 +40,10 @@ import { trackIntegrationEvent } from '@/lib/integrations/events';
 import { getIntegrationProviderStatus } from '@/lib/integrations/registry';
 import type { IntegrationListItem } from '@/types/integrations';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function IntegrationsScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -84,7 +86,7 @@ export default function IntegrationsScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Integrations" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {isLoading ? (
           <View className="py-12 items-center">
             <ActivityIndicator color={tokens.color.primary[500]} />

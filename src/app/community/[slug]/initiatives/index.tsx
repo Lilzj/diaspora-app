@@ -36,6 +36,7 @@ import { CommunityUnavailablePanel } from '@/components/community-directory/Comm
 import { ListState } from '@/components/ListState';
 import { Chip } from '@/components/Chip';
 import type { CommunityInitiativeStatus } from '@/types/community-directory';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const FILTERS: { value: CommunityInitiativeStatus | undefined; label: string }[] = [
   { value: undefined, label: 'All' },
@@ -46,6 +47,7 @@ const FILTERS: { value: CommunityInitiativeStatus | undefined; label: string }[]
 ];
 
 export default function CommunityInitiativesRoute() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const [status, setStatus] = React.useState<CommunityInitiativeStatus | undefined>(undefined);
@@ -72,7 +74,7 @@ export default function CommunityInitiativesRoute() {
         subtitle={community.data ? `${community.data.name} · ${communityOriginLabel(community.data)}` : undefined}
       />
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+      <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}>
         <Text
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-semibold leading-relaxed mb-4"

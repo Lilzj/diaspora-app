@@ -11,6 +11,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { MessageBubble } from '@/components/conversation/MessageBubble';
+import { Gutter } from '@/components/layout/gutter';
 import { isOwnMessage, withAuthors } from '@/lib/domain/conversation-identity';
 import type { Conversation, Message } from '@/types/conversation';
 
@@ -65,13 +66,13 @@ export function ThreadMessage({
   return (
     <View>
       {shouldShowDateSeparator(message, previous) && (
-        <View className="items-center my-4">
+        <Gutter className="items-center my-4">
           <View className="bg-subtle px-3 py-1 rounded-full">
             <Text className="text-[11px] text-content-tertiary font-semibold">
               {formatDateSeparator(message.createdAt)}
             </Text>
           </View>
-        </View>
+        </Gutter>
       )}
       <MessageBubble
         message={withAuthors(message, participants, currentUserId)}

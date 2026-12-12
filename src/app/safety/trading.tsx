@@ -15,6 +15,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { IN_APP_TIPS, IN_PERSON_TIPS, type SafetyTip } from '@/lib/domain/trading-safety';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 function Section({ title, lead, tips }: { title: string; lead: string; tips: SafetyTip[] }) {
   return (
@@ -47,7 +48,7 @@ export default function TradingSafetyScreen() {
       <ScreenHeader title="Trading safely" showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
-        <View className="p-6">
+        <Gutter className="py-6">
           <Notice tone="warning" title="Diaspora does not hold your money" className="mb-6">
             There is no escrow. Whether you pay in cash or with Diaspora, the money goes to the other person
             straight away. These habits are what keep you safe.
@@ -73,7 +74,7 @@ export default function TradingSafetyScreen() {
               How payments work on Diaspora
             </Text>
           </Card>
-        </View>
+        </Gutter>
       </ScrollEndScrollView>
     </View>
   );

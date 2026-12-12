@@ -17,10 +17,12 @@ import {
   type ReviewSubject,
 } from '@/lib/reviews/write-target';
 import { backOr } from '@/lib/platform/navigation';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const MAX_LENGTH = 500;
 
 export default function WriteReviewScreen() {
+  const gutter = useScreenGutter();
   const queryClient = useQueryClient();
   // `listingId` is the original provider-only parameter and is kept so existing
   // links still work. `subject` widens the screen to the two review routes that
@@ -117,7 +119,7 @@ export default function WriteReviewScreen() {
           scroll to them. */}
       <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 16 }}
       >
         <Text className="text-base text-content-secondary mb-4">
           How would you rate your experience?

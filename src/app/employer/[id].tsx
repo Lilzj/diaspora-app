@@ -46,18 +46,15 @@ import { employerKindLabel, employerResponsiveness } from '@/lib/api/job-detail-
 import { backOr } from '@/lib/platform/navigation';
 import type { JobCardResponse } from '@/types/jobs-hiring';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** Stable, so a list with no jobs to draw is the same empty list on every render. */
 const NO_JOBS: JobCardResponse[] = [];
 
 /** One open job. Module-level, so the list keeps a row until its job changes. */
 function renderEmployerJob({ item }: ListRenderItemInfo<JobCardResponse>) {
-  return (
-    <View className="px-4">
-      {/* `JobCard` reads the wire card shape first; see its header. */}
-      <JobCard job={item} />
-    </View>
-  );
+  // `JobCard` reads the wire card shape first; see its header.
+  return <JobCard job={item} />;
 }
 
 export default function EmployerProfileScreen() {
@@ -67,6 +64,7 @@ export default function EmployerProfileScreen() {
   const { employer, isLoading, isNotFound, loadError, refresh } = useEmployerProfile(id);
   const jobs = useEmployerJobs(employer?.employerId);
   const refreshControl = useRefreshControl([refresh, jobs.refresh]);
+  const gutter = useScreenGutter();
 
   if (isLoading) {
     return (
@@ -132,13 +130,14 @@ export default function EmployerProfileScreen() {
         data={jobs.isLoading ? NO_JOBS : jobs.jobs}
         keyExtractor={(job) => job.jobId}
         renderItem={renderEmployerJob}
+        contentContainerStyle={{ paddingHorizontal: gutter }}
         refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         activeTab="discover"
         ListHeaderComponent={
           <>
             {/* Who they are. */}
-            <Card padding="lg" className="mx-4 mt-4">
+            <Card padding="lg" className="mt-4">
               <View className="flex-row items-center">
                 {/* An initial, not a logo: the logo is a media id, and a link to it is
                     minted per reader by Media — a request this page does not make yet. */}
@@ -187,14 +186,14 @@ export default function EmployerProfileScreen() {
 
             {/* A suspension is a caution to a candidate; a closed profile is only a fact. */}
             {statusNotice ? (
-              <Notice tone={closed ? 'info' : 'warning'} title={closed ? 'Closed' : 'Suspended'} className="mx-4 mt-3">
+              <Notice tone={closed ? 'info' : 'warning'} title={closed ? 'Closed' : 'Suspended'} className="mt-3">
                 {statusNotice}
               </Notice>
             ) : null}
 
             {/* The team's view. `viewerRole` is set only for a member. */}
             {teamSentence ? (
-              <Card className="mx-4 mt-3">
+              <Card className="mt-3">
                 <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your employer</Text>
                 <Text className="text-sm text-content-secondary mt-1">{teamSentence}</Text>
                 {employer.legalName || employer.registrationNumber ? (
@@ -279,7 +278,7 @@ export default function EmployerProfileScreen() {
             ) : null}
 
             {/* What they are hiring for now. A failure here is this section's, not the page's. */}
-            <View className="px-4 pt-6">
+            <View className="pt-6">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">
                 {openJobsLabel(employer.openJobCount)}
               </Text>
@@ -287,24 +286,22 @@ export default function EmployerProfileScreen() {
           </>
         }
         ListEmptyComponent={
-          <View className="px-4">
-            <ListState
-              loading={jobs.isLoading}
-              loadingLabel="Loading this employer’s jobs"
-              error={jobs.error && jobs.jobs.length === 0 ? { title: 'We could not load this employer’s jobs.' } : null}
-              onRetry={() => void jobs.refresh()}
-              isEmpty={jobs.jobs.length === 0}
-              empty={{
-                icon: 'briefcase-outline',
-                title: employer.viewerRole
-                  ? 'None of your jobs are open right now.'
-                  : 'This employer is not hiring through Diaspora right now.',
-              }}
-            />
-          </View>
+          <ListState
+            loading={jobs.isLoading}
+            loadingLabel="Loading this employer’s jobs"
+            error={jobs.error && jobs.jobs.length === 0 ? { title: 'We could not load this employer’s jobs.' } : null}
+            onRetry={() => void jobs.refresh()}
+            isEmpty={jobs.jobs.length === 0}
+            empty={{
+              icon: 'briefcase-outline',
+              title: employer.viewerRole
+                ? 'None of your jobs are open right now.'
+                : 'This employer is not hiring through Diaspora right now.',
+            }}
+          />
         }
         ListFooterComponent={
-          <View className="px-4 pb-10">
+          <View className="pb-10">
             {!jobs.isLoading && jobs.jobs.length > 0 && jobs.hasMore ? (
               <Button
                 label="Show more jobs"
@@ -322,7 +319,7 @@ export default function EmployerProfileScreen() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Card className="mx-4 mt-3">
+    <Card className="mt-3">
       <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
       {children}
     </Card>

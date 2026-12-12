@@ -47,6 +47,7 @@ import { useEmployerRegistration } from '@/hooks/jobs-hiring';
 import { useAuthStore } from '@/store/auth';
 import type { CompanySize, EmployerOrganizationType } from '@/types/jobs-hiring';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * The organisation types the server can parse.
@@ -179,7 +180,7 @@ export default function RegisterEmployerScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="px-5 pt-4">
+        <Gutter className="pt-4">
           <Card variant="inset" className="mb-5">
             <Text className="text-xs font-bold text-info-default leading-relaxed">
               You will be this employer&apos;s first owner. The platform has no way to add a second
@@ -283,7 +284,7 @@ export default function RegisterEmployerScreen() {
           {error ? (
             <Text className="text-xs font-bold text-error-default mt-3">{error}</Text>
           ) : null}
-        </View>
+        </Gutter>
       </ScrollView>
     </View>
   );

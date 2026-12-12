@@ -43,12 +43,14 @@ import {
   communityOriginLabel,
 } from '@/components/community-directory';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** Three. See the header. */
 const MAX_COMPARED = 3;
 
 export default function CommunityCompareScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -102,7 +104,7 @@ export default function CommunityCompareScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <ScreenHeader title="Compare communities" subtitle={`Up to ${MAX_COMPARED}, side by side`} />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* Chosen communities */}
         <View className="mb-4">
           <Text

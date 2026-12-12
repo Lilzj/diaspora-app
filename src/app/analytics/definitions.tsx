@@ -29,6 +29,7 @@ import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 'ok' | 'partial' | 'gap' }> =
   {
@@ -39,6 +40,7 @@ const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 
   };
 
 export default function AnalyticsDefinitionsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
@@ -93,7 +95,7 @@ export default function AnalyticsDefinitionsScreen() {
     >
       <ScreenHeader title="What the figures mean" subtitle={`${counts.total} definitions`} showBack />
 
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         <Input
           variant="search"
           accessibilityLabel="Search definitions"
@@ -130,11 +132,11 @@ export default function AnalyticsDefinitionsScreen() {
               : 'Definitions for the figures Diaspora measures come from the platform itself.'}
           </Text>
         ) : null}
-      </View>
+      </Gutter>
 
       <ScrollEndScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
       >
         {groups.map(([domain, entries]) => (
           <AnalyticsSection key={domain} title={domainLabel(domain)}>

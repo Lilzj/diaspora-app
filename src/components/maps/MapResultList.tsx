@@ -39,6 +39,7 @@ import { CATEGORY_LABELS } from './MapPrimitives';
 import { SourceBadge } from './MapsGapNotice';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 export interface MapResultListProps {
   results: MapSearchResult[];
@@ -84,14 +85,18 @@ export function MapResultList({
       .catch(() => undefined);
   }, [results, selectedMarkerId, selectionOrigin]);
 
+  // Each row on the screen gutter (Wave 2l). The row, not the list's content,
+  // carries it: the header and empty state a screen passes in place themselves.
   const renderItem = useCallback(
     ({ item }: { item: MapSearchResult }) => (
-      <MapResultRow
-        result={item}
-        isSelected={item.marker.id === selectedMarkerId}
-        onSelect={() => onSelect(item)}
-        onOpen={() => onOpen(item)}
-      />
+      <Gutter>
+        <MapResultRow
+          result={item}
+          isSelected={item.marker.id === selectedMarkerId}
+          onSelect={() => onSelect(item)}
+          onOpen={() => onOpen(item)}
+        />
+      </Gutter>
     ),
     [onOpen, onSelect, selectedMarkerId]
   );
@@ -143,7 +148,7 @@ function MapResultRow({
         backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,
         borderColor: isSelected ? tokens.color.selection.indicator : tokens.color.border.default,
       }}
-      className="mx-4 mb-2 p-3.5 rounded-2xl border-2 flex-row items-center"
+      className="mb-2 p-3.5 rounded-2xl border-2 flex-row items-center"
       testID={`map-result-${marker.id}`}
     >
       <View
