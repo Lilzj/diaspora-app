@@ -15,6 +15,7 @@ import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Input } from '@/components/Input';
 import { useTheme } from '@/design-system';
 import {
@@ -339,11 +340,12 @@ export default function OpportunityScreen() {
                     {opportunity.requiredSkills.map((skill) => (
                       <View
                         key={skill}
-                        style={{ backgroundColor: tokens.color.neutral[100] }}
-                        className="rounded-full px-3 py-1.5 mr-2 mb-2"
+                        className="rounded-full px-3 py-1.5 mr-2 mb-2 bg-surface-muted"
                       >
+                        {/* A skill is a label: neutral, on the muted surface that follows the scheme.
+                            It was teal (money's colour, OD-3) on a fixed light grey. */}
                         <Text
-                          style={{ color: tokens.color.secondary[600] }}
+                          style={{ color: tokens.color.text.secondary }}
                           className="text-[11px] font-bold"
                         >
                           {skill}
@@ -418,34 +420,21 @@ export default function OpportunityScreen() {
                   >
                     Which shift?
                   </Text>
+                  {/* ChoiceCard: the selection colour and a teal check (OD-7). It was text with an
+                      amber border when chosen, selection drawn in the primary action's colour (VI-036). */}
                   <View accessibilityRole="radiogroup" accessibilityLabel="Choose a shift">
-                    {opportunity.shifts.map((shift) => {
-                      const isSelected = shiftId === shift.shiftId;
-                      return (
-                        <Text
-                          key={shift.shiftId}
-                          accessibilityRole="radio"
-                          accessibilityState={{ checked: isSelected, disabled: shift.isFull }}
-                          accessibilityLabel={`${shift.label}, ${shift.startTime} to ${shift.endTime}${shift.isFull ? ', full' : ''}`}
-                          onPress={() => !shift.isFull && setShiftId(shift.shiftId)}
-                          style={{
-                            backgroundColor: isSelected
-                              ? tokens.color.neutral[100]
-                              : tokens.color.surface.card,
-                            borderColor: isSelected
-                              ? tokens.color.primary[500]
-                              : tokens.color.border.default,
-                            color: tokens.color.text.primary,
-                            opacity: shift.isFull ? tokens.opacity.disabled : 1,
-                            lineHeight: 44,
-                          }}
-                          className="rounded-xl border px-4 mb-2 text-xs font-bold overflow-hidden"
-                        >
-                          {shift.label} · {shift.startTime}–{shift.endTime}
-                          {shift.isFull ? ' (full)' : ''}
-                        </Text>
-                      );
-                    })}
+                    {opportunity.shifts.map((shift) => (
+                      <ChoiceCard
+                        key={shift.shiftId}
+                        title={shift.label}
+                        description={`${shift.startTime}–${shift.endTime}${shift.isFull ? ' · Full' : ''}`}
+                        selected={shiftId === shift.shiftId}
+                        disabled={shift.isFull}
+                        onPress={() => setShiftId(shift.shiftId)}
+                        accessibilityLabel={`${shift.label}, ${shift.startTime} to ${shift.endTime}${shift.isFull ? ', full' : ''}`}
+                        className="mb-2"
+                      />
+                    ))}
                   </View>
                 </View>
               ) : null}

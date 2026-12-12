@@ -94,7 +94,8 @@ export default function VolunteerDashboardScreen() {
                 icon: 'hand-left-outline',
                 title: 'No applications yet',
                 message: 'When you apply to volunteer, you can follow the decision here.',
-                action: { label: 'Find something to help with', onPress: () => router.push('/community-life/volunteer') },
+                // No button: "Find something to help with" is the primary action below, and
+                // the empty state explains rather than repeating it (VI-054).
               }}
             >
               {grouped.live.length > 0 ? (
@@ -371,11 +372,12 @@ export default function VolunteerDashboardScreen() {
                   {summary.skills.map((skill) => (
                     <View
                       key={skill}
-                      style={{ backgroundColor: tokens.color.neutral[100] }}
-                      className="rounded-full px-3 py-1.5 mr-2 mb-2"
+                      className="rounded-full px-3 py-1.5 mr-2 mb-2 bg-surface-muted"
                     >
+                      {/* A skill is a label: neutral, on the muted surface that follows the scheme.
+                          It was teal (money's colour, OD-3) on a fixed light grey. */}
                       <Text
-                        style={{ color: tokens.color.secondary[600] }}
+                        style={{ color: tokens.color.text.secondary }}
                         className="text-[11px] font-bold"
                       >
                         {skill}

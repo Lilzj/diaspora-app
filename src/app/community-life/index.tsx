@@ -512,7 +512,8 @@ function NearbyEventCard({ event }: { event: Event }) {
       style={{ width: 220 }}
     >
       <Text
-        style={{ color: tokens.color.primary[500] }}
+        // A category is a label: neutral. Amber was Community Life's colour for everything (VI-061).
+        style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest"
       >
         {event.category}

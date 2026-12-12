@@ -65,7 +65,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               <Icon name="sparkles" size="md" tone="muted" />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] font-bold text-primary-500 uppercase">{evt.category}</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">{evt.category}</Text>
               <Text className="text-sm font-bold text-content-primary mt-0.5" numberOfLines={1}>
                 {evt.title}
               </Text>
@@ -108,7 +108,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               <Icon name="home" size="md" tone="muted" />
             </View>
             <View className="flex-1">
-              <Text className="text-[11px] font-bold text-primary-500 uppercase">{organizationKind(org)}</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">{organizationKind(org)}</Text>
               <Text className="text-sm font-bold text-content-primary mt-0.5" numberOfLines={1}>
                 {org.name}
               </Text>

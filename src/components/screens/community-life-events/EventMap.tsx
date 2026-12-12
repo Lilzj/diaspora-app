@@ -74,7 +74,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
         {selectedMapEvent && (
           <View className="absolute bottom-4 left-4 right-4 bg-surface-card/95 rounded-2xl p-3 border border-subtle shadow-xl flex-row items-center">
             <View className="flex-1 mr-2">
-              <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">{selectedMapEvent.category}</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">{selectedMapEvent.category}</Text>
               <Text className="text-xs font-bold text-content-primary leading-tight mt-0.5" numberOfLines={1}>{selectedMapEvent.title}</Text>
               <View className="flex-row items-center gap-1 mt-0.5">
                 <Icon name="location-outline" size="xs" tone="muted" />

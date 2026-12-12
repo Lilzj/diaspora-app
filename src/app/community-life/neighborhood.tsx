@@ -205,8 +205,9 @@ function AreaEventCard({ event }: { event: Event }) {
               {event.time} · {event.location.areaName}
               {event.location.distanceKm ? ` · ${event.location.distanceKm.toFixed(1)} km` : ''}
             </Text>
+            {/* A label, neutral (VI-061). */}
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest mt-1"
             >
               {event.category}

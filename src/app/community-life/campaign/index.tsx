@@ -15,7 +15,6 @@ import {
   CampaignCard,
   ChipRow,
   CommunityScreen,
-  PrimaryButton,
   SecondaryButton,
 } from '@/components/community';
 import { ListState } from '@/components/ListState';
@@ -141,9 +140,8 @@ export default function CampaignListScreen() {
                   : query || category
                     ? 'Nothing matches those filters right now.'
                     : 'When somebody in your community raises money for something, it will be here.',
-                action: access.canCreateCampaign
-                  ? { label: 'Start a campaign', onPress: () => router.push('/community-life/campaign/create') }
-                  : undefined,
+                // No button: the header's "Start a campaign" is the one action, and an empty
+                // state explains rather than repeating it at a second size (VI-054).
               }}
             />
           </Gutter>
@@ -162,15 +160,6 @@ export default function CampaignListScreen() {
               </View>
             ) : null}
 
-            {access.canCreateCampaign && campaigns.length > 0 ? (
-              <View className="mt-2">
-                <PrimaryButton
-                  label="Start a campaign"
-                  icon="add"
-                  onPress={() => router.push('/community-life/campaign/create')}
-                />
-              </View>
-            ) : null}
           </Gutter>
         ),
       }}

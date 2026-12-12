@@ -12,10 +12,12 @@
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@/design-system';
+import { schemeColours } from '@/design-system/tokens';
+import { STATUS_TEXT } from '@/components/StatusPill';
 import {
   CampaignCard,
   Card,
@@ -274,12 +276,13 @@ describe('SeriesCard and OccurrenceRow', () => {
 describe('OpportunityCard', () => {
   it('says how many places are left', () => {
     renderWithTheme(<OpportunityCard opportunity={MOCK_OPPORTUNITIES[0]} onPress={() => {}} />);
-    expect(screen.getByLabelText(/2 places left/)).toBeTruthy();
+    // The card's own sentence: since Wave 3c the places are a StatusPill too, with a label of its own.
+    expect(screen.getByLabelText(/\. 2 places left\./)).toBeTruthy();
   });
 
   it('says an opportunity is full rather than showing a count nobody can use', () => {
     renderWithTheme(<OpportunityCard opportunity={MOCK_OPPORTUNITIES[2]} onPress={() => {}} />);
-    expect(screen.getByLabelText(/Full/)).toBeTruthy();
+    expect(screen.getByLabelText(/\. Full\./)).toBeTruthy();
   });
 
   it('surfaces the member’s own application state', () => {
@@ -518,5 +521,33 @@ describe('Card — layout style reaches the element the parent lays out', () => 
     const card = screen.UNSAFE_root.findAll((n) => typeof n.type === 'string' && drawsTheCard(n));
     expect(card).toHaveLength(1);
     expect(styleOf(card[0]).width).toBe('48%');
+  });
+});
+
+/**
+ * Colour that means one thing (visual audit, Wave 3c, 12 Dec 2026).
+ *
+ * Community Life coloured labels, prices and states with whatever was to hand:
+ * amber categories, a success-green "Free", teal "Series" words, and a "Full" tag
+ * drawn by hand on the status surfaces. A price is money's teal (OD-3), a state
+ * is a StatusPill, and a label is neutral.
+ */
+describe('community card colours', () => {
+  const colourOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style)?.color;
+
+  it("draws a price, a free one included, in money's colour", () => {
+    renderWithTheme(<MembershipProgrammeCard programme={MOCK_PROGRAMMES[1]} onPress={() => {}} />);
+    expect(colourOf('Free to join')).toBe(schemeColours.light.money);
+  });
+
+  it('draws a volunteer opening\'s places as a state: warning when full, positive when open', () => {
+    const open = MOCK_OPPORTUNITIES.find((opportunity) => !opportunity.isFull)!;
+    renderWithTheme(<OpportunityCard opportunity={{ ...open, isFull: true }} onPress={() => {}} />);
+    expect(screen.getByText('Full').props.className).toContain(STATUS_TEXT.warning);
+  });
+
+  it('labels a series in a neutral pill, not money\'s teal', () => {
+    renderWithTheme(<SeriesCard series={MOCK_SERIES[0]} onPress={() => {}} />);
+    expect(screen.getByText('Series').props.className).toContain(STATUS_TEXT.neutral);
   });
 });
