@@ -114,11 +114,11 @@ export default function ApplicantsScreen() {
                   {applicant.skills.map((skill) => (
                     <View
                       key={skill}
-                      style={{ backgroundColor: tokens.color.neutral[100] }}
-                      className="rounded-full px-2 py-0.5 mr-1.5 mb-1"
+                      className="rounded-full px-2 py-0.5 mr-1.5 mb-1 bg-surface-muted"
                     >
+                      {/* A skill is a label: neutral, on the scheme's muted surface (OD-3). */}
                       <Text
-                        style={{ color: tokens.color.secondary[600] }}
+                        style={{ color: tokens.color.text.secondary }}
                         className="text-[11px] font-bold"
                       >
                         {skill}

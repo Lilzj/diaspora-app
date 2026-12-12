@@ -48,6 +48,7 @@ import { Card, CommunityStatusBadge, ProgressBar,
 import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
 
@@ -122,8 +123,9 @@ export function MembershipProgrammeCard({
           </Text>
 
           <View className="flex-row items-center mt-2">
+            {/* A price is money: teal (OD-3), not amber. */}
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.money }}
               className="text-[11px] font-bold flex-1"
             >
               {priceLabel}
@@ -245,7 +247,8 @@ export function MembershipTierCard({
           <AmountDisplay value={tier.price} size="small" accessibilityPrefix={tier.name} />
         ) : (
           <Text
-            style={{ color: tokens.color.success.default }}
+            // A price, not an outcome: money's colour (OD-3), where it was success green.
+            style={{ color: tokens.color.money }}
             className="text-sm font-bold tracking-tight"
           >
             Free
@@ -350,18 +353,9 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
 
         <View className="flex-1 ml-3">
           <View className="flex-row items-center mb-1">
-            <View
-              style={{ backgroundColor: tokens.color.neutral[100] }}
-              className="flex-row items-center rounded-full px-2 py-0.5"
-            >
-              <Icon name="repeat" size="xs" tone="secondary" />
-              <Text
-                style={{ color: tokens.color.secondary[600] }}
-                className="text-[11px] font-bold uppercase tracking-widest ml-1"
-              >
-                Series
-              </Text>
-            </View>
+            {/* A label: a neutral pill. It was teal words, and teal is money's (OD-3), on a
+                fixed light grey that stayed light in dark mode. */}
+            <StatusPill tone="neutral" icon="repeat" label="Series" size="sm" />
             {series.status !== 'Published' ? (
               <View className="ml-1.5">
                 <CommunityStatusBadge state={state} size="small" />
@@ -658,25 +652,9 @@ export function OpportunityCard({
           </View>
 
           <View className="flex-row items-center mt-2">
-            <View
-              style={{
-                backgroundColor: opportunity.isFull
-                  ? tokens.color.warning.surface
-                  : tokens.color.success.surface,
-              }}
-              className="rounded-full px-2 py-0.5"
-            >
-              <Text
-                style={{
-                  color: opportunity.isFull
-                    ? tokens.color.warning.default
-                    : tokens.color.success.default,
-                }}
-                className="text-[11px] font-bold uppercase tracking-widest"
-              >
-                {placesLabel}
-              </Text>
-            </View>
+            {/* A state in words, drawn by StatusPill: it was a hand-drawn tag on the status
+                surfaces, which nothing fills with any more. */}
+            <StatusPill tone={opportunity.isFull ? 'warning' : 'positive'} label={placesLabel} size="sm" />
 
             {opportunity.myApplicationStatus !== 'NotApplied' ? (
               <View className="ml-1.5">
