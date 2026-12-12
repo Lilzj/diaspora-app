@@ -1,63 +1,59 @@
 import React from 'react';
-import { View, Text } from 'react-native';
 import { ContentStatus } from '@/types/creator';
+import { StatusPill, type StatusTone } from '@/components/StatusPill';
 
 interface StatusBadgeProps {
   status: ContentStatus | string;
   size?: 'sm' | 'md' | 'lg';
 }
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' }) => {
-  const getBadgeStyle = () => {
-    switch (status) {
-      case 'Available':
-      case 'Open':
-      case 'Published':
-      case 'Live':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-success-default', dot: 'bg-emerald-500' };
+/**
+ * A content status's tone, by what it means (`lib/domain/status-tone.ts`).
+ *
+ * A server word the workspace does not map arrives as itself, so the match
+ * ignores case and spacing: "In review" and "InReview" are one status.
+ */
+function toneFor(status: string): StatusTone {
+  switch (status.toLowerCase().replace(/[\s_-]/g, '')) {
+    // Live, or done and it went well.
+    case 'available':
+    case 'open':
+    case 'published':
+    case 'live':
+    case 'pinned':
+    case 'sold':
+    case 'rented':
+    case 'filled':
+    case 'completed':
+      return 'positive';
 
-      case 'Reserved':
-      case 'Interviewing':
-      case 'Upcoming':
-      case 'Pinned':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-warning-default', dot: 'bg-warning-default' };
+    // Not decided yet.
+    case 'reserved':
+    case 'interviewing':
+    case 'upcoming':
+    case 'scheduled':
+    case 'inreview':
+    case 'pendingreview':
+      return 'pending';
 
-      case 'Sold':
-      case 'Rented':
-      case 'Filled':
-      case 'Completed':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-blue-500' };
+    // Needs the member's attention.
+    case 'expiring':
+    case 'expiringsoon':
+    case 'needsattention':
+      return 'warning';
 
-      case 'Paused':
-      case 'Temporarily Closed':
-      case 'Holiday Mode':
-      case 'Unavailable':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-purple-500' };
+    case 'rejected':
+    case 'failed':
+      return 'negative';
 
-      case 'Archived':
-      case 'Closed':
-      case 'Expired':
-      case 'Cancelled':
-      case 'Hidden':
-      case 'Deleted':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-content-tertiary', dot: 'bg-content-faint' };
+    // Draft, Paused, Temporarily Closed, Holiday Mode, Unavailable, Closed,
+    // Expired, Cancelled, Hidden, Archived, Deleted: a fact with no verdict.
+    default:
+      return 'neutral';
+  }
+}
 
-      case 'Draft':
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-info-default', dot: 'bg-sky-500' };
-
-      default:
-        return { bg: 'bg-surface-muted border-subtle', text: 'text-content-secondary', dot: 'bg-content-faint' };
-    }
-  };
-
-  const style = getBadgeStyle();
-  const textSize = size === 'sm' ? 'text-[11px]' : size === 'lg' ? 'text-xs' : 'text-[11px]';
-  const padding = size === 'sm' ? 'px-1.5 py-0.5' : size === 'lg' ? 'px-3 py-1' : 'px-2 py-0.5';
-
-  return (
-    <View className={`flex-row items-center border rounded-full ${style.bg} ${padding}`}>
-      <View className={`w-1.5 h-1.5 rounded-full ${style.dot} mr-1`} />
-      <Text className={`${textSize} font-bold ${style.text} tracking-tight uppercase`}>{status}</Text>
-    </View>
-  );
-};
+export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' }) => (
+  // Its one caller is a content card, already one element: not a second stop.
+  <StatusPill label={status} tone={toneFor(status)} size={size === 'sm' ? 'sm' : 'md'} accessible={false} />
+);

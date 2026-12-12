@@ -555,6 +555,10 @@ export function describeMetricChange(metric: CreatorMetric): {
 } | null {
   if (typeof metric.changePercentage !== 'number') return null;
 
+  // Nothing this period: the 0 already says so. Every tile of an account with no
+  // activity read "↓ −100 %" in a warning colour, alarm as the default state (VI-058).
+  if (metric.value === 0) return null;
+
   const magnitude = Math.abs(metric.changePercentage);
   if (magnitude < 0.5) {
     return { text: 'No change', tone: 'neutral' };

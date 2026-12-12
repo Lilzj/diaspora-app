@@ -3,7 +3,6 @@ import { View, Text, ScrollView } from 'react-native';
 import { useContentManagementStore } from '@/store/content-management';
 import { UnifiedContentItem } from '@/types/creator';
 import Svg, { Circle } from 'react-native-svg';
-import { palettes } from '@/design-system/tokens';
 import { useSchemeColours } from '@/design-system';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
@@ -92,15 +91,16 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             </Text>
           </View>
 
-          {/* Gauge */}
+          {/* Gauge: a score, not progress or an action, so ink on the line grey, not amber (OD-2).
+              Both follow the scheme; the fixed dark track would have hidden an ink arc in light mode. */}
           <Svg height="64" width="64" viewBox="0 0 36 36">
-            <Circle cx="18" cy="18" r="16" fill="none" stroke={palettes.neutral[700]} strokeWidth="3.5" />
+            <Circle cx="18" cy="18" r="16" fill="none" stroke={colours.line} strokeWidth="3.5" />
             <Circle
               cx="18"
               cy="18"
               r="16"
               fill="none"
-              stroke={palettes.primary[500]}
+              stroke={colours['content-primary']}
               strokeWidth="3.5"
               strokeDasharray="100"
               strokeDashoffset={100 - stats.overallScore}

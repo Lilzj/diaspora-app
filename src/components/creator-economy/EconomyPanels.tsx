@@ -23,7 +23,8 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { AmountDisplay, StatusBadge } from '@/components/financial';
-import { STATUS_ICON_TONE, STATUS_TEXT } from '@/components/StatusPill';
+import { StatusPill, STATUS_ICON_TONE, STATUS_TEXT } from '@/components/StatusPill';
+import { Avatar } from '@/components/Avatar';
 import { formatCount, formatPoints, presentEarningState } from '@/lib/domain/creator-economy';
 import { presentWithdrawalStatus } from '@/lib/domain/financial-status';
 import { servedIconName } from '@/lib/platform/served-icon';
@@ -43,7 +44,6 @@ import type {
   PublicCreator,
 } from '@/types/creator-economy';
 import type { Money, Withdrawal } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -273,7 +273,7 @@ export function RewardCard({
 
       <View className="flex-row items-center justify-between mt-3.5">
         <Text
-          style={{ color: tokens.color.primary[500], fontVariant: ['tabular-nums'] }}
+          style={{ color: tokens.color.money, fontVariant: ['tabular-nums'] }}
           className="text-[13px] font-bold"
         >
           {formatPoints(reward.pointsCost)}
@@ -331,12 +331,13 @@ export function RevenueHeadline({
   isAvailableReal: boolean;
   onOpenWallet?: () => void;
 }) {
-  const { tokens } = useTheme();
-
+  // A neutral card with a teal figure (VI-048). It was a full-width amber panel,
+  // 18.8 % of the screen and the largest amber area in the app, with white words
+  // at 2.32:1 and a white pill on it. Teal is money's colour (OD-3), and the
+  // simulated attribution below stays ink, so the two are never the same tone (§17).
   return (
-    <View
-      style={{ backgroundColor: tokens.color.primary[500] }}
-      className="rounded-3xl p-5"
+    <Card
+      padding="lg"
       accessible
       accessibilityLabel={[
         `Available to withdraw: ${available.currency} ${available.amount.toFixed(2)}.`,
@@ -346,21 +347,14 @@ export function RevenueHeadline({
         .join(' ')}
     >
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest">
+        <Text className="text-content-secondary text-[11px] font-bold uppercase tracking-widest">
           Available to withdraw
         </Text>
-        {isAvailableReal ? (
-          <View className="flex-row items-center bg-surface-card/20 rounded-full px-2 py-0.5">
-            <Icon name="shield-checkmark" size="xs" color={fixedColours.white} />
-            <Text className="text-white text-[11px] font-bold uppercase tracking-widest ml-1">
-              Your wallet
-            </Text>
-          </View>
-        ) : null}
+        {isAvailableReal ? <StatusPill tone="neutral" icon="shield-checkmark" label="Your wallet" size="sm" /> : null}
       </View>
 
       <Text
-        className="text-white text-4xl font-bold tracking-tight"
+        className="text-money text-4xl font-bold tracking-tight"
         style={{ fontVariant: ['tabular-nums'] }}
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -373,14 +367,14 @@ export function RevenueHeadline({
       </Text>
 
       {pending ? (
-        <View className="flex-row items-center mt-3 bg-surface-card/15 rounded-2xl px-3 py-2.5">
-          <Icon name="hourglass-outline" size="xs" color={fixedColours.white} />
+        <Card variant="inset" padding="none" className="flex-row items-center mt-3 px-3 py-2.5">
+          <Icon name="hourglass-outline" size="xs" tone="secondary" />
           <View className="ml-2 flex-1">
-            <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest">
+            <Text className="text-content-secondary text-[11px] font-bold uppercase tracking-widest">
               Pending — not yet yours to withdraw
             </Text>
             <Text
-              className="text-white text-sm font-bold mt-0.5"
+              className="text-content-primary text-sm font-bold mt-0.5"
               style={{ fontVariant: ['tabular-nums'] }}
             >
               {pending.symbol ?? ''}
@@ -390,25 +384,20 @@ export function RevenueHeadline({
               })}
             </Text>
           </View>
-        </View>
+        </Card>
       ) : null}
 
       {onOpenWallet ? (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label="Open wallet"
+          variant="outline"
+          icon="wallet-outline"
           accessibilityLabel="Open your wallet"
           onPress={onOpenWallet}
-          className="rounded-full py-3 items-center bg-surface-card mt-4"
-        >
-          <Text
-            style={{ color: tokens.color.primary[600] }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
-            Open wallet
-          </Text>
-        </Pressable>
+          className="mt-4"
+        />
       ) : null}
-    </View>
+    </Card>
   );
 }
 
@@ -481,7 +470,8 @@ export function RevenueBreakdown({
             >
               <View
                 style={{
-                  backgroundColor: tokens.color.primary[500],
+                  // Data, not progress, and simulated: neutral, never the real figure's teal (§17).
+                  backgroundColor: tokens.color.text.secondary,
                   width: `${Math.max(2, Math.min(100, row.sharePercentage))}%`,
                 }}
                 className="h-full rounded-full"
@@ -785,7 +775,8 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
       <View className="items-end">
         {referral.rewardPoints ? (
           <Text
-            style={{ color: tokens.color.success.default, fontVariant: ['tabular-nums'] }}
+            // Reward points are money-like: teal (OD-3), as every points figure in Creator Studio.
+            style={{ color: tokens.color.money, fontVariant: ['tabular-nums'] }}
             className="text-[13px] font-bold"
           >
             +{referral.rewardPoints.toLocaleString()}
@@ -869,14 +860,13 @@ export function RecommendationCard({
           </Text>
         </Card>
 
+        {/* What the card opens, neutral with ListRow's chevron: amber on every card in a
+            rail repeated one action (VI-060). */}
         <View className="flex-row items-center mt-3">
-          <Text
-            style={{ color: tokens.color.primary[500] }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
+          <Text className="text-[11px] font-bold uppercase tracking-wider text-content-secondary">
             {recommendation.actionLabel}
           </Text>
-          <Icon name="arrow-forward" size="xs" tone="primary" style={{ marginLeft: 4 }} />
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </View>
       </Pressable>
 
@@ -923,13 +913,10 @@ export function CreatorDirectoryCard({
       style={{ marginBottom: 12 }}
     >
       <View className="flex-row items-start">
-        <View
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="w-11 h-11 rounded-full items-center justify-center mr-3"
-        >
-          <Text className="text-white text-base font-bold">
-            {creator.displayName.charAt(0).toUpperCase()}
-          </Text>
+        {/* The shared Avatar: their photo, or neutral initials. Every creator was a
+            solid amber disc (VI-059). */}
+        <View className="mr-3">
+          <Avatar uri={creator.avatarUrl} name={creator.displayName} size={44} />
         </View>
 
         <View className="flex-1">
@@ -1052,14 +1039,8 @@ export function LeaderboardRow({
           {entry.isVerifiedCreator ? (
             <Icon name="checkmark-circle" size="xs" tone="success" />
           ) : null}
-          {isViewer ? (
-            <View
-              style={{ backgroundColor: tokens.color.primary[500] }}
-              className="rounded-full px-1.5 py-0.5 ml-1.5"
-            >
-              <Text className="text-white text-[11px] font-bold uppercase tracking-widest">You</Text>
-            </View>
-          ) : null}
+          {/* Who you are on the board, not an action: a neutral pill (OD-2). */}
+          {isViewer ? <StatusPill tone="neutral" label="You" size="sm" className="ml-1.5" /> : null}
         </View>
       </View>
 

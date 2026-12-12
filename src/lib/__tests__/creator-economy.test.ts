@@ -251,6 +251,14 @@ describe('metric change presentation', () => {
     expect(describeMetricChange(metric({ changePercentage: undefined }))).toBeNull();
   });
 
+  // VI-058: an account with nothing this period read "↓ −100 %" on every tile.
+  it('returns nothing for a figure that is 0 this period, whatever it fell from', () => {
+    expect(describeMetricChange(metric({ value: 0, changePercentage: -100 }))).toBeNull();
+    expect(
+      describeMetricChange(metric({ key: 'reports', value: 0, changePercentage: -100, higherIsBetter: false }))
+    ).toBeNull();
+  });
+
   it('reads a rise as good when higher is better', () => {
     expect(describeMetricChange(metric({ changePercentage: 12.4 }))).toEqual({
       text: '+12%',

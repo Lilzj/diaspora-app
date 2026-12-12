@@ -165,17 +165,21 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
             accessibilityLabel={`View all badges, ${remaining} more`}
           >
             <Icon name="ribbon-outline" size="sm" tone="primary" style={{ marginBottom: 4 }} />
+            {/* An "open" tile: neutral words and ListRow's faint chevron, not amber and a text arrow (VI-038). */}
+            <View className="flex-row items-center">
+              <Text
+                style={{ color: tokens.color.text.secondary }}
+                className="text-[11px] font-bold text-center"
+              >
+                View all
+              </Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 2 }} />
+            </View>
             <Text
-              style={{ color: tokens.color.primary[600] }}
-              className="text-[11px] font-bold text-center"
-            >
-              View all
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.brand }}
+              style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold mt-0.5"
             >
-              +{remaining} more →
+              +{remaining} more
             </Text>
           </Card>
         ) : null}

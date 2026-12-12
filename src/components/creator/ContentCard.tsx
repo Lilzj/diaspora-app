@@ -88,7 +88,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
 
           {/* Pricing or Salary if available */}
           {(item.price || item.salaryRange) && (
-            <Text className="text-xs font-bold text-primary-500 mt-0.5">
+            <Text className="text-xs font-bold text-money mt-0.5">
               {item.price || item.salaryRange}
             </Text>
           )}

@@ -15,7 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
@@ -41,7 +41,6 @@ import type {
   CreatorMilestoneReward,
   GrantApplication,
 } from '@/types/creator-economy';
-import { fixedColours } from '@/design-system/tokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reward
@@ -149,28 +148,24 @@ export function MilestoneCard({
         {milestone.reward ? <RewardPill reward={milestone.reward} /> : <View />}
 
         {isClaimable && onClaim ? (
-          <Pressable
-            accessibilityRole="button"
+          // A Button, outlined: several milestones can be claimable at once and none is the
+          // screen's one primary action. It was a hand-drawn pill filled success green,
+          // an outcome's colour on an action (VI-060).
+          <Button
+            label="Claim"
+            variant="outline"
+            size="sm"
+            fullWidth={false}
             accessibilityLabel={
               canClaim
                 ? `Claim ${milestone.reward?.label ?? 'your reward'} for ${milestone.title}`
                 : (claimBlockedReason ?? 'You cannot claim this yet')
             }
-            accessibilityState={{ disabled: !canClaim || Boolean(isClaiming), busy: Boolean(isClaiming) }}
-            disabled={!canClaim || isClaiming}
+            disabled={!canClaim}
+            isLoading={Boolean(isClaiming)}
+            loadingLabel="Claiming…"
             onPress={() => onClaim(milestone)}
-            style={{
-              backgroundColor: canClaim ? tokens.color.success.default : tokens.color.neutral[200],
-            }}
-            className="rounded-full px-4 py-2"
-          >
-            <Text
-              style={{ color: canClaim ? fixedColours.white : tokens.color.text.disabled }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
-              {isClaiming ? 'Claiming…' : 'Claim'}
-            </Text>
-          </Pressable>
+          />
         ) : milestone.claimedAt ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
@@ -414,7 +409,7 @@ export function GrantCard({
       <View className="flex-row items-start justify-between mb-2">
         <View className="flex-1 mr-3">
           <Text
-            style={{ color: tokens.color.primary[500] }}
+            style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest mb-1"
           >
             {grantCategoryLabel(grant.category)}

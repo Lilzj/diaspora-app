@@ -405,7 +405,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
             {item.contentType === 'Marketplace' ? (
               <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center gap-1">
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.info }} />
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.line }} />
                 <Text className="text-xs font-bold text-content-strong">Mark as Sold</Text>
               </TouchableOpacity>
             ) : (
@@ -468,8 +468,8 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           advertisement for vapour.
         */}
 
-        {/* Danger Zone */}
-        <Text className="text-[11px] font-bold text-error-default uppercase tracking-widest mt-4 mb-2">Lifecycle Management</Text>
+        {/* Danger Zone. Muted like every eyebrow: the Delete row's own red says the danger. */}
+        <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">Lifecycle Management</Text>
 
         {/* Offered only where the platform has the route. A control that
             exists in order to explain that it does not work is a control

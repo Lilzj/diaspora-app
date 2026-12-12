@@ -156,14 +156,14 @@ export default function CreatorLeaderboardScreen() {
                   accessibilityLabel={`Your position: rank ${viewer.rank} with ${viewer.score.toLocaleString()} ${leaderboard.scoreLabel.toLowerCase()}.`}
                 >
                   <Text
-                    style={{ color: tokens.color.primary[600] }}
+                    style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-bold uppercase tracking-widest mb-1"
                   >
                     Where you are
                   </Text>
                   <View className="flex-row items-baseline">
                     <Text
-                      style={{ color: tokens.color.primary[600], fontVariant: ['tabular-nums'] }}
+                      style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
                       className="text-2xl font-bold"
                     >
                       #{viewer.rank}

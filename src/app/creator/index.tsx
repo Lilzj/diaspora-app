@@ -451,20 +451,21 @@ export default function CreatorStudioScreen() {
                 key={revenueSummary ? 'two' : 'one'}
               >
                 <View className="flex-1 px-1">
-                  <Pressable
+                  {/* Neutral with a teal figure, as its money neighbour: they were solid teal and
+                      amber blocks with no action to earn it (VI-048). Points are teal (OD-3). */}
+                  <Card
                     accessibilityRole="button"
                     accessibilityLabel={`${formatPoints(points.data.available)} available${
                       points.data.pending > 0 ? `, ${points.data.pending} pending` : ''
                     }. Open your rewards.`}
                     onPress={() => router.push('/creator/rewards')}
-                    style={{ backgroundColor: tokens.color.secondary[500] }}
-                    className="rounded-2xl p-4"
                   >
-                    <Text className="text-white/70 text-[11px] font-bold uppercase tracking-widest">
-                      Points
-                    </Text>
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-content-secondary text-[11px] font-bold uppercase tracking-widest">Points</Text>
+                      <Icon name="chevron-forward" size="sm" tone="muted" />
+                    </View>
                     <Text
-                      className="text-white text-2xl font-bold tracking-tight mt-1"
+                      className="text-money text-2xl font-bold tracking-tight mt-1"
                       style={{ fontVariant: ['tabular-nums'] }}
                       numberOfLines={1}
                       adjustsFontSizeToFit
@@ -472,11 +473,11 @@ export default function CreatorStudioScreen() {
                       {points.data.available.toLocaleString()}
                     </Text>
                     {points.data.pending > 0 ? (
-                      <Text className="text-white/70 text-[11px] font-bold mt-0.5">
+                      <Text className="text-content-secondary text-[11px] font-bold mt-0.5">
                         +{points.data.pending.toLocaleString()} pending
                       </Text>
                     ) : null}
-                  </Pressable>
+                  </Card>
                 </View>
 
                 {revenueSummary ? (
@@ -515,18 +516,18 @@ export default function CreatorStudioScreen() {
             <CreatorSection title="Quick actions" subtitle="The things creators do most">
               <View className="flex-row flex-wrap -mx-1">
                 {[
-                  { icon: 'create-outline', label: 'Write a guide', route: '/guide/create', tone: 'neutral' as const },
-                  { icon: 'megaphone-outline', label: 'Post update', route: '/update/create', tone: 'pending' as const },
-                  { icon: 'calendar-outline', label: 'Host event', route: '/community-life/event/create', tone: 'pending' as const },
-                  { icon: 'stats-chart-outline', label: 'Analytics', route: '/creator/analytics', tone: 'neutral' as const },
-                  { icon: 'wallet-outline', label: 'Revenue', route: '/creator/revenue', tone: 'positive' as const },
-                  { icon: 'school-outline', label: 'Academy', route: '/creator/academy', tone: 'neutral' as const },
-                  { icon: 'people-outline', label: 'Invite', route: '/creator/referrals', tone: 'pending' as const },
+                  { icon: 'create-outline', label: 'Write a guide', route: '/guide/create' },
+                  { icon: 'megaphone-outline', label: 'Post update', route: '/update/create' },
+                  { icon: 'calendar-outline', label: 'Host event', route: '/community-life/event/create' },
+                  { icon: 'stats-chart-outline', label: 'Analytics', route: '/creator/analytics' },
+                  { icon: 'wallet-outline', label: 'Revenue', route: '/creator/revenue' },
+                  { icon: 'school-outline', label: 'Academy', route: '/creator/academy' },
+                  { icon: 'people-outline', label: 'Invite', route: '/creator/referrals' },
                   // Was `/creator/content`, a third surface for published work
                   // that redirects here now. The tile keeps its place and its
                   // label, and scrolls to the Workspace section rather than
                   // leaving the screen.
-                  { icon: 'folder-open-outline', label: 'My content', route: null, tone: 'neutral' as const },
+                  { icon: 'folder-open-outline', label: 'My content', route: null },
                 ].map((action) => (
                   // `flex-row` on the cell, and it is load-bearing. `QuickAction`
                   // sets `flex-1` on its own root because its other caller wraps
@@ -544,7 +545,6 @@ export default function CreatorStudioScreen() {
                     <QuickAction
                       icon={action.icon}
                       label={action.label}
-                      tone={action.tone}
                       onPress={() => {
                         trackCreatorEvent('creator.quick_action.tapped', { surface: 'dashboard' });
                         if (action.route) {

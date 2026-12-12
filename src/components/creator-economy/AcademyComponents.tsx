@@ -37,7 +37,6 @@ import type {
   LessonQuiz,
   LessonQuizResult,
 } from '@/types/creator-economy';
-import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -152,7 +151,7 @@ export function CourseCard({
           <View className="flex-row items-center mr-3">
             <Icon name="ribbon-outline" size="xs" tone="secondary" />
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold ml-1"
             >
               Certificate
@@ -362,7 +361,7 @@ function LessonBlockView({
           {block.items.map((item, index) => (
             <View key={index} className="flex-row mb-2">
               <Text
-                style={{ color: tokens.color.primary[500] }}
+                style={{ color: tokens.color.text.placeholder }}
                 className="text-[14px] font-bold mr-2.5 leading-7"
               >
                 {block.ordered ? `${index + 1}.` : '•'}
@@ -434,7 +433,7 @@ function LessonBlockView({
     case 'quote':
       return (
         <View
-          style={{ borderLeftColor: tokens.color.primary[500] }}
+          style={{ borderLeftColor: tokens.color.border.default }}
           className="border-l-2 pl-4 my-4"
         >
           <Text
@@ -685,56 +684,55 @@ export function QuizView({
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function CertificateCard({ certificate }: { certificate: CreatorCertificate }) {
-  const { tokens } = useTheme();
   const issued = useMemo(
     () => new Date(certificate.issuedAt).toLocaleDateString(undefined, { dateStyle: 'long' }),
     [certificate.issuedAt]
   );
 
   return (
-    <View
+    <Card
+      padding="lg"
       accessible
       accessibilityLabel={`Certificate for ${certificate.courseTitle}, issued to ${certificate.recipientName} on ${issued}. Reference ${certificate.verificationReference}.`}
-      style={{
-        backgroundColor: tokens.color.secondary[500],
-      }}
-      className="rounded-3xl p-5 mb-3"
+      // A neutral card: it was solid teal with white words, and teal is money's and
+      // points' colour (OD-3). A certificate is neither.
+      className="mb-3"
     >
       <View className="flex-row items-center mb-4">
-        <Icon name="ribbon" size="sm" color={fixedColours.white} />
-        <Text className="text-white/75 text-[11px] font-bold uppercase tracking-widest ml-2">
+        <Icon name="ribbon" size="sm" tone="secondary" />
+        <Text className="text-content-secondary text-[11px] font-bold uppercase tracking-widest ml-2">
           Certificate of completion
         </Text>
       </View>
 
-      <Text className="text-white text-lg font-bold tracking-tight leading-6">
+      <Text className="text-content-primary text-lg font-bold tracking-tight leading-6">
         {certificate.courseTitle}
       </Text>
 
-      <Text className="text-white/80 text-xs font-semibold mt-2">
+      <Text className="text-content-secondary text-xs font-semibold mt-2">
         {certificate.recipientName}
       </Text>
 
-      <View className="flex-row items-end justify-between mt-5 pt-4 border-t border-white/20">
+      <View className="flex-row items-end justify-between mt-5 pt-4 border-t border-subtle">
         <View>
-          <Text className="text-white/60 text-[11px] font-bold uppercase tracking-widest mb-0.5">
+          <Text className="text-content-muted text-[11px] font-bold uppercase tracking-widest mb-0.5">
             Issued
           </Text>
-          <Text className="text-white text-[11px] font-bold">{issued}</Text>
+          <Text className="text-content-primary text-[11px] font-bold">{issued}</Text>
         </View>
         <View className="items-end">
-          <Text className="text-white/60 text-[11px] font-bold uppercase tracking-widest mb-0.5">
+          <Text className="text-content-muted text-[11px] font-bold uppercase tracking-widest mb-0.5">
             Reference
           </Text>
           <Text
-            className="text-white text-[11px] font-bold"
+            className="text-content-primary text-[11px] font-bold"
             style={{ fontVariant: ['tabular-nums'] }}
           >
             {certificate.verificationReference}
           </Text>
         </View>
       </View>
-    </View>
+    </Card>
   );
 }
 

@@ -35,22 +35,22 @@ export const ContentMetrics: React.FC<ContentMetricsProps> = ({ item }) => {
 
       {item.offersCount !== undefined && (
         <View className="flex-row items-center gap-1">
-          <Icon name="pricetag-outline" size="xs" tone="warning" />
-          <Text className="text-[11px] font-bold text-warning-default">{item.offersCount} offers</Text>
+          <Icon name="pricetag-outline" size="xs" tone="secondary" />
+          <Text className="text-[11px] font-bold text-content-secondary">{item.offersCount} offers</Text>
         </View>
       )}
 
       {item.applicantsCount !== undefined && (
         <View className="flex-row items-center gap-1">
-          <Icon name="person-outline" size="xs" tone="info" />
-          <Text className="text-[11px] font-bold text-info-default">{item.applicantsCount} applicants</Text>
+          <Icon name="person-outline" size="xs" tone="secondary" />
+          <Text className="text-[11px] font-bold text-content-secondary">{item.applicantsCount} applicants</Text>
         </View>
       )}
 
       {item.applicationsCount !== undefined && (
         <View className="flex-row items-center gap-1">
-          <Icon name="document-text-outline" size="xs" tone="success" />
-          <Text className="text-[11px] font-bold text-success-default">{item.applicationsCount} applications</Text>
+          <Icon name="document-text-outline" size="xs" tone="secondary" />
+          <Text className="text-[11px] font-bold text-content-secondary">{item.applicationsCount} applications</Text>
         </View>
       )}
     </View>
