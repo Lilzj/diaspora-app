@@ -30,12 +30,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { IconName } from '@/components/Icon';
 
 import { Chip } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import type { AutomationOwnerKind } from '@/types/automation';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 /** How each scope reads, and what it means. One place, so screens agree. */
 export const SCOPE_PRESENTATION: Record<
@@ -106,9 +107,7 @@ export function ScopePicker({ scopes, selected, onSelect, compact = false }: Sco
 
   if (compact) {
     return (
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <BleedScrollView
         accessibilityRole="radiogroup"
         accessibilityLabel="Who this automation is for"
         className="mb-3"
@@ -131,7 +130,7 @@ export function ScopePicker({ scopes, selected, onSelect, compact = false }: Sco
             />
           );
         })}
-      </ScrollView>
+      </BleedScrollView>
     );
   }
 

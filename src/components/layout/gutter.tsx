@@ -18,7 +18,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { useWindowDimensions, View, type ViewProps } from 'react-native';
+import { ScrollView, useWindowDimensions, View, type ScrollViewProps, type ViewProps } from 'react-native';
 import { layout } from '@/design-system/tokens';
 
 /** The side padding that puts content on the gutter, in a container as wide as a window `width` dp wide. */
@@ -49,4 +49,27 @@ export interface GutterProps extends ViewProps {
 export function Gutter({ style, ...props }: GutterProps) {
   const gutter = useScreenGutter();
   return <View {...props} style={[{ paddingHorizontal: gutter }, style]} />;
+}
+
+/**
+ * A horizontal row in a Gutter column that runs to the window's edges, with its
+ * first and last items on the gutter: a chip row, a tab strip, a rail of cards.
+ *
+ * Drawn in the column, a horizontal scroller stopped at the gutter, so the row
+ * looked cut off: on Automation the last status chip was clipped 20 dp from the
+ * edge. Its negative margin cancels the column's padding exactly, so it belongs
+ * directly in a Gutter (or a container padded by the gutter), never in a card or
+ * a padded row, where it would overhang. `gutters.test.ts` holds it to that.
+ */
+export function BleedScrollView({ style, contentContainerStyle, ...props }: ScrollViewProps) {
+  const gutter = useScreenGutter();
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      {...props}
+      style={[{ marginHorizontal: -gutter }, style]}
+      contentContainerStyle={[{ paddingHorizontal: gutter }, contentContainerStyle]}
+    />
+  );
 }

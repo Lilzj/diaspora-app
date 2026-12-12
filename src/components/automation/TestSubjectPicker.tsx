@@ -30,7 +30,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 
@@ -39,6 +39,7 @@ import { Chip } from '@/components/Chip';
 import { useEvents } from '@/hooks/community-life';
 import { conditionDefinition } from '@/lib/automation/conditions';
 import { useTriggerContext } from '@/hooks/automation';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 /** The subject kinds a member can pick from today. */
 const PICKABLE = new Set(['event']);
@@ -115,7 +116,8 @@ export function TestSubjectPicker({
         whether it would have run.
       </Text>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-1">
+      {/* Runs to the screen's edges, first chip on the gutter; the gap spaces the chips. */}
+      <BleedScrollView contentContainerStyle={{ gap: 8 }}>
         {options.map((option) => {
           const isSelected = option.id === subjectId;
 
@@ -127,11 +129,10 @@ export function TestSubjectPicker({
               selected={isSelected}
               accessibilityLabel={`Test against ${option.title}`}
               onPress={() => onChange(isSelected ? null : option.id)}
-              className="mx-1"
             />
           );
         })}
-      </ScrollView>
+      </BleedScrollView>
 
       {context ? (
         <Card padding="sm" className="mt-3">

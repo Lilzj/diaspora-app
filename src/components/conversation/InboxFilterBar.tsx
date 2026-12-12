@@ -8,6 +8,7 @@ import type { InboxFilter } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
 import { FilterChips } from '@/components/Chip';
 import type { IconName } from '@/components/Icon';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const FILTERS: { key: InboxFilter; label: string; icon: IconName }[] = [
   { key: 'All', label: 'All', icon: 'chatbubbles-outline' },
@@ -32,6 +33,7 @@ interface Props {
 }
 
 export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, requestCount = 0 }: Props) {
+  const gutter = useScreenGutter();
   const tokens = useThemeTokens();
   return (
     <View
@@ -55,7 +57,8 @@ export function InboxFilterBar({ activeFilter, onFilterChange, unreadCount = 0, 
         onChange={onFilterChange}
         size="sm"
         accessibilityLabel="Filter conversations"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center' }}
+        // A band at page level: the screen gutter is its own padding.
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 10, alignItems: 'center' }}
         className="grow-0"
       />
     </View>

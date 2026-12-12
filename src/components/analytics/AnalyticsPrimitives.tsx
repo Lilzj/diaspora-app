@@ -27,12 +27,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { ListEmpty } from '@/components/ListState';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LAYOUT
@@ -102,9 +103,7 @@ export function AnalyticsChipRow<T extends string>({
   disabled?: boolean;
 }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
+    <BleedScrollView
       accessibilityLabel={accessibilityLabel}
     >
       {options.map((option) => (
@@ -119,7 +118,7 @@ export function AnalyticsChipRow<T extends string>({
           className="mr-2"
         />
       ))}
-    </ScrollView>
+    </BleedScrollView>
   );
 }
 

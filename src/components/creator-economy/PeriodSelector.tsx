@@ -15,7 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { PERIOD_LABELS, isRangeQueryable } from '@/lib/domain/creator-economy';
 import { ANALYTICS_PERIODS, type AnalyticsPeriod, type AnalyticsRange } from '@/types/creator-economy';
@@ -23,6 +23,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Input } from '@/components/Input';
 import { Sheet } from '@/components/overlays/AppModal';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 export function PeriodSelector({
   range,
@@ -51,10 +52,7 @@ export function PeriodSelector({
 
   return (
     <>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingRight: 16 }}
+      <BleedScrollView
         accessibilityRole="tablist"
       >
         {ANALYTICS_PERIODS.map((period) => {
@@ -78,7 +76,7 @@ export function PeriodSelector({
             />
           );
         })}
-      </ScrollView>
+      </BleedScrollView>
 
       <CustomRangeSheet
         visible={isCustomOpen}

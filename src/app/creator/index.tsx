@@ -63,7 +63,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { editorRouteFor } from '@/lib/creator/editor-route';
 import { useTheme } from '@/design-system';
@@ -115,7 +115,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorRecommendation } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Card } from '@/components/Card';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 const SECTIONS: { key: SectionKey; label: string; icon: IconName }[] = [
   { key: 'overview', label: 'Overview', icon: 'stats-chart-outline' },
@@ -605,11 +605,7 @@ export default function CreatorStudioScreen() {
                   title="What to do next"
                   subtitle="Suggested by Diaspora, in the order it suggests them"
                 >
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ paddingRight: 8 }}
-                  >
+                  <BleedScrollView>
                     {recommendations.recommendations.map((recommendation) => (
                       <RecommendationCard
                         key={recommendation.recommendationId}
@@ -625,7 +621,7 @@ export default function CreatorStudioScreen() {
                         }}
                       />
                     ))}
-                  </ScrollView>
+                  </BleedScrollView>
                 </CreatorSection>
               </TourSpotlight>
             ) : recommendations.isLoading ? (

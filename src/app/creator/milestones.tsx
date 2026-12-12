@@ -13,7 +13,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
 import { Notice } from '@/components/Notice';
@@ -27,7 +27,7 @@ import { orderMilestones } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorMilestone } from '@/types/creator-economy';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 export default function CreatorMilestonesScreen() {
   const { tokens } = useTheme();
@@ -115,11 +115,7 @@ export default function CreatorMilestonesScreen() {
             }}
             className="border-b py-3"
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 16 }}
-            >
+            <BleedScrollView>
               {categories.map((item) => (
                 <Chip
                   key={item}
@@ -131,7 +127,7 @@ export default function CreatorMilestonesScreen() {
                   className="mr-2"
                 />
               ))}
-            </ScrollView>
+            </BleedScrollView>
           </Gutter>
         ) : undefined
       }

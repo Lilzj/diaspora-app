@@ -29,7 +29,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
@@ -66,7 +66,7 @@ import type { IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 /**
  * The content-type chips above "Your content", with the words a member reads.
@@ -400,10 +400,8 @@ export default function CreatorAnalyticsScreen() {
           title="Your content"
           subtitle="Most viewed first. Tap one to see how it is doing."
         >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingRight: 16, paddingBottom: 12 }}
+          <BleedScrollView
+            contentContainerStyle={{ paddingBottom: 12 }}
           >
             {CONTENT_FILTERS.map((filter) => (
               <Chip
@@ -416,7 +414,7 @@ export default function CreatorAnalyticsScreen() {
                 className="mr-2"
               />
             ))}
-          </ScrollView>
+          </BleedScrollView>
         </CreatorSection>
       </Gutter>
     </CreatorScreen>

@@ -12,7 +12,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -37,7 +37,7 @@ import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-ac
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { grantCategoryLabel, OPEN_GRANT_STATES } from '@/lib/domain/creator-economy';
 import type { CommunityGrant, GrantApplication } from '@/types/creator-economy';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 type Tab = 'open' | 'mine';
 
@@ -161,10 +161,8 @@ export default function CommunityGrantsScreen() {
         {tab === 'open' ? (
           <>
             {categories.length > 2 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingRight: 16, paddingBottom: 14 }}
+              <BleedScrollView
+                contentContainerStyle={{ paddingBottom: 14 }}
               >
                 {categories.map((item) => (
                   <Chip
@@ -177,7 +175,7 @@ export default function CommunityGrantsScreen() {
                     className="mr-2"
                   />
                 ))}
-              </ScrollView>
+              </BleedScrollView>
             ) : null}
 
             {/* A failed read of the grants is the shell's (`load.error`). */}

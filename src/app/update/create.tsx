@@ -78,7 +78,7 @@ import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
-import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * An alert draft as this wizard writes it. It is held for the session only, so
@@ -376,7 +376,7 @@ export default function CreateUpdateScreen() {
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
           10-Second Quick Templates
         </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6 flex-row gap-2.5">
+        <BleedScrollView className="mb-6 flex-row gap-2.5">
           {TEMPLATES.map((tpl, i) => (
             <Card
               variant="inset"
@@ -389,7 +389,7 @@ export default function CreateUpdateScreen() {
               <Text className="text-xs font-bold text-content-secondary">{tpl.label}</Text>
             </Card>
           ))}
-        </ScrollView>
+        </BleedScrollView>
 
         {/* Where the alert is about, and whether it is pinned */}
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Location</Text>

@@ -88,6 +88,7 @@ export const OrganizationSwitcher: React.FC = () => {
         value={activeTab}
         onChange={setActiveTab}
         size="sm"
+        bleed
         accessibilityLabel="Filter by your role"
         className="mb-4"
       />

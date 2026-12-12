@@ -62,6 +62,7 @@ import type {
 } from '@/types/analytics';
 import { supportedComparisons, supportedRanges } from '@/lib/analytics/access';
 import { AnalyticsChipRow } from './AnalyticsPrimitives';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // RANGE — §6
@@ -283,7 +284,7 @@ export function AnalyticsFilterBar({
 
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 16 }}>
+      <BleedScrollView >
         {definitions.map((definition) => {
           const selected = filters.find((filter) => filter.dimension === definition.dimension);
           const count = selected?.values.length ?? 0;
@@ -346,7 +347,7 @@ export function AnalyticsFilterBar({
             </Text>
           </Pressable>
         ) : null}
-      </ScrollView>
+      </BleedScrollView>
 
       <FilterValueSheet
         definition={open}

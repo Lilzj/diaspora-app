@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } fro
 import { tv } from 'tailwind-variants';
 import { useSchemeColours } from '@/design-system';
 import { Icon, type IconName } from './Icon';
+import { BleedScrollView } from './layout/gutter';
 
 /**
  * A filter chip, and a row of them.
@@ -139,6 +140,13 @@ interface FilterChipsProps<T extends string> {
   size?: 'sm' | 'md';
   /** Scrolls sideways by default; `false` wraps the chips onto more lines. */
   scroll?: boolean;
+  /**
+   * Runs a scrolling row to the window's edges, its first and last chip on the
+   * gutter (`BleedScrollView`). Only for a row directly in a Gutter column:
+   * gutters.test.ts flags a row there without it, and a row with it anywhere
+   * else. Off by default, so a row in a card or a sheet keeps that one's insets.
+   */
+  bleed?: boolean;
   /** Names the group for a screen reader, such as "Filter by status". */
   accessibilityLabel?: string;
   /** Padding at both ends of the scrolling row, usually the screen gutter. */
@@ -154,6 +162,7 @@ export function FilterChips<T extends string>({
   onChange,
   size = 'md',
   scroll = true,
+  bleed = false,
   accessibilityLabel,
   contentContainerStyle,
   className,
@@ -173,20 +182,29 @@ export function FilterChips<T extends string>({
     />
   ));
 
-  if (!scroll) {
-    return (
-      <View
-        accessibilityRole="radiogroup"
-        accessibilityLabel={accessibilityLabel}
-        className={`flex-row flex-wrap gap-2 ${className ?? ''}`}
-        testID={testID}
-      >
-        {chips}
-      </View>
-    );
-  }
-
-  return (
+  // One return with a branch per mode, so gutters.test.ts reads only the branch a
+  // use takes: it read an early return's code after it too.
+  return !scroll ? (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={accessibilityLabel}
+      className={`flex-row flex-wrap gap-2 ${className ?? ''}`}
+      testID={testID}
+    >
+      {chips}
+    </View>
+  ) : bleed ? (
+    <BleedScrollView
+      accessibilityRole="radiogroup"
+      accessibilityLabel={accessibilityLabel}
+      className={className}
+      contentContainerStyle={[{ gap: 8 }, contentContainerStyle]}
+      keyboardShouldPersistTaps="handled"
+      testID={testID}
+    >
+      {chips}
+    </BleedScrollView>
+  ) : (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}

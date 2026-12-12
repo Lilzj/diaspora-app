@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
@@ -36,7 +36,7 @@ import {
 } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorCourse } from '@/types/creator-economy';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 export default function CreatorAcademyScreen() {
   const { tokens } = useTheme();
@@ -128,11 +128,7 @@ export default function CreatorAcademyScreen() {
             }}
             className="border-b py-3"
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 16 }}
-            >
+            <BleedScrollView>
               {[{ key: 'all', title: 'All' }, ...academy.sections].map((entry) => (
                 <Chip
                   key={entry.key}
@@ -144,7 +140,7 @@ export default function CreatorAcademyScreen() {
                   className="mr-2"
                 />
               ))}
-            </ScrollView>
+            </BleedScrollView>
           </Gutter>
         ) : undefined
       }
@@ -168,11 +164,7 @@ export default function CreatorAcademyScreen() {
         {/* ── Saved ────────────────────────────────────────────────── */}
         {saved.length > 0 ? (
           <CreatorSection title="Saved" count={saved.length}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 8 }}
-            >
+            <BleedScrollView>
               {saved.map((course) => (
                 <CourseCard
                   key={course.courseId}
@@ -181,7 +173,7 @@ export default function CreatorAcademyScreen() {
                   layout="rail"
                 />
               ))}
-            </ScrollView>
+            </BleedScrollView>
           </CreatorSection>
         ) : null}
 

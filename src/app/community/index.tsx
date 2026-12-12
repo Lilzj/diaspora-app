@@ -22,7 +22,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
@@ -54,7 +54,7 @@ import {
   communityTypeLabel,
 } from '@/components/community-directory';
 import { ListGroup, ListRow } from '@/components/ListRow';
-import { useScreenGutter } from '@/components/layout/gutter';
+import { BleedScrollView, useScreenGutter } from '@/components/layout/gutter';
 
 const TYPE_FILTERS: (CommunityType | 'All')[] = [
   'All',
@@ -124,23 +124,20 @@ function TypeChips({
   onSelect: (type: CommunityType | 'All') => void;
 }) {
   return (
-    <FlatList
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      data={TYPE_FILTERS}
-      keyExtractor={(item) => item}
-      className="mb-2"
-      renderItem={({ item }) => (
+    // Runs to the screen's edges, first chip on the gutter. A short, fixed list: a
+    // ScrollView, not a virtualised one.
+    <BleedScrollView className="mb-2" contentContainerStyle={{ gap: 8 }}>
+      {TYPE_FILTERS.map((item) => (
         <Chip
+          key={item}
           label={item === 'All' ? 'All kinds' : communityTypeLabel(item)}
           selected={selected === item}
           onPress={() => onSelect(item)}
           size="sm"
           accessibilityLabel={`Show ${item === 'All' ? 'all kinds of community' : communityTypeLabel(item)}`}
-          className="mr-2"
         />
-      )}
-    />
+      ))}
+    </BleedScrollView>
   );
 }
 

@@ -17,14 +17,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { Chip } from '@/components/Chip';
 import { CreatorCard, CreatorScreen, LeaderboardHeader, LeaderboardRow } from '@/components/creator-economy';
 import { ListState } from '@/components/ListState';
 import { useCreatorLeaderboard } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 const SCOPES = [
   { key: 'top-creators', label: 'Top creators' },
@@ -81,10 +81,8 @@ export default function CreatorLeaderboardScreen() {
           }}
           className="border-b py-3"
         >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingRight: 16, paddingBottom: 8 }}
+          <BleedScrollView
+            contentContainerStyle={{ paddingBottom: 8 }}
           >
             {SCOPES.map((item) => (
               <Chip
@@ -97,7 +95,7 @@ export default function CreatorLeaderboardScreen() {
                 className="mr-2"
               />
             ))}
-          </ScrollView>
+          </BleedScrollView>
 
           <View className="flex-row">
             {PERIODS.map((item) => {

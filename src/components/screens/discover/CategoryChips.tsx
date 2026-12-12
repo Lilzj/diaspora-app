@@ -5,6 +5,7 @@ import React from 'react';
 import { FilterChips } from '@/components/Chip';
 import type { DiscoverCategories } from '@/components/screens/discover/useDiscoverCategories';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 interface CategoryChipsProps {
   categories: DiscoverCategories;
@@ -15,6 +16,7 @@ interface CategoryChipsProps {
 const ALL = '';
 
 export function CategoryChips({ categories, search }: CategoryChipsProps) {
+  const gutter = useScreenGutter();
   const { categoryOptions } = categories;
   const { selectedCategory, setSelectedCategory } = search;
 
@@ -37,7 +39,8 @@ export function CategoryChips({ categories, search }: CategoryChipsProps) {
       onChange={(id) => setSelectedCategory(id === ALL || id === selectedCategory ? null : id)}
       size="sm"
       accessibilityLabel="Category"
-      contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center' }}
+      // A band at page level: the screen gutter is its own padding.
+      contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 12, alignItems: 'center' }}
       className="bg-surface-card border-b border-faint mb-2"
     />
   );
