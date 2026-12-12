@@ -19,10 +19,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { Icon } from '@/components/Icon';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import {
   CreatorScreen,
@@ -144,12 +143,16 @@ export default function LessonViewerScreen() {
       footer={
         lesson && !isQuiz ? (
           <>
+            {/* The screen's one primary action, drawn by Button in every state. Once done it
+                was a hand-drawn pill filled success green: the success Notice above already
+                says the lesson is done, and green is an outcome's colour, not an action's. */}
             {isDone ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label={nextLesson ? 'Next lesson' : 'Back to the course'}
                 accessibilityLabel={nextLesson ? 'Go to the next lesson' : 'Back to the course'}
-                accessibilityState={{ busy: actions.completeLesson.isPending }}
-                disabled={actions.completeLesson.isPending}
+                icon="checkmark"
+                isLoading={actions.completeLesson.isPending}
+                loadingLabel="Saving…"
                 onPress={() =>
                   nextLesson
                     ? router.replace(
@@ -157,18 +160,8 @@ export default function LessonViewerScreen() {
                       )
                     : backOr()
                 }
-                style={{ backgroundColor: tokens.color.success.default }}
-                className="rounded-full py-4 items-center flex-row justify-center"
-              >
-                <Icon name="checkmark" size="xs" color={fixedColours.white} style={{ marginRight: 6 }} />
-                <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                  {actions.completeLesson.isPending
-                    ? 'Saving…'
-                    : nextLesson
-                      ? 'Next lesson'
-                      : 'Back to the course'}
-                </Text>
-              </Pressable>
+                size="lg"
+              />
             ) : (
               <Button
                 label={nextLesson ? 'Done — next lesson' : 'Mark done'}
@@ -191,8 +184,8 @@ export default function LessonViewerScreen() {
             ) : null}
           </>
         ) : isQuiz && quizResult?.passed ? (
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            label={nextLesson ? 'Next lesson' : 'Back to the course'}
             accessibilityLabel={nextLesson ? 'Go to the next lesson' : 'Back to the course'}
             onPress={() =>
               nextLesson
@@ -201,13 +194,8 @@ export default function LessonViewerScreen() {
                   )
                 : backOr()
             }
-            style={{ backgroundColor: tokens.color.success.solid }}
-            className="rounded-full py-4 items-center"
-          >
-            <Text className="text-white text-xs font-bold uppercase tracking-wider">
-              {nextLesson ? 'Next lesson' : 'Back to the course'}
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         ) : undefined
       }
     >

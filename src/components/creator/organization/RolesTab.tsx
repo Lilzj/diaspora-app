@@ -28,6 +28,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '@/components/community';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
 import { useOrganizationMembers } from '@/hooks/community-life';
 import {
@@ -162,17 +163,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                     {entry.role}
                   </Text>
                   {isMine ? (
-                    <View
-                      style={{ backgroundColor: tokens.color.neutral[100] }}
-                      className="rounded-md px-1.5 py-0.5 ml-2"
-                    >
-                      <Text
-                        style={{ color: tokens.color.primary[600] }}
-                        className="text-[11px] font-bold uppercase tracking-wider"
-                      >
-                        You
-                      </Text>
-                    </View>
+                    <StatusPill tone="neutral" label="You" size="sm" className="ml-2" accessible={false} />
                   ) : null}
                 </View>
                 <Text

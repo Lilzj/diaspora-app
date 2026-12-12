@@ -194,7 +194,7 @@ export default function CourseDetailScreen() {
               >
                 <Icon name="ribbon-outline" size="xs" tone="secondary" />
                 <Text
-                  style={{ color: tokens.color.primary[600] }}
+                  style={{ color: tokens.color.text.secondary }}
                   className="text-[11px] font-bold ml-2 flex-1"
                 >
                   Finishing this issues a certificate with a reference others can check.

@@ -10,42 +10,40 @@ interface TimelineItemProps {
 }
 
 export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressContent }) => {
-  // `badgeText` is applied to the badge's Text. It used to sit on the badge's
-  // View together with the fill, where React Native ignores a text colour, so
-  // every badge rendered in default black — invisible in dark mode (visual
-  // audit VI-077). A milestone is neutral rather than amber: amber text fails
-  // contrast on light surfaces (VI-005).
-  const getEventMeta = (): { icon: IconName; dotColor: string; badgeText: string } => {
+  // The icon tells an event's type. Its dot and badge words were a status colour
+  // per type, decoration; now the dot is the line grey and the words secondary,
+  // on the badge's Text, as a text colour on a View paints nothing (VI-077).
+  const getEventIcon = (): IconName => {
     switch (event.type) {
       case 'published':
-        return { icon: 'megaphone-outline', dotColor: 'bg-emerald-500', badgeText: 'text-success-default' };
+        return 'megaphone-outline';
       case 'updated':
-        return { icon: 'pencil-outline', dotColor: 'bg-blue-500', badgeText: 'text-info-default' };
+        return 'pencil-outline';
       case 'archived':
       case 'deleted':
-        return { icon: 'archive-outline', dotColor: 'bg-content-muted', badgeText: 'text-content-strong' };
+        return 'archive-outline';
       case 'status_changed':
-        return { icon: 'flash-outline', dotColor: 'bg-warning-default', badgeText: 'text-warning-default' };
+        return 'flash-outline';
       case 'verification_earned':
-        return { icon: 'checkmark-circle', dotColor: 'bg-success-default', badgeText: 'text-success-default' };
+        return 'checkmark-circle';
       case 'milestone_achieved':
-        return { icon: 'trophy-outline', dotColor: 'bg-primary-500', badgeText: 'text-content-primary' };
+        return 'trophy-outline';
       default:
-        return { icon: 'create-outline', dotColor: 'bg-purple-500', badgeText: 'text-info-default' };
+        return 'create-outline';
     }
   };
 
-  const meta = getEventMeta();
+  const icon = getEventIcon();
 
   return (
     <View className="relative border-l border-subtle pl-4 py-2.5 mb-2">
       {/* Timeline Dot */}
-      <View className={`absolute -left-[5px] top-4 w-2.5 h-2.5 rounded-full ${meta.dotColor}`} />
+      <View className="absolute -left-[5px] top-4 w-2.5 h-2.5 rounded-full bg-line" />
 
       <Card padding="sm">
         <View className="flex-row justify-between items-start">
           <View className="flex-row items-center flex-1 mr-2">
-            <Icon name={meta.icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
+            <Icon name={icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-primary">{event.title}</Text>
               <Text className="text-[11px] text-content-faint font-semibold">{event.timestamp} · {event.identityName}</Text>
@@ -54,7 +52,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
 
           {event.badge && (
             <View className="px-2 py-0.5 rounded-full bg-surface-muted">
-              <Text className={`text-[11px] font-bold ${meta.badgeText}`}>{event.badge}</Text>
+              <Text className="text-[11px] font-bold text-content-secondary">{event.badge}</Text>
             </View>
           )}
         </View>
@@ -66,7 +64,8 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
             onPress={() => onPressContent?.(event.contentId!)}
             className="mt-2 pt-2 border-t border-faint flex-row items-center"
           >
-            <Text className="text-[11px] font-bold text-primary-500">View Associated Item →</Text>
+            <Text className="text-[11px] font-bold text-content-secondary">View Associated Item</Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
           </TouchableOpacity>
         )}
       </Card>

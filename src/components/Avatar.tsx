@@ -36,7 +36,7 @@ export function Avatar({ uri, name, size = 48 }: AvatarProps) {
       ) : (
         <Text
           style={{ fontSize: size * 0.36 }}
-          className="text-primary-600 font-bold"
+          className="text-content-secondary font-bold"
         >
           {initials}
         </Text>

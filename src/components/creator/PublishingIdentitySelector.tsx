@@ -62,9 +62,10 @@ export const PublishingIdentitySelector: React.FC = () => {
         Caught in the dark capture, not by any static check: both tokens are
         correct, and only the pairing is wrong. The rule, which the sheet's
         `TabGapNote` also follows: **never pair a fixed palette value with a
-        scheme-aware one.** The surface is semantic and moves; the brand stays
-        on the label, where a fixed value against a moving surface is the safe
-        direction. Its amber edge went in Wave 2g: one edge for every card.
+        scheme-aware one.** The surface is semantic and moves, and so do the
+        words on it. Its amber edge went in Wave 2g: one edge for every card.
+        Its amber label went in Wave 3b: an eyebrow is muted, and amber is for
+        the one primary action (OD-2).
       */}
       <Card
         padding="none"
@@ -77,7 +78,7 @@ export const PublishingIdentitySelector: React.FC = () => {
           <Image source={{ uri: activeIdentity.avatar }} className="w-6 h-6 rounded-full mr-2 bg-surface-muted" />
           <View className="flex-1">
             <Text
-              style={{ color: tokens.color.text.brand }}
+              style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-wider"
             >
               Publishing As
@@ -133,7 +134,7 @@ export const PublishingIdentitySelector: React.FC = () => {
                   </View>
                 )}
                 {identity.badgeText && (
-                  <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
+                  <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
                     {identity.badgeText}
                   </Text>
                 )}

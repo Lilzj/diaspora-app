@@ -208,9 +208,11 @@ export function CreatorProgressBar({
             {progress.current.toLocaleString()} of {progress.target.toLocaleString()}
             {progress.unit ? ` ${progress.unit}` : ''}
           </Text>
+          {/* The bar carries the colour; the figure is words, as "N of M" is. A card
+              showed amber three ways, bar, figure and reward (VI-060). */}
           <Text
-            style={{ fontVariant: ['tabular-nums'] }}
-            className={`text-[11px] font-bold ${STATUS_TEXT[tone]}`}
+            style={{ color: tokens.color.text.secondary, fontVariant: ['tabular-nums'] }}
+            className="text-[11px] font-bold"
           >
             {Math.round(percentage)}%
           </Text>
@@ -335,11 +337,14 @@ function RequirementRow({
           </Text>
         ) : null}
 
+        {/* Outlined: a row's step, never the screen's one primary action. Four rows
+            each drew a solid amber pill for the same action (VI-060). */}
         {hasAction ? (
           <Button
             label={requirement.actionLabel ?? 'Open'}
             accessibilityLabel={`${requirement.actionLabel ?? 'Open'}: ${requirement.label}`}
             onPress={() => onAction?.(requirement)}
+            variant="outline"
             size="sm"
             fullWidth={false}
             className="self-start mt-2"
@@ -392,13 +397,13 @@ export function CreatorSection({
               {title}
             </Text>
             {typeof count === 'number' && count > 0 ? (
+              /* A count is inverse, as QuickAction's is: amber is for actions (OD-2). */
               <View
-                style={{ backgroundColor: tokens.color.primary[500] }}
-                className="ml-2 min-w-5 h-5 rounded-full items-center justify-center px-1.5"
+                className="ml-2 min-w-5 h-5 rounded-full items-center justify-center px-1.5 bg-surface-inverse"
                 accessible
                 accessibilityLabel={`${count} ${count === 1 ? 'item' : 'items'}`}
               >
-                <Text className="text-white text-[11px] font-bold">{count}</Text>
+                <Text className="text-content-inverse text-[11px] font-bold">{count}</Text>
               </View>
             ) : null}
           </View>
@@ -472,13 +477,11 @@ export function QuickAction({
   icon,
   label,
   onPress,
-  tone = 'neutral',
   badge,
 }: {
   icon: string;
   label: string;
   onPress: () => void;
-  tone?: StatusTone;
   badge?: number;
 }) {
   const { tokens } = useTheme();
@@ -491,9 +494,11 @@ export function QuickAction({
       accessibilityLabel={badge ? `${label}. ${badge} waiting.` : label}
       onPress={onPress}
     >
-      {/* Decoration: a neutral disc, the tone in the icon (Wave 2i). */}
+      {/* A shortcut, not a status: a neutral disc and a neutral icon. Each tile took a
+          status tone, green for Revenue and blue for Invite, which told a creator
+          nothing (Wave 3b). */}
       <View className="w-10 h-10 rounded-full items-center justify-center mb-2 bg-surface-muted">
-        <Icon name={icon as IconName} size="xs" tone={STATUS_ICON_TONE[tone]} />
+        <Icon name={icon as IconName} size="xs" tone="secondary" />
       </View>
 
       <Text
@@ -504,12 +509,10 @@ export function QuickAction({
         {label}
       </Text>
 
+      {/* A count is inverse, as a selected chip is (OD-7): amber is for actions. */}
       {badge && badge > 0 ? (
-        <View
-          style={{ backgroundColor: tokens.color.primary[500] }}
-          className="absolute top-2 right-2 min-w-4 h-4 rounded-full items-center justify-center px-1"
-        >
-          <Text className="text-white text-[11px] font-bold">{badge}</Text>
+        <View className="absolute top-2 right-2 min-w-4 h-4 rounded-full items-center justify-center px-1 bg-surface-inverse">
+          <Text className="text-content-inverse text-[11px] font-bold">{badge}</Text>
         </View>
       ) : null}
     </Card>

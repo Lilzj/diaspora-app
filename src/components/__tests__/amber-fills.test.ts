@@ -195,16 +195,12 @@ const NOT_SELECTION: Allowance[] = [
   { file: 'app/contributor/[id].tsx', match: 'guide.isFeatured', reason: 'A "featured" tag: tags and status pills are a later Wave 2 PR.' },
   { file: 'components/guides/GuideResultCard.tsx', match: 'guide.isFeatured', reason: 'A "featured" tag: tags and status pills are a later Wave 2 PR.' },
   { file: 'app/guide/[id].tsx', match: 'isCommunityGuide', reason: 'A "community guide" tag: tags and status pills are a later Wave 2 PR.' },
-  { file: 'components/creator-economy/CreatorPrimitives.tsx', match: 'badge && badge > 0', reason: 'A count badge: badges and status pills are a later Wave 2 PR.' },
-  { file: 'components/creator/organization/RolesTab.tsx', match: 'isMine', reason: 'A "You" tag: tags and status pills are a later Wave 2 PR.' },
   { file: 'components/NotificationItem.tsx', match: '!isRead', reason: 'The unread dot: notification rows are Wave 3 (VI-067).' },
   { file: 'components/conversation/ConversationCard.tsx', match: 'hasUnread', reason: 'An unread count badge: badges and status pills are a later Wave 2 PR.' },
   { file: 'components/conversation/MessageBubble.tsx', match: 'isCurrentUser', reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/financial/WalletBalance.tsx', match: 'isDark', reason: 'The wallet card changes identity between themes: Wave 3 (VI-078).' },
   { file: 'components/maps/MapResultList.tsx', match: 'marker.badge', reason: 'A result’s figure (a price, a job type, a date) in amber text: figures take one colour in Wave 3 (VI-076).' },
-  { file: 'components/creator/ContentCard.tsx', match: 'item.price || item.salaryRange', reason: 'A price or salary in amber text: money takes one colour in Wave 3 (VI-076).' },
-  { file: 'components/creator/PublishingIdentitySelector.tsx', match: 'identity.badgeText', reason: 'An identity badge: tags and status pills are a later Wave 2 PR.' },
   { file: 'components/monetization/PlanCard.tsx', match: 'isNew', reason: 'A "NEW" tag on each added feature: the Plans screen is Wave 3 (VI-053).' },
 ];
 

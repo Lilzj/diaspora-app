@@ -57,9 +57,10 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
         <Text style={{ color: tokens.color.text.primary }} className="text-lg font-bold">
           {reputation.tierLabel}
         </Text>
+        {/* Reputation, not money: ink, as the Trust Center draws points. It was amber, which is for actions (OD-2). */}
         {reputation.score !== null && reputation.score !== undefined ? (
           <Text
-            style={{ color: tokens.color.text.brand, fontVariant: ['tabular-nums'] }}
+            style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
             className="text-sm font-bold"
           >
             {reputation.score.toLocaleString()} points

@@ -173,7 +173,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
             <View
               style={{
                 backgroundColor: tokens.color.neutral[100],
-                borderColor: tokens.color.primary[500],
+                borderColor: tokens.color.border.default,
               }}
               className="w-8 h-8 rounded-full border items-center justify-center mr-3"
             >

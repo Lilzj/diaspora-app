@@ -342,7 +342,7 @@ function MemberCard({
           style={{ backgroundColor: tokens.color.neutral[100] }}
           className="w-9 h-9 rounded-full items-center justify-center mr-3"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[12px] font-bold">
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[12px] font-bold">
             {member.displayName.slice(0, 2).toUpperCase()}
           </Text>
         </View>

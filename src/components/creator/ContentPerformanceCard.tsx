@@ -14,6 +14,7 @@ import { formatCount } from '@/lib/domain/creator-economy';
 import { formatRelativeTime } from '@/utils/format';
 import type { CreatorContentPerformance } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 
 /**
  * One of the member's items, with its figures.
@@ -72,18 +73,7 @@ export function ContentPerformanceCard({
         </View>
 
         {item.isSponsored ? (
-          <View
-            style={{ backgroundColor: tokens.color.neutral[100] }}
-            className="flex-row items-center rounded-full px-2 py-0.5"
-          >
-            <Icon name="megaphone" size="xs" tone="secondary" />
-            <Text
-              style={{ color: tokens.color.primary[600] }}
-              className="text-[11px] font-bold uppercase tracking-widest ml-1"
-            >
-              Sponsored
-            </Text>
-          </View>
+          <StatusPill tone="neutral" label="Sponsored" icon="megaphone" size="sm" accessible={false} />
         ) : null}
 
         {route ? (
@@ -120,7 +110,7 @@ export function ContentPerformanceCard({
               Earned
             </Text>
             <Text
-              style={{ color: tokens.color.success.default, fontVariant: ['tabular-nums'] }}
+              style={{ color: tokens.color.money, fontVariant: ['tabular-nums'] }}
               className="text-[15px] font-bold"
             >
               {item.revenue.symbol ?? ''}
