@@ -66,6 +66,7 @@ import type { IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * The content-type chips above "Your content", with the words a member reads.
@@ -142,13 +143,13 @@ export default function CreatorAnalyticsScreen() {
   // One item's row. Stable, so the list redraws a row only when its item changes.
   const renderContent = useCallback(
     ({ item }: ListRenderItemInfo<CreatorContentPerformance>) => (
-      <View className="px-5">
+      <Gutter>
         <ContentPerformanceCard
           item={item}
           route={itemAnalyticsRoute(String(item.contentType), item.contentId)}
           onOpen={openContent}
         />
-      </View>
+      </Gutter>
     ),
     [openContent]
   );
@@ -187,22 +188,22 @@ export default function CreatorAnalyticsScreen() {
         isRefreshing,
       }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <PeriodSelector range={range} onChange={changePeriod} />
-        </View>
+        </Gutter>
       }
       list={{
         data: content.isLoading ? NO_CONTENT : content.items,
         keyExtractor: (item) => item.contentId,
         renderItem: renderContent,
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               loading={content.isLoading}
               loadingLabel="Loading your content"
@@ -217,10 +218,10 @@ export default function CreatorAnalyticsScreen() {
                 action: { label: 'Write a guide', onPress: () => router.push('/guide/create') },
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {/* "Your content" closes here: its next page, then the section's own margin. */}
             <View className="mb-6">
               {content.hasNextPage && content.items.length > 0 && !content.isLoading ? (
@@ -284,13 +285,13 @@ export default function CreatorAnalyticsScreen() {
                 {summary.freshnessNote} Last recalculated {formatRelativeTime(summary.generatedAt)}.
               </Text>
             ) : null}
-          </View>
+          </Gutter>
         ),
       }}
     >
       {/* Above the rows. "Your content" closes below its rows, so the section's
           own bottom margin is taken back here and the footer draws it. */}
-      <View className="px-5 pt-5 -mb-6">
+      <Gutter className="pt-5 -mb-6">
         {analytics.isFetching && !analytics.isLoading ? (
           <View className="flex-row items-center justify-center pb-3">
             <ActivityIndicator size="small" color={tokens.color.primary[500]} />
@@ -417,7 +418,7 @@ export default function CreatorAnalyticsScreen() {
             ))}
           </ScrollView>
         </CreatorSection>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

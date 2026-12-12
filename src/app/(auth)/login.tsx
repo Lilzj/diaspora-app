@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Sign in with an email address and a password.
@@ -171,7 +172,7 @@ export default function LoginScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6 pt-5">
+        <Gutter className="pt-5">
           {/* Without this the member meets a sign-in screen with no idea why. */}
           {signOutReason === 'inactivity' ? (
             <Card variant="inset" className="mb-6" accessibilityRole="alert">
@@ -267,9 +268,9 @@ export default function LoginScreen() {
               ) : null}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           <Button
             label={isPaused ? `Try again in ${clock(secondsLeft)}` : 'Sign in'}
             isLoading={isLoading}
@@ -284,7 +285,7 @@ export default function LoginScreen() {
               Don't have an account? <Text className="font-bold text-primary-500">Sign up</Text>
             </Text>
           </TouchableOpacity>
-        </View>
+        </Gutter>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

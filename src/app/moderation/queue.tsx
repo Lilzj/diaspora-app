@@ -65,6 +65,7 @@ import { humanise, relativeTime } from '@/components/community-social';
 import { useModerationQueue } from '@/hooks/community-social';
 import { queueRowLastReportedAt, queueRowReasons } from '@/lib/api/community-social-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
 
 /** The literal the server sends for content that has already gone. */
@@ -75,6 +76,7 @@ const REMOVED_TITLE = '(removed)';
 export default function ModerationQueueScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const queue = useModerationQueue();
   return (
@@ -82,8 +84,8 @@ export default function ModerationQueueScreen() {
       <ScreenHeader title="Moderator queue" />
 
       <ScrollEndScrollView
-        className="flex-1 p-6"
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        className="flex-1 py-6"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={queue.refresh} />}
       >
         <ListState

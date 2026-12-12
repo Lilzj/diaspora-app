@@ -48,6 +48,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { useAuthStore } from '@/store/auth';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /** The server's own ceiling on a headline (`JobLimits.MaxHeadline`). */
 const HEADLINE_MAX_LENGTH = 200;
@@ -188,10 +189,10 @@ export default function CandidateProfileScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Work profile" />
-        <View className="px-5 pt-6">
+        <Gutter className="pt-6">
           <Text className="text-sm text-content-muted mb-4">{loadError}</Text>
           <Button label="Try again" onPress={refresh} />
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -206,7 +207,7 @@ export default function CandidateProfileScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="px-5 pt-4">
+        <Gutter className="pt-4">
           <Card variant="inset" className="mb-5">
             <Text className="text-xs font-bold text-info-default leading-relaxed">
               You can apply for jobs without filling this in. Employers see your name and whether
@@ -285,13 +286,13 @@ export default function CandidateProfileScreen() {
           ) : null}
 
           <Button label="Save" className="mt-4" isLoading={isSaving} onPress={onSave} />
-        </View>
+        </Gutter>
 
         {/* Its own section because it is its own route, and its own decision.
             Hidden until a profile exists: the server answers `jobs.not-candidate`
             for a visibility change with nothing to change. */}
         {hasProfile ? (
-          <View className="px-5 pt-8">
+          <Gutter className="pt-8">
             <Text className="text-sm font-bold uppercase tracking-widest text-content-strong mb-1">
               Who can find you
             </Text>
@@ -312,7 +313,7 @@ export default function CandidateProfileScreen() {
                 className="mb-2"
               />
             ))}
-          </View>
+          </Gutter>
         ) : null}
       </ScrollView>
     </View>

@@ -9,8 +9,10 @@ import { allCountries } from '@/lib/reference/countries';
 import { detectCountry, setSimulatedCountry } from '@/lib/location/detect-country';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function EligibilityErrorScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -115,7 +117,7 @@ export default function EligibilityErrorScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface-card justify-between">
-      <ScrollView className="flex-1 p-6" contentContainerStyle={{ justifyContent: 'center', minHeight: '90%', paddingBottom: bottomInset }}>
+      <ScrollView className="flex-1 py-6" contentContainerStyle={{ justifyContent: 'center', minHeight: '90%', paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <View className="items-center mb-8">
           <View className="w-24 h-24 rounded-full bg-surface-muted items-center justify-center mb-6">
             <Icon name="warning-outline" size="xl" tone="warning" />

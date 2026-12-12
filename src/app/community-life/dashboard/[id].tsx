@@ -32,6 +32,7 @@ import {
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { IconName } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 interface DashboardLink {
   key: string;
@@ -192,7 +193,7 @@ export default function OrganizationDashboardScreen() {
         <View>
           {/* Overview — the first paint, and only the first paint */}
           <Section title="Overview" subtitle="Updated periodically, not live">
-            <View className="px-5 flex-row flex-wrap" style={{ gap: 10 }}>
+            <Gutter className="flex-row flex-wrap" style={{ gap: 10 }}>
               {dashboard.metrics.map((metric) => (
                 <View key={metric.key} style={{ width: '47%' }}>
                   <Stat
@@ -204,12 +205,12 @@ export default function OrganizationDashboardScreen() {
                   />
                 </View>
               ))}
-            </View>
+            </Gutter>
           </Section>
 
           {/* Quick actions, permission-gated */}
           <Section title="Manage">
-            <View className="px-5">
+            <Gutter>
               {permitted.length === 0 ? (
                 <InlineRefusal
                   icon="lock-closed-outline"
@@ -241,12 +242,12 @@ export default function OrganizationDashboardScreen() {
                   ))}
                 </ListGroup>
               )}
-            </View>
+            </Gutter>
           </Section>
 
           {/* What the counts say, so a member knows the state without tapping */}
           <Section title="At a glance">
-            <View className="px-5">
+            <Gutter>
               <Card>
                 {/*
                   An em dash where the server did not count it, and a number
@@ -292,16 +293,16 @@ export default function OrganizationDashboardScreen() {
                   );
                 })}
               </Card>
-            </View>
+            </Gutter>
           </Section>
 
           {!capabilities.canViewFinancials ? (
-            <View className="px-5 mt-4">
+            <Gutter className="mt-4">
               <InlineRefusal
                 icon="lock-closed-outline"
                 reason="Financial figures are limited to Owners and Treasurers. Ask an administrator if you need them."
               />
-            </View>
+            </Gutter>
           ) : null}
         </View>
       )}

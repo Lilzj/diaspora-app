@@ -76,6 +76,7 @@ import { useSavedStore } from '@/store/saved';
 import type { JobDetailLineResponse, JobResponse } from '@/types/jobs-hiring';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** Statuses a promotion could still send anybody to. */
 const PROMOTABLE = new Set<JobResponse['status']>(['Published', 'Open', 'ReceivingApplications', 'Interviewing', 'OfferMade']);
@@ -104,6 +105,7 @@ export default function JobDetailScreen() {
   // Above the early returns, like every hook here: the order may not change.
   const interest = useExpressInterest(job);
   const refreshControl = useRefreshControl(refresh);
+  const gutter = useScreenGutter();
 
   // Only for the category's name. The catalogue is shared with Post a job, and a
   // page that cannot reach it prints the key made readable instead.
@@ -402,9 +404,10 @@ export default function JobDetailScreen() {
         ]}
       />
 
-      <ScrollEndScrollView refreshControl={refreshControl} className="flex-1" showsVerticalScrollIndicator={false} activeTab="discover">
+      <ScrollEndScrollView refreshControl={refreshControl} className="flex-1" showsVerticalScrollIndicator={false} activeTab="discover"
+        contentContainerStyle={{ paddingHorizontal: gutter }}>
         {/* The job at a glance. */}
-        <Card padding="lg" className="mx-4 mt-4">
+        <Card padding="lg" className="mt-4">
           <View className="flex-row items-center justify-between gap-3">
             <Text className="flex-1 text-[11px] font-bold uppercase tracking-widest text-content-tertiary" numberOfLines={1}>
               {[JOB_TYPE_LABELS[job.jobType] ?? job.jobType, category].filter(Boolean).join(' · ')}
@@ -462,14 +465,12 @@ export default function JobDetailScreen() {
 
         {/* Why it cannot be applied to, when it cannot. */}
         {standing.explanation && standing.tone !== 'open' ? (
-          <Notice title={standing.label} className="mx-4 mt-3">
-            {standing.explanation}
-          </Notice>
+          <Notice title={standing.label} className="mt-3">{standing.explanation}</Notice>
         ) : null}
 
         {/* The owner's view: the employer's team, the server's answer. */}
         {onTeam ? (
-          <Card className="mx-4 mt-3">
+          <Card className="mt-3">
             <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your job</Text>
             <Text className="text-sm text-content-secondary mt-1">You manage this job for {job.employer.displayName}.</Text>
 
@@ -517,7 +518,7 @@ export default function JobDetailScreen() {
         {/* Staff on somebody else's job: no buttons. Acting on a member's job
             needs the reports behind it and a reason, which the console asks for. */}
         {staffOnly ? (
-          <Card className="mx-4 mt-3">
+          <Card className="mt-3">
             <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Diaspora staff</Text>
             <Text className="text-sm text-content-secondary mt-1 leading-relaxed">
               This job is {job.employer.displayName}&apos;s. Reports about it are handled in the staff console,
@@ -527,9 +528,7 @@ export default function JobDetailScreen() {
         ) : null}
 
         {onTeam && PROMOTABLE.has(job.status) ? (
-          <View className="mx-4 mt-3">
-            <PromoteEntry target="job" subjectId={job.jobId} title={job.title} isOwner />
-          </View>
+          <View className="mt-3"><PromoteEntry target="job" subjectId={job.jobId} title={job.title} isOwner /></View>
         ) : null}
 
         <Section title="About this job">
@@ -634,7 +633,7 @@ export default function JobDetailScreen() {
 
         {/* A simple job: "I'm interested", which messages the poster. No CV, no profile. */}
         {isSimple && applyState.kind !== 'manage' ? (
-          <Card className="mx-4 mt-3">
+          <Card className="mt-3">
             {applyState.kind === 'applied' ? (
               <>
                 <Text className="text-base font-bold text-content-primary">You said you are interested</Text>
@@ -671,7 +670,7 @@ export default function JobDetailScreen() {
 
         {/* Applying — or why not. The employer's team sees none of it. */}
         {!isSimple && applyState.kind !== 'manage' ? (
-          <Card className="mx-4 mt-3">
+          <Card className="mt-3">
             {applyState.kind === 'applied' ? (
               <>
                 <Text className="text-base font-bold text-content-primary">You have applied to this job</Text>
@@ -731,7 +730,7 @@ export default function JobDetailScreen() {
         ) : null}
 
         {similarJobs.length > 0 ? (
-          <View className="px-4 pb-10">
+          <View className="pb-10">
             <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">Similar jobs</Text>
             {similarJobs.map((item) => (
               // `JobCard` reads the wire card shape first; see its header.
@@ -766,7 +765,7 @@ function StandingPill({ standing }: { standing: JobStanding }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Card className="mx-4 mt-3">
+    <Card className="mt-3">
       <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary mb-3">{title}</Text>
       {children}
     </Card>

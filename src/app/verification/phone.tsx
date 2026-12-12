@@ -41,10 +41,12 @@ import { isIntegrationError } from '@/lib/integrations/errors';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
 import { IntegrationErrorNotice, IntegrationGapNotice } from '@/components/integrations';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 type Step = 'display' | 'request' | 'verify';
 
 export default function PhoneVerificationScreen() {
+  const gutter = useScreenGutter();
   const currentPhone = useAuthStore((state) => state.user?.phone ?? null);
 
   const [phoneNumber, setPhoneNumber] = useState(currentPhone ?? '');
@@ -141,7 +143,7 @@ export default function PhoneVerificationScreen() {
       {/* A plain ScrollView is not enough on Android 15+: the window never
           resizes for the keyboard, so the viewport stays full height and the
           bottom of the form sits behind the IME with nothing to scroll. */}
-      <KeyboardAwareScrollView className="flex-1 p-6" contentContainerStyle={{ paddingBottom: 40 }}>
+      <KeyboardAwareScrollView className="flex-1 py-6" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 40 }}>
         {step === 'display' ? (
           <View>
             <Text className="text-sm text-content-muted leading-relaxed mb-6">

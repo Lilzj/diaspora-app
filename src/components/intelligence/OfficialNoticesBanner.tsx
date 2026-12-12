@@ -17,6 +17,7 @@ import { router } from 'expo-router';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import { useOfficialNotices } from '@/hooks/country-intelligence';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /** How many notices Home shows before "See all". */
 export const HOME_NOTICE_LIMIT = 2;
@@ -40,7 +41,7 @@ export function OfficialNoticesBanner({
   if (notices.length === 0) return null;
 
   return (
-    <View className="px-6 mb-4" accessibilityRole="summary">
+    <Gutter className="mb-4" accessibilityRole="summary">
       <View className="flex-row items-center justify-between mb-2">
         <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
           Official notices · {countryName}
@@ -77,6 +78,6 @@ export function OfficialNoticesBanner({
           />
         </Card>
       ))}
-    </View>
+    </Gutter>
   );
 }

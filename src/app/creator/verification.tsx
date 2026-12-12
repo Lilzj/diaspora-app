@@ -54,6 +54,7 @@ import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice, NoticeText } from '@/components/Notice';
+import { Gutter } from '@/components/layout/gutter';
 
 const APPEAL_MINIMUM = 20;
 
@@ -194,7 +195,7 @@ export default function CreatorVerificationScreen() {
       }
     >
       {verification && presentation ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           {/* ── Where it is ──────────────────────────────────────────────── */}
           <CreatorCard style={{ marginBottom: 20 }}>
             <View className="flex-row items-start">
@@ -440,7 +441,7 @@ export default function CreatorVerificationScreen() {
               />
             </ListGroup>
           ) : null}
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

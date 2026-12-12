@@ -9,6 +9,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { usePresenceStore } from '@/store/presence';
 import { Icon, type IconName } from '@/components/Icon';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { OnlineIndicator } from './OnlineIndicator';
 import { ReadReceipt } from './ReadReceipt';
 import type { Conversation } from '@/types/conversation';
@@ -58,6 +59,8 @@ function formatTime(isoDate: string): string {
 
 export function ConversationCard({ conversation, onLongPress }: Props) {
   const { getStatusLabel } = usePresenceStore();
+  // The row spans the inbox; its content sits on the screen gutter.
+  const gutter = useScreenGutter();
   const other = conversation.participants.find((p) => !p.isCurrentUser);
 
   const hasUnread = conversation.unreadCount > 0;
@@ -83,7 +86,8 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
       onPress={() => router.push(`/conversation/${conversation.conversationId}`)}
       onLongPress={() => onLongPress?.(conversation)}
       activeOpacity={0.7}
-      className="bg-surface-card px-4 py-3.5 flex-row items-center border-b border-faint"
+      className="bg-surface-card py-3.5 flex-row items-center border-b border-faint"
+      style={{ paddingHorizontal: gutter }}
     >
       {/* Avatar */}
       <View className="relative mr-3">

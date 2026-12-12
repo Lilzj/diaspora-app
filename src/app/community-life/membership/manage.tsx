@@ -57,6 +57,7 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function MembershipManageScreen() {
   const { showAlert } = useNotification();
@@ -223,40 +224,42 @@ export default function MembershipManageScreen() {
           onAction={() => router.replace('/community-life/membership')}
         />
       ) : (
-        <View className="px-5 pt-4">
-          {justApplied === '1' ? (
-            <View className="mb-4">
-              <InlineRefusal
-                icon="checkmark-circle-outline"
-                reason={
-                  membership.status === 'Pending'
-                    ? 'Your application has been sent. The organisation will let you know — you will get a notification either way.'
-                    : membership.status === 'Active'
-                      ? 'You are in. Welcome to the community.'
-                      : 'Your application is in. There is one more step below.'
-                }
-              />
-            </View>
-          ) : null}
+        <>
+          <Gutter className="pt-4">
+            {justApplied === '1' ? (
+              <View className="mb-4">
+                <InlineRefusal
+                  icon="checkmark-circle-outline"
+                  reason={
+                    membership.status === 'Pending'
+                      ? 'Your application has been sent. The organisation will let you know — you will get a notification either way.'
+                      : membership.status === 'Active'
+                        ? 'You are in. Welcome to the community.'
+                        : 'Your application is in. There is one more step below.'
+                  }
+                />
+              </View>
+            ) : null}
 
-          <CommunityStatusPanel
-            state={state}
-            extra={membership.decisionReason ?? undefined}
-          />
+            <CommunityStatusPanel
+              state={state}
+              extra={membership.decisionReason ?? undefined}
+            />
 
-          {/* A failed payment is an outcome, rendered as one. */}
-          {paymentOutcome === 'failed' ? (
-            <View className="mt-3">
-              <InlineRefusal
-                icon="card-outline"
-                reason="That payment did not go through, and you have not been charged. You can try again — nothing about your application has changed."
-              />
-            </View>
-          ) : null}
+            {/* A failed payment is an outcome, rendered as one. */}
+            {paymentOutcome === 'failed' ? (
+              <View className="mt-3">
+                <InlineRefusal
+                  icon="card-outline"
+                  reason="That payment did not go through, and you have not been charged. You can try again — nothing about your application has changed."
+                />
+              </View>
+            ) : null}
+          </Gutter>
 
           {/* Membership facts */}
-          <Section title="Details" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Details">
+            <Gutter>
               <Card>
                 <DetailRow label="Community" icon="business-outline" value={membership.organizationName} />
                 <DetailRow label="Tier" icon="pricetag-outline" value={membership.tierName} />
@@ -313,13 +316,13 @@ export default function MembershipManageScreen() {
                   />
                 ) : null}
               </Card>
-            </View>
+            </Gutter>
           </Section>
 
           {/* Receipt — B15's reference, not one composed here */}
           {membership.payment ? (
-            <Section title="Payment" style={{ marginHorizontal: -20 }}>
-              <View className="px-5">
+            <Section title="Payment">
+              <Gutter>
                 <Card>
                   <DetailRow
                     label="Status"
@@ -373,7 +376,7 @@ export default function MembershipManageScreen() {
                     />
                   </View>
                 ) : null}
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
@@ -386,9 +389,8 @@ export default function MembershipManageScreen() {
                   ? undefined
                   : 'Paused until your membership is active'
               }
-              style={{ marginHorizontal: -20 }}
             >
-              <View className="px-5">
+              <Gutter>
                 <Card style={{ opacity: membershipGrantsBenefits(membership.status) ? 1 : 0.55 }}>
                   {membership.benefits.map((benefit) => (
                     <View key={benefit.id} className="flex-row items-start py-2">
@@ -411,14 +413,14 @@ export default function MembershipManageScreen() {
                     </View>
                   ))}
                 </Card>
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
           {/* History — the audit trail */}
           {membership.history.length > 0 ? (
-            <Section title="History" style={{ marginHorizontal: -20 }}>
-              <View className="px-5">
+            <Section title="History">
+              <Gutter>
                 <Card>
                   {membership.history
                     .slice()
@@ -456,33 +458,35 @@ export default function MembershipManageScreen() {
                       </View>
                     ))}
                 </Card>
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
-          {showCancel ? (
-            <View className="mt-6">
+          <Gutter>
+            {showCancel ? (
+              <View className="mt-6">
+                <SecondaryButton
+                  label={
+                    membership.status === 'Pending' || membership.status === 'Draft'
+                      ? 'Withdraw application'
+                      : 'Cancel membership'
+                  }
+                  icon="close-circle-outline"
+                  disabled={cancel.isPending}
+                  onPress={onCancel}
+                />
+              </View>
+            ) : null}
+
+            <View className="mt-3">
               <SecondaryButton
-                label={
-                  membership.status === 'Pending' || membership.status === 'Draft'
-                    ? 'Withdraw application'
-                    : 'Cancel membership'
-                }
-                icon="close-circle-outline"
-                disabled={cancel.isPending}
-                onPress={onCancel}
+                label="View the community"
+                icon="business-outline"
+                onPress={() => router.push(`/community-life/org/${membership.organizationId}` as never)}
               />
             </View>
-          ) : null}
-
-          <View className="mt-3">
-            <SecondaryButton
-              label="View the community"
-              icon="business-outline"
-              onPress={() => router.push(`/community-life/org/${membership.organizationId}` as never)}
-            />
-          </View>
-        </View>
+          </Gutter>
+        </>
       )}
     </CommunityScreen>
   );

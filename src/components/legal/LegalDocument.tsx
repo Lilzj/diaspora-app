@@ -21,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { useTheme } from '@/design-system';
 
 export interface LegalSection {
@@ -39,6 +40,7 @@ interface LegalDocumentProps {
 
 export function LegalDocument({ title, updated, intro, sections }: LegalDocumentProps) {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
 
   return (
     <SafeAreaView
@@ -48,7 +50,7 @@ export function LegalDocument({ title, updated, intro, sections }: LegalDocument
     >
       <ScreenHeader title={title} showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 20 }}>
         <Text
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold uppercase tracking-widest"

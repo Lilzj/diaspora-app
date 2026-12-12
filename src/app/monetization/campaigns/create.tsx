@@ -74,6 +74,7 @@ import type {
 } from '@/types/monetization-gaps';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 // ── There is no placement step ─────────────────────────────────────────────
 //
@@ -111,6 +112,7 @@ const EMPTY_AUDIENCE: CampaignAudience = {
 };
 
 export default function CreateCampaignScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -318,7 +320,7 @@ export default function CreateCampaignScreen() {
   if (!gapsEnabled) {
     return (
       <Shell step={null}>
-        <ScrollView contentContainerStyle={{ padding: 20 }}>
+        <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter }}>
           <MonetizationGapNotice gapKey="campaigns" />
         </ScrollView>
       </Shell>
@@ -336,7 +338,7 @@ export default function CreateCampaignScreen() {
   return (
     <Shell step={index}>
       <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
         {index === 0 ? <MonetizationGapNotice gapKey="campaigns" compact /> : null}
@@ -461,9 +463,10 @@ export default function CreateCampaignScreen() {
           style={{
             color: tokens.color.text.placeholder,
             backgroundColor: tokens.color.surface.card,
+            paddingHorizontal: gutter,
             paddingBottom: insets.bottom + 8,
           }}
-          className="text-[11px] font-semibold text-center px-5"
+          className="text-[11px] font-semibold text-center"
         >
           {blockedBy.hint ?? blockedBy.message}
         </Text>

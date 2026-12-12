@@ -63,6 +63,7 @@ import {
   updateMarketplaceListing,
   type MarketplaceListingForEdit,
 } from '@/lib/api/marketplace-listings-api';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** `ProductCondition`, by its wire name, in the words a seller uses. */
 const CONDITIONS: { value: string; label: string }[] = [
@@ -148,6 +149,7 @@ function ToggleRow({
 }
 
 export default function EditMarketplaceListingScreen() {
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const listingId = String(id ?? '');
   const queryClient = useQueryClient();
@@ -359,7 +361,7 @@ export default function EditMarketplaceListingScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
-        <View className="flex-1 items-center justify-center px-8">
+        <Gutter className="flex-1 items-center justify-center">
           <Text className="text-base font-bold text-content-strong text-center mb-2">
             This listing could not be loaded
           </Text>
@@ -367,7 +369,7 @@ export default function EditMarketplaceListingScreen() {
             {problemDetail(query.error) ?? 'Please check your connection and try again.'}
           </Text>
           <Button label="Try again" variant="outline" onPress={() => void query.refetch()} />
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -376,14 +378,14 @@ export default function EditMarketplaceListingScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
-        <View className="flex-1 items-center justify-center px-8">
+        <Gutter className="flex-1 items-center justify-center">
           <Text className="text-base font-bold text-content-strong text-center mb-2">
             You can only edit your own listing
           </Text>
           <Text className="text-sm text-content-muted text-center">
             This listing belongs to another member.
           </Text>
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -394,7 +396,7 @@ export default function EditMarketplaceListingScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit listing" showBack onBack={() => backOr(`/marketplace/${listingId}`)} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-        <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+        <ScrollView className="flex-1" contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
           <Input
             label="Title"
             value={form.title}

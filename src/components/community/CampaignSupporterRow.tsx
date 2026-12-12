@@ -13,6 +13,7 @@ import { Icon } from '@/components/Icon';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
 import { AmountDisplay } from '@/components/financial';
+import { Gutter } from '@/components/layout/gutter';
 import type { CampaignSupporter } from '@/types/community-advanced';
 
 /** One supporter: who, what they said, and what they gave where they chose to show it. */
@@ -67,9 +68,9 @@ export function CampaignSupporterRow({ supporter }: { supporter: CampaignSupport
 /** The supporter list's rows. Module-level, so the list keeps a row until its supporter changes. */
 export function renderCampaignSupporter({ item }: ListRenderItemInfo<CampaignSupporter>) {
   return (
-    <View className="px-5">
+    <Gutter>
       <CampaignSupporterRow supporter={item} />
-    </View>
+    </Gutter>
   );
 }
 

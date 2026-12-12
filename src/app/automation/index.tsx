@@ -69,6 +69,7 @@ import {
   type AutomationOwnerKind,
 } from '@/types/automation';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const TABS: { value: AutomationFilterTab; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -79,6 +80,7 @@ const TABS: { value: AutomationFilterTab; label: string }[] = [
 ];
 
 export default function AutomationCenterScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
 
   // The CTA floats over the list, so the list has to end above it. Measuring it
@@ -158,7 +160,7 @@ export default function AutomationCenterScreen() {
         ]}
       />
 
-      <View className="px-4">
+      <Gutter>
         <View className="mt-2">
           <ScopePicker scopes={kinds} selected={ownerKind} onSelect={setOwnerKind} compact />
         </View>
@@ -175,14 +177,14 @@ export default function AutomationCenterScreen() {
         />
 
         <TabBar tab={tab} onChange={setTab} />
-      </View>
+      </Gutter>
 
       <ListState
         loading={isLoading}
         loadingLabel="Loading automations"
         error={
           error && automations.length === 0 ? (
-            <ScrollView className="flex-1 px-4 pt-2" contentContainerStyle={{ paddingBottom: bottomInset }}>
+            <ScrollView className="flex-1 pt-2" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
               {/* A gap and a network failure read very differently here, and
                   `blame` is what makes the difference visible: a platform gap gets
                   no retry button, because pressing it would fail identically for
@@ -224,7 +226,7 @@ export default function AutomationCenterScreen() {
           // scrolls rather than waits, and pages arrive twenty at a time.
           onEndReached={hasMore ? loadMore : undefined}
           onEndReachedThreshold={0.5}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
           refreshControl={refreshControl}
           ListEmptyComponent={<EmptyForTab tab={tab} onClearFilter={() => setTab('all')} />}
           ListFooterComponent={

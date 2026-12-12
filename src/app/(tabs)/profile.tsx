@@ -11,6 +11,7 @@ import { ReputationBadge } from '@/components/ReputationBadge';
 import { StatusPill } from '@/components/StatusPill';
 import { useExploreStore } from '@/store/explore';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuthStore();
@@ -60,7 +61,7 @@ export default function ProfileScreen() {
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         {/* Core Identity Panel */}
-        <View className="bg-surface-card p-6 border-b border-faint items-center">
+        <Gutter className="bg-surface-card py-6 border-b border-faint items-center">
           {/* ── Three invented values, on the screen that says who you are ──
             *
             * This block read:
@@ -339,7 +340,7 @@ export default function ProfileScreen() {
             What a profile tab is for is above: who you are, and the way in
             to each surface that owns your work.
           */}
-        </View>
+        </Gutter>
 
         <View className="h-8" />
       </ScrollView>

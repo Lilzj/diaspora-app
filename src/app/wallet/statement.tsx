@@ -36,6 +36,7 @@ import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { LedgerEntry, Wallet } from '@/types/financial';
 import { fixedColours } from '@/design-system/tokens';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const ENTRY_FILTERS: { key: string | undefined; label: string }[] = [
   { key: undefined, label: 'Everything' },
@@ -48,10 +49,11 @@ const ENTRY_FILTERS: { key: string | undefined; label: string }[] = [
 
 /** One entry. Module-level, so the list keeps a row until its entry changes (FARCH-004). */
 function renderEntry({ item }: ListRenderItemInfo<LedgerEntry>) {
-  return <LedgerEntryRow entry={item} />;
+  return <LedgerEntryRow entry={item} spansScreen />;
 }
 
 export default function StatementScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -112,7 +114,7 @@ export default function StatementScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}
+            contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 12, gap: 8 }}
             accessibilityRole="tablist"
           >
             {wallets.map((item) => {
@@ -146,7 +148,7 @@ export default function StatementScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 12, gap: 8 }}
           accessibilityRole="tablist"
         >
           {ENTRY_FILTERS.map((option) => (
@@ -165,7 +167,7 @@ export default function StatementScreen() {
 
       <ListState
         loading={walletLoading || ledger.isLoading}
-        skeleton={<TransactionListSkeleton rows={9} />}
+        skeleton={<TransactionListSkeleton rows={9} spansScreen />}
         // The wallets read failing used to read as "You do not have a wallet yet".
         error={
           walletError && !activeWallet ? (

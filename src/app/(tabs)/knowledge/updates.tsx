@@ -56,6 +56,7 @@ import type { CommunityFeedRanking, CommunityPost } from '@/types/community-soci
 import { router } from 'expo-router';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The store's sort onto the module's ranking.
@@ -71,6 +72,7 @@ function rankingFor(sortBy: 'newest' | 'trending' | 'helpful' | 'updated'): Comm
 }
 
 export default function KnowledgeUpdatesScreen() {
+  const gutter = useScreenGutter();
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
@@ -107,7 +109,7 @@ export default function KnowledgeUpdatesScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       {/* Archive / Expired Toggle */}
-      <View className="flex-row items-center justify-between px-6 py-3 bg-surface-card border-b border-faint">
+      <Gutter className="flex-row items-center justify-between py-3 bg-surface-card border-b border-faint">
         <View className="flex-1 pr-4">
           <Text className="text-xs font-bold text-content-strong">Show Expired Alerts</Text>
           <Text className="text-[11px] text-content-faint mt-0.5">
@@ -119,15 +121,15 @@ export default function KnowledgeUpdatesScreen() {
           onValueChange={toggleShowExpiredUpdates}
           accessibilityLabel="Show Expired Alerts"
         />
-      </View>
+      </Gutter>
 
       {hasInapplicableFilter ? (
-        <View className="px-6 py-2.5 bg-surface-muted border-b border-faint">
+        <Gutter className="py-2.5 bg-surface-muted border-b border-faint">
           <Text className="text-[11px] font-semibold text-content-muted leading-relaxed">
             Community alerts are not searchable and do not use the guide categories, so the filters
             above apply to guides and contributors only.
           </Text>
-        </View>
+        </Gutter>
       ) : null}
 
       {/* Loading, failed and empty through the shared list state (FARCH-007, 27
@@ -156,7 +158,7 @@ export default function KnowledgeUpdatesScreen() {
           // `postId`. `updateId` is the same value under the module's older
           // name, and keying on it would be keying on the same thing twice.
           keyExtractor={(post) => post.postId}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           refreshControl={
             <RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} />
           }
@@ -195,8 +197,8 @@ export default function KnowledgeUpdatesScreen() {
 /** Three cards' worth of placeholder, so the list has the shape it will have. */
 function UpdatesSkeleton() {
   return (
-    <View
-      className="p-4"
+    <Gutter
+      className="py-4"
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel="Loading community alerts"
@@ -212,6 +214,6 @@ function UpdatesSkeleton() {
           </Card>
         ))}
       </View>
-    </View>
+    </Gutter>
   );
 }

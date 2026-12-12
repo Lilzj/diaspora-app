@@ -75,6 +75,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { PayoutDestination } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 function presentWithdrawalStatus(status: string): StatusPresentation {
   switch (status) {
@@ -132,6 +133,7 @@ function presentWithdrawalStatus(status: string): StatusPresentation {
 }
 
 export default function WithdrawScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { showAlert } = useNotification();
@@ -274,7 +276,7 @@ export default function WithdrawScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
-        <View className="px-5 pt-6">
+        <Gutter className="pt-6">
           <Card
             padding="lg"
             accessible
@@ -291,7 +293,7 @@ export default function WithdrawScreen() {
               still spend it here.
             </Text>
           </Card>
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -314,7 +316,7 @@ export default function WithdrawScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
 
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+        <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
 
           <View className="items-center py-8">
             <Text
@@ -369,7 +371,7 @@ export default function WithdrawScreen() {
           platform default: on Android 15+ the window does not resize, so there
           is nothing for the default to react to. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
 
         {wallet ? (
           <Card className="mt-5">
@@ -488,13 +490,13 @@ export default function WithdrawScreen() {
         ) : null}
       </ScrollView>
 
-      <View
+      <Gutter
         style={{
           paddingBottom: insets.bottom + 12,
           borderTopColor: tokens.color.border.default,
           backgroundColor: tokens.color.surface.card,
         }}
-        className="px-5 pt-4 border-t"
+        className="pt-4 border-t"
       >
         <PaymentConfirmButton
           label="Withdraw"
@@ -513,7 +515,7 @@ export default function WithdrawScreen() {
                   : amountError)
           }
         />
-      </View>
+      </Gutter>
     </KeyboardAvoidingView>
     </SafeAreaView>
   );

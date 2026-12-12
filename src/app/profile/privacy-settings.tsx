@@ -70,6 +70,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** One plain statement of fact about what is visible today. */
 function Fact({ title, detail }: { title: string; detail: string }) {
@@ -82,11 +83,12 @@ function Fact({ title, detail }: { title: string; detail: string }) {
 }
 
 export default function PrivacySettingsScreen() {
+  const gutter = useScreenGutter();
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Privacy" />
 
-      <ScrollEndScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false}>
+      <ScrollEndScrollView className="flex-1 py-6" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter }}>
 
         <Card variant="inset" padding="lg" className="mb-5">
           <Text className="text-sm font-bold text-content-strong mb-2">

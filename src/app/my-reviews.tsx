@@ -59,8 +59,10 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useMyProviderReviews } from '@/hooks/providers';
 import { providerKeys } from '@/lib/api/providers-api';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function MyReviewsScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -79,8 +81,8 @@ export default function MyReviewsScreen() {
       <ScreenHeader title="My Reviews" />
 
       <ScrollView
-        className="flex-1 px-6"
-        contentContainerStyle={{ paddingBottom: bottomInset, paddingTop: 16 }}
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset, paddingTop: 16 }}
       >
         {/* ── Reviews you wrote — still genuinely unavailable ──────────── */}
         <View className="items-center px-2 py-6">

@@ -25,6 +25,7 @@ import {
 } from '@/components/screens/discover/MarketplaceResults';
 import { discoverLoading, type DiscoverResultsProps } from '@/components/screens/discover/DiscoverRows';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Above the rows: the space the results start with, and the tab's notes. Not on
@@ -39,13 +40,13 @@ export function DiscoverResultsHeader(props: DiscoverResultsProps) {
   const notes = !discoverLoading(props);
 
   return (
-    <View className="px-6 pt-6">
+    <Gutter className="pt-6">
       {notes && activeTab === 'Providers' ? <ProviderNotes providers={props.providers} /> : null}
       {notes && activeTab === 'Housing' ? <HousingNotes listings={props.listings} origin={props.origin} /> : null}
       {notes && activeTab === 'Marketplace' ? (
         <MarketplaceNotes listings={props.listings} origin={props.origin} view={props.view} />
       ) : null}
-    </View>
+    </Gutter>
   );
 }
 
@@ -123,21 +124,21 @@ export function DiscoverResultsEmpty(props: DiscoverResultsProps) {
   if (!unlocked) return <LockedFeatureCard featureName={activeTab} fullScreen={false} />;
   if (discoverLoading(props)) {
     return (
-      <View className="px-6">
+      <Gutter>
         <DiscoverSkeleton activeTab={activeTab} />
-      </View>
+      </Gutter>
     );
   }
 
   // With no rows, what the tab says is the results' spotlight anchor.
   return (
-    <View className="px-6">
+    <Gutter>
       <TourSpotlight spotlightKey="discover_results">
         <View>
           <TabState {...props} />
         </View>
       </TourSpotlight>
-    </View>
+    </Gutter>
   );
 }
 
@@ -150,12 +151,12 @@ export function DiscoverResultsFooter(props: DiscoverResultsProps) {
   const more = !discoverLoading(props);
 
   return (
-    <View className="px-6 pb-6">
+    <Gutter className="pb-6">
       {more && activeTab === 'Providers' ? <ProviderMore providers={props.providers} /> : null}
       {more && activeTab === 'Jobs' ? <JobMore jobs={props.jobs} /> : null}
       {more && activeTab === 'Guides' ? <GuideMore guides={props.guides} /> : null}
       {more && activeTab === 'Housing' ? <HousingMore listings={props.listings} /> : null}
       {more && activeTab === 'Marketplace' ? <MarketplaceMore listings={props.listings} /> : null}
-    </View>
+    </Gutter>
   );
 }

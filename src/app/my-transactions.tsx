@@ -33,8 +33,10 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchMemberReservations, type MemberReservation } from '@/lib/api/reservations-api';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function MyTransactionsScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const [rows, setRows] = useState<MemberReservation[]>([]);
   const [failed, setFailed] = useState<string[]>([]);
@@ -64,7 +66,7 @@ export default function MyTransactionsScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Purchases & tenancies" />
 
-      <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* A module that failed is not a module with nothing in it. Saying which
           * one fell over keeps "you have no purchases" from being printed over a
           * marketplace that simply could not be reached. Beside the other

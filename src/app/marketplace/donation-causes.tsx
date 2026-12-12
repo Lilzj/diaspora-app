@@ -21,6 +21,7 @@ import type { DonationCause } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { palettes } from '@/design-system';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const SUPPORT_TYPES = ['Monetary', 'Goods / Items', 'Volunteer Service', 'Professional Skills', 'Food & Supplies'];
 
@@ -134,6 +135,7 @@ const URGENCY_TONE: Record<string, StatusTone> = {
 
 export default function DonationCausesScreen() {
   const insets = useSafeAreaInsets();
+  const gutter = useScreenGutter();
   // No `showAlert` on this screen any more. The only thing it announced was the
   // fabricated "Cause Submitted!", and there is now nothing here that completes
   // a server action worth confirming.
@@ -247,22 +249,24 @@ export default function DonationCausesScreen() {
       />
 
       {/* Hero Banner */}
-      <View className="bg-primary-500 px-6 py-4 mx-4 mt-3 rounded-3xl mb-4">
-        <Text className="text-white font-bold text-base mb-0.5">Support a Community Cause</Text>
-        <Text className="text-white/80 text-xs leading-relaxed">
-          Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
-        </Text>
-      </View>
+      <Gutter>
+        <View className="bg-primary-500 px-6 py-4 mt-3 rounded-3xl mb-4">
+          <Text className="text-white font-bold text-base mb-0.5">Support a Community Cause</Text>
+          <Text className="text-white/80 text-xs leading-relaxed">
+            Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
+          </Text>
+        </View>
+      </Gutter>
 
       {/* Search bar */}
-      <View className="px-4 mb-3">
+      <Gutter className="mb-3">
         <Input
           variant="search"
           value={search}
           onChangeText={setSearch}
           placeholder="Search causes..."
         />
-      </View>
+      </Gutter>
 
       {/* Filter chips */}
       <FilterChips
@@ -272,14 +276,14 @@ export default function DonationCausesScreen() {
         size="sm"
         accessibilityLabel="Filter causes by support type"
         className="py-2.5 flex-grow-0"
-        contentContainerStyle={{ paddingHorizontal: 16, alignItems: 'center' }}
+        contentContainerStyle={{ paddingHorizontal: gutter, alignItems: 'center' }}
       />
 
       {/* Causes list */}
       <ScrollEndScrollView
-        className="flex-1 px-4 pt-2"
+        className="flex-1 pt-2"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         keyboardShouldPersistTaps="handled"
       >
         {/* Through the shared list state (FARCH-007, 27 Nov 2026). The error stays

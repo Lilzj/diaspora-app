@@ -36,6 +36,7 @@ import { useCommunityImpact, useGivingHistory } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { AnalyticsPeriod } from '@/types/community-advanced';
 import type { Money } from '@/types/financial';
+import { Gutter } from '@/components/layout/gutter';
 
 const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
   { value: '30d', label: '30 days' },
@@ -112,138 +113,137 @@ export default function CommunityImpactScreen() {
       subtitle={impact?.scopeName}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
     >
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         <ChipRow
           accessibilityLabel="Period"
           options={PERIODS}
           value={period}
           onChange={setPeriod}
         />
+      </Gutter>
 
-        {/* ── The real half ────────────────────────────────────────────────── */}
-        {resolvedScope === 'member' ? (
-          <Section title="What you have given" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
-              {!giving.canRead ? (
-                <InlineRefusal
-                  icon="lock-closed-outline"
-                  reason="Sign in and verify your account to see your giving history."
+      {/* ── The real half ────────────────────────────────────────────────── */}
+      {resolvedScope === 'member' ? (
+        <Section title="What you have given">
+          <Gutter>
+            {!giving.canRead ? (
+              <InlineRefusal
+                icon="lock-closed-outline"
+                reason="Sign in and verify your account to see your giving history."
+              />
+            ) : realGiving ? (
+              <Card>
+                <AmountDisplay
+                  value={realGiving.primary}
+                  size="large"
+                  accessibilityPrefix="Total you have given"
                 />
-              ) : realGiving ? (
-                <Card>
-                  <AmountDisplay
-                    value={realGiving.primary}
-                    size="large"
-                    accessibilityPrefix="Total you have given"
-                  />
-                  <Text
-                    style={{ color: tokens.color.text.placeholder }}
-                    className="text-[11px] font-bold mt-1"
-                  >
-                    across {realGiving.donationCount}{' '}
-                    {realGiving.donationCount === 1 ? 'donation' : 'donations'}
-                    {realGiving.otherCurrencyCount > 0
-                      ? ` · plus giving in ${realGiving.otherCurrencyCount} other ${
-                          realGiving.otherCurrencyCount === 1 ? 'currency' : 'currencies'
-                        }, shown separately in your wallet`
-                      : ''}
-                  </Text>
+                <Text
+                  style={{ color: tokens.color.text.placeholder }}
+                  className="text-[11px] font-bold mt-1"
+                >
+                  across {realGiving.donationCount}{' '}
+                  {realGiving.donationCount === 1 ? 'donation' : 'donations'}
+                  {realGiving.otherCurrencyCount > 0
+                    ? ` · plus giving in ${realGiving.otherCurrencyCount} other ${
+                        realGiving.otherCurrencyCount === 1 ? 'currency' : 'currencies'
+                      }, shown separately in your wallet`
+                    : ''}
+                </Text>
 
-                  {realGiving.nonMonetaryCount > 0 ? (
-                    <View className="flex-row items-center mt-2.5">
-                      <Icon name="hand-left-outline" size="xs" tone="muted" />
-                      <Text
-                        style={{ color: tokens.color.text.secondary }}
-                        className="text-[11px] font-bold ml-1.5"
-                      >
-                        {realGiving.nonMonetaryCount} contributions of goods, time or skills
-                      </Text>
-                    </View>
-                  ) : null}
-
-                  <View className="mt-3">
-                    <VerifiedFigure label="Real — from your Diaspora giving" />
+                {realGiving.nonMonetaryCount > 0 ? (
+                  <View className="flex-row items-center mt-2.5">
+                    <Icon name="hand-left-outline" size="xs" tone="muted" />
+                    <Text
+                      style={{ color: tokens.color.text.secondary }}
+                      className="text-[11px] font-bold ml-1.5"
+                    >
+                      {realGiving.nonMonetaryCount} contributions of goods, time or skills
+                    </Text>
                   </View>
-                </Card>
-              ) : (
-                <EmptyState
-                  icon="heart-outline"
-                  title="You have not given yet"
-                  body="Anything you donate through Diaspora shows up here, with its receipt."
-                />
-              )}
+                ) : null}
 
-              <View className="mt-3">
-                <InlineRefusal
-                  icon="eye-off-outline"
-                  reason="Anonymous donations are not counted here. Diaspora does not record who made them, so there is nothing to add to your total — which is the point of giving anonymously."
-                />
-              </View>
+                <View className="mt-3">
+                  <VerifiedFigure label="Real — from your Diaspora giving" />
+                </View>
+              </Card>
+            ) : (
+              <EmptyState
+                icon="heart-outline"
+                title="You have not given yet"
+                body="Anything you donate through Diaspora shows up here, with its receipt."
+              />
+            )}
+
+            <View className="mt-3">
+              <InlineRefusal
+                icon="eye-off-outline"
+                reason="Anonymous donations are not counted here. Diaspora does not record who made them, so there is nothing to add to your total — which is the point of giving anonymously."
+              />
             </View>
-          </Section>
-        ) : null}
+          </Gutter>
+        </Section>
+      ) : null}
 
-        {/*
-          **What the platform measured, in its own words.**
+      {/*
+        **What the platform measured, in its own words.**
 
-          This block used to open with a notice saying "Diaspora has no way to
-          measure community impact yet, so these are placeholders showing what
-          the screen will look like", over a fixed grid of six headings the
-          *client* had chosen: members helped, volunteer hours, events hosted,
-          events attended, polls taken part in, initiatives supported.
+        This block used to open with a notice saying "Diaspora has no way to
+        measure community impact yet, so these are placeholders showing what
+        the screen will look like", over a fixed grid of six headings the
+        *client* had chosen: members helped, volunteer hours, events hosted,
+        events attended, polls taken part in, initiatives supported.
 
-          `GET /communities/impact` has been served since B18 shipped and
-          answers `metrics[]` — each row carrying its own `label`, `definition`
-          and `source`. Rendering that list instead of a grid of six is not just
-          a repoint: a metric the platform stops computing now disappears, and
-          one it adds arrives without a release, neither of which was true of
-          six headings written here.
+        `GET /communities/impact` has been served since B18 shipped and
+        answers `metrics[]` — each row carrying its own `label`, `definition`
+        and `source`. Rendering that list instead of a grid of six is not just
+        a repoint: a metric the platform stops computing now disappears, and
+        one it adds arrives without a release, neither of which was true of
+        six headings written here.
 
-          The `definition` is shown because a number nobody can reconcile is
-          worse than no number, and the platform is the only thing that knows
-          what it counted.
-        */}
-        {impact ? (
-          <Section title="Community" style={{ marginHorizontal: -20 }}>
-            {/* The shell draws the impact read's loading and error; the metrics say when there are none. */}
-            <ListState
-              isEmpty={impact.metrics.length === 0}
-              empty={{
-                icon: 'information-circle-outline',
-                title: 'Diaspora has not measured anything for this scope and period yet.',
-              }}
-            >
-              <View className="px-5 flex-row flex-wrap" style={{ gap: 10 }}>
-                {impact.metrics.map((metric) => (
-                  <View key={metric.key} style={{ width: '47%' }}>
-                    <Stat
-                      label={metric.label}
-                      value={{
-                        value: metric.value,
-                        // The platform states where each figure came from; a
-                        // value not recognised here is shown as backend rather
-                        // than silently marked simulated, which would be this
-                        // client asserting something about the platform's own
-                        // provenance.
-                        source: metric.source === 'simulated' ? 'simulated' : 'backend',
-                      }}
-                    />
-                    {metric.definition ? (
-                      <Text
-                        style={{ color: tokens.color.text.placeholder }}
-                        className="text-[11px] font-semibold mt-1 leading-relaxed"
-                      >
-                        {metric.definition}
-                      </Text>
-                    ) : null}
-                  </View>
-                ))}
-              </View>
-            </ListState>
-          </Section>
-        ) : null}
-
-      </View>
+        The `definition` is shown because a number nobody can reconcile is
+        worse than no number, and the platform is the only thing that knows
+        what it counted.
+      */}
+      {impact ? (
+        <Section title="Community">
+          {/* The shell draws the impact read's loading and error; the metrics say when there are none. */}
+          <ListState
+            isEmpty={impact.metrics.length === 0}
+            empty={{
+              icon: 'information-circle-outline',
+              title: 'Diaspora has not measured anything for this scope and period yet.',
+            }}
+          >
+            <Gutter className="flex-row flex-wrap" style={{ gap: 10 }}>
+              {impact.metrics.map((metric) => (
+                <View key={metric.key} style={{ width: '47%' }}>
+                  <Stat
+                    label={metric.label}
+                    value={{
+                      value: metric.value,
+                      // The platform states where each figure came from; a
+                      // value not recognised here is shown as backend rather
+                      // than silently marked simulated, which would be this
+                      // client asserting something about the platform's own
+                      // provenance.
+                      source: metric.source === 'simulated' ? 'simulated' : 'backend',
+                    }}
+                  />
+                  {metric.definition ? (
+                    <Text
+                      style={{ color: tokens.color.text.placeholder }}
+                      className="text-[11px] font-semibold mt-1 leading-relaxed"
+                    >
+                      {metric.definition}
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+            </Gutter>
+          </ListState>
+        </Section>
+      ) : null}
     </CommunityScreen>
   );
 }

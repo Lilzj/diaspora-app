@@ -49,6 +49,7 @@ import { Input } from '@/components/Input';
 import { ListState } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
+import { useScreenGutter } from '@/components/layout/gutter';
 import type {
   CommunityDirectoryEntry,
   CommunityId,
@@ -496,6 +497,8 @@ export function CommunityFilterBar({
   const store = useCommunityContextStore();
   const flags = getCommunityFeatureFlags();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The bar spans the screen and scrolls to its edges; its chips start on the gutter.
+  const gutter = useScreenGutter();
 
   if (!flags.multiCommunityEnabled) return null;
 
@@ -555,7 +558,7 @@ export function CommunityFilterBar({
         showsHorizontalScrollIndicator={false}
         data={chips}
         keyExtractor={(chip) => chip.key}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: compact ? 6 : 8 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: compact ? 6 : 8 }}
         renderItem={({ item }) => (
           <Chip
             label={item.label}

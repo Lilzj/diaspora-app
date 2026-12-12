@@ -23,6 +23,7 @@ import type { EventsPlace } from '@/components/screens/community-life-events/use
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter } from '@/components/layout/gutter';
 
 const ORG_CATEGORIES: OrgCategory[] = [
   'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
@@ -51,8 +52,8 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
 
   return (
     <TourSpotlight spotlightKey="community_organizations_directory">
-    <View className="p-5">
-      
+    <Gutter className="py-5">
+
       {/* Search Bar */}
       <Input
         variant="search"
@@ -137,7 +138,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
           );
         })}
       </ListState>
-    </View>
+    </Gutter>
     </TourSpotlight>
   );
 }

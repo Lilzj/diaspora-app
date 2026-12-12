@@ -24,8 +24,10 @@ import { TourSpotlight } from '@/components/explore/TourProvider';
 import { LanguageSheet } from '@/components/settings/LanguageSheet';
 import { supportedLanguages } from '@/lib/reference/languages';
 import { useAuthStore } from '@/store/auth';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function SettingsScreen() {
+  const gutter = useScreenGutter();
   const { tokens, preference, colorScheme } = useTheme();
 
   // The language picker is a sheet rather than a route. See `LanguageSheet`.
@@ -51,7 +53,7 @@ export default function SettingsScreen() {
     >
       <ScreenHeader title="Settings" showBack />
 
-      <ScreenScrollView contentContainerStyle={{ paddingVertical: 8 }}>
+      <ScreenScrollView contentContainerStyle={{ paddingVertical: 8, paddingHorizontal: gutter }}>
         {/*
           Location and Origin used to sit here. They are not settings a member
           goes looking for in a settings list — Location is changed from the
@@ -182,7 +184,7 @@ export default function SettingsScreen() {
           />
         </SettingsGroup>
 
-        <View className="px-5 pt-2">
+        <View className="pt-2">
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-medium leading-relaxed"

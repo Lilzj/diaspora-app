@@ -47,6 +47,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { PollResult } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function PollScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -173,125 +174,127 @@ export default function PollScreen() {
           body="It may have been closed or you may not be in its audience."
         />
       ) : (
-        <View className="px-5 pt-4">
-          {/* Confirmation, immediately after voting */}
-          {justVoted ? (
-            <View className="mb-4">
-              <InlineRefusal
-                icon="checkmark-circle-outline"
-                reason="Your vote has been counted. The results below are what Diaspora has recorded, not a total worked out on your phone."
-              />
+        <>
+          <Gutter className="pt-4">
+            {/* Confirmation, immediately after voting */}
+            {justVoted ? (
+              <View className="mb-4">
+                <InlineRefusal
+                  icon="checkmark-circle-outline"
+                  reason="Your vote has been counted. The results below are what Diaspora has recorded, not a total worked out on your phone."
+                />
+              </View>
+            ) : null}
+
+            <View className="flex-row items-center mb-3">
+              <CommunityStatusPanel state={state} />
             </View>
-          ) : null}
 
-          <View className="flex-row items-center mb-3">
-            <CommunityStatusPanel state={state} />
-          </View>
-
-          <Text
-            accessibilityRole="header"
-            style={{ color: tokens.color.text.primary }}
-            className="text-lg font-bold tracking-tight leading-snug mt-3"
-          >
-            {poll.question}
-          </Text>
-
-          {poll.description ? (
             <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-sm font-semibold leading-relaxed mt-2"
+              accessibilityRole="header"
+              style={{ color: tokens.color.text.primary }}
+              className="text-lg font-bold tracking-tight leading-snug mt-3"
             >
-              {poll.description}
+              {poll.question}
             </Text>
-          ) : null}
 
-          <View className="flex-row items-center mt-3 flex-wrap">
-            <View className="flex-row items-center mr-4 mb-1">
-              <Icon name="people-outline" size="xs" tone="muted" />
+            {poll.description ? (
               <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-bold ml-1"
+                style={{ color: tokens.color.text.secondary }}
+                className="text-sm font-semibold leading-relaxed mt-2"
               >
-                {poll.totalResponses.toLocaleString()} responses
+                {poll.description}
               </Text>
-            </View>
-            {poll.isAnonymous ? (
-              <View className="flex-row items-center mr-4 mb-1">
-                <Icon name="eye-off-outline" size="xs" tone="muted" />
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold ml-1"
-                >
-                  Anonymous
-                </Text>
-              </View>
             ) : null}
-            {poll.closesAt ? (
-              <View className="flex-row items-center mb-1">
-                <Icon name="time-outline" size="xs" tone="muted" />
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold ml-1"
-                >
-                  Closes {readableDate(poll.closesAt)}
-                </Text>
-              </View>
-            ) : null}
-          </View>
 
-          {/* Ballot or results */}
-          <View className="mt-5">
-            {showResults ? (
-              <>
-                {isLoadingResult && !displayedResult ? (
+            <View className="flex-row items-center mt-3 flex-wrap">
+              <View className="flex-row items-center mr-4 mb-1">
+                <Icon name="people-outline" size="xs" tone="muted" />
+                <Text
+                  style={{ color: tokens.color.text.placeholder }}
+                  className="text-[11px] font-bold ml-1"
+                >
+                  {poll.totalResponses.toLocaleString()} responses
+                </Text>
+              </View>
+              {poll.isAnonymous ? (
+                <View className="flex-row items-center mr-4 mb-1">
+                  <Icon name="eye-off-outline" size="xs" tone="muted" />
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
-                    className="text-xs font-semibold"
+                    className="text-[11px] font-bold ml-1"
                   >
-                    Loading results…
+                    Anonymous
                   </Text>
-                ) : displayedResult ? (
-                  <>
-                    <PollResults result={displayedResult} poll={poll} />
-                    {pollAcceptsVotes(poll.status) ? (
-                      <PeriodicUpdateNote what="These results" />
-                    ) : null}
-                  </>
-                ) : (
-                  <EmptyState
-                    icon="bar-chart-outline"
-                    title="No results yet"
-                    body="Nobody has voted in this poll."
-                  />
-                )}
+                </View>
+              ) : null}
+              {poll.closesAt ? (
+                <View className="flex-row items-center mb-1">
+                  <Icon name="time-outline" size="xs" tone="muted" />
+                  <Text
+                    style={{ color: tokens.color.text.placeholder }}
+                    className="text-[11px] font-bold ml-1"
+                  >
+                    Closes {readableDate(poll.closesAt)}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
 
-                {poll.canVote ? (
-                  <View className="mt-5">
-                    <SecondaryButton
-                      label={poll.hasVoted ? 'Change my vote' : 'Vote'}
-                      icon="create-outline"
-                      onPress={() => {
-                        setShowResults(false);
-                        setJustVoted(null);
-                      }}
+            {/* Ballot or results */}
+            <View className="mt-5">
+              {showResults ? (
+                <>
+                  {isLoadingResult && !displayedResult ? (
+                    <Text
+                      style={{ color: tokens.color.text.placeholder }}
+                      className="text-xs font-semibold"
+                    >
+                      Loading results…
+                    </Text>
+                  ) : displayedResult ? (
+                    <>
+                      <PollResults result={displayedResult} poll={poll} />
+                      {pollAcceptsVotes(poll.status) ? (
+                        <PeriodicUpdateNote what="These results" />
+                      ) : null}
+                    </>
+                  ) : (
+                    <EmptyState
+                      icon="bar-chart-outline"
+                      title="No results yet"
+                      body="Nobody has voted in this poll."
                     />
-                  </View>
-                ) : null}
-              </>
-            ) : (
-              <PollBallot
-                poll={poll}
-                selected={selected}
-                onChange={setSelected}
-                openResponse={openResponse}
-                onOpenResponseChange={setOpenResponse}
-              />
-            )}
-          </View>
+                  )}
+
+                  {poll.canVote ? (
+                    <View className="mt-5">
+                      <SecondaryButton
+                        label={poll.hasVoted ? 'Change my vote' : 'Vote'}
+                        icon="create-outline"
+                        onPress={() => {
+                          setShowResults(false);
+                          setJustVoted(null);
+                        }}
+                      />
+                    </View>
+                  ) : null}
+                </>
+              ) : (
+                <PollBallot
+                  poll={poll}
+                  selected={selected}
+                  onChange={setSelected}
+                  openResponse={openResponse}
+                  onOpenResponseChange={setOpenResponse}
+                />
+              )}
+            </View>
+          </Gutter>
 
           {/* How this poll works */}
-          <Section title="About this poll" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="About this poll">
+            <Gutter>
               <Card>
                 <DetailRow
                   label="Answering"
@@ -330,12 +333,12 @@ export default function PollScreen() {
                   value={poll.isAnonymous ? 'Not recorded with your answer' : 'Visible to the organiser'}
                 />
               </Card>
-            </View>
+            </Gutter>
           </Section>
 
           {/* Organizer controls */}
           {poll.canManage ? (
-            <View className="mt-6">
+            <Gutter className="mt-6">
               <Text
                 accessibilityRole="header"
                 style={{ color: tokens.color.text.primary }}
@@ -376,9 +379,9 @@ export default function PollScreen() {
                   onPress={() => action.mutate({ pollId: poll.pollId, action: 'publish-results' })}
                 />
               ) : null}
-            </View>
+            </Gutter>
           ) : null}
-        </View>
+        </>
       )}
     </CommunityScreen>
   );

@@ -14,6 +14,7 @@ import { CommunityScreen, PrimaryButton } from '@/components/community';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { ListState } from '@/components/ListState';
 import { useMyOrganizations } from '@/hooks/community-life';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function OrganizationPickerScreen() {
   const { data: organizations, isLoading, isError, error, refetch } = useMyOrganizations();
@@ -29,7 +30,7 @@ export default function OrganizationPickerScreen() {
       title="Your organisations"
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
     >
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         {/* The shell draws the list's loading and error; the list says when it is empty. */}
         <ListState
           isEmpty={organizations.length === 0}
@@ -65,7 +66,7 @@ export default function OrganizationPickerScreen() {
             />
           </View>
         ) : null}
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

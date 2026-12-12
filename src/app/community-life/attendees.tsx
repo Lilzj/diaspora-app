@@ -36,6 +36,7 @@ import type { RegistrationStatus } from '@/types/community-advanced';
 import { useNotification } from '@/providers/notification-provider';
 import type { EventAttendee } from '@/types/community-advanced';
 import { formatRelativeTime } from '@/utils/format';
+import { Gutter } from '@/components/layout/gutter';
 
 type Filter = '' | 'Registered' | 'Waitlisted' | 'CheckedIn';
 
@@ -145,7 +146,7 @@ export default function AttendeesScreen() {
       const state = describeRegistration(attendee.status);
 
       return (
-        <View className="px-5 mb-2.5">
+        <Gutter className="mb-2.5">
           <Card
             accessibilityLabel={`${attendee.displayName}. ${state.label}.${
               attendee.guestCount > 0
@@ -209,7 +210,7 @@ export default function AttendeesScreen() {
               </View>
             ) : null}
           </Card>
-        </View>
+        </Gutter>
       );
     },
     [tokens, acceptsCheckIn, checkInOpensAt, isCheckingIn, handleCheckIn]
@@ -226,7 +227,7 @@ export default function AttendeesScreen() {
         renderItem: renderAttendee,
         // The shell draws the list's loading and error; the list says when it is empty.
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               isEmpty
               empty={{
@@ -237,10 +238,10 @@ export default function AttendeesScreen() {
                   : 'Nobody has registered for this yet. Share it and they will.',
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {hasNextPage ? (
               <View className="mb-4">
                 {isFetchingNextPage ? (
@@ -257,11 +258,11 @@ export default function AttendeesScreen() {
               icon="shield-outline"
               reason="Diaspora shows you who is coming and nothing more. Contact details stay with the member unless they choose to share them."
             />
-          </View>
+          </Gutter>
         ),
       }}
     >
-      <View className="px-5 pt-4 pb-3">
+      <Gutter className="pt-4 pb-3">
         <ChipRow
           accessibilityLabel="Filter attendees"
           options={[
@@ -273,7 +274,7 @@ export default function AttendeesScreen() {
           value={filter}
           onChange={setFilter}
         />
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

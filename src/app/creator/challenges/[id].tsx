@@ -45,6 +45,7 @@ import { servedIconName } from '@/lib/platform/served-icon';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { appRouteFor } from '@/lib/platform/server-route';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function ChallengeDetailScreen() {
   const { tokens } = useTheme();
@@ -165,7 +166,7 @@ export default function ChallengeDetailScreen() {
       }
     >
       {challenge && presentation ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           {/* ── Headline ─────────────────────────────────────────────────── */}
           <CreatorCard style={{ marginBottom: 20 }}>
             <View className="flex-row items-start">
@@ -330,7 +331,7 @@ export default function ChallengeDetailScreen() {
           >
             Diaspora counts your progress. Nothing here is worked out on your phone.
           </Text>
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

@@ -49,6 +49,7 @@ import {
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** The form's own copy: text fields stay text until save, so "1." is not rejected mid-typing. */
 interface FormState {
@@ -105,6 +106,7 @@ const problemDetail = (cause: unknown): string => {
 };
 
 export default function EditHousingListingScreen() {
+  const gutter = useScreenGutter();
   const { id, focus } = useLocalSearchParams<{ id: string; focus?: string }>();
   const listingId = String(id ?? '');
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -267,12 +269,12 @@ export default function EditHousingListingScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit home" />
-        <View className="flex-1 items-center justify-center px-8">
+        <Gutter className="flex-1 items-center justify-center">
           <Text className="text-base text-content-secondary text-center mb-4">
             This listing could not be loaded.
           </Text>
           <Button label="Try again" variant="outline" fullWidth={false} onPress={() => void listingQuery.refetch()} />
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -281,9 +283,9 @@ export default function EditHousingListingScreen() {
     return (
       <View className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit home" />
-        <View className="flex-1 items-center justify-center px-8">
+        <Gutter className="flex-1 items-center justify-center">
           <Text className="text-base text-content-secondary text-center">You can only edit your own listing.</Text>
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -302,7 +304,7 @@ export default function EditHousingListingScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit home" />
-      <ScrollView ref={scrollRef} className="flex-1" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About the home</Text>
         <Input label="Title" value={form.title} onChangeText={(text) => set('title', text)} className="mb-4" />
         <Input label="Summary" value={form.summary} onChangeText={(text) => set('summary', text)} className="mb-4" />

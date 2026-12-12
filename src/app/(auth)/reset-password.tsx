@@ -11,6 +11,7 @@ import { isIntegrationError } from '@/lib/integrations/errors';
 import { meetsPasswordRules } from '@/lib/domain/password-policy';
 import { PasswordRequirements } from '@/components/PasswordRequirements';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Completes account recovery with the code from `forgot-password`.
@@ -138,7 +139,7 @@ export default function ResetPasswordScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6 pt-5">
+        <Gutter className="pt-5">
           {/* Prefilled from the previous screen, and still editable: a member who
               mistyped their address there should not have to start over. */}
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
@@ -253,9 +254,9 @@ export default function ResetPasswordScreen() {
               ) : null}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           {/* Said before the button, not after it. Everything the member is
               signed in on will end, and that should not be a surprise. */}
           <Text className="text-xs text-content-muted font-semibold text-center mb-4 leading-relaxed">
@@ -274,7 +275,7 @@ export default function ResetPasswordScreen() {
           >
             <Text className="text-sm text-content-muted font-medium">Back to sign in</Text>
           </TouchableOpacity>
-        </View>
+        </Gutter>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

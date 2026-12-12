@@ -28,6 +28,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useLocationStore } from '@/store/location';
 import { TownPicker } from '@/components/forms/TownPicker';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Gutter } from '@/components/layout/gutter';
 
 const CAUSES = [
   { value: 'Community Events', label: 'Events' },
@@ -217,42 +218,44 @@ export default function CreateOpportunityScreen() {
           onAction={() => router.push('/community-life/org/create')}
         />
       ) : (
-        <View className="px-5 pt-4">
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
-            Posting as
-          </Text>
-          <ChipRow
-            accessibilityLabel="Which organisation is posting"
-            options={organizations.map((organization) => ({
-              value: organization.organizationId,
-              label: organization.name,
-            }))}
-            value={organizationId}
-            onChange={setOrganizationId}
-          />
+        <>
+          <Gutter className="pt-4">
+            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
+              Posting as
+            </Text>
+            <ChipRow
+              accessibilityLabel="Which organisation is posting"
+              options={organizations.map((organization) => ({
+                value: organization.organizationId,
+                label: organization.name,
+              }))}
+              value={organizationId}
+              onChange={setOrganizationId}
+            />
 
-          <View className="h-4" />
+            <View className="h-4" />
 
-          {field('What do you need help with?', title, setTitle, {
-            id: 'title',
-            hint: 'Stewards for the Independence Day celebration',
-            required: true,
-          })}
+            {field('What do you need help with?', title, setTitle, {
+              id: 'title',
+              hint: 'Stewards for the Independence Day celebration',
+              required: true,
+            })}
 
-          {field('What would they be doing?', description, setDescription, {
-            id: 'description',
-            hint: 'Be specific about the tasks, and say what training or briefing you provide.',
-            multiline: true,
-            required: true,
-          })}
+            {field('What would they be doing?', description, setDescription, {
+              id: 'description',
+              hint: 'Be specific about the tasks, and say what training or briefing you provide.',
+              multiline: true,
+              required: true,
+            })}
 
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
-            Cause
-          </Text>
-          <ChipRow accessibilityLabel="Cause" options={CAUSES} value={cause} onChange={setCause} />
+            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
+              Cause
+            </Text>
+            <ChipRow accessibilityLabel="Cause" options={CAUSES} value={cause} onChange={setCause} />
+          </Gutter>
 
-          <Section title="Where" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Where">
+            <Gutter>
               <TownPicker
                 label="Town or city *"
                 value={cityName}
@@ -274,15 +277,14 @@ export default function CreateOpportunityScreen() {
                 required: true,
               })}
               {field('Area', areaName, setAreaName, { id: 'area', hint: 'The neighbourhood' })}
-            </View>
+            </Gutter>
           </Section>
 
           <Section
             title="Shifts"
             subtitle="Each shift has its own places"
-            style={{ marginHorizontal: -20 }}
           >
-            <View className="px-5">
+            <Gutter>
               {shifts.map((shift, index) => (
                 <Card key={index} style={{ marginBottom: 12 }}>
                   <View className="flex-row items-center justify-between mb-2">
@@ -350,11 +352,11 @@ export default function CreateOpportunityScreen() {
                   ])
                 }
               />
-            </View>
+            </Gutter>
           </Section>
 
-          <Section title="Who can help" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Who can help">
+            <Gutter>
               {field('Useful skills, separated by commas', skills, setSkills, {
                 id: 'skills',
                 hint: 'Crowd management, first aid',
@@ -370,9 +372,9 @@ export default function CreateOpportunityScreen() {
                 icon="shield-outline"
                 reason="Diaspora shows applicants whether their account is verified. Any check beyond that — a DBS certificate, a professional accreditation — is yours to make before you approve somebody."
               />
-            </View>
+            </Gutter>
           </Section>
-        </View>
+        </>
       )}
     </CommunityScreen>
   );

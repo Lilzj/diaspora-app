@@ -42,6 +42,7 @@ import { describeVolunteerApplication } from '@/lib/domain/community-state';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { VolunteerApplicant } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 type Filter = '' | 'Pending' | 'Approved' | 'Waitlisted' | 'Rejected';
 
@@ -75,7 +76,7 @@ export default function ApplicantsScreen() {
   // what the row offers (the decisions, a shift, a change in flight), changes.
   const renderApplicant = useCallback(
     ({ item: applicant }: ListRenderItemInfo<VolunteerApplicant>) => (
-      <View className="px-5 mb-3">
+      <Gutter className="mb-3">
         <Card
           accessibilityLabel={`${applicant.displayName}, applied ${readableDate(applicant.submittedAt)}. ${describeVolunteerApplication(applicant.status).label}.`}
         >
@@ -236,7 +237,7 @@ export default function ApplicantsScreen() {
             </View>
           ) : null}
         </Card>
-      </View>
+      </Gutter>
     ),
     [
       tokens,
@@ -268,7 +269,7 @@ export default function ApplicantsScreen() {
               renderItem: renderApplicant,
               // The shell draws the list's loading and error; the list says when it is empty.
               ListEmptyComponent: (
-                <View className="px-5">
+                <Gutter>
                   <ListState
                     isEmpty
                     empty={{
@@ -280,10 +281,10 @@ export default function ApplicantsScreen() {
                           : 'No applicant is in this state.',
                     }}
                   />
-                </View>
+                </Gutter>
               ),
               ListFooterComponent: (
-                <View className="px-5">
+                <Gutter>
                   {hasNextPage && applicants.length > 0 ? (
                     <View className="mb-4">
                       {isFetchingNextPage ? (
@@ -295,22 +296,22 @@ export default function ApplicantsScreen() {
                       )}
                     </View>
                   ) : null}
-                </View>
+                </Gutter>
               ),
             }
           : undefined
       }
     >
       {!canManage ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           <InlineRefusal
             icon="lock-closed-outline"
             reason="You do not have permission to review applicants for this opportunity. If you think that is wrong, ask an administrator of the organisation."
           />
-        </View>
+        </Gutter>
       ) : (
         <>
-          <View className="px-5 pt-4 pb-3">
+          <Gutter className="pt-4 pb-3">
             <ChipRow
               accessibilityLabel="Filter applicants"
               options={[
@@ -331,12 +332,12 @@ export default function ApplicantsScreen() {
                 {totalCount} {totalCount === 1 ? 'applicant' : 'applicants'}
               </Text>
             ) : null}
-          </View>
+          </Gutter>
 
           {decide.isError ? (
-            <View className="px-5 mb-3">
+            <Gutter className="mb-3">
               <FinancialErrorInline error={decide.error as FinancialError} />
-            </View>
+            </Gutter>
           ) : null}
         </>
       )}

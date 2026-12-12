@@ -25,6 +25,7 @@ import {
   type CreatorGapPriority,
 } from '@/config/creator-gaps';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 const PRIORITY_TONE: Record<CreatorGapPriority, 'error' | 'warning' | 'info' | 'neutral'> = {
   critical: 'error',
@@ -54,7 +55,7 @@ export default function CreatorGapRegisterScreen() {
         gapDetail: 'This is the register itself — the list of what Phase 7 built without a backend, and what each one would need. It is a development tool, not a member-facing screen.',
       }}
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         <View className="flex-row flex-wrap -mx-1 mb-5">
           {(['critical', 'high', 'medium', 'low'] as CreatorGapPriority[]).map((priority) => (
             <View key={priority} className="w-1/4 px-1">
@@ -99,7 +100,7 @@ export default function CreatorGapRegisterScreen() {
           The same register, in full prose, is in
           frontend-phase-7-creator-economy-backend-gap-register.md.
         </Text>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

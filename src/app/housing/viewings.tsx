@@ -42,6 +42,7 @@ import {
 } from '@/lib/api/housing-viewings-api';
 import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const OPEN_STATUSES = new Set(['Requested', 'Scheduled']);
 
@@ -55,6 +56,7 @@ const DONE: Record<ViewingMove, string> = {
 };
 
 export default function ViewingsScreen() {
+  const gutter = useScreenGutter();
   const params = useLocalSearchParams<{ side?: string }>();
   const [side, setSide] = useState<ViewingSide>(params.side === 'member' ? 'member' : 'landlord');
 
@@ -136,29 +138,31 @@ export default function ViewingsScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Viewings" showBack />
 
-      <View className="flex-row mx-5 mt-3 mb-2 bg-surface-muted rounded-2xl p-1" accessibilityRole="tablist">
-        {(
-          [
-            { value: 'landlord', label: 'Requests for your homes' },
-            { value: 'member', label: 'Your requests' },
-          ] as const
-        ).map((tab) => (
-          <TouchableOpacity
-            key={tab.value}
-            onPress={() => {
-              setSide(tab.value);
-              setScheduling(null);
-            }}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: side === tab.value }}
-            className={`flex-1 py-2.5 rounded-xl items-center ${side === tab.value ? 'bg-surface-card' : ''}`}
-          >
-            <Text className={`text-xs font-bold ${side === tab.value ? 'text-content-primary' : 'text-content-muted'}`}>
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <Gutter>
+        <View className="flex-row mt-3 mb-2 bg-surface-muted rounded-2xl p-1" accessibilityRole="tablist">
+          {(
+            [
+              { value: 'landlord', label: 'Requests for your homes' },
+              { value: 'member', label: 'Your requests' },
+            ] as const
+          ).map((tab) => (
+            <TouchableOpacity
+              key={tab.value}
+              onPress={() => {
+                setSide(tab.value);
+                setScheduling(null);
+              }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: side === tab.value }}
+              className={`flex-1 py-2.5 rounded-xl items-center ${side === tab.value ? 'bg-surface-card' : ''}`}
+            >
+              <Text className={`text-xs font-bold ${side === tab.value ? 'text-content-primary' : 'text-content-muted'}`}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </Gutter>
 
       {/* Through the shared list state (FARCH-007, 27 Nov 2026). */}
       <ListState
@@ -183,7 +187,7 @@ export default function ViewingsScreen() {
               : 'Ask to see a home from its page, and you can follow your request here.',
         }}
       >
-        <ScrollView className="flex-1 px-5" refreshControl={refreshControl} contentContainerStyle={{ paddingBottom: 48 }}>
+        <ScrollView className="flex-1" refreshControl={refreshControl} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 48 }}>
           {open.length > 0 && (
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-3 mb-2">
               Open

@@ -63,6 +63,7 @@ import { isPlacedViewport, viewportFromCenter, viewportToBounds } from '@/lib/ma
 import type { AlertSeverity, CommunityAlert, MapDisplayMode, MapViewport } from '@/types/maps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** How far around a member's place the map opens. A town, not a country. */
 const ALERTS_RADIUS_KM = 8;
@@ -89,6 +90,7 @@ const SEVERITY_ORDER: Record<AlertSeverity, number> = {
 
 export default function CommunityAlertsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -230,7 +232,7 @@ export default function CommunityAlertsScreen() {
     <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Community alerts" />
 
-      <View className="px-4 pb-3 gap-2.5">
+      <Gutter className="pb-3 gap-2.5">
         <MapModeSwitcher mode={displayMode} onChange={setDisplayMode} />
         <AlertFreshnessBanner
           mode={realtime.mode}
@@ -259,7 +261,7 @@ export default function CommunityAlertsScreen() {
             </Text>
           </Pressable>
         ) : null}
-      </View>
+      </Gutter>
 
       {showMap ? (
         <View style={{ flex: displayMode === 'split' ? 1 : 3 }}>
@@ -281,7 +283,7 @@ export default function CommunityAlertsScreen() {
       {showList ? (
         <ScrollView
           style={{ flex: displayMode === 'split' ? 1 : 3 }}
-          contentContainerStyle={{ padding: 16, paddingTop: 12, gap: 8, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingTop: 12, gap: 8, paddingBottom: bottomInset }}
         >
           {!isPlaced ? (
             // Nothing is asked for until the member is somewhere: an alert is

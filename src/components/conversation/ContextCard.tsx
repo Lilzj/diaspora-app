@@ -14,6 +14,7 @@ import type { ConversationContextSnapshot } from '@/types/conversation';
 import { Icon, type IconName } from '@/components/Icon';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 import { palettes, statusColours } from '@/design-system/tokens';
 
 interface Props {
@@ -72,100 +73,102 @@ export function ContextCard({ context }: Props) {
   const statusIcon = getStatusIcon(context.currentEntityStatus);
 
   return (
-    <Card padding="none" className="mx-4 mb-3 overflow-hidden">
-      {/* Header — always visible */}
-      <TouchableOpacity
-        onPress={() => setExpanded(!expanded)}
-        activeOpacity={0.8}
-        className="flex-row items-center p-3"
-        accessibilityState={{ expanded }}
-      >
-        {context.entityImageUrl ? (
-          <Image
-            source={{ uri: context.entityImageUrl }}
-            style={{ width: 48, height: 48, borderRadius: 10 }}
-            contentFit="cover"
-          />
-        ) : (
-          <View className="w-12 h-12 rounded-xl bg-surface-muted border border-subtle items-center justify-center">
-            <Icon name={getContextIcon(context.type)} size="md" tone="primary" />
-          </View>
-        )}
-
-        <View className="flex-1 ml-3">
-          <View className="flex-row items-center">
-            <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider mr-1">
-              {context.type.replace(/([A-Z])/g, ' $1').trim()}
-            </Text>
-          </View>
-          <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>
-            {context.entityTitle}
-          </Text>
-          {context.entitySubtitle && (
-            <Text className="text-[11px] text-content-muted font-semibold" numberOfLines={1}>
-              {context.entitySubtitle}
-            </Text>
-          )}
-        </View>
-
-        {context.entityPrice && (
-          <View className="ml-2">
-            <Text className="text-sm font-bold text-warning-default">{context.entityPrice}</Text>
-          </View>
-        )}
-
-        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" style={{ marginLeft: 8 }} />
-      </TouchableOpacity>
-
-      {/* Phase 11: dealing over a listing. Shown collapsed too, because the
-          moment a member arranges a meet-up or a payment is in this thread. */}
-      {(context.type === 'MarketplaceListing' || context.type === 'HousingListing') && (
-        <View className="px-3 pb-3">
-          <TradeSafetyNote compact />
-        </View>
-      )}
-
-      {/* Expanded: Conversation Insights */}
-      {expanded && (
-        <View className="border-t border-faint">
-          {/* Live Status */}
-          {context.currentEntityStatus && (
-            <View className="px-3 py-2.5 flex-row items-center justify-between">
-              <Text className="text-[11px] text-content-muted font-semibold">Current Status</Text>
-              <View className="flex-row items-center">
-                <View className="w-2 h-2 rounded-full mr-1.5"
-                  style={{ backgroundColor: getStatusColor(context.currentEntityStatus) }} />
-                {statusIcon ? (
-                  <Icon name={statusIcon} size="xs" color={getStatusColor(context.currentEntityStatus)} style={{ marginRight: 4 }} />
-                ) : null}
-                <Text className="text-[11px] font-bold"
-                  style={{ color: getStatusColor(context.currentEntityStatus) }}>
-                  {getStatusLabel(context.currentEntityStatus)}
-                </Text>
-              </View>
+    <Gutter className="mb-3">
+      <Card padding="none" className="overflow-hidden">
+        {/* Header — always visible */}
+        <TouchableOpacity
+          onPress={() => setExpanded(!expanded)}
+          activeOpacity={0.8}
+          className="flex-row items-center p-3"
+          accessibilityState={{ expanded }}
+        >
+          {context.entityImageUrl ? (
+            <Image
+              source={{ uri: context.entityImageUrl }}
+              style={{ width: 48, height: 48, borderRadius: 10 }}
+              contentFit="cover"
+            />
+          ) : (
+            <View className="w-12 h-12 rounded-xl bg-surface-muted border border-subtle items-center justify-center">
+              <Icon name={getContextIcon(context.type)} size="md" tone="primary" />
             </View>
           )}
 
-          {/* Status note / insight */}
-          {context.currentEntityStatusNote && (
-            <Card variant="inset" padding="none" className="mx-3 mb-3 px-3 py-2.5">
-              <Text className={`text-[11px] font-semibold ${isNegativeStatus ? 'text-error-default' : 'text-warning-default'}`}>
-                {context.currentEntityStatusNote}
+          <View className="flex-1 ml-3">
+            <View className="flex-row items-center">
+              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider mr-1">
+                {context.type.replace(/([A-Z])/g, ' $1').trim()}
               </Text>
-            </Card>
+            </View>
+            <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>
+              {context.entityTitle}
+            </Text>
+            {context.entitySubtitle && (
+              <Text className="text-[11px] text-content-muted font-semibold" numberOfLines={1}>
+                {context.entitySubtitle}
+              </Text>
+            )}
+          </View>
+
+          {context.entityPrice && (
+            <View className="ml-2">
+              <Text className="text-sm font-bold text-warning-default">{context.entityPrice}</Text>
+            </View>
           )}
 
-          {/* Deep link */}
-          {context.deepLink && (
-            <TouchableOpacity
-              onPress={() => router.push(context.deepLink as never)}
-              className="mx-3 mb-3 flex-row items-center"
-            >
-              <Text className="text-[11px] font-bold text-success-default">View Original Listing →</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
-    </Card>
+          <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" style={{ marginLeft: 8 }} />
+        </TouchableOpacity>
+
+        {/* Phase 11: dealing over a listing. Shown collapsed too, because the
+            moment a member arranges a meet-up or a payment is in this thread. */}
+        {(context.type === 'MarketplaceListing' || context.type === 'HousingListing') && (
+          <View className="px-3 pb-3">
+            <TradeSafetyNote compact />
+          </View>
+        )}
+
+        {/* Expanded: Conversation Insights */}
+        {expanded && (
+          <View className="border-t border-faint">
+            {/* Live Status */}
+            {context.currentEntityStatus && (
+              <View className="px-3 py-2.5 flex-row items-center justify-between">
+                <Text className="text-[11px] text-content-muted font-semibold">Current Status</Text>
+                <View className="flex-row items-center">
+                  <View className="w-2 h-2 rounded-full mr-1.5"
+                    style={{ backgroundColor: getStatusColor(context.currentEntityStatus) }} />
+                  {statusIcon ? (
+                    <Icon name={statusIcon} size="xs" color={getStatusColor(context.currentEntityStatus)} style={{ marginRight: 4 }} />
+                  ) : null}
+                  <Text className="text-[11px] font-bold"
+                    style={{ color: getStatusColor(context.currentEntityStatus) }}>
+                    {getStatusLabel(context.currentEntityStatus)}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {/* Status note / insight */}
+            {context.currentEntityStatusNote && (
+              <Card variant="inset" padding="none" className="mx-3 mb-3 px-3 py-2.5">
+                <Text className={`text-[11px] font-semibold ${isNegativeStatus ? 'text-error-default' : 'text-warning-default'}`}>
+                  {context.currentEntityStatusNote}
+                </Text>
+              </Card>
+            )}
+
+            {/* Deep link */}
+            {context.deepLink && (
+              <TouchableOpacity
+                onPress={() => router.push(context.deepLink as never)}
+                className="mx-3 mb-3 flex-row items-center"
+              >
+                <Text className="text-[11px] font-bold text-success-default">View Original Listing →</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+      </Card>
+    </Gutter>
   );
 }

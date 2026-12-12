@@ -28,6 +28,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import type { AnalyticsGap, AnalyticsGapPriority } from '@/config/analytics-gaps';
 import { Card } from '@/components/Card';
 import { Notice, NoticeText } from '@/components/Notice';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const PRIORITY_ORDER: Record<AnalyticsGapPriority, number> = {
   critical: 0,
@@ -37,6 +38,7 @@ const PRIORITY_ORDER: Record<AnalyticsGapPriority, number> = {
 };
 
 export default function AnalyticsGapsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export default function AnalyticsGapsScreen() {
 
       <ScrollEndScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
       >
         <Notice
           tone="unavailable"

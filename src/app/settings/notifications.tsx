@@ -53,9 +53,11 @@ import { fetchNotificationCategories, notificationKeys } from '@/lib/api/notific
 import { IntegrationErrorNotice } from '@/components/integrations';
 import type { CategoryPreference } from '@/types/notification-preferences';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
 
 export default function NotificationSettingsScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -85,7 +87,7 @@ export default function NotificationSettingsScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Notifications" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {error || !preferences ? (
           <IntegrationErrorNotice
             message="Your notification settings could not be loaded."

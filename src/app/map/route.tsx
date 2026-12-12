@@ -51,9 +51,11 @@ import { openExternalDirections } from '@/lib/maps/external-navigation';
 import type { GeoPoint, MapViewport, Route, TravelMode } from '@/types/maps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function RoutePlanningScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -207,9 +209,9 @@ export default function RoutePlanningScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>
         <ScreenHeader title="Directions" />
-        <View className="px-4 pt-4">
+        <Gutter className="pt-4">
           <MapErrorState kind="invalid-coordinates" />
-        </View>
+        </Gutter>
       </View>
     );
   }
@@ -231,7 +233,7 @@ export default function RoutePlanningScreen() {
         )}
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
+      <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* ── Endpoints ──────────────────────────────────────────────────── */}
         <Card className="mb-3">
           <View className="flex-row items-center mb-2.5">

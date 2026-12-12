@@ -34,6 +34,7 @@ import { ListState } from '@/components/ListState';
 import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputation';
 import type { WireReputationDimension, WireReputationProfile } from '@/types/trust';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** A relative date for the ledger, without dragging in a formatting library. */
 function relativeDay(iso: string): string {
@@ -89,6 +90,7 @@ export default function ReputationDashboard() {
   const { reputation, error, refresh } = useMyReputation();
   const ledger = useMyReputationEvents();
   const { rules, isLoading: rulesLoading, error: rulesError } = useReputationRules();
+  const gutter = useScreenGutter();
   const earning = waysToEarn(rules);
   const losing = waysToLose(rules);
 
@@ -149,7 +151,7 @@ export default function ReputationDashboard() {
     <View className="flex-1 bg-surface-card">
       <ScreenHeader title="Reputation Progression" />
 
-      <ScrollEndScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
+      <ScrollEndScrollView className="flex-1 pt-6" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter }}>
         
         {/* Core Progress Level Panel */}
         <Card padding="xl" className="mb-6 items-center">

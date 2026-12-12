@@ -45,6 +45,7 @@ import {
   postableCommunities,
 } from '@/lib/community/event-posting';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The six steps, by the name each one is headed with. */
 const STEPS = ['Category', 'Details', 'Date & Time', 'Location', 'Contact & Pricing', 'Preview & Publish'] as const;
@@ -66,6 +67,7 @@ const RECURRENCE_FREQUENCIES: Record<string, string> = {
 
 export default function CreateEventScreen() {
   const { showAlert } = useNotification();
+  const gutter = useScreenGutter();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
@@ -627,7 +629,6 @@ export default function CreateEventScreen() {
   return (
     <FeatureGate featureName="Events">
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
-      
       <WizardHeader
         name="Create Event"
         steps={STEPS}
@@ -644,8 +645,7 @@ export default function CreateEventScreen() {
         </View>
       ) : (
         <KeyboardAvoidingView behavior="padding" className="flex-1">
-          <ScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          
+          <ScrollView className="flex-1 py-6" contentContainerStyle={{ paddingHorizontal: gutter }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {/* STEP 1: CATEGORY */}
           {step === 1 && (
             <View>

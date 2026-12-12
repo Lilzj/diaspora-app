@@ -36,6 +36,7 @@ import {
 import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
 import type { CommunityPostUrgency } from '@/types/community-social';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const URGENCIES: { value: CommunityPostUrgency; label: string }[] = [
   { value: 'low', label: 'Low' },
@@ -51,6 +52,7 @@ function serverMessage(cause: unknown): string {
 }
 
 export default function EditUpdateScreen() {
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = typeof id === 'string' && id.length > 0 ? id : null;
   const back = () => backOr(postId ? `/update/${postId}` : '/(tabs)');
@@ -125,10 +127,10 @@ export default function EditUpdateScreen() {
 
   if (isLoading) {
     content = (
-      <View className="p-4">
+      <Gutter className="py-4">
         <Skeleton height={48} className="mb-4" />
         <Skeleton height={160} />
-      </View>
+      </Gutter>
     );
   } else if (!post && error && !isNotFound && !isSignedOut) {
     // Nothing answered: no signal, a timeout, a 500. The update may be fine, so
@@ -175,7 +177,7 @@ export default function EditUpdateScreen() {
     );
   } else {
     content = (
-      <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <Input
           label="Title (optional)"
           value={title}

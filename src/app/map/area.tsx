@@ -65,6 +65,7 @@ import {
 } from '@/lib/api/area-insights-api';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /** The counts the area route publishes, in the order a member reads them. */
 const COUNT_ROWS: readonly { key: string; label: string; noun: string }[] = [
@@ -178,7 +179,7 @@ export default function AreaScreen() {
           </View>
         ) : null}
 
-        <View className="px-4 pt-4">
+        <Gutter className="pt-4">
           {/* ── Where ─────────────────────────────────────────────────────── */}
           <AddressSearchField
             label={chosen ? 'Look at another place' : 'Choose a place'}
@@ -278,7 +279,7 @@ export default function AreaScreen() {
               />
             </>
           ) : null}
-        </View>
+        </Gutter>
       </ScrollView>
     </View>
   );

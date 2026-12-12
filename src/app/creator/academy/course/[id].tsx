@@ -32,6 +32,7 @@ import { useAcademyActions, useCreatorAcademy, useCreatorCourse } from '@/hooks/
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { servedIconName } from '@/lib/platform/served-icon';
 import type { CreatorLesson } from '@/types/creator-economy';
+import { Gutter } from '@/components/layout/gutter';
 
 const LEVEL_LABELS: Record<string, string> = {
   beginner: 'Beginner',
@@ -150,7 +151,7 @@ export default function CourseDetailScreen() {
       }
     >
       {course ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           {/* ── Overview ─────────────────────────────────────────────────── */}
           <CreatorCard style={{ marginBottom: 20 }}>
             <View className="flex-row items-start">
@@ -273,7 +274,7 @@ export default function CourseDetailScreen() {
               ))}
             </View>
           ) : null}
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

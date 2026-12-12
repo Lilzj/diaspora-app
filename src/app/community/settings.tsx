@@ -61,6 +61,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Toggle } from '@/components/Toggle';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The categories this overlay applies to.
@@ -107,6 +108,7 @@ const DEFAULT_SCOPE: CommunityNotificationScope = 'my-communities';
 
 export default function CommunitySettingsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -152,7 +154,7 @@ export default function CommunitySettingsScreen() {
       <ScreenHeader title="Community settings" />
 
       <ScrollEndScrollView
-        endNavigation={false} contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
+        endNavigation={false} contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* My communities */}
         <SectionCard
           title="My communities"
@@ -405,7 +407,7 @@ export default function CommunitySettingsScreen() {
 
       {/* Save */}
       {dirty ? (
-        <View style={{ borderColor: tokens.color.border.default }} className="px-4 py-3 border-t">
+        <Gutter style={{ borderColor: tokens.color.border.default }} className="py-3 border-t">
           <Button
             label="Save"
             accessibilityLabel="Save community settings"
@@ -437,7 +439,7 @@ export default function CommunitySettingsScreen() {
               Waiting for your saved settings before anything can be saved.
             </Text>
           ) : null}
-        </View>
+        </Gutter>
       ) : null}
     </SafeAreaView>
   );

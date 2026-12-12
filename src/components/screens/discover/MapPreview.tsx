@@ -2,10 +2,10 @@
 // Lifted out of `app/(tabs)/discover.tsx` (FSOLID-001), which composes it.
 
 import React from 'react';
-import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { MapPreviewCard } from '@/components/MapPreviewCard';
+import { Gutter } from '@/components/layout/gutter';
 import type { DiscoveryCategory } from '@/types/maps';
 import type { DiscoverTab } from '@/components/screens/discover/tabs';
 import type { MapPins } from '@/components/screens/discover/useMapPins';
@@ -38,7 +38,7 @@ export function MapPreview({ map, search }: MapPreviewProps) {
   const { activeLocation, searchRadius, activeTab } = search;
 
   return (
-    <View className="px-6 my-4">
+    <Gutter className="my-4">
       <MapPreviewCard
         center={activeLocation}
         pins={mapPins}
@@ -65,6 +65,6 @@ export function MapPreview({ map, search }: MapPreviewProps) {
           })
         }
       />
-    </View>
+    </Gutter>
   );
 }

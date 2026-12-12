@@ -40,6 +40,7 @@ import { useSavedSearches, useSavedSearchMutations } from '@/hooks/automation';
 import { AutomationErrorNotice, SavedSearchRow } from '@/components/automation';
 import type { SavedSearch, SavedSearchSubject } from '@/types/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const SUBJECTS: { value: SavedSearchSubject | null; label: string }[] = [
   { value: null, label: 'All' },
@@ -53,6 +54,7 @@ const SUBJECTS: { value: SavedSearchSubject | null; label: string }[] = [
 export default function SavedSearchesScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const { tokens } = useTheme();
   const [subject, setSubject] = useState<SavedSearchSubject | null>(null);
@@ -94,7 +96,8 @@ export default function SavedSearchesScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="px-4 pt-2 pb-1"
+        className="pt-2 pb-1"
+        contentContainerStyle={{ paddingHorizontal: gutter }}
         accessibilityRole="tablist"
       >
         {SUBJECTS.map((entry) => (
@@ -110,7 +113,7 @@ export default function SavedSearchesScreen() {
         ))}
       </ScrollView>
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-2" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-2" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <ListState
           loading={isLoading}
           loadingLabel="Loading saved searches"

@@ -18,7 +18,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -32,6 +32,7 @@ import { CommunityFilterBar } from './CommunitySelector';
 import { CommunityOfflineBanner, CommunityUnavailablePanel } from './CommunityStatePanels';
 import { communityOriginLabel } from './CommunityIdentity';
 import { MultiCommunityGapNotice } from './MultiCommunityGapNotice';
+import { Gutter } from '@/components/layout/gutter';
 
 /** Which §63 event each domain emits when its list is opened. */
 const DOMAIN_EVENTS: Record<CommunityContentDomain, Parameters<typeof trackCommunityEvent>[0]> = {
@@ -82,35 +83,36 @@ export function CommunityContentScreen({ domain }: { domain: CommunityContentDom
         keyboardShouldPersistTaps="handled"
       >
         {!isOnline ? (
-          <View className="px-4 mb-3">
+          <Gutter className="mb-3">
             <CommunityOfflineBanner savedAt={context.hydratedFrom} />
-          </View>
+          </Gutter>
         ) : null}
 
-        {community.isLoading ? (
-          <CommunityUnavailablePanel reason="loading" subject={labels.subject} />
-        ) : community.unavailable ? (
-          <CommunityUnavailablePanel
-            reason={community.unavailable}
-            subject={labels.subject}
-            detail={community.data?.statusReason}
-            gapKey="communityProfile"
-            onAction={
-              community.unavailable === 'not-found'
-                ? () => router.replace('/community')
-                : () => void community.refetch()
-            }
-          />
-        ) : !canProject ? (
-          <View className="px-4">
+        {/* The panels and the list share the screen's gutter; the section draws no edge of its own. */}
+        <Gutter>
+          {community.isLoading ? (
+            <CommunityUnavailablePanel reason="loading" subject={labels.subject} />
+          ) : community.unavailable ? (
+            <CommunityUnavailablePanel
+              reason={community.unavailable}
+              subject={labels.subject}
+              detail={community.data?.statusReason}
+              gapKey="communityProfile"
+              onAction={
+                community.unavailable === 'not-found'
+                  ? () => router.replace('/community')
+                  : () => void community.refetch()
+              }
+            />
+          ) : !canProject ? (
             <MultiCommunityGapNotice
               gapKey="communityScopedContent"
               detail={`${community.data?.name} covers more than one country, and ${labels.subject} can only be matched to a community by the country each person or business came from. Until content can say which community it is for, this list cannot be assembled.`}
             />
-          </View>
-        ) : (
-          <CommunityContentSection domain={domain} hideHeading />
-        )}
+          ) : (
+            <CommunityContentSection domain={domain} hideHeading />
+          )}
+        </Gutter>
       </ScrollView>
     </SafeAreaView>
   );

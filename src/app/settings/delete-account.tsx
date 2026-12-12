@@ -17,6 +17,7 @@ import {
 } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
 import { moduleLabel } from '@/lib/privacy/module-labels';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * Delete Account.
@@ -46,6 +47,7 @@ import { moduleLabel } from '@/lib/privacy/module-labels';
  * toast would throw away the only record the member gets of what was kept and why.
  */
 export default function DeleteAccountScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const signOut = useAuthStore((state) => state.signOut);
 
@@ -103,8 +105,8 @@ export default function DeleteAccountScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Account deleted" />
         <ScrollEndScrollView
-          className="flex-1 px-4 pt-4"
-          contentContainerStyle={{ paddingBottom: bottomInset }}
+          className="flex-1 pt-4"
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         >
           <Card className="mb-4">
             <Text className="text-content-primary font-semibold mb-1">Your account is gone</Text>
@@ -148,8 +150,8 @@ export default function DeleteAccountScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Delete Account" />
       <ScrollEndScrollView
-        className="flex-1 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        className="flex-1 pt-4"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
       >
         <Card className="mb-4">
           <Text className="text-error-default font-semibold mb-1">This cannot be undone</Text>

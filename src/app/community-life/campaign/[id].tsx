@@ -65,6 +65,7 @@ import { CommunityCover } from '@/components/community';
 import { campaignSupporterKey, renderCampaignSupporter } from '@/components/community/CampaignSupporterRow';
 import { bucketProgress, moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CampaignSupporter } from '@/types/community-advanced';
+import { Gutter } from '@/components/layout/gutter';
 
 type Tab = 'story' | 'updates' | 'supporters' | 'transparency';
 
@@ -163,7 +164,7 @@ export default function CampaignScreen() {
         renderItem: renderCampaignSupporter,
         ListEmptyComponent:
           campaign && tab === 'supporters' ? (
-            <View className="px-5">
+            <Gutter>
               <ListState
                 loading={supportersRead.isLoading} loadingLabel="Loading supporters"
                 error={supportersRead.isError && supportersRead.supporters.length === 0 && { title: 'Supporters could not be loaded', message: supportersRead.error?.message }}
@@ -171,19 +172,18 @@ export default function CampaignScreen() {
                 isEmpty
                 empty={{ icon: 'people-outline', title: 'No supporters listed', message: 'Be the first, or they may all have given anonymously.' }}
               />
-            </View>
+            </Gutter>
           ) : null,
         ListFooterComponent: campaign ? (
           <>
             {tab === 'supporters' && supportersRead.hasNextPage && supportersRead.supporters.length > 0 ? (
-              <View className="px-5 mt-3">
+              <Gutter className="mt-3">
                 <SecondaryButton label="Show more supporters" onPress={() => void supportersRead.fetchNextPage()} />
-              </View>
+              </Gutter>
             ) : null}
-
             {/* Organizer controls */}
             {campaign.canManage ? (
-              <View className="px-5 mt-8">
+              <Gutter className="mt-8">
                 <Text
                   accessibilityRole="header"
                   style={{ color: tokens.color.text.primary }}
@@ -280,7 +280,7 @@ export default function CampaignScreen() {
                     />
                   </View>
                 ) : null}
-              </View>
+              </Gutter>
             ) : null}
           </>
         ) : null,
@@ -296,7 +296,7 @@ export default function CampaignScreen() {
         <View>
           <CommunityCover reference={campaign.coverImageReference} height={200} />
 
-          <View className="px-5 pt-4">
+          <Gutter className="pt-4">
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
@@ -521,11 +521,11 @@ export default function CampaignScreen() {
                 onChange={setTab}
               />
             </View>
-          </View>
+          </Gutter>
 
           {/* ── Story ─────────────────────────────────────────────────────── */}
           {tab === 'story' ? (
-            <View className="px-5 mt-4">
+            <Gutter className="mt-4">
               <Text
                 style={{ color: tokens.color.text.secondary }}
                 className="text-sm font-semibold leading-relaxed"
@@ -553,12 +553,12 @@ export default function CampaignScreen() {
               <View className="mt-4">
                 <SecondaryButton label="Share this campaign" icon="share-outline" onPress={onShare} />
               </View>
-            </View>
+            </Gutter>
           ) : null}
 
           {/* ── Updates ───────────────────────────────────────────────────── */}
           {tab === 'updates' ? (
-            <View className="px-5 mt-4">
+            <Gutter className="mt-4">
               <ListState
                 loading={updatesRead.isLoading} loadingLabel="Loading updates"
                 error={updatesRead.isError && updatesRead.data.length === 0 && { title: 'Updates could not be loaded', message: updatesRead.error?.message }}
@@ -605,23 +605,23 @@ export default function CampaignScreen() {
                   />
                 </View>
               ) : null}
-            </View>
+            </Gutter>
           ) : null}
 
           {/* ── Supporters ────────────────────────────────────────────────── */}
           {/* The supporters themselves are the screen's list, drawn below this. */}
           {tab === 'supporters' ? (
-            <View className="px-5 mt-4 pb-3">
+            <Gutter className="mt-4 pb-3">
               <InlineRefusal
                 icon="eye-off-outline"
                 reason="Anonymous supporters are shown without a name because Diaspora does not record who they are. There is nothing to reveal."
               />
-            </View>
+            </Gutter>
           ) : null}
 
           {/* ── Transparency ──────────────────────────────────────────────── */}
           {tab === 'transparency' ? (
-            <View className="px-5 mt-4">
+            <Gutter className="mt-4">
               {milestones.length > 0 ? (
                 <View className="mb-5">
                   <Text
@@ -762,7 +762,7 @@ export default function CampaignScreen() {
                 whether a settled payout backs it — see the badge on each row,
                 which is a stronger and truer statement than a blanket label.
               */}
-            </View>
+            </Gutter>
           ) : null}
         </View>
       )}

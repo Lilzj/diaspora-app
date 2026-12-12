@@ -38,6 +38,7 @@ import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
 import { Icon, iconToneColour, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { STATUS_ICON_TONE, STATUS_TEXT, StatusPill } from '@/components/StatusPill';
+import { Gutter } from '@/components/layout/gutter';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Media
@@ -308,6 +309,11 @@ export function Stat({
 // Layout
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * A section of a screen, as wide as the screen. Its heading sits on the screen
+ * gutter (Wave 2l); its children set their own edge, so a carousel inside can
+ * still scroll to the screen's edges while a list sits in a `Gutter`.
+ */
 export function Section({
   title,
   subtitle,
@@ -327,7 +333,7 @@ export function Section({
 
   return (
     <View className="mt-6" style={style}>
-      <View className="flex-row items-end justify-between px-5 mb-3">
+      <Gutter className="flex-row items-end justify-between mb-3">
         <View className="flex-1 pr-3">
           <Text
             accessibilityRole="header"
@@ -361,7 +367,7 @@ export function Section({
             </Text>
           </Pressable>
         ) : null}
-      </View>
+      </Gutter>
 
       {children}
     </View>

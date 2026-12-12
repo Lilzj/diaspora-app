@@ -85,6 +85,7 @@ import type {
   AutomationSimulation,
   AutomationTemplate,
 } from '@/types/automation';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * Whether a route parameter names a scope this build knows.
@@ -113,6 +114,7 @@ function isOwnerKind(value: string | undefined): value is AutomationOwnerKind {
 export default function AutomationBuilderScreen() {
   const { showAlert } = useNotification();
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
   const params = useLocalSearchParams<{ template?: string; scope?: string }>();
 
   // The scope the member chose on the way in. §45: an automation names its
@@ -363,7 +365,7 @@ export default function AutomationBuilderScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title={template ? template.name : 'New automation'} showBack />
 
-      <KeyboardAwareScrollView className="flex-1 px-4" extraBottomInset={116}>
+      <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter }} extraBottomInset={116}>
         {/* A template's questions come first, because for most people they are
             the only thing on this screen that needs an answer. */}
         {template && template.fields.length > 0 ? (
@@ -529,12 +531,12 @@ export default function AutomationBuilderScreen() {
         ) : null}
       </KeyboardAwareScrollView>
 
-      <View
+      <Gutter
         style={{
           backgroundColor: tokens.color.surface.card,
           borderTopColor: tokens.color.surface.border,
         }}
-        className="border-t px-4 pt-3 pb-6"
+        className="border-t pt-3 pb-6"
       >
         {mutations.isOffline ? (
           <Text
@@ -580,7 +582,7 @@ export default function AutomationBuilderScreen() {
             className="flex-1"
           />
         </View>
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }
@@ -813,9 +815,7 @@ function TemplateFields({
                     )
                   )
                 }
-                keyboardType={
-                  field.valueKind === 'money' || field.valueKind === 'number' ? 'numeric' : 'default'
-                }
+                keyboardType={field.valueKind === 'money' || field.valueKind === 'number' ? 'numeric' : 'default'}
               />
             )}
           </View>

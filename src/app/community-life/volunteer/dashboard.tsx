@@ -34,6 +34,7 @@ import {
 } from '@/hooks/community-life';
 import { describeVolunteerApplication, describeVolunteerAssignment } from '@/lib/domain/community-state';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 
 type Tab = 'applications' | 'assignments' | 'impact';
 
@@ -69,7 +70,7 @@ export default function VolunteerDashboardScreen() {
       title="My volunteering"
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
     >
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         <ChipRow
           accessibilityLabel="Dashboard sections"
           options={[
@@ -80,22 +81,22 @@ export default function VolunteerDashboardScreen() {
           value={tab}
           onChange={setTab}
         />
-      </View>
+      </Gutter>
 
       {/* ── Applications ──────────────────────────────────────────────────── */}
       {tab === 'applications' ? (
-        <View className="px-5 mt-4">
-          {/* The shell draws this read's loading and error; the list says when it is empty. */}
-          <ListState
-            isEmpty={applications.length === 0}
-            empty={{
-              icon: 'hand-left-outline',
-              title: 'No applications yet',
-              message: 'When you apply to volunteer, you can follow the decision here.',
-              action: { label: 'Find something to help with', onPress: () => router.push('/community-life/volunteer') },
-            }}
-          >
-            <>
+        <>
+          <Gutter className="mt-4">
+            {/* The shell draws this read's loading and error; the list says when it is empty. */}
+            <ListState
+              isEmpty={applications.length === 0}
+              empty={{
+                icon: 'hand-left-outline',
+                title: 'No applications yet',
+                message: 'When you apply to volunteer, you can follow the decision here.',
+                action: { label: 'Find something to help with', onPress: () => router.push('/community-life/volunteer') },
+              }}
+            >
               {grouped.live.length > 0 ? (
                 <>
                   <Text
@@ -157,66 +158,66 @@ export default function VolunteerDashboardScreen() {
                   ))}
                 </>
               ) : null}
+            </ListState>
+          </Gutter>
 
-              {grouped.past.length > 0 ? (
-                <Section title="Past applications" style={{ marginHorizontal: -20 }}>
-                  <View className="px-5">
-                    {grouped.past.map((application) => (
-                      <View key={application.applicationId} className="mb-2.5">
-                        <Card>
-                          <View className="flex-row items-center">
-                            <View className="flex-1 pr-3">
-                              <Text
-                                style={{ color: tokens.color.text.primary }}
-                                className="text-xs font-bold"
-                                numberOfLines={1}
-                              >
-                                {application.opportunityTitle}
-                              </Text>
-                              <Text
-                                style={{ color: tokens.color.text.placeholder }}
-                                className="text-[11px] font-semibold mt-0.5"
-                              >
-                                {application.organizationName}
-                              </Text>
-                            </View>
-                            <CommunityStatusBadge
-                              state={describeVolunteerApplication(application.status)}
-                              size="small"
-                            />
-                          </View>
-                        </Card>
+          {grouped.past.length > 0 ? (
+            <Section title="Past applications">
+              <Gutter>
+                {grouped.past.map((application) => (
+                  <View key={application.applicationId} className="mb-2.5">
+                    <Card>
+                      <View className="flex-row items-center">
+                        <View className="flex-1 pr-3">
+                          <Text
+                            style={{ color: tokens.color.text.primary }}
+                            className="text-xs font-bold"
+                            numberOfLines={1}
+                          >
+                            {application.opportunityTitle}
+                          </Text>
+                          <Text
+                            style={{ color: tokens.color.text.placeholder }}
+                            className="text-[11px] font-semibold mt-0.5"
+                          >
+                            {application.organizationName}
+                          </Text>
+                        </View>
+                        <CommunityStatusBadge
+                          state={describeVolunteerApplication(application.status)}
+                          size="small"
+                        />
                       </View>
-                    ))}
+                    </Card>
                   </View>
-                </Section>
-              ) : null}
-            </>
-          </ListState>
-        </View>
+                ))}
+              </Gutter>
+            </Section>
+          ) : null}
+        </>
       ) : null}
 
       {/* ── Assignments ───────────────────────────────────────────────────── */}
       {tab === 'assignments' ? (
-        <View className="px-5 mt-4">
-          {/* Both of these used to read as "No shifts yet". */}
-          <ListState
-            loading={assignmentsRead.isLoading}
-            loadingLabel="Loading your shifts"
-            error={
-              assignmentsRead.isError && assignments.length === 0
-                ? { title: 'Shifts could not be loaded', message: assignmentsRead.error?.message }
-                : null
-            }
-            onRetry={assignmentsRead.refetch}
-            isEmpty={assignments.length === 0}
-            empty={{
-              icon: 'clipboard-outline',
-              title: 'No shifts yet',
-              message: 'Once an organiser approves you and puts you on a shift, it will show up here.',
-            }}
-          >
-            <>
+        <>
+          <Gutter className="mt-4">
+            {/* Both of these used to read as "No shifts yet". */}
+            <ListState
+              loading={assignmentsRead.isLoading}
+              loadingLabel="Loading your shifts"
+              error={
+                assignmentsRead.isError && assignments.length === 0
+                  ? { title: 'Shifts could not be loaded', message: assignmentsRead.error?.message }
+                  : null
+              }
+              onRetry={assignmentsRead.refetch}
+              isEmpty={assignments.length === 0}
+              empty={{
+                icon: 'clipboard-outline',
+                title: 'No shifts yet',
+                message: 'Once an organiser approves you and puts you on a shift, it will show up here.',
+              }}
+            >
               {grouped.upcoming.length > 0 ? (
                 <>
                   <Text
@@ -291,53 +292,53 @@ export default function VolunteerDashboardScreen() {
                   ))}
                 </>
               ) : null}
+            </ListState>
+          </Gutter>
 
-              {grouped.done.length > 0 ? (
-                <Section title="Completed" style={{ marginHorizontal: -20 }}>
-                  <View className="px-5">
-                    {grouped.done.map((assignment) => (
-                      <View key={assignment.assignmentId} className="mb-2.5">
-                        <Card>
-                          <View className="flex-row items-center">
-                            <View className="flex-1 pr-3">
-                              <Text
-                                style={{ color: tokens.color.text.primary }}
-                                className="text-xs font-bold"
-                                numberOfLines={1}
-                              >
-                                {assignment.opportunityTitle}
-                              </Text>
-                              <Text
-                                style={{ color: tokens.color.text.placeholder }}
-                                className="text-[11px] font-semibold mt-0.5"
-                              >
-                                {readableDate(assignment.date)}
-                                {assignment.confirmedHours
-                                  ? ` · ${assignment.confirmedHours} hours confirmed`
-                                  : ' · hours not confirmed'}
-                              </Text>
-                            </View>
-                            <CommunityStatusBadge
-                              state={describeVolunteerAssignment(assignment.status)}
-                              size="small"
-                            />
-                          </View>
-                        </Card>
+          {grouped.done.length > 0 ? (
+            <Section title="Completed">
+              <Gutter>
+                {grouped.done.map((assignment) => (
+                  <View key={assignment.assignmentId} className="mb-2.5">
+                    <Card>
+                      <View className="flex-row items-center">
+                        <View className="flex-1 pr-3">
+                          <Text
+                            style={{ color: tokens.color.text.primary }}
+                            className="text-xs font-bold"
+                            numberOfLines={1}
+                          >
+                            {assignment.opportunityTitle}
+                          </Text>
+                          <Text
+                            style={{ color: tokens.color.text.placeholder }}
+                            className="text-[11px] font-semibold mt-0.5"
+                          >
+                            {readableDate(assignment.date)}
+                            {assignment.confirmedHours
+                              ? ` · ${assignment.confirmedHours} hours confirmed`
+                              : ' · hours not confirmed'}
+                          </Text>
+                        </View>
+                        <CommunityStatusBadge
+                          state={describeVolunteerAssignment(assignment.status)}
+                          size="small"
+                        />
                       </View>
-                    ))}
+                    </Card>
                   </View>
-                </Section>
-              ) : null}
-            </>
-          </ListState>
-        </View>
+                ))}
+              </Gutter>
+            </Section>
+          ) : null}
+        </>
       ) : null}
 
       {/* ── Impact ────────────────────────────────────────────────────────── */}
       {tab === 'impact' ? (
-        <View className="px-5 mt-4">
-          {summary ? (
-            <>
+        summary ? (
+          <>
+            <Gutter className="mt-4">
               <View className="flex-row" style={{ gap: 10 }}>
                 <Stat
                   label="Hours confirmed"
@@ -362,87 +363,89 @@ export default function VolunteerDashboardScreen() {
                   reason="Only hours an organiser has confirmed are counted. Diaspora does not add up hours you have told it about yourself — a number nobody stands behind is not worth showing."
                 />
               </View>
+            </Gutter>
 
-              {summary.skills.length > 0 ? (
-                <Section title="Skills you have used" style={{ marginHorizontal: -20 }}>
-                  <View className="px-5 flex-row flex-wrap">
-                    {summary.skills.map((skill) => (
-                      <View
-                        key={skill}
-                        style={{ backgroundColor: tokens.color.neutral[100] }}
-                        className="rounded-full px-3 py-1.5 mr-2 mb-2"
+            {summary.skills.length > 0 ? (
+              <Section title="Skills you have used">
+                <Gutter className="flex-row flex-wrap">
+                  {summary.skills.map((skill) => (
+                    <View
+                      key={skill}
+                      style={{ backgroundColor: tokens.color.neutral[100] }}
+                      className="rounded-full px-3 py-1.5 mr-2 mb-2"
+                    >
+                      <Text
+                        style={{ color: tokens.color.secondary[600] }}
+                        className="text-[11px] font-bold"
                       >
-                        <Text
-                          style={{ color: tokens.color.secondary[600] }}
-                          className="text-[11px] font-bold"
-                        >
-                          {skill}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                </Section>
-              ) : null}
+                        {skill}
+                      </Text>
+                    </View>
+                  ))}
+                </Gutter>
+              </Section>
+            ) : null}
 
-              {summary.certificates.length > 0 ? (
-                <Section title="Certificates" style={{ marginHorizontal: -20 }}>
-                  <View className="px-5">
-                    {summary.certificates.map((certificate) => (
-                      <View key={certificate.certificateId} className="mb-2.5">
-                        <Card>
-                          <View className="flex-row items-center">
-                            <View
-                              style={{ backgroundColor: tokens.color.neutral[100] }}
-                              className="w-10 h-10 rounded-xl items-center justify-center"
-                            >
-                              <Icon name="ribbon-outline" size="xs" tone="primary" />
-                            </View>
-                            <View className="flex-1 ml-3">
-                              <Text
-                                style={{ color: tokens.color.text.primary }}
-                                className="text-xs font-bold tracking-tight"
-                                numberOfLines={2}
-                              >
-                                {certificate.title}
-                              </Text>
-                              <Text
-                                style={{ color: tokens.color.text.placeholder }}
-                                className="text-[11px] font-bold mt-0.5"
-                              >
-                                {certificate.organizationName} · {certificate.hours} hours ·{' '}
-                                {readableDate(certificate.issuedAt)}
-                              </Text>
-                            </View>
+            {summary.certificates.length > 0 ? (
+              <Section title="Certificates">
+                <Gutter>
+                  {summary.certificates.map((certificate) => (
+                    <View key={certificate.certificateId} className="mb-2.5">
+                      <Card>
+                        <View className="flex-row items-center">
+                          <View
+                            style={{ backgroundColor: tokens.color.neutral[100] }}
+                            className="w-10 h-10 rounded-xl items-center justify-center"
+                          >
+                            <Icon name="ribbon-outline" size="xs" tone="primary" />
                           </View>
-                          {!certificate.downloadUrl ? (
-                            <View className="mt-2.5">
-                              <SimulatedFigure label="Not downloadable yet" />
-                            </View>
-                          ) : null}
-                        </Card>
-                      </View>
-                    ))}
-                  </View>
-                </Section>
-              ) : null}
-            </>
-          ) : (
+                          <View className="flex-1 ml-3">
+                            <Text
+                              style={{ color: tokens.color.text.primary }}
+                              className="text-xs font-bold tracking-tight"
+                              numberOfLines={2}
+                            >
+                              {certificate.title}
+                            </Text>
+                            <Text
+                              style={{ color: tokens.color.text.placeholder }}
+                              className="text-[11px] font-bold mt-0.5"
+                            >
+                              {certificate.organizationName} · {certificate.hours} hours ·{' '}
+                              {readableDate(certificate.issuedAt)}
+                            </Text>
+                          </View>
+                        </View>
+                        {!certificate.downloadUrl ? (
+                          <View className="mt-2.5">
+                            <SimulatedFigure label="Not downloadable yet" />
+                          </View>
+                        ) : null}
+                      </Card>
+                    </View>
+                  ))}
+                </Gutter>
+              </Section>
+            ) : null}
+          </>
+        ) : (
+          <Gutter className="mt-4">
             <EmptyState
               icon="sparkles-outline"
               title="Nothing to show yet"
               body="Complete a shift and your hours will appear here once the organiser confirms them."
             />
-          )}
-        </View>
+          </Gutter>
+        )
       ) : null}
 
-      <View className="px-5 mt-8">
+      <Gutter className="mt-8">
         <PrimaryButton
           label="Find something to help with"
           icon="search-outline"
           onPress={() => router.push('/community-life/volunteer')}
         />
-      </View>
+      </Gutter>
     </CommunityScreen>
   );
 }

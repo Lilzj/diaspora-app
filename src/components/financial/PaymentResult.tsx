@@ -34,6 +34,7 @@ import { describeMoney, isZero } from '@/lib/domain/money';
 import { formatRelativeTime } from '@/utils/format';
 import type { PaymentIntent, Refund } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 // ── The in-flight state ──────────────────────────────────────────────────────
 
@@ -57,66 +58,70 @@ export function PaymentPendingView({
 }) {
   const { tokens } = useTheme();
 
+  // The whole of the payment screen, or of the payment sheet's full-screen page:
+  // on the screen gutter (Wave 2l).
   return (
-    <View
-      className="items-center px-6 py-10"
-      accessible
-      accessibilityLiveRegion="polite"
-      accessibilityLabel={
-        hasTimedOut
-          ? `This is taking longer than usual. Your payment of ${describeMoney(payment.amount)} has not been confirmed yet. We will notify you when it is.`
-          : `Confirming your payment of ${describeMoney(payment.amount)}. Please do not pay again.`
-      }
-    >
-      <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
-        {hasTimedOut ? (
-          <Icon name="hourglass-outline" size="lg" tone={STATUS_ICON_TONE.pending} />
-        ) : (
-          <ActivityIndicator size="large" color={tokens.color.info.default} />
-        )}
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xl font-bold text-center tracking-tight mb-2"
-        accessibilityRole="header"
+    <Gutter>
+      <View
+        className="items-center py-10"
+        accessible
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={
+          hasTimedOut
+            ? `This is taking longer than usual. Your payment of ${describeMoney(payment.amount)} has not been confirmed yet. We will notify you when it is.`
+            : `Confirming your payment of ${describeMoney(payment.amount)}. Please do not pay again.`
+        }
       >
-        {hasTimedOut ? 'This is taking longer than usual' : 'Confirming your payment'}
-      </Text>
-
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-sm font-medium text-center leading-relaxed mb-6"
-      >
-        {hasTimedOut
-          ? 'Your payment has not been confirmed yet. We will send you a notification the moment it is — you do not need to stay on this screen, and you should not pay again.'
-          : 'We are checking with the payment provider. This usually takes a few seconds. Please do not pay again.'}
-      </Text>
-
-      <Card className="w-full mb-6">
-        <View className="flex-row items-center justify-between">
-          <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
-            {payment.description}
-          </Text>
-          <AmountDisplay value={payment.amount} size="medium" />
+        <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
+          {hasTimedOut ? (
+            <Icon name="hourglass-outline" size="lg" tone={STATUS_ICON_TONE.pending} />
+          ) : (
+            <ActivityIndicator size="large" color={tokens.color.info.default} />
+          )}
         </View>
-      </Card>
 
-      <TouchableOpacity
-        onPress={onCheckNow}
-        disabled={isChecking}
-        activeOpacity={0.8}
-        accessibilityRole="button"
-        accessibilityLabel="Check the payment status again"
-        accessibilityState={{ busy: isChecking }}
-        style={{ borderColor: tokens.color.border.default }}
-        className="h-12 px-6 rounded-full border items-center justify-center"
-      >
-        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
-          {isChecking ? 'Checking…' : 'Check again'}
+        <Text
+          style={{ color: tokens.color.text.primary }}
+          className="text-xl font-bold text-center tracking-tight mb-2"
+          accessibilityRole="header"
+        >
+          {hasTimedOut ? 'This is taking longer than usual' : 'Confirming your payment'}
         </Text>
-      </TouchableOpacity>
-    </View>
+
+        <Text
+          style={{ color: tokens.color.text.secondary }}
+          className="text-sm font-medium text-center leading-relaxed mb-6"
+        >
+          {hasTimedOut
+            ? 'Your payment has not been confirmed yet. We will send you a notification the moment it is — you do not need to stay on this screen, and you should not pay again.'
+            : 'We are checking with the payment provider. This usually takes a few seconds. Please do not pay again.'}
+        </Text>
+
+        <Card className="w-full mb-6">
+          <View className="flex-row items-center justify-between">
+            <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
+              {payment.description}
+            </Text>
+            <AmountDisplay value={payment.amount} size="medium" />
+          </View>
+        </Card>
+
+        <TouchableOpacity
+          onPress={onCheckNow}
+          disabled={isChecking}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Check the payment status again"
+          accessibilityState={{ busy: isChecking }}
+          style={{ borderColor: tokens.color.border.default }}
+          className="h-12 px-6 rounded-full border items-center justify-center"
+        >
+          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
+            {isChecking ? 'Checking…' : 'Check again'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </Gutter>
   );
 }
 
@@ -163,69 +168,73 @@ export function PaymentResultView({
           ? 'This payment took too long and nothing was charged. You can start again.'
           : 'Nothing was charged.';
 
+  // The payment sheet's full-screen page, on the screen gutter like the
+  // confirming state before it (Wave 2l).
   return (
-    <View
-      className="items-center px-6 py-10"
-      accessible
-      accessibilityLiveRegion="assertive"
-      accessibilityLabel={`${headline}. ${describeMoney(payment.amount)}. ${body}`}
-    >
-      <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
-        <Icon name={status.icon as IconName} size="lg" tone={STATUS_ICON_TONE[status.tone]} />
-      </View>
-
-      <Text
-        style={{ color: tokens.color.text.primary }}
-        className="text-xl font-bold text-center tracking-tight mb-2"
-        accessibilityRole="header"
+    <Gutter>
+      <View
+        className="items-center py-10"
+        accessible
+        accessibilityLiveRegion="assertive"
+        accessibilityLabel={`${headline}. ${describeMoney(payment.amount)}. ${body}`}
       >
-        {headline}
-      </Text>
+        <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-6">
+          <Icon name={status.icon as IconName} size="lg" tone={STATUS_ICON_TONE[status.tone]} />
+        </View>
 
-      <AmountDisplay value={payment.amount} size="large" tone={succeeded ? 'default' : 'muted'} />
+        <Text
+          style={{ color: tokens.color.text.primary }}
+          className="text-xl font-bold text-center tracking-tight mb-2"
+          accessibilityRole="header"
+        >
+          {headline}
+        </Text>
 
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-sm font-medium text-center leading-relaxed mt-3 mb-6"
-      >
-        {body}
-      </Text>
+        <AmountDisplay value={payment.amount} size="large" tone={succeeded ? 'default' : 'muted'} />
 
-      {/* The reference. Shown for a completed payment because it is what
-          support will ask for, and because a member's only handle on a payment
-          is the one the platform gave them. */}
-      {succeeded ? (
-        <Card className="w-full mb-6">
-          <ResultDetailRow label="Reference" value={payment.paymentIntentId} mono />
-          {payment.capturedAt ? (
-            <ResultDetailRow label="Paid" value={formatRelativeTime(payment.capturedAt)} />
+        <Text
+          style={{ color: tokens.color.text.secondary }}
+          className="text-sm font-medium text-center leading-relaxed mt-3 mb-6"
+        >
+          {body}
+        </Text>
+
+        {/* The reference. Shown for a completed payment because it is what
+            support will ask for, and because a member's only handle on a payment
+            is the one the platform gave them. */}
+        {succeeded ? (
+          <Card className="w-full mb-6">
+            <ResultDetailRow label="Reference" value={payment.paymentIntentId} mono />
+            {payment.capturedAt ? (
+              <ResultDetailRow label="Paid" value={formatRelativeTime(payment.capturedAt)} />
+            ) : null}
+          </Card>
+        ) : null}
+
+        <View className="w-full" style={{ gap: 10 }}>
+          {primaryAction ? (
+            <Button label={primaryAction.label} size="lg" onPress={primaryAction.onPress} />
           ) : null}
-        </Card>
-      ) : null}
 
-      <View className="w-full" style={{ gap: 10 }}>
-        {primaryAction ? (
-          <Button label={primaryAction.label} size="lg" onPress={primaryAction.onPress} />
-        ) : null}
-
-        {secondaryAction ? (
-          <TouchableOpacity
-            onPress={secondaryAction.onPress}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={secondaryAction.label}
-            className="py-3 items-center justify-center"
-          >
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-bold uppercase tracking-wider"
+          {secondaryAction ? (
+            <TouchableOpacity
+              onPress={secondaryAction.onPress}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={secondaryAction.label}
+              className="py-3 items-center justify-center"
             >
-              {secondaryAction.label}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
+              <Text
+                style={{ color: tokens.color.text.secondary }}
+                className="text-xs font-bold uppercase tracking-wider"
+              >
+                {secondaryAction.label}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
-    </View>
+    </Gutter>
   );
 }
 

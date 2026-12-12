@@ -58,6 +58,7 @@ import {
 import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** The platform's own bounds, echoed so the field can say so before the server does. */
 const MIN_REASON = 10;
@@ -71,6 +72,7 @@ function formatDate(iso: string): string {
 
 
 export default function CommunityCloseScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { tokens } = useTheme();
   const { showAlert } = useNotification();
@@ -168,7 +170,9 @@ export default function CommunityCloseScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Close this community" />
-        <CommunityUnavailablePanel reason="loading" subject="this community" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="loading" subject="this community" />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -179,7 +183,9 @@ export default function CommunityCloseScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Close this community" />
-        <CommunityUnavailablePanel reason="forbidden" subject="closing this community" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="forbidden" subject="closing this community" />
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -191,7 +197,7 @@ export default function CommunityCloseScreen() {
       <ScreenHeader onBack={() => backOr()} title="Close this community" />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
       >
         <Text style={{ color: tokens.color.text.primary }} className="text-base font-bold mb-1">
           {record?.name}

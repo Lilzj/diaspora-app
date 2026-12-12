@@ -34,11 +34,13 @@ import { useEntitlements } from '@/hooks/monetization';
 import { useMySubscription } from '@/hooks/financial';
 import { GATED_FEATURES } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The em dash the usage note uses. JSX will not take it inline unescaped. */
 const EM_DASH = '—';
 
 export default function EntitlementsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -83,7 +85,7 @@ export default function EntitlementsScreen() {
       <ScreenHeader title="What you get" showBack />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         {entitlements.isLoading ? (

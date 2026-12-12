@@ -62,10 +62,12 @@ import type {
 } from '@/types/automation';
 import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function AutomationDetailScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const { showAlert } = useNotification();
   const { tokens } = useTheme();
@@ -169,7 +171,7 @@ export default function AutomationDetailScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
         <ScreenHeader title="Automation" showBack />
-        <View className="px-4 pt-4">
+        <Gutter className="pt-4">
           <AutomationErrorNotice
             /* Was: "Diaspora cannot store automations yet". It can; the
                registry serves this automation by id. A platform blame is a
@@ -189,7 +191,7 @@ export default function AutomationDetailScreen() {
             blame={error?.blame ?? 'member'}
             tone={error?.blame === 'platform' ? 'error' : undefined}
           />
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -199,7 +201,7 @@ export default function AutomationDetailScreen() {
       <ScreenHeader title={automation.name} showBack />
 
       <ScrollEndScrollView
-        endNavigation={false} className="flex-1 px-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+        endNavigation={false} className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <View className="flex-row items-center mt-2 mb-4">
           <AutomationStatusBadge
             status={automation.status}
@@ -341,12 +343,12 @@ export default function AutomationDetailScreen() {
         </View>
       </ScrollEndScrollView>
 
-      <View
+      <Gutter
         style={{
           backgroundColor: tokens.color.surface.card,
           borderTopColor: tokens.color.surface.border,
         }}
-        className="border-t px-4 pt-3 pb-6 flex-row"
+        className="border-t pt-3 pb-6 flex-row"
       >
         <Pressable
           accessibilityRole="button"
@@ -376,7 +378,7 @@ export default function AutomationDetailScreen() {
           fullWidth={false}
           className="flex-1"
         />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

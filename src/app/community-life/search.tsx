@@ -57,6 +57,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CommunityEntityType, CommunitySearchResult } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Gutter } from '@/components/layout/gutter';
 
 const TYPE_FILTERS: { value: CommunityEntityType | 'all'; label: string }[] = [
   { value: 'all', label: 'Everything' },
@@ -162,12 +163,12 @@ export default function CommunitySearchScreen() {
         onRetry: refetch,
       }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <Input
             variant="search"
@@ -179,10 +180,10 @@ export default function CommunitySearchScreen() {
             returnKeyType="search"
             autoFocus
           />
-        </View>
+        </Gutter>
       }
     >
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         <ChipRow accessibilityLabel="Filter by kind" options={TYPE_FILTERS} value={type} onChange={setType} />
 
         <View className="flex-row mt-1">
@@ -210,7 +211,7 @@ export default function CommunitySearchScreen() {
             />
           </View>
         ) : null}
-      </View>
+      </Gutter>
 
       {/* The shell draws the first read, and the error when all three arms failed. One or two
           can fail without it hearing: with nothing else to show, that is a failure, not "Nothing
@@ -261,7 +262,7 @@ export default function CommunitySearchScreen() {
                 }
         }
       >
-        <View className="px-5 mt-4">
+        <Gutter className="mt-4">
           {/* Where the results came from — §40's labelled merge */}
           <View className="flex-row items-center flex-wrap mb-4">
             <Text
@@ -365,7 +366,7 @@ export default function CommunitySearchScreen() {
             icon="information-circle-outline"
             reason="Events and organisations come from Diaspora's live directory. The other kinds are simulated for now, and are grouped separately rather than mixed in — Diaspora does not yet have one search that ranks them all together."
           />
-        </View>
+        </Gutter>
       </ListState>
     </CommunityScreen>
   );

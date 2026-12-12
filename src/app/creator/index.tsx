@@ -115,6 +115,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorRecommendation } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 const SECTIONS: { key: SectionKey; label: string; icon: IconName }[] = [
   { key: 'overview', label: 'Overview', icon: 'stats-chart-outline' },
@@ -285,12 +286,12 @@ export default function CreatorStudioScreen() {
       list={{ ...workspace.list }}
       showBack
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="flex-row border-b px-4"
+          className="flex-row border-b"
           accessibilityRole="tablist"
         >
           {SECTIONS.map((entry) => {
@@ -316,10 +317,10 @@ export default function CreatorStudioScreen() {
               </Pressable>
             );
           })}
-        </View>
+        </Gutter>
       }
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         {/* ═══ OVERVIEW ═════════════════════════════════════════════════════ */}
         {/* ── Content health ───────────────────────────────────────────────
             A score, not an action, so it heads Overview rather than the header
@@ -651,7 +652,6 @@ export default function CreatorStudioScreen() {
                 </CreatorSection>
               </TourSpotlight>
             ) : null}
-
           </ListState>
         ) : null}
 
@@ -739,7 +739,7 @@ export default function CreatorStudioScreen() {
             </ListGroup>
           </CreatorSection>
         ) : null}
-      </View>
+      </Gutter>
 
       <BadgeSheet visible={isBadgesOpen} onClose={() => setBadgesOpen(false)} />
 

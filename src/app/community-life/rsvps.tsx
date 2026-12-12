@@ -41,6 +41,7 @@ import { useMyRsvps } from '@/hooks/community-life';
 import { describeRsvp, isLiveRsvp } from '@/lib/domain/my-rsvps';
 import { formatRelativeTime } from '@/utils/format';
 import type { MyRsvp } from '@/types/community-life';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** One commitment. Module-level, so the list keeps a row until its RSVP changes. */
 function renderRsvp({ item }: ListRenderItemInfo<MyRsvp>) {
@@ -60,6 +61,7 @@ function RsvpGap() {
 }
 
 export default function MyRsvpsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const { rsvps, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useMyRsvps();
@@ -123,7 +125,7 @@ export default function MyRsvpsScreen() {
             </TouchableOpacity>
           ) : null
         }
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}
       />
     </SafeAreaView>
   );

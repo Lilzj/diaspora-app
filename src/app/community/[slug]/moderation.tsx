@@ -71,6 +71,7 @@ import {
 } from '@/components/community-directory';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon, type IconName } from '@/components/Icon';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const STATUS_TABS: (CommunityReportStatus | 'All')[] = [
   'Open',
@@ -92,6 +93,7 @@ const NO_REPORTS: CommunityReport[] = [];
 
 export default function CommunityModerationScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -197,14 +199,20 @@ export default function CommunityModerationScreen() {
 
       {/* Capability unknown yet — a spinner, not an empty queue. */}
       {capabilities.isLoading ? (
-        <CommunityUnavailablePanel reason="loading" subject="this queue" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="loading" subject="this queue" />
+        </Gutter>
       ) : reports.unavailable === 'forbidden' ? (
         // §34: nothing at all. Not a locked queue.
-        <CommunityUnavailablePanel reason="forbidden" subject="reports" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="forbidden" subject="reports" />
+        </Gutter>
       ) : reports.unavailable === 'feature-disabled' ? (
         // Switched off for this deployment. Never fall through to "empty": that
         // would tell a moderator their queue was clear when it was never read.
-        <CommunityUnavailablePanel reason="feature-disabled" subject="the moderation queue" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="feature-disabled" subject="the moderation queue" />
+        </Gutter>
       ) : (
         <ScrollEndFlashList
           // The queue pages, so it recycles its rows rather than keeping every page
@@ -212,7 +220,7 @@ export default function CommunityModerationScreen() {
           data={reportRows}
           keyExtractor={(report) => report.id}
           renderItem={renderReport}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           ListHeaderComponent={
             // Status tabs
             <ScrollView

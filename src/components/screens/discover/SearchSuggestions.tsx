@@ -5,6 +5,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Icon } from '@/components/Icon';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+import { Gutter } from '@/components/layout/gutter';
 
 interface SearchSuggestionsProps {
   search: DiscoverSearch;
@@ -14,7 +15,7 @@ export function SearchSuggestions({ search }: SearchSuggestionsProps) {
   const { recentSearches, suggestions, handleSuggestionPress, clearRecent } = search;
 
   return (
-    <View className="bg-surface-card p-6 border-b border-faint mb-3">
+    <Gutter className="bg-surface-card py-6 border-b border-faint mb-3">
       {recentSearches.length > 0 && (
         <View className="mb-4">
           <View className="flex-row items-center justify-between mb-3">
@@ -54,6 +55,6 @@ export function SearchSuggestions({ search }: SearchSuggestionsProps) {
           </View>
         </>
       )}
-    </View>
+    </Gutter>
   );
 }

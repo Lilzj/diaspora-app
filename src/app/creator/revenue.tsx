@@ -58,6 +58,7 @@ import { CREATOR_EARNING_FILTER_STATES } from '@/types/creator-economy';
 import type { CreatorEarning } from '@/types/creator-economy';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_EARNINGS: CreatorEarning[] = [];
@@ -133,13 +134,13 @@ export default function CreatorRevenueScreen() {
   // card unless "Load more" follows, so the rows redraw when either changes.
   const renderEarning = useCallback(
     ({ item, index }: ListRenderItemInfo<CreatorEarning>) => (
-      <View className="px-5">
+      <Gutter>
         <CreatorCardSlice first={index === 0} last={index === earningRows.length - 1 && !moreEarnings}>
           <View className="px-4">
             <EarningRow earning={item} onPress={earningDestination(item) ? openEarning : undefined} />
           </View>
         </CreatorCardSlice>
-      </View>
+      </Gutter>
     ),
     [earningRows, moreEarnings, openEarning]
   );
@@ -161,7 +162,7 @@ export default function CreatorRevenueScreen() {
         keyExtractor: (earning) => earning.earningId,
         renderItem: renderEarning,
         ListEmptyComponent: (
-          <View className="px-5">
+          <Gutter>
             <ListState
               loading={earnings.isLoading}
               loadingLabel="Loading your earnings"
@@ -209,10 +210,10 @@ export default function CreatorRevenueScreen() {
                     : undefined,
               }}
             />
-          </View>
+          </Gutter>
         ),
         ListFooterComponent: (
-          <View className="px-5">
+          <Gutter>
             {/* The card closes with its next page, then the section's own margin. */}
             <View className="mb-6">
               {moreEarnings ? (
@@ -308,12 +309,12 @@ export default function CreatorRevenueScreen() {
                 live.
               </Text>
             ) : null}
-          </View>
+          </Gutter>
         ),
       }}
     >
       {/* Above the rows. "Every earning" closes in the footer, which draws its margin. */}
-      <View className="px-5 pt-5 -mb-6">
+      <Gutter className="pt-5 -mb-6">
         {/* ── Headline ─────────────────────────────────────────────────── */}
         <View>
           {wallet ? (
@@ -504,7 +505,7 @@ export default function CreatorRevenueScreen() {
             ))}
           </ScrollView>
         </CreatorSection>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

@@ -28,9 +28,11 @@ import { useMediaAsset } from '@/hooks/media';
 import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function EmbassyDetailScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { embassy, isLoading, error } = useEmbassy(id);
@@ -53,7 +55,11 @@ export default function EmbassyDetailScreen() {
 
   if (!embassy) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background items-center justify-center p-6">
+      <SafeAreaView
+        edges={['top']}
+        className="flex-1 bg-surface-background items-center justify-center py-6"
+        style={{ paddingHorizontal: gutter }}
+      >
         <Icon name="business-outline" size="xl" tone="primary" style={{ marginBottom: 12 }} />
         <Text className="text-base font-bold text-content-primary text-center">
           This mission is not available
@@ -82,7 +88,7 @@ export default function EmbassyDetailScreen() {
           />
         ) : null}
 
-        <View className="p-6">
+        <Gutter className="py-6">
           {/* ── The emergency line, first ─────────────────────────────────── */}
           {embassy.emergencyTelephone ? (
             <Card
@@ -230,7 +236,7 @@ export default function EmbassyDetailScreen() {
             </Text>
             <Icon name="chevron-forward" size="xs" tone="faint" />
           </Card>
-        </View>
+        </Gutter>
       </ScrollEndScrollView>
     </View>
   );

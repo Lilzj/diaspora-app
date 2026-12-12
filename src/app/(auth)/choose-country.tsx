@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, ActivityIndicator } from 'react-native';
+import { Text, FlatList, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -11,9 +11,11 @@ import { detectCountry, type CountryDetection } from '@/lib/location/detect-coun
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function ChooseCountryScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const params = useLocalSearchParams<{
@@ -163,7 +165,7 @@ export default function ChooseCountryScreen() {
         subtitle="Select the country you currently live in so we can show you relevant services."
       />
 
-      <View className="px-6 mb-4">
+      <Gutter className="mb-4">
         <SearchBar
           value={search}
           onChangeText={setSearch}
@@ -177,12 +179,12 @@ export default function ChooseCountryScreen() {
             <Text className="text-content-tertiary text-sm">Detecting your location...</Text>
           </Card>
         )}
-      </View>
+      </Gutter>
 
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.code}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         renderItem={({ item }) => (
           <ChoiceCard
             leading={<Text className="text-2xl">{item.flag}</Text>}
@@ -194,13 +196,13 @@ export default function ChooseCountryScreen() {
         )}
       />
 
-      <View className="px-6 py-6">
+      <Gutter className="py-6">
         <Button
           label="Continue"
           disabled={!selected}
           onPress={handleContinue}
         />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

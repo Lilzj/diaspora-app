@@ -42,8 +42,10 @@ import { isZero } from '@/lib/domain/money';
 import { describeInvoiceKind, presentInvoiceStatus } from '@/lib/domain/financial-status';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function InvoiceScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -56,14 +58,14 @@ export default function InvoiceScreen() {
   if (!isEnabled) {
     return (
       <Shell>
-        <View className="p-5">
+        <Gutter className="py-5">
           <MonetizationEmpty
             icon="lock-closed-outline"
             title="Invoices are not available on this account"
             message="Your account cannot see payments yet, so its invoices cannot be shown."
             action={{ label: 'Billing', onPress: () => router.replace('/monetization/billing') }}
           />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -79,9 +81,9 @@ export default function InvoiceScreen() {
   if (isLoading) {
     return (
       <Shell>
-        <View className="p-5" accessible accessibilityLabel="Loading the invoice.">
+        <Gutter className="py-5" accessible accessibilityLabel="Loading the invoice.">
           <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-3xl h-64" />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -89,14 +91,14 @@ export default function InvoiceScreen() {
   if (!invoice) {
     return (
       <Shell>
-        <View className="p-5">
+        <Gutter className="py-5">
           <MonetizationEmpty
             icon="document-text-outline"
             title="Invoice not found"
             message="This invoice is not on your account."
             action={{ label: 'Billing', onPress: () => router.replace('/monetization/billing') }}
           />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -129,7 +131,7 @@ export default function InvoiceScreen() {
 
   return (
     <Shell>
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}>
         <Card
           padding="lg"
           accessible

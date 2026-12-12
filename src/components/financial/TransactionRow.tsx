@@ -32,6 +32,15 @@ import {
 import { describeMoney } from '@/lib/domain/money';
 import { formatRelativeTime } from '@/utils/format';
 import type { LedgerEntry, Transaction } from '@/types/financial';
+import { useScreenGutter } from '@/components/layout/gutter';
+
+// ── Where a row's content starts (Wave 2l) ───────────────────────────────────
+//
+// These rows are drawn in two places. In a card (the wallet's recent activity,
+// a transaction's entries) the row keeps its own 20 dp inset and its divider
+// runs to the card's edges. In a page's list (the history, the statement) the
+// row spans the screen: `spansScreen` puts its content on the screen gutter,
+// and its divider still runs edge to edge.
 
 /** Which transaction types take money out of the member's wallet. */
 const OUTGOING = new Set([
@@ -42,11 +51,14 @@ const OUTGOING = new Set([
 interface TransactionRowProps {
   transaction: Transaction;
   onPress?: () => void;
+  /** The row spans the screen, in a page's list: its content starts on the screen gutter. */
+  spansScreen?: boolean;
 }
 
-export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
+export function TransactionRow({ transaction, onPress, spansScreen = false }: TransactionRowProps) {
   const { tokens, colorScheme } = useTheme();
   const isDark = colorScheme === 'dark';
+  const gutter = useScreenGutter();
 
   const status = presentTransactionStatus(transaction.status);
   const { label: typeLabel, icon } = describeTransactionType(transaction.transactionType);
@@ -127,7 +139,15 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
 
   if (!onPress) {
     return (
-      <View accessible accessibilityLabel={spoken} style={{ borderBottomColor: tokens.color.border.default }} className="border-b px-5">
+      <View
+        accessible
+        accessibilityLabel={spoken}
+        style={{
+          borderBottomColor: tokens.color.border.default,
+          paddingHorizontal: spansScreen ? gutter : tokens.spacing[5],
+        }}
+        className="border-b"
+      >
         {Body}
       </View>
     );
@@ -140,8 +160,11 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
       accessibilityRole="button"
       accessibilityLabel={spoken}
       accessibilityHint="Opens the full details of this transaction"
-      style={{ borderBottomColor: tokens.color.border.default }}
-      className="border-b px-5"
+      style={{
+        borderBottomColor: tokens.color.border.default,
+        paddingHorizontal: spansScreen ? gutter : tokens.spacing[5],
+      }}
+      className="border-b"
     >
       {Body}
     </TouchableOpacity>
@@ -156,9 +179,17 @@ export function TransactionRow({ transaction, onPress }: TransactionRowProps) {
  * was true at the moment the entry was appended — not what a running total
  * would produce today.
  */
-export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
+export function LedgerEntryRow({
+  entry,
+  spansScreen = false,
+}: {
+  entry: LedgerEntry;
+  /** The row spans the screen, in a page's list: its content starts on the screen gutter. */
+  spansScreen?: boolean;
+}) {
   const { tokens, colorScheme } = useTheme();
   const isDark = colorScheme === 'dark';
+  const gutter = useScreenGutter();
 
   const isCredit = entry.direction === 'Credit';
   const typeLabel = describeLedgerEntryType(entry.entryType);
@@ -177,8 +208,11 @@ export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
     <View
       accessible
       accessibilityLabel={spoken}
-      style={{ borderBottomColor: tokens.color.border.default }}
-      className="border-b px-5 py-3.5"
+      style={{
+        borderBottomColor: tokens.color.border.default,
+        paddingHorizontal: spansScreen ? gutter : tokens.spacing[5],
+      }}
+      className="border-b py-3.5"
     >
       <View className="flex-row items-start">
         <View
@@ -241,14 +275,18 @@ export function LedgerEntryRow({ entry }: { entry: LedgerEntry }) {
   );
 }
 
-/** A placeholder row, sized to the real one so the list does not jump. */
-export function TransactionRowSkeleton() {
+/** A placeholder row, sized and placed like the real one so the list does not jump. */
+export function TransactionRowSkeleton({ spansScreen = false }: { spansScreen?: boolean }) {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
 
   return (
     <View
-      style={{ borderBottomColor: tokens.color.border.default }}
-      className="flex-row items-center border-b px-5 py-3.5"
+      style={{
+        borderBottomColor: tokens.color.border.default,
+        paddingHorizontal: spansScreen ? gutter : tokens.spacing[5],
+      }}
+      className="flex-row items-center border-b py-3.5"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
@@ -263,11 +301,11 @@ export function TransactionRowSkeleton() {
   );
 }
 
-export function TransactionListSkeleton({ rows = 6 }: { rows?: number }) {
+export function TransactionListSkeleton({ rows = 6, spansScreen = false }: { rows?: number; spansScreen?: boolean }) {
   return (
     <View accessibilityLabel="Loading transactions" accessibilityRole="progressbar">
       {Array.from({ length: rows }, (_, index) => (
-        <TransactionRowSkeleton key={index} />
+        <TransactionRowSkeleton key={index} spansScreen={spansScreen} />
       ))}
     </View>
   );

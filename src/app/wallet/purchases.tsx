@@ -41,8 +41,10 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { MonetizationPurchase, Placement } from '@/types/financial';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function PurchasesScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -88,7 +90,7 @@ export default function PurchasesScreen() {
       <ScreenHeader title="Purchases" showBack />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={tokens.color.primary[500]} />
         }

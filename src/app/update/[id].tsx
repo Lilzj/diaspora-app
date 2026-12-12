@@ -70,8 +70,10 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 export default function UpdateDetailScreen() {
   const { showAlert } = useNotification();
+  const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = typeof id === 'string' && id.length > 0 ? id : null;
 
@@ -102,7 +104,7 @@ export default function UpdateDetailScreen() {
     thread,
     contentAuthorId: post?.authorId ?? null,
     onReport: (commentId) => setReportTarget({ contentType: 'comment', contentId: commentId }),
-    inset: 24,
+    inset: gutter,
     hidden: isLoading || Boolean(error) || !post,
   });
 
@@ -243,7 +245,7 @@ export default function UpdateDetailScreen() {
               actions={[{ label: 'Go back', onPress: () => backOr() }]}
             />
           ) : (
-            <View className="px-6 pt-6">
+            <Gutter className="pt-6">
               {closedStatus ? (
                 <Notice
                   tone="warning"
@@ -334,18 +336,18 @@ export default function UpdateDetailScreen() {
                 <Text className="text-lg font-bold text-content-primary mb-4">Discussion</Text>
                 <CommentThreadComposer {...comments.composer} />
               </View>
-            </View>
+            </Gutter>
           )
         }
         ListEmptyComponent={
-          <View className="px-6">
+          <Gutter>
             <ListState {...comments.states} />
-          </View>
+          </Gutter>
         }
         ListFooterComponent={
           <>
             {!isLoading && !error && post ? (
-              <View className="px-6 pb-6">
+              <Gutter className="pb-6">
                 {comments.footer}
 
                 {/* The author removes their update; nobody reports their own (13 Oct
@@ -377,7 +379,7 @@ export default function UpdateDetailScreen() {
                     </Text>
                   </TouchableOpacity>
                 )}
-              </View>
+              </Gutter>
             ) : null}
 
             <View className="h-8" />
@@ -404,8 +406,8 @@ export default function UpdateDetailScreen() {
 
 function DetailSkeleton() {
   return (
-    <View
-      className="p-6"
+    <Gutter
+      className="py-6"
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel="Loading this post"
@@ -429,6 +431,6 @@ function DetailSkeleton() {
           ))}
         </View>
       </View>
-    </View>
+    </Gutter>
   );
 }

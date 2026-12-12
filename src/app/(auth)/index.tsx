@@ -9,6 +9,7 @@ import { BrandMark } from '@/components/brand/BrandMark';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
 import { useAuthStore } from '@/store/auth';
 import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { Gutter } from '@/components/layout/gutter';
 
 // --- Feature Column Item ---
 interface FeatureColumnProps {
@@ -78,7 +79,7 @@ export default function WelcomeScreen() {
         </View>
 
         {/* ===== WHITE BOTTOM SECTION: Card Content ===== */}
-        <View style={{ marginTop: -50, zIndex: 10 }} className="bg-surface-card rounded-t-[32px] px-6 pt-6 pb-6 relative flex-1 justify-between">
+        <Gutter style={{ marginTop: -50, zIndex: 10 }} className="bg-surface-card rounded-t-[32px] pt-6 pb-6 relative flex-1 justify-between">
 
           {/* Upper Card Content */}
           <View className="w-full items-center">
@@ -180,7 +181,7 @@ export default function WelcomeScreen() {
               Private community for people living abroad  ·  Trusted by thousands
             </Text>
           </View>
-        </View>
+        </Gutter>
       </ScrollView>
     </View>
   );

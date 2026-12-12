@@ -48,6 +48,7 @@ import { HEAT_GRADIENT, WITHHELD_FILL, WITHHELD_STROKE } from '@/lib/maps/heat-s
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -93,6 +94,9 @@ export const SAFETY_SOURCE_LABELS: Record<HeatSafetySource, string> = {
  *
  * With a layer on, it offers the time range the server filters by, and with
  * the safety layer on, which source to count from.
+ *
+ * A band across the map screen: its rows sit on the screen gutter, and the
+ * layer chips scroll to the screen's edges (Wave 2l).
  */
 export function LayerPicker({
   layers,
@@ -114,22 +118,25 @@ export function LayerPicker({
   disabledReason?: string;
 }) {
   const { tokens } = useTheme();
+  const gutter = useScreenGutter();
 
   if (disabledReason) {
     return (
-      <Card
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={disabledReason}
-        testID="layer-picker-disabled"
-      >
-        <Text
-          style={{ color: tokens.color.text.secondary }}
-          className="text-xs font-semibold leading-relaxed"
+      <Gutter>
+        <Card
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel={disabledReason}
+          testID="layer-picker-disabled"
         >
-          {disabledReason}
-        </Text>
-      </Card>
+          <Text
+            style={{ color: tokens.color.text.secondary }}
+            className="text-xs font-semibold leading-relaxed"
+          >
+            {disabledReason}
+          </Text>
+        </Card>
+      </Gutter>
     );
   }
 
@@ -138,7 +145,7 @@ export function LayerPicker({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+        contentContainerStyle={{ gap: 8, paddingHorizontal: gutter }}
       >
         <Chip
           label="None"
@@ -163,7 +170,7 @@ export function LayerPicker({
       </ScrollView>
 
       {active && onTimeRangeChange ? (
-        <View className="flex-row gap-2 px-4 mt-2.5">
+        <Gutter className="flex-row gap-2 mt-2.5">
           {TIME_RANGES.map((range) => {
             const isActive = timeRange === range.id;
             return (
@@ -190,11 +197,11 @@ export function LayerPicker({
               </Pressable>
             );
           })}
-        </View>
+        </Gutter>
       ) : null}
 
       {active === 'safety' && onSafetySourceChange ? (
-        <View className="flex-row flex-wrap gap-2 px-4 mt-2" testID="safety-source-picker">
+        <Gutter className="flex-row flex-wrap gap-2 mt-2" testID="safety-source-picker">
           {(Object.keys(SAFETY_SOURCE_LABELS) as HeatSafetySource[]).map((source) => {
             const isActive = (safetySource ?? 'community-reports') === source;
             return (
@@ -222,7 +229,7 @@ export function LayerPicker({
               </Pressable>
             );
           })}
-        </View>
+        </Gutter>
       ) : null}
     </View>
   );

@@ -42,11 +42,13 @@ import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** How many statement pages to walk looking for a transaction's entries. */
 const MAX_LEDGER_PAGES = 4;
 
 export default function TransactionDetailScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -132,7 +134,7 @@ export default function TransactionDetailScreen() {
     >
       <ScreenHeader title="Transaction" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
         {/* Headline */}
         <View className="items-center py-4">
           <AmountDisplay

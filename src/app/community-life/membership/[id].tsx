@@ -44,6 +44,7 @@ import {
 import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function MembershipProgrammeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -152,67 +153,69 @@ export default function MembershipProgrammeScreen() {
           body="This community does not take members through Diaspora yet."
         />
       ) : (
-        <View className="px-5 pt-4">
-          {/* Identity */}
-          <View className="flex-row items-center mb-4">
-            <Image
-              source={{ uri: programme.organizationLogo ?? undefined }}
-              style={{ width: 56, height: 56, borderRadius: 16 }}
-              contentFit="cover"
-              accessibilityIgnoresInvertColors
-            />
-            <View className="flex-1 ml-3">
-              <View className="flex-row items-center">
+        <>
+          <Gutter className="pt-4">
+            {/* Identity */}
+            <View className="flex-row items-center mb-4">
+              <Image
+                source={{ uri: programme.organizationLogo ?? undefined }}
+                style={{ width: 56, height: 56, borderRadius: 16 }}
+                contentFit="cover"
+                accessibilityIgnoresInvertColors
+              />
+              <View className="flex-1 ml-3">
+                <View className="flex-row items-center">
+                  <Text
+                    style={{ color: tokens.color.text.primary }}
+                    className="text-base font-bold tracking-tight flex-1"
+                  >
+                    {programme.organizationName}
+                  </Text>
+                  {programme.isVerified ? (
+                    <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organisation" />
+                  ) : null}
+                </View>
                 <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-base font-bold tracking-tight flex-1"
+                  style={{ color: tokens.color.text.placeholder }}
+                  className="text-[11px] font-bold mt-0.5"
                 >
-                  {programme.organizationName}
+                  {programme.category}
+                  {programme.location ? ` · ${programme.location.areaName}, ${programme.location.cityName}` : ''}
                 </Text>
-                {programme.isVerified ? (
-                  <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organisation" />
-                ) : null}
               </View>
-              <Text
-                style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-bold mt-0.5"
-              >
-                {programme.category}
-                {programme.location ? ` · ${programme.location.areaName}, ${programme.location.cityName}` : ''}
-              </Text>
             </View>
-          </View>
 
-          {/* Current state, whenever the member has one */}
-          {programme.myStatus !== 'NotAMember' && programme.myStatus !== 'Eligible' ? (
-            <View className="mb-4">
-              <CommunityStatusPanel state={state} />
-            </View>
-          ) : null}
+            {/* Current state, whenever the member has one */}
+            {programme.myStatus !== 'NotAMember' && programme.myStatus !== 'Eligible' ? (
+              <View className="mb-4">
+                <CommunityStatusPanel state={state} />
+              </View>
+            ) : null}
 
-          {!programme.isOpen ? (
-            <View className="mb-4">
-              <InlineRefusal
-                icon="lock-closed-outline"
-                reason="This community has closed applications for now. Follow the organisation to hear when it reopens."
+            {!programme.isOpen ? (
+              <View className="mb-4">
+                <InlineRefusal
+                  icon="lock-closed-outline"
+                  reason="This community has closed applications for now. Follow the organisation to hear when it reopens."
+                />
+              </View>
+            ) : null}
+
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="text-sm font-semibold leading-relaxed"
+            >
+              {programme.summary}
+            </Text>
+
+            <View className="mt-4">
+              <SecondaryButton
+                label="About this organisation"
+                icon="business-outline"
+                onPress={() => router.push(`/community-life/org/${programme.organizationId}` as never)}
               />
             </View>
-          ) : null}
-
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-sm font-semibold leading-relaxed"
-          >
-            {programme.summary}
-          </Text>
-
-          <View className="mt-4">
-            <SecondaryButton
-              label="About this organisation"
-              icon="business-outline"
-              onPress={() => router.push(`/community-life/org/${programme.organizationId}` as never)}
-            />
-          </View>
+          </Gutter>
 
           {/* Tiers */}
           <Section
@@ -222,9 +225,8 @@ export default function MembershipProgrammeScreen() {
                 ? 'Applications are reviewed by the organisation'
                 : 'You can join straight away'
             }
-            style={{ marginHorizontal: -20 }}
           >
-            <View className="px-5">
+            <Gutter>
               {/* Part of the programme record, whose loading and error the shell draws. */}
               <ListState
                 isEmpty={programme.tiers.length === 0}
@@ -247,13 +249,13 @@ export default function MembershipProgrammeScreen() {
                     </View>
                   ))}
               </ListState>
-            </View>
+            </Gutter>
           </Section>
 
           {/* Requirements for the chosen tier */}
           {selectedTier && selectedTier.requirements.length > 0 ? (
-            <Section title="What you need" style={{ marginHorizontal: -20 }}>
-              <View className="px-5">
+            <Section title="What you need">
+              <Gutter>
                 <Card>
                   {selectedTier.requirements.map((requirement) => (
                     <View
@@ -299,13 +301,13 @@ export default function MembershipProgrammeScreen() {
                     </View>
                   ))}
                 </Card>
-              </View>
+              </Gutter>
             </Section>
           ) : null}
 
           {/* Programme facts */}
-          <Section title="Membership details" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Membership details">
+            <Gutter>
               <Card>
                 <DetailRow
                   label="Approval"
@@ -342,15 +344,15 @@ export default function MembershipProgrammeScreen() {
                   />
                 ) : null}
               </Card>
-            </View>
+            </Gutter>
           </Section>
 
           {!applyRefusal.allowed ? (
-            <View className="mt-4">
+            <Gutter className="mt-4">
               <InlineRefusal icon="lock-closed-outline" reason={applyRefusal.message} />
-            </View>
+            </Gutter>
           ) : null}
-        </View>
+        </>
       )}
     </CommunityScreen>
   );

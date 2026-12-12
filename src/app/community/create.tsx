@@ -36,6 +36,7 @@ import { communityTypeLabel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const TYPES: CommunityType[] = [
   'NationalDiaspora',
@@ -54,6 +55,7 @@ const NAME_MAX = 120;
 const TAGLINE_MAX = 200;
 
 export default function StartCommunityScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { tokens } = useTheme();
   const { showAlert } = useNotification();
@@ -153,7 +155,7 @@ export default function StartCommunityScreen() {
         className="flex-1"
       >
         <ScrollEndScrollView
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           keyboardShouldPersistTaps="handled"
         >
           <Notice>

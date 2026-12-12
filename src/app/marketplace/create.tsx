@@ -42,6 +42,7 @@ import { useDonationCauses } from '@/hooks/financial';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const steps = [
   'What are you listing?',
@@ -157,10 +158,10 @@ function toListingType(intent: string, negotiable: boolean): string {
   }
 }
 
-
 export default function CreateListingScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const trustStore = useTrustStore();
 
@@ -775,7 +776,7 @@ export default function CreateListingScreen() {
     return (
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Sell an item" />
-        <ScrollView className="flex-1 px-6 pt-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
+        <ScrollView className="flex-1 pt-6" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Selling is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Listing an item needs a verified Diaspora account. Once your account is verified, you can
@@ -816,8 +817,7 @@ export default function CreateListingScreen() {
           />
         )}
 
-        <ScrollView className="flex-1 px-6 pt-4" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          
+        <ScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {/* STEP 1: Intent Selection */}
           {currentStep === 0 && (
             <View className="pb-8">

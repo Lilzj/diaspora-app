@@ -60,6 +60,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { PayoutDestination } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * How to draw a payout account.
@@ -100,6 +101,7 @@ const NO_RESIDENCE_NOTICE =
   + 'country for good. Add your country of residence to your profile, then try again.';
 
 export default function PayoutAccountsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const accountState = useAuthStore((state) => state.user?.accountState);
@@ -254,7 +256,7 @@ export default function PayoutAccountsScreen() {
       {!payRefusal.allowed ? (
         <AccessGate refusal={payRefusal} />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}>
           {error ? (
             <View className="mb-4">
               <FinancialErrorInline error={error} onRetry={() => destinationsQuery.refetch()} />

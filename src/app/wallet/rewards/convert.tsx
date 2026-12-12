@@ -51,6 +51,7 @@ import type { StatusPresentation } from '@/lib/domain/financial-status';
 import type { RewardConversionPreview } from '@/types/financial-gaps';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The points a conversion leaves behind. The server takes the fewest points
@@ -99,6 +100,7 @@ function presentConversionStatus(status: string, availableAt?: string | null): S
 }
 
 export default function ConvertRewardsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { showAlert } = useNotification();
@@ -258,7 +260,7 @@ export default function ConvertRewardsScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Convert points" showBack />
 
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+        <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
 
           <View className="items-center py-8">
             {/*
@@ -311,7 +313,7 @@ export default function ConvertRewardsScreen() {
           `padding` rather than the platform default: on Android 15+ the window
           does not resize, so there is nothing for the default to react to. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
 
         {policy ? (
           <Card
@@ -449,13 +451,13 @@ export default function ConvertRewardsScreen() {
         </Text>
       </ScrollView>
 
-      <View
+      <Gutter
         style={{
           paddingBottom: insets.bottom + 12,
           borderTopColor: tokens.color.border.default,
           backgroundColor: tokens.color.surface.card,
         }}
-        className="px-5 pt-4 border-t"
+        className="pt-4 border-t"
       >
         <PaymentConfirmButton
           label="Convert"
@@ -471,7 +473,7 @@ export default function ConvertRewardsScreen() {
                 : (quote?.refusalMessage ?? null)
           }
         />
-      </View>
+      </Gutter>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

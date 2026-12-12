@@ -34,6 +34,7 @@ import {
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
+import { Gutter } from '@/components/layout/gutter';
 import { AccessGate, FinancialErrorView } from '@/components/financial';
 import { ListState } from '@/components/ListState';
 import type { AccessRefusal } from '@/lib/domain/financial-access';
@@ -185,9 +186,9 @@ export function CommunityScreen<T = unknown>({
   }
 
   const gapNotice = gapKey ? (
-    <View className="px-5 pt-4">
+    <Gutter className="pt-4">
       <CommunityGapNotice gapKey={gapKey} detail={gapDetail} />
-    </View>
+    </Gutter>
   ) : null;
 
   const refreshControl = onRefresh ? (
@@ -258,16 +259,16 @@ export function CommunityScreen<T = unknown>({
       )}
 
       {footer ? (
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderTopColor: tokens.color.border.default,
             paddingBottom: insets.bottom + (Platform.OS === 'android' ? 12 : 8),
           }}
-          className="border-t px-5 pt-3"
+          className="border-t pt-3"
         >
           {footer}
-        </View>
+        </Gutter>
       ) : null}
     </KeyboardAvoidingView>
   );

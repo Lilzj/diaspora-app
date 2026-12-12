@@ -94,6 +94,7 @@ import {
   newDocumentId,
 } from '@/lib/platform/guide-composer';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * A guide draft as this wizard writes it. It is held for the session only, so
@@ -123,6 +124,7 @@ const PREVIEW_CALLOUTS: { tag: string; icon: IconName; tone: 'success' | 'error'
 
 export default function CreateGuideScreen() {
   const { showAlert } = useNotification();
+  const gutter = useScreenGutter();
   const trustStore = useTrustStore();
 
   // Whether this member may publish a guide, as the Guides service itself says:
@@ -612,7 +614,7 @@ export default function CreateGuideScreen() {
     return (
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Write a guide" />
-        <ScrollView className="flex-1 px-6 pt-6">
+        <ScrollView className="flex-1 pt-6" contentContainerStyle={{ paddingHorizontal: gutter }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Publishing guides is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Publishing a guide needs a verified Diaspora account. Once your account is verified, you
@@ -648,8 +650,7 @@ export default function CreateGuideScreen() {
           />
         )}
 
-        <ScrollView className="flex-1 px-6 pt-4" keyboardShouldPersistTaps="handled">
-          
+        <ScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter }} keyboardShouldPersistTaps="handled">
           {/* Step 2: Category Selector */}
           {currentStep === 0 && (
             <View className="pb-8">
@@ -849,7 +850,6 @@ export default function CreateGuideScreen() {
                 </Text>
                 <Text className="text-xl font-bold text-content-primary mb-2 leading-snug">{title || 'Guide Title'}</Text>
                 <Text className="text-sm font-semibold text-content-muted mb-4 leading-relaxed">{summary || 'Guide summary placeholder...'}</Text>
-                
                 <View className="border-t border-faint pt-4">
                   {parseRichPreview(content)}
                 </View>

@@ -46,6 +46,7 @@ import { resolveSavedItems, type ResolvedSavedItem } from '@/lib/platform/saved-
 import { useBookmarkedGuides } from '@/hooks/guides';
 import type { GuideCardResponse } from '@/types/guides';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function SavedCategoryScreen() {
   const { category } = useLocalSearchParams<{ category: string }>();
@@ -86,6 +87,7 @@ function renderSavedGuide({ item: guide }: ListRenderItemInfo<GuideCardResponse>
 }
 
 function SavedGuides() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { guides, isLoading, error, hasMore, isFetchingMore, loadMore, refresh } = useBookmarkedGuides();
   // The rows, once the guides have been read and there are some.
@@ -97,12 +99,12 @@ function SavedGuides() {
       <ScrollEndFlashList
         // Saved guides page, so the list recycles its rows rather than keeping
         // every page mounted (FARCH-004, 27 Nov 2026). The scroll view's `p-6` is
-        // the list's content padding now: a FlashList takes no className.
+        // the list's content padding now, its sides the gutter: a FlashList takes no className.
         data={listed ? guides : NO_GUIDES}
         keyExtractor={(guide) => guide.guideId}
         renderItem={renderSavedGuide}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 24, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingVertical: 24, paddingHorizontal: gutter, paddingBottom: bottomInset }}
         ListHeaderComponent={
           // A failed "Show more" keeps the guides already read, and says so beside them.
           error && guides.length > 0 ? (
@@ -145,6 +147,7 @@ function SavedGuides() {
 }
 
 function SavedBookmarks({ category }: { category: string | undefined }) {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { savedItems, isLoaded, error: storeError, load } = useSavedStore();
@@ -193,9 +196,9 @@ function SavedBookmarks({ category }: { category: string | undefined }) {
       <ScreenHeader title={SAVED_COLLECTION_CONFIG[category as SavedContentType]?.label} />
 
       <ScrollEndScrollView
-        className="flex-1 p-6"
+        className="flex-1 py-6"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
       >
         <ListState
           loading={isBusy && !loadError}

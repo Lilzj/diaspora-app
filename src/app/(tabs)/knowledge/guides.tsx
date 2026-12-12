@@ -44,6 +44,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useGuideCategories, useGuideSearch } from '@/hooks/guides';
 import type { GuideCardResponse, GuideSortKey } from '@/types/guides';
 import { palettes } from '@/design-system/tokens';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * The Hub's four chips, in the contract's spelling.
@@ -61,6 +62,7 @@ const SORT_KEYS: Record<'newest' | 'trending' | 'helpful' | 'updated', GuideSort
 export default function KnowledgeGuidesScreen() {
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
 
   const { searchQuery, selectedCountryCode, selectedCategoryKey, sortBy } =
@@ -111,7 +113,7 @@ export default function KnowledgeGuidesScreen() {
         <FlashList
           data={results.guides}
           keyExtractor={(item) => item.guideId}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           refreshControl={
             <RefreshControl refreshing={results.isRefreshing} onRefresh={results.refresh} />
           }

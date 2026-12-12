@@ -16,6 +16,7 @@ import { PostedBy } from '@/components/intelligence/PostedBy';
 import { useOfficialNotices } from '@/hooks/country-intelligence';
 import type { OfficialNoticeCardResponse } from '@/types/country-intelligence';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const SEVERITY_TONE: Record<string, string> = {
   Critical: 'bg-surface-muted text-error-default',
@@ -28,6 +29,7 @@ function renderNotice({ item }: ListRenderItemInfo<OfficialNoticeCardResponse>) 
 }
 
 export default function NoticesScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { country } = useLocalSearchParams<{ country?: string }>();
   const code = (country ?? '').toUpperCase();
@@ -49,7 +51,7 @@ export default function NoticesScreen() {
         <FlashList
           data={results.notices}
           keyExtractor={(notice) => notice.officialNoticeId}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           onEndReached={() => {
             if (results.hasMore) results.loadMore();
           }}

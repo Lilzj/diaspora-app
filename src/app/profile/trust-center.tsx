@@ -50,6 +50,7 @@ import { ACCOUNT_HEALTH_LABELS } from '@/types/trust';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { useAuthStore } from '@/store/auth';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * The country the gates are measured against.
@@ -186,17 +187,17 @@ export default function TrustCenterScreen() {
           did not arrive there is nothing here to trust.
         */}
         {error !== null && (
-          <View className="bg-surface-muted border-b border-error-default/20 p-4">
+          <Gutter className="bg-surface-muted border-b border-error-default/20 py-4">
             <Text className="text-xs font-bold text-error-default mb-0.5">
               We could not load your trust profile
             </Text>
             <Text className="text-xs text-content-tertiary">{error}</Text>
-          </View>
+          </Gutter>
         )}
 
 
         {/* Account Safety / Community Access Status Banner */}
-        <View className="bg-surface-card p-6 border-b border-faint">
+        <Gutter className="bg-surface-card py-6 border-b border-faint">
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-1 mr-3">
               <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">Community Access Status</Text>
@@ -261,7 +262,7 @@ export default function TrustCenterScreen() {
               <Text className={`text-xs font-bold uppercase ${getHealthTone(profile?.healthStatus.health ?? '').text}`}>{health}</Text>
             </View>
           )}
-        </View>
+        </Gutter>
 
         {/* Tab Selector */}
         <Tabs
@@ -275,7 +276,7 @@ export default function TrustCenterScreen() {
           className="bg-surface-card"
         />
 
-        <View className="p-6">
+        <Gutter className="py-6">
           
           {/* Tab 1: Verifications Overview */}
           {activeTab === 'overview' && (
@@ -514,7 +515,7 @@ export default function TrustCenterScreen() {
             The tour's `trust_privacy_toggles` step moved with it, to the
             governance section this page still owns.
           */}
-        </View>
+        </Gutter>
 
       </ScrollEndScrollView>
     </View>

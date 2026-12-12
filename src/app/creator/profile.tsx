@@ -56,6 +56,7 @@ import { profileFieldFor, requirementRoute, type ProfileField } from '@/lib/crea
 import { Icon } from '@/components/Icon';
 import { Input, type InputRef } from '@/components/Input';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 const BIO_LIMIT = 600;
 
@@ -258,7 +259,7 @@ export default function CreatorProfileScreen() {
       }
     >
       {profile ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           {/* ── Identity ─────────────────────────────────────────────────── */}
           <CreatorCard style={{ marginBottom: 20 }}>
             <View className="flex-row items-center">
@@ -559,7 +560,7 @@ export default function CreatorProfileScreen() {
             A section whose entire content is links to other screens is a
             navigation failure being papered over. Removing it is the fix.
           */}
-        </View>
+        </Gutter>
       ) : null}
 
       <BadgeSheet visible={isBadgesOpen} onClose={() => setBadgesOpen(false)} />
@@ -569,7 +570,6 @@ export default function CreatorProfileScreen() {
 
 function AudienceFigure({ label, value }: { label: string; value: string }) {
   const { tokens } = useTheme();
-
   return (
     <View className="flex-1" accessible accessibilityLabel={`${label}: ${value}`}>
       <Text

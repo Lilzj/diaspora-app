@@ -55,8 +55,10 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function WalletScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { showAlert } = useNotification();
@@ -169,7 +171,7 @@ export default function WalletScreen() {
       />
 
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}

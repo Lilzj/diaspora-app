@@ -49,6 +49,7 @@ import { getCommunityFeatureFlags } from '@/config/multi-community-gaps';
 import { MultiCommunityGapNotice } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function NotificationsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -141,7 +142,7 @@ export default function NotificationsScreen() {
           behind a single tap is a lot of deletion to hang on one button. A row
           is still removed by swiping it. */}
       {notifications.some((item) => !item.isRead) ? (
-        <View className="flex-row justify-between items-center px-6 py-3.5 border-b border-faint bg-surface-card">
+        <Gutter className="flex-row justify-between items-center py-3.5 border-b border-faint bg-surface-card">
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Mark all notifications as read"
@@ -153,11 +154,11 @@ export default function NotificationsScreen() {
               Mark all as read
             </Text>
           </TouchableOpacity>
-        </View>
+        </Gutter>
       ) : null}
 
       {getCommunityFeatureFlags().multiCommunityEnabled ? (
-        <View className="px-4 pb-3">
+        <Gutter className="pb-3">
           <ListGroup>
             <ListRow
               icon="earth-outline"
@@ -176,7 +177,7 @@ export default function NotificationsScreen() {
               detail="Notifications do not yet say which community they are about, so this list cannot be filtered by community. Tapping a community notification still takes you to the right community."
             />
           </View>
-        </View>
+        </Gutter>
       ) : null}
 
       {/* Not "you have no notifications": an inbox that could not be read says

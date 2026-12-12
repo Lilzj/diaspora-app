@@ -11,6 +11,7 @@ import type { ConversationTrustProfile } from '@/types/conversation';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 interface Props {
   trust: ConversationTrustProfile;
@@ -36,55 +37,57 @@ function StarRating({ rating }: { rating: number }) {
 
 export function TrustBanner({ trust, displayName }: Props) {
   return (
-    <Card variant="inset" className="mx-4 mb-3">
-      {/* Header Row */}
-      <View className="flex-row items-center mb-3">
-        {trust.isVerified && (
-          <View className="bg-teal-600 rounded-full px-2.5 py-1 mr-2 flex-row items-center gap-1">
-            <Icon name="checkmark-circle" size="xs" color={fixedColours.white} />
-            <Text className="text-white font-bold text-[11px]">{trust.verificationLabel || 'Diaspora Verified'}</Text>
-          </View>
-        )}
-        {trust.reputationLevel && (
-          <Text className="text-xs text-success-default font-semibold">{trust.reputationLevel}</Text>
-        )}
-      </View>
-
-      {/* Stats Grid */}
-      <View className="flex-row flex-wrap gap-3">
-        {trust.rating !== undefined && trust.rating > 0 && (
-          <View className="items-center">
-            <StarRating rating={trust.rating} />
-            <Text className="text-[11px] text-content-muted font-semibold mt-0.5">
-              {trust.rating.toFixed(1)} ({trust.reviewCount ?? 0} reviews)
-            </Text>
-          </View>
-        )}
-
-        {trust.responseTime && (
-          <View>
-            <View className="flex-row items-center gap-1">
-              <Icon name="flash-outline" size="xs" tone="strong" />
-              <Text className="text-xs font-bold text-content-strong">{trust.responseTime}</Text>
+    <Gutter className="mb-3">
+      <Card variant="inset">
+        {/* Header Row */}
+        <View className="flex-row items-center mb-3">
+          {trust.isVerified && (
+            <View className="bg-teal-600 rounded-full px-2.5 py-1 mr-2 flex-row items-center gap-1">
+              <Icon name="checkmark-circle" size="xs" color={fixedColours.white} />
+              <Text className="text-white font-bold text-[11px]">{trust.verificationLabel || 'Diaspora Verified'}</Text>
             </View>
-            <Text className="text-[11px] text-content-muted font-semibold">Response time</Text>
-          </View>
-        )}
+          )}
+          {trust.reputationLevel && (
+            <Text className="text-xs text-success-default font-semibold">{trust.reputationLevel}</Text>
+          )}
+        </View>
 
-        {trust.responseRate !== undefined && trust.responseRate > 0 && (
-          <View>
-            <Text className="text-xs font-bold text-content-strong">{trust.responseRate}%</Text>
-            <Text className="text-[11px] text-content-muted font-semibold">Reply rate</Text>
-          </View>
-        )}
+        {/* Stats Grid */}
+        <View className="flex-row flex-wrap gap-3">
+          {trust.rating !== undefined && trust.rating > 0 && (
+            <View className="items-center">
+              <StarRating rating={trust.rating} />
+              <Text className="text-[11px] text-content-muted font-semibold mt-0.5">
+                {trust.rating.toFixed(1)} ({trust.reviewCount ?? 0} reviews)
+              </Text>
+            </View>
+          )}
 
-        {trust.memberSince && (
-          <View>
-            <Text className="text-xs font-bold text-content-strong">Since {trust.memberSince}</Text>
-            <Text className="text-[11px] text-content-muted font-semibold">Member</Text>
-          </View>
-        )}
-      </View>
-    </Card>
+          {trust.responseTime && (
+            <View>
+              <View className="flex-row items-center gap-1">
+                <Icon name="flash-outline" size="xs" tone="strong" />
+                <Text className="text-xs font-bold text-content-strong">{trust.responseTime}</Text>
+              </View>
+              <Text className="text-[11px] text-content-muted font-semibold">Response time</Text>
+            </View>
+          )}
+
+          {trust.responseRate !== undefined && trust.responseRate > 0 && (
+            <View>
+              <Text className="text-xs font-bold text-content-strong">{trust.responseRate}%</Text>
+              <Text className="text-[11px] text-content-muted font-semibold">Reply rate</Text>
+            </View>
+          )}
+
+          {trust.memberSince && (
+            <View>
+              <Text className="text-xs font-bold text-content-strong">Since {trust.memberSince}</Text>
+              <Text className="text-[11px] text-content-muted font-semibold">Member</Text>
+            </View>
+          )}
+        </View>
+      </Card>
+    </Gutter>
   );
 }

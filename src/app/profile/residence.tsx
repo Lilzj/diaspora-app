@@ -36,10 +36,12 @@ import { toIsoDay, type ResidenceWire } from '@/lib/location/residence';
 import { allCountries } from '@/lib/reference/countries';
 import { clearSightings, dismissSuggestion, suggestRelocation } from '@/lib/location/relocation-hint';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 type Mode = 'idle' | 'moving' | 'adding' | 'leaving';
 
 export default function ResidenceScreen() {
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { residences, openResidences, isLoading, error, refresh } = useResidenceTimeline();
   const editor = useResidenceEditor();
@@ -243,7 +245,7 @@ export default function ResidenceScreen() {
 
       <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 24, gap: 24 }}
+        contentContainerStyle={{ paddingVertical: 24, paddingHorizontal: gutter, gap: 24 }}
         showsVerticalScrollIndicator={false}
       >
         <ListState

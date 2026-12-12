@@ -35,6 +35,7 @@ import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 const steps = ['Basics', 'Contact Info', 'Services & Menu', 'Photos', 'Business Hours', 'Preview'];
 
@@ -60,7 +61,6 @@ interface HourItem {
   close: string;
   closed: boolean;
 }
-
 
 const INITIAL_HOURS: HourItem[] = [
   { day: 'Monday', open: '09:00', close: '18:00', closed: false },
@@ -172,6 +172,7 @@ function toOperatingHours(hours: HourItem[], is24Hours: boolean): ProviderHoursD
 }
 
 export default function PostScreen() {
+  const gutter = useScreenGutter();
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
@@ -481,7 +482,6 @@ export default function PostScreen() {
     setServices(services.filter((s) => s.id !== id));
   };
 
-
   /**
    * Publish. (UAT-002 — the defect this whole file was raised for.)
    *
@@ -650,8 +650,8 @@ export default function PostScreen() {
           />
         )}
 
-        <ScrollView className="flex-1 px-6 pt-4" keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+        <ScrollView className="flex-1 pt-4" keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
           
           {/* Step 1: Basics */}
           {currentStep === 0 && (

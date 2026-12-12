@@ -58,6 +58,7 @@ import type { LocalFile } from '@/types/media';
 import { palettes } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 interface ServiceRow {
   /** Null for a row the owner is adding. */
@@ -98,6 +99,7 @@ export default function EditProviderScreen() {
   const photoSource = usePhotoSource();
   const queryClient = useQueryClient();
   const memberCurrency = useMemberCurrency();
+  const gutter = useScreenGutter();
 
   const [loaded, setLoaded] = useState(false);
   const [name, setName] = useState('');
@@ -172,11 +174,11 @@ export default function EditProviderScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit business" showBack />
-        <View className="flex-1 items-center justify-center p-6">
+        <Gutter className="flex-1 items-center justify-center py-6">
           <Text className="text-base font-bold text-content-primary text-center">
             You can only edit your own business.
           </Text>
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -339,7 +341,7 @@ export default function EditProviderScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit business" showBack />
-      <ScrollView className="flex-1 px-6" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 48 }}>
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 48 }}>
         <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About</Text>
         <Input label="Business name" value={name} onChangeText={setName} className="mb-4" />
         <Input label="Description" value={description} onChangeText={setDescription} multiline className="mb-4" />

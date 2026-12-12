@@ -19,6 +19,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { Toggle } from '@/components/Toggle';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { useNotification } from '@/providers/notification-provider';
 import { useAdminGrants, useGrantAdminActions } from '@/hooks/grant-admin';
 import { isGrantAdminRefusal } from '@/lib/creator/grant-admin-api';
@@ -123,6 +124,7 @@ function whyNotOpened(isRead: boolean, error: unknown): { message: ListMessage; 
 
 export default function GrantEditScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { grants, isLoading, isRead, error, refetch } = useAdminGrants();
@@ -194,9 +196,9 @@ export default function GrantEditScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title={existing ? 'Edit grant' : 'New grant'} />
       <ScrollEndScrollView
-        className="flex-1 px-5 pt-4"
+        className="flex-1 pt-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: bottomInset + 24 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset + 24 }}
       >
         <Field label="Title" value={form.title} onChangeText={(text) => set('title', text)} testID="grant-title" />
         <Field

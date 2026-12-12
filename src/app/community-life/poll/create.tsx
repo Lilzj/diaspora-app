@@ -32,6 +32,7 @@ import type { PollAudience, PollVotingType } from '@/types/community-advanced';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Gutter } from '@/components/layout/gutter';
 
 const VOTING_TYPES: { value: PollVotingType; label: string }[] = [
   { value: 'SingleChoice', label: 'Choose one' },
@@ -154,60 +155,62 @@ export default function CreatePollScreen() {
           onAction={() => router.push('/community-life/org/create')}
         />
       ) : (
-        <View className="px-5 pt-4">
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
-            Asking as
-          </Text>
-          <ChipRow
-            accessibilityLabel="Which organisation is asking"
-            options={organizations.map((organization) => ({
-              value: organization.organizationId,
-              label: organization.name,
-            }))}
-            value={organizationId}
-            onChange={setOrganizationId}
-          />
+        <>
+          <Gutter className="pt-4">
+            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
+              Asking as
+            </Text>
+            <ChipRow
+              accessibilityLabel="Which organisation is asking"
+              options={organizations.map((organization) => ({
+                value: organization.organizationId,
+                label: organization.name,
+              }))}
+              value={organizationId}
+              onChange={setOrganizationId}
+            />
 
-          <View className="h-4" />
+            <View className="h-4" />
 
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-xs font-bold mb-1"
-            nativeID="poll-question"
-          >
-            Your question *
-          </Text>
-          <Input
-            accessibilityLabel="Your question, required"
-            value={question}
-            onChangeText={setQuestion}
-            multiline
-            rows={2}
-            maxLength={180}
-            placeholder="Which date works best for the Independence Day celebration?"
-            error={showValidation && !question.trim()}
-          />
+            <Text
+              style={{ color: tokens.color.text.primary }}
+              className="text-xs font-bold mb-1"
+              nativeID="poll-question"
+            >
+              Your question *
+            </Text>
+            <Input
+              accessibilityLabel="Your question, required"
+              value={question}
+              onChangeText={setQuestion}
+              multiline
+              rows={2}
+              maxLength={180}
+              placeholder="Which date works best for the Independence Day celebration?"
+              error={showValidation && !question.trim()}
+            />
 
-          <View className="h-4" />
+            <View className="h-4" />
 
-          <Text
-            style={{ color: tokens.color.text.primary }}
-            className="text-xs font-bold mb-1"
-            nativeID="poll-description"
-          >
-            Anything else they should know? (optional)
-          </Text>
-          <Input
-            accessibilityLabel="Extra context, optional"
-            value={description}
-            onChangeText={setDescription}
-            multiline
-            rows={2}
-            placeholder="The park is available on three Saturdays."
-          />
+            <Text
+              style={{ color: tokens.color.text.primary }}
+              className="text-xs font-bold mb-1"
+              nativeID="poll-description"
+            >
+              Anything else they should know? (optional)
+            </Text>
+            <Input
+              accessibilityLabel="Extra context, optional"
+              value={description}
+              onChangeText={setDescription}
+              multiline
+              rows={2}
+              placeholder="The park is available on three Saturdays."
+            />
+          </Gutter>
 
-          <Section title="How they answer" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="How they answer">
+            <Gutter>
               <ChipRow
                 accessibilityLabel="How people answer"
                 options={VOTING_TYPES}
@@ -285,11 +288,11 @@ export default function CreatePollScreen() {
                   />
                 </View>
               )}
-            </View>
+            </Gutter>
           </Section>
 
-          <Section title="Who can vote" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Who can vote">
+            <Gutter>
               <ChipRow
                 accessibilityLabel="Who can vote"
                 options={AUDIENCES}
@@ -302,11 +305,11 @@ export default function CreatePollScreen() {
                   reason="Diaspora checks the audience before showing anybody the poll — a members-only poll is never returned to somebody who is not a member."
                 />
               </View>
-            </View>
+            </Gutter>
           </Section>
 
-          <Section title="Rules" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Rules">
+            <Gutter>
               <Card>
                 <View className="flex-row items-center justify-between py-1">
                   <View className="flex-1 pr-3">
@@ -366,12 +369,12 @@ export default function CreatePollScreen() {
                   placeholder="YYYY-MM-DD"
                 />
               </View>
-            </View>
+            </Gutter>
           </Section>
 
           {/* Preview — §23 asks for one */}
-          <Section title="Preview" style={{ marginHorizontal: -20 }}>
-            <View className="px-5">
+          <Section title="Preview">
+            <Gutter>
               <Card>
                 <Text
                   style={{ color: tokens.color.text.primary }}
@@ -416,9 +419,9 @@ export default function CreatePollScreen() {
                   )}
                 </View>
               </Card>
-            </View>
+            </Gutter>
           </Section>
-        </View>
+        </>
       )}
     </CommunityScreen>
   );

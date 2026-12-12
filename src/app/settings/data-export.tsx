@@ -8,6 +8,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { exportMyData, type PersonalDataExport } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
 import { moduleLabel } from '@/lib/privacy/module-labels';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * Download My Data.
@@ -35,6 +36,7 @@ import { moduleLabel } from '@/lib/privacy/module-labels';
  * is wanted later, that is a native dependency and a rebuild, not a redesign.
  */
 export default function DataExportScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -73,8 +75,8 @@ export default function DataExportScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Download My Data" />
       <ScrollEndScrollView
-        className="flex-1 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        className="flex-1 pt-4"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
       >
         {state === 'loading' && (
           <View className="items-center py-12">

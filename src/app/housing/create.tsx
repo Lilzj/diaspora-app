@@ -11,6 +11,7 @@ import { WizardHeader } from '@/components/forms/WizardHeader';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { steps } from '@/components/screens/housing-create/form';
 import { useListingAccount } from '@/components/screens/housing-create/useListingAccount';
 import { useListingWizard } from '@/components/screens/housing-create/useListingWizard';
@@ -45,6 +46,7 @@ import { AvailabilityPicker } from '@/components/screens/housing-create/Availabi
 // to know they are looking at nothing rather than at somebody else's flat.
 export default function CreateHousingScreen() {
   const { showToast } = useNotification();
+  const gutter = useScreenGutter();
   const account = useListingAccount();
   const wizard = useListingWizard();
   const details = useHousingDetails();
@@ -76,7 +78,7 @@ export default function CreateHousingScreen() {
     return (
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="List a home" />
-        <ScrollView className="flex-1 px-6 pt-6">
+        <ScrollView className="flex-1 pt-6" contentContainerStyle={{ paddingHorizontal: gutter }}>
           <Text className="text-lg font-bold text-content-primary mb-2">Listing homes is locked for now</Text>
           <Text className="text-sm text-content-muted mb-5 leading-relaxed">
             Listing a home needs a verified Diaspora account. Once your account is verified, you can
@@ -117,7 +119,7 @@ export default function CreateHousingScreen() {
           />
         )}
 
-        <ScrollView className="flex-1 px-6 pt-4" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           
           {/* STEP 1: Type Selection */}
           {currentStep === 0 && (

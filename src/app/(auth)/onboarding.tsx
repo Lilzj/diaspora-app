@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 
 const { width } = Dimensions.get('window');
 
@@ -41,7 +42,7 @@ export default function OnboardingScreen() {
           }}
         >
           {slides.map((slide, index) => (
-            <View key={index} style={{ width }} className="items-center justify-center px-8">
+            <Gutter key={index} style={{ width }} className="items-center justify-center">
               <View className="mb-8">
                 <Icon name={slide.icon} size="xl" tone="primary" />
               </View>
@@ -51,7 +52,7 @@ export default function OnboardingScreen() {
               <Text className="text-base text-content-muted text-center leading-relaxed">
                 {slide.description}
               </Text>
-            </View>
+            </Gutter>
           ))}
         </ScrollView>
 
@@ -68,7 +69,7 @@ export default function OnboardingScreen() {
         </View>
       </View>
 
-      <View className="px-6 pb-6">
+      <Gutter className="pb-6">
         <Button
           label={currentSlide === slides.length - 1 ? 'Get Started' : 'Next'}
           variant="primary"
@@ -84,7 +85,7 @@ export default function OnboardingScreen() {
           className="mt-2"
           onPress={() => router.push('/(auth)/choose-language')}
         />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

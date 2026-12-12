@@ -38,6 +38,7 @@ import { useCampaigns, usePerformanceSummary } from '@/hooks/monetization-gaps';
 import { usePricing } from '@/providers/pricing-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 type Bucket = 'all' | 'live' | 'review' | 'finished';
 
@@ -53,6 +54,7 @@ const BUCKETS: { key: Bucket; label: string; statuses: string[] }[] = [
 ];
 
 export default function CampaignsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -90,7 +92,7 @@ export default function CampaignsScreen() {
   if (!isEnabled) {
     return (
       <Shell>
-        <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
+        <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}>
           <MonetizationGapNotice gapKey="campaigns" />
           <View className="mt-5">
             <MonetizationEmpty
@@ -111,7 +113,7 @@ export default function CampaignsScreen() {
   return (
     <Shell>
       <ScrollEndScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
         <MonetizationGapNotice gapKey="campaigns" />

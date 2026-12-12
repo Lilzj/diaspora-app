@@ -42,6 +42,7 @@ import { formatRelativeTime } from '@/utils/format';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /**
  * What the screen says while React Query holds the read because the app
@@ -58,6 +59,7 @@ const HELD_READ = new FinancialError({
 });
 
 export default function PaymentDetailScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -143,7 +145,7 @@ export default function PaymentDetailScreen() {
     >
       <ScreenHeader title="Payment" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
         <View className="items-center py-4">
           <AmountDisplay
             value={payment.amount}

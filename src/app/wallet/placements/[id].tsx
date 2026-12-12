@@ -33,8 +33,10 @@ import { FinancialError, toFinancialError } from '@/lib/transport/financial-erro
 import { useNotification } from '@/providers/notification-provider';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function PlacementDetailScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -123,7 +125,7 @@ export default function PlacementDetailScreen() {
     >
       <ScreenHeader title="Promotion" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
         <View className="items-center py-4">
           <View
             style={{ backgroundColor: tokens.color.neutral[100] }}

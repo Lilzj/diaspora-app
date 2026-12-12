@@ -28,6 +28,7 @@ import {
   XP_IS_NOT_MONEY,
 } from '@/lib/platform/reward-copy';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 interface Question {
   q: string;
@@ -145,6 +146,7 @@ const GROUPS: Group[] = [
 ];
 
 export default function FaqScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const [open, setOpen] = useState<string | null>(null);
 
@@ -156,7 +158,7 @@ export default function FaqScreen() {
     >
       <ScreenHeader title="FAQ" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter }}>
         {GROUPS.map((group) => (
           <View key={group.title} className="mb-6">
             <Text

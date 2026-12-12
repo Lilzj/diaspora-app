@@ -270,10 +270,12 @@ export function CommunityContentSection({
     });
   };
 
+  // No side padding of its own (Wave 2l). Search draws the section inside its
+  // padded content, and a community's screens draw it on the screen gutter.
   return (
     <View testID={`community-content-section-${domain}`}>
       {!hideHeading ? (
-        <View className="flex-row items-center justify-between mb-2 px-4">
+        <View className="flex-row items-center justify-between mb-2">
           <Text
             accessibilityRole="header"
             style={{ color: tokens.color.text.primary }}
@@ -301,7 +303,7 @@ export function CommunityContentSection({
           "showing 0 of 0 matched to your communities" — a sentence that asserts
           the community filter did something, when nothing was asked at all. */}
       {!hideScopeNote && !projection.isUnscoped && unavailable !== 'not-searchable' ? (
-        <View className="px-4 mb-3">
+        <View className="mb-3">
           <CommunityScopeNote
             projection={projection}
             totalBeforeScope={result?.totalBeforeScope}
@@ -332,7 +334,7 @@ export function CommunityContentSection({
           }
         />
       ) : (
-        <View className="px-4">
+        <View>
           {items.map((item, index) => (
             <View key={cardKey(domain, item, index)} className="mb-3">
               {renderCard(domain, item)}

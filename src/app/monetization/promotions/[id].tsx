@@ -58,8 +58,10 @@ import { useNotification } from '@/providers/notification-provider';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function PromotionDetailScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -275,10 +277,10 @@ export default function PromotionDetailScreen() {
   if (isLoading) {
     return (
       <Shell title="Promotion">
-        <View className="p-5" accessible accessibilityLabel="Loading the promotion." style={{ gap: 12 }}>
+        <Gutter className="py-5" accessible accessibilityLabel="Loading the promotion." style={{ gap: 12 }}>
           <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-3xl h-40" />
           <View style={{ backgroundColor: tokens.color.neutral[100], opacity: 0.6 }} className="rounded-2xl h-24" />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -286,7 +288,7 @@ export default function PromotionDetailScreen() {
   if (!promotion) {
     return (
       <Shell title="Promotion">
-        <View className="p-5">
+        <Gutter className="py-5">
           <MonetizationEmpty
             icon="megaphone-outline"
             title="Promotion not found"
@@ -296,7 +298,7 @@ export default function PromotionDetailScreen() {
               onPress: () => router.replace('/monetization/promotions'),
             }}
           />
-        </View>
+        </Gutter>
       </Shell>
     );
   }
@@ -314,7 +316,7 @@ export default function PromotionDetailScreen() {
 
   return (
     <Shell title={kind.label}>
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}>
         {/* Headline: what it is, what state it is in, when it ends. */}
         <Card
           padding="lg"
@@ -472,9 +474,7 @@ export default function PromotionDetailScreen() {
               <ActionButton
                 icon={promotion.autoRenewEnabled ? 'repeat' : 'repeat-outline'}
                 label={
-                  promotion.autoRenewEnabled
-                    ? 'Renew it automatically: on'
-                    : 'Renew it automatically: off'
+                  promotion.autoRenewEnabled ? 'Renew it automatically: on' : 'Renew it automatically: off'
                 }
                 hint={
                   promotion.autoRenewEnabled

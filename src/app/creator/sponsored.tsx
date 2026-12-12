@@ -44,6 +44,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { formatRelativeTime } from '@/utils/format';
 import type { SponsoredContentItem } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 type Group = 'live' | 'pending' | 'finished';
 
@@ -101,12 +102,12 @@ export default function SponsoredContentScreen() {
       availability={{ isEnabled: query.isEnabled, refusal }}
       load={{ error: query.error, onRetry: query.refetch, onRefresh: handleRefresh, isRefreshing }}
       sticky={
-        <View
+        <Gutter
           style={{
             backgroundColor: tokens.color.surface.card,
             borderBottomColor: tokens.color.border.default,
           }}
-          className="border-b px-5 py-3"
+          className="border-b py-3"
         >
           <SegmentedControl
             segments={GROUPS.map((item) => ({ value: item.key, label: item.label }))}
@@ -115,7 +116,7 @@ export default function SponsoredContentScreen() {
             size="sm"
             accessibilityLabel="Promotions"
           />
-        </View>
+        </Gutter>
       }
       footer={
         sponsorRefusal.allowed ? (
@@ -129,7 +130,7 @@ export default function SponsoredContentScreen() {
         ) : undefined
       }
     >
-      <View className="px-5 pt-5">
+      <Gutter className="pt-5">
         <PartiallyRealNotice
           gapKey="sponsorship"
           realPart="Buying a promotion, what it cost, when it runs and cancelling it. These go through Diaspora's financial platform and produce real placements."
@@ -209,7 +210,7 @@ export default function SponsoredContentScreen() {
             />
           </ListGroup>
         </CreatorSection>
-      </View>
+      </Gutter>
     </CreatorScreen>
   );
 }

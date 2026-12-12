@@ -40,6 +40,7 @@ import { formatDocumentType } from '@/utils/format';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** Exactly `IdentityVerificationHandler.AcceptedDocuments`. */
 type IdentityDocumentType =
@@ -67,6 +68,7 @@ export default function IdentityVerificationScreen() {
   // received; it cannot report that they were accepted.
   const [step, setStep] = useState<Step>('intro');
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const [docType, setDocType] = useState<IdentityDocumentType | null>(null);
   const [documentMediaId, setDocumentMediaId] = useState<string | null>(null);
   const [selfieMediaId, setSelfieMediaId] = useState<string | null>(null);
@@ -176,7 +178,7 @@ export default function IdentityVerificationScreen() {
         <ScreenHeader title="Verify Identity" showBack={step !== 'analyzing' && step !== 'submitted'} />
       )}
 
-      <ScrollEndScrollView className="flex-1 p-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+      <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: gutter }}>
         
         {/* Step 1: Intro */}
         {step === 'intro' && (

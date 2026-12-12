@@ -13,6 +13,7 @@ import { Input } from '@/components/Input';
 import { ReplyBubble } from './ReplyBubble';
 import type { ReplyReference } from '@/types/conversation';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 interface Props {
   onSend: (text: string) => void;
@@ -73,7 +74,8 @@ export function MessageComposer({
   const canSend = text.trim().length > 0;
 
   return (
-    <View
+    // The bar spans the screen, pinned under the thread; its rows sit on the screen gutter.
+    <Gutter
       style={{
         backgroundColor: tokens.color.surface.card,
         borderTopWidth: 1,
@@ -83,7 +85,7 @@ export function MessageComposer({
     >
       {/* Reply preview */}
       {replyTo && (
-        <View className="flex-row items-center px-4 pt-3 pb-1">
+        <View className="flex-row items-center pt-3 pb-1">
           <Card variant="inset" padding="none" className="flex-1 px-3 py-2">
             <View className="flex-row items-center gap-1 mb-0.5">
               <Icon name="arrow-undo-outline" size="xs" tone="warning" />
@@ -104,7 +106,7 @@ export function MessageComposer({
       )}
 
       {/* Input row */}
-      <View className="flex-row items-end px-3 pt-2 gap-2">
+      <View className="flex-row items-end pt-2 gap-2">
         {/* Attachment button */}
         <IconButton
           icon="attach"
@@ -167,6 +169,6 @@ export function MessageComposer({
           <Text className="text-xs font-bold text-red-500">Recording... Slide left to cancel</Text>
         </View>
       )}
-    </View>
+    </Gutter>
   );
 }

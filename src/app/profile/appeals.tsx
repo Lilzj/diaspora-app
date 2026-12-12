@@ -37,6 +37,7 @@ import { usePrimaryWallet } from '@/hooks/financial';
 import type { AppealStatus, AppealType } from '@/types/trust';
 import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 // The tracker the screen draws. Not a sequence — three of these are terminal
 // outcomes — which is why `appealTrackerIndex` in `lib/trust-api.ts` owns the
@@ -51,6 +52,7 @@ const workflowSteps = [
 ];
 
 export default function AppealsScreen() {
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { appeals, isLoading: isListLoading, isEmpty, error: listError, refresh } = useMyAppeals();
   const { submit, isPending, error: submitError } = useSubmitAppeal();
@@ -193,7 +195,7 @@ export default function AppealsScreen() {
           a plain ScrollView the keyboard covered both it and the submit. */}
       <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerStyle={{ padding: 24 }}
+        contentContainerStyle={{ paddingVertical: 24, paddingHorizontal: gutter }}
         showsVerticalScrollIndicator={false}
       >
         

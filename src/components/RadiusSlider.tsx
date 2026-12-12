@@ -26,7 +26,8 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
   const activeOption = RADIUS_OPTIONS.find((opt) => opt.value === value) || RADIUS_OPTIONS[3];
 
   return (
-    <View className="px-6 mb-2">
+    // No side padding of its own: the band that draws it puts it on the screen gutter.
+    <View className="mb-2">
       {/* Dropdown Selector Trigger */}
       <Card variant="inset" className="flex-row justify-between items-center" onPress={() => setIsOpen(true)}>
         <View className="flex-row items-center">

@@ -23,6 +23,7 @@ import { FinancialErrorInline } from '@/components/financial';
 import { useCampaign, usePublishCampaignUpdate } from '@/hooks/community-life';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { backOr } from '@/lib/platform/navigation';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function CampaignUpdateScreen() {
   const { campaignId } = useLocalSearchParams<{ campaignId: string }>();
@@ -70,15 +71,15 @@ export default function CampaignUpdateScreen() {
       }
     >
       {!campaign?.canManage ? (
-        <View className="px-5 pt-5">
+        <Gutter className="pt-5">
           <EmptyState
             icon="lock-closed-outline"
             title="Not your campaign"
             body="Only the people running this campaign can post an update on it."
           />
-        </View>
+        </Gutter>
       ) : (
-        <View className="px-5 pt-4">
+        <Gutter className="pt-4">
           <InlineRefusal
             icon="notifications-outline"
             reason="Everyone who has supported this campaign is told when you post an update, through their normal Diaspora notifications."
@@ -142,7 +143,7 @@ export default function CampaignUpdateScreen() {
               </Text>
             </Card>
           </View>
-        </View>
+        </Gutter>
       )}
     </CommunityScreen>
   );

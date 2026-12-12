@@ -45,8 +45,10 @@ import { toFinancialError, type FinancialError } from '@/lib/transport/financial
 import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
 import { audienceForKey, type SubscriptionAudienceKey } from '@/types/monetization';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function PlansScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -163,7 +165,7 @@ export default function PlansScreen() {
       <ScreenHeader title="Plans" showBack />
 
       <ScrollEndScrollView
-        endNavigation={false} contentContainerStyle={{ padding: 20, paddingBottom: 24 }}>
+        endNavigation={false} contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }}>
         {!manageRefusal.allowed ? (
           <View className="mb-5">
             <AccessGate refusal={manageRefusal} compact />
@@ -259,13 +261,13 @@ export default function PlansScreen() {
       </ScrollEndScrollView>
 
       {selected && !selected.isCurrent && !selected.plan.isFree ? (
-        <View
+        <Gutter
           style={{
             paddingBottom: insets.bottom + 12,
             borderTopColor: tokens.color.border.default,
             backgroundColor: tokens.color.surface.card,
           }}
-          className="px-5 pt-4 border-t"
+          className="pt-4 border-t"
         >
           {isChangingPlan ? (
             // Changing plan goes through its own screen, which explains what it
@@ -295,7 +297,7 @@ export default function PlansScreen() {
               }
             />
           )}
-        </View>
+        </Gutter>
       ) : null}
     </SafeAreaView>
   );

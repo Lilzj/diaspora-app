@@ -5,6 +5,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Animated } from 'react-native';
 import { palettes } from '@/design-system/tokens';
+import { Gutter } from '@/components/layout/gutter';
 
 interface Props {
   label?: string;
@@ -47,7 +48,7 @@ export function TypingIndicator({ label = 'Typing...' }: Props) {
   }, []);
 
   return (
-    <View className="flex-row items-center px-4 pb-2">
+    <Gutter className="flex-row items-center pb-2">
       <View className="bg-surface-muted rounded-2xl px-4 py-3 flex-row items-center"
         style={{ borderRadius: 20, borderBottomLeftRadius: 4 }}>
         <View className="flex-row items-center mr-2">
@@ -67,6 +68,6 @@ export function TypingIndicator({ label = 'Typing...' }: Props) {
         </View>
       </View>
       <Text className="text-xs text-content-faint font-semibold ml-2">{label}</Text>
-    </View>
+    </Gutter>
   );
 }

@@ -19,6 +19,7 @@ import {
 import { ListState } from '@/components/ListState';
 import { useMyMemberships } from '@/hooks/community-life';
 import { membershipGrantsBenefits } from '@/lib/domain/community-state';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function MyMembershipsScreen() {
   const { tokens } = useTheme();
@@ -65,41 +66,41 @@ export default function MyMembershipsScreen() {
       >
         {groups.active.length > 0 ? (
           <Section title="Active" subtitle="Your benefits are live">
-            <View className="px-5">
+            <Gutter>
               {groups.active.map((membership) => (
                 <View key={membership.membershipId} className="mb-2.5">
                   <MembershipCard membership={membership} onPress={() => open(membership.membershipId)} />
                 </View>
               ))}
-            </View>
+            </Gutter>
           </Section>
         ) : null}
 
         {groups.pending.length > 0 ? (
           <Section title="In progress" subtitle="Waiting on a decision or a payment">
-            <View className="px-5">
+            <Gutter>
               {groups.pending.map((membership) => (
                 <View key={membership.membershipId} className="mb-2.5">
                   <MembershipCard membership={membership} onPress={() => open(membership.membershipId)} />
                 </View>
               ))}
-            </View>
+            </Gutter>
           </Section>
         ) : null}
 
         {groups.past.length > 0 ? (
           <Section title="Past">
-            <View className="px-5">
+            <Gutter>
               {groups.past.map((membership) => (
                 <View key={membership.membershipId} className="mb-2.5">
                   <MembershipCard membership={membership} onPress={() => open(membership.membershipId)} />
                 </View>
               ))}
-            </View>
+            </Gutter>
           </Section>
         ) : null}
 
-        <View className="px-5 mt-8">
+        <Gutter className="mt-8">
           <PrimaryButton
             label="Find another community"
             icon="search-outline"
@@ -112,7 +113,7 @@ export default function MyMembershipsScreen() {
             Membership payments and receipts live in your Diaspora wallet, alongside everything
             else you have paid for.
           </Text>
-        </View>
+        </Gutter>
       </ListState>
     </CommunityScreen>
   );

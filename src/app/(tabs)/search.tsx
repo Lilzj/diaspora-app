@@ -215,6 +215,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { trackContentImpression } from '@/lib/analytics/content-events';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** A pin on the map view. Only providers carry coordinates this screen can plot. */
 interface MapPin {
@@ -231,6 +232,7 @@ const CATEGORIES_UNREAD: ListMessage = { title: 'Service categories could not be
 const CATEGORIES_EMPTY: ListMessage = { icon: 'grid-outline', title: 'Service categories are unavailable just now.' };
 
 export default function SearchScreen() {
+  const gutter = useScreenGutter();
   // Under the tab bar, which is in the layout flow and reserves the safe
   // area itself, so this is the breathing room above it.
   const bottomInset = useBottomInset({ chrome: 'tab-bar' });
@@ -402,8 +404,8 @@ export default function SearchScreen() {
   return (
     <SafeAreaView className="flex-1 bg-surface-background">
       {/* Search Header */}
-      <View className="bg-surface-card px-4 pt-2 pb-3 border-b border-faint">
-        <View className="flex-row items-center">
+      <View className="bg-surface-card pt-2 pb-3 border-b border-faint">
+        <Gutter className="flex-row items-center">
           <View className="flex-1">
             <SearchBar
               value={query}
@@ -434,20 +436,20 @@ export default function SearchScreen() {
               className="mb-2"
             />
           </View>
-        </View>
+        </Gutter>
 
         {/* Frontend Phase 13, §38/§54. The same community filter component every
             other scoped surface mounts. The selection lives in the shared context
             store, so navigating from a result to its detail screen and back does
             not lose it — which is what §54 asks for. */}
-        <View className="-mx-4 mt-3">
+        <View className="mt-3">
           <CommunityFilterBar compact />
         </View>
 
         {!communityProjection.isUnscoped ? (
-          <View className="mt-1">
+          <Gutter className="mt-1">
             <CommunityScopeNote projection={communityProjection} compact />
-          </View>
+          </Gutter>
         ) : null}
 
         {/* Category Chips — the real service taxonomy. */}
@@ -456,7 +458,7 @@ export default function SearchScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             className="mt-3"
-            contentContainerStyle={{ paddingRight: 16 }}
+            contentContainerStyle={{ paddingHorizontal: gutter }}
           >
             <CategoryChip
               label="All"
@@ -480,10 +482,8 @@ export default function SearchScreen() {
 
       {/* Content */}
       {showLanding ? (
-        <ScrollView
-          className="flex-1 px-6 pt-6"
-          contentContainerStyle={{ paddingBottom: bottomInset }}
-        >
+        <ScrollView className="flex-1 pt-6"
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
           {/* ── Why there are no "Recent Searches" here any more ──────────────
               The list was a hardcoded array — 'Cleaner', 'Driver', 'African
               food' — presented under a clock icon as *this member's* search
@@ -519,17 +519,17 @@ export default function SearchScreen() {
           </ListState>
         </ScrollView>
       ) : viewMode === 'map' ? (
-        <View className="flex-1 p-4 bg-surface-background">
+        <Gutter className="flex-1 py-4 bg-surface-background">
           <MapPreviewCard
             center={activeLocation}
             pins={mapPins}
             radiusKm={store.searchRadius > 0 ? store.searchRadius : 5}
           />
-        </View>
+        </Gutter>
       ) : (
         <ScrollView
-          className="flex-1 px-4 py-4"
-          contentContainerStyle={{ paddingBottom: bottomInset }}
+          className="flex-1 py-4"
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
           showsVerticalScrollIndicator={false}
         >
           {/* Frontend Phase 18, §30. The one saved-search control, shared by

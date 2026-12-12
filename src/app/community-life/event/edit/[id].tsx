@@ -38,6 +38,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { Gutter } from '@/components/layout/gutter';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { toLocalFile } from '@/hooks/media';
 import {
@@ -234,8 +235,8 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
       <ScreenHeader title="Edit event" showBack onBack={() => backOr(`/community-life/event/${eventId}`)} />
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
-        <ScrollView className="flex-1 px-5 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View className="pb-8">
+        <ScrollView className="flex-1 pt-2" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <Gutter className="pb-8">
             <Input label="Title" value={form.title} onChangeText={(value) => update('title', value)} maxLength={200} className="mb-4" />
             <Input
               label="Summary"
@@ -326,10 +327,10 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
               onRemoveAdded={(mediaId) => setAdded((current) => current.filter((photo) => photo.mediaId !== mediaId))}
               onAdd={() => void addPhoto()}
             />
-          </View>
+          </Gutter>
         </ScrollView>
 
-        <View className="px-5 py-4 border-t border-faint bg-surface-card" style={{ paddingBottom: Math.max(16, bottomInset) }}>
+        <Gutter className="py-4 border-t border-faint bg-surface-card" style={{ paddingBottom: Math.max(16, bottomInset) }}>
           {stillNeeded.length > 0 ? (
             <Text className="text-xs font-semibold text-content-muted mb-3">Still needed: {stillNeeded.join(', ')}</Text>
           ) : valueProblem ? (
@@ -341,7 +342,7 @@ function EditEventForm({ eventId, wire }: { eventId: string; wire: EventWire }) 
             disabled={!isChanged || stillNeeded.length > 0 || valueProblem !== null || isSaving || isUploading}
             onPress={save}
           />
-        </View>
+        </Gutter>
       </KeyboardAvoidingView>
     </View>
   );

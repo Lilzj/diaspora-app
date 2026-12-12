@@ -35,9 +35,11 @@ import {
   StatisticsPeriodSelector,
   communityOriginLabel,
 } from '@/components/community-directory';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function CommunityStatisticsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -82,7 +84,7 @@ export default function CommunityStatisticsScreen() {
         ]}
       />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <View className="mb-4">
           <Text
             accessibilityRole="header"

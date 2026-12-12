@@ -38,6 +38,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useGuide, useGuideVersionDiff, useGuideVersions } from '@/hooks/guides';
@@ -47,6 +48,7 @@ import { Card } from '@/components/Card';
 export default function GuideVersionsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
 
   const { id } = useLocalSearchParams<{ id: string }>();
   const { guide, isLoading: guideLoading } = useGuide(id);
@@ -68,7 +70,7 @@ export default function GuideVersionsScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title={guide?.title ?? 'Guide'} subtitle="Version History" />
 
-      <ScrollEndScrollView className="flex-1 p-6" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* The header stays while the history loads, and a failed read is said
             rather than drawn as "No published versions" (FARCH-007, 27 Nov 2026). */}
         <ListState

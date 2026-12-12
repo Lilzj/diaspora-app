@@ -12,6 +12,7 @@ import type { GuideCardResponse } from '@/types/guides';
 import { useThemeTokens } from '@/design-system';
 import { trackProfileViewed } from '@/lib/analytics/content-events';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Contributor page
@@ -81,7 +82,7 @@ const NO_GUIDES: GuideCardResponse[] = [];
 /** One guide the account wrote. Module-level, so the list keeps a row until its guide changes. */
 function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardResponse>) {
   return (
-    <View className="px-6">
+    <Gutter>
       <Card
         className="mb-2.5"
         onPress={() => router.push(`/guide/${guide.guideId}`)}
@@ -118,7 +119,7 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
           )}
         </View>
       </Card>
-    </View>
+    </Gutter>
   );
 }
 
@@ -192,7 +193,7 @@ export default function ContributorProfileScreen() {
               <ContributorHeader userId={authorId} />
 
               {guidesShown ? (
-                <View className="px-6 pt-5">
+                <Gutter className="pt-5">
                   <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                     {/*
                       `totalCount` is `int?` on the wire and the route declines to
@@ -202,13 +203,13 @@ export default function ContributorProfileScreen() {
                     {authored.totalCount ?? authored.guides.length} guide
                     {(authored.totalCount ?? authored.guides.length) === 1 ? '' : 's'}
                   </Text>
-                </View>
+                </Gutter>
               ) : null}
             </>
           }
           ListEmptyComponent={
             guidesShown ? null : (
-              <View className="px-6 py-5">
+              <Gutter className="py-5">
                 <ListState
                   loading={authored.isLoading}
                   skeleton={
@@ -233,13 +234,13 @@ export default function ContributorProfileScreen() {
                     message="This account has no published guides, or none that are visible to you."
                   />
                 </ListState>
-              </View>
+              </Gutter>
             )
           }
           ListFooterComponent={
             <>
               {guidesShown ? (
-                <View className="px-6 pb-5">
+                <Gutter className="pb-5">
                   {authored.hasMore && (
                     <Card
                       padding="none"
@@ -254,7 +255,7 @@ export default function ContributorProfileScreen() {
                       </Text>
                     </Card>
                   )}
-                </View>
+                </Gutter>
               ) : null}
 
               <View className="h-8" />

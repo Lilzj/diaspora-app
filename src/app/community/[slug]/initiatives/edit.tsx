@@ -45,6 +45,7 @@ import { governanceWriteError } from '@/components/community-directory/Community
 import type { CommunityInitiative, CommunityInitiativeStatus } from '@/types/community-directory';
 import type { UpdateCommunityInitiativeInput } from '@/lib/api/community-entity-api';
 import { backOr } from '@/lib/platform/navigation';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** Where an initiative may go from where it is. Completed and Cancelled are final. */
 const NEXT_STATUSES: Record<CommunityInitiativeStatus, CommunityInitiativeStatus[]> = {
@@ -80,6 +81,7 @@ function changesFrom(
 }
 
 export default function CommunityInitiativeEditRoute() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const { slug, initiativeId } = useLocalSearchParams<{ slug: string; initiativeId?: string }>();
   const isEditing = Boolean(initiativeId);
@@ -163,7 +165,7 @@ export default function CommunityInitiativeEditRoute() {
       />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
       >
         {loading ? (

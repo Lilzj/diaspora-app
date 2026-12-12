@@ -47,6 +47,7 @@ import { publishEventSeries } from '@/lib/api/community-life-api';
 import type { EventOccurrence } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
+import { Gutter } from '@/components/layout/gutter';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
@@ -56,12 +57,12 @@ const NO_DATES: EventOccurrence[] = [];
 /** One date. Module-level, so the list keeps a row until its date changes. */
 function renderOccurrence({ item }: ListRenderItemInfo<EventOccurrence>) {
   return (
-    <View className="px-5 mb-2.5">
+    <Gutter className="mb-2.5">
       <OccurrenceRow
         occurrence={item}
         onPress={() => router.push(`/community-life/occurrence/${item.occurrenceId}` as never)}
       />
-    </View>
+    </Gutter>
   );
 }
 
@@ -180,7 +181,7 @@ export default function SeriesDetailScreen() {
         keyExtractor: (occurrence) => occurrence.occurrenceId,
         renderItem: renderOccurrence,
         ListEmptyComponent: series ? (
-          <View className="px-5">
+          <Gutter>
             {/* A failed read used to fall through to "No upcoming dates". The error is
                 drawn only with no dates at all: a tab may be empty while others are not. */}
             <ListState
@@ -209,12 +210,12 @@ export default function SeriesDetailScreen() {
                       : 'Every date in this series is going ahead.',
               }}
             />
-          </View>
+          </Gutter>
         ) : null,
         ListFooterComponent: series ? (
           <>
             {hasNextPage && tab === 'upcoming' && dates.length > 0 ? (
-              <View className="px-5 mt-1 mb-3">
+              <Gutter className="mt-1 mb-3">
                 {isFetchingNextPage ? (
                   <View className="py-3 items-center" accessibilityLabel="Loading more dates">
                     <ActivityIndicator size="small" color={tokens.color.primary[500]} />
@@ -222,12 +223,12 @@ export default function SeriesDetailScreen() {
                 ) : (
                   <SecondaryButton label="Show more dates" onPress={() => void fetchNextPage()} />
                 )}
-              </View>
+              </Gutter>
             ) : null}
 
             {/* Organizer controls */}
             {canManage ? (
-              <View className="px-5 mt-6">
+              <Gutter className="mt-6">
                 <SecondaryButton
                   label="Edit this series"
                   icon="create-outline"
@@ -252,7 +253,7 @@ export default function SeriesDetailScreen() {
                     }
                   />
                 </View>
-              </View>
+              </Gutter>
             ) : null}
           </>
         ) : null,
@@ -274,7 +275,7 @@ export default function SeriesDetailScreen() {
             accessibilityIgnoresInvertColors
           />
 
-          <View className="px-5 pt-4">
+          <Gutter className="pt-4">
             {/* Series marker — the thing that makes §11's distinction visible */}
             <View className="flex-row items-center mb-2">
               <StatusPill tone="neutral" icon="repeat" label="Repeating event" />
@@ -330,74 +331,74 @@ export default function SeriesDetailScreen() {
             >
               {series.description}
             </Text>
+          </Gutter>
 
-            {/* The pattern */}
-            <Section title="When it happens" style={{ marginHorizontal: -20 }}>
-              <View className="px-5">
-                <Card>
-                  <DetailRow
-                    label="Repeats"
-                    icon="repeat-outline"
-                    value={series.recurrence.description ?? 'On a schedule'}
-                  />
-                  {series.nextOccurrence ? (
-                    <DetailRow
-                      label="Next"
-                      icon="calendar-outline"
-                      value={`${readableDate(series.nextOccurrence.date)} at ${series.nextOccurrence.time}`}
-                    />
-                  ) : null}
-                  <DetailRow
-                    label="Where"
-                    icon="location-outline"
-                    value={`${series.location.addressLine}, ${series.location.areaName}, ${series.location.cityName}`}
-                  />
-                  {series.location.landmark ? (
-                    <DetailRow label="Landmark" icon="flag-outline" value={series.location.landmark} />
-                  ) : null}
-                  <DetailRow
-                    label="Cost"
-                    icon="cash-outline"
-                    value={
-                      series.price ? (
-                        <AmountDisplay
-                          value={series.price}
-                          size="small"
-                          accessibilityPrefix="Cost per occurrence"
-                        />
-                      ) : (
-                        'Free'
-                      )
-                    }
-                  />
-                  {series.recurrence.exceptions.length > 0 ? (
-                    <DetailRow
-                      label="Skipping"
-                      icon="close-circle-outline"
-                      value={series.recurrence.exceptions.map((date) => readableDate(date)).join(', ')}
-                    />
-                  ) : null}
-                </Card>
-              </View>
-            </Section>
-
-            {/* The member's own record across the series */}
-            {series.myAttendedCount > 0 ? (
-              <View className="mt-4">
-                <InlineRefusal
-                  icon="ribbon-outline"
-                  reason={`You have been to ${series.myAttendedCount} of these.`}
+          {/* The pattern */}
+          <Section title="When it happens">
+            <Gutter>
+              <Card>
+                <DetailRow
+                  label="Repeats"
+                  icon="repeat-outline"
+                  value={series.recurrence.description ?? 'On a schedule'}
                 />
-              </View>
-            ) : null}
-          </View>
+                {series.nextOccurrence ? (
+                  <DetailRow
+                    label="Next"
+                    icon="calendar-outline"
+                    value={`${readableDate(series.nextOccurrence.date)} at ${series.nextOccurrence.time}`}
+                  />
+                ) : null}
+                <DetailRow
+                  label="Where"
+                  icon="location-outline"
+                  value={`${series.location.addressLine}, ${series.location.areaName}, ${series.location.cityName}`}
+                />
+                {series.location.landmark ? (
+                  <DetailRow label="Landmark" icon="flag-outline" value={series.location.landmark} />
+                ) : null}
+                <DetailRow
+                  label="Cost"
+                  icon="cash-outline"
+                  value={
+                    series.price ? (
+                      <AmountDisplay
+                        value={series.price}
+                        size="small"
+                        accessibilityPrefix="Cost per occurrence"
+                      />
+                    ) : (
+                      'Free'
+                    )
+                  }
+                />
+                {series.recurrence.exceptions.length > 0 ? (
+                  <DetailRow
+                    label="Skipping"
+                    icon="close-circle-outline"
+                    value={series.recurrence.exceptions.map((date) => readableDate(date)).join(', ')}
+                  />
+                ) : null}
+              </Card>
+            </Gutter>
+          </Section>
+
+          {/* The member's own record across the series */}
+          {series.myAttendedCount > 0 ? (
+            <Gutter className="mt-4">
+              <InlineRefusal
+                icon="ribbon-outline"
+                reason={`You have been to ${series.myAttendedCount} of these.`}
+              />
+            </Gutter>
+          ) : null}
 
           {/* Occurrences */}
           <Section
             title="All dates"
             subtitle={`${series.occurrenceCount} in total · ${series.completedCount} already happened`}
           >
-            <View className="px-5 pb-2">
+            <Gutter className="pb-2">
               <ChipRow
                 accessibilityLabel="Filter dates"
                 options={[
@@ -408,7 +409,7 @@ export default function SeriesDetailScreen() {
                 value={tab}
                 onChange={setTab}
               />
-            </View>
+            </Gutter>
           </Section>
         </View>
       )}

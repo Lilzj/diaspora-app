@@ -35,8 +35,10 @@ import { descriptorFor } from '@/lib/integrations/catalog';
 import { hasDeviceCalendar } from '@/lib/integrations/providers/device-calendar';
 import type { CalendarSyncSettings } from '@/types/integrations';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function CalendarIntegrationScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -49,7 +51,7 @@ export default function CalendarIntegrationScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Calendar" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* ── Providers ─────────────────────────────────────────────────── */}
         <Heading title="Calendars" />
 

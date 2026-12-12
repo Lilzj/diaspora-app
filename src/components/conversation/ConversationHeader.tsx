@@ -13,6 +13,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { StatusPill } from '@/components/StatusPill';
 import { OnlineIndicator } from './OnlineIndicator';
 import type { Conversation } from '@/types/conversation';
@@ -30,10 +31,17 @@ interface Props {
   onMorePress?: () => void;
 }
 
+/** How far in from its edge an `lg` IconButton draws its glyph: a 24 dp icon centred in 48 dp. */
+const BUTTON_GLYPH_INSET = 12;
+
 export function ConversationHeader({ conversation, onInfoPress, onMorePress }: Props) {
   // The context rather than `useSafeAreaInsets()`, as in ScreenHeader: drawn
   // without a provider, as tests do, the bar gets no inset instead of an error.
   const insetTop = React.useContext(SafeAreaInsetsContext)?.top ?? 0;
+  // The back and options glyphs sit on the screen gutter. On a phone that is
+  // 8 dp of padding, ScreenHeader's `px-2`; on a wider window the bar's buttons
+  // stay over the thread's content column.
+  const gutter = useScreenGutter();
   const other = otherParticipant(conversation);
 
   // **Not every conversation has another person in it.** Messaging an
@@ -46,7 +54,7 @@ export function ConversationHeader({ conversation, onInfoPress, onMorePress }: P
 
   return (
     <View style={[{ paddingTop: insetTop }, styles.bar]} className="bg-surface-card border-subtle">
-      <View className="min-h-14 flex-row items-center px-2">
+      <View className="min-h-14 flex-row items-center" style={{ paddingHorizontal: gutter - BUTTON_GLYPH_INSET }}>
         <IconButton icon="arrow-back" label="Go back" size="lg" onPress={() => backOr()} />
 
         {/* Avatar + presence */}

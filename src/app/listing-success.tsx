@@ -7,6 +7,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const CONFETTI_COUNT = 35;
 
@@ -37,6 +38,7 @@ const STEP_LABELS: Record<string, string> = {
 };
 
 export default function ListingSuccessScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -114,7 +116,7 @@ export default function ListingSuccessScreen() {
   }, [isPublished]);
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-card px-6 justify-between relative">
+    <SafeAreaView className="flex-1 bg-surface-card justify-between relative">
       {/* Confetti canvas overlay */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         {particles.map((p) => (
@@ -149,7 +151,7 @@ export default function ListingSuccessScreen() {
           buttons below it, so it surfaced mid-screen. The page has its own way
           out ("Back to Diaspora"). */}
       <ScrollView className="flex-1 mt-6" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomInset }}>
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <View className="items-center mb-6">
           <View className="w-24 h-24 rounded-full bg-surface-muted items-center justify-center mb-5 border border-success-default/15 shadow-md shadow-success-default/5">
             <Icon name={isPublished ? 'sparkles-outline' : 'document-text-outline'} size="xl" tone="primary" />
@@ -224,7 +226,7 @@ export default function ListingSuccessScreen() {
           screen about something else. There was no listing to open.
 
           There is one now, and its id came back from the server. */}
-      <View className="py-6 border-t border-faint bg-surface-card">
+      <Gutter className="py-6 border-t border-faint bg-surface-card">
         <Button
           label={isPublished ? 'View my listing' : 'Open my draft'}
           onPress={() => {
@@ -245,7 +247,7 @@ export default function ListingSuccessScreen() {
           className="mt-3"
           onPress={() => router.replace('/(tabs)')}
         />
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

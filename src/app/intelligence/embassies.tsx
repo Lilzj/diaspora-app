@@ -34,6 +34,7 @@ import { useEmbassies } from '@/hooks/country-intelligence';
 import { palettes } from '@/design-system';
 import type { EmbassyResponse } from '@/types/country-intelligence';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 type Lens = 'serving' | 'locatedIn';
 
@@ -43,6 +44,7 @@ function renderEmbassy({ item }: ListRenderItemInfo<EmbassyResponse>) {
 }
 
 export default function EmbassyDirectoryScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   // `country` is the code the caller arrived with — from a country page, or a
@@ -64,7 +66,7 @@ export default function EmbassyDirectoryScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Embassies & consulates" showBack />
 
-      <View className="px-6 pt-3 pb-2 bg-surface-card border-b border-faint">
+      <Gutter className="pt-3 pb-2 bg-surface-card border-b border-faint">
         <Input
           variant="search"
           placeholder="Search by mission name or city"
@@ -95,7 +97,7 @@ export default function EmbassyDirectoryScreen() {
             Every mission in the directory. Open a country page to narrow it.
           </Text>
         )}
-      </View>
+      </Gutter>
 
       {/* The error had the empty state's slot, and only showed when there were no rows. */}
       <ListState
@@ -113,7 +115,7 @@ export default function EmbassyDirectoryScreen() {
         <FlashList
           data={results.embassies}
           keyExtractor={(item) => item.embassyId}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           onEndReachedThreshold={0.4}
           onEndReached={results.loadMore}
           renderItem={renderEmbassy}

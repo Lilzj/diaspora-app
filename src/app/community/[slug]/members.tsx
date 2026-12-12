@@ -51,6 +51,7 @@ import {
   CommunityUnavailablePanel,
   rolesForDisplay,
 } from '@/components/community-directory';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** How a role reads in a sentence about giving it. */
 const ROLE_NOUN: Record<AssignableCommunityRole, string> = {
@@ -70,6 +71,7 @@ const ROLE_EFFECT: Record<AssignableCommunityRole, string> = {
 const NO_MEMBERS: CommunityMember[] = [];
 
 export default function CommunityMembersScreen() {
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { tokens } = useTheme();
   const { showAlert } = useNotification();
@@ -219,10 +221,14 @@ export default function CommunityMembersScreen() {
       <ScreenHeader title="Members" subtitle={record?.name} />
 
       {community.isLoading || capabilities.isLoading ? (
-        <CommunityUnavailablePanel reason="loading" subject="the members" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="loading" subject="the members" />
+        </Gutter>
       ) : !canView ? (
         // Members only. Not an empty list, which would read as an empty community.
-        <CommunityUnavailablePanel reason="forbidden" subject="the member list" />
+        <Gutter>
+          <CommunityUnavailablePanel reason="forbidden" subject="the member list" />
+        </Gutter>
       ) : (
         <ScrollEndFlashList
           // The list pages, so it recycles its rows rather than keeping every page
@@ -230,7 +236,7 @@ export default function CommunityMembersScreen() {
           data={membersShown ? members.members : NO_MEMBERS}
           keyExtractor={(member) => member.userId}
           renderItem={renderMember}
-          contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+          contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           ListHeaderComponent={
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold mb-3">
               {canManage

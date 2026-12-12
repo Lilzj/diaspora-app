@@ -60,6 +60,7 @@ import { Toggle } from '@/components/Toggle';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 type StepKey =
   | 'welcome'
@@ -95,6 +96,7 @@ const STEP_NAMES = STEPS.map((key) => STEP_TITLES[key]);
 
 export default function CommunityOnboardingScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
+  const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
@@ -214,7 +216,7 @@ export default function CommunityOnboardingScreen() {
       />
 
       <ScrollEndScrollView
-        endNavigation={false} contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}>
+        endNavigation={false} contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {step === 'welcome' ? (
           <StepBody
             title="Your communities"

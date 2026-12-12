@@ -10,6 +10,7 @@ import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Gutter } from '@/components/layout/gutter';
 
 import { useTheme } from '@/design-system';
 import { useCommunity } from '@/hooks/communities';
@@ -29,19 +30,23 @@ export default function CommunityEventsRoute() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 48, paddingTop: 16 }}>
         {community.isLoading ? (
-          <CommunityUnavailablePanel reason="loading" subject="events" />
+          <Gutter>
+            <CommunityUnavailablePanel reason="loading" subject="events" />
+          </Gutter>
         ) : community.unavailable ? (
-          <CommunityUnavailablePanel
-            reason={community.unavailable}
-            subject="events"
-            detail={community.data?.statusReason}
-            gapKey="communityProfile"
-            onAction={
-              community.unavailable === 'not-found'
-                ? () => router.replace('/community')
-                : () => void community.refetch()
-            }
-          />
+          <Gutter>
+            <CommunityUnavailablePanel
+              reason={community.unavailable}
+              subject="events"
+              detail={community.data?.statusReason}
+              gapKey="communityProfile"
+              onAction={
+                community.unavailable === 'not-found'
+                  ? () => router.replace('/community')
+                  : () => void community.refetch()
+              }
+            />
+          </Gutter>
         ) : (
           <CommunityEventsSection
             communityId={community.data?.id}

@@ -44,6 +44,7 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
+import { Gutter } from '@/components/layout/gutter';
 
 export default function OpportunityScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -185,7 +186,7 @@ export default function OpportunityScreen() {
             />
           ) : null}
 
-          <View className="px-5 pt-4">
+          <Gutter className="pt-4">
             <Text
               accessibilityRole="header"
               style={{ color: tokens.color.text.primary }}
@@ -214,285 +215,287 @@ export default function OpportunityScreen() {
                 <CommunityStatusPanel state={applicationState} />
               </View>
             ) : null}
+          </Gutter>
 
-            {!isApplying ? (
-              <>
+          {!isApplying ? (
+            <>
+              <Gutter>
                 <Text
                   style={{ color: tokens.color.text.secondary }}
                   className="text-sm font-semibold leading-relaxed mt-4"
                 >
                   {opportunity.description}
                 </Text>
+              </Gutter>
 
-                <Section title="Details" style={{ marginHorizontal: -20 }}>
-                  <View className="px-5">
-                    <Card>
+              <Section title="Details">
+                <Gutter>
+                  <Card>
+                    <DetailRow
+                      label="Where"
+                      icon="location-outline"
+                      value={`${opportunity.location.addressLine}, ${opportunity.location.areaName}, ${opportunity.location.cityName}`}
+                    />
+                    {opportunity.startDate ? (
                       <DetailRow
-                        label="Where"
-                        icon="location-outline"
-                        value={`${opportunity.location.addressLine}, ${opportunity.location.areaName}, ${opportunity.location.cityName}`}
-                      />
-                      {opportunity.startDate ? (
-                        <DetailRow
-                          label="When"
-                          icon="calendar-outline"
-                          value={
-                            opportunity.endDate && opportunity.endDate !== opportunity.startDate
-                              ? `${readableDate(opportunity.startDate)} – ${readableDate(opportunity.endDate)}`
-                              : readableDate(opportunity.startDate)
-                          }
-                        />
-                      ) : (
-                        <DetailRow label="When" icon="calendar-outline" value="Ongoing" />
-                      )}
-                      <DetailRow
-                        label="Places"
-                        icon="people-outline"
+                        label="When"
+                        icon="calendar-outline"
                         value={
-                          opportunity.isFull
-                            ? 'Full'
-                            : opportunity.capacity
-                              ? `${Math.max(0, opportunity.capacity - opportunity.filledCount)} of ${opportunity.capacity} left`
-                              : 'Places available'
+                          opportunity.endDate && opportunity.endDate !== opportunity.startDate
+                            ? `${readableDate(opportunity.startDate)} – ${readableDate(opportunity.endDate)}`
+                            : readableDate(opportunity.startDate)
                         }
                       />
-                      {opportunity.applicationDeadline ? (
-                        <DetailRow
-                          label="Apply by"
-                          icon="time-outline"
-                          value={readableDate(opportunity.applicationDeadline)}
-                        />
-                      ) : null}
-                      {opportunity.minimumAge ? (
-                        <DetailRow
-                          label="Age"
-                          icon="person-outline"
-                          value={`${opportunity.minimumAge} and over`}
-                        />
-                      ) : null}
-                    </Card>
-                  </View>
-                </Section>
+                    ) : (
+                      <DetailRow label="When" icon="calendar-outline" value="Ongoing" />
+                    )}
+                    <DetailRow
+                      label="Places"
+                      icon="people-outline"
+                      value={
+                        opportunity.isFull
+                          ? 'Full'
+                          : opportunity.capacity
+                            ? `${Math.max(0, opportunity.capacity - opportunity.filledCount)} of ${opportunity.capacity} left`
+                            : 'Places available'
+                      }
+                    />
+                    {opportunity.applicationDeadline ? (
+                      <DetailRow
+                        label="Apply by"
+                        icon="time-outline"
+                        value={readableDate(opportunity.applicationDeadline)}
+                      />
+                    ) : null}
+                    {opportunity.minimumAge ? (
+                      <DetailRow
+                        label="Age"
+                        icon="person-outline"
+                        value={`${opportunity.minimumAge} and over`}
+                      />
+                    ) : null}
+                  </Card>
+                </Gutter>
+              </Section>
 
-                {/* Shifts */}
-                {opportunity.shifts.length > 0 ? (
-                  <Section title="Shifts" style={{ marginHorizontal: -20 }}>
-                    <View className="px-5">
-                      {opportunity.shifts.map((shift) => (
-                        <Card key={shift.shiftId} style={{ marginBottom: 10 }}>
-                          <View
-                            className="flex-row items-center"
-                            accessible
-                            accessibilityRole="text"
-                            accessibilityLabel={`${shift.label}, ${readableDate(shift.date)}, ${shift.startTime} to ${shift.endTime}. ${
-                              shift.isFull
-                                ? 'Full.'
-                                : `${shift.capacity - shift.filledCount} of ${shift.capacity} places left.`
-                            }`}
-                          >
-                            <Icon
-                              name={shift.isFull ? 'lock-closed-outline' : 'time-outline'}
-                              size="xs"
-                              tone={shift.isFull ? 'warning' : 'success'}
-                            />
-                            <View className="flex-1 ml-2.5">
-                              <Text
-                                style={{ color: tokens.color.text.primary }}
-                                className="text-xs font-bold"
-                              >
-                                {shift.label}
-                              </Text>
-                              <Text
-                                style={{ color: tokens.color.text.placeholder }}
-                                className="text-[11px] font-semibold mt-0.5"
-                              >
-                                {readableDate(shift.date)} · {shift.startTime} – {shift.endTime}
-                              </Text>
-                            </View>
+              {/* Shifts */}
+              {opportunity.shifts.length > 0 ? (
+                <Section title="Shifts">
+                  <Gutter>
+                    {opportunity.shifts.map((shift) => (
+                      <Card key={shift.shiftId} style={{ marginBottom: 10 }}>
+                        <View
+                          className="flex-row items-center"
+                          accessible
+                          accessibilityRole="text"
+                          accessibilityLabel={`${shift.label}, ${readableDate(shift.date)}, ${shift.startTime} to ${shift.endTime}. ${
+                            shift.isFull
+                              ? 'Full.'
+                              : `${shift.capacity - shift.filledCount} of ${shift.capacity} places left.`
+                          }`}
+                        >
+                          <Icon
+                            name={shift.isFull ? 'lock-closed-outline' : 'time-outline'}
+                            size="xs"
+                            tone={shift.isFull ? 'warning' : 'success'}
+                          />
+                          <View className="flex-1 ml-2.5">
                             <Text
-                              style={{
-                                color: shift.isFull
-                                  ? tokens.color.warning.default
-                                  : tokens.color.success.default,
-                              }}
-                              className="text-[11px] font-bold uppercase tracking-widest"
+                              style={{ color: tokens.color.text.primary }}
+                              className="text-xs font-bold"
                             >
-                              {shift.isFull
-                                ? 'Full'
-                                : `${shift.capacity - shift.filledCount} left`}
+                              {shift.label}
+                            </Text>
+                            <Text
+                              style={{ color: tokens.color.text.placeholder }}
+                              className="text-[11px] font-semibold mt-0.5"
+                            >
+                              {readableDate(shift.date)} · {shift.startTime} – {shift.endTime}
                             </Text>
                           </View>
-                        </Card>
-                      ))}
-                    </View>
-                  </Section>
-                ) : null}
-
-                {/* Skills and eligibility */}
-                {opportunity.requiredSkills.length > 0 ? (
-                  <Section title="Useful skills" style={{ marginHorizontal: -20 }}>
-                    <View className="px-5 flex-row flex-wrap">
-                      {opportunity.requiredSkills.map((skill) => (
-                        <View
-                          key={skill}
-                          style={{ backgroundColor: tokens.color.neutral[100] }}
-                          className="rounded-full px-3 py-1.5 mr-2 mb-2"
-                        >
                           <Text
-                            style={{ color: tokens.color.secondary[600] }}
-                            className="text-[11px] font-bold"
+                            style={{
+                              color: shift.isFull
+                                ? tokens.color.warning.default
+                                : tokens.color.success.default,
+                            }}
+                            className="text-[11px] font-bold uppercase tracking-widest"
                           >
-                            {skill}
+                            {shift.isFull
+                              ? 'Full'
+                              : `${shift.capacity - shift.filledCount} left`}
+                          </Text>
+                        </View>
+                      </Card>
+                    ))}
+                  </Gutter>
+                </Section>
+              ) : null}
+
+              {/* Skills and eligibility */}
+              {opportunity.requiredSkills.length > 0 ? (
+                <Section title="Useful skills">
+                  <Gutter className="flex-row flex-wrap">
+                    {opportunity.requiredSkills.map((skill) => (
+                      <View
+                        key={skill}
+                        style={{ backgroundColor: tokens.color.neutral[100] }}
+                        className="rounded-full px-3 py-1.5 mr-2 mb-2"
+                      >
+                        <Text
+                          style={{ color: tokens.color.secondary[600] }}
+                          className="text-[11px] font-bold"
+                        >
+                          {skill}
+                        </Text>
+                      </View>
+                    ))}
+                  </Gutter>
+                </Section>
+              ) : null}
+
+              {opportunity.requirements.length > 0 ? (
+                <Section title="What you need">
+                  <Gutter>
+                    <Card>
+                      {opportunity.requirements.map((requirement) => (
+                        <View
+                          key={requirement.id}
+                          className="flex-row items-start py-2"
+                          accessible
+                          accessibilityRole="text"
+                          accessibilityLabel={`${requirement.label}. ${requirement.isMet ? 'You have this.' : 'Outstanding.'}`}
+                        >
+                          <Icon
+                            name={requirement.isMet ? 'checkmark-circle' : 'alert-circle-outline'}
+                            size="xs"
+                            tone={requirement.isMet ? 'success' : 'warning'}
+                            style={{ marginTop: 1.5 }}
+                          />
+                          <Text
+                            style={{ color: tokens.color.text.secondary }}
+                            className="text-xs font-semibold ml-2 flex-1"
+                          >
+                            {requirement.label}
                           </Text>
                         </View>
                       ))}
-                    </View>
-                  </Section>
-                ) : null}
+                    </Card>
+                  </Gutter>
+                </Section>
+              ) : null}
 
-                {opportunity.requirements.length > 0 ? (
-                  <Section title="What you need" style={{ marginHorizontal: -20 }}>
-                    <View className="px-5">
-                      <Card>
-                        {opportunity.requirements.map((requirement) => (
-                          <View
-                            key={requirement.id}
-                            className="flex-row items-start py-2"
-                            accessible
-                            accessibilityRole="text"
-                            accessibilityLabel={`${requirement.label}. ${requirement.isMet ? 'You have this.' : 'Outstanding.'}`}
-                          >
-                            <Icon
-                              name={requirement.isMet ? 'checkmark-circle' : 'alert-circle-outline'}
-                              size="xs"
-                              tone={requirement.isMet ? 'success' : 'warning'}
-                              style={{ marginTop: 1.5 }}
-                            />
-                            <Text
-                              style={{ color: tokens.color.text.secondary }}
-                              className="text-xs font-semibold ml-2 flex-1"
-                            >
-                              {requirement.label}
-                            </Text>
-                          </View>
-                        ))}
-                      </Card>
-                    </View>
-                  </Section>
-                ) : null}
+              {opportunity.canManage ? (
+                <Gutter className="mt-6">
+                  <SecondaryButton
+                    label="Review applicants"
+                    icon="people-outline"
+                    onPress={() =>
+                      router.push(
+                        `/community-life/volunteer/applicants?opportunityId=${opportunity.opportunityId}` as never
+                      )
+                    }
+                  />
+                </Gutter>
+              ) : null}
+            </>
+          ) : (
+            /* ── The application form ─────────────────────────────────── */
+            <Gutter className="mt-5">
+              <Text
+                accessibilityRole="header"
+                style={{ color: tokens.color.text.primary }}
+                className="text-sm font-bold tracking-tight mb-3"
+              >
+                Your application
+              </Text>
 
-                {opportunity.canManage ? (
-                  <View className="px-5 mt-6">
-                    <SecondaryButton
-                      label="Review applicants"
-                      icon="people-outline"
-                      onPress={() =>
-                        router.push(
-                          `/community-life/volunteer/applicants?opportunityId=${opportunity.opportunityId}` as never
-                        )
-                      }
-                    />
+              {opportunity.shifts.length > 0 ? (
+                <View className="mb-4">
+                  <Text
+                    style={{ color: tokens.color.text.primary }}
+                    className="text-xs font-bold mb-2"
+                  >
+                    Which shift?
+                  </Text>
+                  <View accessibilityRole="radiogroup" accessibilityLabel="Choose a shift">
+                    {opportunity.shifts.map((shift) => {
+                      const isSelected = shiftId === shift.shiftId;
+                      return (
+                        <Text
+                          key={shift.shiftId}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: isSelected, disabled: shift.isFull }}
+                          accessibilityLabel={`${shift.label}, ${shift.startTime} to ${shift.endTime}${shift.isFull ? ', full' : ''}`}
+                          onPress={() => !shift.isFull && setShiftId(shift.shiftId)}
+                          style={{
+                            backgroundColor: isSelected
+                              ? tokens.color.neutral[100]
+                              : tokens.color.surface.card,
+                            borderColor: isSelected
+                              ? tokens.color.primary[500]
+                              : tokens.color.border.default,
+                            color: tokens.color.text.primary,
+                            opacity: shift.isFull ? tokens.opacity.disabled : 1,
+                            lineHeight: 44,
+                          }}
+                          className="rounded-xl border px-4 mb-2 text-xs font-bold overflow-hidden"
+                        >
+                          {shift.label} · {shift.startTime}–{shift.endTime}
+                          {shift.isFull ? ' (full)' : ''}
+                        </Text>
+                      );
+                    })}
                   </View>
-                ) : null}
-              </>
-            ) : (
-              /* ── The application form ─────────────────────────────────── */
-              <View className="mt-5">
+                </View>
+              ) : null}
+
+              <View className="mb-4">
                 <Text
-                  accessibilityRole="header"
                   style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-bold tracking-tight mb-3"
+                  className="text-xs font-bold mb-1"
+                  nativeID="volunteer-why"
                 >
-                  Your application
+                  Why would you like to help? *
                 </Text>
-
-                {opportunity.shifts.length > 0 ? (
-                  <View className="mb-4">
-                    <Text
-                      style={{ color: tokens.color.text.primary }}
-                      className="text-xs font-bold mb-2"
-                    >
-                      Which shift?
-                    </Text>
-                    <View accessibilityRole="radiogroup" accessibilityLabel="Choose a shift">
-                      {opportunity.shifts.map((shift) => {
-                        const isSelected = shiftId === shift.shiftId;
-                        return (
-                          <Text
-                            key={shift.shiftId}
-                            accessibilityRole="radio"
-                            accessibilityState={{ checked: isSelected, disabled: shift.isFull }}
-                            accessibilityLabel={`${shift.label}, ${shift.startTime} to ${shift.endTime}${shift.isFull ? ', full' : ''}`}
-                            onPress={() => !shift.isFull && setShiftId(shift.shiftId)}
-                            style={{
-                              backgroundColor: isSelected
-                                ? tokens.color.neutral[100]
-                                : tokens.color.surface.card,
-                              borderColor: isSelected
-                                ? tokens.color.primary[500]
-                                : tokens.color.border.default,
-                              color: tokens.color.text.primary,
-                              opacity: shift.isFull ? tokens.opacity.disabled : 1,
-                              lineHeight: 44,
-                            }}
-                            className="rounded-xl border px-4 mb-2 text-xs font-bold overflow-hidden"
-                          >
-                            {shift.label} · {shift.startTime}–{shift.endTime}
-                            {shift.isFull ? ' (full)' : ''}
-                          </Text>
-                        );
-                      })}
-                    </View>
-                  </View>
-                ) : null}
-
-                <View className="mb-4">
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-xs font-bold mb-1"
-                    nativeID="volunteer-why"
-                  >
-                    Why would you like to help? *
-                  </Text>
-                  <Input
-                    accessibilityLabel="Why would you like to help, required"
-                    value={why}
-                    onChangeText={setWhy}
-                    multiline
-                    rows={3}
-                    placeholder="A sentence or two is plenty."
-                  />
-                </View>
-
-                <View className="mb-4">
-                  <Text
-                    style={{ color: tokens.color.text.primary }}
-                    className="text-xs font-bold mb-1"
-                    nativeID="volunteer-availability"
-                  >
-                    When are you free? (optional)
-                  </Text>
-                  <Input
-                    accessibilityLabel="When are you free, optional"
-                    value={availability}
-                    onChangeText={setAvailability}
-                    multiline
-                    rows={2}
-                    placeholder="Saturdays during term time, for example."
-                  />
-                </View>
-
-                <InlineRefusal
-                  icon="information-circle-outline"
-                  reason="The organiser reads this and decides. You will get a notification either way — approved, waitlisted or not this time."
+                <Input
+                  accessibilityLabel="Why would you like to help, required"
+                  value={why}
+                  onChangeText={setWhy}
+                  multiline
+                  rows={3}
+                  placeholder="A sentence or two is plenty."
                 />
-
-                <View className="mt-4">
-                  <SecondaryButton label="Cancel" onPress={() => setIsApplying(false)} />
-                </View>
               </View>
-            )}
-          </View>
+
+              <View className="mb-4">
+                <Text
+                  style={{ color: tokens.color.text.primary }}
+                  className="text-xs font-bold mb-1"
+                  nativeID="volunteer-availability"
+                >
+                  When are you free? (optional)
+                </Text>
+                <Input
+                  accessibilityLabel="When are you free, optional"
+                  value={availability}
+                  onChangeText={setAvailability}
+                  multiline
+                  rows={2}
+                  placeholder="Saturdays during term time, for example."
+                />
+              </View>
+
+              <InlineRefusal
+                icon="information-circle-outline"
+                reason="The organiser reads this and decides. You will get a notification either way — approved, waitlisted or not this time."
+              />
+
+              <View className="mt-4">
+                <SecondaryButton label="Cancel" onPress={() => setIsApplying(false)} />
+              </View>
+            </Gutter>
+          )}
         </View>
       )}
     </CommunityScreen>

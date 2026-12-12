@@ -18,6 +18,7 @@ import {
 } from '@/lib/api/knowledge-countries-api';
 import type { PublicCreator } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Knowledge Hub, "Contributors" tab
@@ -90,6 +91,7 @@ const tabRowKey = (row: TabRow) => row.key;
 const tabRowType = (row: TabRow) => row.kind;
 
 export default function KnowledgeContributorsScreen() {
+  const gutter = useScreenGutter();
   const tokens = useThemeTokens();
 
   // Under the tab bar, which is in the layout flow and reserves the safe
@@ -150,8 +152,9 @@ export default function KnowledgeContributorsScreen() {
   );
 
   // Rebuilt on every render, and the only row that is: the figures and "Show
-  // more contributors" change under it.
-  const between: TabRow = {
+  // more contributors" change under it. Built in the list's `data`, where it is
+  // drawn, so the gutter guard reads its card on the list's gutter.
+  const betweenRow = (): TabRow => ({
     kind: 'between',
     key: 'between',
     content: (
@@ -208,16 +211,16 @@ export default function KnowledgeContributorsScreen() {
         </Text>
       </View>
     ),
-  };
+  });
 
   return (
     <View className="flex-1 bg-surface-background">
       <FlashList
-        data={[...contributorRows, between, ...countryRows]}
+        data={[...contributorRows, betweenRow(), ...countryRows]}
         keyExtractor={tabRowKey}
         getItemType={tabRowType}
         renderItem={renderTabRow}
-        contentContainerStyle={{ padding: 16, paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
         // A page of contributors arrives above what follows them. Held in place,
         // a "Show more contributors" at the top of the screen would stay under the
         // member's finger while the rows it asked for loaded out of sight above

@@ -49,6 +49,7 @@ import { formatPoints } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { CreatorReferral } from '@/types/creator-economy';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Gutter } from '@/components/layout/gutter';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_REFERRALS: CreatorReferral[] = [];
@@ -115,13 +116,13 @@ export default function CreatorReferralsScreen() {
   // redrawn when the list or its next page changes.
   const renderReferral = useCallback(
     ({ item, index }: ListRenderItemInfo<CreatorReferral>) => (
-      <View className="px-5">
+      <Gutter>
         <CreatorCardSlice first={index === 0} last={index === referrals.length - 1 && !moreReferrals}>
           <View className="px-4">
             <ReferralRow referral={item} />
           </View>
         </CreatorCardSlice>
-      </View>
+      </Gutter>
     ),
     [referrals, moreReferrals]
   );
@@ -160,7 +161,7 @@ export default function CreatorReferralsScreen() {
         renderItem: renderReferral,
         // The shell watches the programme, so a failed read of this list is said here.
         ListEmptyComponent: data ? (
-          <View className="px-5">
+          <Gutter>
             <ListState
               loading={history.isLoading}
               loadingLabel="Loading everyone you invited"
@@ -177,10 +178,10 @@ export default function CreatorReferralsScreen() {
                   'Share your link and the people who join will appear here, with where each one has got to.',
               }}
             />
-          </View>
+          </Gutter>
         ) : null,
         ListFooterComponent: data ? (
-          <View className="px-5">
+          <Gutter>
             {/* The card closes with its next page, then the section's own margin. */}
             <View className="mb-6">
               {moreReferrals ? (
@@ -213,14 +214,14 @@ export default function CreatorReferralsScreen() {
                 onPress={() => router.push('/creator/rewards')}
               />
             </ListGroup>
-          </View>
+          </Gutter>
         ) : null,
       }}
     >
       {data ? (
         // Above the rows. "Everyone you invited" closes below its rows, so the
         // section's own bottom margin is taken back here and the footer draws it.
-        <View className="px-5 pt-5 -mb-6">
+        <Gutter className="pt-5 -mb-6">
           {/* ── The code ─────────────────────────────────────────────────── */}
           <View
             style={{ backgroundColor: tokens.color.secondary[500] }}
@@ -324,7 +325,7 @@ export default function CreatorReferralsScreen() {
 
           {/* ── History ──────────────────────────────────────────────────── */}
           <CreatorSection title="Everyone you invited" count={history.referrals.length} />
-        </View>
+        </Gutter>
       ) : null}
     </CreatorScreen>
   );

@@ -11,6 +11,7 @@ import { isIntegrationError } from '@/lib/integrations/errors';
 import { pendingExpiry } from '@/lib/domain/pending-email-change';
 import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * Changes the email address a member signs in with (`PUT /auth/email`, served
@@ -108,7 +109,7 @@ export default function ChangeEmailScreen() {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
         <ScreenHeader title="Change email" />
-        <View className="flex-1 px-6 pt-4 justify-between">
+        <Gutter className="flex-1 pt-4 justify-between">
           <View testID="email-change-sent" accessibilityRole="summary">
             <Icon name="mail-outline" size="lg" tone="primary" />
             <Text className="text-base font-bold text-content-strong mt-3 leading-relaxed">
@@ -125,7 +126,7 @@ export default function ChangeEmailScreen() {
           <View className="py-6">
             <Button label="Done" onPress={() => backOr('/settings/integrations/email')} />
           </View>
-        </View>
+        </Gutter>
       </SafeAreaView>
     );
   }
@@ -138,7 +139,7 @@ export default function ChangeEmailScreen() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
-        <View className="px-6">
+        <Gutter>
           <Text className="text-base text-content-muted leading-relaxed">
             {currentAddress
               ? `You sign in with ${currentAddress}. We will send a link to the new address, and nothing changes until you open it. Other devices are signed out when it changes.`
@@ -205,9 +206,9 @@ export default function ChangeEmailScreen() {
               ) : null}
             </View>
           ) : null}
-        </View>
+        </Gutter>
 
-        <View className="px-6 py-6">
+        <Gutter className="py-6">
           {stillNeeded.length > 0 ? (
             <Text testID="email-change-still-needed" className="text-xs font-semibold text-content-muted mb-3">
               Still needed: {stillNeeded.join(' and ')}.
@@ -220,7 +221,7 @@ export default function ChangeEmailScreen() {
             disabled={!canSubmit || changeEmail.isPending}
             onPress={() => void handleSubmit()}
           />
-        </View>
+        </Gutter>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

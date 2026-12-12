@@ -37,6 +37,7 @@ import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { deviceTimeZone } from '@/lib/platform/event-timezone';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
+import { Gutter } from '@/components/layout/gutter';
 
 // Kinds of event are the server's since 13 Oct 2026 (`useCommunityLifeCatalogue`);
 // this screen kept twelve of its own, folded onto the server's keys.
@@ -221,7 +222,7 @@ export default function CreateSeriesScreen() {
         </View>
       }
     >
-      <View className="px-5 pt-4">
+      <Gutter className="pt-4">
         {field('What is it called?', title, setTitle, {
           id: 'title',
           hint: 'Tuesday Evening Bible Study',
@@ -262,73 +263,72 @@ export default function CreateSeriesScreen() {
             {field('Ends', endTime, setEndTime, { id: 'endTime', hint: '20:00' })}
           </View>
         </View>
+      </Gutter>
 
-        <Section title="How often it repeats" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
-            <Card>
-              <RecurrenceEditor rule={recurrence} onChange={setRecurrence} />
-            </Card>
-          </View>
-        </Section>
+      <Section title="How often it repeats">
+        <Gutter>
+          <Card>
+            <RecurrenceEditor rule={recurrence} onChange={setRecurrence} />
+          </Card>
+        </Gutter>
+      </Section>
 
-        <Section title="Where" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
-            {field('Address', addressLine, setAddressLine, {
-              id: 'addressLine',
-              hint: 'The street address',
-              required: true,
-            })}
-            <TownPicker
-              label="Town"
-              value={city}
-              onChange={(town) => {
-                setChosenCity(town.cityName);
-                setTownPin(coordinatesOf(town));
-              }}
-              testID="series-town"
+      <Section title="Where">
+        <Gutter>
+          {field('Address', addressLine, setAddressLine, {
+            id: 'addressLine',
+            hint: 'The street address',
+            required: true,
+          })}
+          <TownPicker
+            label="Town"
+            value={city}
+            onChange={(town) => {
+              setChosenCity(town.cityName);
+              setTownPin(coordinatesOf(town));
+            }}
+            testID="series-town"
+          />
+          {field('Area', areaName, setAreaName, { id: 'areaName', hint: 'The neighbourhood' })}
+        </Gutter>
+      </Section>
+
+      <Section title="Cost and places">
+        <Gutter>
+          {field(`Price per date, in ${memberCurrency.code}`, priceAmount, setPriceAmount, {
+            id: 'price',
+            hint: 'Leave empty if it is free',
+            keyboard: 'number-pad',
+          })}
+          {field('Places per date', capacity, setCapacity, {
+            id: 'capacity',
+            hint: 'Leave empty for no limit',
+            keyboard: 'number-pad',
+          })}
+        </Gutter>
+      </Section>
+
+      {organizations.length > 0 ? (
+        <Section
+          title="Who is hosting"
+          subtitle="Posting as an organisation puts it on their page"
+        >
+          <Gutter>
+            <ChipRow
+              accessibilityLabel="Who is hosting"
+              options={[
+                { value: '', label: 'Me' },
+                ...organizations.map((organization) => ({
+                  value: organization.organizationId,
+                  label: organization.name,
+                })),
+              ]}
+              value={organizationId}
+              onChange={setOrganizationId}
             />
-            {field('Area', areaName, setAreaName, { id: 'areaName', hint: 'The neighbourhood' })}
-          </View>
+          </Gutter>
         </Section>
-
-        <Section title="Cost and places" style={{ marginHorizontal: -20 }}>
-          <View className="px-5">
-            {field(`Price per date, in ${memberCurrency.code}`, priceAmount, setPriceAmount, {
-              id: 'price',
-              hint: 'Leave empty if it is free',
-              keyboard: 'number-pad',
-            })}
-            {field('Places per date', capacity, setCapacity, {
-              id: 'capacity',
-              hint: 'Leave empty for no limit',
-              keyboard: 'number-pad',
-            })}
-          </View>
-        </Section>
-
-        {organizations.length > 0 ? (
-          <Section
-            title="Who is hosting"
-            subtitle="Posting as an organisation puts it on their page"
-            style={{ marginHorizontal: -20 }}
-          >
-            <View className="px-5">
-              <ChipRow
-                accessibilityLabel="Who is hosting"
-                options={[
-                  { value: '', label: 'Me' },
-                  ...organizations.map((organization) => ({
-                    value: organization.organizationId,
-                    label: organization.name,
-                  })),
-                ]}
-                value={organizationId}
-                onChange={setOrganizationId}
-              />
-            </View>
-          </Section>
-        ) : null}
-      </View>
+      ) : null}
     </CommunityScreen>
   );
 }

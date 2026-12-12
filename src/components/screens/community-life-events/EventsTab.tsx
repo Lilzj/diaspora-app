@@ -25,6 +25,7 @@ import type {
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
 import { Card } from '@/components/Card';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * The member's RSVP as a tone (Wave 2i). Going, checked in and attended went well;
@@ -127,8 +128,8 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
 
   return (
     <TourSpotlight spotlightKey="community_events_list">
-    <View className="p-5">
-      
+    <Gutter className="py-5">
+
       {/* Search Bar & View Mode Toggle */}
       <EventSearchBar eventSearch={eventSearch} place={place} />
 
@@ -289,7 +290,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
           </Card>
         ))}
       </ListState>
-    </View>
+    </Gutter>
     </TourSpotlight>
   );
 }

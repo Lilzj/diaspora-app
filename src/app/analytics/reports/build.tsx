@@ -62,6 +62,7 @@ import type {
 } from '@/types/analytics';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** The subjects a member can build a report about. */
 const SUBJECT_OPTIONS: AnalyticsSubjectType[] = [
@@ -84,6 +85,7 @@ const VISUALIZATIONS: { value: AnalyticsVisualization; label: string }[] = [
 ];
 
 export default function ReportBuilderScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -201,7 +203,7 @@ export default function ReportBuilderScreen() {
           window never resizes for the keyboard. */}
       <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter }}
         extraBottomInset={96}
       >
         <Text
@@ -331,13 +333,13 @@ export default function ReportBuilderScreen() {
         ) : null}
       </KeyboardAwareScrollView>
 
-      <View
+      <Gutter
         style={{
           backgroundColor: tokens.color.surface.card,
           borderTopColor: tokens.color.border.default,
           paddingBottom: insets.bottom + 12,
         }}
-        className="border-t px-5 pt-3"
+        className="border-t pt-3"
       >
         <Button
           label={reportId ? 'Save changes' : 'Save report'}
@@ -375,7 +377,7 @@ export default function ReportBuilderScreen() {
               : saveError.message || 'The report was not saved.'}
           </Text>
         ) : null}
-      </View>
+      </Gutter>
     </SafeAreaView>
   );
 }

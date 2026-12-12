@@ -29,6 +29,7 @@ import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { describeRange } from '@/lib/analytics/time-range';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 type Scope = 'mine' | 'favorites';
 
@@ -38,6 +39,7 @@ const SCOPES: { value: Scope; label: string }[] = [
 ];
 
 export default function SavedReportsScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const [scope, setScope] = useState<Scope>('mine');
@@ -63,12 +65,12 @@ export default function SavedReportsScreen() {
         ]}
       />
 
-      <View
+      <Gutter
         style={{
           backgroundColor: tokens.color.surface.card,
           borderBottomColor: tokens.color.border.default,
         }}
-        className="border-b px-5 py-3"
+        className="border-b py-3"
       >
         <AnalyticsChipRow
           accessibilityLabel="Which reports"
@@ -76,11 +78,11 @@ export default function SavedReportsScreen() {
           value={scope}
           onChange={setScope}
         />
-      </View>
+      </Gutter>
 
       <ScrollEndScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}
       >
         <Text
           testID="analytics-reports-sharing-note"

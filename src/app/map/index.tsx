@@ -69,6 +69,7 @@ import {
   type MapCluster,
   type MapSearchResult,
 } from '@/types/maps';
+import { Gutter } from '@/components/layout/gutter';
 
 /**
  * How far around the member the discovery map opens, in kilometres. The same
@@ -297,7 +298,7 @@ export default function MapDiscoveryScreen() {
   const showList = displayMode === 'list' || displayMode === 'split';
 
   const listHeader = (
-    <View className="px-4 pt-3 pb-2 gap-2">
+    <Gutter className="pt-3 pb-2 gap-2">
       {alerts.data && alerts.data.length > 0 ? (
         <AlertFreshnessBanner
           mode={realtime.mode}
@@ -326,7 +327,7 @@ export default function MapDiscoveryScreen() {
           The map shows how many there are in each area. Tap one to see what is around it, or zoom in to see each one.
         </Text>
       ) : null}
-    </View>
+    </Gutter>
   );
 
   // The layer's note: the notice in its place, else the legend once it has loaded. Built once, so
@@ -347,7 +348,7 @@ export default function MapDiscoveryScreen() {
       {/* ── Header ────────────────────────────────────────────────────────── */}
       {/* The bar, as on the other maps; the search sits under it, above the map. */}
       <ScreenHeader title="Map" />
-      <View className="px-4 pt-2 pb-3 gap-3" style={{ backgroundColor: tokens.color.surface.card }}>
+      <Gutter className="pt-2 pb-3 gap-3" style={{ backgroundColor: tokens.color.surface.card }}>
         <SearchBar
           value={query}
           onChangeText={setQuery}
@@ -356,7 +357,7 @@ export default function MapDiscoveryScreen() {
         />
 
         <MapModeSwitcher mode={displayMode} onChange={handleModeChange} />
-      </View>
+      </Gutter>
 
       <View className="py-2.5" style={{ backgroundColor: tokens.color.surface.card }}>
         <CategoryFilterBar
@@ -372,7 +373,7 @@ export default function MapDiscoveryScreen() {
 
       {/* ── Location offer ────────────────────────────────────────────────── */}
       {showLocationCard && !deviceLocation && location.permission.status !== 'granted' ? (
-        <View className="px-4 pt-3">
+        <Gutter className="pt-3">
           <LocationPermissionCard
             permission={location.permission}
             isResolving={location.isResolving}
@@ -383,7 +384,7 @@ export default function MapDiscoveryScreen() {
             onRetry={() => void location.refresh()}
             onContinueWithout={() => setShowLocationCard(false)}
           />
-        </View>
+        </Gutter>
       ) : null}
 
       {/* ── Layers ────────────────────────────────────────────────────────── */}
@@ -471,13 +472,13 @@ export default function MapDiscoveryScreen() {
           {search.isLoading ? (
             <MapLoadingState label="Finding what is near you…" />
           ) : searchError ? (
-            <View className="px-4 pt-3">
+            <Gutter className="pt-3">
               <MapErrorState
                 kind={isOffline ? 'offline' : searchError}
                 onRetry={() => void search.refetch()}
                 onWiden={handleWiden}
               />
-            </View>
+            </Gutter>
           ) : (
             <MapResultList
               results={results}

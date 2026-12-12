@@ -37,6 +37,7 @@ import { useEmailIdentity, useNotificationPreferences } from '@/hooks/integratio
 import { IntegrationGapNotice, IntegrationErrorNotice } from '@/components/integrations';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
 
 const LINK_OUTCOME_TEXT: Record<EmailConfirmOutcome | 'Unknown', string> = {
@@ -48,6 +49,7 @@ const LINK_OUTCOME_TEXT: Record<EmailConfirmOutcome | 'Unknown', string> = {
 };
 
 export default function EmailIntegrationScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -98,7 +100,7 @@ export default function EmailIntegrationScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Email" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <Heading title="Your address" />
 
         {isLoading ? (

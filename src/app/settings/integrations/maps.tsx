@@ -34,9 +34,11 @@ import { describeMapProviders, mapConnection } from '@/lib/integrations/maps';
 import { IntegrationStatusBadge } from '@/components/integrations';
 import { descriptorFor } from '@/lib/integrations/catalog';
 import { useBottomInset } from '@/components/layout/bottom-inset';
+import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
 
 export default function MapIntegrationScreen() {
+  const gutter = useScreenGutter();
   // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
 
@@ -49,7 +51,7 @@ export default function MapIntegrationScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Maps" showBack />
 
-      <ScrollEndScrollView className="flex-1 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottomInset }}>
+      <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <View
           style={{ borderColor: tokens.color.border.default }}
           className="border rounded-2xl p-4 mb-4"

@@ -18,8 +18,10 @@ import { useMyModerationCase } from '@/hooks/trust';
 import { useNotification } from '@/providers/notification-provider';
 import { canAppeal, decisionHeadline, longDate } from '@/lib/domain/moderation-case';
 import { Card } from '@/components/Card';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function ModerationDecisionScreen() {
+  const gutter = useScreenGutter();
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
   const { decision, isLoading, error, refresh, requestReview, isRequestingReview } = useMyModerationCase(caseId);
   const { showToast } = useNotification();
@@ -42,16 +44,16 @@ export default function ModerationDecisionScreen() {
           <ActivityIndicator />
         </View>
       ) : !decision ? (
-        <View className="flex-1 items-center justify-center px-6">
+        <Gutter className="flex-1 items-center justify-center">
           <Text className="text-base font-bold text-content-primary text-center">
             {error ?? 'This decision could not be found.'}
           </Text>
           <View className="mt-4">
             <Button label="Try again" variant="outline" onPress={refresh} />
           </View>
-        </View>
+        </Gutter>
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: 48 }}>
           <Text className="text-lg font-bold text-content-primary">{decisionHeadline(decision)}</Text>
           {decision.title ? (
             <Text className="text-sm text-content-secondary mt-1">&ldquo;{decision.title}&rdquo;</Text>

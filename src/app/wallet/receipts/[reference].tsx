@@ -39,8 +39,10 @@ import { presentGivingStatus } from '@/lib/domain/financial-status';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function ReceiptScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { reference } = useLocalSearchParams<{ reference: string }>();
@@ -112,7 +114,7 @@ export default function ReceiptScreen() {
     >
       <ScreenHeader title="Receipt" showBack />
 
-      <ScrollEndScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+      <ScrollEndScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 40 }}>
         <View className="items-center py-6">
           <View
             style={{ backgroundColor: tokens.color.success.surface }}

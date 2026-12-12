@@ -59,6 +59,7 @@ import type {
 } from '@/types/jobs-hiring';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** What each decision is called on a button. The wire values are not display text. */
 const DECISION_LABELS: Record<EmployerDecisionStatus, string> = {
@@ -76,6 +77,7 @@ const NO_APPLICANTS: ApplicationCardResponse[] = [];
 
 export default function HiringWorkspaceScreen() {
   const bottomInset = useBottomInset();
+  const gutter = useScreenGutter();
   const { showAlert } = useNotification();
 
   // No `employerId`. A recruiter who belongs to exactly one employer should not
@@ -135,14 +137,12 @@ export default function HiringWorkspaceScreen() {
   // whether a decision is in flight, changes (FARCH-004).
   const renderApplicant = useCallback(
     ({ item: application }: ListRenderItemInfo<ApplicationCardResponse>) => (
-      <View className="px-4">
-        <ApplicantRow
-          application={application}
-          decisions={allowedFrom(application.status)}
-          isDeciding={isDeciding}
-          onDecide={(status) => onDecide(application, status)}
-        />
-      </View>
+      <ApplicantRow
+        application={application}
+        decisions={allowedFrom(application.status)}
+        isDeciding={isDeciding}
+        onDecide={(status) => onDecide(application, status)}
+      />
     ),
     [allowedFrom, isDeciding, onDecide]
   );
@@ -237,7 +237,7 @@ export default function HiringWorkspaceScreen() {
         data={listed ? applicants.applications : NO_APPLICANTS}
         keyExtractor={(application) => application.applicationId}
         renderItem={renderApplicant}
-        contentContainerStyle={{ paddingBottom: bottomInset }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         refreshControl={
           <RefreshControl
             refreshing={dashboard.isRefreshing}
@@ -251,7 +251,7 @@ export default function HiringWorkspaceScreen() {
         ListHeaderComponent={
           <>
             {/* People waiting on you. First, deliberately. */}
-            <Card className="mx-4 mt-4">
+            <Card className="mt-4">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Waiting on you
               </Text>
@@ -268,7 +268,7 @@ export default function HiringWorkspaceScreen() {
 
             <Responsiveness responsiveness={summary.responsiveness} />
 
-            <Card className="mx-4 mt-3">
+            <Card className="mt-3">
               <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
                 Coming up
               </Text>
@@ -289,7 +289,7 @@ export default function HiringWorkspaceScreen() {
                 13 Sep 2026 nothing in the app led to the employer dashboard at all;
                 this workspace is where an employer would look for it. */}
             <Card
-              className="mx-4 mt-3 flex-row items-center"
+              className="mt-3 flex-row items-center"
               onPress={() => router.push('/analytics/employer')}
               accessibilityRole="button"
               accessibilityLabel="How your jobs are doing. Views, applications and your top jobs."
@@ -309,7 +309,7 @@ export default function HiringWorkspaceScreen() {
                 2026 the profile page called a route that did not exist, so an
                 employer had no way to see what candidates see. */}
             <Card
-              className="mx-4 mt-3 flex-row items-center"
+              className="mt-3 flex-row items-center"
               onPress={() => router.push(`/employer/${summary.employerId}`)}
               accessibilityRole="button"
               accessibilityLabel="Your public profile. What candidates see about your employer."
@@ -325,7 +325,7 @@ export default function HiringWorkspaceScreen() {
               <Icon name="chevron-forward" size="xs" tone="tertiary" />
             </Card>
 
-            <View className="flex-row items-center justify-between px-4 pt-6 pb-2">
+            <View className="flex-row items-center justify-between pt-6 pb-2">
               <Text className="text-sm font-bold uppercase tracking-widest text-content-strong">
                 Applicants
               </Text>
@@ -339,7 +339,7 @@ export default function HiringWorkspaceScreen() {
 
             {/* A failed refresh keeps the rows on screen, with the reason beside them. */}
             {applicants.error && applicants.applications.length > 0 ? (
-              <Notice tone="error" className="mx-4">{applicants.error}</Notice>
+              <Notice tone="error">{applicants.error}</Notice>
             ) : null}
           </>
         }
@@ -368,7 +368,7 @@ export default function HiringWorkspaceScreen() {
         }
         ListFooterComponent={
           listed && applicants.hasMore ? (
-            <View className="px-4 py-4">
+            <View className="py-4">
               <Button
                 label={applicants.isFetchingMore ? 'Loading…' : 'Show more'}
                 variant="outline"
@@ -438,7 +438,7 @@ function Responsiveness({
 
   if (figures.length === 0) {
     return (
-      <Card className="mx-4 mt-3">
+      <Card className="mt-3">
         <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
           Your response record
         </Text>
@@ -455,7 +455,7 @@ function Responsiveness({
   }
 
   return (
-    <Card className="mx-4 mt-3">
+    <Card className="mt-3">
       <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
         Your response record
       </Text>

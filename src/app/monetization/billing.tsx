@@ -66,11 +66,13 @@ import {
   presentTransactionStatus,
 } from '@/lib/domain/financial-status';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** Stable, so a list with no invoices to draw is the same empty list on every render. */
 const NO_INVOICES: InvoiceRow[] = [];
 
 export default function BillingScreen() {
+  const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const pricing = usePricing();
@@ -125,7 +127,7 @@ export default function BillingScreen() {
         data={invoicesShown ? invoiceRows : NO_INVOICES}
         keyExtractor={invoiceRowKey}
         renderItem={renderInvoiceRow}
-        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}
+        contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
         ListHeaderComponent={
           <>

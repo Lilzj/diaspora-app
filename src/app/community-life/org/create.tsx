@@ -27,6 +27,7 @@ import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The six steps, by the name each one is headed with. */
 const STEPS = ['Category', 'Basic Info', 'Location', 'Contact & Socials', 'Verification', 'Preview & Publish'] as const;
@@ -66,6 +67,7 @@ const MEMBERSHIP_POLICIES = [
 
 export default function CreateOrgScreen() {
   const { showAlert } = useNotification();
+  const gutter = useScreenGutter();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
@@ -382,7 +384,6 @@ export default function CreateOrgScreen() {
   return (
     <FeatureGate featureName="Organizations">
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
-      
       <WizardHeader
         name="Register Hub"
         steps={STEPS}
@@ -399,8 +400,7 @@ export default function CreateOrgScreen() {
         </View>
       ) : (
         <KeyboardAvoidingView behavior="padding" className="flex-1">
-          <ScrollView className="flex-1 p-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          
+          <ScrollView className="flex-1 py-6" contentContainerStyle={{ paddingHorizontal: gutter }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {/* STEP 1: CATEGORY */}
           {step === 1 && (
             <View>
