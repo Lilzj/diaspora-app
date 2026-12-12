@@ -75,7 +75,8 @@ describe('the Profile tab and reputation', () => {
       </QueryClientProvider>
     );
 
-    await waitFor(() => expect(screen.getByText('REPUTATION DASHBOARD →')).toBeTruthy());
+    // The link lost its text arrow for ListRow's chevron in Wave 3a (VI-038).
+    await waitFor(() => expect(screen.getByText('REPUTATION DASHBOARD')).toBeTruthy());
 
     expect(api.history.get.filter((request) => /\/trust\/reputation\/me$/.test(request.url ?? ''))).toHaveLength(1);
     expect(useReputationStore.getState().reputation?.level).toBe('VerifiedResident');

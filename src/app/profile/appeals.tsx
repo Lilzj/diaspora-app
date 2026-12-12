@@ -320,7 +320,8 @@ export default function AppealsScreen() {
             {appeals.map((item) => (
               <Card padding="lg" className="mb-4" key={item.appealId}>
                 <View className="flex-row justify-between items-center mb-2">
-                  <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">{item.type} Appeal</Text>
+                  {/* A label, not an action or progress: neutral (OD-2). */}
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider">{item.type} Appeal</Text>
                   <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
                     <Text className="text-[11px] text-content-muted font-bold uppercase">{item.status}</Text>
                   </View>

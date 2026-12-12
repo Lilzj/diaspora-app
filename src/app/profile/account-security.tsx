@@ -31,6 +31,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
+import { StatusPill } from '@/components/StatusPill';
 import { ListState } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -190,9 +191,8 @@ export default function AccountSecurityScreen() {
                     <View className="flex-row items-center">
                       <Icon name="laptop-outline" size="sm" tone="primary" style={{ marginRight: 8 }} />
                       <Text className="text-sm font-bold text-content-primary">{item.deviceName}</Text>
-                      {item.isCurrent && (
-                        <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.5 rounded font-bold uppercase ml-2">Current</Text>
-                      )}
+                      {/* A fact about the session, not an outcome: a neutral pill, not green words. */}
+                      {item.isCurrent && <StatusPill tone="neutral" label="Current" size="sm" className="ml-2" />}
                     </View>
                     {/* Platform and last-seen, not a geolocated guess. See the
                         file header. */}

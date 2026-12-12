@@ -11,6 +11,7 @@ import { ReputationBadge } from '@/components/ReputationBadge';
 import { StatusPill } from '@/components/StatusPill';
 import { useExploreStore } from '@/store/explore';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
 
 export default function ProfileScreen() {
@@ -106,9 +107,12 @@ export default function ProfileScreen() {
               className="bg-surface-background px-4 py-2.5 rounded-full flex-row items-center border border-subtle mb-6"
             >
               <ReputationBadge level={reputation.level} />
-              <Text className="text-[11px] text-primary-500 font-bold ml-2 border-l border-subtle pl-2">
-                REPUTATION DASHBOARD →
+              {/* An "open" link is neutral with the faint chevron, as every ListRow below it
+                  is. It was amber with a text arrow: one action in a fourth colour (VI-038). */}
+              <Text className="text-[11px] text-content-secondary font-bold ml-2 border-l border-subtle pl-2">
+                REPUTATION DASHBOARD
               </Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
           )}
 

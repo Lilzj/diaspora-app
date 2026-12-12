@@ -180,9 +180,17 @@ export default function ReputationDashboard() {
           )}
         </Card>
 
-        {/* How to earn XP — from `GET /trust/reputation/rules`; see lib/reputation-rules.ts */}
+        {/*
+          How to earn XP — from `GET /trust/reputation/rules`; see lib/reputation-rules.ts.
+
+          The rules are neutral, and colour sits only on the signed figures: a gain
+          green, a loss red, each with its sign. The whole panel used to be info-blue,
+          beside red penalties, green activity and amber progress: four status hues as
+          decoration, so none of them meant anything (VI-050). Amber is the progress
+          bar's alone (OD-2).
+        */}
         <Card variant="inset" className="mb-6">
-          <Text className="text-xs font-bold text-info-default mb-1">How to earn XP & leveling up</Text>
+          <Text className="text-xs font-bold text-content-primary mb-1">How to earn XP & leveling up</Text>
           <ListState
             loading={rulesLoading}
             loadingLabel="Loading how XP is earned"
@@ -195,33 +203,33 @@ export default function ReputationDashboard() {
           >
             {/* Not an empty message: what earns XP is true without the figures, so it stays as written. */}
             {earning.length === 0 ? (
-              <Text className="text-[11px] text-info-default leading-relaxed font-semibold">
+              <Text className="text-[11px] text-content-secondary leading-relaxed font-semibold">
                 {HOW_TO_EARN_WITHOUT_RULES}
               </Text>
             ) : (
               earning.map((row) => (
                 <View key={row.actionType} className="flex-row items-center justify-between py-0.5">
-                  <Text className="text-[11px] text-info-default font-semibold flex-1 mr-3">
+                  <Text className="text-[11px] text-content-secondary font-semibold flex-1 mr-3">
                     {row.label}
                     {row.limit ? ` (${row.limit})` : ''}
                   </Text>
-                  <Text className="text-[11px] text-info-default font-bold">{row.amount}</Text>
+                  <Text className="text-[11px] text-success-default font-bold">{row.amount}</Text>
                 </View>
               ))
             )}
           </ListState>
           {losing.length > 0 && (
             <>
-              <Text className="text-xs font-bold text-info-default mt-3 mb-1">What lowers it</Text>
+              <Text className="text-xs font-bold text-content-primary mt-3 mb-1">What lowers it</Text>
               {losing.map((row) => (
                 <View key={row.actionType} className="flex-row items-center justify-between py-0.5">
-                  <Text className="text-[11px] text-info-default font-semibold flex-1 mr-3">{row.label}</Text>
+                  <Text className="text-[11px] text-content-secondary font-semibold flex-1 mr-3">{row.label}</Text>
                   <Text className="text-[11px] text-error-default font-bold">{row.amount}</Text>
                 </View>
               ))}
             </>
           )}
-          <Text className="text-[11px] text-info-default leading-relaxed font-semibold mt-3">{XP_IS_NOT_MONEY}</Text>
+          <Text className="text-[11px] text-content-muted leading-relaxed font-semibold mt-3">{XP_IS_NOT_MONEY}</Text>
         </Card>
 
         {/* Capabilities Benefits Checklist */}
