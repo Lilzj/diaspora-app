@@ -17,7 +17,8 @@ export default function CommunityGuidelinesScreen() {
         
         {/* Core Premise */}
         <Card padding="lg" className="mb-4">
-          <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest mb-2">Our Foundation</Text>
+          {/* Section labels are neutral: amber is for the one primary action and progress (OD-2). */}
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Our Foundation</Text>
           <Text className="text-xl font-bold text-content-primary tracking-tight mb-3">Community-First Trust</Text>
           <Text className="text-xs text-content-tertiary leading-relaxed">
             Diaspora is a private, trusted environment for individuals living outside their country of origin. We are not a general-purpose social network. Every interaction here should support fellow expats and maintain local safety.
@@ -59,7 +60,7 @@ export default function CommunityGuidelinesScreen() {
 
         {/* Scam & Spam Protections */}
         <Card variant="inset" padding="lg" className="mb-4">
-          <Text className="text-xs font-bold text-primary-600 uppercase tracking-widest mb-2">Scam Prevention Rules</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Scam Prevention Rules</Text>
           <Text className="text-xs text-content-secondary leading-relaxed mb-3">
             To prevent fraud, Diaspora runs automated checking processes:
           </Text>

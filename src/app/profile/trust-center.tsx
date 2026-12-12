@@ -377,7 +377,9 @@ export default function TrustCenterScreen() {
                             </View>
 
                             <View className="items-end">
-                              <Text className="text-xs font-bold text-primary-500">{rep ? `${rep.points} pts` : '0 pts'}</Text>
+                              {/* Reputation, not money: ink, as the Reputation screen draws XP. Amber is
+                                  for the one primary action and progress (OD-2). */}
+                              <Text className="text-xs font-bold text-content-primary">{rep ? `${rep.points} pts` : '0 pts'}</Text>
                               <View className="flex-row mt-0.5" accessible={stars > 0} accessibilityLabel={`${stars} stars`}>
                                 {Array.from({ length: stars }, (_, i) => (
                                   <Icon key={i} name="star" size="xs" tone="primary" />
@@ -398,14 +400,16 @@ export default function TrustCenterScreen() {
                   Without it a member who moved stayed a current resident of the
                   country they left, for ever.
                 */}
+                {/* An "open" link: neutral, with ListRow's faint chevron (VI-038). */}
                 <TouchableOpacity
                   onPress={() => router.push('/profile/residence')}
-                  className="mt-4 pt-4 border-t border-faint"
+                  className="mt-4 pt-4 border-t border-faint flex-row items-center"
                   accessibilityRole="button"
                 >
-                  <Text className="text-xs font-bold text-primary-500">
-                    Moved country? Update where you live →
+                  <Text className="text-xs font-bold text-content-secondary flex-1">
+                    Moved country? Update where you live
                   </Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
                 </TouchableOpacity>
               </Card>
               </TourSpotlight>
@@ -477,7 +481,9 @@ export default function TrustCenterScreen() {
                   {timeline.events.map((evt) => (
                     <View key={evt.eventId} className="relative mb-6">
                       {/* Event Circle Anchor */}
-                      <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-primary-500 border-2 border-white items-center justify-center shadow" />
+                      {/* Neutral: a timeline marker is not progress or an action (OD-2). The ring
+                          is the card's colour, so it is not a white ring in dark mode. */}
+                      <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-line border-2 border-surface-card items-center justify-center shadow" />
 
                       <View className="flex-row items-center gap-1.5 mb-1">
                         <Icon name={servedIconName(evt.icon, 'shield-checkmark-outline')} size="xs" tone="secondary" />
