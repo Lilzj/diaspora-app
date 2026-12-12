@@ -69,6 +69,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
         value={selectedDirCat}
         onChange={setSelectedDirCat}
         size="sm"
+        bleed
         accessibilityLabel="Kind of organisation"
         className="mb-5 pb-1"
       />

@@ -41,7 +41,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
@@ -71,7 +71,7 @@ import {
 } from '@/components/community-directory';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon, type IconName } from '@/components/Icon';
-import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const STATUS_TABS: (CommunityReportStatus | 'All')[] = [
   'Open',
@@ -223,9 +223,7 @@ export default function CommunityModerationScreen() {
           contentContainerStyle={{ paddingVertical: 16, paddingHorizontal: gutter, paddingBottom: bottomInset }}
           ListHeaderComponent={
             // Status tabs
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
+            <BleedScrollView
               className="mb-4"
               accessibilityRole="tablist"
             >
@@ -241,7 +239,7 @@ export default function CommunityModerationScreen() {
                   className="mr-2"
                 />
               ))}
-            </ScrollView>
+            </BleedScrollView>
           }
           ListEmptyComponent={
             // In place of the rows, as they were: the community's own panels, in

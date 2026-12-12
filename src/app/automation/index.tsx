@@ -69,7 +69,7 @@ import {
   type AutomationOwnerKind,
 } from '@/types/automation';
 import { Card } from '@/components/Card';
-import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const TABS: { value: AutomationFilterTab; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -348,9 +348,7 @@ function TabBar({
   onChange: (tab: AutomationFilterTab) => void;
 }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
+    <BleedScrollView
       className="mb-3"
       accessibilityRole="tablist"
     >
@@ -365,7 +363,7 @@ function TabBar({
           className="mr-2"
         />
       ))}
-    </ScrollView>
+    </BleedScrollView>
   );
 }
 
@@ -453,6 +451,7 @@ function OrganizationScopeRow({ selectedId }: { selectedId: string }) {
       value={selectedId}
       onChange={setOrganizationId}
       size="sm"
+      bleed
       accessibilityLabel="Which organisation these automations are for"
       className="mt-2"
     />

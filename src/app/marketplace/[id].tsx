@@ -58,7 +58,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 export default function ListingDetailScreen() {
   const { showAlert } = useNotification();
@@ -911,11 +911,11 @@ export default function ListingDetailScreen() {
         {similarListings.length > 0 && (
           <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Suggested Similar Listings</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
+            <BleedScrollView className="flex-row">
               {similarListings.map((item) => (
                 <MarketplaceCard key={item.id} listing={item} variant="featured" />
               ))}
-            </ScrollView>
+            </BleedScrollView>
           </Gutter>
         )}
 
@@ -923,11 +923,11 @@ export default function ListingDetailScreen() {
         {nearbyAlternatives.length > 0 && (
           <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Nearby Alternatives</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
+            <BleedScrollView className="flex-row">
               {nearbyAlternatives.map((item) => (
                 <MarketplaceCard key={item.id} listing={item} variant="featured" />
               ))}
-            </ScrollView>
+            </BleedScrollView>
           </Gutter>
         )}
 

@@ -11,7 +11,7 @@ import { conversionReasonText } from '@/lib/platform/reward-conversion-text';
 import { describeRewardSource } from '@/lib/domain/reward-source';
 import { POINTS_ARE_NOT_XP, POINTS_CAN_CONVERT } from '@/lib/platform/reward-copy';
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,7 +39,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { RewardHistoryEntry } from '@/types/financial-gaps';
 import { Card } from '@/components/Card';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -304,9 +304,7 @@ export default function RewardsScreen() {
                   How you earned them
                 </Text>
 
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
+                <BleedScrollView
                   contentContainerStyle={{ flexDirection: 'row', alignItems: 'center' }}
                   className="mt-3 mb-1"
                   accessibilityRole="tablist"
@@ -323,7 +321,7 @@ export default function RewardsScreen() {
                       className="mr-2"
                     />
                   ))}
-                </ScrollView>
+                </BleedScrollView>
 
                 {range !== 'recent' && allEntries.length > entries.length ? (
                   <Text

@@ -27,7 +27,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
@@ -58,7 +58,7 @@ import { CREATOR_EARNING_FILTER_STATES } from '@/types/creator-economy';
 import type { CreatorEarning } from '@/types/creator-economy';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Card } from '@/components/Card';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_EARNINGS: CreatorEarning[] = [];
@@ -485,10 +485,8 @@ export default function CreatorRevenueScreen() {
               : 'Newest first'
           }
         >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingRight: 16, paddingBottom: 12 }}
+          <BleedScrollView
+            contentContainerStyle={{ paddingBottom: 12 }}
           >
             <FilterChip
               label="All"
@@ -503,7 +501,7 @@ export default function CreatorRevenueScreen() {
                 onPress={() => setStateFilter((current) => (current === state ? undefined : state))}
               />
             ))}
-          </ScrollView>
+          </BleedScrollView>
         </CreatorSection>
       </Gutter>
     </CreatorScreen>

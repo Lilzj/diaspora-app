@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
@@ -33,7 +33,7 @@ import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import type { PublicCreator } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 const CATEGORIES = [
   { key: 'all', label: 'Everyone' },
@@ -137,11 +137,7 @@ export default function CreatorDiscoverScreen() {
             className="mb-3"
           />
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingRight: 16 }}
-          >
+          <BleedScrollView>
             <Chip
               label="Verified"
               icon="checkmark-circle"
@@ -163,7 +159,7 @@ export default function CreatorDiscoverScreen() {
                 className="mr-2"
               />
             ))}
-          </ScrollView>
+          </BleedScrollView>
         </Gutter>
       }
       list={{

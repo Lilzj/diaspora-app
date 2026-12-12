@@ -17,12 +17,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlementValue } from '@/lib/domain/entitlements';
 import type { PlanComparisonRow, SubscriptionPlan } from '@/types/monetization';
 import { Icon } from '@/components/Icon';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 const FIRST_COLUMN = 148;
 const PLAN_COLUMN = 116;
@@ -53,12 +54,9 @@ export function PlanComparisonTable({
 
   return (
     <View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <BleedScrollView
         // The table is wide by design; the *page* must never scroll sideways, so
         // the overflow is owned here.
-        contentContainerStyle={{ paddingRight: 16 }}
       >
         <View>
           {/* Header: plan names and prices. */}
@@ -168,7 +166,7 @@ export function PlanComparisonTable({
             </View>
           ))}
         </View>
-      </ScrollView>
+      </BleedScrollView>
 
       {shared.length > 0 ? (
         <TouchableOpacity

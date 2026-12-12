@@ -76,7 +76,7 @@ import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
 import { palettes, schemeColours } from '@/design-system';
 import { Card } from '@/components/Card';
-import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -781,7 +781,7 @@ export default function GuideReaderScreen() {
                 <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
                   More in {categoryName}
                 </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-3">
+                <BleedScrollView className="flex-row gap-3">
                   {relatedGuides.map((rel) => (
                     <Card
                       className="w-[240px] mr-3"
@@ -800,7 +800,7 @@ export default function GuideReaderScreen() {
                       </View>
                     </Card>
                   ))}
-                </ScrollView>
+                </BleedScrollView>
               </View>
             ) : null}
 

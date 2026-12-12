@@ -44,7 +44,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Linking, Share, ScrollView, Animated, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, Linking, Share, Animated, ActivityIndicator } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -69,7 +69,7 @@ import { photoUriOf } from '@/lib/platform/media-url';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { archiveProvider } from '@/lib/api/provider-registration-api';
 import { Card } from '@/components/Card';
-import { Gutter } from '@/components/layout/gutter';
+import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 
 /**
  * One image, resolved from a Media reference.
@@ -411,7 +411,7 @@ export default function ProviderDetailScreen() {
           {provider.gallery.length > 0 && (
             <View className="mb-6">
               <Text className="text-lg font-semibold text-content-primary mb-3">Photos</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <BleedScrollView>
                 {provider.gallery.map((media) => (
                   <ProviderImage
                     key={media.mediaId}
@@ -422,7 +422,7 @@ export default function ProviderDetailScreen() {
                     style={{ marginRight: 8 }}
                   />
                 ))}
-              </ScrollView>
+              </BleedScrollView>
             </View>
           )}
 

@@ -55,6 +55,7 @@ const OPAQUE = new Set([
   ...OVERLAYS,
   ...CONTENT,
   'Gutter',
+  'BleedScrollView',
   'ScreenHeader',
   'EmptyState',
   'ListState',
@@ -88,7 +89,13 @@ type Load = (file: string) => string | undefined;
 
 interface Finding {
   line: number;
-  rule: 'own edge' | 'gutter pads itself' | 'gutter inside padding' | 'content edge to edge';
+  rule:
+    | 'own edge'
+    | 'gutter pads itself'
+    | 'gutter inside padding'
+    | 'content edge to edge'
+    | 'scroller stops at the gutter'
+    | 'bleed off the gutter';
   what: string;
   /** For a finding inside a shared component: the screens' call sites that draw it so. */
   via?: string[];
@@ -125,6 +132,17 @@ interface Props {
 
 interface Context {
   padded: boolean;
+  /**
+   * The nearest padding is the page's gutter: a Gutter, or a container padded by
+   * it, with no card or padded element since. A horizontal scroller here stops at
+   * the gutter instead of running to the window's edges.
+   */
+  onGutter?: boolean;
+  /**
+   * Inside an overlay, or something absolutely placed, which keeps its own insets.
+   * Only a bleeding row is checked there: it cancels a gutter whatever the overlay pads.
+   */
+  overlay?: boolean;
   reading: string[];
   slot?: { module: Module; nodes: readonly ts.Node[]; context: Context };
   props?: Props;
@@ -207,6 +225,20 @@ function classPadding(words: string[]): Padding {
 function merge(...paddings: Padding[]): Padding {
   if (paddings.includes('own')) return 'own';
   return paddings.includes('gutter') ? 'gutter' : 'none';
+}
+
+/** `horizontal`, or `horizontal={…}` with anything but `false`. */
+function isHorizontal(element: ts.JsxOpeningLikeElement): boolean {
+  return element.attributes.properties.some(
+    (property) =>
+      ts.isJsxAttribute(property) &&
+      property.name.getText() === 'horizontal' &&
+      !(
+        property.initializer &&
+        ts.isJsxExpression(property.initializer) &&
+        property.initializer.expression?.kind === ts.SyntaxKind.FalseKeyword
+      )
+  );
 }
 
 function containsJsx(node: ts.Node): boolean {
@@ -458,6 +490,7 @@ class Reader {
   }
 
   report(module: Module, node: ts.Node, rule: Finding['rule'], what: string, context?: Context) {
+    if (context?.overlay && rule !== 'bleed off the gutter') return;
     const line = module.source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
     const key = `${module.file}:${line}:${rule}`;
     const via = context?.origin && !context.origin.startsWith(`${module.file}:`) ? context.origin : undefined;
@@ -504,7 +537,15 @@ class Reader {
     const value = context.props?.values.get(name);
     if (!value) return;
     value.used = true;
-    if (value.node) this.visit(value.module, value.node, { ...value.context, padded: context.padded, reading: context.reading });
+    if (value.node) {
+      this.visit(value.module, value.node, {
+        ...value.context,
+        padded: context.padded,
+        onGutter: context.onGutter,
+        overlay: context.overlay,
+        reading: context.reading,
+      });
+    }
   }
 
   /** What a condition on a prop comes to at this use: true, false, or not known. */
@@ -541,24 +582,44 @@ class Reader {
   fill(context: Context) {
     if (!context.slot) return;
     const { module, nodes, context: outer } = context.slot;
-    nodes.forEach((node) => this.visit(module, node, { ...outer, padded: outer.padded || context.padded }));
+    nodes.forEach((node) =>
+      this.visit(module, node, {
+        ...outer,
+        padded: outer.padded || context.padded,
+        onGutter: context.onGutter ?? outer.onGutter,
+        overlay: context.overlay || outer.overlay,
+      })
+    );
   }
 
   element(module: Module, node: ts.JsxElement | ts.JsxSelfClosingElement, context: Context) {
     const opening = ts.isJsxElement(node) ? node.openingElement : node;
     const tag = opening.tagName.getText();
     const words = classes(opening);
-    if (OVERLAYS.has(tag) || words.includes('absolute')) return;
+    if ((OVERLAYS.has(tag) || words.includes('absolute')) && !context.overlay) {
+      this.element(module, node, { ...context, padded: true, onGutter: false, overlay: true });
+      return;
+    }
 
     const evaluate: Evaluate = (condition) => this.evaluate(condition, context);
     const own = merge(classPadding(words), stylePadding(attribute(opening, 'style'), module.sheet, evaluate));
     let inner = context.padded;
+    let onGutter = context.onGutter ?? false;
     if (tag === 'Gutter') {
       if (own !== 'none') this.report(module, opening, 'gutter pads itself', `Gutter ${words.join(' ')}`.trim(), context);
       if (context.padded) this.report(module, opening, 'gutter inside padding', 'Gutter', context);
       inner = true;
+      onGutter = true;
+    } else if (tag === 'BleedScrollView') {
+      // Its negative margin cancels a gutter: anywhere else it overhangs.
+      if (!context.onGutter) this.report(module, opening, 'bleed off the gutter', tag, context);
+      inner = true;
+      onGutter = true;
     } else {
       if (SCROLLERS.has(tag)) {
+        if (isHorizontal(opening) && context.onGutter) {
+          this.report(module, opening, 'scroller stops at the gutter', tag, context);
+        }
         const content = merge(
           stylePadding(attribute(opening, 'contentContainerStyle'), module.sheet, evaluate),
           classPadding(classes(opening, 'contentContainerClassName'))
@@ -566,16 +627,20 @@ class Reader {
         if (content === 'own' && !context.padded) this.report(module, opening, 'own edge', `${tag} contentContainerStyle`, context);
         if (content === 'gutter' && context.padded) this.report(module, opening, 'gutter inside padding', `${tag} contentContainerStyle`, context);
         if (content !== 'none') inner = true;
+        if (content !== 'none') onGutter = content === 'gutter';
       }
       if (own === 'own' && !context.padded) {
         this.report(module, opening, 'own edge', `${tag} ${words.filter((w) => isPaddingClass(w)).join(' ') || 'style'}`, context);
       }
       if (own === 'gutter' && context.padded) this.report(module, opening, 'gutter inside padding', `${tag} style`, context);
       if (own !== 'none') inner = true;
+      if (own !== 'none') onGutter = own === 'gutter';
       if (CONTENT.has(tag) && !context.padded && own === 'none') this.report(module, opening, 'content edge to edge', tag, context);
+      // A card's own padding is inside it: a row drawn in a card is the card's.
+      if (CONTENT.has(tag)) onGutter = false;
     }
 
-    const innerContext: Context = { ...context, padded: inner };
+    const innerContext: Context = { ...context, padded: inner, onGutter };
     const valueOf = (property: ts.JsxAttribute) =>
       !property.initializer
         ? undefined
@@ -764,6 +829,29 @@ describe('the screen gutter', () => {
       expect(rules(screen('<View className="px-0"><Gutter><Notice /></Gutter></View>'))).toEqual([]);
     });
 
+    it('flags a horizontal row that stops at the gutter, and lets it run to the edge', () => {
+      expect(rules(screen('<ScrollView><Gutter><ScrollView horizontal><Chip /></ScrollView></Gutter></ScrollView>'))).toEqual([
+        'scroller stops at the gutter',
+      ]);
+      expect(rules(screen('<ScrollView><Gutter><BleedScrollView><Chip /></BleedScrollView></Gutter></ScrollView>'))).toEqual([]);
+      // A page-level rail is edge to edge already; a row in a card is the card's.
+      expect(rules(screen('<ScrollView><ScrollView horizontal contentContainerStyle={{ paddingHorizontal: gutter }} /></ScrollView>'))).toEqual([]);
+      expect(rules(screen('<ScrollView><Gutter><Card><ScrollView horizontal /></Card></Gutter></ScrollView>'))).toEqual([]);
+      expect(rules(screen('<ScrollView><Gutter><View className="px-2"><FlatList horizontal /></View></Gutter></ScrollView>'))).toEqual([]);
+      expect(rules(screen('<ScrollView><Gutter><ScrollView horizontal={false} /></Gutter></ScrollView>'))).toEqual([]);
+      // Found where it is drawn, through the component that draws it.
+      const chips = 'function Chips() {\n  return <ScrollView horizontal />;\n}\n';
+      expect(rules(screen('<ScrollView><Gutter><Chips /></Gutter></ScrollView>', chips))).toEqual(['scroller stops at the gutter']);
+      expect(rules(screen('<FlashList contentContainerStyle={{ paddingHorizontal: gutter }} renderItem={() => <FlatList horizontal />} />'))).toEqual([
+        'scroller stops at the gutter',
+      ]);
+    });
+
+    it('flags a bleeding row with no gutter to cancel', () => {
+      expect(rules(screen('<ScrollView><BleedScrollView /></ScrollView>'))).toEqual(['bleed off the gutter']);
+      expect(rules(screen('<ScrollView><Gutter><Card><BleedScrollView /></Card></Gutter></ScrollView>'))).toEqual(['bleed off the gutter']);
+    });
+
     it('flags a Gutter that pads itself', () => {
       expect(rules(screen('<Gutter className="px-4" />'))).toEqual(['gutter pads itself']);
     });
@@ -843,6 +931,17 @@ describe('the screen gutter', () => {
     it('leaves overlays and absolutely placed things their own insets', () => {
       expect(rules(screen('<View><Sheet><View className="px-4"><Button label="Done" /></View></Sheet></View>'))).toEqual([]);
       expect(rules(screen('<View><View className="absolute bottom-6 right-6 px-4" /></View>'))).toEqual([]);
+      expect(rules(screen('<View><Sheet><ScrollView horizontal /><Gutter><Card /></Gutter></Sheet></View>'))).toEqual([]);
+    });
+
+    it('flags a bleeding row in an overlay, which has no gutter to cancel', () => {
+      expect(rules(screen('<View><Gutter><Sheet><BleedScrollView /></Sheet></Gutter></View>'))).toEqual(['bleed off the gutter']);
+      expect(rules(screen('<View><View className="absolute inset-x-0 bottom-0"><BleedScrollView /></View></View>'))).toEqual([
+        'bleed off the gutter',
+      ]);
+      // Found through the component that draws it, as FilterChips draws its row.
+      const chips = 'function Chips() {\n  return <BleedScrollView />;\n}\n';
+      expect(rules(screen('<View><Sheet><Chips /></Sheet></View>', chips))).toEqual(['bleed off the gutter']);
     });
   });
 });

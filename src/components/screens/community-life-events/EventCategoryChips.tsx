@@ -33,6 +33,7 @@ export function EventCategoryChips({ eventSearch }: EventCategoryChipsProps) {
       value={selectedEventCat}
       onChange={setSelectedEventCat}
       size="sm"
+      bleed
       accessibilityLabel="Event category"
       className="mb-5 pb-1"
     />

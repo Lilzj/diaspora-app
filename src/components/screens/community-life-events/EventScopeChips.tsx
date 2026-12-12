@@ -3,10 +3,11 @@
 
 import React from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { ScrollView } from 'react-native';
+import {  } from 'react-native';
 import { Chip } from '@/components/Chip';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
+import { BleedScrollView } from '@/components/layout/gutter';
 
 interface EventScopeChipsProps {
   eventSearch: EventSearch;
@@ -21,7 +22,7 @@ export function EventScopeChips({ eventSearch, place }: EventScopeChipsProps) {
   const { nearbyPoint, isSignedIn } = place;
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+    <BleedScrollView className="mb-3">
       {[
         { key: 'all' as const, label: 'All events', available: true },
         { key: 'nearby' as const, label: 'Nearby', icon: 'location-outline' as const, available: nearbyPoint !== null },
@@ -64,6 +65,6 @@ export function EventScopeChips({ eventSearch, place }: EventScopeChipsProps) {
         className="mr-2"
         label="Free"
       />
-    </ScrollView>
+    </BleedScrollView>
   );
 }
