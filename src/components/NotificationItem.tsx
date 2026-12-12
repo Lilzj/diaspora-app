@@ -182,15 +182,21 @@ export function NotificationItem({
 
   const itemContent = (
     <Animated.View style={{ transform: [{ translateX: peekAnim }] }}>
+      {/* The line under each row is `subtle`, as ListRow's are. It was `faint`, which is
+          `surface-muted`'s own value in both schemes, so unread rows had no line between
+          them (12 Dec 2026). */}
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.7}
-        className={`flex-row py-4 border-b border-faint items-start ${
+        className={`flex-row py-4 border-b border-subtle items-start ${
           !isRead ? 'bg-surface-muted' : 'bg-surface-card'
         }`}
         style={{ paddingHorizontal: gutter }}
       >
-        <View className="w-10 h-10 rounded-full bg-surface-muted items-center justify-center mr-3 mt-0.5">
+        {/* `subtle`, not `surface-muted`: an unread row is filled muted, so a muted
+            disc vanished on it and left a bare glyph (12 Dec 2026). `subtle` stands
+            off both row fills in both schemes, as EmptyState's disc does. */}
+        <View className="w-10 h-10 rounded-full bg-subtle items-center justify-center mr-3 mt-0.5">
           {/* A toned icon follows the scheme; the check-mark glyph it replaces took
               the default black and vanished on the dark disc (visual audit VI-092). */}
           <Icon name={categoryIcons[category] ?? 'notifications-outline'} size="sm" tone="primary" />
