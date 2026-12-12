@@ -25,7 +25,7 @@ export type { PromotionPreviewProps } from './PromotionPreview';
 export { PromotionRow, ExpiringPromotionCard, describeTiming } from './PromotionCard';
 export type { PromotionRowProps } from './PromotionCard';
 
-export { PlanCard, AudiencePicker } from './PlanCard';
+export { PlanCard, AudiencePicker, PlansCurrencyNote } from './PlanCard';
 export type { PlanCardProps } from './PlanCard';
 
 export { PlanComparisonTable } from './PlanComparison';

@@ -158,7 +158,8 @@ export function PlanComparisonTable({
                         {describeEntitlementValue(value)}
                       </Text>
                     ) : (
-                      <Icon name="checkmark" size="xs" tone="success" />
+                      // Ink, as a value is: "included" is a fact, not an outcome (VI-053).
+                      <Icon name="checkmark" size="xs" tone="primary" />
                     )}
                   </View>
                 );

@@ -28,6 +28,7 @@ import { NativeModules, Platform } from 'react-native';
 import {
   describeBillingCycle,
   describeTrial,
+  foreignCurrencyListNote,
   foreignCurrencyNote,
   isForeignCurrency,
   resolvePrice,
@@ -55,6 +56,8 @@ export interface PricingApi extends PricingContextValue {
   isForeign: (price: Money | null | undefined) => boolean;
   /** The sentence that goes with a foreign-currency price. Null when there is none. */
   foreignNote: (price: Money | null | undefined) => string | null;
+  /** The same sentence said once for a list of prices: "Plans are charged in GBP…". Null when none is foreign. */
+  foreignListNote: (prices: readonly (Money | null | undefined)[], subject: string) => string | null;
   /** True while the deployment facts are still being read. */
   isLoading: boolean;
 }
@@ -117,6 +120,7 @@ export function PricingProvider({ children }: { children: ReactNode }) {
       trial: (plan) => describeTrial(plan, context),
       isForeign: (price) => isForeignCurrency(price, context),
       foreignNote: (price) => foreignCurrencyNote(price, context),
+      foreignListNote: (prices, subject) => foreignCurrencyListNote(prices, context, subject),
       isLoading: capabilities.isLoading || walletLoading,
     }),
     [context, capabilities.isLoading, walletLoading]

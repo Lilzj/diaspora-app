@@ -250,6 +250,20 @@ export interface FormatMoneyOptions {
 }
 
 /**
+ * How a currency is written in front of an amount: its symbol, or its code where
+ * it has none or the code is asked for. A symbol that ends in a letter ("Rs",
+ * "KD") is spaced from the number as a code is, "Rs 10", where a sign such as "£"
+ * is not: "£10". One rule for the field, the quick amounts and the text around
+ * them, which read "Rs 0.00" beside "Rs10" (VI-052). The letter test is by case,
+ * so it holds for Latin, Greek and Cyrillic symbols without a Unicode regex.
+ */
+export function currencyUnit(currency: string, symbol: string | null | undefined, showCode = false): string {
+  if (showCode || !symbol) return `${currency} `;
+  const last = symbol[symbol.length - 1];
+  return last.toLowerCase() !== last.toUpperCase() ? `${symbol} ` : symbol;
+}
+
+/**
  * Formats an amount for display.
  *
  * The symbol comes from the server (`Money.symbol`, sourced from the currency
@@ -282,7 +296,7 @@ export function formatMoney(value: Money, options: FormatMoneyOptions = {}): str
     body = magnitude.toFixed(value.exponent);
   }
 
-  const unit = showCode || !value.symbol ? `${value.currency} ` : value.symbol;
+  const unit = currencyUnit(value.currency, value.symbol, showCode);
   const sign = negative ? '−' : signed ? '+' : '';
 
   return `${sign}${unit}${body}`;

@@ -36,6 +36,7 @@ import {
   MonetizationSection,
   PlanCard,
   PlanComparisonTable,
+  PlansCurrencyNote,
 } from '@/components/monetization';
 import { useMonetizationPlans } from '@/hooks/monetization';
 import { useActivateSubscription, useCanTransact, useMySubscription } from '@/hooks/financial';
@@ -224,6 +225,7 @@ export default function PlansScreen() {
           }}
         >
           <>
+            <PlansCurrencyNote plans={plans} />
             <View style={{ gap: 12 }}>
               {views.map((view) => (
                 <PlanCard

@@ -25,7 +25,7 @@ import {
   type SubscriptionAudience,
   type SubscriptionAudienceKey,
 } from '@/types/monetization';
-import type { PlanChangePreview, SubscriptionPlan } from '@/types/financial';
+import type { PlanChangePreview, Subscription, SubscriptionPlan } from '@/types/financial';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plans
@@ -49,6 +49,30 @@ export function audienceKeyForPlan(plan: SubscriptionPlan): SubscriptionAudience
     }
   }
   return 'business';
+}
+
+/**
+ * One plan as the member sees it, measured against the plan they hold.
+ *
+ * With no current plan there is nothing to gain or lose, so both lists are
+ * empty, as `PlanView` says. Measured against nothing instead, every feature of
+ * every plan, Free's included, counted as gained, and the Plans screen marked
+ * each one new (VI-053).
+ */
+export function planView(
+  plan: SubscriptionPlan,
+  subscription: Subscription | null,
+  current: SubscriptionPlan | null
+): PlanView {
+  return {
+    plan,
+    audience: SUBSCRIPTION_AUDIENCES[audienceKeyForPlan(plan)],
+    isCurrent: subscription?.planCode === plan.code,
+    canStartTrial: canStartTrial(plan, subscription),
+    relativeToCurrent: planRelation(current, plan),
+    gainedEntitlements: current ? gainedEntitlements(current.entitlements, plan.entitlements) : [],
+    lostEntitlements: current ? lostEntitlements(current.entitlements, plan.entitlements) : [],
+  };
 }
 
 export interface PlansResult {
@@ -100,19 +124,7 @@ export function useMonetizationPlans(audienceKey?: SubscriptionAudienceKey): Pla
   );
 
   const views = useMemo<PlanView[]>(
-    () =>
-      plans.map((plan) => {
-        const key = audienceKeyForPlan(plan);
-        return {
-          plan,
-          audience: SUBSCRIPTION_AUDIENCES[key],
-          isCurrent: subscriptionQuery.data?.planCode === plan.code,
-          canStartTrial: canStartTrial(plan, subscriptionQuery.data ?? null),
-          relativeToCurrent: planRelation(current, plan),
-          gainedEntitlements: gainedEntitlements(current?.entitlements, plan.entitlements),
-          lostEntitlements: lostEntitlements(current?.entitlements, plan.entitlements),
-        };
-      }),
+    () => plans.map((plan) => planView(plan, subscriptionQuery.data ?? null, current)),
     [plans, subscriptionQuery.data, current]
   );
 

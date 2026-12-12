@@ -278,6 +278,31 @@ describe('AmountInput', () => {
     expect(onChangeText).not.toHaveBeenCalled();
   });
 
+  it('shows the currency once: its symbol, or its code where it has none (VI-052)', () => {
+    // A trailing code as well read "Rs … MUR". The symbol is hidden from a screen
+    // reader, which hears "Amount in GBP" instead, so it is found with hidden elements.
+    const hidden = { includeHiddenElements: true };
+    const first = renderWithTheme(
+      <AmountInput value="" onChangeText={jest.fn()} currency="GBP" currencies={CURRENCIES} />
+    );
+    expect(screen.getByText('£', hidden)).toBeTruthy();
+    expect(screen.queryByText('GBP', hidden)).toBeNull();
+    first.unmount();
+
+    renderWithTheme(<AmountInput value="" onChangeText={jest.fn()} currency="MUR" currencies={CURRENCIES} />);
+    expect(screen.getAllByText('MUR', hidden)).toHaveLength(1);
+  });
+
+  it('writes its quick amounts as formatMoney writes the currency', () => {
+    const rupee: CurrencyFact[] = [{ code: 'MUR', name: 'Mauritian Rupee', symbol: 'Rs', exponent: 2, isActive: true }];
+    renderWithTheme(
+      <AmountInput value="" onChangeText={jest.fn()} currency="MUR" currencies={rupee} suggestions={[10, 25]} />
+    );
+
+    expect(screen.getByText('Rs 10')).toBeTruthy();
+    expect(screen.getByLabelText('Set amount to Rs 25')).toBeTruthy();
+  });
+
   it('strips characters that are not part of a number', () => {
     const onChangeText = jest.fn();
 
