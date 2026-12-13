@@ -897,7 +897,7 @@ export default function EventDetailScreen() {
           </View>
 
           {/*
-            Paying for a ticket.
+            Paying for a ticket, never offered to the organiser on their own event.
 
             B15 has no ticketing contract — no ticket aggregate, no seat, no
             capacity — so this is an ordinary payment intent carrying
@@ -908,7 +908,7 @@ export default function EventDetailScreen() {
             paying reserves a place. CommunityLife owns the RSVP; B15 owns the
             money; neither knows about the other.
           */}
-          {(event.price ?? 0) > 0 && rsvpStatus === 'Going' ? (
+          {(event.price ?? 0) > 0 && rsvpStatus === 'Going' && !isOrganiser ? (
             <View className="mt-5 pt-5 border-t border-faint">
               <SubjectPaymentButton
                 subjectType="Event"

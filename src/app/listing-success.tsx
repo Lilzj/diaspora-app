@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, Animated, StyleSheet, ScrollView, Share } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
@@ -8,6 +8,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { useProvider } from '@/hooks/providers';
 
 const CONFETTI_COUNT = 35;
 
@@ -60,6 +61,10 @@ export default function ListingSuccessScreen() {
   }>();
 
   const isPublished = params.published === '1';
+  const providerId = params.providerId || null;
+  // The business's name, for sharing: read only once it is live, because a draft
+  // nobody else can see has nothing to share.
+  const { provider } = useProvider(isPublished ? providerId : null);
   const incompleteSteps = (params.incomplete ?? '')
     .split(',')
     .map((step) => step.trim())
@@ -187,8 +192,14 @@ export default function ListingSuccessScreen() {
 
         {/* Menu rows, drawn by ListRow (Wave 2j). Each was a card ending in its own
             amber "VERIFY IDENTITY →", three times on one screen beside its one
-            amber button (VI-060, OD-2); a row's chevron says it opens. Sharing has
-            no row action: its press did nothing, so it is advice, not a promise. */}
+            amber button (VI-060, OD-2); a row's chevron says it opens.
+
+            Each row goes where it says, or is not offered. "Complete remaining
+            listing data" sent the member Home, under words naming social accounts
+            the editor does not hold; it opens this business's editor, with the
+            editor's own contents. Sharing did nothing when pressed: it shares a
+            live business in the provider page's words (`provider/[id].tsx`), and
+            a draft, or a page with no business behind it, offers neither. */}
         <ListGroup title="Suggested Next Steps" className="mb-6">
           <ListRow
             title="Verify your business identity"
@@ -196,17 +207,23 @@ export default function ListingSuccessScreen() {
             icon="shield-checkmark-outline"
             onPress={() => router.push('/verification/country')}
           />
-          <ListRow
-            title="Complete remaining listing data"
-            subtitle="Add email addresses, social accounts, and additional photos to improve conversion."
-            icon="settings-outline"
-            onPress={() => router.replace('/(tabs)')}
-          />
-          <ListRow
-            title="Share with your network"
-            subtitle="Promote your new listing URL to friends and communities to get helpful reviews."
-            icon="link-outline"
-          />
+          {providerId ? (
+            <ListRow
+              title="Complete remaining listing data"
+              subtitle="Add contact details, more photos and your services, so members can choose you."
+              icon="settings-outline"
+              onPress={() => router.push(`/provider/edit/${encodeURIComponent(providerId)}`)}
+            />
+          ) : null}
+          {provider?.name ? (
+            <ListRow
+              title="Share with your network"
+              subtitle="Tell friends and communities where to find you on Diaspora."
+              icon="share-outline"
+              // A sheet that could not open is not worth an error on a page like this.
+              onPress={() => Share.share({ message: `Check out ${provider.name} on Diaspora!` }).catch(() => undefined)}
+            />
+          ) : null}
         </ListGroup>
       </ScrollView>
 

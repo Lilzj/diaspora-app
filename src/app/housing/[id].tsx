@@ -773,7 +773,7 @@ export default function HousingDetailScreen() {
           </View>
 
           {/*
-            Paying a deposit.
+            Paying a deposit, never offered to the landlord on their own home.
 
             **This is a payment, not an escrow.** §17 forbids implementing
             deposit protection unless the backend provides the contract, and it
@@ -795,7 +795,7 @@ export default function HousingDetailScreen() {
             * for FSOLID-002 is what surfaced it. An amount with no currency is
             * not a payable amount, so the button is not offered.
             */}
-          {listing.deposit > 0 && listing.currency ? (
+          {listing.deposit > 0 && listing.currency && !isOwner ? (
             <View className="mt-4 pt-4 border-t border-faint">
               <SubjectPaymentButton
                 subjectType="HousingListing"

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -25,7 +24,7 @@ import { useAuthStore } from '@/store/auth';
 import { toOrganizationTypeKey } from '@/lib/domain/community-life-catalogue';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
-import { backOr } from '@/lib/platform/navigation';
+import { backOr, openCreatedButton } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 
@@ -356,17 +355,7 @@ export default function CreateOrgScreen() {
         type: 'success',
         title: 'Organisation created',
         message: 'Saved as a draft — nobody else can see it yet.',
-        buttons: [
-          {
-            text: 'Done',
-            onPress: () =>
-              router.replace(
-                organizationId
-                  ? (`/community-life/org/${organizationId}` as never)
-                  : ('/listing-success' as never)
-              ),
-          },
-        ],
+        buttons: [openCreatedButton(organizationId ? `/community-life/org/${organizationId}` : null, '/community-life')],
       });
     } catch (err) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
