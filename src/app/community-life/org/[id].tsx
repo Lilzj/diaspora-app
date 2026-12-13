@@ -686,10 +686,10 @@ export default function OrgProfileScreen() {
         {/* Title, Category & Verification */}
         <Gutter className="bg-surface-card pt-12 pb-5 border-b border-faint mb-3">
           <View className="flex-row items-center gap-2 mb-1.5 flex-wrap">
-            {/* `category` is not a field either; the response spells the
-              * readable form `organizationTypeName` (and the key
-              * `organizationTypeKey`). This chip was blank on every profile. */}
-            <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded">
+            {/* The kind is a label: neutral, as on the cards (VI-061). `category` is not a
+              * field; the response spells it `organizationTypeName` (and the key
+              * `organizationTypeKey`), and this chip was blank on every profile. */}
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded">
               {org.organizationTypeName ?? org.organizationTypeKey}
             </Text>
             {org.isVerified && <StatusPill tone="positive" icon="checkmark-circle" label="Verified hub" size="sm" />}
@@ -706,11 +706,12 @@ export default function OrgProfileScreen() {
             </View>
           ) : null}
 
-          {/* Beside the name it follows. It was an amber pill in the header
-              until Wave 2f (VI-009); a header's actions are quiet. */}
+          {/* Beside the name it follows, out of the header since Wave 2f (VI-009), and the
+              profile's one primary action (VI-074): Join and Message hub were amber too, so a
+              visitor met three. A draft's managers have Publish instead, so it is outline then. */}
           <Button
             label={isFollowing ? 'Following' : 'Follow hub'}
-            variant={isFollowing ? 'outline' : 'primary'}
+            variant={isFollowing || (canManage && org.status === 'Draft') ? 'outline' : 'primary'}
             size="sm"
             fullWidth={false}
             onPress={handleFollowToggle}
@@ -944,7 +945,7 @@ export default function OrgProfileScreen() {
                         accessibilityLabel="Edit opening hours"
                         onPress={() => setIsEditingHours(true)}
                       >
-                        <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
+                        <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
                           {operatingHours.length > 0 ? 'Edit' : 'Add'}
                         </Text>
                       </TouchableOpacity>
@@ -1011,7 +1012,7 @@ export default function OrgProfileScreen() {
               */}
               {membership.isVisible ? (
                 <Card variant="inset" padding="lg" className="mt-2">
-                  <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
+                  <Text className="text-xs font-bold text-content-strong uppercase tracking-widest">
                     {membership.heading}
                   </Text>
                   <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
@@ -1037,22 +1038,20 @@ export default function OrgProfileScreen() {
                     those, which is why nothing is claimed on an error.
                   */}
                   {programme ? (
-                    <TouchableOpacity
-                      accessibilityRole="button"
+                    <Button
+                      label="See membership plans"
+                      variant="outline"
                       accessibilityLabel="See this organisation's membership plans"
                       onPress={() => router.push(`/community-life/membership/${id}` as never)}
-                      className="border border-subtle rounded-full py-3 items-center mt-3"
-                    >
-                      <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
-                        See membership plans
-                      </Text>
-                    </TouchableOpacity>
+                      className="mt-3"
+                    />
                   ) : null}
 
                   {membership.action ? (
                     <Button
                       label={membership.action}
-                      variant={membership.isLeaving ? 'outline' : 'primary'}
+                      // Outline, to join or to leave: Follow hub is the profile's one primary (VI-074).
+                      variant="outline"
                       isLoading={isJoining}
                       onPress={membership.onPress}
                       className="mt-4"
@@ -1084,7 +1083,7 @@ export default function OrgProfileScreen() {
                         * not meet while `orgEvents` was `any[]`: the category and
                         * date rendered blank and every row opened
                         * `/community-life/event/undefined`. */}
-                      <Text className="text-[11px] font-bold text-primary-500 uppercase">{evt.category}</Text>
+                      <Text className="text-[11px] font-bold text-content-muted uppercase">{evt.category}</Text>
                       <Text className="text-sm font-bold text-content-primary mt-0.5">{evt.title}</Text>
                       <View className="flex-row items-center gap-1 mt-1">
                         <Icon name="calendar-outline" size="xs" tone="muted" />
@@ -1224,22 +1223,20 @@ export default function OrgProfileScreen() {
               lists further up are fixtures. */}
           {/* An administrator removes the organisation; nobody reports their own
               (13 Oct 2026). */}
-          {/* Edit beside Remove, for the same managers (14 Oct 2026). */}
+          {/* Edit beside Remove, for the same managers (14 Oct 2026). An outline button, as a
+              listing's "Edit listing" is; it was brand-amber words (Wave 3g). */}
           {canManage ? (
-            <TouchableOpacity
+            <Button
+              label="Edit organisation"
+              variant="outline"
+              icon="create-outline"
+              accessibilityLabel={`Edit ${org.name}`}
               onPress={() => {
                 returningFromEdit.current = true;
                 router.push(`/community-life/org/edit/${org.organizationId}` as never);
               }}
-              accessibilityRole="button"
-              accessibilityLabel={`Edit ${org.name}`}
-              className="flex-row items-center justify-center py-4 mt-2"
-            >
-              <Icon name="create-outline" size="xs" tone="primary" />
-              <Text style={{ color: tokens.color.text.brand }} className="text-sm font-bold ml-2">
-                Edit organisation
-              </Text>
-            </TouchableOpacity>
+              className="mt-4"
+            />
           ) : null}
           {canManage ? (
             <OwnerRemoveButton
@@ -1304,6 +1301,7 @@ export default function OrgProfileScreen() {
         <Button
           label="Message hub"
           icon="chatbubble-outline"
+          variant="outline"
           fullWidth={false}
           className="flex-[2]"
           onPress={async () => {
