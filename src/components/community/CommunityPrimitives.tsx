@@ -358,13 +358,17 @@ export function Section({
             accessibilityLabel={`${action}, ${title}`}
             onPress={onAction}
             hitSlop={8}
+            className="flex-row items-center"
           >
+            {/* An "open" link is neutral with ListRow's faint chevron (VI-005, Wave 3g). It
+                was amber on every section of the Community Life hub. */}
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold uppercase tracking-wider"
             >
               {action}
             </Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
           </Pressable>
         ) : null}
       </Gutter>

@@ -648,7 +648,7 @@ export default function CreateOrgScreen() {
                   <Icon name="home" size="sm" tone="muted" />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[11px] font-bold text-primary-500 uppercase">{organizationTypeName(formData.category)}</Text>
+                  <Text className="text-[11px] font-bold text-content-muted uppercase">{organizationTypeName(formData.category)}</Text>
                   <Text className="text-sm font-bold text-content-primary mt-0.5">{formData.name || 'Untitled Organization'}</Text>
                   <View className="flex-row items-center gap-1 mt-0.5">
                     <Icon name="location-outline" size="xs" tone="muted" />

@@ -856,7 +856,7 @@ export default function CreateEventScreen() {
                     onPress={() => setZoneDraft(formData.timezone)}
                     className="mt-3 self-start"
                   >
-                    <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
+                    <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
                       Change timezone
                     </Text>
                   </TouchableOpacity>
@@ -1067,7 +1067,7 @@ export default function CreateEventScreen() {
                   <Text className="text-[11px] text-content-muted font-bold mt-1 uppercase">Image Preview Available</Text>
                 </View>
                 <View className="mt-3.5">
-                  <Text className="text-[11px] font-bold text-primary-500 uppercase">{eventCategoryName(formData.category)}</Text>
+                  <Text className="text-[11px] font-bold text-content-muted uppercase">{eventCategoryName(formData.category)}</Text>
                   <Text className="text-base font-bold text-content-primary mt-1 leading-snug">{formData.title || 'Untitled Event'}</Text>
                   {/* The review is what the member checks before publishing, so it shows what
                       will be saved: both days of a multi-day event, and a place even when the

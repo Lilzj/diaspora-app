@@ -546,7 +546,7 @@ export default function EventDetailScreen() {
         showsVerticalScrollIndicator={false}
         activeTab="discover"
         onBottomNavVisibilityChange={setIsBottomNavVisible}
-        contentContainerStyle={{ paddingBottom: isBottomNavVisible ? 160 : 100 }}
+        contentContainerStyle={{ paddingBottom: (isBottomNavVisible ? 60 : 0) + (isOrganiser ? 40 : 100) }}
       >
         {/* Photo Gallery with pagination dots */}
         <View className="bg-surface-card relative">
@@ -596,7 +596,7 @@ export default function EventDetailScreen() {
         {/* Title & Core Meta */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row items-center justify-between mb-2">
-            <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
               {event.category}
             </Text>
             <View className="bg-surface-muted px-2 py-0.5 rounded">
@@ -954,8 +954,8 @@ export default function EventDetailScreen() {
             <View className="border-l-2 border-subtle pl-4 ml-2 gap-4">
               {event.agenda.map((item, idx) => (
                 <View key={item.id || idx} className="relative">
-                  <View className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-primary-500 border-2 border-white" />
-                  <Text className="text-[11px] font-bold text-primary-500">{item.time}</Text>
+                  <View className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-content-muted border-2 border-surface-card" />
+                  <Text className="text-[11px] font-bold text-content-secondary">{item.time}</Text>
                   <Text className="text-xs font-bold text-content-strong mt-0.5">{item.title}</Text>
                   {item.description && (
                     <Text className="text-[11px] text-content-muted mt-0.5 font-medium leading-relaxed">
@@ -1133,22 +1133,20 @@ export default function EventDetailScreen() {
             one place left in this codebase that decides how a report is
             confirmed. */}
         {/* The organiser removes their event; nobody reports their own (13 Oct 2026). */}
-        {/* Edit beside Remove, for the same organiser (14 Oct 2026). */}
+        {/* Edit beside Remove, for the same organiser (14 Oct 2026): outline, as "Edit listing" is. */}
         {isOrganiser ? (
-          <TouchableOpacity
-            onPress={() => {
-              returningFromEdit.current = true;
-              router.push(`/community-life/event/edit/${id}` as never);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Edit this event"
-            className="flex-row items-center justify-center py-4 mt-2"
-          >
-            <Icon name="create-outline" size="xs" tone="primary" />
-            <Text style={{ color: tokens.color.text.brand }} className="text-sm font-bold ml-2">
-              Edit event
-            </Text>
-          </TouchableOpacity>
+          <Gutter className="pt-4">
+            <Button
+              label="Edit event"
+              variant="outline"
+              icon="create-outline"
+              accessibilityLabel="Edit this event"
+              onPress={() => {
+                returningFromEdit.current = true;
+                router.push(`/community-life/event/edit/${id}` as never);
+              }}
+            />
+          </Gutter>
         ) : null}
         {isOrganiser ? (
           <OwnerRemoveButton
@@ -1170,51 +1168,53 @@ export default function EventDetailScreen() {
         )}
       </ScrollEndScrollView>
 
-      {/* Sticky Bottom Actions */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          bottom: bottomOffset,
-          left: 0,
-          right: 0,
-          backgroundColor: tokens.color.surface.card,
-          borderTopWidth: 1,
-          borderTopColor: tokens.color.neutral[200],
-          paddingTop: 16,
-          paddingBottom: isBottomNavVisible ? 16 : 16 + insets.bottom,
-          paddingHorizontal: gutter,
-          flexDirection: 'row',
-          gap: 12,
-          alignItems: 'center',
-          zIndex: 999,
-        }}
-      >
-        {event?.contact?.phone && (
-          <Card
-            variant="inset" padding="none" className="flex-1 flex-row gap-1.5 py-3.5 items-center justify-center"
-            onPress={handleCall}
-          >
-            <Icon name="call-outline" size="xs" tone="secondary" />
-            <Text className="text-xs font-bold text-content-secondary">Direct Call</Text>
-          </Card>
-        )}
-        <Button
-          label="Message organizer"
-          icon="chatbubble-outline"
-          onPress={handleMessage}
-          fullWidth={false}
-          className="flex-[2]"
-        />
-        {event?.contact?.website && (
-          <TouchableOpacity
-            onPress={handleWebsite}
-            accessibilityRole="button" accessibilityLabel="Open website"
-            className="w-12 h-12 border border-subtle rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
-          >
-            <Icon name="globe-outline" size="xs" tone="secondary" />
-          </TouchableOpacity>
-        )}
-      </Animated.View>
+      {/* For reaching the organiser, so not offered to them: nobody can message themself (Wave 3g). */}
+      {!isOrganiser ? (
+        <Animated.View
+          style={{
+            position: 'absolute',
+            bottom: bottomOffset,
+            left: 0,
+            right: 0,
+            backgroundColor: tokens.color.surface.card,
+            borderTopWidth: 1,
+            borderTopColor: tokens.color.neutral[200],
+            paddingTop: 16,
+            paddingBottom: isBottomNavVisible ? 16 : 16 + insets.bottom,
+            paddingHorizontal: gutter,
+            flexDirection: 'row',
+            gap: 12,
+            alignItems: 'center',
+            zIndex: 999,
+          }}
+        >
+          {event?.contact?.phone && (
+            <Card
+              variant="inset" padding="none" className="flex-1 flex-row gap-1.5 py-3.5 items-center justify-center"
+              onPress={handleCall}
+            >
+              <Icon name="call-outline" size="xs" tone="secondary" />
+              <Text className="text-xs font-bold text-content-secondary">Direct Call</Text>
+            </Card>
+          )}
+          <Button
+            label="Message organizer"
+            icon="chatbubble-outline"
+            onPress={handleMessage}
+            fullWidth={false}
+            className="flex-[2]"
+          />
+          {event?.contact?.website && (
+            <TouchableOpacity
+              onPress={handleWebsite}
+              accessibilityRole="button" accessibilityLabel="Open website"
+              className="w-12 h-12 border border-subtle rounded-2xl items-center justify-center bg-surface-background active:bg-surface-muted"
+            >
+              <Icon name="globe-outline" size="xs" tone="secondary" />
+            </TouchableOpacity>
+          )}
+        </Animated.View>
+      ) : null}
 
       {event ? (
         <AddToCalendarSheet visible={isCalendarSheetOpen} event={event} onClose={() => setCalendarSheetOpen(false)} />

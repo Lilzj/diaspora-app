@@ -84,7 +84,8 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
             className="px-3 py-1.5"
             onPress={() => setReminderModalOpen(true)}
           >
-            <Text className="text-xs font-bold text-primary-500">+ Reminder</Text>
+            {/* Neutral, like Today beside it: an action in place, not the screen's one (Wave 3g). */}
+            <Text className="text-xs font-bold text-content-secondary">+ Reminder</Text>
           </Card>
         </View>
 

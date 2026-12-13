@@ -160,6 +160,11 @@ export default function SeriesDetailScreen() {
     });
   };
 
+  // A draft's dates exist before anyone can see them, so its organiser had two amber
+  // actions: this one and "Publish series". Until it is published, Publish is the one
+  // primary action (OD-2) and opening the next date is outline (Wave 3g).
+  const NextButton = series?.status === 'Draft' ? SecondaryButton : PrimaryButton;
+
   return (
     <CommunityScreen
       title={series?.title ?? 'Event series'}
@@ -167,7 +172,7 @@ export default function SeriesDetailScreen() {
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       footer={
         series?.nextOccurrence ? (
-          <PrimaryButton
+          <NextButton
             label={`Open the next one · ${readableDate(series.nextOccurrence.date)}`}
             icon="calendar-outline"
             onPress={() =>
