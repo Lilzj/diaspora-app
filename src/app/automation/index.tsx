@@ -39,7 +39,6 @@ import { router } from 'expo-router';
 
 import { Button } from '@/components/Button';
 import { Chip, FilterChips } from '@/components/Chip';
-import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
@@ -211,8 +210,6 @@ export default function AutomationCenterScreen() {
                 tone={error.blame === 'platform' ? 'error' : undefined}
                 onRetry={error.blame !== 'platform' ? refetch : undefined}
               />
-
-              <BrowseTemplatesCard />
             </ScrollView>
           ) : null
         }
@@ -389,30 +386,18 @@ function EmptyForTab({
     );
   }
 
+  // The way forward is the screen's one action, "Create an automation", which
+  // opens the ready-made ones. A "Browse ready-made ones" card stood here and
+  // opened the same screen: one action twice, one above the other (VI-054). It
+  // was a solid amber card until Wave 2j drew it as a row (VI-066). The empty
+  // state explains; it does not repeat the button. The registry's error above
+  // offered the card too.
   return (
-    <>
-      <ListEmpty
-        icon="sparkles-outline"
-        title="Let Diaspora do the watching"
-        message="Set something up once and it keeps an eye out for you — a job in the right place, a home in your budget, a reminder before an event starts."
-      />
-      <BrowseTemplatesCard />
-    </>
-  );
-}
-
-function BrowseTemplatesCard() {
-  return (
-    <ListGroup className="mt-4">
-      <ListRow
-        icon="albums-outline"
-        title="Browse ready-made ones"
-        subtitle="Set one up in a few taps"
-        accessibilityLabel="Browse ready-made automations"
-        accessibilityHint="Opens a list of automations you can set up in a few taps"
-        onPress={() => router.push('/automation/templates' as never)}
-      />
-    </ListGroup>
+    <ListEmpty
+      icon="sparkles-outline"
+      title="Let Diaspora do the watching"
+      message="Set something up once and it keeps an eye out for you — a job in the right place, a home in your budget, a reminder before an event starts."
+    />
   );
 }
 

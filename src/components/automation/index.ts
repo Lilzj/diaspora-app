@@ -11,6 +11,7 @@ export {
   AutomationStatusBadge,
   RunStatusBadge,
   SupportBadge,
+  isLimitedSupport,
   AutomationErrorNotice,
   DependencyList,
 } from './AutomationNotices';

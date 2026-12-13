@@ -115,15 +115,18 @@ export default function AutomationSettingsScreen() {
               ) : null}
             </Card>
 
+            {/* An "open" link is neutral with the faint chevron, as a ListRow's is.
+                It was amber with a text arrow (VI-005, Wave 3f). */}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Change your notification settings"
               onPress={() => router.push('/settings/notifications' as never)}
-              className="mb-6 py-2"
+              className="mb-6 py-2 flex-row items-center"
             >
-              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
-                Change your notification settings →
+              <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
+                Change your notification settings
               </Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </Pressable>
 
             {/* ── §54. What automation depends on. ────────────────────────── */}

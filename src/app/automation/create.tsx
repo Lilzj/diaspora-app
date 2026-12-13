@@ -604,7 +604,7 @@ function Section({
     <View className="mb-6 mt-2">
       <Text
         accessibilityRole="header"
-        style={{ color: tokens.color.primary[600] }}
+        style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest"
       >
         {title}

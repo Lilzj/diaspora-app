@@ -184,15 +184,18 @@ export function EventReminderButton({
           </Text>
         ) : null}
 
+        {/* An "open" link is neutral with the faint chevron, as a ListRow's is.
+            It was amber with a text arrow, on the event's screen (Wave 3f). */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Manage your automations"
           onPress={() => router.push('/automation' as never)}
-          className="mt-1.5"
+          className="mt-1.5 flex-row items-center self-start"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
-            Manage automations →
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
+            Manage automations
           </Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </Pressable>
       </Card>
     );
@@ -382,15 +385,17 @@ export function SaveSearchButton({
           </Text>
         </View>
 
+        {/* Neutral with the faint chevron, as "Manage automations" above (Wave 3f). */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="See your saved searches"
           onPress={() => router.push('/automation/searches' as never)}
-          className="mt-1.5"
+          className="mt-1.5 flex-row items-center self-start"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
-            See your saved searches →
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
+            See your saved searches
           </Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </Pressable>
       </Card>
     );

@@ -53,7 +53,7 @@ import type {
   AutomationSchedule,
   AutomationTriggerDefinition,
 } from '@/types/automation';
-import { SupportBadge } from './AutomationNotices';
+import { isLimitedSupport, SupportBadge } from './AutomationNotices';
 import { Card } from '@/components/Card';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -168,34 +168,32 @@ export function TriggerPicker({
       accessibilityLabel="What starts this automation"
       testID="automation-trigger-picker"
     >
-      {triggers.map((trigger) => (
-        <OptionRow
-          key={trigger.key}
-          label={trigger.label}
-          description={
-            // The background caveat is appended to the description rather than
-            // rendered separately, so a screen reader hears it as part of the
-            // option. §8: a member should know before choosing that a
-            // device-local trigger cannot fire while the app is closed.
-            firesInBackground(trigger)
-              ? trigger.description
-              : `${trigger.description} Runs only while Diaspora is open.`
-          }
-          selected={selectedKey === trigger.key}
-          onPress={() => onSelect(trigger.key)}
-          trailing={
-            <SupportBadge
-              support={
-                servedSupport
-                  ? resolvePartSupport(servedSupport, 'trigger', trigger.key, trigger.support)
-                  : trigger.support
-              }
-              compact
-            />
-          }
-          testID={`automation-trigger-option-${trigger.key}`}
-        />
-      ))}
+      {triggers.map((trigger) => {
+        const support = servedSupport
+          ? resolvePartSupport(servedSupport, 'trigger', trigger.key, trigger.support)
+          : trigger.support;
+
+        return (
+          <OptionRow
+            key={trigger.key}
+            label={trigger.label}
+            description={
+              // The background caveat is appended to the description rather than
+              // rendered separately, so a screen reader hears it as part of the
+              // option. §8: a member should know before choosing that a
+              // device-local trigger cannot fire while the app is closed.
+              firesInBackground(trigger)
+                ? trigger.description
+                : `${trigger.description} Runs only while Diaspora is open.`
+            }
+            selected={selectedKey === trigger.key}
+            onPress={() => onSelect(trigger.key)}
+            // Marked only when it does not fully work: see `isLimitedSupport`.
+            trailing={isLimitedSupport(support) ? <SupportBadge support={support} compact /> : undefined}
+            testID={`automation-trigger-option-${trigger.key}`}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -631,6 +629,9 @@ export function ActionPicker({
         const channelOff =
           action.notificationChannel !== null &&
           !enabledChannels.includes(action.notificationChannel);
+        const support = servedSupport
+          ? resolvePartSupport(servedSupport, 'action', action.key, action.support)
+          : action.support;
 
         return (
           <OptionRow
@@ -647,16 +648,8 @@ export function ActionPicker({
             }
             selected={selectedKeys.includes(action.key)}
             onPress={() => onToggle(action.key)}
-            trailing={
-              <SupportBadge
-                support={
-                  servedSupport
-                    ? resolvePartSupport(servedSupport, 'action', action.key, action.support)
-                    : action.support
-                }
-                compact
-              />
-            }
+            // Marked only when it does not fully work: see `isLimitedSupport`.
+            trailing={isLimitedSupport(support) ? <SupportBadge support={support} compact /> : undefined}
             testID={`automation-action-option-${action.key}`}
           />
         );

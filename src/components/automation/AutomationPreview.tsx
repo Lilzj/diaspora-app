@@ -74,8 +74,9 @@ function RuleSection({ keyword, lines, emptyText }: RuleSectionProps) {
       }
       className="mb-3"
     >
+      {/* Neutral, like "What this does" above it: the keywords were amber (Wave 3f). */}
       <Text
-        style={{ color: tokens.color.primary[600] }}
+        style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold uppercase tracking-widest mb-1"
       >
         {keyword}
@@ -276,7 +277,7 @@ export function AutomationPreviewCard({
         {preview.scheduleSummary ? (
           <View className="pt-1">
             <Text
-              style={{ color: tokens.color.primary[600] }}
+              style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest mb-1"
             >
               When it runs

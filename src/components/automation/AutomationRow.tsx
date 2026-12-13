@@ -32,7 +32,7 @@ import {
   AUTOMATION_STATUS_PRESENTATION,
   type AutomationDefinition,
 } from '@/types/automation';
-import { AutomationStatusBadge, SupportBadge } from './AutomationNotices';
+import { AutomationStatusBadge, isLimitedSupport, SupportBadge } from './AutomationNotices';
 
 export interface AutomationRowProps {
   automation: AutomationDefinition;
@@ -136,9 +136,12 @@ export const AutomationRow = memo(function AutomationRow({
             compact
           />
         </View>
-        <View className="mr-1.5 mb-1">
-          <SupportBadge support={automation.support} compact />
-        </View>
+        {/* Marked only when it does not fully work: see `isLimitedSupport`. */}
+        {isLimitedSupport(automation.support) ? (
+          <View className="mr-1.5 mb-1">
+            <SupportBadge support={automation.support} compact />
+          </View>
+        ) : null}
 
         {lastRun ? (
           <Text
