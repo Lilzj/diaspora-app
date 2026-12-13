@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -29,7 +28,7 @@ import {
   isKnownTimeZone,
   suggestTimeZones,
 } from '@/lib/platform/event-timezone';
-import { backOr } from '@/lib/platform/navigation';
+import { backOr, openCreatedButton } from '@/lib/platform/navigation';
 import { useCommunityContext } from '@/hooks/communities';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
@@ -580,35 +579,23 @@ export default function CreateEventScreen() {
           message: created.description
             ? `${created.description}. Saved as a draft ${'\u2014'} nobody else can see it yet.`
             : `Saved as a draft ${'\u2014'} nobody else can see it yet.`,
-          buttons: [
-            {
-              // **To the series, not to a success page.** A draft series has to
-              // be publishable, and the only screen that can do that is its own.
-              // Sending the organiser to `/listing-success` left the thing they
-              // had just made with nothing pointing at it \u2014 the same way the
-              // first draft organisation on this platform became unreachable.
-              text: created.id ? 'Open it' : 'Done',
-              onPress: () =>
-                router.replace(
-                  created.id
-                    ? (`/community-life/series/${created.id}` as never)
-                    : ('/listing-success' as never)
-                ),
-            },
-          ],
+          // **To the series, not to a success page.** A draft series has to be
+          // publishable, and the only screen that can do that is its own.
+          buttons: [openCreatedButton(created.id ? `/community-life/series/${created.id}` : null, '/community-life/events')],
         });
 
         return;
       }
 
-      await createEvent(payload);
+      const createdEvent = await createEvent(payload);
       showAlert({
         type: 'success',
         title: 'Event created',
         message: postCommunity
-          ? `Saved as a draft in ${postCommunity.name} — it is not visible to anyone yet. When you publish it from your events, it will appear in that community’s events.`
-          : 'Saved as a draft — it is not visible to anyone yet. You can publish it from your events.',
-        buttons: [{ text: 'Done', onPress: () => router.replace('/listing-success') }],
+          ? `Saved as a draft in ${postCommunity.name} — it is not visible to anyone yet. When you publish it from its page, it will appear in that community’s events.`
+          : 'Saved as a draft — it is not visible to anyone yet. You can publish it from its page.',
+        // To its page, as the series above: it was the provider wizard's success page.
+        buttons: [openCreatedButton(createdEvent.id ? `/community-life/event/${createdEvent.id}` : null, '/community-life/events')],
       });
     } catch (err) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;

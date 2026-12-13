@@ -621,9 +621,9 @@ export default function ListingDetailScreen() {
             <PromotedBadge subjectType="MarketplaceListing" subjectId={String(id)} />
           </View>
 
-          {/* Pay the seller. Only for a priced listing that is still available:
-              a free item, a swap and a sold listing all have nothing to pay. */}
-          {isPurchasable(listing) ? (
+          {/* Pay the seller: a priced listing still on offer, and never offered to its seller,
+              like Message seller below. A free item, a swap or a sold listing has nothing to pay. */}
+          {isPurchasable(listing) && !canManage ? (
             <View className="mt-4">
               <SubjectPaymentButton
                 subjectType="MarketplaceListing"
