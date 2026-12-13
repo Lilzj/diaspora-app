@@ -410,7 +410,8 @@ export default function EditGuideScreen() {
               }
               className="py-2"
             >
-              <Text className="text-sm font-bold text-primary-500">+ Add a paragraph</Text>
+              {/* An action in place, so neutral: amber is the one primary action's (OD-2, Wave 3h). */}
+              <Text className="text-sm font-bold text-content-secondary">+ Add a paragraph</Text>
             </TouchableOpacity>
           </Card>
         ))}

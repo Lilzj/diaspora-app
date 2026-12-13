@@ -9,6 +9,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { usePresenceStore } from '@/store/presence';
 import { Icon, type IconName } from '@/components/Icon';
+import { useTheme } from '@/design-system';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { OnlineIndicator } from './OnlineIndicator';
 import { ReadReceipt } from './ReadReceipt';
@@ -59,6 +60,7 @@ function formatTime(isoDate: string): string {
 
 export function ConversationCard({ conversation, onLongPress }: Props) {
   const { getStatusLabel } = usePresenceStore();
+  const { tokens } = useTheme();
   // The row spans the inbox; its content sits on the screen gutter.
   const gutter = useScreenGutter();
   const other = conversation.participants.find((p) => !p.isCurrentUser);
@@ -171,9 +173,15 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
             </Text>
           </View>
 
+          {/* The unread count in the badge colours the Messages tab counts unread in: it was
+              amber, the one primary action's colour (OD-2, Wave 3h). Text, not `CountBadge`,
+              which hides itself from screen readers: this row has no label that says the count. */}
           {hasUnread && (
-            <View className="bg-primary-500 rounded-full min-w-5 h-5 items-center justify-center px-1.5 ml-1">
-              <Text className="text-[11px] font-bold text-on-primary">
+            <View
+              style={{ backgroundColor: tokens.color.navigation.badge }}
+              className="rounded-full min-w-5 h-5 items-center justify-center px-1.5 ml-1"
+            >
+              <Text style={{ color: tokens.color.navigation.onBadge }} className="text-[11px] font-bold">
                 {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
               </Text>
             </View>

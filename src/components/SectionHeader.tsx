@@ -19,8 +19,16 @@ export function SectionHeader({ title, icon, onSeeAll, seeAllLabel = 'See all' }
         <Text className="text-lg font-semibold text-content-primary">{title}</Text>
       </View>
       {onSeeAll && (
-        <TouchableOpacity onPress={onSeeAll}>
-          <Text className="text-sm text-primary-500 font-medium">{seeAllLabel}</Text>
+        <TouchableOpacity
+          onPress={onSeeAll}
+          accessibilityRole="button"
+          accessibilityLabel={`${seeAllLabel}, ${title}`}
+          className="flex-row items-center"
+        >
+          {/* An "open" link is neutral with ListRow's faint chevron (VI-005, Wave 3h). It was
+              amber on every rail of Home. */}
+          <Text className="text-sm text-content-secondary font-medium">{seeAllLabel}</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </TouchableOpacity>
       )}
     </Gutter>

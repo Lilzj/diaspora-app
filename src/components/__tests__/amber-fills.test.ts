@@ -192,11 +192,6 @@ interface Allowance {
  * remove, or an owner decision allows it.
  */
 const NOT_SELECTION: Allowance[] = [
-  { file: 'app/contributor/[id].tsx', match: 'guide.isFeatured', reason: 'A "featured" tag: tags and status pills are a later Wave 2 PR.' },
-  { file: 'components/guides/GuideResultCard.tsx', match: 'guide.isFeatured', reason: 'A "featured" tag: tags and status pills are a later Wave 2 PR.' },
-  { file: 'app/guide/[id].tsx', match: 'isCommunityGuide', reason: 'A "community guide" tag: tags and status pills are a later Wave 2 PR.' },
-  { file: 'components/NotificationItem.tsx', match: '!isRead', reason: 'The unread dot: notification rows are Wave 3 (VI-067).' },
-  { file: 'components/conversation/ConversationCard.tsx', match: 'hasUnread', reason: 'An unread count badge: badges and status pills are a later Wave 2 PR.' },
   { file: 'components/conversation/MessageBubble.tsx', match: 'isCurrentUser', reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/financial/WalletBalance.tsx', match: 'isDark', reason: 'The wallet card changes identity between themes: Wave 3 (VI-078).' },

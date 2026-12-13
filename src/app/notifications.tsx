@@ -123,6 +123,7 @@ export default function NotificationsScreen() {
         onPress={() => handlePressNotification(item)}
         onDelete={() => removeNotification(item.id)}
         shouldPeek={index === 0 && !item.isRead} // Peek the first unread item to teach swipe
+        showSwipeHint={index === 0} // and say so once, on the first row (VI-067)
       />
     ),
     [handlePressNotification, removeNotification]
@@ -150,7 +151,8 @@ export default function NotificationsScreen() {
             disabled={markAllRead.isPending}
             activeOpacity={0.7}
           >
-            <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider">
+            {/* An action in place, so neutral: amber is the one primary action's (OD-2, Wave 3h). */}
+            <Text className="text-xs font-bold text-content-secondary uppercase tracking-wider">
               Mark all as read
             </Text>
           </TouchableOpacity>

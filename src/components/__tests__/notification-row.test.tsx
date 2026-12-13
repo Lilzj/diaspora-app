@@ -17,9 +17,10 @@
 import React from 'react';
 import { View } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ThemeProvider } from '@/design-system';
-import { schemeColours, type SchemeColourRole } from '@/design-system/tokens';
+import { darkTokens, lightTokens, schemeColours, type SchemeColourRole } from '@/design-system/tokens';
 import { NotificationItem } from '../NotificationItem';
 
 /**
@@ -94,5 +95,63 @@ describe.each([
     const colours = schemeColours[scheme] as Record<string, string>;
     expect(colours[line!]).not.toBe(colours[fill!]);
     expect(contrast(colours[line!], colours[fill!])).toBeGreaterThanOrEqual(FLOOR);
+  });
+});
+
+/**
+ * The inbox's rows, as the inbox draws them (visual audit VI-067, Wave 3h).
+ *
+ * Every row said "⇠ Swipe" and carried an amber unread dot: the same hint and the
+ * same warm mark down the whole list. The hint is said once, on the row the inbox
+ * teaches the gesture on, and unread is the badge colour the bell and the Messages
+ * tab count it in.
+ */
+describe('an inbox row', () => {
+  // A row that can be deleted is a `ReanimatedSwipeable`, which gesture-handler 3 renders
+  // only inside the root view the app's provider stack puts outermost.
+  const draw = (props: { isRead: boolean; showSwipeHint?: boolean }) =>
+    render(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <NotificationItem
+            id="n-2"
+            title="Someone replied"
+            body="Your question has an answer."
+            category="Review"
+            createdAt="2026-12-12T10:00:00Z"
+            onDelete={() => undefined}
+            {...props}
+          />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    );
+
+  it('says it can be swiped when it is the row that teaches it', () => {
+    draw({ isRead: false, showSwipeHint: true });
+    expect(screen.getByText(/Swipe/)).toBeTruthy();
+  });
+
+  it('does not repeat the hint on every other row', () => {
+    draw({ isRead: false });
+    expect(screen.queryByText(/Swipe/)).toBeNull();
+  });
+
+  it('marks unread in the badge colour, not amber', () => {
+    draw({ isRead: false });
+    // The dot is the small round view with nothing in it.
+    const dot = screen
+      .UNSAFE_getAllByType(View)
+      .find((v) => /\bw-2\b/.test(String(v.props.className)) && /\brounded-full\b/.test(String(v.props.className)));
+    expect(dot).toBeDefined();
+    const fill = (dot!.props.style as { backgroundColor?: string }).backgroundColor;
+    expect([lightTokens.color.navigation.badge, darkTokens.color.navigation.badge]).toContain(fill);
+  });
+
+  it('has no unread mark once read', () => {
+    draw({ isRead: true });
+    const dot = screen
+      .UNSAFE_getAllByType(View)
+      .find((v) => /\bw-2\b/.test(String(v.props.className)) && /\brounded-full\b/.test(String(v.props.className)));
+    expect(dot).toBeUndefined();
   });
 });

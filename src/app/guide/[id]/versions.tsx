@@ -111,7 +111,7 @@ export default function GuideVersionsScreen() {
                     </Text>
                     {isLatest && (
                       <View className="bg-surface-muted px-2 py-0.5 rounded-full">
-                        <Text className="text-xs font-semibold text-primary-600">Current</Text>
+                        <Text className="text-xs font-semibold text-content-secondary">Current</Text>
                       </View>
                     )}
                   </View>
@@ -152,7 +152,8 @@ export default function GuideVersionsScreen() {
                     accessibilityRole="button"
                     className="mt-3 self-start"
                   >
-                    <Text className="text-xs font-bold text-primary-500 uppercase">
+                    {/* An action in place, neutral like "Current" above (OD-2, Wave 3h). */}
+                    <Text className="text-xs font-bold text-content-secondary uppercase">
                       {isComparing
                         ? 'Hide changes'
                         : `Compare with v${older.versionNumber}`}

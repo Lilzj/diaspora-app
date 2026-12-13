@@ -79,7 +79,7 @@ export function useContributorDirectory({ query, countryCode }: ContributorDirec
         <Card padding="lg" className="mb-5">
           <Text className="text-sm font-bold text-content-primary">Contributors could not be loaded</Text>
           <TouchableOpacity onPress={() => void directory.refetch()} className="mt-2" accessibilityRole="button">
-            <Text className="text-sm font-bold text-primary-500">Try again</Text>
+            <Text className="text-sm font-bold text-content-secondary">Try again</Text>
           </TouchableOpacity>
         </Card>
       ) : null,
@@ -101,7 +101,7 @@ export function useContributorDirectory({ query, countryCode }: ContributorDirec
             accessibilityRole="button"
             className="items-center py-3"
           >
-            <Text className="text-sm font-bold text-primary-500">
+            <Text className="text-sm font-bold text-content-secondary">
               {directory.isFetchingNextPage ? 'Loading…' : 'Show more contributors'}
             </Text>
           </TouchableOpacity>

@@ -82,7 +82,8 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
               accessibilityRole="button"
               className="pl-3 py-1"
             >
-              <Text className="text-xs font-bold text-primary-600">Set location</Text>
+              {/* Actions in place, so neutral: amber is the one primary action's (OD-2, Wave 3h). */}
+              <Text className="text-xs font-bold text-content-secondary">Set location</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
@@ -91,7 +92,7 @@ export function DiscoverHeader({ search, view }: DiscoverHeaderProps) {
             accessibilityLabel="Clear this search"
             className="pl-3 py-1"
           >
-            <Text className="text-xs font-bold text-primary-600">Clear</Text>
+            <Text className="text-xs font-bold text-content-secondary">Clear</Text>
           </TouchableOpacity>
         </Card>
       ) : null}

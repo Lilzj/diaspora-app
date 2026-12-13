@@ -113,9 +113,8 @@ export default function ExploreDashboardScreen() {
               </View>
             </View>
             <Card variant="inset" padding="none" className="px-2.5 py-1">
-              <Text className="text-[11px] font-bold text-primary-500">
-                {toursCompleted}/{totalTours}
-              </Text>
+              {/* Progress through the walkthroughs, which amber may mark (OD-2). */}
+              <Text className="text-[11px] font-bold text-primary-500">{toursCompleted}/{totalTours}</Text>
             </Card>
           </Card>
 
@@ -165,7 +164,10 @@ export default function ExploreDashboardScreen() {
                     {isCompletedTour && (
                       <StatusPill tone="positive" label="Completed" icon="checkmark-circle" size="sm" />
                     )}
-                    <Text className="text-xs text-primary-500 font-bold">REPLAY →</Text>
+                    {/* The card replays the tour; its word says so, neutral with ListRow's chevron
+                        rather than amber with a text arrow (VI-060, Wave 3h). */}
+                    <Text className="text-xs text-content-secondary font-bold">Replay</Text>
+                    <Icon name="chevron-forward" size="xs" tone="faint" />
                   </View>
                 </Card>
               );

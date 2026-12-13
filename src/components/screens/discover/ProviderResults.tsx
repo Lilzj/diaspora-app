@@ -54,7 +54,8 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
       )}
       <View className="p-4">
         <View className="flex-row items-center justify-between mb-1">
-          <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
+          {/* A label, neutral as on the cards (VI-061, Wave 3h). */}
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
             {item.category.name}
           </Text>
           {/* The badge is now the server's own

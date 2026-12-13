@@ -170,7 +170,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
             <View className="flex-1 mr-3">
               <View className="flex-row items-center justify-between mb-1.5">
                 <View className="flex-row items-center">
-                  <Text className="text-sm font-bold text-primary-500 uppercase tracking-widest">
+                  <Text className="text-sm font-bold text-content-muted uppercase tracking-widest">
                     {guide.category}
                   </Text>
                   <Text className="text-content-faint mx-1.5">·</Text>

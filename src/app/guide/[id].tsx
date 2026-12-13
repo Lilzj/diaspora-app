@@ -66,6 +66,7 @@ import { saveControlFor, viewerStateOf } from '@/lib/domain/guide-viewer';
 import { trustBadgeLabel } from '@/config/badges';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
+import { readableKey } from '@/lib/platform/readable-key';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
@@ -373,7 +374,7 @@ export default function GuideReaderScreen() {
   const isAuthor = viewerId !== null && guide.authorId === viewerId;
 
   const categoryName =
-    categories.find((category) => category.key === guide.categoryKey)?.name ?? guide.categoryKey;
+    categories.find((category) => category.key === guide.categoryKey)?.name ?? readableKey(guide.categoryKey);
 
   // Same category, this guide excluded. Six asked for, three shown.
   const relatedGuides = related.guides
@@ -537,9 +538,9 @@ export default function GuideReaderScreen() {
             >
               {/* Category & Offline Saved toggle */}
               <View className="flex-row justify-between items-center mb-3">
-                <Text className="text-[11px] text-primary-500 font-bold uppercase tracking-widest">
-                  {/* The catalogue's name for the key, or the key itself. There is
-                      no country name or flag on this contract — only a code. */}
+                <Text className="text-[11px] text-content-muted font-bold uppercase tracking-widest">
+                  {/* The catalogue's name for the key, or the key read as words (VI-032). There
+                      is no country name or flag on this contract — only a code. */}
                   {categoryName} · {guide.countryCode}
                   {guide.cityName ? ` · ${guide.cityName}` : ''}
                 </Text>
@@ -615,7 +616,7 @@ export default function GuideReaderScreen() {
                     {guide.author?.isCommunityGuide ? (
                       <View className="flex-row items-center gap-1 mr-2">
                         <Icon name="star" size="xs" {...readerTone('primary')} />
-                        <Text className="text-[11px] font-bold text-primary-500">COMMUNITY GUIDE</Text>
+                        <Text className="text-[11px] font-bold text-content-secondary">COMMUNITY GUIDE</Text>
                       </View>
                     ) : null}
                     {!guide.author ? (
@@ -788,7 +789,7 @@ export default function GuideReaderScreen() {
                       key={rel.guideId}
                       onPress={() => router.push(`/guide/${rel.guideId}`)}
                     >
-                      <Text className="text-[11px] font-bold text-primary-500 uppercase">
+                      <Text className="text-[11px] font-bold text-content-muted uppercase">
                         {rel.countryCode}
                       </Text>
                       <Text className="text-sm font-bold text-content-primary mt-1 leading-snug" numberOfLines={2}>
@@ -804,16 +805,15 @@ export default function GuideReaderScreen() {
               </View>
             ) : null}
 
-            {/* The author corrects their guide where they read it (14 Oct 2026). */}
+            {/* The author corrects their guide where they read it (14 Oct): outline, as "Edit listing" is. */}
             {isAuthor ? (
-              <TouchableOpacity
+              <Button
+                label="Edit guide"
+                variant="outline"
+                icon="create-outline"
                 onPress={() => router.push(`/guide/edit/${guide.guideId}`)}
-                accessibilityRole="button"
-                accessibilityLabel="Edit guide"
-                className="items-center py-4"
-              >
-                <Text className="text-sm font-bold text-primary-500">Edit guide</Text>
-              </TouchableOpacity>
+                className="mt-4"
+              />
             ) : null}
             {isAuthor ? (
               <OwnerRemoveButton

@@ -25,6 +25,7 @@ import { useClaimMilestone, useCreatorAccess, useCreatorMilestones } from '@/hoo
 import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-access';
 import { orderMilestones } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
+import { readableKey } from '@/lib/platform/readable-key';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorMilestone } from '@/types/creator-economy';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
@@ -116,12 +117,14 @@ export default function CreatorMilestonesScreen() {
             className="border-b py-3"
           >
             <BleedScrollView>
+              {/* A category is a key ("knowledge"), read as words on its chip and its section
+                  (VI-032); the filter still compares keys. */}
               {categories.map((item) => (
                 <Chip
                   key={item}
-                  label={item === 'all' ? 'All' : item}
+                  label={item === 'all' ? 'All' : readableKey(item)}
                   size="sm"
-                  accessibilityLabel={item === 'all' ? 'All milestones' : `${item} milestones`}
+                  accessibilityLabel={item === 'all' ? 'All milestones' : `${readableKey(item)} milestones`}
                   selected={category === item}
                   onPress={() => setCategory(item)}
                   className="mr-2"
@@ -166,7 +169,7 @@ export default function CreatorMilestonesScreen() {
             action: category === 'all' ? undefined : { label: 'Show all', onPress: () => setCategory('all') },
           }}
         >
-          <CreatorSection title={category === 'all' ? 'All milestones' : category}>
+          <CreatorSection title={category === 'all' ? 'All milestones' : readableKey(category)}>
             {visible.map((milestone) => (
               <MilestoneCard
                 key={milestone.milestoneId}

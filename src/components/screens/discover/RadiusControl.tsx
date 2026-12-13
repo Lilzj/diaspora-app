@@ -31,7 +31,7 @@ export function RadiusControl({ search, view }: RadiusControlProps) {
         </Text>
         {searchRadius > 0 && scope.kind !== 'distance' && tabSearchesByDistance(activeTab) ? (
           <TouchableOpacity onPress={() => setIsLocationSelectorOpen(true)} className="mt-1">
-            <Text className="text-xs font-bold text-primary-600">
+            <Text className="text-xs font-bold text-content-secondary">
               Set your location to search by distance
             </Text>
           </TouchableOpacity>

@@ -350,7 +350,7 @@ export default function HomeScreen() {
                 accessibilityRole="button"
                 className="mt-2 self-start py-1"
               >
-                <Text className="text-sm font-bold text-primary-600">{`Search in ${homeCountryName} instead`}</Text>
+                <Text className="text-sm font-bold text-content-secondary">{`Search in ${homeCountryName} instead`}</Text>
               </TouchableOpacity>
             </Card>
           ) : null}
@@ -430,13 +430,13 @@ export default function HomeScreen() {
                 <View className="flex-row items-center mt-3">
                   <CommunityScopeChip onPress={() => setIsCommunitySelectorOpen(true)} compact />
                   <TouchableOpacity
-                    accessible
                     accessibilityRole="button"
                     accessibilityLabel="Browse all communities"
                     onPress={() => router.push('/community')}
-                    className="ml-2"
+                    className="ml-2 flex-row items-center"
                   >
-                    <Text className="text-[11px] font-bold text-primary-600">All communities</Text>
+                    <Text className="text-[11px] font-bold text-content-secondary">All communities</Text>
+                    <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
                   </TouchableOpacity>
                 </View>
               </Card>
