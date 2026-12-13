@@ -29,6 +29,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { describeEntitlement, describeEntitlementValue } from '@/lib/domain/entitlements';
 import { pricePerMonth } from '@/lib/domain/pricing';
 import { PriceTag } from './PriceTag';
+import type { SubscriptionPlan } from '@/types/financial';
 import type { PlanView } from '@/types/monetization';
 
 export interface PlanCardProps {
@@ -47,12 +48,14 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
   const cycle = pricing.cycle(plan.interval);
   const trial = canStartTrial ? pricing.trial(plan) : null;
 
+  // The currency a plan is charged in is said once, above the plans
+  // (`PlansCurrencyNote`), rather than under every price on the screen (VI-053).
   const price = pricing.resolve({
     price: plan.price,
     isFree: plan.isFree,
     suffix: plan.isFree ? null : `/ ${cycle.unit}`,
-    note: pricing.foreignNote(plan.price),
   });
+  const gains = isCurrent || relativeToCurrent === 'downgrade' ? [] : view.gainedEntitlements;
 
   // Shown only where it says something the headline price does not: a yearly
   // plan's monthly equivalent. On a monthly plan the two are the same number.
@@ -79,6 +82,9 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
     relativeToCurrent === 'downgrade' && view.lostEntitlements.length > 0
       ? `Moving to this would lose ${view.lostEntitlements.length} features you have now`
       : null,
+    gains.length > 0
+      ? `Adds ${gains.map((entry) => describeEntitlement(entry.key).label).join(', ')} to your plan`
+      : null,
     plan.entitlements.length > 0
       ? `Includes ${plan.entitlements
           .map((entitlement) => {
@@ -101,9 +107,13 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
       onPress={onSelect}
       accessibilityLabel={spoken}
     >
-      {/* Where this plan stands against the member's own: a fact, not a verdict, so neutral. */}
+      {/* Where this plan stands against the member's own: a fact, not a verdict, so
+          neutral. One pill at most: what a plan adds is counted here, where every
+          line it adds was tagged "New" in amber (VI-053). */}
       {isCurrent || relativeToCurrent === 'downgrade' ? (
         <StatusPill label={isCurrent ? 'Current' : 'Lower tier'} className="mt-2" />
+      ) : gains.length > 0 ? (
+        <StatusPill label={`Adds ${gains.length} ${gains.length === 1 ? 'feature' : 'features'}`} className="mt-2" />
       ) : null}
 
       <View className="mt-3">
@@ -121,8 +131,10 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
           </Notice>
         ) : null}
 
+        {/* What is left is the price's own caveat: why it cannot be bought, or that
+            checkout settles it. A fact about the price, so not in warning amber. */}
         {price.note ? (
-          <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-semibold mt-2 leading-relaxed">
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold mt-2 leading-relaxed">
             {price.note}
           </Text>
         ) : null}
@@ -134,29 +146,20 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        {entitlements.map((entitlement) => {
-          const described = describeEntitlement(entitlement.key);
-          const isNew = view.gainedEntitlements.some((gained) => gained.key === entitlement.key);
-
-          return (
-            <View key={entitlement.key} className="flex-row items-center py-1">
-              <Icon name="checkmark" size="xs" tone="success" style={{ marginRight: 8 }} />
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="flex-1 text-xs font-semibold"
-                numberOfLines={2}
-              >
-                {described.label}
-                {entitlement.value ? ` · ${describeEntitlementValue(entitlement.value)}` : ''}
-              </Text>
-              {isNew ? (
-                <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
-                  New
-                </Text>
-              ) : null}
-            </View>
-          );
-        })}
+        {/* A neutral list: what a plan includes is a fact, not an outcome (VI-053). */}
+        {entitlements.map((entitlement) => (
+          <View key={entitlement.key} className="flex-row items-center py-1">
+            <Icon name="checkmark" size="xs" tone="secondary" style={{ marginRight: 8 }} />
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="flex-1 text-xs font-semibold"
+              numberOfLines={2}
+            >
+              {describeEntitlement(entitlement.key).label}
+              {entitlement.value ? ` · ${describeEntitlementValue(entitlement.value)}` : ''}
+            </Text>
+          </View>
+        ))}
 
         {compact && plan.entitlements.length > entitlements.length ? (
           <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-1.5">
@@ -173,6 +176,27 @@ export function PlanCard({ view, isSelected, onSelect, compact = false }: PlanCa
         </Notice>
       ) : null}
     </ChoiceCard>
+  );
+}
+
+/**
+ * Which currency the plans are charged in, said once above them rather than
+ * under every price (VI-053). A neutral line: it is a fact about the prices, not
+ * a warning about the member. Nothing when every plan is in the member's own.
+ */
+export function PlansCurrencyNote({ plans }: { plans: readonly SubscriptionPlan[] }) {
+  const { tokens } = useTheme();
+  const pricing = usePricing();
+  const note = pricing.foreignListNote(plans.map((plan) => plan.price), 'Plans');
+  if (!note) return null;
+
+  return (
+    <View accessible accessibilityRole="text" accessibilityLabel={note} className="flex-row items-start mb-3">
+      <Icon name="information-circle-outline" size="xs" tone="secondary" style={{ marginTop: 1 }} />
+      <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-medium ml-1.5 flex-1 leading-relaxed">
+        {note}
+      </Text>
+    </View>
   );
 }
 

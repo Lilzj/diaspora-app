@@ -358,7 +358,9 @@ export default function WalletScreen() {
                 presentSubscriptionStatus(subscription.status).label +
                 (subscription.cancelAtPeriodEnd ? ' · ends this period' : '')
               }
-              onPress={() => router.push('/wallet/subscription')}
+              // Straight to the screen. `/wallet/subscription` stays a redirect for
+              // the billing notifications that link to it (VI-056).
+              onPress={() => router.push('/monetization/subscription')}
               accessibilityLabel={`Your plan. ${presentSubscriptionStatus(subscription.status).description}`}
             />
           ) : null}

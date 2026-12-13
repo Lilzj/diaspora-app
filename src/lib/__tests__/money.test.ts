@@ -19,6 +19,7 @@ import {
   add,
   amountPlaceholder,
   compare,
+  currencyUnit,
   describeMoney,
   equals,
   formatMoney,
@@ -237,6 +238,18 @@ describe('formatting', () => {
   it('adds an explicit plus only when asked', () => {
     expect(formatMoney(gbp(500), { locale: 'en-GB', signed: true })).toBe('+£5.00');
     expect(formatMoney(gbp(500), { locale: 'en-GB' })).toBe('£5.00');
+  });
+
+  it('spaces a symbol that ends in a letter, as it spaces a code (VI-052)', () => {
+    // "Rs10" sat beside an amount field that reads "Rs 0.00". A sign such as £ stays joined.
+    const rupees = fromMinorUnits(1000, 'MUR', 2, 'Rs');
+    expect(formatMoney(rupees, { locale: 'en-GB' })).toBe('Rs 10.00');
+    expect(formatMoney(rupees, { locale: 'en-GB', signed: true })).toBe('+Rs 10.00');
+    expect(formatMoney(fromMinorUnits(1234, 'KWD', 3, 'KD'), { locale: 'en-GB' })).toBe('KD 1.234');
+    expect(formatMoney(fromMinorUnits(1000, 'BGN', 2, 'лв'), { locale: 'en-GB' })).toBe('лв 10.00');
+    expect(currencyUnit('GBP', '£')).toBe('£');
+    expect(currencyUnit('MUR', null)).toBe('MUR ');
+    expect(currencyUnit('MUR', 'Rs', true)).toBe('MUR ');
   });
 
   it('gives a placeholder matching the currency precision', () => {

@@ -361,3 +361,31 @@ export function foreignCurrencyNote(
     ? `Charged in ${price!.currency}.`
     : `Charged in ${price!.currency}. Diaspora does not convert currencies, so your ${context.preferredCurrency} wallet cannot pay for this.`;
 }
+
+/**
+ * The same note for a list of prices, said once above the list rather than
+ * under every price in it (VI-053). `subject` names what the prices are for:
+ * "Plans". A price of nothing is charged in no currency, so it is not counted.
+ * Null when no price in the list is foreign.
+ */
+export function foreignCurrencyListNote(
+  prices: readonly (Money | null | undefined)[],
+  context: PricingContextValue,
+  subject: string
+): string | null {
+  const charged = prices.filter((price): price is Money => Boolean(price) && price!.minorUnits !== 0);
+  const foreign = charged.filter((price) => isForeignCurrency(price, context));
+  if (foreign.length === 0) return null;
+
+  const currencies = [...new Set(foreign.map((price) => price.currency))];
+  const named =
+    currencies.length === 1
+      ? currencies[0]
+      : `${currencies.slice(0, -1).join(', ')} and ${currencies[currencies.length - 1]}`;
+  const some = foreign.length < charged.length;
+  const opening = `${some ? `Some ${subject.toLowerCase()}` : subject} are charged in ${named}.`;
+
+  return context.conversionEnabled
+    ? opening
+    : `${opening} Diaspora does not convert currencies, so your ${context.preferredCurrency} wallet cannot pay for ${some ? 'those' : 'them'}.`;
+}

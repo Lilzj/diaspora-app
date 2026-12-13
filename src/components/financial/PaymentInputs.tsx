@@ -25,7 +25,7 @@ import type { IconName } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Notice } from '@/components/Notice';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
-import { amountPlaceholder, formatMoney, parseAmountInput, resolveCurrency } from '@/lib/domain/money';
+import { amountPlaceholder, currencyUnit, formatMoney, parseAmountInput, resolveCurrency } from '@/lib/domain/money';
 import type { CurrencyFact, Money, PaymentMethodKind, Wallet } from '@/types/financial';
 
 // ── Amount field ─────────────────────────────────────────────────────────────
@@ -110,6 +110,8 @@ export function AmountInput({
         accessibilityLabel={`${label} in ${currency}`}
         // Said under the field and announced, and read as the field's hint.
         error={error ?? undefined}
+        // The currency once, as `formatMoney` writes it: the symbol, or the code where
+        // there is none. A trailing code as well read "Rs … MUR" (VI-052).
         leading={
           <Text
             style={{ color: tokens.color.text.secondary }}
@@ -118,14 +120,6 @@ export function AmountInput({
             importantForAccessibility="no"
           >
             {symbol ?? currency}
-          </Text>
-        }
-        trailing={
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold uppercase tracking-widest"
-          >
-            {currency}
           </Text>
         }
       />
@@ -138,7 +132,7 @@ export function AmountInput({
               onPress={() => onChangeText(exponent === 0 ? String(amount) : amount.toFixed(exponent))}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel={`Set amount to ${symbol ?? currency}${amount}`}
+              accessibilityLabel={`Set amount to ${currencyUnit(currency, symbol)}${amount}`}
               style={{
                 backgroundColor: tokens.color.surface.card,
                 borderColor: tokens.color.border.default,
@@ -149,7 +143,7 @@ export function AmountInput({
                 style={{ color: tokens.color.text.primary }}
                 className="text-xs font-bold"
               >
-                {symbol ?? ''}{amount}
+                {currencyUnit(currency, symbol)}{amount}
               </Text>
             </TouchableOpacity>
           ))}

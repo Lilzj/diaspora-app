@@ -45,6 +45,7 @@ import {
   MonetizationGapNotice,
   MonetizationSection,
   PlanCard,
+  PlansCurrencyNote,
 } from '@/components/monetization';
 import {
   useChangeSubscriptionPlan,
@@ -241,6 +242,7 @@ export default function ChangePlanScreen() {
               },
             }}
           >
+            <PlansCurrencyNote plans={choices.map((view) => view.plan)} />
             <View style={{ gap: 12 }}>
               {choices.map((view) => (
                 <PlanCard

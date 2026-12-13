@@ -15,6 +15,7 @@ import {
   annualSaving,
   describeBillingCycle,
   describeTrial,
+  foreignCurrencyListNote,
   foreignCurrencyNote,
   isForeignCurrency,
   pricePerMonth,
@@ -279,5 +280,37 @@ describe('foreign currency', () => {
 
   it('says nothing when the member has no wallet to compare against', () => {
     expect(foreignCurrencyNote(eur(999), { ...context, preferredCurrency: null })).toBeNull();
+  });
+});
+
+describe('the foreign-currency note for a list of prices (VI-053)', () => {
+  const usd = (minor: number) => fromMinorUnits(minor, 'USD', 2, '$');
+
+  it('says it once for the whole list, naming the currency and the wallet', () => {
+    expect(foreignCurrencyListNote([eur(499), eur(999)], context, 'Plans')).toBe(
+      'Plans are charged in EUR. Diaspora does not convert currencies, so your GBP wallet cannot pay for them.'
+    );
+  });
+
+  it('names every currency the list is charged in', () => {
+    expect(foreignCurrencyListNote([eur(499), usd(999)], context, 'Plans')).toMatch(/^Plans are charged in EUR and USD\. /);
+  });
+
+  it('says "some" when part of the list is in the member\'s own currency', () => {
+    expect(foreignCurrencyListNote([gbp(499), eur(999)], context, 'Plans')).toBe(
+      'Some plans are charged in EUR. Diaspora does not convert currencies, so your GBP wallet cannot pay for those.'
+    );
+  });
+
+  it('does not count a price of nothing, which is charged in no currency', () => {
+    expect(foreignCurrencyListNote([eur(0), gbp(499), null], context, 'Plans')).toBeNull();
+    expect(foreignCurrencyListNote([eur(0), eur(499)], context, 'Plans')).toMatch(/^Plans are charged in EUR\. /);
+  });
+
+  it('says only the currency where conversion is enabled, and nothing without a wallet', () => {
+    expect(foreignCurrencyListNote([eur(499)], { ...context, conversionEnabled: true }, 'Plans')).toBe(
+      'Plans are charged in EUR.'
+    );
+    expect(foreignCurrencyListNote([eur(499)], { ...context, preferredCurrency: null }, 'Plans')).toBeNull();
   });
 });

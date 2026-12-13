@@ -201,7 +201,6 @@ const NOT_SELECTION: Allowance[] = [
   { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
   { file: 'components/financial/WalletBalance.tsx', match: 'isDark', reason: 'The wallet card changes identity between themes: Wave 3 (VI-078).' },
   { file: 'components/maps/MapResultList.tsx', match: 'marker.badge', reason: 'A result’s figure (a price, a job type, a date) in amber text: figures take one colour in Wave 3 (VI-076).' },
-  { file: 'components/monetization/PlanCard.tsx', match: 'isNew', reason: 'A "NEW" tag on each added feature: the Plans screen is Wave 3 (VI-053).' },
 ];
 
 interface StateSite {
