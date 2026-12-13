@@ -263,6 +263,20 @@ export function SupportBadge({ support, compact = false }: SupportBadgeProps) {
   );
 }
 
+/**
+ * Whether a part is marked in a list of parts: only when it does not fully work.
+ *
+ * The builder drew "Works now" on every trigger and every action, seven green
+ * tags down one screen, and the template gallery and the hub's rows did the same:
+ * a tag on every row distinguishes nothing (visual audit VI-066/068, S-249). In a
+ * list, a part that fully works carries no badge, so the ones that do not stand
+ * out. Where one automation is described on its own, as in the builder's preview,
+ * its badge is always drawn.
+ */
+export function isLimitedSupport(support: AutomationSupportStatus): boolean {
+  return support !== 'CONNECTED';
+}
+
 // ═════════════════════════════════════════════════════════════════════════════
 // ERROR NOTICE — §38
 // ═════════════════════════════════════════════════════════════════════════════
@@ -402,19 +416,23 @@ export function DependencyList({
                 {dependency.detail}
               </Text>
 
+              {/* A row's own step is neutral, not amber once per row (VI-060, Wave 3f).
+                  One that opens a screen has the faint chevron, as a ListRow's; one
+                  that acts in place, switching a setting, has no arrow at all. */}
               {dependency.actionLabel && dependency.actionRoute && onNavigate ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={dependency.actionLabel}
                   onPress={() => onNavigate(dependency.actionRoute!)}
-                  className="mt-1.5 self-start"
+                  className="mt-1.5 self-start flex-row items-center"
                 >
                   <Text
-                    style={{ color: tokens.color.primary[600] }}
+                    style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-bold"
                   >
-                    {dependency.actionLabel} →
+                    {dependency.actionLabel}
                   </Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
                 </Pressable>
               ) : null}
 
@@ -426,10 +444,10 @@ export function DependencyList({
                   className="mt-1.5 self-start"
                 >
                   <Text
-                    style={{ color: tokens.color.primary[600] }}
+                    style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-bold"
                   >
-                    {dependency.actionLabel} →
+                    {dependency.actionLabel}
                   </Text>
                 </Pressable>
               ) : null}

@@ -25,11 +25,14 @@ import {
   AutomationGapNotice,
   AutomationStatusBadge,
   DependencyList,
+  isLimitedSupport,
   RunStatusBadge,
   SimulationMarker,
   SupportBadge,
+  TriggerPicker,
 } from '@/components/automation';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
+import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
 import {
   AUTOMATION_RUN_PRESENTATION,
   AUTOMATION_STATUS_PRESENTATION,
@@ -166,6 +169,43 @@ describe('§70 · support status is a separate, visible answer', () => {
   });
 });
 
+describe('§70 · in a list, only a part that does not fully work is marked (visual audit, Wave 3f)', () => {
+  // The builder drew "Works now" on every trigger and every action, seven green
+  // tags down one screen: a tag on every row distinguishes nothing.
+  it('counts every level but a full one as limited', () => {
+    expect(isLimitedSupport('CONNECTED')).toBe(false);
+    for (const support of ['PARTIAL', 'DEVELOPMENT', 'BACKEND_GAP'] as const) {
+      expect(isLimitedSupport(support)).toBe(true);
+    }
+  });
+
+  it('the trigger picker marks the exceptions, not the rule', () => {
+    const [first, second, third, fourth] = TRIGGER_CATALOG;
+    renderWithTheme(
+      <TriggerPicker
+        triggers={[
+          { ...first, support: 'CONNECTED' },
+          { ...second, support: 'CONNECTED' },
+          { ...third, support: 'BACKEND_GAP' },
+          { ...fourth, support: 'CONNECTED' },
+        ]}
+        selectedKey={null}
+        onSelect={() => undefined}
+      />
+    );
+
+    expect(screen.queryByTestId('automation-support-CONNECTED')).toBeNull();
+    expect(screen.queryByText('Works now')).toBeNull();
+    // The one that does not fully work is still marked, inside its own option.
+    expect(screen.getAllByTestId('automation-support-BACKEND_GAP')).toHaveLength(1);
+    expect(
+      screen.getByTestId(`automation-trigger-option-${third.key}`).findByProps({
+        testID: 'automation-support-BACKEND_GAP',
+      })
+    ).toBeTruthy();
+  });
+});
+
 // ═════════════════════════════════════════════════════════════════════════════
 
 describe('§55 · the gap notice blames nobody, and keeps its code off the screen', () => {
@@ -253,9 +293,11 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
   it('offers a route only where the member can act', () => {
     renderWithTheme(<DependencyList dependencies={dependencies} onNavigate={() => {}} />);
 
-    expect(screen.getByText('Connect a calendar →')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Connect a calendar' })).toBeTruthy();
+    // Neutral with a ListRow's chevron since Wave 3f, not an amber text arrow.
+    expect(screen.queryByText(/→/)).toBeNull();
     // A gap gets no button, because there is nothing the member can do. §77.
-    expect(screen.queryByText(/Tell the community →/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Tell the community/ })).toBeNull();
   });
 
   it('keeps a gap id off the screen', () => {

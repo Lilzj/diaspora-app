@@ -67,7 +67,7 @@ import {
   templatesFor,
 } from '@/lib/automation/templates';
 import { trackAutomationEvent } from '@/lib/automation/events';
-import { ScopePicker, SCOPE_PRESENTATION, SupportBadge } from '@/components/automation';
+import { isLimitedSupport, ScopePicker, SCOPE_PRESENTATION, SupportBadge } from '@/components/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
 import type {
@@ -313,22 +313,17 @@ function TemplateCard({
       </View>
 
       <View className="flex-row items-center mt-3" importantForAccessibility="no-hide-descendants">
-        <SupportBadge support={support} compact />
-        {template.fields.length > 0 ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold ml-2"
-          >
-            {template.fields.length} {template.fields.length === 1 ? 'question' : 'questions'}
-          </Text>
-        ) : (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold ml-2"
-          >
-            Nothing to fill in
-          </Text>
-        )}
+        {/* Marked only when it does not fully work: see `isLimitedSupport`. */}
+        {isLimitedSupport(support) ? (
+          <View className="mr-2">
+            <SupportBadge support={support} compact />
+          </View>
+        ) : null}
+        <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
+          {template.fields.length === 0
+            ? 'Nothing to fill in'
+            : `${template.fields.length} ${template.fields.length === 1 ? 'question' : 'questions'}`}
+        </Text>
       </View>
     </Card>
   );

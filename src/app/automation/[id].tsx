@@ -429,15 +429,19 @@ function SectionHeading({
         {title}
       </Text>
 
+      {/* "See all" opens the history: neutral with the faint chevron, as a ListRow's
+          is. It was amber (Wave 3f). */}
       {action ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={action.label}
           onPress={action.onPress}
+          className="flex-row items-center"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
             {action.label}
           </Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </Pressable>
       ) : null}
     </View>
