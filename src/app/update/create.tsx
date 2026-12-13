@@ -506,7 +506,8 @@ export default function CreateUpdateScreen() {
         {/* Expiration slider */}
         <View className="flex-row justify-between mb-2">
           <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Expiration Limit</Text>
-          <Text className="text-xs font-bold text-primary-500">Expires in {expiresHours} hours</Text>
+          {/* The chosen value, neutral: the selected chip below already says which (VI-036). */}
+          <Text className="text-xs font-bold text-content-strong">Expires in {expiresHours} hours</Text>
         </View>
         <Card variant="inset" className="mb-5">
           <Text className="text-[11px] text-content-muted mb-3">

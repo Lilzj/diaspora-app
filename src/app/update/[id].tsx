@@ -66,6 +66,7 @@ import { useNotification } from '@/providers/notification-provider';
 import type { CommunityContentType } from '@/types/community-social';
 import { backOr } from '@/lib/platform/navigation';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
+import { Button } from '@/components/Button';
 
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
@@ -355,15 +356,16 @@ export default function UpdateDetailScreen() {
                     is not on the wire, so comparing it would always say no. */}
                 {post.canEdit ? (
                   <>
-                    {/* And corrects it without losing its comments (14 Oct 2026). */}
-                    <TouchableOpacity
+                    {/* And corrects it without losing its comments (14 Oct 2026). An outline
+                        button beside Remove, as a listing's "Edit listing" is; it was amber
+                        words (Wave 3h). */}
+                    <Button
+                      label="Edit update"
+                      variant="outline"
+                      icon="create-outline"
                       onPress={() => router.push(`/update/edit/${post.postId}`)}
-                      accessibilityRole="button"
-                      accessibilityLabel="Edit update"
-                      className="items-center py-4"
-                    >
-                      <Text className="text-sm font-bold text-primary-500">Edit update</Text>
-                    </TouchableOpacity>
+                      className="mt-4"
+                    />
                     <OwnerRemoveButton noun="update" onRemove={() => deletePost(post.postId)} />
                   </>
                 ) : (

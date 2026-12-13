@@ -113,7 +113,7 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
             </Text>
           )}
           {guide.isFeatured && (
-            <Text className="text-[11px] font-bold text-primary-500 bg-surface-muted px-1.5 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-1.5 py-0.5 rounded">
               FEATURED
             </Text>
           )}
@@ -250,7 +250,7 @@ export default function ContributorProfileScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Load more guides"
                     >
-                      <Text className="text-xs font-bold text-primary-500">
+                      <Text className="text-xs font-bold text-content-secondary">
                         {authored.isFetchingMore ? 'Loading…' : 'Load more'}
                       </Text>
                     </Card>

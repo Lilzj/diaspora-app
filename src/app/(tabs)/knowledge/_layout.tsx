@@ -132,29 +132,25 @@ export default function KnowledgeLayout() {
             className="mr-2"
           />
 
-          {/* Sort selection Chips */}
+          {/* Sort selection Chips. `Chip`, like the country and category chips around them:
+              one chip treatment for every filter (VI-036). They were drawn by hand, inverse
+              like a chip but unselected in their own style, with no selected state to read out. */}
           {([
             { label: 'Trending', value: 'trending', icon: 'flame-outline' },
             { label: 'Newest', value: 'newest', icon: 'time-outline' },
             { label: 'Most Helpful', value: 'helpful', icon: 'thumbs-up-outline' },
             { label: 'Updated', value: 'updated', icon: 'sync-outline' },
-          ] as const).map((opt) => {
-            const isSelected = sortBy === opt.value;
-            return (
-              <TouchableOpacity
-                key={opt.value}
-                onPress={() => setSortBy(opt.value)}
-                className={`flex-row items-center gap-1 px-3 py-1.5 rounded-full border mr-2 ${
-                  isSelected ? 'bg-surface-inverse border-line' : 'bg-surface-background border-subtle'
-                }`}
-              >
-                <Icon name={opt.icon} size="xs" tone={isSelected ? 'inverse' : 'tertiary'} />
-                <Text className={`text-[11px] font-bold ${isSelected ? 'text-content-inverse' : 'text-content-tertiary'}`}>
-                  {opt.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          ] as const).map((opt) => (
+            <Chip
+              key={opt.value}
+              label={opt.label}
+              icon={opt.icon}
+              size="sm"
+              selected={sortBy === opt.value}
+              onPress={() => setSortBy(opt.value)}
+              className="mr-2"
+            />
+          ))}
         </ScrollView>
 
         {/* Category Scroll Row */}

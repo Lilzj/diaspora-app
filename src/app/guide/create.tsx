@@ -360,7 +360,7 @@ export default function CreateGuideScreen() {
         const url = parts[1]?.trim() || '#';
         return (
           <Card key={index} variant="inset" padding="none" className="my-2 py-1 px-3 inline-flex flex-row items-center justify-between">
-            <Text className="text-xs font-bold text-primary-500 underline">{label}</Text>
+            <Text className="text-xs font-bold text-content-primary underline">{label}</Text>
             <Text className="text-[11px] text-content-faint font-semibold">{url}</Text>
           </Card>
         );
@@ -756,7 +756,7 @@ export default function CreateGuideScreen() {
                 <Card variant="inset" className="mb-4">
                   <Text className="text-xs text-content-secondary leading-relaxed font-semibold">{aiSuggestions}</Text>
                   <TouchableOpacity onPress={() => setAiSuggestions(null)} className="mt-2 align-self-end">
-                    <Text className="text-[11px] font-bold text-primary-500 uppercase">Dismiss</Text>
+                    <Text className="text-[11px] font-bold text-content-secondary uppercase">Dismiss</Text>
                   </TouchableOpacity>
                 </Card>
               )}
@@ -816,7 +816,7 @@ export default function CreateGuideScreen() {
                 </View>
                 <View className="flex-row justify-between mb-3 border-b border-faint pb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Estimated Read Time:</Text>
-                  <Text className="text-xs font-bold text-primary-500">{readTimeMin} min read</Text>
+                  <Text className="text-xs font-bold text-content-strong">{readTimeMin} min read</Text>
                 </View>
 
                 {/* What the guide will actually be made of.
@@ -842,7 +842,7 @@ export default function CreateGuideScreen() {
               {/* Published Article View representation */}
               <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Article Layout Representation</Text>
               <Card padding="lg">
-                <Text className="text-xs font-bold text-primary-500 uppercase tracking-wider mb-2">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
                   {categories.find((category) => category.key === selectedCategory)?.name ??
                     selectedCategory ??
                     'UNFILED'}{' '}

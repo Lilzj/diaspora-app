@@ -41,6 +41,7 @@ import { router } from 'expo-router';
 
 import { Icon } from '@/components/Icon';
 import type { GuideCardResponse } from '@/types/guides';
+import { readableKey } from '@/lib/platform/readable-key';
 import { Card } from '@/components/Card';
 
 interface GuideResultCardProps {
@@ -70,10 +71,11 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
       testID={`guide-card-${guide.guideId}`}
     >
       <View className="flex-row items-center mb-1.5 flex-wrap">
-        <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
-          {/* The key is the fallback, and it is honest: a category the catalogue
-              no longer lists is still the category this guide is filed under. */}
-          {categoryName ?? guide.categoryKey}
+        <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
+          {/* A label, neutral as on the cards (VI-061). The key, read as words, is the
+              fallback, and it is honest: a category the catalogue no longer lists is still
+              the category this guide is filed under. It was printed as a slug (VI-032). */}
+          {categoryName ?? readableKey(guide.categoryKey)}
         </Text>
         <Text className="text-content-faint mx-1.5">·</Text>
         <Text className="text-[11px] font-bold text-content-faint">{guide.countryCode}</Text>
@@ -129,7 +131,7 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
           {guide.isFeatured ? (
             <View className="flex-row items-center gap-1 mr-2">
               <Icon name="star" size="xs" tone="primary" />
-              <Text className="text-[11px] font-bold text-primary-500">FEATURED</Text>
+              <Text className="text-[11px] font-bold text-content-secondary">FEATURED</Text>
             </View>
           ) : null}
           <Text className="text-[11px] font-bold text-content-faint">

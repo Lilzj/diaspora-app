@@ -135,7 +135,7 @@ function SavedGuides() {
               className="items-center py-3"
               accessibilityRole="button"
             >
-              <Text className="text-xs font-bold text-primary-600">
+              <Text className="text-xs font-bold text-content-secondary">
                 {isFetchingMore ? 'Loading…' : 'Show more'}
               </Text>
             </TouchableOpacity>

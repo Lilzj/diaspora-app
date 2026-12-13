@@ -31,6 +31,7 @@ import {
 import { useAcademyActions, useCreatorAcademy, useCreatorCourse } from '@/hooks/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { servedIconName } from '@/lib/platform/served-icon';
+import { readableKey } from '@/lib/platform/readable-key';
 import type { CreatorLesson } from '@/types/creator-economy';
 import { Gutter } from '@/components/layout/gutter';
 
@@ -268,7 +269,8 @@ export default function CourseDetailScreen() {
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-bold"
                   >
-                    {tag}
+                    {/* A tag is a key ("first-week"), read as words (VI-032). */}
+                    {readableKey(tag)}
                   </Text>
                 </View>
               ))}

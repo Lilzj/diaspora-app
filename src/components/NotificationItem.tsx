@@ -34,6 +34,7 @@ import Reanimated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { relativeTime } from '@/components/community-social';
+import { useTheme } from '@/design-system';
 import { fixedColours } from '@/design-system/tokens';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { Icon, type IconName } from './Icon';
@@ -59,6 +60,11 @@ interface NotificationItemProps {
   onPress?: () => void;
   onDelete?: () => void;
   shouldPeek?: boolean;
+  /**
+   * Whether this row says it can be swiped. The inbox teaches the gesture once, on its
+   * first row: "⇠ Swipe" on every row repeated itself down the list (visual audit VI-067).
+   */
+  showSwipeHint?: boolean;
 }
 
 const categoryIcons: Record<string, IconName> = {
@@ -121,7 +127,9 @@ export function NotificationItem({
   onPress,
   onDelete,
   shouldPeek = false,
+  showSwipeHint = false,
 }: NotificationItemProps) {
+  const { tokens } = useTheme();
   const peekAnim = useRef(new Animated.Value(0)).current;
   const swipeableRef = useRef<SwipeableMethods>(null);
   // The row spans the inbox; its content sits on the screen gutter.
@@ -215,8 +223,12 @@ export function NotificationItem({
         </View>
 
         <View className="flex-row items-center ml-2 self-center h-full">
-          {!isRead && <View className="w-2 h-2 rounded-full bg-primary-500 mr-2" />}
-          {onDelete && (
+          {/* Unread is the app's badge colour, as on the bell and the Messages tab. The dot
+              was amber, a warm mark on every unread row with the bell beside it (VI-067). */}
+          {!isRead && (
+            <View style={{ backgroundColor: tokens.color.navigation.badge }} className="w-2 h-2 rounded-full mr-2" />
+          )}
+          {onDelete && showSwipeHint && (
             <Text className="text-content-faint text-xs font-bold mr-1" style={{ fontSize: 11 }}>
               ⇠ Swipe
             </Text>

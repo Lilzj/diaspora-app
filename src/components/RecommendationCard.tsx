@@ -42,6 +42,7 @@ import {
   routeForRecommendation,
 } from '@/lib/api/recommendations-api';
 import type { Recommendation } from '@/types/recommendations';
+import { readableKey } from '@/lib/platform/readable-key';
 import { fixedColours } from '@/design-system/tokens';
 import { Icon } from './Icon';
 import { StatusPill } from './StatusPill';
@@ -163,12 +164,15 @@ export function RecommendationCard({
         {item.isFeatured ? (
           <View className="flex-row items-center gap-1 bg-surface-muted px-2 py-0.5 rounded-full">
             <Icon name="star" size="xs" tone="primary" />
-            <Text className="text-[11px] font-bold text-primary-600">Featured</Text>
+            {/* A marker, neutral like the star beside it; it was amber (Wave 3h). */}
+            <Text className="text-[11px] font-bold text-content-secondary">Featured</Text>
           </View>
         ) : null}
         {item.categoryKey ? (
           <View className="bg-surface-background px-2 py-0.5 rounded-full border border-faint">
-            <Text className="text-[11px] font-bold text-content-muted">{item.categoryKey}</Text>
+            {/* The key read as words: "place-of-worship" was printed as it is (VI-032). The
+                response carries no display name, only the owning module's key. */}
+            <Text className="text-[11px] font-bold text-content-muted">{readableKey(item.categoryKey)}</Text>
           </View>
         ) : null}
       </View>

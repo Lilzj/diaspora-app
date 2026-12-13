@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
@@ -47,6 +47,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { useCommunityFeed } from '@/hooks/community-social';
 import { backOr } from '@/lib/platform/navigation';
 
+import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
@@ -75,11 +76,11 @@ export default function CountryPageScreen() {
 
   if (!country) {
     return (
-      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
-        <Text>Country not found.</Text>
-        <TouchableOpacity onPress={() => backOr()} className="mt-4">
-          <Text className="text-primary-500">Go Back</Text>
-        </TouchableOpacity>
+      <SafeAreaView className="flex-1 bg-surface-card items-center justify-center" style={{ paddingHorizontal: gutter }}>
+        {/* A colour of its own: unclassed text is black, and vanished on the dark card. The one
+            action is a Button, as on the other "not found" screens; it was amber words (Wave 3h). */}
+        <Text className="text-base font-semibold text-content-primary">Country not found.</Text>
+        <Button label="Go back" onPress={() => backOr()} fullWidth={false} className="mt-4" />
       </SafeAreaView>
     );
   }
