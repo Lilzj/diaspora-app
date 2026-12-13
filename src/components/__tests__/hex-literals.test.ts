@@ -47,10 +47,6 @@ const ALLOWED: Allowance[] = [
   { path: 'components/guides/reading-theme.ts', reason: 'Reading themes: fixed pages the reader chose, whatever the scheme.' },
   { path: 'mocks/', reason: 'Fixtures: colours carried by records that stand in for server data.' },
   {
-    path: 'app/(tabs)/create.tsx',
-    reason: 'The Create menu’s own six-hue gradients (VI-037); Wave 3 replaces them with the brand roles.',
-  },
-  {
     path: 'providers/notification-provider.tsx',
     reason: 'In-app banner tints with no token yet; Wave 2’s Notice and its tone map replace them.',
   },

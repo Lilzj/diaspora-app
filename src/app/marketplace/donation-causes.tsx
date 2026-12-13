@@ -248,14 +248,20 @@ export default function DonationCausesScreen() {
         }}
       />
 
-      {/* Hero Banner */}
+      {/* The page's introduction, on a quiet strip. It was a solid amber banner
+          with white text (2.32:1), the largest decorative amber the audit found
+          (VI-066). Amber is for one primary action (OD-2), and an introduction
+          is not one. */}
       <Gutter>
-        <View className="bg-primary-500 px-6 py-4 mt-3 rounded-3xl mb-4">
-          <Text className="text-white font-bold text-base mb-0.5">Support a Community Cause</Text>
-          <Text className="text-white/80 text-xs leading-relaxed">
-            Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
-          </Text>
-        </View>
+        <Card variant="inset" className="flex-row items-start mt-3 mb-4">
+          <Icon name="heart-outline" size="sm" tone="secondary" style={{ marginRight: 12, marginTop: 2 }} />
+          <View className="flex-1">
+            <Text className="text-base font-bold text-content-primary mb-0.5">Support a Community Cause</Text>
+            <Text className="text-xs text-content-secondary leading-relaxed">
+              Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
+            </Text>
+          </View>
+        </Card>
       </Gutter>
 
       {/* Search bar */}
@@ -345,7 +351,8 @@ export default function DonationCausesScreen() {
               <View className="flex-row flex-wrap gap-1.5 mb-3">
                 {cause.supportTypes.map((t) => (
                   <Card variant="inset" padding="none" className="px-2.5 py-1" key={t}>
-                    <Text className="text-[11px] font-bold text-primary-600">{t}</Text>
+                    {/* Neutral, as the cause's own sheet writes them: a kind of help is a label. */}
+                    <Text className="text-[11px] font-bold text-content-muted">{t}</Text>
                   </Card>
                 ))}
               </View>
@@ -368,9 +375,12 @@ export default function DonationCausesScreen() {
               {/* Action buttons */}
               <View className="flex-row gap-2">
                 {cause.messageableUserId ? (
+                // Outlined like Call: an amber button on every cause was amber
+                // once per card, and amber is one action per screen (VI-060, OD-2).
                 <Button
                   label="Message"
                   icon="chatbubble-outline"
+                  variant="outline"
                   fullWidth={false}
                   className="flex-1"
                   onPress={(e) => { e.stopPropagation(); void handleMessage(cause); }}

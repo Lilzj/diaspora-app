@@ -396,7 +396,7 @@ export default function SwapCreateScreen() {
               </Text>
 
               <Card padding="lg" className="mb-4">
-                <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">Swap</Text>
+                <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">Swap</Text>
                 <Text className="text-base font-bold text-content-primary mt-0.5">{draft.title.trim()}</Text>
                 {draft.description.trim() ? (
                   <Text className="text-xs text-content-tertiary mt-2 leading-relaxed">{draft.description.trim()}</Text>
