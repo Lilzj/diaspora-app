@@ -3,9 +3,9 @@ import { View, Text, Animated, StyleSheet, ScrollView } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
@@ -185,36 +185,29 @@ export default function ListingSuccessScreen() {
             act on. The verification prompt it wrapped survives below, which is
             what it was really for. */}
 
-        {/* Suggested Next Action modules */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
-          Suggested Next Steps
-        </Text>
-
-        <NextStepCard
-          title="Verify your business identity"
-          description="Submit standard registration forms or Gov ID to earn the Verified badge."
-          actionLabel="Verify Identity"
-          icon="shield-checkmark-outline"
-          onPress={() => router.push('/verification/country')}
-        />
-
-        <NextStepCard
-          title="Complete remaining listing data"
-          description="Add email addresses, social accounts, and additional photos to improve conversion."
-          actionLabel="Edit Listing"
-          icon="settings-outline"
-          onPress={() => router.replace('/(tabs)')}
-        />
-
-        <NextStepCard
-          title="Share with your network"
-          description="Promote your new listing URL to friends and communities to get helpful reviews."
-          actionLabel="Share Link"
-          icon="link-outline"
-          onPress={() => {}}
-        />
-
-        <View className="h-6" />
+        {/* Menu rows, drawn by ListRow (Wave 2j). Each was a card ending in its own
+            amber "VERIFY IDENTITY →", three times on one screen beside its one
+            amber button (VI-060, OD-2); a row's chevron says it opens. Sharing has
+            no row action: its press did nothing, so it is advice, not a promise. */}
+        <ListGroup title="Suggested Next Steps" className="mb-6">
+          <ListRow
+            title="Verify your business identity"
+            subtitle="Submit standard registration forms or Gov ID to earn the Verified badge."
+            icon="shield-checkmark-outline"
+            onPress={() => router.push('/verification/country')}
+          />
+          <ListRow
+            title="Complete remaining listing data"
+            subtitle="Add email addresses, social accounts, and additional photos to improve conversion."
+            icon="settings-outline"
+            onPress={() => router.replace('/(tabs)')}
+          />
+          <ListRow
+            title="Share with your network"
+            subtitle="Promote your new listing URL to friends and communities to get helpful reviews."
+            icon="link-outline"
+          />
+        </ListGroup>
       </ScrollView>
 
       {/* Exit Buttons Action Group
@@ -249,33 +242,5 @@ export default function ListingSuccessScreen() {
         />
       </Gutter>
     </SafeAreaView>
-  );
-}
-
-// Next Action Step Card UI Component
-function NextStepCard({
-  title,
-  description,
-  actionLabel,
-  icon,
-  onPress,
-}: {
-  title: string;
-  description: string;
-  actionLabel: string;
-  icon: IconName;
-  onPress: () => void;
-}) {
-  return (
-    <Card className="flex-row items-start mb-3" onPress={onPress}>
-      <View className="mr-3">
-        <Icon name={icon} size="md" tone="primary" />
-      </View>
-      <View className="flex-1">
-        <Text className="text-sm font-bold text-content-strong">{title}</Text>
-        <Text className="text-xs text-content-muted mt-1 leading-relaxed">{description}</Text>
-        <Text className="text-xs font-bold text-primary-500 mt-2.5 uppercase tracking-wider">{actionLabel} →</Text>
-      </View>
-    </Card>
   );
 }

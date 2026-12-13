@@ -158,6 +158,13 @@ describe('listing a swap', () => {
     expect(router.replace).toHaveBeenCalledWith({ pathname: '/marketplace/[id]', params: { id: 'listing-1' } });
   });
 
+  it('labels its preview in neutral ink: a label is not an action (visual audit, Wave 3e)', async () => {
+    renderScreen();
+
+    await fillIn();
+    expect(String(screen.getByText('Swap').props.className)).toContain('text-content-tertiary');
+  });
+
   it('says it was saved as a draft, in the server’s words, when publication was refused', async () => {
     mockCreateAndPublish.mockResolvedValue({
       kind: 'draft-only',

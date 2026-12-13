@@ -554,9 +554,10 @@ export default function ListingDetailScreen() {
               <TouchableOpacity
                 onPress={() => router.push(analyticsRoute as never)}
                 accessibilityRole="link"
-                className="py-1"
+                className="py-1 flex-row items-center"
               >
-                <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
+                <Text className="text-sm font-bold text-content-secondary">How it is doing</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             </Card>
           </Gutter>
@@ -566,7 +567,7 @@ export default function ListingDetailScreen() {
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row justify-between items-center mb-2 flex-wrap gap-2">
             <Card variant="inset" padding="none" className="px-3 py-1">
-              <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">{listing.intent}</Text>
+              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{listing.intent}</Text>
               {/* A donated item says where it goes (16 Oct 2026). */}
               {(listing as { donationCauseTitle?: string | null }).donationCauseTitle ? (
                 <Text className="text-xs font-semibold text-content-secondary mt-1">
@@ -580,12 +581,11 @@ export default function ListingDetailScreen() {
           </View>
 
           <Text className="text-2xl font-bold text-content-primary leading-snug">{listing.title}</Text>
-          
           {listing.swap ? (
             // A swap has no price to show. What the lister wants back is the
             // whole question a reader has, and any top-up is said in words.
             <Card variant="inset" padding="none" className="mt-3 px-4 py-3">
-              <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest mb-1">
+              <Text className="text-[11px] font-bold text-content-tertiary uppercase tracking-widest mb-1">
                 Wants in exchange
               </Text>
               <Text className="text-base font-bold text-content-primary">

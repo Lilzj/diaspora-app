@@ -1209,7 +1209,7 @@ export default function CreateListingScreen() {
                 )}
                 <View className="mt-4">
                   <View className="flex-row justify-between items-center mb-1">
-                    <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
+                    <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">
                       {selectedCategoryObj?.name || 'Other'} · {intent}
                     </Text>
                     <StatusPill tone="neutral" label={condition} size="sm" />
