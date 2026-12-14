@@ -270,7 +270,7 @@ export default function CommunityDeletionReviewScreen() {
                     </View>
                   ) : (
                     <View className="flex-row mt-3">
-                      {/* The second action beside the amber one, so an outline (OD-2); the bin says what it does. */}
+                      {/* Both outline: the queue draws them on every request (VI-060). The bin says what Approve does. */}
                       <Button
                         label="Approve"
                         variant="outline"
@@ -286,6 +286,7 @@ export default function CommunityDeletionReviewScreen() {
 
                       <Button
                         label="Keep it open"
+                        variant="outline"
                         size="sm"
                         fullWidth={false}
                         className="flex-1"

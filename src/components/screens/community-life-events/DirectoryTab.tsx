@@ -126,11 +126,12 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
                 </View>
               </View>
 
-              {/* Follow Action */}
+              {/* Follow is outline, as on every row of a list (VI-060); Following is
+                  neutral, as FollowButton draws it, so the two still differ. */}
               <Button
                 label={isFollowing ? 'Following' : 'Follow'}
                 icon={isFollowing ? undefined : 'add'}
-                variant={isFollowing ? 'outline' : 'primary'}
+                variant={isFollowing ? 'neutral' : 'outline'}
                 size="sm"
                 fullWidth={false}
                 onPress={() => handleSaveToggle(org.organizationId, 'Organization')}

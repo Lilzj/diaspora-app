@@ -19,7 +19,9 @@
  *
  * A list's card also drew a primary `Button` on every row: View details on every
  * home, Apply on every job, Continue on every draft, Redeem on every reward. They
- * are outline (VI-060); the screen keeps its one primary action.
+ * are outline (VI-060); the screen keeps its one primary action. That is held for
+ * every list in the app by `list-rows-one-primary.test.ts`, which replaced the
+ * narrower check that was here.
  *
  * What is left is named below with its reason: progress, money and the wallet
  * card (whose colours are the owner's decision, VI-076 and VI-078), the map's own
@@ -32,7 +34,6 @@ import { blankComments, withoutComments } from '@/lib/__tests__/support/source-t
 // `@types/node` is not a dependency of this app, so these come through
 // `require`, as in the other source-reading tests.
 /* eslint-disable @typescript-eslint/no-require-imports */
-const ts = require('typescript') as typeof import('typescript');
 const fs = require('fs') as {
   existsSync: (p: string) => boolean;
   readFileSync: (p: string, enc: string) => string;
@@ -47,11 +48,7 @@ const at = (...parts: string[]) => path.join(SRC, ...parts);
 const name = (file: string) => path.relative(SRC, file).replace(/\\/g, '/');
 const read = (file: string) => fs.readFileSync(at(file), 'utf8');
 
-/**
- * What an area guard already reads, the guard, and the words it names it by. Wave
- * 3i's guard was not on master when this was written: until its PR merges, its
- * folders are read by no guard, and this one leaves them to it.
- */
+/** What an area guard already reads, the guard, and the words it names it by. */
 const AREA_READ: { path: string; guard: string; names: string }[] = [
   { path: 'components/automation', guard: 'automation-amber', names: "'components', 'automation'" },
   ...['screens/discover', 'conversation', 'guides', 'knowledge'].map((dir) => ({
@@ -84,9 +81,6 @@ const AREA_READ: { path: string; guard: string; names: string }[] = [
   })),
   { path: 'components/financial/SubjectPayment.tsx', guard: 'jobs-housing-maps-amber', names: "'SubjectPayment.tsx'" },
 ];
-
-/** A guard whose PR had not merged when this was written. */
-const PENDING = new Set(['jobs-housing-maps-amber']);
 
 const readByAnArea = (file: string) =>
   AREA_READ.some((entry) => file === entry.path || file.startsWith(`${entry.path}/`));
@@ -211,12 +205,7 @@ describe('amber in the shared components', () => {
 
   it.each(AREA_READ.map((entry) => [entry.path, entry] as const))('leaves %s to the guard that reads it', (_path, entry) => {
     expect(fs.existsSync(at(entry.path))).toBe(true);
-    const guard = at('app', '__tests__', `${entry.guard}.test.ts`);
-    if (fs.existsSync(guard)) {
-      expect(fs.readFileSync(guard, 'utf8')).toContain(entry.names);
-    } else {
-      expect(PENDING.has(entry.guard)).toBe(true);
-    }
+    expect(fs.readFileSync(at('app', '__tests__', `${entry.guard}.test.ts`), 'utf8')).toContain(entry.names);
   });
 
   it('knows amber however it is written', () => {
@@ -247,90 +236,6 @@ describe('amber in the shared components', () => {
       expect(LINES.some(({ file, text }) => file === entry.file && text.includes(entry.match))).toBe(true);
     }
   );
-});
-
-/** Each `<Button>` that draws the primary variant (no `variant`, or "primary"), and whether a list draws it per row. */
-function primaryButtons(source: string): { label: string; line: number; inRow: boolean }[] {
-  const file = ts.createSourceFile('component.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const found: { label: string; line: number; inRow: boolean }[] = [];
-  const isPrimary = (value: import('typescript').JsxAttributeValue | undefined) => {
-    const literal = value && ts.isJsxExpression(value) ? value.expression : value;
-    return Boolean(literal && ts.isStringLiteral(literal) && literal.text === 'primary');
-  };
-  const visit = (node: import('typescript').Node, inRow: boolean): void => {
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'map') {
-      // What `.map` draws, it draws once per row.
-      visit(node.expression, inRow);
-      node.arguments.forEach((argument) => visit(argument, true));
-      return;
-    }
-    if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText(file) === 'Button') {
-      const attribute = (wanted: string) =>
-        node.attributes.properties.find(
-          (property): property is import('typescript').JsxAttribute =>
-            ts.isJsxAttribute(property) && property.name.getText(file) === wanted
-        );
-      const variant = attribute('variant');
-      if (!variant || isPrimary(variant.initializer)) {
-        found.push({
-          label: attribute('label')?.initializer?.getText(file) ?? '',
-          line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1,
-          inRow,
-        });
-      }
-    }
-    ts.forEachChild(node, (child) => visit(child, inRow));
-  };
-  visit(file, false);
-  return found;
-}
-
-/** Cards a list draws once per row, and the primary action each may still show. */
-const ROW_CARDS: [string, string[]][] = [
-  ['components/HousingCard.tsx', []],
-  ['components/JobCard.tsx', []],
-  ['components/ProviderCard.tsx', []],
-  // Renaming a draft opens a field and its Save on that one card.
-  ['components/creator/DraftCard.tsx', ['"Save"']],
-  ['components/creator-economy/EconomyPanels.tsx', []],
-  ['components/creator-economy/ProgrammeCards.tsx', []],
-];
-
-describe('one primary action, not one per row (OD-2, VI-060)', () => {
-  it('knows a primary Button, and whether it is drawn per row', () => {
-    expect(primaryButtons('<View>{rows.map((row) => <Button label="Go" onPress={() => go(row)} />)}</View>')).toEqual([
-      { label: '"Go"', line: 1, inRow: true },
-    ]);
-    expect(primaryButtons('<Button label="Pay" variant="primary" />')).toEqual([{ label: '"Pay"', line: 1, inRow: false }]);
-    expect(primaryButtons('<View>{rows.map(() => <Button label="Go" variant="outline" />)}</View>')).toEqual([]);
-    // A row that is the one primary when a condition says so (EmptyState's steps).
-    expect(primaryButtons('<View>{steps.map((s) => <Button label="Go" variant={s.primary ? "primary" : "outline"} />)}</View>')).toEqual([]);
-  });
-
-  it('reads the primary actions it allows', () => {
-    // A reader that found no Button would pass the checks below.
-    const files = AREA.filter((file) => primaryButtons(fs.readFileSync(file, 'utf8')).length > 0).map(name);
-    expect(files).toEqual(
-      expect.arrayContaining(['components/forms/WizardFooter.tsx', 'components/creator/sections/WorkspaceSection.tsx'])
-    );
-  });
-
-  it('draws no primary action in the rows of a list', () => {
-    const perRow = AREA.flatMap((file) =>
-      primaryButtons(fs.readFileSync(file, 'utf8'))
-        .filter(({ inRow }) => inRow)
-        .map(({ label, line }) => `${name(file)}:${line} ${label}`)
-    );
-    expect(perRow).toEqual([]);
-  });
-
-  it.each(ROW_CARDS)('a card a list draws per row offers no primary action: %s', (file, allowed) => {
-    expect(
-      primaryButtons(read(file))
-        .map(({ label }) => label)
-        .filter((label) => !allowed.includes(label))
-    ).toEqual([]);
-  });
 });
 
 describe('a reputation level (Wave 3a)', () => {

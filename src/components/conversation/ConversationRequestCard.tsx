@@ -91,9 +91,11 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
           >
             <Text className="text-xs font-bold text-content-tertiary">Decline</Text>
           </TouchableOpacity>
+          {/* Outline: the requests list draws it on every card (VI-060). */}
           <Button
             label="Accept"
             icon="checkmark"
+            variant="outline"
             size="sm"
             fullWidth={false}
             className="flex-[2] m-1"
