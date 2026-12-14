@@ -19,7 +19,7 @@ export function ReviewCard({ reviewerName, reviewerAvatar, rating, body, date }:
           {reviewerAvatar ? (
             <Image source={{ uri: reviewerAvatar }} className="w-10 h-10 rounded-full" />
           ) : (
-            <Text className="text-primary-500 font-bold">{reviewerName.charAt(0)}</Text>
+            <Text className="text-content-secondary font-bold">{reviewerName.charAt(0)}</Text>
           )}
         </View>
         <View className="flex-1">

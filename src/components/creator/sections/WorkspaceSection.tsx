@@ -540,9 +540,11 @@ function WorkspaceSectionHeader({
                   Saved {new Date(draft.savedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                 </Text>
               ) : null}
+              {/* Outline: one per draft, beside "New guide", the section's one primary (OD-2, VI-060). */}
               <View className="flex-row mt-3">
                 <Button
                   label="Continue"
+                  variant="outline"
                   onPress={() => router.push(draft.route as never)}
                   size="sm"
                   fullWidth={false}

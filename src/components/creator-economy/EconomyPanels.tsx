@@ -279,9 +279,12 @@ export function RewardCard({
           {formatPoints(reward.pointsCost)}
         </Text>
 
+        {/* Outline: a card per reward, so a primary put an amber fill on every reward
+            the points could buy, as milestones' Claim did (OD-2, VI-060). */}
         {onRedeem ? (
           <Button
             label={reward.state === 'Redeemed' ? 'Redeemed' : 'Redeem'}
+            variant="outline"
             accessibilityLabel={
               enabled
                 ? `Redeem ${reward.title}`

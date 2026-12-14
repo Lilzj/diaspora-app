@@ -21,7 +21,7 @@
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Icon } from '@/components/Icon';
-import { useTheme } from '@/design-system';
+import { useSchemeColours, useTheme } from '@/design-system';
 import { AmountDisplay } from './AmountDisplay';
 import { describeMoney, formatMoney, isZero } from '@/lib/domain/money';
 import { describePaymentMethod } from '@/lib/domain/financial-status';
@@ -209,13 +209,20 @@ export function PaymentConfirmButton({
   destructive,
 }: ConfirmButtonProps) {
   const { tokens } = useTheme();
+  const colours = useSchemeColours();
   const isDisabled = Boolean(disabled) || isSubmitting;
 
-  const background = destructive
-    ? tokens.color.error.default
-    : isDisabled
-      ? tokens.color.neutral[200]
+  // What `Button` draws (Wave 2a): near-black on amber, where white was 2.32:1 (OD-1,
+  // VI-004), and its one disabled look (VI-008). "Sending…" was white on the pale
+  // disabled fill, so it all but vanished. The button keeps its own layout because
+  // `Button` cuts its label to one line, and a plan change's label carries the
+  // plan's name and the amount.
+  const background = isDisabled
+    ? colours.subtle
+    : destructive
+      ? tokens.color.error.default
       : tokens.color.primary[500];
+  const foreground = isDisabled ? colours['content-muted'] : destructive ? fixedColours.white : colours['on-primary'];
 
   const spoken = isSubmitting
     ? 'Sending your payment. Please wait.'
@@ -239,16 +246,13 @@ export function PaymentConfirmButton({
       >
         {isSubmitting ? (
           <>
-            <ActivityIndicator size="small" color={fixedColours.white} />
-            <Text className="text-white text-sm font-bold tracking-tight ml-2.5">
+            <ActivityIndicator size="small" color={foreground} />
+            <Text style={{ color: foreground }} className="text-sm font-bold tracking-tight ml-2.5">
               Sending…
             </Text>
           </>
         ) : (
-          <Text
-            style={{ color: isDisabled ? tokens.color.text.disabled : fixedColours.white }}
-            className="text-sm font-bold tracking-tight"
-          >
+          <Text style={{ color: foreground }} className="text-sm font-bold tracking-tight">
             {/*
               `formatMoney` here, not `describeMoney`. The two are deliberately
               different: the visible label is "£45.00" and the spoken one is

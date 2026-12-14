@@ -297,8 +297,10 @@ export function PromotionField({
           className="flex-1"
         />
 
+        {/* Outline: the payment's own button is the screen's one primary action (OD-2). */}
         <Button
           label="Apply"
+          variant="outline"
           fullWidth={false}
           onPress={onApply}
           disabled={value.trim().length === 0}

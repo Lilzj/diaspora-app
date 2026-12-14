@@ -127,7 +127,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
         <View className="p-4 border-t border-faint bg-surface-card">
           <View className="flex-row justify-between items-start mb-2">
             <View className="flex-1 pr-3">
-              <Text className="text-xs font-bold text-primary-500 uppercase tracking-widest">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
                 {selectedPin.category}
               </Text>
               <Text className="text-sm font-bold text-content-primary leading-snug mt-0.5" numberOfLines={1}>

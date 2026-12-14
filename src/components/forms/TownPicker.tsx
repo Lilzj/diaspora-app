@@ -148,7 +148,8 @@ export function TownPicker({
                 accessibilityRole="button"
                 className="px-3 py-3 rounded-xl"
               >
-                <Text className="text-sm font-semibold text-primary-600">Use “{typed}”</Text>
+                {/* An option like the towns above it, in their colour (Wave 3). */}
+                <Text className="text-sm font-semibold text-content-primary">Use “{typed}”</Text>
                 <Text className="text-[11px] text-content-muted">
                   It will be saved as you typed it.
                 </Text>

@@ -64,7 +64,7 @@ export const OrganizationSwitcher: React.FC = () => {
       <Card className="mb-6">
         <Text className="text-sm font-bold text-content-primary">Your organisations could not be loaded</Text>
         <TouchableOpacity onPress={refetch} className="mt-2" accessibilityRole="button">
-          <Text className="text-sm font-bold text-primary-500">Try again</Text>
+          <Text className="text-sm font-bold text-content-secondary">Try again</Text>
         </TouchableOpacity>
       </Card>
     );
@@ -108,8 +108,10 @@ export const OrganizationSwitcher: React.FC = () => {
               <Text className="text-xs font-semibold text-content-muted mt-0.5">Your role: {org.role}</Text>
             </View>
           </View>
+          {/* Outline: one per organisation, so a primary put an amber fill on every row (OD-2, VI-060). */}
           <Button
             label={tabOf(org.role) === 'member' ? 'Open organisation' : 'Manage organisation'}
+            variant="outline"
             accessibilityLabel={`Open ${org.name}`}
             onPress={() => router.push(`/community-life/org/${encodeURIComponent(org.organizationId)}` as never)}
             className="mt-3"

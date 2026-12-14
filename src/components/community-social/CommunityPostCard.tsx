@@ -137,7 +137,7 @@ export function CommunityPostCard({
           {post.isPinned ? (
             <View className="flex-row items-center gap-1 ml-2">
               <Icon name="pin-outline" size="xs" tone="primary" />
-              <Text className="text-[11px] font-bold text-primary-500">PINNED</Text>
+              <Text className="text-[11px] font-bold text-content-secondary">PINNED</Text>
             </View>
           ) : null}
         </View>

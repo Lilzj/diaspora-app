@@ -212,11 +212,13 @@ export function LockedFeature({
                 accessibilityRole="button"
                 accessibilityLabel="Compare all the plans"
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                className="items-center justify-center mt-3"
+                className="flex-row items-center justify-center mt-3"
               >
-                <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+                {/* An "open" link is neutral with ListRow's chevron (Wave 3). */}
+                <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
                   Compare all plans
                 </Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             ) : null}
           </>

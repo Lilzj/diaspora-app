@@ -192,7 +192,8 @@ export function ShowOlderInvoices({ isLoadingMore, onPress }: { isLoadingMore: b
         style={{ borderTopColor: tokens.color.border.default, borderTopWidth: 1 }}
         className="px-4 py-3.5 items-center"
       >
-        <Text style={{ color: tokens.color.primary[600] }} className="text-sm font-bold">
+        {/* An action in place is neutral; amber is the one primary action's (OD-2, Wave 3). */}
+        <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-bold">
           {isLoadingMore ? 'Loading…' : 'Show older invoices'}
         </Text>
       </TouchableOpacity>

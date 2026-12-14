@@ -14,6 +14,7 @@ import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { Card } from '@/components/Card';
+import { Icon } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter } from '@/components/layout/gutter';
 
@@ -52,11 +53,13 @@ export function CommunityEventsSection({
           <Text accessibilityRole="header" style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
             Events
           </Text>
+          {/* An "open" link is neutral with ListRow's chevron (Wave 3). */}
           {onSeeAll && events.length > 0 ? (
-            <TouchableOpacity accessibilityRole="button" onPress={onSeeAll}>
-              <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+            <TouchableOpacity accessibilityRole="button" onPress={onSeeAll} className="flex-row items-center">
+              <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
                 See all
               </Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -70,7 +73,7 @@ export function CommunityEventsSection({
             This community’s events could not be loaded. That is not the same as there being none.
           </Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => void refetch()} className="mt-2">
-            <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+            <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
               Try again
             </Text>
           </TouchableOpacity>

@@ -55,16 +55,17 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     });
   }
 
-  // 2. Reputation Levels
+  // 2. Reputation Levels. Neutral, as `ReputationBadge` draws every level: a level is
+  // not an outcome, and amber is the one primary action's (OD-2). Community Expert
+  // was amber and Trusted Contributor info blue (Wave 3).
   if (profile.reputationLevel === 'CommunityExpert' || profile.reputationLevel === 'CommunityAmbassador') {
     badges.push({
       id: 'community_expert',
       label: 'Community Expert',
       icon: 'star-outline',
-      // The label is amber, which no new icon may be (OD-2).
-      iconTone: 'primary',
-      bgColor: 'bg-surface-muted', // Amber light tint
-      textColor: 'text-primary-600',
+      iconTone: 'secondary',
+      bgColor: 'bg-surface-muted',
+      textColor: 'text-content-secondary',
       borderColor: 'border-subtle'
     });
   } else if (profile.reputationLevel === 'TrustedContributor') {
@@ -72,9 +73,9 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
       id: 'trusted_contributor',
       label: 'Trusted Contributor',
       icon: 'ribbon-outline',
-      iconTone: 'info',
-      bgColor: 'bg-surface-muted', // Info blue light tint
-      textColor: 'text-info-default',
+      iconTone: 'secondary',
+      bgColor: 'bg-surface-muted',
+      textColor: 'text-content-secondary',
       borderColor: 'border-subtle'
     });
   }
