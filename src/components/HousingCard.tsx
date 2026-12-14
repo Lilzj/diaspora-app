@@ -237,7 +237,9 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             >
               <Icon name="share-outline" size="xs" tone="primary" />
             </TouchableOpacity>
-            <Button label="View details" size="sm" fullWidth={false} onPress={handlePress} />
+            {/* Outline: a card is drawn once per row, so a primary here put an amber fill on
+                every home in the list (OD-2). */}
+            <Button label="View details" variant="outline" size="sm" fullWidth={false} onPress={handlePress} />
           </View>
         </View>
       </View>

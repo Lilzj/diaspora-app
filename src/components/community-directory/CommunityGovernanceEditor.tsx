@@ -451,7 +451,8 @@ export function CommunityGovernanceComposer({
           style={{ borderColor: tokens.color.border.default }}
           className="flex-1 rounded-xl border border-dashed py-2.5 items-center mr-2"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+          {/* Actions in place are neutral; amber is the one primary action's (OD-2, Wave 3). */}
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
             Add a rule
           </Text>
         </TouchableOpacity>
@@ -466,7 +467,7 @@ export function CommunityGovernanceComposer({
           style={{ borderColor: tokens.color.border.default }}
           className="flex-1 rounded-xl border border-dashed py-2.5 items-center"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+          <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
             Post a notice
           </Text>
         </TouchableOpacity>

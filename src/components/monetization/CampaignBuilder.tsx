@@ -42,7 +42,6 @@ import type {
   TargetingOption,
   TargetingOptions,
 } from '@/types/monetization-gaps';
-import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -628,11 +627,13 @@ export function CampaignCreativePreview({
         {creative.body.length > 0 ? creative.body : 'Your description appears here.'}
       </Text>
 
+      {/* The advert's button, drawn as an outline: an advert sits on someone else's screen,
+          where amber is that screen's one primary action (OD-2). It was white on amber, 2.32:1. */}
       <View
-        style={{ backgroundColor: tokens.color.primary[500] }}
-        className="self-start rounded-full px-4 py-2 mt-3"
+        style={{ borderColor: tokens.color.border.default }}
+        className="self-start rounded-full border px-4 py-2 mt-3"
       >
-        <Text style={{ color: fixedColours.white }} className="text-xs font-bold">
+        <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
           {creative.callToActionLabel.length > 0 ? creative.callToActionLabel : 'Find out more'}
         </Text>
       </View>

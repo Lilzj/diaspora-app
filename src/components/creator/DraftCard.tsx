@@ -131,10 +131,12 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
         </View>
       </View>
 
-      {/* Actions */}
+      {/* Actions. Outline: a card per draft, so a primary put an amber fill on every
+          row (OD-2, VI-060). */}
       <View className="flex-row justify-between items-center pt-2.5 border-t border-faint">
         <Button
           label="Continue draft"
+          variant="outline"
           icon="arrow-forward"
           iconPosition="trailing"
           onPress={handleResume}

@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/design-system';
 import type { CommunityContentDomain } from '@/lib/api/community-directory-api';
 import type { CommunityAssociation, CommunityUnavailableReason } from '@/types/community-directory';
@@ -53,6 +53,7 @@ import { CommunityUnavailablePanel } from './CommunityStatePanels';
 import { CommunityBadge } from './CommunityIdentity';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { Card } from '@/components/Card';
+import { Icon } from '@/components/Icon';
 
 /** What a member calls each section. Used in headings and in the §74 copy. */
 export const DOMAIN_LABELS: Record<CommunityContentDomain, { title: string; subject: string }> = {
@@ -284,16 +285,19 @@ export function CommunityContentSection({
             {DOMAIN_LABELS[domain].title}
           </Text>
 
+          {/* An "open" link is neutral with ListRow's chevron, as Home's rails draw it (Wave 3). */}
           {onSeeAll && items.length > 0 ? (
-            <Text
+            <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel={`See all ${DOMAIN_LABELS[domain].subject}`}
               onPress={onSeeAll}
-              style={{ color: tokens.color.primary[600] }}
-              className="text-[11px] font-bold"
+              className="flex-row items-center"
             >
-              See all
-            </Text>
+              <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
+                See all
+              </Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
+            </TouchableOpacity>
           ) : null}
         </View>
       ) : null}

@@ -220,7 +220,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
             <View className="flex-row items-center flex-1 pr-3">
               <Text className="text-2xl mr-3">{activeLocation.flag}</Text>
               <View className="flex-1">
-                <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">Active Discovery Location</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">Active Discovery Location</Text>
                 <Text className="text-base font-bold text-content-primary mt-0.5 leading-snug">
                   {locationLabel(activeLocation)}
                 </Text>
@@ -352,7 +352,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                       has been forgotten.
                     </Text>
                     <TouchableOpacity onPress={savedPlaces.refetch} className="mt-2">
-                      <Text className="text-xs font-bold text-primary-600 uppercase">Try again</Text>
+                      <Text className="text-xs font-bold text-content-secondary uppercase">Try again</Text>
                     </TouchableOpacity>
                   </View>
                 ) : null}
@@ -428,7 +428,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                     <View className="flex-row items-center justify-between mb-3.5">
                       <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Recent Searches</Text>
                       <TouchableOpacity onPress={store.clearRecentLocations} className="p-1">
-                        <Text className="text-xs font-bold text-primary-500">Clear all</Text>
+                        <Text className="text-xs font-bold text-content-secondary">Clear all</Text>
                       </TouchableOpacity>
                     </View>
 

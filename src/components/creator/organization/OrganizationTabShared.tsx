@@ -172,7 +172,8 @@ export function TabHeading({
           onPress={onAction}
           accessibilityRole="button"
           accessibilityLabel={action}
-          style={{ color: tokens.color.text.brand }}
+          // A section's action in place is neutral, not brand text (Wave 3).
+          style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-bold uppercase tracking-tight"
         >
           {action}

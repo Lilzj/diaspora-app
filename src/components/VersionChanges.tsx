@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Card } from '@/components/Card';
+import { Icon } from '@/components/Icon';
 
 interface VersionChangesProps {
   versionNumber: number;
@@ -43,8 +44,10 @@ export function VersionChanges({
       ))}
 
       {onViewAllVersions && (
-        <TouchableOpacity onPress={onViewAllVersions} className="mt-2">
-          <Text className="text-xs text-primary-500 font-medium">View all versions</Text>
+        <TouchableOpacity onPress={onViewAllVersions} accessibilityRole="button" className="mt-2 flex-row items-center">
+          {/* An "open" link is neutral with ListRow's chevron (Wave 3). */}
+          <Text className="text-xs text-content-secondary font-medium">View all versions</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </TouchableOpacity>
       )}
     </Card>

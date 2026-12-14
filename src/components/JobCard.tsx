@@ -315,9 +315,12 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
             <Icon name="share-outline" size="xs" tone="primary" />
           </TouchableOpacity>
           {/* "Quick Apply" promised a one-tap application this card cannot
-              make. It opens the posting, where the wired apply lives. */}
+              make. It opens the posting, where the wired apply lives. Outline:
+              the card is drawn once per row, and a primary put an amber fill on
+              every job in the list (OD-2). */}
           <Button
             label={actionLabel}
+            variant="outline"
             size="sm"
             fullWidth={false}
             onPress={handleQuickApply}

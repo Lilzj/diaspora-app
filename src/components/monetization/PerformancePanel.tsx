@@ -240,7 +240,9 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
           <View key={point.date} className="flex-1 justify-end" style={{ minWidth: 4 }}>
             <View
               style={{
-                backgroundColor: tokens.color.primary[500],
+                // A chart's series colour, as the analytics charts draw theirs: amber is
+                // the one primary action's (OD-2, Wave 3).
+                backgroundColor: tokens.color.chart.series[0],
                 // A floor of 2 points so a zero day is visibly a zero day rather
                 // than an absent one.
                 height: Math.max(2, (point.impressions / peak) * 72),
