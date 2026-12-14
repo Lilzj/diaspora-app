@@ -67,9 +67,9 @@ import { View, Text } from 'react-native';
 import { router } from 'expo-router';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Button } from '@/components/Button';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
 
 /** One plain statement of fact about what is visible today. */
@@ -122,45 +122,40 @@ export default function PrivacySettingsScreen() {
           />
         </Card>
 
-        <Card padding="lg" className="mb-5">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
-            What you can control
-          </Text>
-          <Text className="text-[11px] text-content-muted leading-relaxed mb-4">
-            These three are real and reach the server. Everything above is a description of current behaviour, not a setting.
-          </Text>
-          <Button label="Notification settings" onPress={() => router.push('/settings/notifications')} />
+        {/*
+          Rows that open other screens, as Settings draws them. "Notification settings"
+          was this screen's one amber button, so the screen's primary action was a way
+          off it (VI-049).
 
-          {/*
-            The two subject rights, on the screen a member reaches by looking for "privacy".
-            They are also in Settings under "Your data" — deliberately in both places, because
-            somebody looking for how to leave will look under Privacy, and somebody looking for
-            their data will look under Settings, and neither should have to guess.
-          */}
-          <Card
-            variant="inset"
-            padding="none"
-            className="py-3 items-center justify-center mt-3"
+          The two subject rights, on the screen a member reaches by looking for "privacy".
+          They are also in Settings under "Your data" — deliberately in both places, because
+          somebody looking for how to leave will look under Privacy, and somebody looking for
+          their data will look under Settings, and neither should have to guess.
+        */}
+        <ListGroup title="What you can control" className="mb-2">
+          <ListRow
+            icon="notifications-outline"
+            title="Notifications"
+            subtitle="What Diaspora may contact you about"
+            onPress={() => router.push('/settings/notifications')}
+          />
+          <ListRow
+            icon="download-outline"
+            title="Download my data"
+            subtitle="Everything you gave Diaspora, to keep or take elsewhere"
             onPress={() => router.push('/settings/data-export')}
-            accessibilityRole="button"
-            accessibilityLabel="Download my data"
-          >
-            <Text className="text-content-primary font-bold text-xs uppercase tracking-wider">
-              Download my data
-            </Text>
-          </Card>
-
-          <Card
-            variant="inset"
-            padding="none"
-            className="py-3 items-center justify-center mt-3"
+          />
+          <ListRow
+            icon="trash-outline"
+            title="Delete my account"
+            subtitle="Permanently remove your account and everything that names you"
+            variant="danger"
             onPress={() => router.push('/settings/delete-account')}
-            accessibilityRole="button"
-            accessibilityLabel="Delete my account"
-          >
-            <Text className="text-error-default font-bold text-xs uppercase tracking-wider">Delete my account</Text>
-          </Card>
-        </Card>
+          />
+        </ListGroup>
+        <Text className="text-[11px] text-content-muted leading-relaxed mb-5 px-1">
+          These three are real and reach the server. Everything above is a description of current behaviour, not a setting.
+        </Text>
 
         <Text className="text-[11px] text-content-faint leading-relaxed mb-10 px-1">
           If you need something hidden that you cannot hide here, contact support before posting it. Diaspora would rather tell you what it cannot do than let you find out afterwards.

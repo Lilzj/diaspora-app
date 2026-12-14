@@ -6,11 +6,14 @@
 // open can see exactly which of the sixteen capabilities they are looking at
 // and what contract would close it.
 //
-// Development only, and gated on the same switch as everything else: a release
-// build renders the "not available" state rather than a list of things the
-// platform cannot do. It is reachable from the dashboard's own gap notice and
-// by deep link; it is deliberately not in any navigation, because it is a tool
-// for the team rather than a feature for a member.
+// Development only, and gated on the same switch as everything else. It is
+// reachable by deep link; it is deliberately not in any navigation, because it
+// is a tool for the team rather than a feature for a member.
+//
+// The "not available" state a release build was meant to draw named the
+// `profile` gap, which is connected, so it drew nothing: a member saw this
+// header, "18 creator capabilities with no contract behind them", and no more
+// (VI-047). A release build now draws `DevelopmentOnlyScreen`.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
@@ -26,6 +29,7 @@ import {
 } from '@/config/creator-gaps';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { DevelopmentOnlyScreen } from '@/components/DevelopmentOnlyScreen';
 
 const PRIORITY_TONE: Record<CreatorGapPriority, 'error' | 'warning' | 'info' | 'neutral'> = {
   critical: 'error',
@@ -44,6 +48,8 @@ export default function CreatorGapRegisterScreen() {
     for (const gap of gaps) map[gap.priority] = (map[gap.priority] ?? 0) + 1;
     return map;
   }, [gaps]);
+
+  if (!areCreatorGapsEnabled()) return <DevelopmentOnlyScreen />;
 
   return (
     <CreatorScreen

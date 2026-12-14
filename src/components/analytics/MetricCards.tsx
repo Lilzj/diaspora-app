@@ -36,7 +36,7 @@ import { useTheme } from '@/design-system';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useAnalyticsDefinitions } from '@/hooks/analytics';
 import { ANALYTICS_DEFINITIONS } from '@/lib/analytics/definitions';
-import { deltaView, describeMetric, formatMetricValue } from '@/lib/analytics/format';
+import { describeMetric, formatMetricValue, metricDeltaView } from '@/lib/analytics/format';
 import { COMPARISON_LABELS } from '@/lib/analytics/time-range';
 import type { AnalyticsDefinition, AnalyticsMetric } from '@/types/analytics';
 import { MetricProvenance, SuppressedValue } from './AnalyticsNotices';
@@ -54,7 +54,8 @@ export function ComparisonPill({
   compact?: boolean;
 }) {
   const { tokens } = useTheme();
-  const delta = deltaView(metric.comparison, metric.higherIsBetter);
+  // None beside a 0: the "↓ −100%" every tile of a quiet account drew (VI-058).
+  const delta = metricDeltaView(metric);
 
   if (!delta) return null;
 

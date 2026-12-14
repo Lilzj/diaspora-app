@@ -10,6 +10,9 @@ import { sentenceScope, sentenceFromParams } from '@/lib/platform/search-sentenc
 import type { SentenceSearch } from '@/lib/platform/search-place';
 import { priceFilterCurrency } from '@/lib/platform/discover-filters';
 import { useLocationStore, getActiveLocation } from '@/store/location';
+import { useExploreStore } from '@/store/explore';
+import { getTourConfig } from '@/config/featureRegistry';
+import { placeOf } from '@/components/explore/tour-place';
 import { type DiscoverTab, isDiscoverTab } from '@/components/screens/discover/tabs';
 
 export function useDiscoverSearch() {
@@ -66,6 +69,28 @@ export function useDiscoverSearch() {
       setSearchQuery(params.query);
     }
   }, [params.tab, params.query]);
+
+  // The tab on show, for the guided tours, which cannot read it from the route:
+  // a tour written for Housing is not drawn over Marketplace (VI-083).
+  const setScreenTab = useExploreStore((state) => state.setScreenTab);
+  useEffect(() => {
+    setScreenTab({ path: '/discover', tab: activeTab });
+  }, [activeTab, setScreenTab]);
+  useEffect(() => () => setScreenTab(null), [setScreenTab]);
+
+  // And a tour written for one tab opens it when it starts. Its entry route
+  // names the tab, but a `tab` equal to the route's last one changes nothing
+  // above, so a member who had moved to another tab would see no tour at all.
+  useEffect(
+    () =>
+      useExploreStore.subscribe((state, previous) => {
+        if (!state.activeTour || state.activeTour === previous.activeTour) return;
+        const entry = getTourConfig(state.activeTour)?.entryRoute;
+        const place = entry ? placeOf(entry) : null;
+        if (place?.path === '/discover' && place.tab && isDiscoverTab(place.tab)) setActiveTab(place.tab);
+      }),
+    []
+  );
 
   // Job specific filters state
   const [selectedJobType, setSelectedJobType] = useState<string | null>(null);

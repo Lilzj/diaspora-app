@@ -133,9 +133,16 @@ export default function RegisterScreen() {
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
-            className="mb-4"
           />
+          {/* Under the field it is about (VI-034). It sat under the referral code and
+              said this was for signing in "if you ever lose access to your phone
+              number": signing in has been by email and password alone since October. */}
+          <Text className="text-xs text-content-muted mt-1 mb-4">
+            You will sign in with this email and your password.
+          </Text>
 
+          {/* The server's word on the password is the field's own error, under it,
+              not under the referral code (VI-034). */}
           <Input
             label="Password"
             placeholder="Your password"
@@ -148,10 +155,12 @@ export default function RegisterScreen() {
             autoCapitalize="none"
             autoComplete="new-password"
             textContentType="newPassword"
-            className="mb-4"
+            error={passwordError ?? undefined}
           />
           <PasswordRequirements password={password} />
 
+          {/* Room after the checklist, as the other password screens leave it: the
+              next label sat on its last line (VI-034). */}
           <Input
             label="Referral code (optional)"
             placeholder="From the member who invited you"
@@ -160,17 +169,8 @@ export default function RegisterScreen() {
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={REFERRAL_CODE_MAX_LENGTH}
-            className="mb-4"
+            className="mt-5 mb-4"
           />
-          {passwordError ? (
-            <Text accessibilityRole="alert" className="text-sm font-semibold text-error-default mt-2">
-              {passwordError}
-            </Text>
-          ) : null}
-
-          <Text className="text-xs text-content-faint mt-3 mb-2">
-            You will use this to sign in if you ever lose access to your phone number.
-          </Text>
 
           {/* Interactive Terms & Privacy Links */}
           <View className="mt-4">

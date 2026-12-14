@@ -15,6 +15,7 @@ import { router, usePathname } from 'expo-router';
 import { useExploreStore, ElementLayout } from '@/store/explore';
 import { getTourConfig } from '@/config/featureRegistry';
 import { CoachMark } from './CoachMark';
+import { isAtPlace, stepPlace } from './tour-place';
 import { palettes } from '@/design-system/tokens';
 
 /**
@@ -103,15 +104,50 @@ export const TourSpotlight: React.FC<{
 };
 
 /**
+ * The step to draw now, or none.
+ *
+ * ── The tour used to follow the member around the whole application ────────
+ *
+ * The overlay rendered on `activeTour` alone. `TourNavigator` pushes each
+ * step's route, but nothing compared the route the member is *actually* on to
+ * the one the step describes — so a member who navigated themselves (back
+ * button, a tab, a deep link) kept the overlay.
+ *
+ * Observed on a release build: the Jobs tour, started on Discover, sat on top
+ * of the Wallet spotlighting the balance card, and on top of Withdraw where it
+ * covered the sentence "Withdrawals are not available yet" — the one thing
+ * that screen exists to say. It still read "STEP 1 OF 3 — Filter Openings".
+ * The member's only escape was to find "Skip Tour" (UAT-128).
+ *
+ * The fix compared only a step's own `route`, and most steps have none, the
+ * Jobs tour's included, so it still followed the member. A step is now drawn
+ * only at its place (`tour-place.ts`): its path, and on Discover its tab, or the
+ * Housing tour's words sat over Marketplace (VI-083). The tour is not ended: a
+ * member who wanders off and comes back picks it up where they left it, which
+ * is kinder than discarding their progress for a mistaken tap.
+ */
+function useShownStep() {
+  // Where the member actually is, which is not necessarily where the tour thinks.
+  const pathname = usePathname();
+  const activeTour = useExploreStore((state) => state.activeTour);
+  const currentStepIndex = useExploreStore((state) => state.currentStepIndex);
+  const screenTab = useExploreStore((state) => state.screenTab);
+
+  if (!activeTour) return null;
+  const tourConfig = getTourConfig(activeTour);
+  const step = tourConfig?.steps[currentStepIndex];
+  if (!tourConfig || !step) return null;
+  if (!isAtPlace(stepPlace(tourConfig, currentStepIndex), pathname, screenTab)) return null;
+  return { tourConfig, step, currentStepIndex };
+}
+
+/**
  * Fullscreen Tour overlay layout.
  * Draws four blocking overlays surrounding the target element's coordinates,
  * keeping the spotlight area clear and tapable.
  */
 const TourOverlay: React.FC = () => {
-  // Where the member actually is, which is not necessarily where the tour thinks.
-  const pathname = usePathname();
-  const activeTour = useExploreStore((state) => state.activeTour);
-  const currentStepIndex = useExploreStore((state) => state.currentStepIndex);
+  const shown = useShownStep();
   const registeredElements = useExploreStore((state) => state.registeredElements);
   const skipTour = useExploreStore((state) => state.skipTour);
 
@@ -135,31 +171,8 @@ const TourOverlay: React.FC = () => {
     return () => subscription.remove();
   }, []);
 
-  if (!activeTour) return null;
-
-  const tourConfig = getTourConfig(activeTour);
-  if (!tourConfig) return null;
-
-  const step = tourConfig.steps[currentStepIndex];
-  if (!step) return null;
-
-  // ── The tour used to follow the member around the whole application ────────
-  //
-  // This component rendered on `activeTour` alone. `TourNavigator` pushes each
-  // step's route, but nothing compared the route the member is *actually* on to
-  // the one the step describes — so a member who navigated themselves (back
-  // button, a tab, a deep link) kept the overlay.
-  //
-  // Observed on a release build: the Jobs tour, started on Discover, sat on top
-  // of the Wallet spotlighting the balance card, and on top of Withdraw where it
-  // covered the sentence "Withdrawals are not available yet" — the one thing
-  // that screen exists to say. It still read "STEP 1 OF 3 — Filter Openings".
-  // The member's only escape was to find "Skip Tour" (UAT-128).
-  //
-  // The overlay now renders only where its step belongs. The tour is not ended:
-  // a member who wanders off and comes back picks it up where they left it,
-  // which is kinder than discarding their progress for a mistaken tap.
-  if (step.route && pathname && !pathname.startsWith(step.route)) return null;
+  if (!shown) return null;
+  const { tourConfig, step, currentStepIndex } = shown;
 
   const targetLayout: ElementLayout | undefined = step.targetKey
     ? registeredElements[step.targetKey]
@@ -346,7 +359,10 @@ const TourNavigator: React.FC = () => {
 };
 
 export const TourProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const activeTour = useExploreStore((state) => state.activeTour);
+  // The app is hidden from a screen reader while a coach mark covers it, and
+  // only then: hidden on `activeTour`, it stayed silent while the member was
+  // somewhere the tour is not drawn.
+  const shown = useShownStep();
   const registerElementLayout = useExploreStore((state) => state.registerElementLayout);
 
   const measureElement = (key: string, ref: MeasurableElement | null) => {
@@ -361,8 +377,8 @@ export const TourProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <TourContext.Provider value={{ measureElement }}>
       <View
         style={{ flex: 1 }}
-        importantForAccessibility={activeTour ? 'no-hide-descendants' : 'yes'}
-        accessibilityElementsHidden={!!activeTour}
+        importantForAccessibility={shown ? 'no-hide-descendants' : 'yes'}
+        accessibilityElementsHidden={Boolean(shown)}
       >
         {children}
       </View>

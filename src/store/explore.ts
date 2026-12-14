@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { exploreStorage } from '@/lib/storage/exploreStorage';
 import { TourId, TourStep, TourAnalyticsEvent, FeatureDiscoveryAnalyticsEvent, Tutorial } from '@/types/explore';
 import { getTourConfig, FEATURE_TOURS, CURRENT_PLATFORM_VERSION } from '@/config/featureRegistry';
+import type { ScreenTab } from '@/components/explore/tour-place';
 
 /**
  * Persist in the background, and say so when it fails.
@@ -59,6 +60,12 @@ interface ExploreState {
   pausedTourId: TourId | null;
   pausedStepIndex: number;
   registeredElements: Record<string, ElementLayout>;
+  /**
+   * The tab a screen with tabs is showing: Discover's, which keeps it in its own
+   * state, not in the route. Read by the tour, so a step written for one tab is
+   * not drawn over another (VI-083).
+   */
+  screenTab: ScreenTab | null;
   unlockedFeatures: string[];
   hasLoadedPersistedState: boolean;
   /** Where focus goes when a tour ends. See `FocusableElement`. */
@@ -70,6 +77,7 @@ interface ExploreState {
 
   // Actions - Element Registry
   registerElementLayout: (key: string, layout: ElementLayout | null) => void;
+  setScreenTab: (screenTab: ScreenTab | null) => void;
 
   // Actions - Guided Tour
   startTour: (tourId: TourId, initiatorRef?: FocusableElement | null) => void;
@@ -125,6 +133,7 @@ export const useExploreStore = create<ExploreState>((set, get) => ({
   pausedTourId: null,
   pausedStepIndex: 0,
   registeredElements: {},
+  screenTab: null,
   unlockedFeatures: [],
   hasLoadedPersistedState: false,
   tourInitiatorElementRef: null,
@@ -202,6 +211,8 @@ export const useExploreStore = create<ExploreState>((set, get) => ({
       return { registeredElements: updated };
     });
   },
+
+  setScreenTab: (screenTab) => set({ screenTab }),
 
   // Actions - Guided Tour Navigation
   startTour: (tourId, initiatorRef = null) => {

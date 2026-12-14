@@ -12,9 +12,12 @@
 // and the honest answer ("no tile provider is configured, here is what that
 // would take") is one screen away rather than one repository away.
 //
-// It renders in every build, including production, and contains no key, no key
-// prefix and no URL that could carry one. `getProviderStatus()` is built to be
-// safe to screenshot into a bug report.
+// It contains no key, no key prefix and no URL that could carry one.
+// `getProviderStatus()` is built to be safe to screenshot into a bug report.
+//
+// It rendered in every build, and Maps settings offered it to every member. It
+// is a tool, not a member's screen (VI-047), so it opens where the maps gaps are
+// enabled: a development build, or an internal one that asked for them.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
@@ -24,7 +27,8 @@ import { Card } from '@/components/Card';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { getProviderStatus } from '@/lib/maps/providers/registry';
 import { describeMapConfiguration, getMapFeatureFlags } from '@/config/map-config';
-import { MAPS_GAP_LIST } from '@/config/maps-gaps';
+import { MAPS_GAP_LIST, areMapsGapsEnabled } from '@/config/maps-gaps';
+import { DevelopmentOnlyScreen } from '@/components/DevelopmentOnlyScreen';
 import { MAP_PROVIDER_GAP_LIST } from '@/config/map-provider-gaps';
 import { describeNativeAvailability } from '@/lib/maps/providers/native-map';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -42,6 +46,8 @@ export default function MapDiagnosticsScreen() {
 
   const status = useMemo(() => getProviderStatus(), []);
   const flags = getMapFeatureFlags();
+
+  if (!areMapsGapsEnabled()) return <DevelopmentOnlyScreen />;
 
   return (
     <View style={{ flex: 1, backgroundColor: tokens.color.surface.background }}>

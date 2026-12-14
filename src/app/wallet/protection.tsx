@@ -115,36 +115,40 @@ export default function ProtectionScreen() {
 
         <View style={{ gap: 10 }}>
           {REAL_PROTECTIONS.map((item) => (
-            <Card key={item.title} accessible accessibilityLabel={`${item.title}. ${item.body}`}>
-              <View className="flex-row items-center mb-2">
-                <Icon name={item.icon as IconName} size="xs" tone="primary" />
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-sm font-bold tracking-tight ml-2.5"
-                >
-                  {item.title}
+            <Card key={item.title}>
+              {/* The words are one element and the link another: inside an
+                  accessible card, the link could not be reached on its own. */}
+              <View accessible accessibilityLabel={`${item.title}. ${item.body}`}>
+                <View className="flex-row items-center mb-2">
+                  <Icon name={item.icon as IconName} size="xs" tone="primary" />
+                  <Text
+                    style={{ color: tokens.color.text.primary }}
+                    className="text-sm font-bold tracking-tight ml-2.5"
+                  >
+                    {item.title}
+                  </Text>
+                </View>
+
+                <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-medium leading-relaxed">
+                  {item.body}
                 </Text>
               </View>
 
-              <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-medium leading-relaxed">
-                {item.body}
-              </Text>
-
+              {/* An "open" link: neutral, with ListRow's faint chevron. Every card
+                  ended in an amber uppercase word (VI-042). */}
               {item.action ? (
                 <TouchableOpacity
                   onPress={() => router.push(item.action.route as never)}
                   activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={item.action.label}
-                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                  className="mt-3 self-start"
+                  hitSlop={{ top: 8, bottom: 12, left: 12, right: 12 }}
+                  className="mt-3 pt-3 border-t border-faint flex-row items-center"
                 >
-                  <Text
-                    style={{ color: tokens.color.primary[500] }}
-                    className="text-[11px] font-bold uppercase tracking-wider"
-                  >
+                  <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold flex-1">
                     {item.action.label}
                   </Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 8 }} />
                 </TouchableOpacity>
               ) : null}
             </Card>
