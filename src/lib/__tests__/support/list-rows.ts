@@ -5,7 +5,10 @@
  * A row is what a `.map(…)` or `.flatMap(…)` callback draws, what a list's
  * `renderItem` draws (written inline, or a function it names), and everything
  * inside a component or `render…` function a row draws, followed into the file
- * that declares it, through any `index.ts` that re-exports it. A `Modal`,
+ * that declares it, through any `index.ts` that re-exports it. A list is handed
+ * its `renderItem` as an attribute, or inside an object a screen shell spreads
+ * onto its list (`list={{ renderItem: renderMember }}`, `{ renderItem }`); the
+ * second was unread at first, and 20 lists with it. A `Modal`,
  * `Sheet`, `Dialog`, `Overlay`, `Popover` or `Drawer` a row holds is a screen of
  * its own, so what it holds is not in the row.
  *
@@ -73,6 +76,8 @@ export interface RowReading {
   reached: string[];
   /** Every element a row draws. */
   elements: RowElement[];
+  /** Every `renderItem` or `renderRow` handed to a list, written 'app/community-life/attendees.tsx:227 renderItem'. */
+  renderers: string[];
 }
 
 interface Declaration {
@@ -84,6 +89,29 @@ interface Declaration {
 const OWN_SCREEN = /(Modal|Sheet|Dialog|Overlay|Popover|Drawer)$/;
 const PRIMARY_TAGS = new Set(['Button', 'IconButton', 'PrimaryButton']);
 const ROW_RENDERERS = /^render(Item|Row)$/;
+
+/**
+ * The function a list draws its rows with, if `node` hands one over: an
+ * attribute (`renderItem={…}`), or a property of an object (`renderItem: f`,
+ * `{ renderItem }`, `renderItem() {…}`). `drawn` is what to read as the row,
+ * `named` the function it names.
+ */
+function rowFunction(sf: SourceFile, node: Node): { name: string; drawn?: Node; named?: string } | null {
+  if (ts.isJsxAttribute(node)) {
+    const name = node.name.getText(sf);
+    const drawn = node.initializer && ts.isJsxExpression(node.initializer) ? node.initializer.expression : undefined;
+    if (!ROW_RENDERERS.test(name) || !drawn) return null;
+    return { name, drawn, named: ts.isIdentifier(drawn) ? drawn.text : undefined };
+  }
+  if (!node.parent || !ts.isObjectLiteralExpression(node.parent)) return null;
+  if (ts.isShorthandPropertyAssignment(node)) {
+    return ROW_RENDERERS.test(node.name.text) ? { name: node.name.text, named: node.name.text } : null;
+  }
+  if (!(ts.isPropertyAssignment(node) || ts.isMethodDeclaration(node))) return null;
+  if (!(ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) || !ROW_RENDERERS.test(node.name.text)) return null;
+  if (ts.isMethodDeclaration(node)) return { name: node.name.text, drawn: node.body };
+  return { name: node.name.text, drawn: node.initializer, named: ts.isIdentifier(node.initializer) ? node.initializer.text : undefined };
+}
 
 export function readPrimaries(host: SourceHost): RowReading {
   const parsed = new Map<string, SourceFile | null>();
@@ -204,6 +232,7 @@ export function readPrimaries(host: SourceHost): RowReading {
 
   const primaries = new Map<string, Primary>();
   const elements: RowElement[] = [];
+  const renderers = new Set<string>();
   const reached = new Map<string, string>();
   const queue: { found: Declaration; row: string; when: string[] }[] = [];
 
@@ -246,15 +275,15 @@ export function readPrimaries(host: SourceHost): RowReading {
         return;
       }
 
-      // And so does what a list's `renderItem` draws.
-      if (ts.isJsxAttribute(node) && ROW_RENDERERS.test(node.name.getText(sf))) {
-        const expression = node.initializer && ts.isJsxExpression(node.initializer) ? node.initializer.expression : undefined;
-        if (expression) {
-          const inner = row ?? `${file}:${lineOf(node)} ${node.name.getText(sf)}`;
-          const innerWhen = row ? when : [];
-          if (ts.isIdentifier(expression)) enqueue(refer(expression, expression.text), inner, innerWhen);
-          visit(expression, inner, innerWhen);
-        }
+      // And so does what a list's `renderItem` draws, however it is handed over.
+      const handed = rowFunction(sf, node);
+      if (handed) {
+        const site = `${file}:${lineOf(node)} ${handed.name}`;
+        renderers.add(site);
+        const inner = row ?? site;
+        const innerWhen = row ? when : [];
+        if (handed.named) enqueue(refer(node, handed.named), inner, innerWhen);
+        if (handed.drawn) visit(handed.drawn, inner, innerWhen);
         return;
       }
 
@@ -345,6 +374,7 @@ export function readPrimaries(host: SourceHost): RowReading {
     primaries: [...primaries.values()].sort(order),
     reached: [...new Set(reached.values())].sort(),
     elements: elements.sort(order),
+    renderers: [...renderers].sort(),
   };
 }
 

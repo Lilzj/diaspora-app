@@ -27,7 +27,6 @@ import {
   CommunityScreen,
   CommunityStatusBadge,
   InlineRefusal,
-  PrimaryButton,
   SecondaryButton,
   readableDate,
 } from '@/components/community';
@@ -122,11 +121,12 @@ export default function OrganizationMembersScreen() {
               </View>
             </View>
 
-            {/* Decisions, gated by the fetched capability set */}
+            {/* Decisions, gated by the fetched capability set. All outline, Approve and
+                Reinstate too: the list draws them on every member they apply to (VI-060). */}
             {member.status === 'Pending' && canApproveMembers ? (
               <View className="flex-row mt-3" style={{ gap: 8 }}>
                 <View className="flex-1">
-                  <PrimaryButton
+                  <SecondaryButton
                     label="Approve"
                     icon="checkmark"
                     busy={isDeciding}
@@ -187,7 +187,7 @@ export default function OrganizationMembersScreen() {
 
             {member.status === 'Suspended' && canApproveMembers ? (
               <View className="mt-3">
-                <PrimaryButton
+                <SecondaryButton
                   label="Reinstate"
                   icon="refresh-outline"
                   busy={isDeciding}
