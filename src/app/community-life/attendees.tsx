@@ -26,7 +26,6 @@ import {
   CommunityScreen,
   CommunityStatusBadge,
   InlineRefusal,
-  PrimaryButton,
   SecondaryButton,
 } from '@/components/community';
 import { ListState } from '@/components/ListState';
@@ -186,7 +185,8 @@ export default function AttendeesScreen() {
             {attendee.status === 'Registered' ? (
               <View className="mt-3">
                 {acceptsCheckIn ? (
-                  <PrimaryButton
+                  // Outline: the list draws it on every attendee at the door (VI-060).
+                  <SecondaryButton
                     label="Check in"
                     icon="enter-outline"
                     busy={isCheckingIn}

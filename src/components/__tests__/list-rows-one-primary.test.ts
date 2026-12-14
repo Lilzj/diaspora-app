@@ -12,6 +12,15 @@
  * (VI-060). A followed organisation's "Following" is neutral, as `FollowButton`
  * draws a followed member, so the two states still look different.
  *
+ * The reader first knew a list's `renderItem` only as an attribute. Community
+ * Life's and Creator's screens hand theirs to a screen shell inside an object
+ * (`list={{ renderItem: renderMember }}`), so 20 lists went unread while this
+ * file said it held every list, and three drew an amber button on every row:
+ * attendees' "Check in", members' "Approve" and "Reinstate", and volunteer
+ * applicants' "Approve". They are outline too. A check below finds, from the
+ * source text, every file that names a `renderItem` or `renderRow`, and fails if
+ * the reader took no row from it.
+ *
  * Wave 3i's note that the map's result list drew "View details" on every row was
  * wrong: the rows have no button, and View details is in the preview a selected
  * pin opens, once per screen. A check below holds both halves of that.
@@ -113,6 +122,11 @@ const ALLOWED: { file: string; label: string; when: string; reason: string }[] =
   },
 ];
 
+/** Files that name `renderItem` or `renderRow` but hand no list one, and why. */
+const NAMES_NO_LIST: Record<string, string> = {
+  'components/layout/screen-list.tsx': 'names it among the FlashList props a screen hands its shell, as a type',
+};
+
 const allows = (entry: (typeof ALLOWED)[number], found: Primary) =>
   found.file === entry.file && found.label === entry.label && found.when.some((condition) => condition.includes(entry.when));
 
@@ -162,6 +176,39 @@ describe('the row reader', () => {
         ].join('\n'),
       })
     ).toEqual(['app/a.tsx:6 "Go"']);
+    // Or handed to a screen shell inside an object (CommunityScreen's `list`): a
+    // function the screen makes, one written there, one it imports, shorthand,
+    // and a method.
+    expect(
+      perRow({
+        'app/a.tsx': [
+          'export function A() {',
+          '  const renderMember = useCallback(({ item }) => <Button label="Approve" />, []);',
+          '  return <Shell list={{ data, renderItem: renderMember }} />;',
+          '}',
+        ].join('\n'),
+      })
+    ).toEqual(['app/a.tsx:2 "Approve"']);
+    expect(perRow({ 'app/a.tsx': 'const A = () => <Shell list={{ renderItem: () => <Button label="Go" /> }} />;' })).toEqual([
+      'app/a.tsx:1 "Go"',
+    ]);
+    expect(
+      perRow({
+        'components/rows/Supporter.tsx': 'export function renderSupporter() {\n  return <Button label="Thank" />;\n}',
+        'app/a.tsx': "import { renderSupporter } from '@/components/rows/Supporter';\nconst A = () => <Shell list={{ renderItem: renderSupporter }} />;",
+      })
+    ).toEqual(['components/rows/Supporter.tsx:2 "Thank"']);
+    expect(
+      perRow({
+        'app/a.tsx': [
+          'export function useTab() {',
+          '  const renderItem = useCallback(() => <Button label="Go" />, []);',
+          '  return useMemo(() => ({ data, renderItem }), [renderItem]);',
+          '}',
+        ].join('\n'),
+      })
+    ).toEqual(['app/a.tsx:2 "Go"']);
+    expect(perRow({ 'app/a.tsx': 'const tab = { renderRow() { return <Button label="Go" />; } };' })).toEqual(['app/a.tsx:1 "Go"']);
     // A card a row draws from another file, through an index that re-exports it.
     expect(
       perRow({
@@ -220,8 +267,25 @@ describe('one primary action, not one per row (OD-2, VI-060)', () => {
         'components/creator-economy/ProgrammeCards.tsx#ChallengeTaskRow',
         'components/conversation/ConversationRequestCard.tsx#ConversationRequestCard',
         'components/maps/MapResultList.tsx#MapResultRow',
+        // Rows handed to a screen shell inside an object: a function the screen
+        // makes, one it imports, and one handed over as shorthand.
+        'app/community-life/dashboard/members.tsx#renderMember',
+        'components/community/CampaignSupporterRow.tsx#renderCampaignSupporter',
+        'components/creator/organization/MembersTab.tsx#renderItem',
       ])
     );
+  });
+
+  it('takes rows from every renderItem and renderRow the app hands over, however it is written', () => {
+    // Read one way only, 20 lists went unread. The source text names every one,
+    // so a file that names one and gave the reader no row is a list it cannot read.
+    const { files, read } = srcHost();
+    const naming = files.filter((file) => /\brender(?:Item|Row)\b/.test(withoutComments(read(file) ?? '')));
+    const taken = new Set(READING.renderers.map((site) => site.slice(0, site.indexOf(':'))));
+    expect(naming.length).toBeGreaterThanOrEqual(60);
+    expect(naming.filter((file) => !taken.has(file) && !(file in NAMES_NO_LIST))).toEqual([]);
+    // Each file said to hand over none still names one, and still hands over none.
+    expect(Object.keys(NAMES_NO_LIST).filter((file) => !naming.includes(file) || taken.has(file))).toEqual([]);
   });
 
   it("leaves a selected pin's View details to the preview, once per screen", () => {

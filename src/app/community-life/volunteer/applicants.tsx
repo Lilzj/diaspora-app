@@ -26,7 +26,6 @@ import {
   CommunityScreen,
   CommunityStatusBadge,
   InlineRefusal,
-  PrimaryButton,
   SecondaryButton,
   readableDate,
 } from '@/components/community';
@@ -149,11 +148,11 @@ export default function ApplicantsScreen() {
             </View>
           </View>
 
-          {/* Decisions */}
+          {/* Decisions, all outline: the queue draws them on every applicant (VI-060). */}
           {applicant.status === 'Pending' || applicant.status === 'Waitlisted' ? (
             <View className="flex-row mt-3" style={{ gap: 8 }}>
               <View className="flex-1">
-                <PrimaryButton
+                <SecondaryButton
                   label="Approve"
                   icon="checkmark"
                   busy={isDeciding}

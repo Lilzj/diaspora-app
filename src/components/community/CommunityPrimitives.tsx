@@ -426,22 +426,30 @@ export function PrimaryButton({
   );
 }
 
+/**
+ * An outline action: the second choice beside a primary, and the action a list
+ * draws on each of its rows (VI-060), so `busy` says "Working…" as the primary does.
+ */
 export function SecondaryButton({
   label,
   onPress,
   disabled = false,
+  busy = false,
   icon,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  busy?: boolean;
   icon?: string;
 }) {
   return (
     <Button
       label={label}
+      loadingLabel="Working…"
       onPress={onPress}
       disabled={disabled}
+      isLoading={busy}
       variant="outline"
       fullWidth={false}
       icon={icon as React.ComponentProps<typeof Button>['icon']}
