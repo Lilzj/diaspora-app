@@ -306,6 +306,21 @@ export function deltaView(
   };
 }
 
+/**
+ * The comparison a figure shows beside it, or none.
+ *
+ * **A figure at 0 shows no change.** Nothing this period, and the 0 already says
+ * so: a fall to nothing is −100% by arithmetic, and every tile of an account with
+ * no activity read "↓ −100%" in red, alarm as the default state (VI-058). Creator
+ * Studio's tiles have kept the same rule since Wave 3b. A comparison that could
+ * not be made keeps its reason, because a reason is not a change.
+ */
+export function metricDeltaView(metric: AnalyticsMetric): DeltaView | null {
+  const delta = deltaView(metric.comparison, metric.higherIsBetter);
+  if (delta && delta.direction !== 'unknown' && metric.value.value === 0) return null;
+  return delta;
+}
+
 /** The sentence for a comparison that could not be computed. */
 export function describeComparisonUnavailable(comparison: AnalyticsComparison): string {
   switch (comparison.unavailableReason) {
@@ -356,7 +371,7 @@ export function describeMetric(
 
   parts.push(`${metric.label}: ${spokenValue}.`);
 
-  const delta = deltaView(metric.comparison, metric.higherIsBetter);
+  const delta = metricDeltaView(metric);
   if (delta) parts.push(delta.spoken);
 
   if (metric.value.source === 'simulated') {

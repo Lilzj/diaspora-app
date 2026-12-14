@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
 import { useAuthStore } from '@/store/auth';
-import { fixedColours, palettes, statusColours } from '@/design-system/tokens';
+import { palettes } from '@/design-system/tokens';
 import { Gutter } from '@/components/layout/gutter';
 
 // --- Feature Column Item ---
@@ -16,20 +16,16 @@ interface FeatureColumnProps {
   name: string;
   subtext: string;
   icon: IconName;
-  iconBg: string;
 }
 
-const FeatureColumn = ({ name, subtext, icon, iconBg }: FeatureColumnProps) => (
+const FeatureColumn = ({ name, subtext, icon }: FeatureColumnProps) => (
   <View className="flex-1 items-center px-1">
     {/* A neutral pill in both schemes: the pale tints it had stayed pale in
-        dark mode, and the name on them disappeared (Android UAT, 3 Nov 2026). */}
+        dark mode, and the name on them disappeared (Android UAT, 3 Nov 2026).
+        Its icon is ink: the discs were amber, teal and info-blue, three
+        categories told apart by colours that mean other things (VI-033). */}
     <View className="flex-row items-center bg-surface-muted border border-subtle px-3 py-2 rounded-full">
-      <View
-        style={{ backgroundColor: iconBg }}
-        className="w-6 h-6 rounded-full items-center justify-center mr-2"
-      >
-        <Icon name={icon} size="xs" color={fixedColours.white} />
-      </View>
+      <Icon name={icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
       <Text className="text-sm font-bold text-content-strong">{name}</Text>
     </View>
     <Text className="text-[11px] text-content-muted text-center mt-2 leading-tight px-1">
@@ -107,40 +103,26 @@ export default function WelcomeScreen() {
 
             {/* Feature Columns */}
             <View style={{ marginTop: 24 }} className="flex-row justify-between">
-              <FeatureColumn
-                name="Services"
-                subtext="Access essential expat services"
-                icon="construct"
-                iconBg={palettes.primary[500]}
-              />
-              <FeatureColumn
-                name="Jobs"
-                subtext="Discover global career opportunities"
-                icon="briefcase"
-                iconBg={palettes.secondary[500]}
-              />
-              <FeatureColumn
-                name="Housing"
-                subtext="Find a home abroad"
-                icon="home"
-                iconBg={statusColours.info.solid}
-              />
+              <FeatureColumn name="Services" subtext="Access essential expat services" icon="construct" />
+              <FeatureColumn name="Jobs" subtext="Discover global career opportunities" icon="briefcase" />
+              <FeatureColumn name="Housing" subtext="Find a home abroad" icon="home" />
             </View>
 
-            {/* Trust and Scale Metrics Callout */}
+            {/* Trust and Scale Metrics Callout. The figures are ink: they were amber,
+                success green and info blue, decoration in colours that mean an outcome (VI-033). */}
             <View style={{ marginTop: 32 }} className="w-full bg-surface-background/70 border border-faint rounded-3xl p-4 flex-row justify-around items-center">
               <View className="items-center">
-                <Text className="text-lg font-bold text-primary-500">50+</Text>
+                <Text className="text-lg font-bold text-content-primary">50+</Text>
                 <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Countries</Text>
               </View>
               <View className="w-px h-8 bg-subtle" />
               <View className="items-center">
-                <Text className="text-lg font-bold text-success-default">10k+</Text>
+                <Text className="text-lg font-bold text-content-primary">10k+</Text>
                 <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Expats</Text>
               </View>
               <View className="w-px h-8 bg-subtle" />
               <View className="items-center">
-                <Text className="text-lg font-bold text-info-default">200+</Text>
+                <Text className="text-lg font-bold text-content-primary">200+</Text>
                 <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Local Guides</Text>
               </View>
             </View>

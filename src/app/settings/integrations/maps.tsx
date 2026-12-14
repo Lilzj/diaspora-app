@@ -31,6 +31,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
 import { describeMapProviders, mapConnection } from '@/lib/integrations/maps';
+import { areMapsGapsEnabled } from '@/config/maps-gaps';
 import { IntegrationStatusBadge } from '@/components/integrations';
 import { descriptorFor } from '@/lib/integrations/catalog';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -121,12 +122,16 @@ export default function MapIntegrationScreen() {
           variant="outline"
           onPress={() => router.push('/settings/location')}
         />
-        <Button
-          label="Map diagnostics"
-          variant="ghost"
-          onPress={() => router.push('/map/diagnostics')}
-          className="mt-2"
-        />
+        {/* The gap registers, for whoever is building the map: offered to every
+            member until VI-047, and now only where the screen opens. */}
+        {areMapsGapsEnabled() ? (
+          <Button
+            label="Map diagnostics"
+            variant="ghost"
+            onPress={() => router.push('/map/diagnostics')}
+            className="mt-2"
+          />
+        ) : null}
       </ScrollEndScrollView>
     </SafeAreaView>
   );
