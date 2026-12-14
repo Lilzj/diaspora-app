@@ -558,8 +558,9 @@ export function ChartCard({
             size="xs"
             tone="primary"
           />
+          {/* An action in place, neutral like its icon: amber is the one primary action's (Wave 3i). */}
           <Text
-            style={{ color: tokens.color.primary[500] }}
+            style={{ color: tokens.color.text.secondary }}
             className="text-[11px] font-bold uppercase tracking-widest ml-1"
           >
             {isTableOpen ? 'Chart' : 'Table'}

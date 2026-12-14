@@ -195,8 +195,9 @@ export default function LandlordProfileScreen() {
         contentContainerStyle={{ paddingBottom: bottomInset }}
       >
         <Gutter className="bg-surface-card py-6 border-b border-subtle shadow-sm items-center">
-          <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-3 border-2 border-primary-500">
-            <Text className="text-3xl font-bold text-primary-500">
+          {/* Initials, neutral as on every other avatar: the ring and the letter were amber (Wave 3i). */}
+          <View className="w-20 h-20 rounded-full bg-surface-muted items-center justify-center mb-3 border-2 border-subtle">
+            <Text className="text-3xl font-bold text-content-secondary">
               {landlord.name.substring(0, 1).toUpperCase()}
             </Text>
           </View>

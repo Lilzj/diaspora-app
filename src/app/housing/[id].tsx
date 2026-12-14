@@ -710,10 +710,10 @@ export default function HousingDetailScreen() {
               </View>
               <TouchableOpacity
                 onPress={() => router.push(analyticsRoute as never)}
-                accessibilityRole="link"
-                className="py-1"
+                accessibilityRole="link" className="py-1 flex-row items-center"
               >
-                <Text className="text-sm font-bold text-primary-500">How it is doing ›</Text>
+                <Text className="text-sm font-bold text-content-secondary">How it is doing</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             </Card>
           </Gutter>
@@ -723,7 +723,7 @@ export default function HousingDetailScreen() {
         <Gutter className="bg-surface-card py-6 border-b border-subtle shadow-sm">
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="bg-surface-muted px-2.5 py-1 rounded-full border border-subtle">
-              <Text className="text-[11px] font-bold text-primary-600 uppercase">{listing.listingType} · {listing.propertyType}</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">{listing.listingType} · {listing.propertyType}</Text>
             </View>
             <View className="bg-surface-background px-2.5 py-1 rounded-full border border-subtle">
               <Text className="text-[11px] font-bold text-content-muted uppercase">{listing.viewCount} views</Text>
@@ -871,7 +871,7 @@ export default function HousingDetailScreen() {
                 return (
                   <Card variant="inset" padding="none" className="px-3.5 py-2 flex-row items-center" key={idx}>
                     {icon ? <Icon name={icon} size="xs" tone="secondary" style={{ marginRight: 8 }} /> : null}
-                    <Text className="text-xs font-bold text-primary-600">{label}</Text>
+                    <Text className="text-xs font-bold text-content-secondary">{label}</Text>
                   </Card>
                 );
               })}
@@ -948,8 +948,8 @@ export default function HousingDetailScreen() {
           
           <View className="flex-row items-center justify-between mb-4 bg-surface-background/50 p-4 border border-faint rounded-2xl">
             <View className="flex-row items-center flex-1">
-              <View className="w-12 h-12 rounded-full bg-surface-muted border border-primary-300 items-center justify-center mr-3">
-                <Text className="text-xl font-bold text-primary-500">{listing.host.name.substring(0, 1)}</Text>
+              <View className="w-12 h-12 rounded-full bg-surface-muted border border-subtle items-center justify-center mr-3">
+                <Text className="text-xl font-bold text-content-secondary">{listing.host.name.substring(0, 1)}</Text>
               </View>
               <View className="flex-1">
                 <Text className="text-sm font-bold text-content-primary">{listing.host.name}</Text>
@@ -962,17 +962,16 @@ export default function HousingDetailScreen() {
               </View>
             </View>
             
-            {/* By the landlord's own identifier. This read `host.providerId` —
-                a *Providers* id, null for every landlord who does not also run
-                a service business — so the usual journey was
-                `/housing/host/undefined`. Not offered at all where the wire
-                carried no landlord. */}
+            {/* By the landlord's own identifier. This read `host.providerId` — a *Providers* id, null
+                for every landlord who does not also run a service business — so the usual journey was
+                `/housing/host/undefined`. Not offered at all where the wire carried no landlord. */}
             {listing.host.landlordId ? (
               <Card
-                padding="none" className="px-3 py-1.5"
+                padding="none" className="px-3 py-1.5 flex-row items-center"
                 onPress={() => router.push(`/housing/host/${listing.host.landlordId}`)} accessibilityRole="link"
               >
-                <Text className="text-[11px] font-bold text-content-tertiary uppercase">View profile ›</Text>
+                <Text className="text-[11px] font-bold text-content-tertiary uppercase">View profile</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
               </Card>
             ) : null}
           </View>
@@ -1057,7 +1056,7 @@ export default function HousingDetailScreen() {
                   label: 'Message',
                   icon: 'chatbubble-outline',
                   onPress: handleMessage,
-                  isPrimary: true,
+                  // Outline: "Ask to view this property" below is the one primary action (OD-2, Wave 3i).
                   accessibilityHint: 'Opens a conversation with the host',
                 },
                 {
