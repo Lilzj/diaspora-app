@@ -1,15 +1,6 @@
 {
-  "generated": "2026-12-10",
+  "generated": "2026-12-14",
   "accepted": [
-    {
-      "id": "GHSA-27p8-2357-5qqv",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: DocType `name` Injection Bypasses requireWellFormed",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
     {
       "id": "GHSA-2883-xcg3-v3hh",
       "package": "js-yaml",
@@ -38,39 +29,12 @@
       "tracked": "FSEC-001"
     },
     {
-      "id": "GHSA-4w3w-2rp5-g8jm",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: Attribute name injection via setAttribute() bypasses requireWellFormed",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
       "id": "GHSA-4x64-245j-54h4",
       "package": "css-what",
       "severity": "moderate",
       "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
       "reachedVia": "react-native-svg",
       "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and css-what are not in the bundle and no selector is ever parsed. The first patched release is css-what 8.1.0, which is ESM-only and two majors past css-select 5's ^6.1.0, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 10 December 2026.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-6gmq-8vp8-gcm6",
-      "package": "@xmldom/xmldom",
-      "severity": "moderate",
-      "title": "xmldom: XML fragment injection via invalid EntityReference.nodeName during requireWellFormed serialization",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-6h8r-xr42-gp59",
-      "package": "@xmldom/xmldom",
-      "severity": "moderate",
-      "title": "xmldom: Parser silently accepts a not-well-formed end tag whose name is followed by a line break and trailing content",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
       "tracked": "FSEC-001"
     },
     {
@@ -92,33 +56,6 @@
       "tracked": "FSEC-001"
     },
     {
-      "id": "GHSA-8344-3jmq-59r6",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: Quadratic-time attribute deduplication",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-93r5-fhx6-vmg9",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: Quadratic-time parsing via the malformed-input recovery path — `parseElementStartPart` re-scan and `normalize()` adjacent-text merge",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-965w-775f-mr7g",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: Quadratic-memory consumption",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
       "id": "GHSA-9j36-46c5-8qff",
       "package": "css-what",
       "severity": "moderate",
@@ -134,15 +71,6 @@
       "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
       "reachedVia": "jest (@jest/reporters, jest-config, jest-runtime) and its coverage instrumentation (babel-plugin-istanbul > test-exclude)",
       "accepted": "Test tooling: every copy is a devDependency, reached through jest and its coverage instrumentation. Not imported by app code, so not in the bundle. The patched release is glob 14.0.6, outside the ^7 and ^10 ranges these packages declare.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-c7q8-3ch8-vqpv",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: Processing Instruction Target Injection Bypasses requireWellFormed",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
       "tracked": "FSEC-001"
     },
     {
@@ -209,29 +137,11 @@
       "tracked": "FSEC-001"
     },
     {
-      "id": "GHSA-w2rr-34g9-rvrj",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: Element name injection via createElement() bypasses requireWellFormed",
-      "reachedVia": "expo-sharing",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
       "id": "GHSA-w5vr-8v7q-w6rv",
       "package": "baseline-browser-mapping",
       "severity": "moderate",
       "title": "baseline-browser-mapping process termination on invalid input causes denial of service",
       "reachedVia": "expo",
-      "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-x4fp-j954-r2f4",
-      "package": "@xmldom/xmldom",
-      "severity": "high",
-      "title": "xmldom: End-tag Whitespace-Trim Regex ReDoS — quadratic backtracking in the 0.8.x end-tag parser",
-      "reachedVia": "expo-sharing",
       "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
       "tracked": "FSEC-001"
     }

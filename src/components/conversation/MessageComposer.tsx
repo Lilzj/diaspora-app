@@ -132,7 +132,9 @@ export function MessageComposer({
           maxRows={4}
           editable={!disabled}
           returnKeyType="default"
-          blurOnSubmit={false}
+          // Return adds a line and the send button sends. React Native 0.89
+          // removed `blurOnSubmit`, which said this as `false`.
+          submitBehavior="newline"
           className="flex-1"
         />
 
