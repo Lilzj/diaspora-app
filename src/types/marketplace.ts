@@ -294,3 +294,20 @@ export interface MarketplaceFilters {
   freeItemsOnly?: boolean;
   buyingRequestsOnly?: boolean;
 }
+
+/**
+ * An item's photographs' identifiers: in the order the seller set, each once.
+ * `MarketplaceListingResponse` sends them as `media`, either form of reference
+ * (`app/marketplace/[id].tsx` reads no other field for its gallery).
+ */
+export function marketplaceMediaIds(listing: unknown): string[] {
+  const entries = (listing as { media?: unknown } | null | undefined)?.media;
+  const ids: string[] = [];
+
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const mediaId = typeof entry === 'string' ? entry : (entry as { mediaId?: unknown } | null)?.mediaId;
+    if (typeof mediaId === 'string' && mediaId && !ids.includes(mediaId)) ids.push(mediaId);
+  }
+
+  return ids;
+}

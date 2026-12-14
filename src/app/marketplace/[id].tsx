@@ -8,12 +8,12 @@ import {
   isPurchasable,
 } from '@/lib/api/marketplace-wire';
 import { fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
-import type { MarketplaceListing } from '@/types/marketplace';
+import { marketplaceMediaIds, type MarketplaceListing } from '@/types/marketplace';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Image } from 'expo-image';
-import { createSignedUrl } from '@/lib/api/media-api';
+import { useSignedPhotos } from '@/hooks/media';
 import type { SellerRating } from '@/types/marketplace';
 import { useSavedStore } from '@/store/saved';
 import { CommunityTrustBadge } from '@/components/CommunityTrustBadge';
@@ -23,7 +23,7 @@ import { JobCard } from '@/components/JobCard';
 import { HousingCard } from '@/components/HousingCard';
 import { ProviderCard } from '@/components/ProviderCard';
 import { MarketplaceCard } from '@/components/MarketplaceCard';
-import { ListingPhoto } from '@/components/ListingPhoto';
+import { GalleryPlaceholder } from '@/components/GalleryPlaceholder';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 
 // Hyperlocal integrations
@@ -144,7 +144,6 @@ export default function ListingDetailScreen() {
    * media is private, so each one needs `POST /media/{id}/signed-url`. See the
    * comment on `gallery` below for what this replaces.
    */
-  const [galleryUris, setGalleryUris] = useState<string[]>([]);
 
   const { save, unsave, isSaved } = useSavedStore();
   const saved = isSaved(id);
@@ -247,48 +246,9 @@ export default function ListingDetailScreen() {
     }
   }, [id, activeLocation, refreshNonce, attempt]);
 
-  // Mint a readable link per photograph. Short-lived and held only in state —
-  // a stored signed URL is a credential with an expiry nobody watches.
-  useEffect(() => {
-    let cancelled = false;
-
-    const resolve = async () => {
-      const entries = (listing as { media?: Array<{ mediaId?: string }> } | null)?.media;
-      const ids: string[] = [];
-
-      for (const entry of Array.isArray(entries) ? entries : []) {
-        const mediaId = typeof entry === 'string' ? entry : entry?.mediaId;
-        if (typeof mediaId === 'string' && mediaId && !ids.includes(mediaId)) ids.push(mediaId);
-      }
-
-      if (ids.length === 0) {
-        if (!cancelled) setGalleryUris([]);
-        return;
-      }
-
-      const minted = await Promise.all(
-        ids.map(async (mediaId) => {
-          try {
-            const signed = await createSignedUrl(mediaId);
-            return typeof signed?.url === 'string' ? signed.url : null;
-          } catch {
-            // One photograph that will not load is not a broken listing.
-            return null;
-          }
-        })
-      );
-
-      if (!cancelled) {
-        setGalleryUris(minted.filter((url): url is string => typeof url === 'string' && url.length > 0));
-      }
-    };
-
-    void resolve();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [listing]);
+  // A readable link per photograph, and whether the gallery may tell a buyer
+  // there are none (`useSignedPhotos`).
+  const { uris: galleryUris, state: galleryState, retry: retryGallery } = useSignedPhotos(marketplaceMediaIds(listing), refreshNonce);
 
   const handleSaveToggle = () => {
     if (saved) {
@@ -488,15 +448,11 @@ export default function ListingDetailScreen() {
         
         {/* Photo Gallery with pagination dots */}
         <View className="bg-surface-card relative">
-          {gallery.length === 0 ? (
-            // A seller who posted no photograph. Said plainly rather than shown
-            // as an empty band, because the buyer's next question is whether the
-            // pictures failed to load.
-            <ListingPhoto
-              uri={null}
-              style={{ width: '100%', height: 260 }}
-              label="No photos of this item"
-            />
+          {galleryState !== 'shown' ? (
+            // Said plainly rather than as an empty band, because the buyer's next
+            // question is whether the pictures failed to load. The panel says
+            // which; it said "No photos of this item" either way (13 Dec 2026).
+            <GalleryPlaceholder state={galleryState} noun="item" onRetry={retryGallery} style={{ width: '100%', height: 260 }} />
           ) : (
             <ScrollView
               horizontal
