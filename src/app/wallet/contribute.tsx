@@ -430,7 +430,7 @@ function FundCard({
             />
           </View>
           <View className="flex-row items-center justify-between mt-1.5">
-            <AmountDisplay value={fund.raised} size="small" tone="credit" compact />
+            <AmountDisplay value={fund.raised} size="small" tone="default" compact />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               {fund.contributorCount} contributors
             </Text>

@@ -384,7 +384,7 @@ function CauseCard({
           </View>
 
           <View className="flex-row items-center justify-between mt-1.5">
-            <AmountDisplay value={cause.raised} size="small" tone="credit" compact />
+            <AmountDisplay value={cause.raised} size="small" tone="default" compact />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               of {cause.target.symbol ?? ''}{cause.target.amount.toLocaleString()} · {cause.supporterCount} supporters
             </Text>

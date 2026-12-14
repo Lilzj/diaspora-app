@@ -23,10 +23,11 @@
  * every list in the app by `list-rows-one-primary.test.ts`, which replaced the
  * narrower check that was here.
  *
- * What is left is named below with its reason: progress, money and the wallet
- * card (whose colours are the owner's decision, VI-076 and VI-078), the map's own
- * drawing (VI-044, Wave 4), brand moments, and the primitives that define the
- * tones. Each must still be there: a fixed one is struck.
+ * What is left is named below with its reason: progress, the one primary action,
+ * the map's own drawing (VI-044, Wave 4), brand moments, and the primitives that
+ * define the tones. Each must still be there: a fixed one is struck. Money left on
+ * the owner's decision of 14 Dec: a card's rent, salary and pin price are ink, and
+ * the wallet card is teal in both schemes (VI-076, VI-078).
  */
 import { filesUnder } from '@/lib/__tests__/support/screen-files';
 import { blankComments, withoutComments } from '@/lib/__tests__/support/source-text';
@@ -122,17 +123,6 @@ const LEFT: { file: string; match: string; reason: string }[] = [
     reason: "the payment's button: its screen's one primary action, near-black on amber as Button draws it",
   },
 
-  // Money, whose colour is the owner's decision (VI-076, VI-078).
-  {
-    file: 'components/financial/WalletBalance.tsx',
-    match: 'isDark ? tokens.color.primary[400] : fixedColours.white',
-    reason: "the wallet card's View statement in dark: the card's identity between themes, VI-078",
-  },
-  { file: 'components/HousingCard.tsx', match: '{rentText()}</Text>', reason: 'the rent: money, VI-076' },
-  { file: 'components/HousingCard.tsx', match: '<Text className="text-xl font-bold text-primary-500 mt-0.5">', reason: 'the rent: money, VI-076' },
-  { file: 'components/JobCard.tsx', match: '{getSalaryDisplay()}', reason: 'the salary: money, VI-076' },
-  { file: 'components/MapPreviewCard.tsx', match: '{selectedPin.priceText}', reason: "a pin's price: money, VI-076" },
-
   // The map's own drawing, whose dark style is Wave 4 (VI-044).
   { file: 'components/MapPreviewCard.tsx', match: 'fill="#F59300"', reason: "the map's centre mark: the map's drawing, VI-044" },
 
@@ -225,7 +215,7 @@ describe('amber in the shared components', () => {
     }
   });
 
-  it('is only progress, money, the map, brand moments and the primitives, each named', () => {
+  it('is only progress, the one primary action, the map, brand moments and the primitives, each named', () => {
     const unexplained = LINES.filter(({ file, text }) => !PROGRESS.some((form) => form.test(text)) && !isLeft(file, text));
     expect(unexplained.map(({ file, line, text }) => `${file}:${line} ${text}`)).toEqual([]);
   });

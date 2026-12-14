@@ -87,17 +87,17 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
   const getIntentStyles = () => {
     switch (intent) {
       case 'Selling':
-        return { bg: 'bg-surface-muted border border-subtle', text: 'text-warning-default', label: 'For Sale' };
+        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'For Sale' };
       // One name for a buying request, whichever mapper produced it (16 Oct 2026).
       case 'Buying Request':
       case 'Wanted':
-        return { bg: 'bg-surface-muted border border-subtle', text: 'text-info-default', label: 'Buying' };
+        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'Buying' };
       case 'Giving Away':
-        return { bg: 'bg-surface-muted border border-subtle', text: 'text-success-default', label: 'Free' };
+        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'Free' };
       case 'Exchange / Swap':
-        return { bg: 'bg-surface-muted border border-subtle', text: 'text-info-default', label: 'Swap' };
+        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'Swap' };
       case 'Donation':
-        return { bg: 'bg-surface-muted border border-subtle', text: 'text-success-default', label: 'Donation' };
+        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'Donation' };
       default:
         return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: intent };
     }
@@ -138,7 +138,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
 
           <View className="flex-row items-center justify-between mb-1.5">
             <Text className="text-sm text-content-muted font-bold">{formattedDistance() || 'Nearby'}</Text>
-            <Text className="text-sm font-bold text-primary-500" numberOfLines={1}>
+            <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>
               {priceLine()}
             </Text>
           </View>
@@ -185,9 +185,9 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
           </Text>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2 flex-wrap gap-1">
-            <Text className="text-base font-bold text-primary-500" numberOfLines={1}>
+            <Text className="text-base font-bold text-content-primary" numberOfLines={1}>
               {priceLine()}
-              {!swap && negotiable && (price ?? 0) > 0 && <Text className="text-[11px] font-bold text-success-default"> (OBO)</Text>}
+              {!swap && negotiable && (price ?? 0) > 0 && <Text className="text-[11px] font-bold text-content-secondary"> (OBO)</Text>}
             </Text>
             <CommunityTrustBadge profile={seller} limit={1} />
           </View>
@@ -238,12 +238,12 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
 
         <View className="flex-row items-center justify-between border-t border-faint pt-3 flex-wrap gap-y-1">
           <View className="flex-row items-center gap-1.5">
-            <Text className="text-lg font-bold text-primary-500" numberOfLines={1}>
+            <Text className="text-lg font-bold text-content-primary" numberOfLines={1}>
               {priceLine()}
             </Text>
             {!swap && negotiable && (price ?? 0) > 0 && (
               <View className="bg-surface-muted px-1 py-0.2 rounded border border-success-default/30">
-                <Text className="text-[11px] font-bold text-success-default uppercase">Nego</Text>
+                <Text className="text-[11px] font-bold text-content-secondary uppercase">Nego</Text>
               </View>
             )}
             {formattedDistance() && (

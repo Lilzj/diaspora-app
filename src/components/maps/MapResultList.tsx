@@ -209,7 +209,7 @@ function MapResultRow({
 
       {marker.badge ? (
         <Text
-          style={{ color: tokens.color.primary[500] }}
+          style={{ color: tokens.color.text.primary }}
           className="text-sm font-bold"
         >
           {marker.badge}

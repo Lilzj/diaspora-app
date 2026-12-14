@@ -155,7 +155,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
               )}
             </View>
             {selectedPin.priceText && (
-              <Text className="text-base font-bold text-primary-500">{selectedPin.priceText}</Text>
+              <Text className="text-base font-bold text-content-primary">{selectedPin.priceText}</Text>
             )}
           </View>
         </View>

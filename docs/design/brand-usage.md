@@ -11,7 +11,7 @@ this page writes them out.
 | Colour | Value | What it is for | What it is not for |
 |---|---|---|---|
 | **Amber** (primary) | `#F59300` | The one primary action on a screen; the active bottom-navigation item; brand moments (the logo, onboarding); progress (spinners, progress bars). | Links, tags, eyebrows, icons, counters, selected chips or tabs, warnings. |
-| **Teal** (secondary) | `#0D7C66` light, `#3DD4B3` dark | Money and points (`text-money`). Selection controls: switches, checkboxes, radios, check marks (`selection.control`). | Links and information. |
+| **Teal** (secondary) | `#0D7C66` light, `#3DD4B3` dark | A headline money or points figure: a balance, a points total (`text-money`), and the wallet and points cards, forest teal with white words in both schemes. Selection controls: switches, checkboxes, radios, check marks (`selection.control`). | Links and information. A price or an amount in a list, card or row (ink). A button: paying is the amber primary. |
 | **Coral** (accent) | `#E8533A` | A chart series (the third). | Anything else, until the owner assigns it a role. |
 | **Neutrals** | `neutral` ramp | Surfaces, text, lines and dividers: everything without a role above. | — |
 | **Status** | success, warning, error, info | Outcomes and system state, always with an icon or a word as well as the colour. | Decoration. |
@@ -24,6 +24,18 @@ this page writes them out.
   never `text-primary-500`, which fails as text on white.
 - **One amber action per screen.** A second action is outline or neutral. If everything is
   amber, nothing is (OD-2).
+
+### Money
+
+The owner's decision of 14 Dec 2026 (VI-076, VI-072, VI-078):
+
+- **Teal is for a headline figure only:** a balance, a points total, the wallet and points
+  cards. A card is forest teal (`#0D7C66`) with white words in both schemes.
+- **Every price and amount in a list, card or row is ink**, as `AmountDisplay` draws it,
+  "Free" and a price's qualifiers ("OBO", "Negotiable") included.
+- **Green is for a signed change:** a credit that shows its "+", or points earned with their
+  sign. A total with no sign is ink.
+- **Paying is the ordinary primary action:** the amber `Button`, near-black words.
 
 ### Selection
 

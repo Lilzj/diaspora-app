@@ -13,9 +13,10 @@
  * and "How to trade safely" under its pay button is bold neutral text, as
  * `TradeSafetyNote` writes it. That note is in Wallet's folder, which no area read.
  *
- * What is left is named below with its reason: progress, money (whose colour is
- * the owner's decision, VI-076 and VI-072), and the map's own drawing (its dark
- * style is VI-044, Wave 4). Each must still be there: a fixed one is struck.
+ * What is left is named below with its reason: progress and the map's own drawing
+ * (its dark style is VI-044, Wave 4). Each must still be there: a fixed one is
+ * struck. Money left with the owner's decision of 14 Dec: the rent, the pay and a
+ * pin's price are ink, and the pay button is the ordinary primary (VI-076, VI-072).
  * VI-069, internal identifiers, was settled on the screens the audit cited by
  * earlier waves (`moduleLabel`, the gift titles, gap notices without their codes).
  */
@@ -42,7 +43,7 @@ const AREA = [
   ...['jobs', 'analytics', 'integrations', 'maps', 'settings', 'screens/housing-create'].flatMap((dir) =>
     filesUnder(at('components', dir))
   ),
-  // Wallet's folder, whose money is the owner's decision: only the file a listing shows.
+  // Wallet's folder: only the file a listing shows.
   at('components', 'financial', 'SubjectPayment.tsx'),
 ];
 
@@ -63,18 +64,6 @@ const PROGRESS = [
 
 /** Amber left as it is, by the line it is on, and why. Each must still be there. */
 const LEFT: { file: string; match: string; reason: string }[] = [
-  { file: 'app/housing/[id].tsx', match: 'text-xl font-bold text-primary-500 mt-0.5', reason: 'the rent: money, VI-076' },
-  { file: 'app/job/create.tsx', match: '{payLabel}', reason: 'the pay: money, VI-076' },
-  {
-    file: 'components/screens/housing-create/ReviewStep.tsx',
-    match: '<Text className="text-sm font-bold text-primary-500">',
-    reason: 'the rent in the preview: money, VI-076',
-  },
-  {
-    file: 'components/maps/MapResultList.tsx',
-    match: 'style={{ color: tokens.color.primary[500] }}',
-    reason: "a pin's badge, which is a price on housing and marketplace pins: money, VI-076",
-  },
   { file: 'app/map/area.tsx', match: 'fillColor: `${tokens.color.primary[500]}18`', reason: "the area's outline: the map's drawing, VI-044" },
   { file: 'app/map/area.tsx', match: 'strokeColor: `${tokens.color.primary[500]}66`', reason: "the area's outline: the map's drawing, VI-044" },
   { file: 'app/map/navigate.tsx', match: 'color: tokens.color.primary[500],', reason: 'the route being followed: the map\'s drawing, VI-044' },
@@ -128,7 +117,7 @@ describe('amber in Jobs, Housing, Analytics, Settings, Integrations and Maps', (
     expect(AMBER.test('style={{ color: tokens.color.text.secondary }}')).toBe(false);
   });
 
-  it('is only progress, money and the map, each named', () => {
+  it('is only progress and the map, each named', () => {
     const unexplained = LINES.filter(
       ({ file, text }) => !PROGRESS.some((form) => form.test(text)) && !isLeft(file, text)
     );

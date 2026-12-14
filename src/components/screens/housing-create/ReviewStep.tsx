@@ -104,7 +104,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
           </View>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2.5">
-            <Text className="text-sm font-bold text-primary-500">
+            <Text className="text-sm font-bold text-content-primary">
               {getCurrencySymbol()}{rent || '0'}/mo
             </Text>
             <View className="bg-surface-background px-3 py-1 rounded border border-subtle">

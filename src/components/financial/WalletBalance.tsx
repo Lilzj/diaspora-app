@@ -38,33 +38,29 @@ interface WalletBalanceProps {
   onPressStatement?: () => void;
 }
 
+/** The card's words on its teal: translucent white for labels, white for figures and the link. */
+const LABEL = 'rgba(255,255,255,0.75)';
+const CAPTION = 'rgba(255,255,255,0.65)';
+
 export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletBalanceProps) {
-  const { tokens, colorScheme } = useTheme();
-  const isDark = colorScheme === 'dark';
+  const { tokens } = useTheme();
 
   const status = presentWalletStatus(wallet.status);
   const showSecondary = !isZero(wallet.pending) || !isZero(wallet.reserved);
 
+  // Money's headline, so forest teal (OD-3), and the same card in both schemes, as
+  // the points cards are (VI-078). Dark mode drew a plain card with an amber link.
   return (
     <View
-      style={{
-        backgroundColor: isDark ? tokens.color.surface.elevated : tokens.color.secondary[500],
-        borderColor: isDark ? tokens.color.border.default : 'transparent',
-      }}
+      style={{ backgroundColor: tokens.color.secondary[500], borderColor: 'transparent' }}
       className="rounded-3xl border p-5"
     >
       {/* Header: which wallet, and whether it can be used at all */}
       <View className="flex-row items-center justify-between mb-4">
         <View className="flex-row items-center">
-          <Icon
-            name="wallet-outline"
-            size="xs"
-            tone="secondary"
-            // On the light scheme's solid teal fill, the label's translucent white.
-            color={isDark ? undefined : 'rgba(255,255,255,0.75)'}
-          />
+          <Icon name="wallet-outline" size="xs" color={LABEL} />
           <Text
-            style={{ color: isDark ? tokens.color.text.secondary : 'rgba(255,255,255,0.75)' }}
+            style={{ color: LABEL }}
             className="text-[11px] font-bold uppercase tracking-widest ml-1.5"
           >
             {wallet.walletType === 'Promotional' ? 'Diaspora credit' : 'Available balance'}
@@ -78,17 +74,13 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
       <AmountDisplay
         value={wallet.available}
         size="hero"
-        tone="default"
+        tone="onFill"
         accessibilityPrefix={
           wallet.walletType === 'Promotional' ? 'Diaspora credit' : 'Available balance'
         }
-        className={isDark ? '' : 'text-white'}
       />
 
-      <Text
-        style={{ color: isDark ? tokens.color.text.placeholder : 'rgba(255,255,255,0.65)' }}
-        className="text-[11px] font-bold uppercase tracking-wider mt-1"
-      >
+      <Text style={{ color: CAPTION }} className="text-[11px] font-bold uppercase tracking-wider mt-1">
         {wallet.currency}
         {isStale ? ' · may be out of date' : ''}
       </Text>
@@ -96,42 +88,26 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
       {/* Pending and reserved, only when they are not zero. A row of zeroes
           teaches people to stop reading the row. */}
       {showSecondary ? (
-        <View
-          style={{ borderTopColor: isDark ? tokens.color.border.default : 'rgba(255,255,255,0.18)' }}
-          className="flex-row mt-5 pt-4 border-t"
-        >
+        <View style={{ borderTopColor: 'rgba(255,255,255,0.18)' }} className="flex-row mt-5 pt-4 border-t">
           {!isZero(wallet.pending) ? (
             <View className="flex-1">
-              <Text
-                style={{ color: isDark ? tokens.color.text.placeholder : 'rgba(255,255,255,0.65)' }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-1"
-              >
+              <Text style={{ color: CAPTION }} className="text-[11px] font-bold uppercase tracking-widest mb-1">
                 Still clearing
               </Text>
-              <AmountDisplay
-                value={wallet.pending}
-                size="small"
-                tone="default"
-                accessibilityPrefix="Still clearing"
-                className={isDark ? '' : 'text-white'}
-              />
+              <AmountDisplay value={wallet.pending} size="small" tone="onFill" accessibilityPrefix="Still clearing" />
             </View>
           ) : null}
 
           {!isZero(wallet.reserved) ? (
             <View className="flex-1">
-              <Text
-                style={{ color: isDark ? tokens.color.text.placeholder : 'rgba(255,255,255,0.65)' }}
-                className="text-[11px] font-bold uppercase tracking-widest mb-1"
-              >
+              <Text style={{ color: CAPTION }} className="text-[11px] font-bold uppercase tracking-widest mb-1">
                 Held
               </Text>
               <AmountDisplay
                 value={wallet.reserved}
                 size="small"
-                tone="default"
+                tone="onFill"
                 accessibilityPrefix="Held against something outstanding"
-                className={isDark ? '' : 'text-white'}
               />
             </View>
           ) : null}
@@ -140,14 +116,8 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
 
       {/* A frozen wallet says why, in the member's words, on the card itself */}
       {wallet.statusReason ? (
-        <View
-          style={{ backgroundColor: isDark ? tokens.color.warning.surface : 'rgba(0,0,0,0.18)' }}
-          className="rounded-xl px-3 py-2 mt-4"
-        >
-          <Text
-            style={{ color: isDark ? tokens.color.warning.default : fixedColours.white }}
-            className="text-[11px] font-semibold leading-relaxed"
-          >
+        <View style={{ backgroundColor: 'rgba(0,0,0,0.18)' }} className="rounded-xl px-3 py-2 mt-4">
+          <Text style={{ color: fixedColours.white }} className="text-[11px] font-semibold leading-relaxed">
             {wallet.statusReason}
           </Text>
         </View>
@@ -162,18 +132,10 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           className="flex-row items-center mt-4"
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text
-            style={{ color: isDark ? tokens.color.primary[400] : fixedColours.white }}
-            className="text-[11px] font-bold uppercase tracking-wider"
-          >
+          <Text style={{ color: fixedColours.white }} className="text-[11px] font-bold uppercase tracking-wider">
             View statement
           </Text>
-          <Icon
-            name="chevron-forward"
-            size="xs"
-            tone="primary"
-            color={isDark ? undefined : fixedColours.white}
-          />
+          <Icon name="chevron-forward" size="xs" color={fixedColours.white} />
         </TouchableOpacity>
       ) : null}
     </View>
@@ -193,7 +155,8 @@ export function WalletLifetimeTotals({ wallet }: { wallet: Wallet }) {
   return (
     <Card className="flex-row">
       <View className="flex-1">
-        <LabelledAmount label="Received in total" value={wallet.lifetimeCredits} tone="credit" size="medium" />
+        {/* Ink, as "Spent in total" beside it: a total, not a signed credit (VI-076). */}
+        <LabelledAmount label="Received in total" value={wallet.lifetimeCredits} tone="default" size="medium" />
       </View>
       <View
         style={{ backgroundColor: tokens.color.border.default }}

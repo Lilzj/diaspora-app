@@ -123,9 +123,9 @@ export function MembershipProgrammeCard({
           </Text>
 
           <View className="flex-row items-center mt-2">
-            {/* A price is money: teal (OD-3), not amber. */}
+            {/* A price: ink, as on every card (VI-076). */}
             <Text
-              style={{ color: tokens.color.money }}
+              style={{ color: tokens.color.text.primary }}
               className="text-[11px] font-bold flex-1"
             >
               {priceLabel}
@@ -247,8 +247,8 @@ export function MembershipTierCard({
           <AmountDisplay value={tier.price} size="small" accessibilityPrefix={tier.name} />
         ) : (
           <Text
-            // A price, not an outcome: money's colour (OD-3), where it was success green.
-            style={{ color: tokens.color.money }}
+            // A price, not an outcome: ink, as every price is (VI-076); it was teal, and green before.
+            style={{ color: tokens.color.text.primary }}
             className="text-sm font-bold tracking-tight"
           >
             Free

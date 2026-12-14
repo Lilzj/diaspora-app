@@ -625,7 +625,7 @@ export default function CreateJobScreen() {
                     {WORKPLACES.find((place) => place.value === form.workplaceType)?.label}
                   </Text>
                 </View>
-                <Text className="text-sm font-bold text-primary-500 mt-3">{payLabel}</Text>
+                <Text className="text-sm font-bold text-content-primary mt-3">{payLabel}</Text>
                 <Text className="text-xs text-content-secondary mt-3 leading-relaxed" numberOfLines={6}>
                   {form.description.trim()}
                 </Text>

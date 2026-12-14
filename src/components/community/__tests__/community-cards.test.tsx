@@ -529,15 +529,18 @@ describe('Card — layout style reaches the element the parent lays out', () => 
  *
  * Community Life coloured labels, prices and states with whatever was to hand:
  * amber categories, a success-green "Free", teal "Series" words, and a "Full" tag
- * drawn by hand on the status surfaces. A price is money's teal (OD-3), a state
- * is a StatusPill, and a label is neutral.
+ * drawn by hand on the status surfaces. A state is a StatusPill, and a label is
+ * neutral. A price was money's teal until the owner's decision of 14 Dec: teal is
+ * for a headline figure, a balance or a points total, and a price on a card is ink
+ * (VI-076).
  */
 describe('community card colours', () => {
   const colourOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style)?.color;
 
-  it("draws a price, a free one included, in money's colour", () => {
+  it('draws a price, a free one included, in ink', () => {
     renderWithTheme(<MembershipProgrammeCard programme={MOCK_PROGRAMMES[1]} onPress={() => {}} />);
-    expect(colourOf('Free to join')).toBe(schemeColours.light.money);
+    expect(colourOf('Free to join')).toBe(schemeColours.light['content-primary']);
+    expect(colourOf('Free to join')).not.toBe(schemeColours.light.money);
   });
 
   it('draws a volunteer opening\'s places as a state: warning when full, positive when open', () => {

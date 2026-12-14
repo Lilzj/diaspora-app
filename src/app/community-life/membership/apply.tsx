@@ -232,8 +232,8 @@ export default function MembershipApplyScreen() {
                   </View>
                 ) : (
                   <Text
-                    // A price, not an outcome: money's colour (OD-3), where it was success green.
-                    style={{ color: tokens.color.money }}
+                    // A price, not an outcome: ink, as every price is (VI-076); it was teal, and green before.
+                    style={{ color: tokens.color.text.primary }}
                     className="text-base font-bold tracking-tight"
                   >
                     Free

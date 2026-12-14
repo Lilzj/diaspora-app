@@ -1101,7 +1101,7 @@ export default function CreateEventScreen() {
                       <Text className="text-xs text-content-muted font-bold">Repeats {(formData.recurrencePattern ?? 'Weekly').toLowerCase()} from this date</Text>
                     </View>
                   ) : null}
-                  <Text className="text-[11px] font-bold text-success-default uppercase mt-2">{formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}</Text>
+                  <Text className="text-[11px] font-bold text-content-primary uppercase mt-2">{formData.isFree ? 'FREE ENTRY' : 'PAY ON THE DOOR'}</Text>
                 </View>
               </Card>
             </View>

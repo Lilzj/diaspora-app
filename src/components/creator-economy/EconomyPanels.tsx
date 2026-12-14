@@ -273,7 +273,7 @@ export function RewardCard({
 
       <View className="flex-row items-center justify-between mt-3.5">
         <Text
-          style={{ color: tokens.color.money, fontVariant: ['tabular-nums'] }}
+          style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
           className="text-[13px] font-bold"
         >
           {formatPoints(reward.pointsCost)}
@@ -778,8 +778,8 @@ export function ReferralRow({ referral }: { referral: CreatorReferral }) {
       <View className="items-end">
         {referral.rewardPoints ? (
           <Text
-            // Reward points are money-like: teal (OD-3), as every points figure in Creator Studio.
-            style={{ color: tokens.color.money, fontVariant: ['tabular-nums'] }}
+            // Points earned, with their sign: green, as a signed change is (VI-076). Totals are teal.
+            style={{ color: tokens.color.success.default, fontVariant: ['tabular-nums'] }}
             className="text-[13px] font-bold"
           >
             +{referral.rewardPoints.toLocaleString()}

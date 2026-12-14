@@ -125,7 +125,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           </View>
 
           <View className="flex-row justify-between items-center border-t border-faint pt-2">
-            <Text className="text-base font-bold text-primary-500">{rentText()}</Text>
+            <Text className="text-base font-bold text-content-primary">{rentText()}</Text>
             <Text className="text-[11px] text-content-faint font-bold uppercase">{availabilityDate}</Text>
           </View>
         </View>
@@ -222,7 +222,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         <View className="flex-row items-center justify-between border-t border-faint pt-4">
           <View>
             <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Rent</Text>
-            <Text className="text-xl font-bold text-primary-500 mt-0.5">
+            <Text className="text-xl font-bold text-content-primary mt-0.5">
               {rentText()}
               {listing.billsIncluded && <Text className="text-[11px] font-bold text-success-default lowercase"> (inc. bills)</Text>}
             </Text>

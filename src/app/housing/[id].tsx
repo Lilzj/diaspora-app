@@ -711,7 +711,7 @@ export default function HousingDetailScreen() {
               {/* A landlord may publish without a price — `price.isDisclosed`
                   is false and `amount` is null. This used to render the word
                   "undefined" next to a currency symbol. */}
-              <Text className="text-xl font-bold text-primary-500 mt-0.5">
+              <Text className="text-xl font-bold text-content-primary mt-0.5">
                 {listing.rent != null ? `${getCurrencySymbol()}${listing.rent}` : 'On application'}
               </Text>
               {listing.billsIncluded && <Text className="text-[11px] font-bold text-success-default">Bills Included</Text>}

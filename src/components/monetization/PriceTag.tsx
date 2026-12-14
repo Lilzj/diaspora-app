@@ -45,12 +45,11 @@ export function PriceTag({ price, size = 'medium', align = 'left', hideNote = fa
   const { tokens } = useTheme();
   const styles = SIZES[size];
 
+  // A price is ink, "Free" included: it was success green, a colour for an outcome (VI-076).
   const tone =
     price.state === 'error' || price.state === 'unavailable'
       ? tokens.color.text.placeholder
-      : price.state === 'free'
-        ? tokens.color.success.default
-        : tokens.color.text.primary;
+      : tokens.color.text.primary;
 
   return (
     <View
