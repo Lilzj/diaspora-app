@@ -35,6 +35,20 @@ const METRICS = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
+function renderHome() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ThemeProvider>
+          <HousingDetail />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </QueryClientProvider>
+  );
+  return client;
+}
+
 describe('housing detail with the live payload', () => {
   let api: MockAdapter;
   beforeEach(() => {
@@ -49,16 +63,7 @@ describe('housing detail with the live payload', () => {
   afterEach(() => api.restore());
 
   it('renders the home instead of throwing', async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <SafeAreaProvider initialMetrics={METRICS}>
-          <ThemeProvider>
-            <HousingDetail />
-          </ThemeProvider>
-        </SafeAreaProvider>
-      </QueryClientProvider>
-    );
+    const client = renderHome();
 
     await waitFor(() => expect(screen.getAllByText(/3 bedroom duplex for rent/).length).toBeGreaterThan(0), {
       timeout: 20000,
@@ -69,5 +74,41 @@ describe('housing detail with the live payload', () => {
     // passed only when it looked before that reply arrived.
     await waitFor(() => expect(client.isFetching()).toBe(0), { timeout: 20000 });
     expect(screen.getAllByText(/3 bedroom duplex for rent/).length).toBeGreaterThan(0);
+  }, 40000);
+});
+
+// The page read `listingType`, `propertyType` and `viewCount`, which the read
+// never sends, and printed furnishing and lease as keys: on a phone the chips
+// said "·" and "VIEWS", and the facts "FullyEquipped" and "Lease: LongTerm"
+// (13 Dec 2026). Its own handlers, in order: a mock adapter answers from the
+// first that matches, so a catalogue added after `onAny` would never be read.
+describe('housing detail says what the read sends, in words', () => {
+  let api: MockAdapter;
+  beforeEach(() => {
+    api = new MockAdapter(apiClient);
+    // One view, so the chip has to say "view" and not "views".
+    api.onGet(/\/housing\/listings\/[^/]+$/).reply(200, {
+      ...LIVE,
+      data: { ...LIVE.data, engagement: { ...LIVE.data.engagement, viewCount: 1 } },
+    });
+    api.onGet(/\/housing\/listing-options$/).reply(200, {
+      data: {
+        furnishing: [{ key: 'FullyEquipped', label: 'Fully equipped' }],
+        leaseTypes: [{ key: 'LongTerm', label: 'Long term' }],
+      },
+    });
+    api.onGet(/\/financial\/currencies$/).reply(200, { data: [] });
+    api.onAny().reply(200, { data: { items: [] } });
+  });
+  afterEach(() => api.restore());
+
+  it('names the home, counts its views, and words its furnishing and lease', async () => {
+    renderHome();
+
+    await waitFor(() => expect(screen.getByText('Duplex · Rent')).toBeTruthy(), { timeout: 20000 });
+    expect(screen.getByText('1 view')).toBeTruthy();
+    expect(screen.getByText('Fully equipped')).toBeTruthy();
+    expect(screen.getByText('Lease: Long term')).toBeTruthy();
+    expect(screen.queryByText(/FullyEquipped|LongTerm/)).toBeNull();
   }, 40000);
 });

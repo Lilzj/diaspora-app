@@ -79,6 +79,22 @@ function readable(key: string | null | undefined): string {
 }
 
 /**
+ * The kind of home as the platform names it ("Duplex"), or its key read as
+ * words when it sends no name. A card and the listing page say it alike.
+ */
+export function accommodationTypeLabel(home: {
+  accommodationTypeName?: string | null;
+  accommodationTypeKey?: string | null;
+}): string {
+  return home.accommodationTypeName?.trim() || readable(home.accommodationTypeKey);
+}
+
+/** "Share" for shared accommodation and "Rent" for the rest: how a home is let, in a card's word. */
+export function propertyTypeOf(stayPolicy: { isSharedAccommodation?: boolean | null } | null | undefined): string {
+  return stayPolicy?.isSharedAccommodation ? 'Share' : 'Rent';
+}
+
+/**
  * "Available Now" when the home can be taken today, the date when it is later,
  * and nothing when the landlord gave none.
  */
@@ -126,8 +142,8 @@ export function toHousingCardListing(card: HousingCardWire, now: Date = new Date
     id: card.id,
     title: card.title ?? '',
     description: card.summary ?? '',
-    listingType: card.accommodationTypeName?.trim() || readable(card.accommodationTypeKey),
-    propertyType: card.stayPolicy?.isSharedAccommodation ? 'Share' : 'Rent',
+    listingType: accommodationTypeLabel(card),
+    propertyType: propertyTypeOf(card.stayPolicy),
     bedrooms: capacity.bedrooms ?? 0,
     bathrooms: capacity.bathrooms ?? 0,
     // Undefined, not 0, when the landlord did not publish a figure.
