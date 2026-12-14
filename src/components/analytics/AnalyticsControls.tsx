@@ -339,8 +339,9 @@ export function AnalyticsFilterBar({
             onPress={onClear}
             className="flex-row items-center px-3 py-1.5"
           >
+            {/* An action in place, neutral: amber is the one primary action's (OD-2, Wave 3i). */}
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold uppercase tracking-wider"
             >
               Clear

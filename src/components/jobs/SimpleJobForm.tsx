@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from '
 
 import { CurrencyNote } from '@/components/CurrencyNote';
 import { DatePickerInput } from '@/components/DatePickerInput';
+import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -167,7 +168,11 @@ export function SimpleJobForm({
           className="self-start mt-1 mb-10"
           testID="simple-job-more-options"
         >
-          <Text className="text-sm font-bold text-primary-600">More options (full job post) →</Text>
+          {/* An "open" link: neutral with ListRow's chevron. It was amber, with a text arrow (Wave 3i). */}
+          <View className="flex-row items-center">
+            <Text className="text-sm font-bold text-content-secondary">More options (full job post)</Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
+          </View>
           <Text className="text-xs text-content-muted mt-1">
             Experience, workplace, visa sponsorship and applications with a CV.
           </Text>

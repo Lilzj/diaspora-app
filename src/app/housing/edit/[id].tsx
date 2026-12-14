@@ -429,7 +429,9 @@ export default function EditHousingListingScreen() {
                   {photo.uri ? <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : null}
                 </TouchableOpacity>
                 {isCover ? (
-                  <View className="absolute left-1 bottom-1 bg-primary-500 rounded-full px-2 py-0.5">
+                  // A label on a photo, in the dark scrim an event's price tag uses. It was white on
+                  // amber, a label at 2.32:1 in the one action's colour (OD-1, Wave 3i).
+                  <View className="absolute left-1 bottom-1 bg-black/60 rounded-full px-2 py-0.5">
                     <Text className="text-[11px] font-bold text-white">Cover</Text>
                   </View>
                 ) : null}

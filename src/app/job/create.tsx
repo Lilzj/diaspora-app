@@ -462,7 +462,7 @@ export default function CreateJobScreen() {
           accessibilityRole="button" onPress={() => setMode('simple')} testID="job-back-to-simple"
           className="self-start pt-2" style={{ paddingHorizontal: gutter }}
         >
-          <Text className="text-xs font-bold text-primary-600">← Back to the simple form</Text>
+          <Text className="text-xs font-bold text-content-secondary">Back to the simple form</Text>
         </TouchableOpacity>
       ) : null}
 
@@ -576,7 +576,7 @@ export default function CreateJobScreen() {
                   onPress={() => setForm((current) => ({ ...current, cityName: '', latitude: null, longitude: null }))}
                   className="self-start -mt-2 mb-4"
                 >
-                  <Text className="text-xs font-bold text-primary-600">Leave the town out</Text>
+                  <Text className="text-xs font-bold text-content-secondary">Leave the town out</Text>
                 </TouchableOpacity>
               ) : null}
 
