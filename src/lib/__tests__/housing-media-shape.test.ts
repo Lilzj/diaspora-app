@@ -177,8 +177,11 @@ describe('the housing detail wire is flattened at the boundary', () => {
     },
     capacity: { bedrooms: 2, bathrooms: 1 },
     availability: { availableFrom: '2026-12-01' },
-    furnishedStatus: 'Partially Furnished',
-    leaseType: '12 Months',
+    // Keys, as the server sends them. This was 'Partially Furnished' and
+    // '12 Months', the form's old labels, which the server has never sent; with
+    // them the test pinned keys passed through as words (13 Dec 2026).
+    furnishedStatus: 'PartlyFurnished',
+    leaseType: 'FixedTerm',
   };
 
   it.each([
@@ -190,8 +193,8 @@ describe('the housing detail wire is flattened at the boundary', () => {
     ['availabilityDate', '2026-12-01'],
     ['billsIncluded', true],
     ['internetIncluded', false],
-    ['furnished', 'Partially Furnished'],
-    ['leaseDuration', '12 Months'],
+    ['furnished', 'Partly furnished'],
+    ['leaseDuration', 'Fixed term'],
   ])('maps %s out of the nested wire', (flat, expected) => {
     const detail = toHousingListingDetail(WIRE_FACTS as never) as unknown as Record<
       string,

@@ -59,7 +59,13 @@
 import { apiClient } from '../transport/apiClient';
 import { readPage, toList } from '../transport/platform-envelope';
 import { appliedSortOf } from '../platform/discover-filters';
-import { toHousingCardListings, type HousingCardWire } from '../platform/housing-cards';
+import {
+  accommodationTypeLabel,
+  propertyTypeOf,
+  toHousingCardListings,
+  type HousingCardWire,
+} from '../platform/housing-cards';
+import { readableEnumKey } from '../platform/readable-key';
 import { hostFromLandlord } from './housing-host';
 import type { HousingListing } from '@/types/housing';
 
@@ -486,7 +492,7 @@ export async function createAndPublishListing(
 // "now". A deposit can be removed only by setting it to 0, which the price value
 // object accepts and reads as "no deposit required".
 
-/** The parts of `HousingListingResponse` the edit screen reads. Everything else is left alone. */
+/** The parts of `HousingListingResponse` the edit screen and the listing page read. Everything else is left alone. */
 export interface HousingListingWire {
   id: string;
   title?: string | null;
@@ -497,6 +503,10 @@ export interface HousingListingWire {
   revision?: number | null;
   leaseType?: string | null;
   furnishedStatus?: string | null;
+  accommodationTypeKey?: string | null;
+  accommodationTypeName?: string | null;
+  stayPolicy?: { isSharedAccommodation?: boolean | null } | null;
+  engagement?: { viewCount?: number | null } | null;
   price?: {
     isDisclosed?: boolean | null;
     amount?: number | null;
@@ -550,6 +560,14 @@ export async function fetchMyHousingListings(): Promise<HousingCardWire[]> {
  *     the screen could not render a real listing at all.
  *   * An earlier inline version of the `host` mapping left out `ownerUserId`,
  *     so every message about a home went to nobody.
+ *   * The screen read `listingType`, `propertyType` and `viewCount`, which the
+ *     read never sends: the type chip said "·" and the views chip "VIEWS"
+ *     (13 Dec 2026). They are `accommodationTypeName`, `stayPolicy` and
+ *     `engagement.viewCount`, read here the way a card reads them.
+ *   * Furnishing and lease arrive as keys, and the page printed
+ *     "FullyEquipped" and "Lease: LongTerm". They are the words the listing
+ *     form offered the landlord: the catalogue's label when it was read, the
+ *     key read as words when it was not.
  *
  * Nothing is invented here: an undisclosed price stays undefined so the render
  * can say so, and `'Unspecified'` — the server's own null lease — is dropped
@@ -559,7 +577,10 @@ export async function fetchMyHousingListings(): Promise<HousingCardWire[]> {
  * without a transport, which is the other half of what the audit says a screen
  * owning its own request costs.
  */
-export function toHousingListingDetail(raw: HousingListingWire): HousingListing {
+export function toHousingListingDetail(
+  raw: HousingListingWire,
+  choices?: HousingListingOptions | null
+): HousingListing {
   const price = raw.price ?? {};
   const capacity = raw.capacity ?? {};
   const availability = raw.availability ?? {};
@@ -573,16 +594,34 @@ export function toHousingListingDetail(raw: HousingListingWire): HousingListing 
     internetIncluded: price.internetIncluded ?? false,
     bedrooms: capacity.bedrooms ?? 0,
     bathrooms: capacity.bathrooms ?? 0,
-    furnished: raw.furnishedStatus ?? undefined,
-    leaseDuration: raw.leaseType && raw.leaseType !== 'Unspecified' ? raw.leaseType : undefined,
+    furnished: raw.furnishedStatus ? choiceLabel(choices?.furnishing, raw.furnishedStatus) : undefined,
+    leaseDuration:
+      raw.leaseType && raw.leaseType !== 'Unspecified' ? choiceLabel(choices?.leaseTypes, raw.leaseType) : undefined,
     availabilityDate: availability.availableFrom ?? undefined,
+    listingType: accommodationTypeLabel(raw),
+    propertyType: propertyTypeOf(raw.stayPolicy),
+    viewCount: raw.engagement?.viewCount ?? 0,
     host: hostFromLandlord(raw.landlord as Parameters<typeof hostFromLandlord>[0]),
   };
 }
 
-/** `GET /housing/listings/{idOrSlug}`, flattened for the detail screen. */
+/** A served choice's label, or its key read as words when the catalogue gave none. */
+function choiceLabel(choices: readonly HousingChoice[] | undefined, key: string): string {
+  return choices?.find((choice) => choice.key === key)?.label || readableEnumKey(key);
+}
+
+/**
+ * `GET /housing/listings/{idOrSlug}`, flattened for the detail screen, beside
+ * `GET /housing/listing-options` for the words furnishing and lease are shown in.
+ */
 export async function fetchHousingListingDetail(idOrSlug: string): Promise<HousingListing> {
-  return toHousingListingDetail(await fetchHousingListing(idOrSlug));
+  const [raw, choices] = await Promise.all([
+    fetchHousingListing(idOrSlug),
+    // Only words depend on it: a catalogue that did not answer leaves the keys
+    // read as words, and never the listing unread.
+    fetchHousingListingOptions().catch(() => null),
+  ]);
+  return toHousingListingDetail(raw, choices);
 }
 
 /** One page of `GET /housing/search`, already read and already mapped. */
