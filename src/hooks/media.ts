@@ -29,12 +29,14 @@ import { useQuery } from '@tanstack/react-query';
 
 import {
   attachMediaInOrder,
+  createSignedUrl,
   fetchMediaAsset,
   fetchMediaCapabilities,
   guessMimeType,
   uploadDirect,
   type MediaOwner,
 } from '@/lib/api/media-api';
+import { readOutcome } from '@/lib/transport/read-outcome';
 import type {
   LocalFile,
   MediaAsset,
@@ -373,4 +375,98 @@ function messageFor(cause: unknown): string {
   }
 
   return 'That file could not be uploaded. Please try again.';
+}
+
+// ── A listing's photographs ──────────────────────────────────────────────────
+
+/** What a listing's gallery can say: it has none, they are coming, here they are, or they did not load. */
+export type SignedPhotosState = 'none' | 'loading' | 'shown' | 'failed';
+
+type Minted = { url: string } | { missing: 'gone' | 'unanswered' };
+
+/**
+ * A listing's photographs as links a phone can load, and which of four things
+ * its gallery can truthfully say about them.
+ *
+ * A home's page and an item's page each minted one signed link per photograph
+ * and dropped any that failed, so a page whose links all failed said "No photos
+ * of this property" about a home with three (13 Dec 2026, a release build just
+ * after sign-in). Only a 404 or a 410 says a photograph is gone (`readOutcome`).
+ * Anything else is unknown: the gallery says the photos did not load and offers
+ * to try again. While the links are minted it says so; it used to say "No
+ * photos" for that moment too.
+ *
+ * Minted again when the photographs change, on `retry`, and when `renewal`
+ * changes. A screen passes its pull-to-refresh count, because links expire
+ * (`signedUrlLifetimeSeconds`); a listing merely re-read keeps its links. While
+ * the same photographs are minted again, the ones on screen stay there, and a
+ * photograph whose new link goes unanswered keeps the one it had. Held
+ * here and nowhere else: a stored signed link is a credential with an expiry
+ * nobody watches (`media-api.ts`).
+ */
+export function useSignedPhotos(
+  mediaIds: readonly string[],
+  renewal?: unknown
+): {
+  uris: string[];
+  state: SignedPhotosState;
+  retry: () => void;
+} {
+  const key = mediaIds.join('\n');
+  const [attempt, setAttempt] = useState(0);
+  const [settled, setSettled] = useState<{
+    key: string;
+    attempt: number;
+    renewal: unknown;
+    /** One per photograph, in `key`'s order: its link, or null where it has none. */
+    links: (string | null)[];
+    uris: string[];
+    state: Exclude<SignedPhotosState, 'loading'>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+
+    void Promise.all(
+      key.split('\n').map(async (mediaId): Promise<Minted> => {
+        try {
+          const signed = await createSignedUrl(mediaId);
+          // Answered, but with no link in it: not an absence the platform stated.
+          return typeof signed?.url === 'string' && signed.url ? { url: signed.url } : { missing: 'unanswered' };
+        } catch (cause) {
+          return { missing: readOutcome(cause) === 'gone' ? 'gone' : 'unanswered' };
+        }
+      })
+    ).then((minted) => {
+      if (cancelled) return;
+      const unanswered = minted.some((result) => 'missing' in result && result.missing === 'unanswered');
+      setSettled((previous) => {
+        // A renewal left unanswered keeps the link that was showing: that photograph loaded, and nothing said it
+        // is gone. If the link has lapsed since, `ListingPhoto` says so for that photograph alone.
+        const showing = previous?.key === key ? previous.links : [];
+        const links = minted.map((result, index) =>
+          'url' in result ? result.url : result.missing === 'unanswered' ? (showing[index] ?? null) : null
+        );
+        const uris = links.filter((uri): uri is string => uri !== null);
+        return { key, attempt, renewal, links, uris, state: uris.length > 0 ? 'shown' : unanswered ? 'failed' : 'none' };
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [key, attempt, renewal]);
+
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+
+  if (!key) return { uris: [], state: 'none', retry };
+  if (settled?.key === key) {
+    if (settled.attempt === attempt && Object.is(settled.renewal, renewal)) {
+      return { uris: settled.uris, state: settled.state, retry };
+    }
+    // The same photographs, minted again: what is on screen stays until the new links arrive.
+    if (settled.state === 'shown') return { uris: settled.uris, state: 'shown', retry };
+  }
+  return { uris: [], state: 'loading', retry };
 }

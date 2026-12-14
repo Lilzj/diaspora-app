@@ -15,7 +15,7 @@ import { JobCard } from '@/components/JobCard';
 import { ProviderCard } from '@/components/ProviderCard';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { GuideResultCard } from '@/components/guides/GuideResultCard';
-import { ListingPhoto } from '@/components/ListingPhoto';
+import { GalleryPlaceholder } from '@/components/GalleryPlaceholder';
 import { ReportModal } from '@/components/ReportModal';
 import {
   fetchHousingListingDetail,
@@ -25,7 +25,7 @@ import { fetchLandlordDisclosure } from '@/lib/domain/housing-landlord';
 import { fetchJobsNear } from '@/lib/api/job-postings-api';
 import { fetchProvidersNear } from '@/lib/api/providers-api';
 import { fetchGuidesFor } from '@/lib/api/guides-api';
-import { createSignedUrl } from '@/lib/api/media-api';
+import { useSignedPhotos } from '@/hooks/media';
 import {
   isViewingAlreadyOpenError,
   requestViewing,
@@ -137,7 +137,6 @@ export default function HousingDetailScreen() {
    * rather than the listing: a member should still see the rent and the address
    * when one image will not load.
    */
-  const [photoUris, setPhotoUris] = useState<string[]>([]);
 
   // This screen loads through a `useEffect`, not a TanStack query, so there is
   // TanStack `refetch` to hand over. `refreshNonce` sits in the fetch
@@ -295,49 +294,10 @@ export default function HousingDetailScreen() {
     }
   }, [id, activeLocation, refreshNonce, attempt]);
 
-  // ── Resolve the listing's media identifiers to loadable URLs ─────────────
-  //
-  // Runs off `listing`, not off the fetch, so a refresh that returns the same
-  // media does not re-mint. Signed links are short-lived and deliberately not
-  // cached anywhere but this component's state — a stored one is a credential
-  // with an expiry nobody watches (`media-api.ts`).
-  useEffect(() => {
-    let cancelled = false;
-
-    const resolve = async () => {
-      // `housingMediaIds` owns the shape rule — cover first, de-duplicated,
-      // tolerant of both the string form older fixtures use and the reference
-      // the wire actually sends.
-      const ids = housingMediaIds(listing ?? {});
-
-      if (ids.length === 0) {
-        if (!cancelled) setPhotoUris([]);
-        return;
-      }
-
-      const minted = await Promise.all(
-        ids.map(async (mediaId) => {
-          try {
-            const signed = await createSignedUrl(mediaId);
-            return typeof signed?.url === 'string' ? signed.url : null;
-          } catch {
-            // One photograph that will not load is not a broken listing.
-            return null;
-          }
-        })
-      );
-
-      if (!cancelled) {
-        setPhotoUris(minted.filter((url): url is string => typeof url === 'string' && url.length > 0));
-      }
-    };
-
-    void resolve();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [listing]);
+  // The listing's photographs as links a phone can load. `housingMediaIds` owns
+  // the shape rule (cover first, de-duplicated, either form of reference), and
+  // `useSignedPhotos` says whether the gallery may tell a renter there are none.
+  const { uris: photoUris, state: photosState, retry: retryPhotos } = useSignedPhotos(housingMediaIds(listing ?? {}), refreshNonce);
 
   const handleSaveToggle = () => {
     if (!listing) return;
@@ -617,9 +577,10 @@ export default function HousingDetailScreen() {
   // the screen had never been rendered against a real one. It was found by
   // seeding two Mauritian listings through the real API and opening them.
   //
-  // `mediaSources` below resolves the identifiers to signed URLs. Until it
-  // returns, and for any that fail, `photos` is empty and the carousel renders
-  // its "no photograph" panel — which is honest, and does not throw.
+  // `useSignedPhotos` above resolves the identifiers to signed URLs. Until it
+  // returns, and when none load, `photos` is empty, and the gallery says which:
+  // none were posted, they are loading, or they did not load. It said "No photos
+  // of this property" for all three (13 Dec 2026).
   const photos = photoUris;
 
   return (
@@ -645,12 +606,8 @@ export default function HousingDetailScreen() {
               an empty gallery rather than a stock photograph of somebody else's
               flat, and an empty carousel is a blank band a renter reads as a
               loading failure. */}
-          {photos.length === 0 ? (
-            <ListingPhoto
-              uri={null}
-              style={{ width: '100%', height: 240 }}
-              label="No photos of this property"
-            />
+          {photosState !== 'shown' ? (
+            <GalleryPlaceholder state={photosState} noun="property" onRetry={retryPhotos} style={{ width: '100%', height: 240 }} />
           ) : (
           <ScrollView
             horizontal

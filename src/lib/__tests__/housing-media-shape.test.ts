@@ -125,8 +125,10 @@ describe('the screen no longer reads fields the wire does not send', () => {
   });
 
   it('resolves media identifiers through the signed-url route', () => {
-    expect(SOURCE).toContain('housingMediaIds');
-    expect(SOURCE).toContain('createSignedUrl');
+    // Through `useSignedPhotos`, which mints the links (its own tests answer the
+    // route) and tells a failure from an absence; the screen dropped every
+    // failure and said "No photos of this property" (13 Dec 2026).
+    expect(SOURCE).toContain('useSignedPhotos(housingMediaIds(');
   });
 });
 
