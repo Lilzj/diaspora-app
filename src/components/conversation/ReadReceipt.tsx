@@ -34,7 +34,13 @@ export function ReadReceipt({ status, size = 'xs', color }: Props) {
     return <Icon name="checkmark-done" size={size} tone="faint" color={color} accessibilityLabel="Delivered" />;
   }
   if (status === 'read') {
-    return <Icon name="checkmark-done" size={size} color={palettes.secondary[500]} accessibilityLabel="Read" />;
+    // On a fill, the own bubble's amber, the ticks take the fill's ink: teal there
+    // was 2.2:1 (VI-079). Read then differs from delivered by its glyph, not colour alone.
+    return color ? (
+      <Icon name="checkmark-done-circle" size={size} color={color} accessibilityLabel="Read" />
+    ) : (
+      <Icon name="checkmark-done" size={size} color={palettes.secondary[500]} accessibilityLabel="Read" />
+    );
   }
   return null;
 }

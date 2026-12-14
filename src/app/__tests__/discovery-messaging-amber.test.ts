@@ -12,8 +12,8 @@
  * Messages tab and the bell already count it in.
  *
  * What is left is progress (spinners, pull-to-refresh, the reader's progress
- * bar, the walkthroughs finished) and the chat bubbles, which are VI-079: an
- * owner decision about the brand (OD-1), in Wave 4.
+ * bar, the walkthroughs finished) and the chat bubbles: the own bubble is amber
+ * with near-black words since Wave 4a (OD-1, VI-079).
  *
  * The roadmap's own items for the area are checked below it: slugs read as words
  * (VI-032), one chip treatment on Knowledge (VI-036), and the swipe hint said
@@ -78,8 +78,8 @@ const PROGRESS = [
 
 /** Files left as they are, and why. Each must still hold amber: a fixed one is struck from here. */
 const LATER: Record<string, string> = {
-  'components/conversation/MessageBubble.tsx': 'VI-079: own bubbles are amber; an owner decision (OD-1), Wave 4',
-  'components/conversation/ReplyBubble.tsx': "VI-079: a reply's bar follows the bubble it sits in, Wave 4",
+  'components/conversation/MessageBubble.tsx': 'the own bubble is amber, its words near-black since Wave 4a (OD-1, VI-079)',
+  'components/conversation/ReplyBubble.tsx': "a quote's bar and author are amber on either side; the author's word is Wave 4b's (VI-005)",
 };
 
 const LINES = AREA.flatMap((file) =>
