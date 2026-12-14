@@ -1219,14 +1219,14 @@ export default function CreateListingScreen() {
                     <Icon name="location-outline" size="xs" tone="muted" />
                     <Text className="text-xs text-content-muted font-semibold flex-shrink">{cityName}{landmark.trim() ? ` · ${landmark.trim()}` : ''}</Text>
                   </View>
-                  <Text className="text-base font-bold text-primary-500 mt-2">
+                  <Text className="text-base font-bold text-content-primary mt-2">
                     {intent === 'Giving Away'
                       ? 'FREE'
                       : intent === 'Buying Request' || intent === 'Wanted'
                       ? `Up to ${getCurrencySymbol()}${maxPrice || '0'}`
                       : `${getCurrencySymbol()}${price || '0'}`}
                     {negotiable && intent !== 'Giving Away' && intent !== 'Buying Request' && intent !== 'Wanted' && (
-                      <Text className="text-[11px] font-bold text-success-default"> (Negotiable)</Text>
+                      <Text className="text-[11px] font-bold text-content-secondary"> (Negotiable)</Text>
                     )}
                   </Text>
                 </View>

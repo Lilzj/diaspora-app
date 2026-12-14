@@ -19,11 +19,18 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { fontWeight as weight, useTheme } from '@/design-system';
+import { fixedColours } from '@/design-system/tokens';
 import { describeMoney, formatMoney, isNegative, isZero } from '@/lib/domain/money';
 import type { Money } from '@/types/financial';
 
 export type AmountSize = 'hero' | 'large' | 'medium' | 'small';
-export type AmountTone = 'default' | 'credit' | 'debit' | 'muted';
+/**
+ * `default` is ink: a price or an amount in a list, card or row. `credit` is
+ * green and is for a credit that shows its `+`, a signed change; an unsigned total
+ * is `default` (VI-076). `onFill` is white on a solid fill, the wallet card's teal,
+ * in both schemes (VI-078): a class cannot do it, because this style's colour wins.
+ */
+export type AmountTone = 'default' | 'credit' | 'debit' | 'muted' | 'onFill';
 
 interface AmountDisplayProps {
   value: Money;
@@ -71,8 +78,8 @@ export function AmountDisplay({
   const colour =
     resolvedTone === 'credit'
       ? tokens.color.success.default
-      : resolvedTone === 'debit'
-        ? tokens.color.text.primary
+      : resolvedTone === 'onFill'
+        ? fixedColours.white
         : resolvedTone === 'muted'
           ? tokens.color.text.placeholder
           : tokens.color.text.primary;

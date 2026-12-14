@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
@@ -19,7 +19,6 @@ import { ListState } from '@/components/ListState';
 import { useLocationStore } from '@/store/location';
 import type { DonationCause } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import { palettes } from '@/design-system';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
@@ -533,21 +532,18 @@ export default function DonationCausesScreen() {
                 winter coats gets no donate button, and the two contact
                 actions below stay the whole of what it offers.
               */}
+              {/* The sheet's one primary action, amber as every other: it was the
+                  app's second teal one, white on teal (VI-072). */}
               {selectedCause.acceptsMoney ? (
-                <TouchableOpacity
+                <Button
+                  label="Give with Diaspora"
+                  accessibilityLabel={`Give money to ${selectedCause.title}`}
                   onPress={() => {
                     const code = selectedCause.code;
                     setSelectedCause(null);
                     router.push({ pathname: '/wallet/donate', params: { cause: code } });
                   }}
-                  className="w-full py-4 rounded-2xl items-center justify-center"
-                  style={{ backgroundColor: palettes.secondary[500] }}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Give money to ${selectedCause.title}`}
-                >
-                  <Text className="text-white font-bold text-sm">Give with Diaspora</Text>
-                </TouchableOpacity>
+                />
               ) : (
                 <Card variant="inset" padding="none" className="w-full py-3.5 px-4">
                   <Text className="text-[11px] font-bold text-content-tertiary text-center leading-relaxed">

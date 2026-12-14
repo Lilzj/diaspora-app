@@ -235,13 +235,13 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
             <View className="p-5">
               <View className="flex-row items-center justify-between mb-1.5">
                 <View className="flex-row items-center gap-1.5">
-                  {/* The category is a label, neutral; "Free" is a price, in money's teal (OD-3).
-                      They were amber and success green (VI-061). */}
+                  {/* The category is a label, neutral; "Free" is a price, in ink (VI-076).
+                      They were amber and success green (VI-061), then teal. */}
                   <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
                     {item.category}
                   </Text>
                   {item.price === 0 && (
-                    <Text className="text-[11px] font-bold text-money bg-surface-muted px-1.5 rounded uppercase">FREE</Text>
+                    <Text className="text-[11px] font-bold text-content-primary bg-surface-muted px-1.5 rounded uppercase">FREE</Text>
                   )}
                 </View>
                 <View className="flex-row items-center gap-1">

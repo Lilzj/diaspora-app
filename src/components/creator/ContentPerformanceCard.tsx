@@ -110,7 +110,7 @@ export function ContentPerformanceCard({
               Earned
             </Text>
             <Text
-              style={{ color: tokens.color.money, fontVariant: ['tabular-nums'] }}
+              style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
               className="text-[15px] font-bold"
             >
               {item.revenue.symbol ?? ''}

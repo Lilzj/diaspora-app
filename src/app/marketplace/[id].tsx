@@ -557,12 +557,12 @@ export default function ListingDetailScreen() {
 
           <View className="flex-row items-baseline mt-3 flex-wrap gap-2">
             {!listing.swap && (
-            <Text className="text-3xl font-bold text-primary-500">
+            <Text className="text-3xl font-bold text-content-primary">
               {describeListingPrice(listing.price, getCurrencySymbol())}
             </Text>
             )}
             {!listing.swap && listing.negotiable && (listing.price ?? 0) > 0 && (
-              <Text className="text-xs font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded border border-success-default/30">
+              <Text className="text-xs font-bold text-content-secondary bg-surface-muted px-2 py-0.5 rounded border border-subtle">
                 NEGOTIABLE
               </Text>
             )}

@@ -405,7 +405,7 @@ export default function BillingScreen() {
                         </Text>
                       </View>
                       <Text style={{ color: tokens.color.success.default }} className="text-sm font-bold">
-                        {pricing.format(entry.refund.amount)}
+                        +{pricing.format(entry.refund.amount)}
                       </Text>
                     </TouchableOpacity>
                   ))}

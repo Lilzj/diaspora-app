@@ -538,7 +538,7 @@ export function GrantApplicationCard({
 
       {application.awardedAmount ? (
         <View className="mt-2.5">
-          <AmountDisplay value={application.awardedAmount} size="medium" tone="credit" />
+          <AmountDisplay value={application.awardedAmount} size="medium" tone="default" />
           <Text
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"

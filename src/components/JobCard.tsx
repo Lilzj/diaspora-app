@@ -235,7 +235,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
         {/* `mt-3` is the space the perks row took, which was always empty: no
             job card carries perks. */}
         <View className="flex-row items-center justify-between border-t border-faint pt-3 mt-3">
-          <Text className="text-base font-bold text-primary-500">{getSalaryDisplay()}</Text>
+          <Text className="text-base font-bold text-content-primary">{getSalaryDisplay()}</Text>
           <Text className="text-[11px] text-content-faint font-bold">{getDaysRemaining()}</Text>
         </View>
       </Card>
@@ -302,7 +302,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
       <View className="flex-row items-center justify-between border-t border-faint pt-4 mt-4">
         <View className="flex-1 min-w-0 mr-3">
           <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Salary</Text>
-          <Text className="text-lg font-bold text-primary-500 mt-0.5" numberOfLines={2}>{getSalaryDisplay()}</Text>
+          <Text className="text-lg font-bold text-content-primary mt-0.5" numberOfLines={2}>{getSalaryDisplay()}</Text>
         </View>
 
         <View className="flex-row gap-2 shrink-0">

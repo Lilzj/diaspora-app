@@ -25,12 +25,11 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
-import { Icon } from '@/components/Icon';
+import { Button } from '@/components/Button';
 import { PaymentSheet } from './PaymentSheet';
 import { useCanTransact, useCreatePaymentIntent, useCurrencies } from '@/hooks/financial';
 import { moneyFromMajor, toRequestAmount } from '@/lib/domain/money';
 import type { MonetizationSubjectType, PaymentIntent, PaymentMethodKind } from '@/types/financial';
-import { fixedColours } from '@/design-system/tokens';
 
 export interface SubjectPaymentProps {
   /** The vertical's own type name, in B15's vocabulary. */
@@ -49,6 +48,14 @@ export interface SubjectPaymentProps {
   label?: string;
   /** A sentence under the button explaining what paying does and does not do. */
   disclosure?: string;
+  /**
+   * Outline unless a screen's one action is paying. Every screen that sells
+   * something already leads with talking: "Ask to view this property", "Message
+   * seller", "Message organizer". The owner chose that over making paying the
+   * primary (14 Dec 2026): Diaspora does not hold the money, so a member should
+   * talk before they pay, and a second amber button breaks one primary per screen
+   * (OD-2). Paying is never teal (VI-072).
+   */
   variant?: 'primary' | 'secondary';
 }
 
@@ -62,7 +69,7 @@ export function SubjectPaymentButton({
   details,
   label,
   disclosure,
-  variant = 'primary',
+  variant = 'secondary',
 }: SubjectPaymentProps) {
   const { tokens } = useTheme();
   const { data: currencies } = useCurrencies();
@@ -105,48 +112,21 @@ export function SubjectPaymentButton({
 
   return (
     <>
-      <TouchableOpacity
+      {/* The shared `Button`: outline beside the screen's own primary, or the
+          ordinary amber primary, near-black words (OD-1), where paying is the one
+          action. It was the app's one teal primary, white on teal (VI-072). */}
+      <Button
+        label={label ?? 'Pay with Diaspora'}
+        variant={variant === 'primary' ? 'primary' : 'outline'}
+        icon="lock-closed"
         onPress={() => setSheetOpen(true)}
         disabled={isDisabled}
-        activeOpacity={0.85}
-        accessibilityRole="button"
         accessibilityLabel={
           isDisabled
             ? `${label ?? 'Pay'}. ${blockedBy?.message ?? 'Not available on your account yet.'}`
             : `${label ?? 'Pay'} ${payable.symbol ?? ''}${payable.amount}`
         }
-        accessibilityState={{ disabled: isDisabled }}
-        style={{
-          backgroundColor: isDisabled
-            ? tokens.color.neutral[200]
-            : variant === 'primary'
-              ? tokens.color.secondary[500]
-              : 'transparent',
-          borderColor: variant === 'secondary' ? tokens.color.border.default : 'transparent',
-          borderWidth: variant === 'secondary' ? 1 : 0,
-        }}
-        className="flex-row items-center justify-center rounded-2xl py-3.5 px-4"
-      >
-        <Icon
-          name="lock-closed"
-          size="xs"
-          tone={isDisabled ? 'faint' : 'primary'}
-          // White on the solid fill, as the label beside it.
-          color={!isDisabled && variant === 'primary' ? fixedColours.white : undefined}
-        />
-        <Text
-          style={{
-            color: isDisabled
-              ? tokens.color.text.disabled
-              : variant === 'primary'
-                ? fixedColours.white
-                : tokens.color.text.primary,
-          }}
-          className="text-xs font-bold ml-2"
-        >
-          {label ?? 'Pay with Diaspora'}
-        </Text>
-      </TouchableOpacity>
+      />
 
       {blockedBy || !canTransact ? (
         <Text
