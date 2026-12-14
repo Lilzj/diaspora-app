@@ -332,9 +332,11 @@ export default function CommunityOwnershipScreen() {
                         </Text>
                       ) : null}
 
+                      {/* Outline: the list draws it on every offer (VI-060). */}
                       <View className="flex-row mt-3">
                         <Button
                           label="Accept"
+                          variant="outline"
                           accessibilityLabel={`Accept ${item.communityName}`}
                           disabled={decide.isPending}
                           onPress={() => answer(item, true)}

@@ -330,7 +330,9 @@ function ViewingCard({ viewing, side, isScheduling, isBusy, onMove, onSchedule }
             <Button
               key={move}
               label={viewingMoveLabel(move, side)}
-              variant={move === 'schedule' ? 'primary' : 'outline'}
+              // Outline, "Agree a time" too: the list draws them on every request
+              // (VI-060). The time form it opens keeps the one primary.
+              variant="outline"
               size="sm"
               fullWidth={false}
               disabled={isBusy}

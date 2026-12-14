@@ -119,6 +119,8 @@ export default function MyTransactionsScreen() {
               {row.isRateable && row.counterpartyId ? (
                 <Button
                   label={row.subject === 'seller' ? 'Rate this purchase' : 'Rate this tenancy'}
+                  // Outline: the list draws it on every row it may (VI-060).
+                  variant="outline"
                   size="sm"
                   className="mt-3"
                   onPress={() =>
