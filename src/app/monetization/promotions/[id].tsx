@@ -402,7 +402,7 @@ export default function PromotionDetailScreen() {
 
                   <View className="items-end">
                     {promotion.purchase.discount.minorUnits > 0 ? (
-                      <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold">
+                      <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
                         {pricing.format(promotion.purchase.discount)} off
                       </Text>
                     ) : null}

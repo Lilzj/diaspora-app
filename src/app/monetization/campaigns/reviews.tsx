@@ -129,7 +129,7 @@ function ReviewRow({ campaign }: { campaign: Campaign }) {
           accessibilityLabel={`Approve ${campaign.name}`}
           className="py-2 active:opacity-75"
         >
-          <Text className="text-xs font-bold text-primary-500">Approve</Text>
+          <Text className="text-xs font-bold text-content-link">Approve</Text>
         </TouchableOpacity>
 
         {/* Rejecting takes a note and approving does not. The asymmetry is

@@ -395,7 +395,7 @@ export default function ConvertRewardsScreen() {
                 It said "Use all N" with N the whole balance while filling in
                 the capped number, so the field disagreed with the button.
               */}
-              <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
+              <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold uppercase tracking-wider">
                 {isCapped
                   ? `Use the most you can (${useMost.toLocaleString()})`
                   : `Use all ${useMost.toLocaleString()}`}

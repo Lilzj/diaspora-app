@@ -131,13 +131,14 @@ describe('the reputation screen', () => {
     expect(drawnWith(/\b(text|bg|border)-info-/)).toHaveLength(0);
   });
 
-  it('keeps amber for progress: the bar and its figure, nothing else', () => {
+  it('keeps amber for progress: the bar, and its figure in the brand text colour', () => {
     renderScreen();
 
     const amber = drawnWith(/\b(text|bg|border)-primary-\d+/).map((node) =>
       String(node.props.className).match(/\b(text|bg|border)-primary-\d+/)?.[0]
     );
-    expect(amber.sort()).toEqual(['bg-primary-500', 'text-primary-500']);
-    expect(screen.getByText('60%')).toBeTruthy();
+    expect(amber).toEqual(['bg-primary-500']);
+    // The figure was amber, 2.32:1 as a word on white (Wave 4b, VI-005).
+    expect(String(screen.getByText('60%').props.className)).toMatch(/\btext-content-brand\b/);
   });
 });

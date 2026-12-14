@@ -220,7 +220,7 @@ export default function AccountSecurityScreen() {
                 <View className="py-3">
                   <Text className="text-xs text-error-default text-center">{loadError}</Text>
                   <TouchableOpacity onPress={load} className="mt-2 items-center">
-                    <Text className="text-xs font-bold text-primary-500">Try again</Text>
+                    <Text className="text-xs font-bold text-content-link">Try again</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}

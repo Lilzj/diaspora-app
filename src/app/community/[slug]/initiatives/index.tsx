@@ -94,7 +94,7 @@ export default function CommunityInitiativesRoute() {
             className="rounded-xl border border-dashed py-2.5 items-center mb-4"
             testID="start-initiative"
           >
-            <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+            <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
               Start an initiative
             </Text>
           </TouchableOpacity>

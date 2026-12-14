@@ -274,7 +274,7 @@ function ActionRow({
   return (
     <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="py-1.5">
       <Text className="text-[11px] font-bold text-content-faint uppercase">{label}</Text>
-      <Text className="text-xs font-bold text-primary-500 mt-0.5" numberOfLines={1}>
+      <Text className="text-xs font-bold text-content-link mt-0.5" numberOfLines={1}>
         {value}
       </Text>
     </TouchableOpacity>

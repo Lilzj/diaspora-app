@@ -395,7 +395,7 @@ export default function CreatorVerificationScreen() {
                     onPress={() => setAppealing(true)}
                   >
                     <Text
-                      style={{ color: tokens.color.primary[500] }}
+                      style={{ color: tokens.color.text.link }}
                       className="text-[13px] font-bold"
                     >
                       Appeal this decision

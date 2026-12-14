@@ -266,7 +266,7 @@ export default function CommunityInitiativeRoute() {
                   style={{ borderColor: tokens.color.border.default }}
                   className="rounded-xl border px-4 py-2.5 items-center"
                 >
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+                  <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
                     Edit
                   </Text>
                 </TouchableOpacity>

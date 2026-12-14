@@ -79,7 +79,7 @@ const PROGRESS = [
 /** Files left as they are, and why. Each must still hold amber: a fixed one is struck from here. */
 const LATER: Record<string, string> = {
   'components/conversation/MessageBubble.tsx': 'the own bubble is amber, its words near-black since Wave 4a (OD-1, VI-079)',
-  'components/conversation/ReplyBubble.tsx': "a quote's bar and author are amber on either side; the author's word is Wave 4b's (VI-005)",
+  'components/conversation/ReplyBubble.tsx': "a quote's bar is amber on either side, a mark; its author is the brand text colour since Wave 4b (VI-005)",
 };
 
 const LINES = AREA.flatMap((file) =>

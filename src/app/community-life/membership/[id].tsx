@@ -291,7 +291,7 @@ export default function MembershipProgrammeScreen() {
                             accessibilityRole="button"
                             accessibilityLabel={`Sort out: ${requirement.label}`}
                             onPress={() => router.push(requirement.actionRoute as never)}
-                            style={{ color: tokens.color.primary[500] }}
+                            style={{ color: tokens.color.text.link }}
                             className="text-[11px] font-bold uppercase tracking-wider mt-1.5"
                           >
                             Sort this out

@@ -199,7 +199,7 @@ export default function CommunityMembersScreen() {
               className="rounded-full border px-3 py-1.5"
             >
               <Text
-                style={{ color: tokens.color.primary[600] }}
+                style={{ color: tokens.color.text.link }}
                 className="text-xs font-bold"
               >
                 Roles

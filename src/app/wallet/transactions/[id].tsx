@@ -219,7 +219,7 @@ export default function TransactionDetailScreen() {
               className="mt-3"
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             >
-              <Text style={{ color: tokens.color.primary[500] }} className="text-[11px] font-bold uppercase tracking-wider">
+              <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold uppercase tracking-wider">
                 Open statement
               </Text>
             </TouchableOpacity>

@@ -259,7 +259,7 @@ export default function CommunityOnboardingScreen() {
                 accessibilityLabel="Change where you live"
                 onPress={() => router.push('/settings/location')}
               >
-                <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+                <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
                   Change
                 </Text>
               </TouchableOpacity>
@@ -308,7 +308,7 @@ export default function CommunityOnboardingScreen() {
                 >
                   <Icon name="search" size="xs" tone="primary" />
                   <Text
-                    style={{ color: tokens.color.primary[600] }}
+                    style={{ color: tokens.color.text.link }}
                     className="text-xs font-bold ml-1.5"
                   >
                     Search all communities
@@ -374,7 +374,7 @@ export default function CommunityOnboardingScreen() {
             >
               <Icon name="add" size="xs" tone="primary" />
               <Text
-                style={{ color: tokens.color.primary[600] }}
+                style={{ color: tokens.color.text.link }}
                 className="text-xs font-bold ml-1.5"
               >
                 Add another

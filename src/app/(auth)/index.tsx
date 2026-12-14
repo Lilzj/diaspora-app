@@ -153,7 +153,7 @@ export default function WelcomeScreen() {
                 className="py-2 items-center active:opacity-75"
               >
                 <Text className="text-sm text-content-muted font-medium">
-                  Already have an account? <Text className="font-bold text-primary-500">Sign in</Text>
+                  Already have an account? <Text className="font-bold text-content-link">Sign in</Text>
                 </Text>
               </TouchableOpacity>
             </View>

@@ -174,7 +174,7 @@ export default function AppealsScreen() {
                 <Text 
                   numberOfLines={2}
                   className={`text-[11px] font-bold text-center mt-1.5 w-full leading-tight ${
-                    isCurrent ? 'text-primary-500' : isCompleted ? 'text-content-secondary' : 'text-content-faint'
+                    isCurrent ? 'text-content-brand' : isCompleted ? 'text-content-secondary' : 'text-content-faint'
                   }`}
                 >
                   {step.label}
