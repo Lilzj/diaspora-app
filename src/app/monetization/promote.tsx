@@ -37,7 +37,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
-import { fixedColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 import {
   AccessGate,
   FinancialErrorInline,
@@ -443,7 +443,7 @@ function StepLabel({ index, label }: { index: number; label: string }) {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Text style={{ color: fixedColours.white }} className="text-[11px] font-bold">
+        <Text style={{ color: tokens.color.onPrimary }} className="text-[11px] font-bold">
           {index}
         </Text>
       </View>

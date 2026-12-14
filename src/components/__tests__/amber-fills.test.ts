@@ -78,7 +78,10 @@ function pressable(
 const AMBER_CLASS = /(?<![\w-])bg-(?:primary|amber)-(?:400|500|600)(?![\w/-])/;
 const AMBER_STYLE = /backgroundColor\s*:[^,}]*\bprimary(?:Palette)?\s*\[\s*['"]?(?:400|500|600)['"]?\s*\]/;
 
-const amber = (text: string) => AMBER_CLASS.test(text) || AMBER_STYLE.test(text);
+// A call's arguments are dropped before the style is read: `isCurrentUser ? 'rgba(255,255,255,0.25)' :
+// palettes.primary[500]` stopped at the first comma inside `rgba(…)`, and the received voice note's amber play
+// button went unseen (Wave 4a).
+const amber = (text: string) => AMBER_CLASS.test(text) || AMBER_STYLE.test(text.replace(/\([^()]*\)/g, '()'));
 
 interface Source {
   name: string;
@@ -192,8 +195,8 @@ interface Allowance {
  * remove, or an owner decision allows it.
  */
 const NOT_SELECTION: Allowance[] = [
-  { file: 'components/conversation/MessageBubble.tsx', match: 'isCurrentUser', reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
-  { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'The own-message bubble is amber with white text; Wave 4 applies OD-1 to it (VI-079).' },
+  { file: 'components/conversation/MessageBubble.tsx', match: 'isCurrentUser', reason: 'The own-message bubble is amber, its words near-black since Wave 4a (OD-1, VI-079).' },
+  { file: 'components/conversation/MessageBubble.tsx', match: "message.type === 'voice'", reason: 'A received voice note\'s track is amber marks; the own bubble\'s are near-black (Wave 4a, OD-1).' },
 ];
 
 interface StateSite {

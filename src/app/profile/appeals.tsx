@@ -167,7 +167,7 @@ export default function AppealsScreen() {
                 <View className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
                   isCurrent ? 'bg-primary-500 border-primary-600' : isCompleted ? 'bg-primary-300 border-primary-400' : 'bg-surface-card border-subtle'
                 }`}>
-                  <Text className={`text-[11px] font-bold ${isCompleted ? 'text-white' : 'text-content-faint'}`}>
+                  <Text className={`text-[11px] font-bold ${isCurrent || isCompleted ? 'text-on-primary' : 'text-content-faint'}`}>
                     {idx + 1}
                   </Text>
                 </View>

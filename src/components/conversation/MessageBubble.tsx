@@ -13,7 +13,8 @@ import { ReplyBubble } from './ReplyBubble';
 import { initialsOf } from '@/lib/domain/conversation-identity';
 import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
-import { fixedColours, palettes } from '@/design-system/tokens';
+import { palettes } from '@/design-system/tokens';
+import { ownBubbleInk } from './own-bubble-ink';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
@@ -82,9 +83,13 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   }
 
   // A received bubble follows the scheme; it was a pale grey with dark text in
-  // dark mode too (Android UAT, 3 Nov 2026). The member's own stays brand amber.
+  // dark mode too (Android UAT, 3 Nov 2026). The member's own stays brand amber,
+  // with near-black words (OD-1): white on amber was 2.32:1 (VI-079).
   const bgColor = isCurrentUser ? palettes.primary[500] : tokens.color.neutral[100];
-  const textColor = isCurrentUser ? fixedColours.white : tokens.color.text.primary;
+  const textColor = isCurrentUser ? tokens.color.onPrimary : tokens.color.text.primary;
+  // The own bubble's quieter words and marks: near-black at 75 % (5.2:1 on amber)
+  // and its discs at a tint, as `ownBubbleInk` computes them.
+  const own = ownBubbleInk(tokens.color.onPrimary);
   const borderRadius = isCurrentUser
     ? { borderRadius: 20, borderBottomRightRadius: 4 }
     : { borderRadius: 20, borderBottomLeftRadius: 4 };
@@ -129,7 +134,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {/* DELETED */}
           {message.isDeleted && (
             <View className="px-4 py-3">
-              <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : palettes.neutral[400], fontSize: 13, fontStyle: 'italic' }}>
+              <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 13, fontStyle: 'italic' }}>
                 This message was deleted
               </Text>
             </View>
@@ -157,12 +162,12 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
               <TouchableOpacity
                 onPress={() => setPlayingId(voicePlaying ? null : message.messageId)}
                 className="w-9 h-9 rounded-full items-center justify-center mr-3"
-                style={{ backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.25)' : palettes.primary[500] }}
+                style={{ backgroundColor: isCurrentUser ? own.disc : tokens.color.surface.card }}
                 accessibilityRole="button"
                 accessibilityLabel={voicePlaying ? 'Pause voice note' : 'Play voice note'}
               >
-                {/* On the own bubble the bubble's text colour; on the amber circle near-black (OD-1). */}
-                <Icon name={voicePlaying ? 'pause' : 'play'} size="xs" tone="on-primary" color={isCurrentUser ? textColor : undefined} />
+                {/* The bubble's own ink, on a tint (own) or a neutral disc (received). The received side's disc was amber on every voice note. */}
+                <Icon name={voicePlaying ? 'pause' : 'play'} size="xs" color={textColor} />
               </TouchableOpacity>
               <View className="flex-1">
                 <View testID="voice-track" className="flex-row items-center h-6 gap-0.5">
@@ -172,13 +177,13 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
                       style={{
                         width: 3,
                         height: 10,
-                        backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.primary[500],
+                        backgroundColor: isCurrentUser ? own.mark : palettes.primary[500],
                         borderRadius: 2,
                       }}
                     />
                   ))}
                 </View>
-                <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.8)' : palettes.neutral[400], fontSize: 11, marginTop: 3 }}>
+                <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11, marginTop: 3 }}>
                   {formatVoiceDuration(message.attachment.durationSeconds)}
                 </Text>
               </View>
@@ -189,14 +194,14 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {!message.isDeleted && message.type === 'document' && message.attachment?.type === 'document' && (
             <View className="px-4 py-3 flex-row items-center">
               <View className="w-10 h-10 rounded-xl items-center justify-center mr-3"
-                style={{ backgroundColor: isCurrentUser ? 'rgba(255,255,255,0.2)' : tokens.color.surface.card }}>
+                style={{ backgroundColor: isCurrentUser ? own.disc : tokens.color.surface.card }}>
                 <Icon name="document-text-outline" size="sm" color={textColor} />
               </View>
               <View className="flex-1">
                 <Text style={{ color: textColor, fontSize: 13, fontWeight: '700' }} numberOfLines={1}>
                   {message.attachment.fileName}
                 </Text>
-                <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.neutral[400], fontSize: 11 }}>
+                <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11 }}>
                   {message.attachment.sizeBytes
                     ? `${(message.attachment.sizeBytes / 1024).toFixed(0)} KB`
                     : ''} · PDF
@@ -215,11 +220,11 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {/* Timestamp + edit + receipt */}
           <View className={`flex-row items-center px-3 pb-2 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}>
             {message.isEdited && (
-              <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.6)' : palettes.neutral[400], fontSize: 11 }} className="mr-1">
+              <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11 }} className="mr-1">
                 edited
               </Text>
             )}
-            <Text style={{ color: isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.neutral[400], fontSize: 11 }}>
+            <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11 }}>
               {formatMessageTime(message.createdAt)}
             </Text>
             {isCurrentUser && (

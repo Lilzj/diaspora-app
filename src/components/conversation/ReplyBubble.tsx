@@ -5,7 +5,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import type { AttachmentType, ReplyReference } from '@/types/conversation';
-import { useThemeTokens } from '@/design-system';
 import { palettes } from '@/design-system/tokens';
 import { Icon, type IconName } from '@/components/Icon';
 
@@ -22,12 +21,13 @@ const ATTACHMENT_PREVIEW: Partial<Record<AttachmentType, { icon: IconName; label
   document: { icon: 'document-text-outline', label: 'Document' },
 };
 
-export function ReplyBubble({ replyTo, isCurrentUser, onPress }: Props) {
-  const tokens = useThemeTokens();
-  const barColor = isCurrentUser ? 'rgba(255,255,255,0.5)' : palettes.primary[500];
-  const bgColor = isCurrentUser ? 'rgba(255,255,255,0.15)' : 'rgba(245,147,0,0.08)';
-  const textColor = isCurrentUser ? 'rgba(255,255,255,0.9)' : tokens.color.text.primary;
-  const subColor = isCurrentUser ? 'rgba(255,255,255,0.7)' : palettes.neutral[500];
+export function ReplyBubble({ replyTo, onPress }: Props) {
+  // One quote on either side. Above the member's own bubble it sits on the page,
+  // not on the bubble, and drew translucent white words there: unreadable in light
+  // mode (VI-079). It now draws as the received side's does.
+  const barColor = palettes.primary[500];
+  const bgColor = 'rgba(245,147,0,0.08)';
+  const subColor = palettes.neutral[500];
   const attachment = replyTo.attachmentType ? ATTACHMENT_PREVIEW[replyTo.attachmentType] : undefined;
 
   return (
