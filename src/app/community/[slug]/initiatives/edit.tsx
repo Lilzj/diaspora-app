@@ -238,7 +238,7 @@ export default function CommunityInitiativeEditRoute() {
                 onPress={() => setTargetDate('')}
                 className="self-start mt-1 mb-3"
               >
-                <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+                <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
                   Remove the target date
                 </Text>
               </TouchableOpacity>

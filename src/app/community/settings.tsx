@@ -222,7 +222,7 @@ export default function CommunitySettingsScreen() {
               >
                 <Icon name="search" size="xs" tone="primary" />
                 <Text
-                  style={{ color: tokens.color.primary[600] }}
+                  style={{ color: tokens.color.text.link }}
                   className="text-[11px] font-bold ml-1.5"
                 >
                   Find more communities
@@ -302,7 +302,7 @@ export default function CommunitySettingsScreen() {
             activeOpacity={0.8}
             className="flex-row items-center justify-center py-2.5 mt-1"
           >
-            <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+            <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
               All privacy settings
             </Text>
             <Icon name="chevron-forward" size="xs" tone="primary" />
@@ -385,7 +385,7 @@ export default function CommunitySettingsScreen() {
             activeOpacity={0.8}
             className="flex-row items-center justify-center py-3 mt-1"
           >
-            <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+            <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
               Channels, quiet hours and digest
             </Text>
             <Icon name="chevron-forward" size="xs" tone="primary" />

@@ -205,7 +205,7 @@ function ReceiptPaymentLink({ paymentIntentId }: { paymentIntentId: string }) {
         onPress={() => router.push(`/wallet/payments/${paymentIntentId}`)}
         accessibilityRole="link"
         accessibilityLabel="See the payment for this gift"
-        style={{ color: tokens.color.primary[500] }}
+        style={{ color: tokens.color.text.link }}
         className="text-xs font-bold uppercase tracking-wider text-center py-3"
       >
         See the payment

@@ -176,11 +176,11 @@ export default function RegisterScreen() {
           <View className="mt-4">
             <Text className="text-xs text-content-faint leading-relaxed">
               By creating an account, you agree to our{' '}
-              <Text onPress={openTerms} className="text-primary-500 font-semibold underline">
+              <Text onPress={openTerms} className="text-content-link font-semibold underline">
                 Terms of Service
               </Text>{' '}
               and{' '}
-              <Text onPress={openPrivacy} className="text-primary-500 font-semibold underline">
+              <Text onPress={openPrivacy} className="text-content-link font-semibold underline">
                 Privacy Policy
               </Text>
               .
@@ -199,7 +199,7 @@ export default function RegisterScreen() {
             className="mt-4 py-2 items-center active:opacity-75"
           >
             <Text className="text-sm text-content-muted font-medium">
-              Already have an account? <Text className="font-bold text-primary-500">Sign in</Text>
+              Already have an account? <Text className="font-bold text-content-link">Sign in</Text>
             </Text>
           </TouchableOpacity>
         </Gutter>

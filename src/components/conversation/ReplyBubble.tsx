@@ -24,7 +24,8 @@ const ATTACHMENT_PREVIEW: Partial<Record<AttachmentType, { icon: IconName; label
 export function ReplyBubble({ replyTo, onPress }: Props) {
   // One quote on either side. Above the member's own bubble it sits on the page,
   // not on the bubble, and drew translucent white words there: unreadable in light
-  // mode (VI-079). It now draws as the received side's does.
+  // mode (VI-079). It now draws as the received side's does. The author is a word,
+  // so it is the brand text colour, not the bar's amber (2.32:1 on white, VI-005).
   const barColor = palettes.primary[500];
   const bgColor = 'rgba(245,147,0,0.08)';
   const subColor = palettes.neutral[500];
@@ -40,7 +41,7 @@ export function ReplyBubble({ replyTo, onPress }: Props) {
       <View className="flex-row">
         <View style={{ width: 3, backgroundColor: barColor, borderTopLeftRadius: 20 }} />
         <View className="flex-1 px-3 py-2">
-          <Text style={{ color: barColor, fontSize: 11, fontWeight: '700', marginBottom: 1 }}>
+          <Text className="text-content-brand" style={{ fontSize: 11, fontWeight: '700', marginBottom: 1 }}>
             {/* Was `senderName || 'You'`. The server never sends the name, so
                 every reply — including one to the other person — said "You". The
                 screen now names the quoted author; an unnamed one is not you. */}

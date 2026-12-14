@@ -153,7 +153,7 @@ export default function CommunityCompareScreen() {
             >
               <Icon name="add" size="xs" tone="primary" />
               <Text
-                style={{ color: tokens.color.primary[600] }}
+                style={{ color: tokens.color.text.link }}
                 className="text-xs font-bold ml-1.5"
               >
                 Add a community

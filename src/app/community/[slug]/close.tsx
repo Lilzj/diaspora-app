@@ -289,7 +289,7 @@ export default function CommunityCloseScreen() {
                   onPress={() => router.push(`/community/${slug}/ownership` as never)}
                   className="mt-3"
                 >
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+                  <Text style={{ color: tokens.color.text.link }} className="text-xs font-bold">
                     Hand the community to someone else instead →
                   </Text>
                 </TouchableOpacity>

@@ -114,7 +114,7 @@ export default function ExploreDashboardScreen() {
             </View>
             <Card variant="inset" padding="none" className="px-2.5 py-1">
               {/* Progress through the walkthroughs, which amber may mark (OD-2). */}
-              <Text className="text-[11px] font-bold text-primary-500">{toursCompleted}/{totalTours}</Text>
+              <Text className="text-[11px] font-bold text-content-brand">{toursCompleted}/{totalTours}</Text>
             </Card>
           </Card>
 

@@ -183,7 +183,7 @@ export default function SubscriptionScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   className="self-start mt-2.5 px-1"
                 >
-                  <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+                  <Text style={{ color: tokens.color.text.link }} className="text-xs font-bold">
                     Check your payments
                   </Text>
                 </TouchableOpacity>

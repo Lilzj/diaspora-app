@@ -168,7 +168,7 @@ export default function ReputationDashboard() {
             <View className="w-full">
               <View className="flex-row justify-between mb-1.5">
                 <Text className="text-xs text-content-tertiary font-bold">Progress to {nextLevelLabel}</Text>
-                <Text className="text-xs text-primary-500 font-bold">{Math.floor(combinedProgress * 100)}%</Text>
+                <Text className="text-xs text-content-brand font-bold">{Math.floor(combinedProgress * 100)}%</Text>
               </View>
               <View className="h-2.5 bg-surface-muted rounded-full overflow-hidden mb-1.5">
                 <View className="h-full bg-primary-500 rounded-full" style={{ width: `${combinedProgress * 100}%` }} />

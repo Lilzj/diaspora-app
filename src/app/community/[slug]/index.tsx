@@ -645,7 +645,7 @@ function SectionHeading({
           accessibilityLabel={actionLabel}
           onPress={onAction}
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-[11px] font-bold">
+          <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
             {actionLabel}
           </Text>
         </TouchableOpacity>

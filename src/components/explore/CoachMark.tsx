@@ -129,7 +129,7 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
       {/* Step Progress Tracker Badge */}
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center">
-          <Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">
+          <Text className="text-[11px] font-bold text-content-brand uppercase tracking-widest">
             Step {stepNumber} of {totalSteps}
           </Text>
 

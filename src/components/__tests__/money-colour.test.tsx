@@ -29,6 +29,7 @@ import { render, screen } from '@testing-library/react-native';
 import { ThemeProvider, fixedColours, palettes } from '@/design-system';
 import { filesUnder } from '@/lib/__tests__/support/screen-files';
 import { withoutComments } from '@/lib/__tests__/support/source-text';
+import { readJsxColours } from '@/lib/__tests__/support/jsx-colours';
 import { money } from '@/mocks/financial-data';
 import type { Wallet } from '@/types/financial';
 
@@ -51,6 +52,10 @@ const code = (file: string) => withoutComments(fs.readFileSync(path.join(SRC, fi
 const FILES = filesUnder(SRC)
   .filter((file) => /\.tsx?$/.test(file) && !/__tests__|[\\/]mocks[\\/]/.test(file))
   .map((file) => ({ file: name(file), text: withoutComments(fs.readFileSync(file, 'utf8')) }));
+
+/** A status colour, teal or amber as a word, however a file writes it. */
+const COLOURED =
+  /\btext-(?:success|warning|error|info|primary|secondary)-|\bstatusColours\b|\bcolor\.(?:success|warning|error|info)\b|\bpalettes\.(?:primary|secondary)\b|\b(?:primary|secondary)\[\d+\]|\btext-money\b/;
 
 /** Money's teal, however a file names it. */
 const MONEY_TEAL = /\bcolor\.money\b|\b(?:text|bg|border)-money\b/;
@@ -126,6 +131,19 @@ describe('green on money', () => {
     // The listing's tag beside its price: the device found it green, its colour a
     // line above its word, where a search line by line did not.
     expect(code('app/marketplace/[id].tsx')).not.toMatch(/success[^\n]*\n\s*NEGOTIABLE/);
+  });
+
+  it('is never a price drawn in a status colour, teal or amber, anywhere', () => {
+    // The checks above name the files #167 changed. The chat's context card drew
+    // its listing's price in the warning colour and was in none of them (Wave 4b).
+    // A signed figure is a credit or a debit, not a price, and keeps its colour.
+    const coloured = FILES.filter(({ file }) => file.endsWith('.tsx')).flatMap(({ file, text }) =>
+      readJsxColours(text, file)
+        .filter((site) => /\{[^{}]*pric(?:e|ing)[^{}]*\}/i.test(site.content) && !/^[+\u2212-]/.test(site.content))
+        .filter((site) => COLOURED.test(site.colour))
+        .map((site) => `${file}: ${site.written} ${site.content}`)
+    );
+    expect(coloured).toEqual([]);
   });
 
   it('is a refund only with its "+"', () => {

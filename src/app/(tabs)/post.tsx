@@ -896,7 +896,7 @@ export default function PostScreen() {
             <View className="pb-8">
               {/* Photo Motivation Box */}
               <Card variant="inset" className="mb-6">
-                <Text className="text-sm font-bold text-primary-600 mb-1">Double your customer conversions</Text>
+                <Text className="text-sm font-bold text-content-strong mb-1">Double your customer conversions</Text>
                 <Text className="text-xs text-content-tertiary leading-relaxed">
                   Listings with real photos get 3x more views and higher customer trust in the directory. Add up to 4 high-quality photos.
                 </Text>
@@ -1096,7 +1096,7 @@ export default function PostScreen() {
                   <View className="flex-row justify-between items-center mb-1">
                     <View className="flex-row flex-wrap">
                       {selectedCategories.map((catId) => (
-                        <Text key={catId} className="text-[11px] font-bold text-primary-500 uppercase tracking-widest mr-2 bg-surface-muted px-2 py-0.5 rounded">
+                        <Text key={catId} className="text-[11px] font-bold text-content-secondary uppercase tracking-widest mr-2 bg-surface-muted px-2 py-0.5 rounded">
                           {categoryName(catId)}
                         </Text>
                       ))}
@@ -1144,11 +1144,11 @@ export default function PostScreen() {
                     </View>
                     <View className="flex-1 items-center border-r border-faint">
                       <Text className="text-xs text-content-faint">Email</Text>
-                      <Text className="text-xs font-bold text-primary-500 mt-0.5" numberOfLines={1}>{email || 'None'}</Text>
+                      <Text className="text-xs font-bold text-content-strong mt-0.5" numberOfLines={1}>{email || 'None'}</Text>
                     </View>
                     <View className="flex-1 items-center">
                       <Text className="text-xs text-content-faint">Website</Text>
-                      <Text className="text-xs font-bold text-primary-500 mt-0.5" numberOfLines={1}>{website ? 'Link' : 'None'}</Text>
+                      <Text className="text-xs font-bold text-content-strong mt-0.5" numberOfLines={1}>{website ? 'Link' : 'None'}</Text>
                     </View>
                   </View>
 

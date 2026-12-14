@@ -124,7 +124,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
       <View className="mb-3">
         <View className="flex-row justify-between mb-1">
           <Text className="text-[11px] font-bold text-content-faint uppercase">Draft Progress</Text>
-          <Text className="text-[11px] font-bold text-primary-500">{draft.progressPercent}% · {draft.estimatedCompletion}</Text>
+          <Text className="text-[11px] font-bold text-content-brand">{draft.progressPercent}% · {draft.estimatedCompletion}</Text>
         </View>
         <View className="h-1.5 bg-surface-muted rounded-full overflow-hidden">
           <View className="h-full bg-primary-500 rounded-full" style={{ width: `${draft.progressPercent}%` }} />

@@ -82,7 +82,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
           <View className="flex-row items-center">
             <Icon name={kind.icon as IconName} size="xs" tone="secondary" />
             <Text
-              style={{ color: tokens.color.primary[600] }}
+              style={{ color: tokens.color.text.brand }}
               className="text-[11px] font-bold uppercase tracking-widest ml-1"
             >
               {kind.label}

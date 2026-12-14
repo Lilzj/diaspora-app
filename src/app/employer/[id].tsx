@@ -146,7 +146,7 @@ export default function EmployerProfileScreen() {
                   accessibilityElementsHidden
                   importantForAccessibility="no"
                 >
-                  <Text className="text-2xl font-bold text-primary-600">{initial}</Text>
+                  <Text className="text-2xl font-bold text-content-secondary">{initial}</Text>
                 </View>
                 <View className="flex-1 ml-4">
                   <Text className="text-xl font-bold text-content-primary leading-tight" accessibilityRole="header">

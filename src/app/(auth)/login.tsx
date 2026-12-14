@@ -247,7 +247,7 @@ export default function LoginScreen() {
             className="mt-3 self-end py-2 active:opacity-75"
             accessibilityRole="button"
           >
-            <Text className="text-sm font-bold text-primary-500">Forgot password?</Text>
+            <Text className="text-sm font-bold text-content-link">Forgot password?</Text>
           </TouchableOpacity>
 
           {/* Reported where it happened. The member stays on the screen with the
@@ -282,7 +282,7 @@ export default function LoginScreen() {
             className="mt-4 py-2 items-center active:opacity-75"
           >
             <Text className="text-sm text-content-muted font-medium">
-              Don't have an account? <Text className="font-bold text-primary-500">Sign up</Text>
+              Don't have an account? <Text className="font-bold text-content-link">Sign up</Text>
             </Text>
           </TouchableOpacity>
         </Gutter>

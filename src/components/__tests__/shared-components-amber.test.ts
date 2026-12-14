@@ -137,17 +137,21 @@ const LEFT: { file: string; match: string; reason: string }[] = [
   },
   {
     file: 'components/monetization/PromotionPreview.tsx',
-    match: 'style={{ color: tokens.color.primary[600] }}',
-    reason: "the promoted slot's label in a promotion's preview: a brand moment",
+    match: 'style={{ color: tokens.color.text.brand }}',
+    reason: "the promoted slot's label in a promotion's preview, in the brand text colour: a brand moment",
   },
 
   // Progress: step bars, meters and the figures beside them.
-  { file: 'components/forms/WizardHeader.tsx', match: '<Text className="text-xs font-bold text-primary-500">', reason: "a wizard's step figure: progress" },
+  {
+    file: 'components/forms/WizardHeader.tsx',
+    match: '<Text className="text-xs font-bold text-content-brand">',
+    reason: "a wizard's step figure, in the brand text colour: progress",
+  },
   { file: 'components/forms/WizardHeader.tsx', match: '(shown / total) * 100', reason: "a wizard's step bar: progress" },
   {
     file: 'components/explore/CoachMark.tsx',
-    match: '<Text className="text-[11px] font-bold text-primary-500 uppercase tracking-widest">',
-    reason: "the tour's step figure: progress",
+    match: '<Text className="text-[11px] font-bold text-content-brand uppercase tracking-widest">',
+    reason: "the tour's step figure, in the brand text colour: progress",
   },
   { file: 'components/explore/CoachMark.tsx', match: "'w-4 bg-primary-500'", reason: "the tour's step dots: progress" },
   { file: 'components/explore/CoachMark.tsx', match: "'w-1.5 bg-primary-500/40'", reason: "the tour's step dots: progress" },

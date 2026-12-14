@@ -286,7 +286,7 @@ export default function ResidenceScreen() {
                   }}
                   accessibilityRole="button"
                 >
-                  <Text className="text-xs font-bold text-primary-600">Yes, I moved</Text>
+                  <Text className="text-xs font-bold text-content-link">Yes, I moved</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -510,7 +510,7 @@ function ResidenceRow({
             onPress={() => router.push('/verification/country')}
             accessibilityRole="button"
           >
-            <Text className="text-[11px] font-bold text-primary-500">Verify</Text>
+            <Text className="text-[11px] font-bold text-content-link">Verify</Text>
           </TouchableOpacity>
         )}
       </View>

@@ -234,7 +234,7 @@ export default function CreatorAnalyticsScreen() {
                   className="py-3 items-center"
                 >
                   <Text
-                    style={{ color: tokens.color.primary[500] }}
+                    style={{ color: tokens.color.text.link }}
                     className="text-[11px] font-bold uppercase tracking-wider"
                   >
                     {content.isFetchingNextPage ? 'Loading…' : 'Load more'}

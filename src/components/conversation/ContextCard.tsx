@@ -112,7 +112,9 @@ export function ContextCard({ context }: Props) {
 
           {context.entityPrice && (
             <View className="ml-2">
-              <Text className="text-sm font-bold text-warning-default">{context.entityPrice}</Text>
+              {/* A price is ink, as every price on a card is (the owner's money decision,
+                  14 Dec). It was the warning colour, which says something is wrong. */}
+              <Text className="text-sm font-bold text-content-primary">{context.entityPrice}</Text>
             </View>
           )}
 
@@ -161,9 +163,13 @@ export function ContextCard({ context }: Props) {
             {context.deepLink && (
               <TouchableOpacity
                 onPress={() => router.push(context.deepLink as never)}
+                accessibilityRole="link"
                 className="mx-3 mb-3 flex-row items-center"
               >
-                <Text className="text-[11px] font-bold text-success-default">View Original Listing →</Text>
+                {/* A link is neutral with ListRow's faint chevron, as the area's others are
+                    (Wave 3h). It was success green with a text arrow (VI-005). */}
+                <Text className="text-[11px] font-bold text-content-secondary">View original listing</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             )}
           </View>

@@ -51,8 +51,8 @@ const STATUS_OR_TEAL =
 const WELCOME_AMBER: { match: string; reason: string }[] = [
   { match: 'shadowColor: palettes.primary[500],', reason: "the glow under Join Your Community, the screen's one primary action" },
   {
-    match: 'Already have an account? <Text className="font-bold text-primary-500">Sign in</Text>',
-    reason: 'an amber word too pale as text, which is Wave 4’s contrast sweep (VI-005)',
+    match: 'Already have an account? <Text className="font-bold text-content-link">Sign in</Text>',
+    reason: 'a link in the link colour: 6.29:1 on white, amber itself in dark (Wave 4b, VI-005)',
   },
 ];
 

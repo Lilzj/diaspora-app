@@ -142,7 +142,7 @@ export default function GrantAdminScreen() {
             <Card className="mb-3" key={grant.grantId}>
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
-                  <Text className="text-[11px] font-bold uppercase tracking-widest text-primary-600">
+                  <Text className="text-[11px] font-bold uppercase tracking-widest text-content-muted">
                     {grantCategoryLabel(grant.category)}
                   </Text>
                   <Text className="text-sm font-bold text-content-primary mt-0.5">{grant.title}</Text>
