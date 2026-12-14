@@ -183,10 +183,11 @@ export function PlanComparisonTable({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           className="flex-row items-center justify-center py-3 mt-1"
         >
-          <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+          {/* An action in place is neutral; amber is the one primary action's (OD-2, Wave 3). */}
+          <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
             {showShared ? 'Hide' : `Show ${shared.length} more`} every plan includes
           </Text>
-          <Icon name={showShared ? 'chevron-up' : 'chevron-down'} size="xs" tone="primary" style={{ marginLeft: 4 }} />
+          <Icon name={showShared ? 'chevron-up' : 'chevron-down'} size="xs" tone="secondary" style={{ marginLeft: 4 }} />
         </TouchableOpacity>
       ) : null}
     </View>

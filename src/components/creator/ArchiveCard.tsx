@@ -97,9 +97,10 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
             accessibilityRole="button"
             accessibilityLabel={`Restore ${item.title}`}
           >
-            {/* The link colour: green on an action is a status colour used as decoration. */}
-            <Icon name="arrow-undo-outline" size="xs" tone="link" />
-            <Text className="text-xs font-bold text-content-link">Restore Content</Text>
+            {/* Neutral: green on an action is a status colour used as decoration, and the link
+                colour is brand amber's (primary-800, amber itself in dark), the one primary action's (Wave 3). */}
+            <Icon name="arrow-undo-outline" size="xs" tone="secondary" />
+            <Text className="text-xs font-bold text-content-secondary">Restore Content</Text>
           </Card>
         ) : (
           <Text className="text-[11px] font-semibold text-content-faint">

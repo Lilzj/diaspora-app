@@ -17,6 +17,7 @@ import { router } from 'expo-router';
 import { PostedBy } from '@/components/intelligence/PostedBy';
 import { useOfficialNotices } from '@/hooks/country-intelligence';
 import { Card } from '@/components/Card';
+import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
 
 /** How many notices Home shows before "See all". */
@@ -50,8 +51,11 @@ export function OfficialNoticesBanner({
           onPress={() => router.push(`/intelligence/notices?country=${code}` as never)}
           accessibilityRole="button"
           accessibilityLabel={`See all official notices for ${countryName}`}
+          className="flex-row items-center"
         >
-          <Text className="text-xs font-bold text-primary-500">See all</Text>
+          {/* Neutral with ListRow's chevron, as Home's other "See all" links are (Wave 3h). */}
+          <Text className="text-xs font-bold text-content-secondary">See all</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </TouchableOpacity>
       </View>
 

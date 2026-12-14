@@ -358,9 +358,11 @@ export function ChallengeTaskRow({
           </View>
         ) : null}
 
+        {/* Outline: a row's step, as a requirement's is (OD-2, VI-060). */}
         {!task.isComplete && task.actionRoute && onAction ? (
           <Button
             label={task.actionLabel ?? 'Open'}
+            variant="outline"
             accessibilityLabel={`${task.actionLabel ?? 'Open'}: ${task.label}`}
             onPress={() => onAction(task.actionRoute!)}
             size="sm"

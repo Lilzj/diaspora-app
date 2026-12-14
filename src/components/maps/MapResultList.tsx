@@ -252,8 +252,9 @@ export function MarkerCallout({
     <Card className="absolute left-3 right-3 bottom-3" accessible={false} testID="marker-callout">
       <View className="flex-row items-start">
         <View className="flex-1 pr-3">
+          {/* A label, neutral as on the cards (VI-061, Wave 3i). */}
           <Text
-            style={{ color: tokens.color.primary[500] }}
+            style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest"
           >
             {CATEGORY_LABELS[result.category]}

@@ -81,8 +81,10 @@ export function TagEditor({ label, values, onChange, placeholder, max, maxLength
             accessibilityLabel={label}
             className="flex-1"
           />
+          {/* Outline: a field's step inside a form whose own button is the primary (OD-2). */}
           <Button
             label="Add"
+            variant="outline"
             size="sm"
             fullWidth={false}
             className="ml-2"

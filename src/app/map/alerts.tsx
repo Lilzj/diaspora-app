@@ -253,8 +253,9 @@ export default function CommunityAlertsScreen() {
             >
               No place chosen, so this is a wide view of {locationLabel(activeLocation)}.
             </Text>
+            {/* The notice's action, neutral: amber is the one primary action's (OD-2, Wave 3i). */}
             <Text
-              style={{ color: tokens.color.primary[500] }}
+              style={{ color: tokens.color.text.secondary }}
               className="text-xs font-bold uppercase tracking-wider"
             >
               Choose a place

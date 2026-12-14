@@ -205,7 +205,8 @@ export function NoEscrowDisclosure({ compact = false }: { compact?: boolean }) {
       >
         Diaspora does not hold this money — it goes straight to the other person. Only pay
         someone you know or trust, and check their trust level first.{' '}
-        <Text style={{ color: tokens.color.primary[500] }} className="font-bold">
+        {/* Bold and neutral, as TradeSafetyNote writes these words: amber is for one action (OD-2, Wave 3i). */}
+        <Text style={{ color: tokens.color.text.primary }} className="font-bold">
           How to trade safely
         </Text>
       </Text>

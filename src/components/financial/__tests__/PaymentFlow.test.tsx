@@ -12,8 +12,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
+import { palettes, schemeColours } from '@/design-system/tokens';
 import {
   PaymentConfirmButton,
   PaymentDisclosure,
@@ -202,6 +204,29 @@ describe('PaymentConfirmButton', () => {
 
     expect(screen.getByText(/verification is needed/i)).toBeTruthy();
     expect(screen.getByLabelText(/unavailable: diaspora verification/i)).toBeTruthy();
+  });
+
+  // The visual audit's OD-1: a label on amber is near-black, as `Button` draws it.
+  // White was 2.32:1, on the one button that spends money.
+  it('puts a near-black label on its amber, as Button does', () => {
+    renderWithTheme(
+      <PaymentConfirmButton label="Confirm and pay" amount={gbp(4500)} onPress={jest.fn()} isSubmitting={false} />
+    );
+
+    const button = StyleSheet.flatten(screen.getByLabelText(/confirm and pay, /i).props.style);
+    expect(button.backgroundColor).toBe(palettes.primary[500]);
+    expect(StyleSheet.flatten(screen.getByText(/£45\.00/).props.style).color).toBe(schemeColours.light['on-primary']);
+  });
+
+  it('says "Sending…" in a colour that reads on its disabled fill', () => {
+    renderWithTheme(
+      <PaymentConfirmButton label="Confirm and pay" amount={gbp(4500)} onPress={jest.fn()} isSubmitting />
+    );
+
+    // It was white on the pale disabled fill, where it all but vanished.
+    const button = StyleSheet.flatten(screen.getByLabelText(/sending your payment/i).props.style);
+    expect(button.backgroundColor).toBe(schemeColours.light.subtle);
+    expect(StyleSheet.flatten(screen.getByText('Sending…').props.style).color).toBe(schemeColours.light['content-muted']);
   });
 });
 

@@ -227,7 +227,7 @@ describe('a candidate reading the walkthrough job', () => {
     fireEvent.press(screen.getByLabelText("Walkthrough Test Employer. Opens the employer's profile."));
     expect(router.push).toHaveBeenCalledWith('/employer/01a0a15f-1c2e-7b44-9d10-6f0e2a4b8c11');
 
-    fireEvent.press(screen.getByText('See their profile and open jobs ›'));
+    fireEvent.press(screen.getByText('See their profile and open jobs'));
     expect(router.push).toHaveBeenLastCalledWith('/employer/01a0a15f-1c2e-7b44-9d10-6f0e2a4b8c11');
   });
 
@@ -260,7 +260,7 @@ describe('the employer’s team reading their own job', () => {
     // page links to the measured figures instead of printing zeros.
     expect(screen.queryByText('Views')).toBeNull();
     expect(screen.queryByText('Saves')).toBeNull();
-    fireEvent.press(screen.getByText('How this job is doing ›'));
+    fireEvent.press(screen.getByText('How this job is doing'));
     expect(router.push).toHaveBeenCalledWith(`/analytics/content/job/${JOB}`);
     expect(screen.getByText('Close to applications')).toBeTruthy();
     expect(screen.getByText('Remove from Diaspora')).toBeTruthy();
@@ -330,7 +330,7 @@ describe('the employer’s team reading their own job', () => {
     renderPage();
 
     expect(screen.queryByText('About the employer')).toBeNull();
-    expect(screen.queryByText('See their profile and open jobs ›')).toBeNull();
+    expect(screen.queryByText('See their profile and open jobs')).toBeNull();
     expect(screen.queryByText('Not enough applications yet to show how quickly this employer replies.')).toBeNull();
     expect(screen.queryByLabelText('Save this job')).toBeNull();
     // The way to its own profile stays, at the top.

@@ -4,6 +4,7 @@ import type { CountryStatistics } from '@/types/country';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Card } from './Card';
+import { Icon } from './Icon';
 
 interface CountryStatsProps {
   stats: CountryStatistics;
@@ -26,7 +27,11 @@ export function CountryStats({ stats, variant = 'card' }: CountryStatsProps) {
           <StatPill value={stats.updatesToday} label="Today" />
           <StatPill value={stats.verifiedContributorCount} label="Verified" />
         </View>
-        <Text className="text-xs text-primary-500 font-medium mt-3">View Country Page →</Text>
+        {/* An "open" link is neutral with ListRow's chevron, not an amber "→" (Wave 3). */}
+        <View className="flex-row items-center mt-3">
+          <Text className="text-xs text-content-secondary font-medium">View Country Page</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
+        </View>
       </Card>
     );
   }

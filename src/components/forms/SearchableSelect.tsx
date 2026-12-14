@@ -160,7 +160,7 @@ export function SearchableSelect(props: SingleProps | MultipleProps) {
               </DropdownList>
               {props.multiple ? (
                 <TouchableOpacity onPress={() => setOpen(false)} accessibilityRole="button" className="items-center py-2">
-                  <Text className="text-xs font-bold text-primary-600">Done</Text>
+                  <Text className="text-xs font-bold text-content-secondary">Done</Text>
                 </TouchableOpacity>
               ) : null}
             </>

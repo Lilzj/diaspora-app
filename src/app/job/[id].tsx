@@ -425,7 +425,7 @@ export default function JobDetailScreen() {
               accessibilityRole="link"
               accessibilityLabel={`${job.employer.displayName}. Opens the employer's profile.`}
             >
-              <Text className="text-sm font-bold text-primary-500">{job.employer.displayName}</Text>
+              <Text className="text-sm font-bold text-content-strong">{job.employer.displayName}</Text>
             </TouchableOpacity>
             {job.employer.isVerified ? (
               <StatusPill tone="positive" label="Verified employer" icon="checkmark-circle" />
@@ -484,10 +484,10 @@ export default function JobDetailScreen() {
               {analyticsRoute ? (
                 <TouchableOpacity
                   onPress={() => router.push(analyticsRoute as never)}
-                  accessibilityRole="link"
-                  className="py-1"
+                  accessibilityRole="link" className="py-1 flex-row items-center"
                 >
-                  <Text className="text-sm font-bold text-primary-500">How this job is doing ›</Text>
+                  <Text className="text-sm font-bold text-content-secondary">How this job is doing</Text>
+                  <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -567,10 +567,9 @@ export default function JobDetailScreen() {
           </Section>
         ) : null}
 
-        {/* A job seeker's look at who is hiring (6 Nov 2026: Zoe was shown her
-            own reply speed, as "this employer", on her own job). The team's
-            way to its own profile is the employer's name at the top. Staff
-            still see it: they read the job as a member does. */}
+        {/* A job seeker's look at who is hiring (6 Nov 2026: Zoe was shown her own reply speed, as
+            "this employer", on her own job). The team's way to its own profile is the employer's name
+            at the top. Staff still see it: they read the job as a member does. */}
         {!onTeam ? (
           <Section title="About the employer">
             <Text className="text-base font-bold text-content-primary">{job.employer.displayName}</Text>
@@ -595,17 +594,18 @@ export default function JobDetailScreen() {
                 Not enough applications yet to show how quickly this employer replies.
               </Text>
             )}
-            <TouchableOpacity onPress={openEmployer} className="mt-3" accessibilityRole="link">
-              <Text className="text-sm font-bold text-primary-500">See their profile and open jobs ›</Text>
+            <TouchableOpacity onPress={openEmployer} className="mt-3 flex-row items-center" accessibilityRole="link">
+              <Text className="text-sm font-bold text-content-secondary">See their profile and open jobs</Text>
+              <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
             </TouchableOpacity>
             {website && /^https?:\/\//i.test(website) ? (
               <TouchableOpacity
                 onPress={() => void Linking.openURL(website)}
-                className="mt-3"
-                accessibilityRole="link"
+                className="mt-3 flex-row items-center" accessibilityRole="link"
                 accessibilityLabel={`Open ${job.employer.displayName}'s website`}
               >
-                <Text className="text-sm font-bold text-primary-500">Visit their website ›</Text>
+                <Text className="text-sm font-bold text-content-secondary">Visit their website</Text>
+                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             ) : null}
           </Section>
@@ -620,7 +620,7 @@ export default function JobDetailScreen() {
                 className="py-2"
                 accessibilityRole="link"
               >
-                <Text className="text-sm font-bold text-primary-500">{guide.title}</Text>
+                <Text className="text-sm font-bold text-content-primary">{guide.title}</Text>
                 {guide.label || guide.summary ? (
                   <Text className="text-xs text-content-muted mt-0.5" numberOfLines={2}>
                     {guide.label || guide.summary}
@@ -792,7 +792,7 @@ function DetailLines({
     <Section title={title}>
       {shown.map((line) => (
         <View key={line.lineId} className="flex-row items-start mb-2">
-          <Text className="text-primary-500 font-bold mr-2.5">•</Text>
+          <Text className="text-content-muted font-bold mr-2.5">•</Text>
           <Text className="flex-1 text-sm text-content-secondary leading-relaxed">
             {line.text}
             {markEssential ? (line.isEssential ? ' (essential)' : ' (nice to have)') : ''}

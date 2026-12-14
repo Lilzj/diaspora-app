@@ -86,6 +86,7 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { StatusPill } from '@/components/StatusPill';
 
 import { ReactionBar } from './ReactionBar';
 import { relativeTime } from './labels';
@@ -582,7 +583,8 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
       {comment.isPinned ? (
         <View className="flex-row items-center gap-1 mb-1.5">
           <Icon name="pin-outline" size="xs" tone="primary" />
-          <Text className="text-[11px] font-bold text-primary-500">PINNED</Text>
+          {/* A state, in words: neutral, as amber is the one primary action's (OD-2, Wave 3). */}
+          <Text className="text-[11px] font-bold text-content-secondary">PINNED</Text>
         </View>
       ) : null}
 
@@ -596,11 +598,8 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           <Text className="text-[11px] font-bold text-content-primary mr-1.5" numberOfLines={1}>
             {comment.isTombstoned ? 'Removed' : name}
           </Text>
-          {isThreadAuthor && !comment.isTombstoned ? (
-            <Text className="text-[11px] font-bold text-white bg-primary-500 px-1 py-0.5 rounded">
-              AUTHOR
-            </Text>
-          ) : null}
+          {/* A role, so a neutral pill (Wave 2i). It was white on amber, 2.32:1. */}
+          {isThreadAuthor && !comment.isTombstoned ? <StatusPill tone="neutral" label="Author" size="sm" /> : null}
         </View>
         <Text className="text-[11px] text-content-faint font-bold">
           {relativeTime(comment.createdAt)}
@@ -641,7 +640,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
               accessibilityLabel="Reply to this comment"
               onPress={() => onSetReplyTo(replyTo === comment.commentId ? null : comment.commentId)}
             >
-              <Text className="text-[11px] font-bold text-primary-500 mr-3">Reply</Text>
+              <Text className="text-[11px] font-bold text-content-secondary mr-3">Reply</Text>
             </TouchableOpacity>
 
             {onReport && !isOwnComment ? (

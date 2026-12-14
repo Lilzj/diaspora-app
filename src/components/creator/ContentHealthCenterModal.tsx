@@ -176,8 +176,11 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
                 {rec.description ? (
                   <Text className="text-[11px] text-content-tertiary leading-relaxed mb-2">{rec.description}</Text>
                 ) : null}
+                {/* Outline: one per recommendation, so a primary put an amber fill on every
+                    row (OD-2, VI-060). */}
                 <Button
                   label={rec.actionText}
+                  variant="outline"
                   icon="arrow-forward"
                   iconPosition="trailing"
                   onPress={() => {

@@ -58,7 +58,8 @@ export function MonetizationSection({
             accessibilityLabel={action.label}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Text style={{ color: tokens.color.primary[600] }} className="text-xs font-bold">
+            {/* A header's action in place is neutral; amber is the one primary action's (OD-2, Wave 3). */}
+            <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
               {action.label}
             </Text>
           </TouchableOpacity>

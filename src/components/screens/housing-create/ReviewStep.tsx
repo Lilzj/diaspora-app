@@ -80,7 +80,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
         </View>
         <View className="p-4">
           <View className="bg-surface-muted px-2 py-0.5 rounded border border-subtle mb-2 self-start">
-            <Text className="text-[11px] font-bold text-primary-600 uppercase">{listingType} · {propertyTypeName ?? 'Property type not chosen'}</Text>
+            <Text className="text-[11px] font-bold text-content-muted uppercase">{listingType} · {propertyTypeName ?? 'Property type not chosen'}</Text>
           </View>
           <Text className="text-base font-bold text-content-primary leading-snug">{title || 'Opportunity Title'}</Text>
           <View className="flex-row items-center gap-1 mt-1">

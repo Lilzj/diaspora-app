@@ -459,14 +459,16 @@ export function SubjectDashboard({
                           accessibilityRole="button"
                           accessibilityLabel={insight.action.label}
                           onPress={() => router.push(insight.action!.route as never)}
-                          className="mt-2"
+                          className="mt-2 flex-row items-center self-start"
                         >
+                          {/* An "open" link: neutral with ListRow's chevron. It was amber (Wave 3i). */}
                           <Text
-                            style={{ color: tokens.color.primary[500] }}
+                            style={{ color: tokens.color.text.secondary }}
                             className="text-[11px] font-bold uppercase tracking-wider"
                           >
                             {insight.action.label}
                           </Text>
+                          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
                         </Pressable>
                       ) : null}
                     </View>

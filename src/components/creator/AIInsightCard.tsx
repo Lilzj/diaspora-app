@@ -24,7 +24,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
       icon: 'trending-up-outline',
       title: 'Your guide is gaining traction',
       description: 'Your NHS Registration guide received +42% more reads from newcomers moving to London this week.',
-      actionText: 'View Impact →',
+      actionText: 'View Impact',
       actionType: 'impact',
       bg: 'bg-surface-muted border-subtle',
     },
@@ -33,7 +33,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
       icon: 'chatbubble-outline',
       title: 'Listing received no messages in 7 days',
       description: 'Your 2-Bedroom Woolwich apartment listing has had zero inquiries recently. Reducing price by 5% or adding bathroom photos improves engagement.',
-      actionText: 'Apply Recommendation →',
+      actionText: 'Apply Recommendation',
       actionType: 'housing_fix',
       bg: 'bg-surface-muted border-subtle',
     },
@@ -42,7 +42,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
       icon: 'bulb-outline',
       title: 'Guide missing immigration resources',
       description: 'Readers are asking about 2026 visa extension requirements in the comments section.',
-      actionText: 'Update Guide →',
+      actionText: 'Update Guide',
       actionType: 'guide_update',
       bg: 'bg-surface-muted border-subtle',
     },
@@ -71,7 +71,9 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
             <Text className="text-[11px] text-content-tertiary leading-relaxed font-semibold mb-2">
               {ins.description}
             </Text>
-            <Text className="text-[11px] font-bold text-primary-500 uppercase">{ins.actionText}</Text>
+            {/* What pressing the card does, in neutral words: amber is the one primary action's,
+                and the arrow is gone (Wave 3). A chevron here would make the card a menu row. */}
+            <Text className="text-[11px] font-bold text-content-secondary uppercase">{ins.actionText}</Text>
           </TouchableOpacity>
         ))}
       </View>
