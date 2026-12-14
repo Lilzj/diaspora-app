@@ -726,7 +726,7 @@ export default function HousingDetailScreen() {
               <Text className="text-[11px] font-bold text-content-muted uppercase">{listing.listingType} · {listing.propertyType}</Text>
             </View>
             <View className="bg-surface-background px-2.5 py-1 rounded-full border border-subtle">
-              <Text className="text-[11px] font-bold text-content-muted uppercase">{listing.viewCount} views</Text>
+              <Text className="text-[11px] font-bold text-content-muted uppercase">{listing.viewCount} {listing.viewCount === 1 ? 'view' : 'views'}</Text>
             </View>
           </View>
 
@@ -808,7 +808,7 @@ export default function HousingDetailScreen() {
                 details={[
                   { label: 'Property', value: listing.title },
                   { label: 'Monthly rent', value: `${getCurrencySymbol()}${listing.rent}` },
-                  { label: 'Lease', value: String(listing.leaseDuration) },
+                  ...(listing.leaseDuration ? [{ label: 'Lease', value: listing.leaseDuration }] : []),
                 ]}
               />
               <NoEscrowDisclosure />
@@ -932,7 +932,7 @@ export default function HousingDetailScreen() {
               pins={[{
                 id: listing.id,
                 title: listing.title,
-                category: listing.propertyType,
+                category: listing.listingType,
                 latitude: listing.location.latitude,
                 longitude: listing.location.longitude,
                 distanceKm: listing.location.distanceKm || 0
