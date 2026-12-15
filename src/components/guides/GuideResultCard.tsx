@@ -77,12 +77,12 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
               the category this guide is filed under. It was printed as a slug (VI-032). */}
           {categoryName ?? readableKey(guide.categoryKey)}
         </Text>
-        <Text className="text-content-faint mx-1.5">·</Text>
-        <Text className="text-[11px] font-bold text-content-faint">{guide.countryCode}</Text>
+        <Text className="text-content-muted mx-1.5">·</Text>
+        <Text className="text-[11px] font-bold text-content-muted">{guide.countryCode}</Text>
         {guide.cityName ? (
           <>
-            <Text className="text-content-faint mx-1.5">·</Text>
-            <Text className="text-[11px] font-bold text-content-faint">{guide.cityName}</Text>
+            <Text className="text-content-muted mx-1.5">·</Text>
+            <Text className="text-[11px] font-bold text-content-muted">{guide.cityName}</Text>
           </>
         ) : null}
         {/* `status` appears on a card only where a draft can legitimately be
@@ -90,7 +90,7 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
             already filtered to Published. */}
         {guide.status !== 'Published' ? (
           <>
-            <Text className="text-content-faint mx-1.5">·</Text>
+            <Text className="text-content-muted mx-1.5">·</Text>
             <Text className="text-[11px] font-bold text-content-muted uppercase">
               {guide.status}
             </Text>
@@ -134,23 +134,23 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
               <Text className="text-[11px] font-bold text-content-secondary">FEATURED</Text>
             </View>
           ) : null}
-          <Text className="text-[11px] font-bold text-content-faint">
+          <Text className="text-[11px] font-bold text-content-muted">
             {DIFFICULTY_LABEL[guide.difficulty]}
           </Text>
         </View>
 
         {/* The icons are all that say what the two figures count, so they are labelled. */}
         <View className="flex-row items-center gap-1">
-          <Text className="text-[11px] font-bold text-content-faint">{guide.readingTimeMinutes}m ·</Text>
+          <Text className="text-[11px] font-bold text-content-muted">{guide.readingTimeMinutes}m ·</Text>
           <Icon name="thumbs-up-outline" size="xs" tone="faint" accessibilityLabel="Found helpful" />
-          <Text className="text-[11px] font-bold text-content-faint">{guide.helpfulCount} ·</Text>
+          <Text className="text-[11px] font-bold text-content-muted">{guide.helpfulCount} ·</Text>
           <Icon name="chatbubble-outline" size="xs" tone="faint" accessibilityLabel="Comments" />
-          <Text className="text-[11px] font-bold text-content-faint">{guide.commentCount}</Text>
+          <Text className="text-[11px] font-bold text-content-muted">{guide.commentCount}</Text>
         </View>
       </View>
 
       {guide.authorName || updated ? (
-        <Text className="text-[11px] text-content-faint font-semibold mt-1.5">
+        <Text className="text-[11px] text-content-muted font-semibold mt-1.5">
           {/* The server names the author on the card since 14 Oct 2026. */}
           {[guide.authorName ? `By ${guide.authorName}` : null, updated ? `Updated ${relativeDate(updated)}` : null]
             .filter(Boolean)

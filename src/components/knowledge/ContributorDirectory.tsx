@@ -64,7 +64,7 @@ export function useContributorDirectory({ query, countryCode }: ContributorDirec
   return {
     rows: read ? directory.creators : NO_ROWS,
     heading: read ? (
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
         Contributors
       </Text>
     ) : null,

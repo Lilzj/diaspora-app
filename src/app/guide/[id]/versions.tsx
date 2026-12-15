@@ -121,7 +121,7 @@ export default function GuideVersionsScreen() {
                 <Text className="text-sm font-semibold text-content-secondary mb-1">
                   {version.title}
                 </Text>
-                <Text className="text-xs text-content-faint mb-3">
+                <Text className="text-xs text-content-muted mb-3">
                   {version.wordCount} words · {version.readingTimeMinutes} min read
                 </Text>
 
@@ -133,7 +133,7 @@ export default function GuideVersionsScreen() {
                     <Text className="text-sm text-content-tertiary">{version.revisionNotes}</Text>
                   </Card>
                 ) : (
-                  <Text className="text-sm text-content-faint italic">
+                  <Text className="text-sm text-content-muted italic">
                     No revision notes were left for this version.
                   </Text>
                 )}
@@ -175,7 +175,7 @@ export default function GuideVersionsScreen() {
                     >
                       {diff.diff?.sections.map((section) => (
                         <View key={section.sectionId} className="flex-row items-start mb-1.5">
-                          <Text className="text-xs text-content-faint mr-1.5">•</Text>
+                          <Text className="text-xs text-content-muted mr-1.5">•</Text>
                           <Text className="text-sm text-content-tertiary flex-1">
                             <Text className="font-bold">{changeLabel(section.change)}</Text>
                             {' — '}

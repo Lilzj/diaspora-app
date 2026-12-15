@@ -27,7 +27,7 @@ export default function CommunityGuidelinesScreen() {
 
         {/* Quality Guidelines Sections */}
         <Card padding="lg" className="mb-4 gap-4">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1">Publishing Standards</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">Publishing Standards</Text>
 
           <View className="border-b border-faint pb-3">
             <Text className="text-xs font-bold text-content-strong mb-1">1. Guide Quality Standards</Text>
@@ -73,7 +73,7 @@ export default function CommunityGuidelinesScreen() {
 
         {/* Consequences of Violations */}
         <Card padding="lg" className="mb-10">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Policy Enforcement</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Policy Enforcement</Text>
           <Text className="text-sm font-bold text-content-primary mb-3">Consequences of Violations</Text>
           
           <View className="gap-3">

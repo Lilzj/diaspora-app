@@ -128,7 +128,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
         </View>
 
         <View className="p-2.5">
-          <Text className="text-xs text-content-faint font-bold uppercase tracking-wide mb-0.5">
+          <Text className="text-xs text-content-muted font-bold uppercase tracking-wide mb-0.5">
             {condition} · {placeLabel}
           </Text>
 
@@ -218,7 +218,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
       <View className="flex-1 ml-4 justify-between py-0.5">
         <View>
           <View className="flex-row justify-between items-start gap-1">
-            <Text className="text-xs text-content-faint font-bold uppercase tracking-wide">
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-wide">
               {condition} · {placeLabel}
             </Text>
             <TouchableOpacity

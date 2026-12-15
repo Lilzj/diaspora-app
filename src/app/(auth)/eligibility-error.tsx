@@ -133,7 +133,7 @@ export default function EligibilityErrorScreen() {
               </Text>
               
               <Card variant="inset" padding="lg" className="w-full mb-6">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Verification Details</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Verification Details</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Origin Country:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.originCountryName}</Text>
@@ -144,7 +144,7 @@ export default function EligibilityErrorScreen() {
                 </View>
               </Card>
 
-              <Text className="text-xs text-content-faint text-center leading-relaxed">
+              <Text className="text-xs text-content-muted text-center leading-relaxed">
                 If you made a mistake during onboarding, please review your registration details.
               </Text>
             </>
@@ -158,7 +158,7 @@ export default function EligibilityErrorScreen() {
               </Text>
 
               <Card variant="inset" padding="lg" className="w-full mb-6">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location Mismatch Details</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Location Mismatch Details</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Selected Residence:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.residenceCountryName}</Text>
@@ -169,7 +169,7 @@ export default function EligibilityErrorScreen() {
                 </View>
               </Card>
 
-              <Text className="text-xs text-content-faint text-center leading-relaxed">
+              <Text className="text-xs text-content-muted text-center leading-relaxed">
                 Please turn on precise location permissions or retry if you are currently inside your residency country.
               </Text>
             </>
@@ -215,7 +215,7 @@ export default function EligibilityErrorScreen() {
 
             {showDevOverrides && (
               <Card variant="inset" className="mt-3">
-                <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">
+                <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-3">
                   Force GPS Coordinates (Testing Only)
                 </Text>
                 <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
@@ -235,7 +235,7 @@ export default function EligibilityErrorScreen() {
                     />
                   ))}
                 </View>
-                <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">
+                <Text className="text-[11px] text-content-muted mt-3 leading-relaxed">
                   *Selecting a simulated country updates locationStore instantly. Press "Retry Verification" above to check compliance after overrides.
                 </Text>
               </Card>

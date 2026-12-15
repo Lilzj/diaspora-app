@@ -560,13 +560,13 @@ export default function GuideReaderScreen() {
               
               <View className="flex-row items-center mb-6 flex-wrap">
                 <Icon name="time-outline" size="xs" {...readerTone('faint')} style={{ marginRight: 4 }} />
-                <Text className="text-xs text-content-faint font-bold">{remainingTimeMinutes} mins left</Text>
-                <Text className="text-xs text-content-faint mx-2">·</Text>
+                <Text className="text-xs text-content-muted font-bold">{remainingTimeMinutes} mins left</Text>
+                <Text className="text-xs text-content-muted mx-2">·</Text>
                 {/* `trustMark.verifiedAt` — Trust's decision, and null when there has
                     never been one. "Not verified" is the honest reading of that;
                     the fixture screen printed "N/A", which reads as a missing field
                     rather than as an unverified guide. */}
-                <Text className="text-xs text-content-faint font-bold">
+                <Text className="text-xs text-content-muted font-bold">
                   {guide.trustMark.verifiedAt
                     ? `Verified ${new Date(guide.trustMark.verifiedAt).toLocaleDateString()}`
                     : 'Not verified'}
@@ -592,7 +592,7 @@ export default function GuideReaderScreen() {
                   <Avatar uri={guide.author?.avatarUrl} name={guide.author?.name ?? undefined} size={40} />
                 </View>
                 <View className="flex-1 mr-3">
-                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">
+                  <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-1">
                     Written by
                   </Text>
                   {/* The author's name, which the server sends since 14 Oct 2026. */}
@@ -647,7 +647,7 @@ export default function GuideReaderScreen() {
               <Card className="my-4 flex-row justify-between items-center">
                 <View className="flex-1 mr-3">
                   <View className="flex-row items-center mb-1">
-                    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wide mr-1.5">
+                    <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wide mr-1.5">
                       Version Timeline
                     </Text>
                     {guide.currentVersion > 0 ? (
@@ -660,7 +660,7 @@ export default function GuideReaderScreen() {
                         </Text>
                       </TouchableOpacity>
                     ) : (
-                      <Text className="text-[11px] font-bold text-content-faint">
+                      <Text className="text-[11px] font-bold text-content-muted">
                         Not published yet
                       </Text>
                     )}
@@ -700,7 +700,7 @@ export default function GuideReaderScreen() {
 
               {/* Community Reactions & trust confidence details */}
               <Card className="mb-8">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Community Confidence Signals</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Community Confidence Signals</Text>
                 <View className="flex-row items-center gap-1 mb-4 flex-wrap">
                   {/* Every one of these is a server counter. The screen used to show
                       a `useState` seeded from a fixture beside the words "Verified
@@ -779,7 +779,7 @@ export default function GuideReaderScreen() {
                 category browse, and the heading says which. */}
             {relatedGuides.length > 0 ? (
               <View className="border-t border-faint pt-6 mb-8">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
                   More in {categoryName}
                 </Text>
                 <BleedScrollView className="flex-row gap-3">
@@ -893,7 +893,7 @@ export default function GuideReaderScreen() {
                       v{ver.versionNumber}
                       {ver.versionNumber === guide.currentVersion ? ' (Current)' : ''}
                     </Text>
-                    <Text className="text-[11px] text-content-faint font-bold">
+                    <Text className="text-[11px] text-content-muted font-bold">
                       {new Date(ver.publishedAt).toLocaleDateString()}
                     </Text>
                   </View>

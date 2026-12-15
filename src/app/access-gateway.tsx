@@ -258,7 +258,7 @@ export default function AccessGatewayScreen() {
                     style={{
                       fontSize: 12,
                       fontWeight: '700',
-                      color: isCompleted ? tokens.color.text.primary : isActive ? tokens.color.text.brand : palettes.neutral[400],
+                      color: isCompleted ? tokens.color.text.primary : isActive ? tokens.color.text.brand : tokens.color.text.muted,
                     }}
                   >
                     {step.label}
@@ -284,7 +284,7 @@ export default function AccessGatewayScreen() {
         <View className="flex-row items-center">
           <Avatar uri={user?.avatarUrl} name={user?.fullName || 'User'} size={38} />
           <View className="ml-3">
-            <Text className="text-xs text-content-faint font-bold uppercase">Account Security</Text>
+            <Text className="text-xs text-content-muted font-bold uppercase">Account Security</Text>
             <Text className="text-sm font-bold text-content-primary">{user?.fullName}</Text>
           </View>
         </View>
@@ -403,7 +403,7 @@ export default function AccessGatewayScreen() {
                   <Card padding="lg" className="mt-4">
                     <Text className="text-sm font-bold text-content-strong mb-3">Submit Appeal Request</Text>
                     
-                    <Text className="text-xs text-content-faint font-bold uppercase mb-2">Appeal Explanation</Text>
+                    <Text className="text-xs text-content-muted font-bold uppercase mb-2">Appeal Explanation</Text>
                     <Input
                       value={appealExplanation}
                       onChangeText={setAppealExplanation}
@@ -548,7 +548,7 @@ export default function AccessGatewayScreen() {
                 <Card padding="lg" className="mt-4">
                   <Text className="text-sm font-bold text-content-strong mb-3">Appeal this suspension</Text>
 
-                  <Text className="text-xs text-content-faint font-bold uppercase mb-2">Why it is a mistake</Text>
+                  <Text className="text-xs text-content-muted font-bold uppercase mb-2">Why it is a mistake</Text>
                   <Input
                     value={appealExplanation}
                     onChangeText={setAppealExplanation}

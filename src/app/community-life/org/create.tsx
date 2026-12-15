@@ -385,7 +385,7 @@ export default function CreateOrgScreen() {
       {isSubmitting ? (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color={palettes.primary[500]} />
-          <Text className="text-xs text-content-faint font-semibold mt-3">Registering Community Hub...</Text>
+          <Text className="text-xs text-content-muted font-semibold mt-3">Registering Community Hub...</Text>
         </View>
       ) : (
         <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -394,7 +394,7 @@ export default function CreateOrgScreen() {
           {step === 1 && (
             <View>
               <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select Hub Category</Text>
-              <Text className="text-xs text-content-faint font-semibold mb-5">Categorize your organization so members can locate you.</Text>
+              <Text className="text-xs text-content-muted font-semibold mb-5">Categorize your organization so members can locate you.</Text>
               
               {/* The shared dropdown with search (14 Oct 2026). Server keys. */}
               <SearchableSelect
@@ -418,11 +418,11 @@ export default function CreateOrgScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub Details</Text>
-                <Text className="text-xs text-content-faint font-semibold">Introduce your mission and services to members.</Text>
+                <Text className="text-xs text-content-muted font-semibold">Introduce your mission and services to members.</Text>
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Organization Name</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Organization Name</Text>
                 <Input
                   placeholder="e.g. London African Sports Association"
                   value={formData.name}
@@ -432,7 +432,7 @@ export default function CreateOrgScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Mission Statement</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Mission Statement</Text>
                 <Input
                   placeholder="e.g. Connecting communities through sports and cultural events..."
                   value={formData.mission}
@@ -442,7 +442,7 @@ export default function CreateOrgScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
                   One-line summary
                 </Text>
                 <Input
@@ -458,7 +458,7 @@ export default function CreateOrgScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Description</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Description</Text>
                 <Input
                   placeholder="Tell the community about your history, weekly programs, and other details..."
                   value={formData.description}
@@ -495,7 +495,7 @@ export default function CreateOrgScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub Location</Text>
-                <Text className="text-xs text-content-faint font-semibold">Where can members visit your organization?</Text>
+                <Text className="text-xs text-content-muted font-semibold">Where can members visit your organization?</Text>
               </View>
 
               {/* The one shared search of towns in the member's country (14 Oct 2026). */}
@@ -510,7 +510,7 @@ export default function CreateOrgScreen() {
 
               <View className="flex-row gap-3">
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Area / Neighborhood</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Area / Neighborhood</Text>
                   <Input
                     placeholder="e.g. Rose Hill, Peckham, East Legon"
                     value={formData.areaName}
@@ -521,7 +521,7 @@ export default function CreateOrgScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Address Line</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Address Line</Text>
                 <Input
                   placeholder="Street address, building number..."
                   value={formData.addressLine}
@@ -537,7 +537,7 @@ export default function CreateOrgScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Contact & Social Channels</Text>
-                <Text className="text-xs text-content-faint font-semibold">Help diaspora members consult or reach your leadership.</Text>
+                <Text className="text-xs text-content-muted font-semibold">Help diaspora members consult or reach your leadership.</Text>
               </View>
 
               <View>
@@ -550,7 +550,7 @@ export default function CreateOrgScreen() {
 
               <View className="flex-row gap-3">
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Email Address</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Email Address</Text>
                   <Input
                     placeholder="contact@mygroup.org"
                     value={formData.email}
@@ -559,7 +559,7 @@ export default function CreateOrgScreen() {
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Website</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Website</Text>
                   <Input
                     placeholder="https://..."
                     value={formData.website}
@@ -571,7 +571,7 @@ export default function CreateOrgScreen() {
 
               {/* Social Channels placeholders */}
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
                   Social media links
                 </Text>
                 {/* These two had no `value` and no `onChangeText`: a member
@@ -610,11 +610,11 @@ export default function CreateOrgScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Identity Verification</Text>
-                <Text className="text-xs text-content-faint font-semibold font-medium">To unlock the verified badge and directory priority, upload official documents.</Text>
+                <Text className="text-xs text-content-muted font-semibold font-medium">To unlock the verified badge and directory priority, upload official documents.</Text>
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Charity or Corporate Registration ID</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Charity or Corporate Registration ID</Text>
                 <Input
                   placeholder="e.g. Charity Commission ID, corporate register number"
                   value={formData.verificationDocument}
@@ -640,7 +640,7 @@ export default function CreateOrgScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & Publish Hub</Text>
-                <Text className="text-xs text-content-faint font-semibold font-medium">Review your organization profile before sharing.</Text>
+                <Text className="text-xs text-content-muted font-semibold font-medium">Review your organization profile before sharing.</Text>
               </View>
 
               <Card className="flex-row items-center">

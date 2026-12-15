@@ -100,7 +100,7 @@ export function ReputationDimensionCard({
       {dimension === 'trust' && (
         <View className="mt-2 pt-2 border-t border-faint flex-row items-start gap-1">
           <Icon name="warning-outline" size="xs" tone="warning" />
-          <Text className="text-[11px] text-content-faint flex-1">
+          <Text className="text-[11px] text-content-muted flex-1">
             Trust goes down when moderation removes your content or confirms a policy violation.
           </Text>
         </View>

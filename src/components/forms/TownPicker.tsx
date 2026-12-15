@@ -158,7 +158,7 @@ export function TownPicker({
           </DropdownList>
           {/* The provider's credit, which its terms require beside its results. */}
           {attribution && results.length > 0 ? (
-            <Text className="text-[11px] text-content-faint px-3 pt-1">Powered by {attribution}</Text>
+            <Text className="text-[11px] text-content-muted px-3 pt-1">Powered by {attribution}</Text>
           ) : null}
           {failed ? (
             <Text className="text-xs text-error-default px-3 py-2">

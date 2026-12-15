@@ -59,7 +59,7 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
   return (
     <ScrollView className="max-h-[350px]" showsVerticalScrollIndicator={false}>
       {/* Intent Selection */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Listing Intent</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Listing Intent</Text>
       {/* The four kinds of listing the platform has. "Buying Request" and
           "Donation" were the same two types under other names. */}
       <FilterChips
@@ -73,7 +73,7 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
 
       {/* Price range input. It names its currency, because the
           search only compares prices written in one. */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">
         {priceCurrency ? `Price Range (${priceCurrency})` : 'Price Range'}
       </Text>
       {priceCurrency ? (
@@ -87,7 +87,7 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
             accessibilityLabel={`Minimum price in ${priceCurrency}`}
             className="flex-1"
           />
-          <Text className="text-content-faint">-</Text>
+          <Text className="text-content-muted">-</Text>
           <Input
             size="sm"
             placeholder="Max Price"
@@ -105,7 +105,7 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
       )}
 
       {/* Item Condition */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Condition</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Condition</Text>
       <FilterChips
         options={CONDITION_OPTIONS}
         value={marketCondition || null}
@@ -117,7 +117,7 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
       />
 
       {/* Delivery & Trust toggles */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Delivery & Verification</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Delivery & Verification</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-5">
         {([
           { label: 'Delivery Available', icon: 'cube-outline', value: filterDeliveryAvailable, setter: setFilterDeliveryAvailable },

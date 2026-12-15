@@ -127,7 +127,7 @@ export function AuthorExpertise({
       {/* Followers */}
       <View className="flex-row items-center gap-1 mt-2">
         <Icon name="people-outline" size="xs" tone="faint" />
-        <Text className="text-xs text-content-faint">
+        <Text className="text-xs text-content-muted">
           {followers.toLocaleString()} {followers === 1 ? 'follower' : 'followers'}
         </Text>
       </View>

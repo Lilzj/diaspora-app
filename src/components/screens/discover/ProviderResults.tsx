@@ -87,7 +87,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
               when it does not know. Null must not render as
               "● Closed", which is a claim about the business. */}
           {item.isOpenNow !== null && item.isOpenNow !== undefined ? (
-            <Text className={`text-xs font-bold ${item.isOpenNow ? 'text-success-default' : 'text-content-faint'}`}>
+            <Text className={`text-xs font-bold ${item.isOpenNow ? 'text-success-default' : 'text-content-muted'}`}>
               {item.isOpenNow ? '● Open Now' : '● Closed'}
             </Text>
           ) : null}

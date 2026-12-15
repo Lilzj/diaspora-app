@@ -96,7 +96,7 @@ export function ContextCard({ context }: Props) {
 
           <View className="flex-1 ml-3">
             <View className="flex-row items-center">
-              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider mr-1">
+              <Text className="text-[11px] text-content-muted font-bold uppercase tracking-wider mr-1">
                 {context.type.replace(/([A-Z])/g, ' $1').trim()}
               </Text>
             </View>

@@ -342,7 +342,7 @@ export default function EditProviderScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit business" showBack />
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 48 }}>
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">About</Text>
         <Input label="Business name" value={name} onChangeText={setName} className="mb-4" />
         <Input label="Description" value={description} onChangeText={setDescription} multiline className="mb-4" />
         {/* The shared dropdown with search (14 Oct 2026). The business's own
@@ -367,12 +367,12 @@ export default function EditProviderScreen() {
           testID="provider-edit-category"
         />
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Contact</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2">Contact</Text>
         <PhoneInputWithCode label="Phone number" value={phone} onChangePhone={setPhone} />
         <Input label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" className="mb-4" />
         <Input label="Website (optional)" value={website} onChangeText={setWebsite} keyboardType="url" autoCapitalize="none" className="mb-4" />
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Where it is</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2">Where it is</Text>
         <TownPicker label="Town or city" value={cityName} onChange={(town) => {
             setCityName(town.cityName);
             setTownPin(coordinatesOf(town));
@@ -394,7 +394,7 @@ export default function EditProviderScreen() {
         </Card>
         {pinNote ? <Text className="text-xs text-content-muted mb-2">{pinNote}</Text> : null}
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Photos</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2">Photos</Text>
         <View className="flex-row flex-wrap">
           {photos.map((media) => (
             <View key={media.mediaId} className="mr-3 mb-3">
@@ -436,7 +436,7 @@ export default function EditProviderScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Menu and prices</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2">Menu and prices</Text>
         <CurrencyNote currency={memberCurrency} />
         {services.map((row, index) =>
           row.removed ? null : (

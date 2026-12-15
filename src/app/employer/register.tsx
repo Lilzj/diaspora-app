@@ -238,7 +238,7 @@ export default function RegisterEmployerScreen() {
             className="mb-1"
           />
           {organizationType === 'RecruitmentAgency' || organizationType === 'StaffingFirm' ? (
-            <Text className="text-[11px] text-content-faint mb-4 leading-relaxed">
+            <Text className="text-[11px] text-content-muted mb-4 leading-relaxed">
               Your roles will be marked as agency listings. Candidates are entitled to know they
               are dealing with an intermediary.
             </Text>

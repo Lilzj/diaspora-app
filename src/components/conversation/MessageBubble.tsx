@@ -134,7 +134,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {/* DELETED */}
           {message.isDeleted && (
             <View className="px-4 py-3">
-              <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 13, fontStyle: 'italic' }}>
+              <Text style={{ color: isCurrentUser ? own.quiet : tokens.color.text.muted, fontSize: 13, fontStyle: 'italic' }}>
                 This message was deleted
               </Text>
             </View>
@@ -183,7 +183,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
                     />
                   ))}
                 </View>
-                <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11, marginTop: 3 }}>
+                <Text style={{ color: isCurrentUser ? own.quiet : tokens.color.text.muted, fontSize: 11, marginTop: 3 }}>
                   {formatVoiceDuration(message.attachment.durationSeconds)}
                 </Text>
               </View>
@@ -201,7 +201,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
                 <Text style={{ color: textColor, fontSize: 13, fontWeight: '700' }} numberOfLines={1}>
                   {message.attachment.fileName}
                 </Text>
-                <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11 }}>
+                <Text style={{ color: isCurrentUser ? own.quiet : tokens.color.text.muted, fontSize: 11 }}>
                   {message.attachment.sizeBytes
                     ? `${(message.attachment.sizeBytes / 1024).toFixed(0)} KB`
                     : ''} · PDF
@@ -220,11 +220,11 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           {/* Timestamp + edit + receipt */}
           <View className={`flex-row items-center px-3 pb-2 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}>
             {message.isEdited && (
-              <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11 }} className="mr-1">
+              <Text style={{ color: isCurrentUser ? own.quiet : tokens.color.text.muted, fontSize: 11 }} className="mr-1">
                 edited
               </Text>
             )}
-            <Text style={{ color: isCurrentUser ? own.quiet : palettes.neutral[400], fontSize: 11 }}>
+            <Text style={{ color: isCurrentUser ? own.quiet : tokens.color.text.muted, fontSize: 11 }}>
               {formatMessageTime(message.createdAt)}
             </Text>
             {isCurrentUser && (
@@ -237,7 +237,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
 
         {/* Sending indicator */}
         {message.delivery.status === 'sending' && (
-          <Text className="text-[11px] text-content-faint font-semibold mt-1 text-right">Sending...</Text>
+          <Text className="text-[11px] text-content-muted font-semibold mt-1 text-right">Sending...</Text>
         )}
         {message.delivery.status === 'failed' && (
           <Text className="text-[11px] text-red-500 font-bold mt-1 text-right">Failed to send. Tap to retry.</Text>

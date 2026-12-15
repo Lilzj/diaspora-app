@@ -132,16 +132,16 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
           <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
             <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
           </View>
-          <Text className="text-[11px] text-content-faint font-semibold">·</Text>
+          <Text className="text-[11px] text-content-muted font-semibold">·</Text>
           <Icon name="timer-outline" size="xs" tone="faint" />
-          <Text className="text-[11px] text-content-faint font-semibold">{tutorial.readingTimeMinutes} min read</Text>
+          <Text className="text-[11px] text-content-muted font-semibold">{tutorial.readingTimeMinutes} min read</Text>
         </View>
 
         {/* Title & Summary */}
         <Text className="text-sm font-bold text-content-primary leading-snug mb-1">
           {tutorial.title}
         </Text>
-        <Text className="text-xs text-content-faint leading-relaxed" numberOfLines={2}>
+        <Text className="text-xs text-content-muted leading-relaxed" numberOfLines={2}>
           {tutorial.summary}
         </Text>
       </View>

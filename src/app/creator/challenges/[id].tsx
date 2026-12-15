@@ -326,7 +326,7 @@ export default function ChallengeDetailScreen() {
           ) : null}
 
           <Text
-            style={{ color: tokens.color.text.disabled }}
+            style={{ color: tokens.color.text.muted }}
             className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
           >
             Diaspora counts your progress. Nothing here is worked out on your phone.

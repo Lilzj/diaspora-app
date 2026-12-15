@@ -75,12 +75,12 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
           </View>
         </View>
 
-        <Text className="text-[11px] text-content-faint font-semibold">{item.archiveDate}</Text>
+        <Text className="text-[11px] text-content-muted font-semibold">{item.archiveDate}</Text>
       </View>
 
       <Text className="text-sm font-bold text-content-strong leading-snug my-1">{item.title}</Text>
 
-      <Text className="text-[11px] text-content-faint font-semibold mb-3">
+      <Text className="text-[11px] text-content-muted font-semibold mb-3">
         Original Identity: {item.publishingIdentityName}
       </Text>
 
@@ -103,7 +103,7 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
             <Text className="text-xs font-bold text-content-secondary">Restore Content</Text>
           </Card>
         ) : (
-          <Text className="text-[11px] font-semibold text-content-faint">
+          <Text className="text-[11px] font-semibold text-content-muted">
             Restore this from the item itself
           </Text>
         )}

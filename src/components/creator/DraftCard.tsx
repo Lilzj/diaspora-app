@@ -92,7 +92,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
           <StatusPill tone="positive" label="Autosaved" size="sm" className="self-center" />
         </View>
 
-        <Text className="text-[11px] text-content-faint font-semibold">{draft.lastEdited}</Text>
+        <Text className="text-[11px] text-content-muted font-semibold">{draft.lastEdited}</Text>
       </View>
 
       {/* Editable Title */}
@@ -123,7 +123,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
       {/* Progress Bar */}
       <View className="mb-3">
         <View className="flex-row justify-between mb-1">
-          <Text className="text-[11px] font-bold text-content-faint uppercase">Draft Progress</Text>
+          <Text className="text-[11px] font-bold text-content-muted uppercase">Draft Progress</Text>
           <Text className="text-[11px] font-bold text-content-brand">{draft.progressPercent}% · {draft.estimatedCompletion}</Text>
         </View>
         <View className="h-1.5 bg-surface-muted rounded-full overflow-hidden">

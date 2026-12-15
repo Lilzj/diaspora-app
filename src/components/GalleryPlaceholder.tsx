@@ -34,7 +34,7 @@ export function GalleryPlaceholder({ state, noun, onRetry, style }: GalleryPlace
       {/* On the gutter: the band runs edge to edge, and what is in it does not. */}
       <Gutter className="items-center">
         <Icon name="cloud-offline-outline" size="sm" tone="faint" />
-        <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-1">
+        <Text className="text-[11px] font-bold uppercase tracking-wider text-content-muted mt-1">
           Photos did not load
         </Text>
         {/* Outline: the page's one primary action is its own (OD-2). */}

@@ -67,7 +67,7 @@ export function TypingIndicator({ label = 'Typing...' }: Props) {
           ))}
         </View>
       </View>
-      <Text className="text-xs text-content-faint font-semibold ml-2">{label}</Text>
+      <Text className="text-xs text-content-muted font-semibold ml-2">{label}</Text>
     </Gutter>
   );
 }

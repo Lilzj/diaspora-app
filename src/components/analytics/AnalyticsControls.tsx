@@ -125,7 +125,7 @@ export function RangePicker({
           <View className="flex-row items-center ml-2">
             <Icon name="globe-outline" size="xs" tone="faint" />
             <Text
-              style={{ color: tokens.color.text.disabled }}
+              style={{ color: tokens.color.text.muted }}
               className="text-[11px] font-bold ml-1"
             >
               your timezone

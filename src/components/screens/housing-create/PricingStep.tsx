@@ -58,7 +58,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       />
 
       {/* Utility switches */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Amenities Included in Rent</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Amenities Included in Rent</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-6">
         {([
           { label: 'Bills Included', icon: 'flash-outline', value: billsIncluded, setter: setBillsIncluded },

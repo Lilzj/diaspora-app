@@ -346,7 +346,7 @@ export default function ListingDetailScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
         <ActivityIndicator size="large" color={palettes.primary[500]} />
-        <Text className="text-sm font-bold text-content-faint mt-4 uppercase tracking-widest">Loading details...</Text>
+        <Text className="text-sm font-bold text-content-muted mt-4 uppercase tracking-widest">Loading details...</Text>
       </SafeAreaView>
     );
   }
@@ -359,7 +359,7 @@ export default function ListingDetailScreen() {
           <Text className="text-lg font-bold text-content-strong text-center">
             We could not load this item
           </Text>
-          <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed max-w-[260px]">
+          <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed max-w-[260px]">
             Diaspora could not be reached just now, so we cannot say whether this item is still
             listed. Check your connection and try again.
           </Text>
@@ -382,7 +382,7 @@ export default function ListingDetailScreen() {
           <Text className="text-lg font-bold text-content-strong text-center">
             This item is no longer listed
           </Text>
-          <Text className="text-xs text-content-faint mt-2 text-center leading-relaxed">It may have been sold or taken down by its seller.</Text>
+          <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed">It may have been sold or taken down by its seller.</Text>
           <Button label="Back to Discover" fullWidth={false} className="mt-6" onPress={() => backOr()} />
         </Gutter>
       </SafeAreaView>
@@ -646,13 +646,13 @@ export default function ListingDetailScreen() {
 
         {/* Description section */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Description</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Description</Text>
           <Text className="text-sm text-content-secondary leading-relaxed font-semibold">{listing.description}</Text>
         </Gutter>
 
         {/* Seller Info section */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-6">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Seller Profile</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Seller Profile</Text>
           <View className="flex-row items-center mb-4">
             <View className="w-12 h-12 rounded-full bg-surface-muted items-center justify-center border border-subtle mr-4">
               <Text className="text-lg font-bold text-content-strong">
@@ -690,11 +690,11 @@ export default function ListingDetailScreen() {
                     <Text className="text-xs text-content-muted font-bold">{sellerRating.average.toFixed(1)} ({sellerRating.totalReviews})</Text>
                   </View>
                 ) : (
-                  <Text className="text-xs text-content-faint font-bold mr-1">No reviews yet</Text>
+                  <Text className="text-xs text-content-muted font-bold mr-1">No reviews yet</Text>
                 )}
                 {sellerTenure && (
                   <>
-                    <Text className="text-content-faint">·</Text>
+                    <Text className="text-content-muted">·</Text>
                     <Text className="text-xs text-content-muted font-bold ml-1">{sellerTenure}</Text>
                   </>
                 )}
@@ -720,13 +720,13 @@ export default function ListingDetailScreen() {
           <View className="flex-row justify-between border-t border-faint pt-4 flex-wrap gap-2">
             {listing.seller.responseTime && (
               <View>
-                <Text className="text-[11px] text-content-faint font-bold uppercase">Response Time</Text>
+                <Text className="text-[11px] text-content-muted font-bold uppercase">Response Time</Text>
                 <Text className="text-xs font-bold text-content-secondary mt-0.5">{listing.seller.responseTime}</Text>
               </View>
             )}
             {listing.seller.languagesSpoken && (
               <View>
-                <Text className="text-[11px] text-content-faint font-bold uppercase">Languages</Text>
+                <Text className="text-[11px] text-content-muted font-bold uppercase">Languages</Text>
                 <Text className="text-xs font-bold text-content-secondary mt-0.5">{listing.seller.languagesSpoken.join(', ')}</Text>
               </View>
             )}
@@ -767,7 +767,7 @@ export default function ListingDetailScreen() {
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row items-center justify-between mb-4 flex-wrap gap-2">
             <View>
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Local Proximity Hub</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Local Proximity Hub</Text>
             </View>
             <View className="bg-surface-background px-2 py-0.5 rounded border border-faint">
               <Text className="text-[11px] font-bold text-content-tertiary uppercase">Within {listing.location.cityName}</Text>
@@ -866,7 +866,7 @@ export default function ListingDetailScreen() {
         {/* Similar Listings */}
         {similarListings.length > 0 && (
           <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Suggested Similar Listings</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Suggested Similar Listings</Text>
             <BleedScrollView className="flex-row">
               {similarListings.map((item) => (
                 <MarketplaceCard key={item.id} listing={item} variant="featured" />
@@ -878,7 +878,7 @@ export default function ListingDetailScreen() {
         {/* Nearby Alternatives */}
         {nearbyAlternatives.length > 0 && (
           <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Nearby Alternatives</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Nearby Alternatives</Text>
             <BleedScrollView className="flex-row">
               {nearbyAlternatives.map((item) => (
                 <MarketplaceCard key={item.id} listing={item} variant="featured" />

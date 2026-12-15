@@ -75,7 +75,7 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
     >
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
         {/* Status Section */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Filter by Status</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Filter by Status</Text>
         <View className="flex-row flex-wrap gap-2 mb-6">
           {statuses.map((st) => (
             <Chip
@@ -90,7 +90,7 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
         </View>
 
         {/* Date Range Section */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Date Range</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Date Range</Text>
         <FilterChips
           options={dateRanges.map((range) => ({ value: range.key, label: range.label }))}
           value={filters.dateRange}
@@ -102,7 +102,7 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
         />
 
         {/* Sort Option Section */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Sort Order</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Sort Order</Text>
         {/* The same chips as Date Range above: these were drawn by hand as 20 px boxes (Wave 2g). */}
         <FilterChips
           options={sortOptions.map((sort) => ({ value: sort.key, label: sort.label }))}

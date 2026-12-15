@@ -107,7 +107,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       />
 
       {/* Chosen from the catalogue, never typed — see `amenityKeys`. */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">
         Amenities
       </Text>
 
@@ -158,7 +158,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       />
 
       {/* Lifestyle Match Badges Select checklist */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Lifestyle Matches Preferences</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Lifestyle Matches Preferences</Text>
       <View className="flex-row flex-wrap gap-2.5">
         {LIFESTYLE_OPTIONS.map((opt) => {
           const isSel = !!selectedLifestyleMatches[opt.value];

@@ -92,7 +92,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
           </View>
         )}
       </Card>
-      <Text className="text-[11px] text-content-faint font-bold text-center">Tap a marker to view the event</Text>
+      <Text className="text-[11px] text-content-muted font-bold text-center">Tap a marker to view the event</Text>
     </View>
   );
 }

@@ -425,7 +425,7 @@ export default function EditMarketplaceListingScreen() {
             rows={2}
           />
 
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3 mt-2">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3 mt-2">
             Condition
           </Text>
           <FilterChips
@@ -473,7 +473,7 @@ export default function EditMarketplaceListingScreen() {
 
           {isDigital ? null : (
             <View className="mb-6">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">
                 How the buyer gets it
               </Text>
               <ToggleRow label="Collection in person" value={form.offersPickup} onChange={(value) => set('offersPickup', value)} />

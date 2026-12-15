@@ -303,7 +303,7 @@ export default function ResidenceScreen() {
           )}
 
           <Card padding="lg">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">
               Your countries
             </Text>
 
@@ -366,7 +366,7 @@ export default function ResidenceScreen() {
 
           {mode !== 'idle' && (
             <Card padding="lg" className="gap-4">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
                 {mode === 'moving'
                   ? 'Record a move'
                   : mode === 'leaving'

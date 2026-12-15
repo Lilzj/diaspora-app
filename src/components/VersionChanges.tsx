@@ -38,7 +38,7 @@ export function VersionChanges({
       <Text className="text-xs font-medium text-content-tertiary mb-1.5">What's Changed:</Text>
       {changeSummary.map((change, i) => (
         <View key={i} className="flex-row items-start mb-1">
-          <Text className="text-xs text-content-faint mr-1.5">•</Text>
+          <Text className="text-xs text-content-muted mr-1.5">•</Text>
           <Text className="text-xs text-content-secondary flex-1">{change}</Text>
         </View>
       ))}

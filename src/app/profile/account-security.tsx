@@ -161,7 +161,7 @@ export default function AccountSecurityScreen() {
         <Card padding="lg" className="mb-4">
           <View className="flex-row justify-between items-center mb-4">
             <View>
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Active Sessions</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Active Sessions</Text>
               <Text className="text-base font-bold text-content-primary tracking-tight mt-0.5">Trusted Devices</Text>
             </View>
             {devices.length > 1 && (
@@ -230,7 +230,7 @@ export default function AccountSecurityScreen() {
 
         {/* Dynamic OTP Security configuration */}
         <Card padding="lg" className="mb-6">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Layered Authentication</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Layered Authentication</Text>
           
           {/* ── The way in to a password that could not be changed ────────────
               Until sign-in moved to an email address and a password, this screen
@@ -319,7 +319,7 @@ export default function AccountSecurityScreen() {
               <Text className="text-xs font-bold text-content-strong">Biometric Verification PIN (MFA)</Text>
               <Text className="text-[11px] text-content-muted mt-0.5">Verify via FaceID/Fingerprint for high-value wallet payouts</Text>
             </View>
-            <Text className="text-xs font-bold text-content-faint uppercase">Coming Soon</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase">Coming Soon</Text>
           </View>
 
           <View className="flex-row justify-between items-center py-3 opacity-55">
@@ -327,7 +327,7 @@ export default function AccountSecurityScreen() {
               <Text className="text-xs font-bold text-content-strong">Hardware Security Tokens</Text>
               <Text className="text-[11px] text-content-muted mt-0.5">Secure operations using FIDO2 WebAuthn keys</Text>
             </View>
-            <Text className="text-xs font-bold text-content-faint uppercase">Coming Soon</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase">Coming Soon</Text>
           </View>
         </Card>
 

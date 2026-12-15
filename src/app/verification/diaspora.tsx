@@ -438,7 +438,7 @@ export default function DiasporaVerificationWizard() {
                 className="flex-row justify-between items-center animate-fade-in"
                 onPress={() => setActivePickerField('nationality')}
               >
-                <Text className={`text-xs font-semibold ${nationality ? 'text-content-strong' : 'text-content-faint'}`}>
+                <Text className={`text-xs font-semibold ${nationality ? 'text-content-strong' : 'text-content-muted'}`}>
                   {nationality ? countryName(nationality) : 'Select Nationality'}
                 </Text>
                 <Icon name="chevron-down" size="xs" tone="faint" />
@@ -452,7 +452,7 @@ export default function DiasporaVerificationWizard() {
                 className="flex-row justify-between items-center"
                 onPress={() => setActivePickerField('residenceCountry')}
               >
-                <Text className={`text-xs font-semibold ${residenceCountry ? 'text-content-strong' : 'text-content-faint'}`}>
+                <Text className={`text-xs font-semibold ${residenceCountry ? 'text-content-strong' : 'text-content-muted'}`}>
                   {residenceCountry ? countryName(residenceCountry) : 'Select Residence Country'}
                 </Text>
                 <Icon name="chevron-down" size="xs" tone="faint" />
@@ -477,7 +477,7 @@ export default function DiasporaVerificationWizard() {
                   className="flex-row justify-between items-center"
                   onPress={() => setActivePickerField('issueCountry')}
                 >
-                  <Text className={`text-xs font-semibold ${issueCountry ? 'text-content-strong' : 'text-content-faint'}`} numberOfLines={1}>
+                  <Text className={`text-xs font-semibold ${issueCountry ? 'text-content-strong' : 'text-content-muted'}`} numberOfLines={1}>
                     {issueCountry ? countryName(issueCountry) : 'Select Country'}
                   </Text>
                   <Icon name="chevron-down" size="xs" tone="faint" />
@@ -541,7 +541,7 @@ export default function DiasporaVerificationWizard() {
               kind="verificationDocument"
               aspect={[3, 2]}
             />
-            <Text className="text-[11px] text-content-faint mt-2 font-semibold">
+            <Text className="text-[11px] text-content-muted mt-2 font-semibold">
               Photographs up to 5 MB. Every detail on the page must be legible.
             </Text>
           </View>

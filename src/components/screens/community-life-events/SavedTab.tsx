@@ -39,7 +39,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
       />
 
       {/* Saved Events */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5">
         Saved Events ({savedEvents.length})
       </Text>
       
@@ -82,7 +82,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
       </ListState>
 
       {/* Followed Organizations */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5 mt-4">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5 mt-4">
         Followed Hubs ({followedOrgs.length})
       </Text>
       

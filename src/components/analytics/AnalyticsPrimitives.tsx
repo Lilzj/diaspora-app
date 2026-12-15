@@ -313,7 +313,7 @@ export function WithheldMetricsNote({ count }: { count: number }) {
     >
       <Icon name="information-circle-outline" size="xs" tone="faint" />
       <Text
-        style={{ color: tokens.color.text.disabled }}
+        style={{ color: tokens.color.text.muted }}
         className="text-[11px] font-semibold ml-1.5 flex-1 leading-relaxed"
       >
         {sentence}

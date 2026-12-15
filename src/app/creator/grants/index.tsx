@@ -233,7 +233,7 @@ export default function CommunityGrantsScreen() {
         ) : null}
 
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold text-center mt-2 mb-4 leading-relaxed"
         >
           A panel at Diaspora decides every grant. Nothing about eligibility or a decision is worked

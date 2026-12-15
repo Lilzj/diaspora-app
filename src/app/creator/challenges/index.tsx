@@ -120,7 +120,7 @@ export default function CreatorChallengesScreen() {
         </ListState>
 
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold text-center mt-3 mb-4 leading-relaxed"
         >
           Progress is counted by Diaspora. Joining a challenge does not change anything you already

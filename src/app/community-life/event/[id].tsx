@@ -495,7 +495,7 @@ export default function EventDetailScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
         <ActivityIndicator size="large" color={palettes.primary[500]} />
-        <Text className="text-xs font-bold text-content-faint mt-4 uppercase tracking-widest">Loading Event Details...</Text>
+        <Text className="text-xs font-bold text-content-muted mt-4 uppercase tracking-widest">Loading Event Details...</Text>
       </SafeAreaView>
     );
   }
@@ -505,7 +505,7 @@ export default function EventDetailScreen() {
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
         <Icon name="warning" size="xl" tone="error" />
         <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Event Not Found'}</Text>
-        <Text className="text-xs text-content-faint mt-1.5 text-center leading-relaxed">
+        <Text className="text-xs text-content-muted mt-1.5 text-center leading-relaxed">
           {unreachable
             ? 'Check your connection and try again. The event is still there.'
             : 'This event might have been cancelled, past, or removed.'}
@@ -765,7 +765,7 @@ export default function EventDetailScreen() {
             how full it is.
           */}
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">RSVP Status</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">RSVP Status</Text>
             {capacityLine ? (
               <Text className="text-[11px] font-bold text-content-muted">{capacityLine}</Text>
             ) : null}
@@ -933,7 +933,7 @@ export default function EventDetailScreen() {
             </View>
           ) : (event.price ?? 0) > 0 ? (
             <View className="mt-5 pt-5 border-t border-faint">
-              <Text className="text-[11px] font-semibold text-content-faint text-center leading-relaxed">
+              <Text className="text-[11px] font-semibold text-content-muted text-center leading-relaxed">
                 Mark yourself as Going to pay the{' '}
                 {formatPrice(event.price ?? 0, event.currency ?? memberCurrency.code)} entry with Diaspora.
               </Text>
@@ -943,14 +943,14 @@ export default function EventDetailScreen() {
 
         {/* Description section */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">About Event</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">About Event</Text>
           <Text className="text-sm text-content-secondary leading-relaxed font-semibold">{event.description}</Text>
         </Gutter>
 
         {/* Agenda Section */}
         {event.agenda && event.agenda.length > 0 && (
           <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Event Agenda</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Event Agenda</Text>
             <View className="border-l-2 border-subtle pl-4 ml-2 gap-4">
               {event.agenda.map((item, idx) => (
                 <View key={item.id || idx} className="relative">
@@ -978,7 +978,7 @@ export default function EventDetailScreen() {
         */}
         {host ? (
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Hosted By</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Hosted By</Text>
           <TouchableOpacity
             onPress={() => {
               const orgId = eventHostOrgId(event);
@@ -1018,7 +1018,7 @@ export default function EventDetailScreen() {
             does not quiet itself when the thing arrives — it has to be
             deleted by hand, and nobody deleted it.
           */}
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Event Location Map
           </Text>
           
@@ -1034,7 +1034,7 @@ export default function EventDetailScreen() {
               * Coordinates are shown when the venue has them and the line is
               * omitted when it does not. */}
             {typeof event.location?.latitude === 'number' && typeof event.location?.longitude === 'number' && (
-              <Text className="text-[11px] text-content-faint mt-0.5">
+              <Text className="text-[11px] text-content-muted mt-0.5">
                 Lat: {event.location.latitude} · Long: {event.location.longitude}
               </Text>
             )}

@@ -238,7 +238,7 @@ export default function EmployerProfileScreen() {
                       {line}
                     </Text>
                   ))}
-                  <Text className="text-xs text-content-faint mt-1">
+                  <Text className="text-xs text-content-muted mt-1">
                     Measured by Diaspora from {employer.responsiveness.decidedCount} decided{' '}
                     {employer.responsiveness.decidedCount === 1 ? 'application' : 'applications'}.
                   </Text>

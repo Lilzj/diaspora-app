@@ -260,7 +260,7 @@ export default function HiringWorkspaceScreen() {
                 <Stat label="Unanswered" value={summary.staleApplicationCount} emphasise />
                 <Stat label="Active" value={summary.activeApplicationCount} />
               </View>
-              <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">
+              <Text className="text-[11px] text-content-muted mt-3 leading-relaxed">
                 Applications left unanswered past the platform threshold count towards the response
                 record candidates can see on your profile.
               </Text>
@@ -279,7 +279,7 @@ export default function HiringWorkspaceScreen() {
               </View>
               {/* Counts, not lists, because no route lists either. Saying so is
                   better than a chevron that opens an empty screen. */}
-              <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">
+              <Text className="text-[11px] text-content-muted mt-3 leading-relaxed">
                 Interviews and offers are shown as totals — the platform has no route that lists them
                 for an employer yet.
               </Text>
@@ -393,7 +393,7 @@ function Stat({ label, value, emphasise }: { label: string; value: number; empha
       >
         {value}
       </Text>
-      <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-0.5">
+      <Text className="text-[11px] font-bold uppercase tracking-wider text-content-muted mt-0.5">
         {label}
       </Text>
     </View>
@@ -463,13 +463,13 @@ function Responsiveness({
         {figures.map((figure) => (
           <View key={figure.label}>
             <Text className="text-xl font-bold text-content-primary">{figure.value}</Text>
-            <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-0.5">
+            <Text className="text-[11px] font-bold uppercase tracking-wider text-content-muted mt-0.5">
               {figure.label}
             </Text>
           </View>
         ))}
       </View>
-      <Text className="text-[11px] text-content-faint mt-3">
+      <Text className="text-[11px] text-content-muted mt-3">
         From {responsiveness.decidedCount} decided applications. Candidates can see this.
       </Text>
     </Card>
@@ -539,7 +539,7 @@ function ApplicantRow({
       {/* `daysWaiting` is null once decided, so this line is about people still
           waiting and nobody else. */}
       {typeof application.daysWaiting === 'number' ? (
-        <Text className="text-[11px] font-bold text-content-faint mt-2">
+        <Text className="text-[11px] font-bold text-content-muted mt-2">
           Waiting {application.daysWaiting} {application.daysWaiting === 1 ? 'day' : 'days'}
         </Text>
       ) : null}
@@ -561,7 +561,7 @@ function ApplicantRow({
           ))}
         </View>
       ) : (
-        <Text className="text-[11px] font-bold text-content-faint mt-3">
+        <Text className="text-[11px] font-bold text-content-muted mt-3">
           No further action — this application has been decided.
         </Text>
       )}

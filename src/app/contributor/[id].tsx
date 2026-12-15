@@ -100,11 +100,11 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
         ) : null}
 
         <View className="flex-row items-center flex-wrap gap-x-2 gap-y-1 mt-3">
-          <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wide">
+          <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wide">
             {guide.countryCode}
           </Text>
-          <Text className="text-[11px] text-content-faint">·</Text>
-          <Text className="text-[11px] font-bold text-content-faint">
+          <Text className="text-[11px] text-content-muted">·</Text>
+          <Text className="text-[11px] font-bold text-content-muted">
             {guide.readingTimeMinutes} min read
           </Text>
           {guide.isVerified && (
@@ -194,7 +194,7 @@ export default function ContributorProfileScreen() {
 
               {guidesShown ? (
                 <Gutter className="pt-5">
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
                     {/*
                       `totalCount` is `int?` on the wire and the route declines to
                       count — so null is **not** zero, and the honest fallback is
@@ -215,7 +215,7 @@ export default function ContributorProfileScreen() {
                   skeleton={
                     <View className="items-center py-12">
                       <ActivityIndicator color={tokens.color.text.placeholder} />
-                      <Text className="text-xs text-content-faint font-bold mt-3">Loading guides…</Text>
+                      <Text className="text-xs text-content-muted font-bold mt-3">Loading guides…</Text>
                     </View>
                   }
                   error={

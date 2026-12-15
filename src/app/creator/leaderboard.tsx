@@ -193,7 +193,7 @@ export default function CreatorLeaderboardScreen() {
         </ListState>
 
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold text-center mt-4 mb-4 leading-relaxed"
         >
           Diaspora produces this ranking. Nothing here is ordered on your phone.

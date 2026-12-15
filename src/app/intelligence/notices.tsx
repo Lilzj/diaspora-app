@@ -85,7 +85,7 @@ function NoticeCard({ notice }: { notice: OfficialNoticeCardResponse }) {
         >
           {notice.severity}
         </Text>
-        <Text className="text-[11px] font-bold text-content-faint">{notice.categoryName}</Text>
+        <Text className="text-[11px] font-bold text-content-muted">{notice.categoryName}</Text>
         {!notice.isActive ? (
           <Text className="text-[11px] font-bold text-error-default uppercase ml-2">
             {notice.isExpired ? 'Expired' : 'Not in force'}

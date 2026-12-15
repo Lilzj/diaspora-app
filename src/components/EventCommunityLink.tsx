@@ -24,7 +24,7 @@ export function EventCommunityLink({ communityId }: { communityId: string | null
 
   return (
     <Gutter className="bg-surface-card py-4 border-b border-faint mb-3">
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">
         Posted in
       </Text>
       <ListGroup>

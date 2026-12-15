@@ -203,7 +203,7 @@ export default function MyApplicationsScreen() {
                 when the route declined to count, and null is not zero — so the line
                 is omitted rather than rendered as "0 applications". */}
             {typeof totalCount === 'number' ? (
-              <Text className="pt-3 text-xs font-semibold text-content-faint">
+              <Text className="pt-3 text-xs font-semibold text-content-muted">
                 {totalCount} {totalCount === 1 ? 'application' : 'applications'}
                 {waitingCount > 0 ? ` · ${waitingCount} not opened yet` : ''}
               </Text>
@@ -286,7 +286,7 @@ function ApplicationRow({
         ) : null}
 
         {application.attachmentCount > 0 ? (
-          <Text className="text-[11px] font-bold text-content-faint">
+          <Text className="text-[11px] font-bold text-content-muted">
             {application.attachmentCount} attached
           </Text>
         ) : null}

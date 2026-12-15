@@ -279,7 +279,7 @@ export default function CreatorAnalyticsScreen() {
 
             {summary?.freshnessNote ? (
               <Text
-                style={{ color: tokens.color.text.disabled }}
+                style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
               >
                 {summary.freshnessNote} Last recalculated {formatRelativeTime(summary.generatedAt)}.

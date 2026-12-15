@@ -51,7 +51,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
           <Text className="text-[11px] bg-surface-muted text-content-secondary px-2 py-0.5 rounded-full font-bold mr-2">
             V{announcement.version}
           </Text>
-          <Text className="text-[11px] text-content-faint font-bold">
+          <Text className="text-[11px] text-content-muted font-bold">
             Released {announcement.releaseDate}
           </Text>
         </View>
@@ -99,7 +99,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
                 <Text className="text-[11px] font-bold text-content-secondary">
                   {typeLabels[item.type]}: {item.title}
                 </Text>
-                <Text className="text-[11px] text-content-faint leading-normal">
+                <Text className="text-[11px] text-content-muted leading-normal">
                   {item.description}
                 </Text>
               </View>

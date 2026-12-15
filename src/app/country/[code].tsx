@@ -107,7 +107,7 @@ export default function CountryPageScreen() {
         {guideCategories.length > 0 ? (
           <View className="pt-6">
             <Gutter>
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
                 Guides about {country.name}
               </Text>
             </Gutter>
@@ -141,7 +141,7 @@ export default function CountryPageScreen() {
               that leads somewhere empty. */}
           {intelligence.intelligence ? (
             <>
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
                 Official Information
               </Text>
 
@@ -175,7 +175,7 @@ export default function CountryPageScreen() {
               {intelligence.intelligence.emergency &&
               intelligence.intelligence.emergency.contacts.length > 0 ? (
                 <Card className="mb-3">
-                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
+                  <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2">
                     Emergency numbers
                   </Text>
                   {intelligence.intelligence.emergency.guidance ? (
@@ -228,7 +228,7 @@ export default function CountryPageScreen() {
           ) : null}
 
           {/* Trending Guides list — `GET /guides/trending?countryCode=` */}
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Trending Guides
           </Text>
           {trending.isLoading ? (
@@ -244,14 +244,14 @@ export default function CountryPageScreen() {
             </View>
           ) : (
             <Card className="mb-6">
-              <Text className="text-xs text-content-faint text-center font-bold">
+              <Text className="text-xs text-content-muted text-center font-bold">
                 {trending.error ?? 'No trending guides published yet.'}
               </Text>
             </Card>
           )}
 
           {/* Recent Updates list */}
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-4 mb-3">
             Recent Community Alerts
           </Text>
           {updates.isLoading ? (
@@ -274,7 +274,7 @@ export default function CountryPageScreen() {
             // A failed rail says it failed. The rail it replaced could not fail,
             // because it read an array that was always there.
             <Card className="mb-6">
-              <Text className="text-xs text-content-faint text-center font-bold">
+              <Text className="text-xs text-content-muted text-center font-bold">
                 {updates.error}
               </Text>
             </Card>
@@ -282,7 +282,7 @@ export default function CountryPageScreen() {
             updates.posts.map((post) => <CommunityPostCard key={post.postId} post={post} />)
           ) : (
             <Card className="mb-6">
-              <Text className="text-xs text-content-faint text-center font-bold">No active local updates reported today.</Text>
+              <Text className="text-xs text-content-muted text-center font-bold">No active local updates reported today.</Text>
             </Card>
           )}
         </Gutter>

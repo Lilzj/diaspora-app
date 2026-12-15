@@ -111,7 +111,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         </Card>
 
         {/* Health Status Breakdown */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Status Categories</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Status Categories</Text>
         <View className="flex-row flex-wrap gap-2.5 mb-6">
           <Card variant="inset" padding="sm" className="flex-1 min-w-[45%]">
             <View className="flex-row items-center gap-1">
@@ -153,7 +153,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         </View>
 
         {/* Actionable Recommendations List */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
           {/* Not "AI": the tips are the server's fixed rubric. */}
           Recommendations ({unhealthyItems.length} {unhealthyItems.length === 1 ? 'item' : 'items'})
         </Text>

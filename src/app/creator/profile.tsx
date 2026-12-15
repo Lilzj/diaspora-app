@@ -616,7 +616,7 @@ function TagRow({
       </Text>
 
       {values.length === 0 ? (
-        <Text style={{ color: tokens.color.text.disabled }} className="text-[11px] font-semibold">
+        <Text style={{ color: tokens.color.text.muted }} className="text-[11px] font-semibold">
           {emptyHint}
         </Text>
       ) : (

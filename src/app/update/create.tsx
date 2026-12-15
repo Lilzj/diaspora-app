@@ -373,7 +373,7 @@ export default function CreateUpdateScreen() {
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         
         {/* Quick Templates Panel */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
           10-Second Quick Templates
         </Text>
         <BleedScrollView className="mb-6 flex-row gap-2.5">
@@ -392,7 +392,7 @@ export default function CreateUpdateScreen() {
         </BleedScrollView>
 
         {/* Where the alert is about, and whether it is pinned */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Location</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Location</Text>
         <Card variant="inset" className="mb-5">
           <View className="flex-row items-center gap-1">
             <Icon name="location-outline" size="xs" tone="strong" />
@@ -472,10 +472,10 @@ export default function CreateUpdateScreen() {
 
         {/* Message Input text area with char counter */}
         <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Alert Message</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Alert Message</Text>
           {/* The cap is the server's, so it is read from the client constant
               that records it rather than typed in again here. */}
-          <Text className={`text-xs font-bold ${message.length > POST_BODY_MAX_LENGTH ? 'text-error-default' : 'text-content-faint'}`}>
+          <Text className={`text-xs font-bold ${message.length > POST_BODY_MAX_LENGTH ? 'text-error-default' : 'text-content-muted'}`}>
             {message.length}/{POST_BODY_MAX_LENGTH}
           </Text>
         </View>
@@ -491,7 +491,7 @@ export default function CreateUpdateScreen() {
         />
 
         {/* Urgency levels picker: one level of several, so a radio card each (Wave 2g). */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Urgency Rating</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Urgency Rating</Text>
         <View className="mb-5 gap-2">
           {urgencies.map((level) => (
             <ChoiceCard
@@ -505,7 +505,7 @@ export default function CreateUpdateScreen() {
 
         {/* Expiration slider */}
         <View className="flex-row justify-between mb-2">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Expiration Limit</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Expiration Limit</Text>
           {/* The chosen value, neutral: the selected chip below already says which (VI-036). */}
           <Text className="text-xs font-bold text-content-strong">Expires in {expiresHours} hours</Text>
         </View>

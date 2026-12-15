@@ -97,13 +97,13 @@ export function ProviderNotificationModal({
       <Card padding="none" className="px-4 py-1">
         <View className="py-3 border-b border-faint">
           <Text className="text-xs font-bold text-content-secondary">Bookmark this provider</Text>
-          <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
+          <Text className="text-[11px] text-content-muted font-semibold mt-0.5 leading-relaxed">
             Saves them to your bookmarks so you can check back. Use the bookmark control on their profile.
           </Text>
         </View>
         <View className="py-3">
           <Text className="text-xs font-bold text-content-secondary">Turn on alerts by category</Text>
-          <Text className="text-[11px] text-content-faint font-semibold mt-0.5 leading-relaxed">
+          <Text className="text-[11px] text-content-muted font-semibold mt-0.5 leading-relaxed">
             Diaspora can notify you about housing, jobs or marketplace activity across the whole app — but not for one provider on their own.
           </Text>
         </View>

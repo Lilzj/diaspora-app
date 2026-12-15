@@ -491,7 +491,7 @@ export default function SearchScreen() {
               search-history route on the platform, and nothing on the device
               records one, so the section is gone rather than invented. */}
 
-          <Text className="text-sm font-semibold text-content-faint uppercase tracking-wider mb-3">
+          <Text className="text-sm font-semibold text-content-muted uppercase tracking-wider mb-3">
             Popular Categories
           </Text>
 
@@ -553,7 +553,7 @@ export default function SearchScreen() {
           {filteredHelpTutorials.length > 0 && (
             <View className="mb-6">
               <View className="flex-row items-center justify-between mb-3 px-1">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
                   Help &amp; Tutorials ({filteredHelpTutorials.length})
                 </Text>
               </View>
@@ -566,7 +566,7 @@ export default function SearchScreen() {
           {/* 👤 SERVICE PROVIDERS — GET /providers */}
           <View className="mb-6">
             <View className="flex-row items-center justify-between mb-3 px-1">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
                 Service Providers{providers.length > 0 ? ` (${providers.length})` : ''}
               </Text>
             </View>

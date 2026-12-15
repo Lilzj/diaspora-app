@@ -843,7 +843,7 @@ export default function PostScreen() {
                 ))}
 
                 {services.length === 0 && (
-                  <Text className="text-xs text-content-faint text-center py-3">No services or menu items added yet.</Text>
+                  <Text className="text-xs text-content-muted text-center py-3">No services or menu items added yet.</Text>
                 )}
               </Card>
 
@@ -1006,11 +1006,11 @@ export default function PostScreen() {
                     {!dayItem.closed ? (
                       <View className="flex-row items-center">
                         <Input size="sm" value={dayItem.open} onChangeText={(v) => updateDayHour(idx, 'open', v)} className="w-[76px]" />
-                        <Text className="text-content-faint mx-1">—</Text>
+                        <Text className="text-content-muted mx-1">—</Text>
                         <Input size="sm" value={dayItem.close} onChangeText={(v) => updateDayHour(idx, 'close', v)} className="w-[76px]" />
                       </View>
                     ) : (
-                      <Text className="text-xs font-bold text-content-faint">CLOSED</Text>
+                      <Text className="text-xs font-bold text-content-muted">CLOSED</Text>
                     )}
 
                     {/* Closed Switch */}
@@ -1124,7 +1124,7 @@ export default function PostScreen() {
                   {/* Services & Menu Preview Block */}
                   {services.length > 0 && (
                     <View className="mb-4">
-                      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Services & Menu</Text>
+                      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Services & Menu</Text>
                       <Card variant="inset" padding="sm">
                         {services.map((svc) => (
                           <View key={svc.id} className="flex-row justify-between py-1.5 border-b border-faint last:border-b-0">
@@ -1139,21 +1139,21 @@ export default function PostScreen() {
                   {/* Contact Buttons */}
                   <View className="flex-row border-t border-b border-faint py-3 mb-4">
                     <View className="flex-1 items-center border-r border-faint">
-                      <Text className="text-xs text-content-faint">Call Phone</Text>
+                      <Text className="text-xs text-content-muted">Call Phone</Text>
                       <Text className="text-xs font-bold text-content-strong mt-0.5">{phone || 'None'}</Text>
                     </View>
                     <View className="flex-1 items-center border-r border-faint">
-                      <Text className="text-xs text-content-faint">Email</Text>
+                      <Text className="text-xs text-content-muted">Email</Text>
                       <Text className="text-xs font-bold text-content-strong mt-0.5" numberOfLines={1}>{email || 'None'}</Text>
                     </View>
                     <View className="flex-1 items-center">
-                      <Text className="text-xs text-content-faint">Website</Text>
+                      <Text className="text-xs text-content-muted">Website</Text>
                       <Text className="text-xs font-bold text-content-strong mt-0.5" numberOfLines={1}>{website ? 'Link' : 'None'}</Text>
                     </View>
                   </View>
 
                   {/* Hours preview */}
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Business Hours</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Business Hours</Text>
                   <Card variant="inset" padding="sm">
                     {businessHours.slice(0, 3).map((h) => (
                       <View key={h.day} className="flex-row justify-between mb-1">
@@ -1163,7 +1163,7 @@ export default function PostScreen() {
                         </Text>
                       </View>
                     ))}
-                    <Text className="text-[11px] text-content-faint text-center font-bold mt-1">Show other days...</Text>
+                    <Text className="text-[11px] text-content-muted text-center font-bold mt-1">Show other days...</Text>
                   </Card>
                 </View>
               </Card>

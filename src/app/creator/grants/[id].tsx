@@ -490,7 +490,7 @@ export default function GrantDetailScreen() {
           ) : null}
 
           <Text
-            style={{ color: tokens.color.text.disabled }}
+            style={{ color: tokens.color.text.muted }}
             className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
           >
             A panel at Diaspora reviews every application. Nothing about a decision happens on your
@@ -569,7 +569,7 @@ function FormField({
 
       {field.maxLength && field.kind !== 'select' ? (
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-bold text-right mt-1"
         >
           {field.maxLength - value.length} left

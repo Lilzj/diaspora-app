@@ -112,11 +112,11 @@ export default function EmbassyDetailScreen() {
           {/* Every mission is recorded by a Diaspora platform admin (decided
               7 Oct 2026). Members are told who wrote this, not left to assume
               the mission did. */}
-          <Text className="text-[11px] font-bold text-content-faint mb-1">
+          <Text className="text-[11px] font-bold text-content-muted mb-1">
             {PLATFORM_ATTRIBUTION}
           </Text>
           <View className="flex-row items-center flex-wrap mb-4">
-            <Text className="text-[11px] font-bold text-content-faint">
+            <Text className="text-[11px] font-bold text-content-muted">
               In {embassy.countryCode}
               {embassy.city ? ` · ${embassy.city}` : ''} · Serving {embassy.servesCountryCode}
             </Text>
@@ -245,7 +245,7 @@ export default function EmbassyDetailScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card className="mb-4">
-      <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-3">
+      <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-3">
         {title}
       </Text>
       {children}
@@ -256,7 +256,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="py-1.5">
-      <Text className="text-[11px] font-bold text-content-faint uppercase">{label}</Text>
+      <Text className="text-[11px] font-bold text-content-muted uppercase">{label}</Text>
       <Text className="text-xs text-content-secondary mt-0.5">{value}</Text>
     </View>
   );
@@ -273,7 +273,7 @@ function ActionRow({
 }) {
   return (
     <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="py-1.5">
-      <Text className="text-[11px] font-bold text-content-faint uppercase">{label}</Text>
+      <Text className="text-[11px] font-bold text-content-muted uppercase">{label}</Text>
       <Text className="text-xs font-bold text-content-link mt-0.5" numberOfLines={1}>
         {value}
       </Text>

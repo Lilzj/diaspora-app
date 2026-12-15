@@ -164,7 +164,7 @@ export default function KnowledgeContributorsScreen() {
         {/* Real figures for the chosen country, from the statistics route */}
         {selectedCountryCode ? (
           <Card padding="lg" className="mb-5">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
               {countryFlagEmoji(selectedCountryCode)} {selectedCountryCode} · Knowledge
             </Text>
 
@@ -186,7 +186,7 @@ export default function KnowledgeContributorsScreen() {
                 </View>
 
                 {statistics.data.languages.length > 0 && (
-                  <Text className="text-[11px] text-content-faint mt-3 leading-relaxed">
+                  <Text className="text-[11px] text-content-muted mt-3 leading-relaxed">
                     Written in {statistics.data.languages.join(', ')}
                   </Text>
                 )}
@@ -196,7 +196,7 @@ export default function KnowledgeContributorsScreen() {
                   "nobody has published here yet" — not "we could not read
                   it". The two need different sentences.
                 */}
-                <Text className="text-[11px] text-content-faint mt-1 leading-relaxed">
+                <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                   {statistics.data.lastPublishedAt
                     ? `Last published ${new Date(statistics.data.lastPublishedAt).toLocaleDateString()}`
                     : 'Nothing published for this country yet'}
@@ -206,7 +206,7 @@ export default function KnowledgeContributorsScreen() {
           </Card>
         ) : null}
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
           Browse by country
         </Text>
       </View>
@@ -300,7 +300,7 @@ function Figure({ value, label }: { value: number; label: string }) {
   return (
     <View className="mr-6 mb-1">
       <Text className="text-sm font-bold text-content-primary">{formatCount(value)}</Text>
-      <Text className="text-[11px] text-content-faint font-bold uppercase">{label}</Text>
+      <Text className="text-[11px] text-content-muted font-bold uppercase">{label}</Text>
     </View>
   );
 }

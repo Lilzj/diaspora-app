@@ -111,7 +111,7 @@ export function PhotoDropZone({
           <View className="items-center px-6">
             <Icon name={icon} size="lg" tone="muted" style={{ marginBottom: 6 }} />
             <Text className="text-xs font-bold text-content-muted text-center">{prompt}</Text>
-            <Text className="text-[11px] text-content-faint mt-1 font-semibold text-center">
+            <Text className="text-[11px] text-content-muted mt-1 font-semibold text-center">
               {hint}
             </Text>
           </View>

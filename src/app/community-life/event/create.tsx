@@ -628,7 +628,7 @@ export default function CreateEventScreen() {
       {isSubmitting ? (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color={palettes.primary[500]} />
-          <Text className="text-xs text-content-faint font-semibold mt-3">Publishing Community Event...</Text>
+          <Text className="text-xs text-content-muted font-semibold mt-3">Publishing Community Event...</Text>
         </View>
       ) : (
         <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -637,7 +637,7 @@ export default function CreateEventScreen() {
           {step === 1 && (
             <View>
               <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select Event Type</Text>
-              <Text className="text-xs text-content-faint font-semibold mb-5">Categorize your event so members can find it under specific filters.</Text>
+              <Text className="text-xs text-content-muted font-semibold mb-5">Categorize your event so members can find it under specific filters.</Text>
               
               {/* The shared dropdown with search (14 Oct 2026). Server keys. */}
               <SearchableSelect
@@ -661,11 +661,11 @@ export default function CreateEventScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">About Your Event</Text>
-                <Text className="text-xs text-content-faint font-semibold">Introduce your event with a title, description and cover image.</Text>
+                <Text className="text-xs text-content-muted font-semibold">Introduce your event with a title, description and cover image.</Text>
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Event Title</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Event Title</Text>
                 <Input
                   placeholder="e.g. Independence Celebration Barbecue"
                   value={formData.title}
@@ -683,7 +683,7 @@ export default function CreateEventScreen() {
                   140 characters reads as a mistake, and the member is the only
                   one who knows what the short version should say. */}
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
                   One-line summary
                 </Text>
                 <Input
@@ -693,13 +693,13 @@ export default function CreateEventScreen() {
                   accessibilityLabel="One-line summary"
                   maxLength={200}
                 />
-                <Text className="text-[11px] text-content-faint font-medium mt-1.5">
+                <Text className="text-[11px] text-content-muted font-medium mt-1.5">
                   This is what people see in a list, before they open the event.
                 </Text>
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Description</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Description</Text>
                 <Input
                   placeholder="Describe what will happen, agenda timeline, ticket details, or dietary info..."
                   value={formData.description}
@@ -723,7 +723,7 @@ export default function CreateEventScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Timing Details</Text>
-                <Text className="text-xs text-content-faint font-semibold">Specify the date, timings and recurring settings.</Text>
+                <Text className="text-xs text-content-muted font-semibold">Specify the date, timings and recurring settings.</Text>
               </View>
 
               <DatePickerInput
@@ -744,7 +744,7 @@ export default function CreateEventScreen() {
 
               <View className="flex-row gap-3">
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Start Time</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Start Time</Text>
                   <Input
                     placeholder="e.g. 13:00"
                     value={formData.time}
@@ -753,7 +753,7 @@ export default function CreateEventScreen() {
                   />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">End Time</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">End Time</Text>
                   <Input
                     placeholder="e.g. 17:00"
                     value={formData.endTime}
@@ -799,7 +799,7 @@ export default function CreateEventScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Event Location</Text>
-                <Text className="text-xs text-content-faint font-semibold">Where will the attendees gather?</Text>
+                <Text className="text-xs text-content-muted font-semibold">Where will the attendees gather?</Text>
               </View>
 
               {/* The country is the member's verified residence, never asked
@@ -815,7 +815,7 @@ export default function CreateEventScreen() {
               />
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Area / Neighborhood</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Area / Neighborhood</Text>
                 <Input
                   placeholder="e.g. Rose Hill, Peckham, East Legon"
                   value={formData.areaName}
@@ -839,7 +839,7 @@ export default function CreateEventScreen() {
                 it is stated, and it can be changed.
               */}
               <Card variant="inset" className="mt-2">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-1">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-1">
                   Times are saved in
                 </Text>
                 <Text className="text-sm font-bold text-content-strong">{formData.timezone}</Text>
@@ -931,7 +931,7 @@ export default function CreateEventScreen() {
               </Card>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Address Line</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Address Line</Text>
                 <Input
                   placeholder="e.g. 12 Royal Road, Rose Hill"
                   value={formData.addressLine}
@@ -941,7 +941,7 @@ export default function CreateEventScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Nearby Landmark</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Nearby Landmark</Text>
                 <Input
                   placeholder="e.g. Opposite the bus station"
                   value={formData.landmark}
@@ -970,7 +970,7 @@ export default function CreateEventScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Pricing & Contacts</Text>
-                <Text className="text-xs text-content-faint font-semibold font-medium">Define entry costs and organizer coordinates.</Text>
+                <Text className="text-xs text-content-muted font-semibold font-medium">Define entry costs and organizer coordinates.</Text>
               </View>
 
               {/* A flag, not an amount.
@@ -982,7 +982,7 @@ export default function CreateEventScreen() {
                   on the confirm step, and dropped it — so an event advertised at
                   £15 in the preview published as free. */}
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
                   Is there anything to pay at the door?
                 </Text>
                 <Card variant="inset" className="flex-row items-center justify-between">
@@ -995,7 +995,7 @@ export default function CreateEventScreen() {
                     accessibilityLabel="Charge on the door"
                   />
                 </Card>
-                <Text className="text-[11px] text-content-faint font-medium mt-1.5 leading-relaxed">
+                <Text className="text-[11px] text-content-muted font-medium mt-1.5 leading-relaxed">
                   Diaspora does not handle event payments, so an amount cannot be listed here —
                   put the price in the description and collect it yourself.
                 </Text>
@@ -1010,7 +1010,7 @@ export default function CreateEventScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-wider mb-2">Email Address</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Email Address</Text>
                 <Input
                   placeholder="contact@organizer.org"
                   value={formData.email}
@@ -1026,7 +1026,7 @@ export default function CreateEventScreen() {
             <View className="gap-5">
               <View>
                 <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & Publish</Text>
-                <Text className="text-xs text-content-faint font-semibold font-medium">Verify your event layout before sharing it with the diaspora.</Text>
+                <Text className="text-xs text-content-muted font-semibold font-medium">Verify your event layout before sharing it with the diaspora.</Text>
               </View>
 
               {/* Post in community — optional, set at creation only. */}

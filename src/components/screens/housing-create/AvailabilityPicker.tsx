@@ -113,7 +113,7 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
       <View className="flex-row justify-between mb-2">
         {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
           <View key={d} style={{ width: '14.28%' }} className="items-center">
-            <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
+            <Text className="text-[11px] font-bold text-content-muted uppercase">{d}</Text>
           </View>
         ))}
       </View>

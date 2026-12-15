@@ -81,7 +81,7 @@ export default function VisaAdvisoryScreen() {
           {/* Who this is about — first, and unmissable. The words say which
               case it is; the card is the same for both. */}
           <Card className="mb-5">
-            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-1">
               Who these rules apply to
             </Text>
             <Text className="text-sm font-bold text-content-primary">
@@ -126,7 +126,7 @@ export default function VisaAdvisoryScreen() {
             <Section title="What you must satisfy">
               {advisory.requirements.map((requirement, index) => (
                 <View key={`${index}-${requirement}`} className="flex-row items-start mb-1.5">
-                  <Text className="text-xs text-content-faint mr-2">•</Text>
+                  <Text className="text-xs text-content-muted mr-2">•</Text>
                   <Text className="text-sm text-content-secondary flex-1">{requirement}</Text>
                 </View>
               ))}
@@ -137,7 +137,7 @@ export default function VisaAdvisoryScreen() {
             <Section title="What to bring">
               {advisory.documents.map((document, index) => (
                 <View key={`${index}-${document}`} className="flex-row items-start mb-1.5">
-                  <Text className="text-xs text-content-faint mr-2">•</Text>
+                  <Text className="text-xs text-content-muted mr-2">•</Text>
                   <Text className="text-sm text-content-secondary flex-1">{document}</Text>
                 </View>
               ))}
@@ -165,7 +165,7 @@ export default function VisaAdvisoryScreen() {
             ) : (
               // The ageing signal, and its absence is worth saying: a rule
               // nobody has re-checked is not the same as a rule confirmed today.
-              <Text className="text-[11px] text-content-faint font-semibold mt-1">
+              <Text className="text-[11px] text-content-muted font-semibold mt-1">
                 Nobody has re-checked this against the authority’s own publication.
               </Text>
             )}
@@ -198,7 +198,7 @@ export default function VisaAdvisoryScreen() {
               client resolves them, and here it simply links. */}
           {advisory.relatedGuideIds.length > 0 ? (
             <View className="mt-5">
-              <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
+              <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2">
                 Community guides on this
               </Text>
               {advisory.relatedGuideIds.map((guideId) => (
@@ -225,7 +225,7 @@ export default function VisaAdvisoryScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card className="mb-4">
-      <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-3">
+      <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-3">
         {title}
       </Text>
       {children}
@@ -236,7 +236,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row justify-between py-1.5">
-      <Text className="text-[11px] font-bold text-content-faint flex-1 mr-3">{label}</Text>
+      <Text className="text-[11px] font-bold text-content-muted flex-1 mr-3">{label}</Text>
       <Text className="text-xs font-semibold text-content-secondary">{value}</Text>
     </View>
   );

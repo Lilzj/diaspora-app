@@ -34,7 +34,7 @@ export function LocationChip({
         <Text className="text-xs font-bold text-content-primary">
           {location.neighborhood}
         </Text>
-        <Text className="text-[11px] font-bold text-content-faint ml-1">
+        <Text className="text-[11px] font-bold text-content-muted ml-1">
           · {location.cityName}
         </Text>
       </View>

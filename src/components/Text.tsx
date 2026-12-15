@@ -42,7 +42,7 @@ const TONES = {
   secondary: 'text-content-secondary',
   tertiary: 'text-content-tertiary',
   muted: 'text-content-muted',
-  faint: 'text-content-faint',
+  // No faint tone: faint is for dividers and disabled glyphs, never words (VI-006).
   inverse: 'text-content-inverse',
   /** Brand amber as a word (6.29:1 on white); never `text-primary-500`. */
   brand: 'text-content-brand',

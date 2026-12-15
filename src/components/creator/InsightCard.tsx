@@ -64,7 +64,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
               }}
             >
               <Text className="text-xs font-bold text-content-primary">See full analytics</Text>
-              <Text className="text-[11px] text-content-faint font-semibold mt-0.5">Views, enquiries and saves</Text>
+              <Text className="text-[11px] text-content-muted font-semibold mt-0.5">Views, enquiries and saves</Text>
             </Card>
           ) : null}
 
@@ -82,7 +82,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
             }}
           >
             <Text className="text-xs font-bold text-content-primary">Messages →</Text>
-            <Text className="text-[11px] text-content-faint font-semibold mt-0.5">Enquiries about this item</Text>
+            <Text className="text-[11px] text-content-muted font-semibold mt-0.5">Enquiries about this item</Text>
           </Card>
         </View>
 
@@ -114,7 +114,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
                   <Text className="flex-shrink text-xs font-bold text-content-strong">{rec.title}</Text>
                 </View>
                 {rec.description ? (
-                  <Text className="text-[11px] text-content-faint mt-0.5">{rec.description}</Text>
+                  <Text className="text-[11px] text-content-muted mt-0.5">{rec.description}</Text>
                 ) : null}
               </View>
             ))}

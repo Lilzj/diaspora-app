@@ -25,6 +25,14 @@ this page writes them out.
 - **One amber action per screen.** A second action is outline or neutral. If everything is
   amber, nothing is (OD-2).
 
+### Quiet words
+
+- **The smallest readable words are muted** (`text-content-muted`, `tokens.color.text.muted`):
+  `#686F7C` in light, 4.60:1 or more on every surface a word sits on, and `#8A8FA8` in dark.
+- **Faint is never a word.** It is 2.30–2.52:1 in light and 3.25:1 in dark, so it is for
+  dividers, chevrons and disabled glyphs (VI-006). `Text` has no faint tone, and
+  `tokens.color.text.disabled` is faint under another name, for a disabled part only.
+
 ### Money
 
 The owner's decision of 14 Dec 2026 (VI-076, VI-072, VI-078):
@@ -163,6 +171,10 @@ Each of these decides its look once; screens pass content and state, not colours
 | `empty-states.test.ts` | An empty state (a centred column that opens with an icon in a round disc, or a bare icon over words that say there is nothing) is drawn anywhere but `EmptyState` (results, headers, pressable tiles and photo placeholders are not empty states; the listed exceptions carry their reasons); an area's own empty state (`ListEmpty`, `ListError`, `AnalyticsEmptyState`, …) draws anything but `EmptyState`; or an `EmptyState`'s `className` draws. |
 | `gutters.test.ts` | Reading each screen from its default export and every component it draws, its own and imported ones, with children where they are drawn: the outermost side padding on a branch is not the gutter (a `px-4`, a `p-6`, a `paddingHorizontal: 16`, or a scroll container's content padding); a `Gutter` pads its own sides; or a `Card`, `ListGroup`, `Notice`, `Input` or `Button` has nothing padding it. Overlays and anything placed `absolute` keep their own insets. |
 | `headers.test.ts` | A back arrow is drawn anywhere but `ScreenHeader` (the chat header, the guide reader's bar, two calendars' previous-month arrows and the photo gallery's move-earlier arrow are allowed, with their reasons); a header sits inside a `SafeAreaView` that pads the top as well, or whose edges are not written in place; or the safe-area provider starts without the window's insets. |
+| `money-colour.test.tsx` | Teal is drawn on money other than a headline figure; a green amount has no sign; a price anywhere is drawn in a status colour, teal or amber; or paying is anything but the shared `Button`, outline by default. |
+| `words-on-amber.test.tsx` | A word or mark on an opaque amber fill is white (near-black is 8.14:1, white 2.32:1), or the own chat bubble draws anything but its near-black ink. |
+| `amber-words.test.ts` | A `Text` anywhere is drawn in amber itself (a class, a palette or token step, or a constant holding one) rather than the brand text colour. |
+| `faint-words.test.ts` | A `Text` anywhere is drawn faint (the class, `text.disabled`, a pale palette step or its hex, directly or through a constant), but a disabled part listed with its reason; or muted reads under 4.5:1 on the page, a card or the muted surface, in either scheme. |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
 
 ## Owner decisions, 8 and 9 Dec 2026

@@ -66,7 +66,9 @@ const neutralLight = {
   200: '#E5E7EF',
   300: '#C8CCD8',
   400: '#9BA3B8',
-  500: '#6B7280',
+  // Muted words. #6B7280 read 4.40:1 on surface-muted; this clears 4.5:1 on every
+  // light surface a word sits on, a change no eye can see (Wave 4c, VI-006).
+  500: '#686F7C',
   600: '#4B5268',
   700: '#3A3D4A',
   800: '#272A35',
@@ -632,6 +634,9 @@ export const lightTokens = {
       primary: schemeColours.light['content-primary'],
       secondary: schemeColours.light['content-secondary'],
       placeholder: schemeColours.light['content-muted'],
+      /** The smallest readable words: notes, hints, times. 4.5:1 or more on every surface. */
+      muted: schemeColours.light['content-muted'],
+      /** Disabled glyphs only: faint is 2.30:1, under the 4.5:1 a word needs (VI-006). */
       disabled: schemeColours.light['content-faint'],
       inverse: schemeColours.light['content-inverse'],
       /**
@@ -736,6 +741,7 @@ export const darkTokens = {
       primary: schemeColours.dark['content-primary'],
       secondary: schemeColours.dark['content-secondary'],
       placeholder: schemeColours.dark['content-muted'],
+      muted: schemeColours.dark['content-muted'],
       disabled: neutralDark[500],
       inverse: schemeColours.dark['content-inverse'],
       /** 7.26:1 on the dark card surface — the ramp inverts against dark. */

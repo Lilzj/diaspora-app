@@ -86,7 +86,7 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
         {poll.question}
       </Text>
 
-      <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">
+      <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-3">
         {poll.allowsMultiple ? 'Choose as many as you like' : 'Choose one'}
         {isPollOpen(poll) ? '' : ' · Closed'}
       </Text>
@@ -178,7 +178,7 @@ export function PollBlock({ poll, onVote, isVoting = false, error = null }: Poll
           what `arePollResultsHidden` reads, and it can still be null on the
           answer to this member's own vote: a poll with `afterClose` hides its
           counts from the person who just voted in it. */}
-      <Text className="text-[11px] font-bold text-content-faint mt-2">
+      <Text className="text-[11px] font-bold text-content-muted mt-2">
         {resultsHidden || poll.totalVotes === null
           ? hiddenReason(poll)
           : `${poll.totalVotes} ${poll.totalVotes === 1 ? 'vote' : 'votes'}`}

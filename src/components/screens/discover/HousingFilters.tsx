@@ -39,7 +39,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
     <ScrollView className="max-h-[300px]" showsVerticalScrollIndicator={false}>
       {/* Price range input. It names its currency, because the
           search only compares rents written in one. */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">
         {priceCurrency ? `Price Range (${priceCurrency}, Monthly)` : 'Price Range (Monthly)'}
       </Text>
       {priceCurrency ? (
@@ -53,7 +53,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
             accessibilityLabel={`Minimum monthly rent in ${priceCurrency}`}
             className="flex-1"
           />
-          <Text className="text-content-faint">-</Text>
+          <Text className="text-content-muted">-</Text>
           <Input
             size="sm"
             placeholder="Max Price"
@@ -73,7 +73,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       {/* Rooms filters */}
       <View className="flex-row gap-4 mb-5">
         <View className="flex-1">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Min Bedrooms</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Min Bedrooms</Text>
           <SegmentedControl
             segments={BEDROOM_SEGMENTS}
             value={bedroomsCount === null ? '' : String(bedroomsCount)}
@@ -83,7 +83,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
           />
         </View>
         <View className="flex-1">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Min Bathrooms</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Min Bathrooms</Text>
           <SegmentedControl
             segments={BATHROOM_SEGMENTS}
             value={bathroomsCount === null ? '' : String(bathroomsCount)}
@@ -95,7 +95,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       </View>
 
       {/* Furnished Status */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Furnished Status</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Furnished Status</Text>
       <FilterChips
         options={FURNISHED_OPTIONS}
         value={furnishedStatus}
@@ -106,7 +106,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       />
 
       {/* Features / Amenities checklist */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Features & Perks</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Features & Perks</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-5">
         {([
           { label: 'Bills Included', icon: 'flash-outline', value: filterBillsIncluded, setter: setFilterBillsIncluded },
@@ -126,7 +126,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       </View>
 
       {/* Lifestyle Matches Preferences checkboxes */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Lifestyle Match</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Lifestyle Match</Text>
       <View className="flex-row flex-wrap gap-2 mb-5">
         {([
           // Only what `SearchHousingRequest` can filter on. "Women preferred",
@@ -156,7 +156,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       </View>
 
       {/* Verified Host toggle */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Trust Level</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Trust Level</Text>
       <ChoiceCard
         multiple
         title="Show only Verified Hosts"

@@ -103,9 +103,9 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
               </Text>
 
               <View className="flex-row items-center mb-3">
-                <Text className="text-sm text-content-faint font-bold uppercase tracking-wider">{guide.country.flag} {guide.country.name}</Text>
-                <Text className="text-content-faint mx-1">·</Text>
-                <Text className="text-sm text-content-faint font-semibold">{guide.readingTimeMinutes}m read</Text>
+                <Text className="text-sm text-content-muted font-bold uppercase tracking-wider">{guide.country.flag} {guide.country.name}</Text>
+                <Text className="text-content-muted mx-1">·</Text>
+                <Text className="text-sm text-content-muted font-semibold">{guide.readingTimeMinutes}m read</Text>
               </View>
 
               <View className="border-t border-faint pt-3 flex-row items-center justify-between">
@@ -173,8 +173,8 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
                   <Text className="text-sm font-bold text-content-muted uppercase tracking-widest">
                     {guide.category}
                   </Text>
-                  <Text className="text-content-faint mx-1.5">·</Text>
-                  <Text className="text-sm text-content-faint font-bold">{guide.country.flag} {guide.country.name}</Text>
+                  <Text className="text-content-muted mx-1.5">·</Text>
+                  <Text className="text-sm text-content-muted font-bold">{guide.country.flag} {guide.country.name}</Text>
                 </View>
 
                 {/* Repositioned Quick Actions Row */}
@@ -230,7 +230,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
             />
 
             <View className="flex-row items-center gap-2">
-              <Text className="text-sm text-content-faint font-bold mr-1">
+              <Text className="text-sm text-content-muted font-bold mr-1">
                 {guide.readingTimeMinutes}m read
               </Text>
               <GuideQualityBadge label={guide.qualityLabel} size="sm" />
@@ -249,9 +249,9 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
             />
             <View className="flex-row items-center gap-1">
               <Icon name="thumbs-up-outline" size="xs" tone="faint" />
-              <Text className="text-sm text-content-faint font-bold">{guide.helpfulCount} helpful ·</Text>
+              <Text className="text-sm text-content-muted font-bold">{guide.helpfulCount} helpful ·</Text>
               <Icon name="chatbubble-outline" size="xs" tone="faint" />
-              <Text className="text-sm text-content-faint font-bold">
+              <Text className="text-sm text-content-muted font-bold">
                 {guide.commentCount} comments · Updated {timeAgo}
               </Text>
             </View>

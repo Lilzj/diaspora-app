@@ -23,7 +23,7 @@ export function JobFilters({ filters, search }: JobFiltersProps) {
   return (
     <View>
       {/* Employment Type */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Employment Type</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Employment Type</Text>
       <FilterChips
         options={JOB_TYPE_OPTIONS}
         value={selectedJobType}
@@ -42,7 +42,7 @@ export function JobFilters({ filters, search }: JobFiltersProps) {
           could not keep. */}
 
       {/* Verified Employer toggle */}
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">Trust Level</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Trust Level</Text>
       <ChoiceCard
         multiple
         title="Show only Verified Employers"

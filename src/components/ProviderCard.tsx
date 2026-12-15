@@ -67,7 +67,7 @@ export const ProviderCard = memo(function ProviderCard({
             <View className="flex-row items-center">
               <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" style={{ marginRight: 4 }} />
               <Text className="text-base font-medium text-content-primary">{rating.toFixed(1)}</Text>
-              <Text className="text-base text-content-faint ml-1">({reviewCount})</Text>
+              <Text className="text-base text-content-muted ml-1">({reviewCount})</Text>
             </View>
             {distanceKm != null && (
               <Text className="text-base text-content-muted">
@@ -110,7 +110,7 @@ export const ProviderCard = memo(function ProviderCard({
         <View className="flex-row items-center">
           <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" style={{ marginRight: 4 }} />
           <Text className="text-base font-medium text-content-primary">{rating.toFixed(1)}</Text>
-          <Text className="text-base text-content-faint ml-1">({reviewCount})</Text>
+          <Text className="text-base text-content-muted ml-1">({reviewCount})</Text>
           {distanceKm != null && (
             <Text className="text-base text-content-muted ml-3">
               {distanceKm < 1 ? `${(distanceKm * 1000).toFixed(0)} m` : `${distanceKm.toFixed(1)} km`}
@@ -118,7 +118,7 @@ export const ProviderCard = memo(function ProviderCard({
           )}
         </View>
         {isOpenNow != null && (
-          <Text className={`text-sm mt-1 font-medium ${isOpenNow ? 'text-success-default' : 'text-content-faint'}`}>
+          <Text className={`text-sm mt-1 font-medium ${isOpenNow ? 'text-success-default' : 'text-content-muted'}`}>
             {isOpenNow ? 'Open now' : 'Closed'}
           </Text>
         )}

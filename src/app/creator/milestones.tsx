@@ -184,7 +184,7 @@ export default function CreatorMilestonesScreen() {
         </ListState>
 
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold text-center mt-2 mb-4 leading-relaxed"
         >
           Diaspora decides when a milestone is complete. The progress figures here are its, not

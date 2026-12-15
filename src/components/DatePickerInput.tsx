@@ -135,7 +135,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
         className="flex-row justify-between items-center h-14"
         onPress={openDatePicker}
       >
-        <Text className={`text-sm font-semibold ${value ? 'text-content-strong' : 'text-content-faint'}`}>
+        <Text className={`text-sm font-semibold ${value ? 'text-content-strong' : 'text-content-muted'}`}>
           {value || placeholder}
         </Text>
         <Icon name="calendar-outline" size="xs" tone="muted" />
@@ -256,7 +256,7 @@ export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Sel
             <View className="flex-row justify-between mb-2">
               {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
                 <View key={d} style={{ width: '14.28%' }} className="items-center">
-                  <Text className="text-[11px] font-bold text-content-faint uppercase">{d}</Text>
+                  <Text className="text-[11px] font-bold text-content-muted uppercase">{d}</Text>
                 </View>
               ))}
             </View>

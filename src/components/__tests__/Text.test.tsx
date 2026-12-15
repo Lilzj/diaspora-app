@@ -20,7 +20,7 @@ const VARIANTS: TextVariant[] = [
   'heading-sm', 'body-lg', 'body-md', 'body-sm', 'label-lg', 'label-md', 'label-sm', 'eyebrow',
 ];
 const TONES: TextTone[] = [
-  'primary', 'strong', 'secondary', 'tertiary', 'muted', 'faint', 'inverse', 'brand', 'link',
+  'primary', 'strong', 'secondary', 'tertiary', 'muted', 'inverse', 'brand', 'link',
   'on-primary', 'money', 'success', 'warning', 'error', 'info',
 ];
 

@@ -54,7 +54,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
         <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
           Creator Assistant (AI Insights)
         </Text>
-        <Text className="text-[11px] font-bold text-content-faint">REAL-TIME</Text>
+        <Text className="text-[11px] font-bold text-content-muted">REAL-TIME</Text>
       </View>
 
       <View className="space-y-3 gap-2.5">

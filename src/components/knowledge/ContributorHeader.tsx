@@ -89,7 +89,7 @@ export function ContributorHeader({ userId }: { userId: string }) {
       ) : null}
 
       {!isSelf && followState.data ? (
-        <Text className="text-[11px] text-content-faint mt-2">
+        <Text className="text-[11px] text-content-muted mt-2">
           Follow to be told when {creator ? name.split(' ')[0] : 'they'} publish a new guide.
         </Text>
       ) : null}

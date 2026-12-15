@@ -330,7 +330,7 @@ export default function DonationCausesScreen() {
                   <View className="flex-1">
                     <Text className="text-sm font-bold text-content-primary leading-snug">{cause.title}</Text>
                     <View className="flex-row items-center mt-1 flex-wrap gap-1">
-                      <Text className="text-[11px] font-bold text-content-faint">{cause.organizer}</Text>
+                      <Text className="text-[11px] font-bold text-content-muted">{cause.organizer}</Text>
                       {cause.isVerified && (
                         <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" />
                       )}
@@ -363,11 +363,11 @@ export default function DonationCausesScreen() {
               <View className="flex-row items-center justify-between border-t border-faint pt-3 mb-3">
                 <View className="flex-row items-center gap-1">
                   <Icon name="location-outline" size="xs" tone="faint" />
-                  <Text className="text-[11px] text-content-faint">{cause.location || '—'}</Text>
+                  <Text className="text-[11px] text-content-muted">{cause.location || '—'}</Text>
                 </View>
                 <View className="flex-row items-center gap-1">
                   <Icon name="people-outline" size="xs" tone="faint" />
-                  <Text className="text-[11px] text-content-faint">{cause.supportersCount} supporters</Text>
+                  <Text className="text-[11px] text-content-muted">{cause.supportersCount} supporters</Text>
                 </View>
               </View>
 
@@ -422,7 +422,7 @@ export default function DonationCausesScreen() {
         </Text>
 
         <Card padding="lg" className="mb-5">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Raising money
           </Text>
           <Text className="text-sm text-content-secondary leading-relaxed mb-4">
@@ -445,7 +445,7 @@ export default function DonationCausesScreen() {
           form that goes nowhere.
         */}
         <Card padding="lg">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Asking for goods, time or skills
           </Text>
           <Text className="text-sm text-content-secondary leading-relaxed">
@@ -475,7 +475,7 @@ export default function DonationCausesScreen() {
               </View>
               <Text className="text-xl font-bold text-content-primary text-center mb-2 px-4 leading-tight">{selectedCause.title}</Text>
               <View className="flex-row items-center gap-2">
-                <Text className="text-xs text-content-faint font-bold">Posted by {selectedCause.organizer}</Text>
+                <Text className="text-xs text-content-muted font-bold">Posted by {selectedCause.organizer}</Text>
                 {selectedCause.isVerified && (
                   <StatusPill tone="positive" label="Verified" icon="checkmark-circle" size="sm" />
                 )}
@@ -483,12 +483,12 @@ export default function DonationCausesScreen() {
             </View>
 
             <Card padding="lg" className="mb-6">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2.5">About this cause</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">About this cause</Text>
               <Text className="text-sm text-content-secondary leading-relaxed">{selectedCause.description}</Text>
             </Card>
 
             <Card padding="lg" className="mb-6">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Support Types Needed</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Support Types Needed</Text>
               <View className="flex-row flex-wrap gap-2">
                 {selectedCause.supportTypes.map((t: string) => (
                   <Card variant="inset" padding="none" className="px-3.5 py-1.5" key={t}>
@@ -499,7 +499,7 @@ export default function DonationCausesScreen() {
             </Card>
 
             <Card padding="lg" className="mb-8">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Location & Status</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Location & Status</Text>
               <View className="gap-2.5">
                 <View className="flex-row justify-between border-b border-subtle/50 pb-2">
                   <View className="flex-row items-center gap-1">
