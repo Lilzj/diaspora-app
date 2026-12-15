@@ -34,7 +34,7 @@ describe('Input states', () => {
     render(<Input accessibilityLabel="Name" value="" onChangeText={() => {}} onFocus={onFocus} />);
     const field = screen.getByLabelText('Name');
 
-    expect(box(field)).toMatchObject({ borderWidth: 1, borderColor: light.line });
+    expect(box(field)).toMatchObject({ borderWidth: 1, borderColor: light.edge });
     fireEvent(field, 'focus');
 
     expect(onFocus).toHaveBeenCalledTimes(1);
@@ -52,7 +52,7 @@ describe('Input states', () => {
     fireEvent(field, 'blur');
 
     expect(onBlur).toHaveBeenCalledTimes(1);
-    expect(box(field)).toMatchObject({ borderWidth: 1, borderColor: light.line });
+    expect(box(field)).toMatchObject({ borderWidth: 1, borderColor: light.edge });
     // Edge plus padding is the same in both states.
     expect(Number(focused.borderWidth) + Number(focused.paddingHorizontal)).toBe(
       Number(resting.borderWidth) + Number(resting.paddingHorizontal),

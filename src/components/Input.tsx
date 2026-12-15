@@ -147,13 +147,16 @@ export function Input({
   // The edge thickens on focus and the padding gives the pixel back, so
   // neither the field's size nor its text moves.
   const edge = isFocused ? 2 : 1;
+  // At rest an empty field has only its edge to show it is there, so the edge is
+  // `edge`, 3:1 or more on every surface (WCAG 1.4.11); a search field's too. It was
+  // `line`, 1.5:1. A disabled field keeps the faint edge, as an inactive part may.
   const edgeColour = hasError
     ? colours.error
     : isFocused
       ? colours.focus
-      : disabled || isSearch
+      : disabled
         ? colours.subtle
-        : colours.line;
+        : colours.edge;
   const fill = disabled || isSearch ? colours['surface-muted'] : colours['surface-background'];
   const textColour = disabled ? colours['content-muted'] : colours['content-primary'];
   const ink = colours['content-primary'];

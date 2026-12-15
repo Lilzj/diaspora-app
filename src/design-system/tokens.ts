@@ -173,6 +173,12 @@ export const schemeColours = {
     subtle: neutralLight[200],
     line: neutralLight[300],
     /**
+     * The edge of a control with nothing else to show it is there: an empty field, a
+     * switch that is off. 3:1 or more on the page, a card and the muted surface (WCAG
+     * 1.4.11). `line` stays the hairline of cards and dividers, which need not be (Wave 4f).
+     */
+    edge: '#7E88A3',
+    /**
      * The focus indicator: a 2 px edge in ink, 11:1 against `line`, the edge
      * it replaces. It was amber, which measured 1.98:1 where WCAG 2.2 asks 3:1
      * of a focus indicator (VI-082), and amber is reserved (OD-2).
@@ -236,6 +242,7 @@ export const schemeColours = {
     faint: neutralDark[300],
     subtle: neutralDark[400],
     line: neutralDark[500],
+    edge: '#6E748C',
     focus: neutralDark[900],
 
     success: status.success.dark,

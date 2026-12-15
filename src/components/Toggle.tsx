@@ -27,9 +27,11 @@ export function Toggle({ value, onValueChange, disabled, accessibilityLabel, acc
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
-      trackColor={{ false: colours.line, true: colours['selection-control'] }}
+      // Off, the track is the switch's shape: `edge`, 3:1 or more on every surface
+      // (WCAG 1.4.11). It was `line`, 1.5:1, so a switch that was off all but vanished.
+      trackColor={{ false: colours.edge, true: colours['selection-control'] }}
       thumbColor={fixedColours.white}
-      ios_backgroundColor={colours.line}
+      ios_backgroundColor={colours.edge}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}

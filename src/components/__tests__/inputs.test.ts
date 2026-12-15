@@ -155,7 +155,7 @@ describe('text fields are drawn by Input', () => {
   it.each(['light', 'dark'] as const)('the %s focus edge reads at 3:1 or more', (scheme) => {
     const colours = schemeColours[scheme];
     const against = {
-      'the resting edge': colours.line,
+      'the resting edge': colours.edge,
       'the page': colours['surface-background'],
       'a card': colours['surface-card'],
       'a muted surface': colours['surface-muted'],
