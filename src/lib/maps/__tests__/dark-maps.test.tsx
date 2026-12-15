@@ -6,19 +6,19 @@
  * ground. The Google map now takes a dark JSON style the device applies (never a
  * map ID, which would bill every load), and the drawn maps take their palette
  * from the scheme. The canvas renderer has followed the scheme since an earlier
- * device pass.
+ * device pass, and the events map is the app's own map since #172, so it takes
+ * the dark style.
  */
 import React from 'react';
 import { useColorScheme } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
-import { Circle, Path, Rect } from 'react-native-svg';
+import { Circle, Path } from 'react-native-svg';
 import { ThemeProvider } from '@/design-system';
 import { contrast, luminance } from '@/lib/__tests__/support/contrast';
 import { withoutComments } from '@/lib/__tests__/support/source-text';
 import { DARK_MAP_LAND, DARK_MAP_STYLE, DRAWN_MAP } from '@/lib/maps/map-palette';
 import { NativeMapSurface } from '@/lib/maps/providers/native-map';
 import { MapPreviewCard } from '@/components/MapPreviewCard';
-import { EventMap } from '@/components/screens/community-life-events/EventMap';
 
 // The native module, as a View that keeps its props, so the style the surface passes can be read.
 jest.mock('react-native-maps', () => {
@@ -101,7 +101,7 @@ describe('the Google map', () => {
 
 describe('the maps the app draws', () => {
   it('keep the light palette they always had', () => {
-    expect(DRAWN_MAP.light).toEqual({ road: '#FFFFFF', water: '#A5C9EB', park: '#C5E8C5', ring: '#DBEAFE' });
+    expect(DRAWN_MAP.light).toEqual({ road: '#FFFFFF', ring: '#DBEAFE' });
   });
 
   it('are dark in the dark scheme', () => {
@@ -116,12 +116,5 @@ describe('the maps the app draws', () => {
     const other = DRAWN_MAP[scheme === 'light' ? 'dark' : 'light'];
     expect(colours).not.toContain(other.road);
     expect(colours).not.toContain(other.ring);
-  });
-
-  it.each(SCHEMES)('the events map draws its river, roads and park from the %s palette', (scheme) => {
-    const eventSearch = { selectedMapEvent: null, setSelectedMapEvent: () => undefined };
-    inScheme(scheme, <EventMap eventSearch={eventSearch as never} lists={{ eventsList: [] } as never} />);
-    const { water, road, park } = DRAWN_MAP[scheme];
-    expect(drawn(Path, Rect).sort()).toEqual([water, road, road, road, road, road, park].sort());
   });
 });

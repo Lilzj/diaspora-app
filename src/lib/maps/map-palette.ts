@@ -2,34 +2,33 @@
  * The colours of the maps the app shows, in each scheme (visual audit, Wave 4d: VI-044).
  *
  * A map stayed light in dark mode. The Google map drew its default style, and
- * the maps the app draws itself (a listing's preview, the events map) painted
- * white roads, a pale river and a pale park on the scheme's dark ground: a
- * negative of the light map. These are a map's own colours, so they live here
- * with the other data colours of `lib/maps`. The dark ones are steps of the dark
- * neutral ramp, and quiet tints of blue and green for water and parks, which no
- * neutral step can be; a label is the dark scheme's muted grey.
+ * the map the app draws itself (a listing's preview) painted white roads and
+ * pale rings on the scheme's dark ground: a negative of the light map. (The
+ * events map drew a made-up town as well, until it became the app's own map.)
+ * These are a map's own colours, so they live here with the other data colours
+ * of `lib/maps`. The dark ones are steps of the dark neutral ramp, and quiet
+ * tints of blue and green for water and parks, which no neutral step can be; a
+ * label is the dark scheme's muted grey.
  */
 import { palettes, schemeColours, type ColorScheme } from '@/design-system';
 
 // The dark ramp itself, not the dark token set: a map's dark style is meant for the dark scheme alone.
 const ramp = palettes.neutralDark;
 
-/** A map the app draws in SVG: roads, water, parks and the range rings around a searched point. */
+/** A map the app draws in SVG: its roads and the range rings around a searched point. */
 export interface DrawnMapPalette {
   road: string;
-  water: string;
-  park: string;
   ring: string;
 }
 
 /**
  * Light is what the drawn maps always used. Dark sits on the scheme's muted
  * ground (`ramp[300]`): a road is one step lighter, as white is on the light
- * muted ground, and water, parks and rings are dark tints that keep their hue.
+ * muted ground, and the rings are a dark tint that keeps its hue.
  */
 export const DRAWN_MAP: Record<ColorScheme, DrawnMapPalette> = {
-  light: { road: '#FFFFFF', water: '#A5C9EB', park: '#C5E8C5', ring: '#DBEAFE' },
-  dark: { road: ramp[400], water: '#1B324D', park: '#1C3628', ring: '#2D4A70' },
+  light: { road: '#FFFFFF', ring: '#DBEAFE' },
+  dark: { road: ramp[400], ring: '#2D4A70' },
 };
 
 /** The dark Google map's land, and the tints with no neutral step. */

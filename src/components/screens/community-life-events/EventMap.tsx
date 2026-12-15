@@ -1,78 +1,91 @@
 // Community Life: the events on a map.
 // Lifted out of `app/community-life/events.tsx` (FSOLID-001), which composes it.
-
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+//
+// Each event is drawn where it is. This drew a made-up town (a river, a road
+// grid and a "Green Park") and put the events on five fixed spots in turn, so
+// the map showed places it did not know. It is now the app's own map
+// (`DiasporaMap`: Google's where the build has a key, the canvas renderer where
+// it does not) with a pin at each event's coordinates. An event with no place
+// is left off and counted under the map; with none placed, the card says so.
+import React, { useMemo, useState } from 'react';
+import { View, Text } from 'react-native';
 import { router } from 'expo-router';
-import Svg, { Path, Rect } from 'react-native-svg';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
+import { DiasporaMap } from '@/components/maps/DiasporaMap';
+import { boundsFromCoordinates, boundsToViewport, viewportFromCenter } from '@/lib/maps/geo';
+import { eventMarker } from '@/lib/maps/markers';
+import type { MapMarker, MapViewport } from '@/types/maps';
+import type { Event } from '@/types/community-life';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
-import { Card } from '@/components/Card';
-import { useTheme } from '@/design-system';
-import { DRAWN_MAP } from '@/lib/maps/map-palette';
 
 interface EventMapProps {
   eventSearch: EventSearch;
   lists: CommunityLifeLists;
 }
 
+/**
+ * The events that have a place, as the map's pins: `eventMarker` puts each at its
+ * own coordinates (an event's pin is exact) and leaves out one with no place, or
+ * with one that defaulted to 0, 0.
+ */
+export function eventMarkers(events: readonly Event[]): MapMarker[] {
+  return events.map((event) => eventMarker(event)).filter((marker): marker is MapMarker => marker !== null);
+}
+
+/** Where the map looks: every pin in view, or a single event's neighbourhood. */
+export function eventsViewport(markers: readonly MapMarker[]): MapViewport | null {
+  if (markers.length === 0) return null;
+  if (markers.length === 1) return viewportFromCenter(markers[0].coordinate, 1.5);
+  const bounds = boundsFromCoordinates(markers.map((marker) => marker.coordinate));
+  return bounds ? boundsToViewport(bounds, 0.25) : null;
+}
+
 export function EventMap({ eventSearch, lists }: EventMapProps) {
   const { selectedMapEvent, setSelectedMapEvent } = eventSearch;
   const { eventsList } = lists;
-  // The drawn map follows the scheme: a pale river, white roads and a pale park drew a negative of it in dark (VI-044).
-  const ink = DRAWN_MAP[useTheme().colorScheme];
+
+  const markers = useMemo(() => eventMarkers(eventsList), [eventsList]);
+  const fitted = useMemo(() => eventsViewport(markers), [markers]);
+  // Where the member has panned to, for this list's framing: a new list frames
+  // its own events again, with no effect to reset it.
+  const [panned, setPanned] = useState<{ fitted: MapViewport; region: MapViewport } | null>(null);
+  const region = fitted && panned?.fitted === fitted ? panned.region : fitted;
+  const unplaced = eventsList.length - markers.length;
+
+  if (!fitted || !region) {
+    return (
+      <Card className="mb-4">
+        <EmptyState
+          icon="map-outline"
+          title="No event here has a place on the map"
+          message="Their organisers have not set one yet. The list shows every event."
+        />
+      </Card>
+    );
+  }
 
   return (
     <View className="mb-4">
-      <Card className="relative overflow-hidden h-[340px]">
-        {/* Simulated vector map blocks */}
-        <View className="absolute inset-0 bg-surface-muted">
-          <Svg height="100%" width="100%">
-            {/* River */}
-            <Path d="M0,150 Q100,120 200,180 T400,160 L400,240 Q300,220 200,240 T0,200 Z" fill={ink.water} />
-            {/* Grid Roads */}
-            <Rect x="50" y="0" width="10" height="340" fill={ink.road} />
-            <Rect x="200" y="0" width="12" height="340" fill={ink.road} />
-            <Rect x="320" y="0" width="8" height="340" fill={ink.road} />
-            <Rect x="0" y="100" width="400" height="10" fill={ink.road} />
-            <Rect x="0" y="260" width="400" height="12" fill={ink.road} />
-            
-            {/* Park Block */}
-            <Rect x="75" y="20" width="100" height="60" rx="10" fill={ink.park} />
-            <Text style={{ position: 'absolute', top: 40, left: 95 }} className="text-[11px] font-bold text-content-muted uppercase tracking-widest">Green Park</Text>
-          </Svg>
-        </View>
-
-        {/* Interactive Marker Pins */}
-        {eventsList.map((item, idx) => {
-          const positions = [
-            { top: 50, left: 60 },
-            { top: 140, left: 180 },
-            { top: 70, left: 280 },
-            { top: 220, left: 90 },
-            { top: 280, left: 240 }
-          ];
-          const pos = positions[idx % positions.length];
-          const isSelected = selectedMapEvent?.id === item.id;
-          return (
-            <TouchableOpacity
-              key={item.id}
-              onPress={() => setSelectedMapEvent(item)}
-              accessibilityRole="button"
-              accessibilityLabel={`Show ${item.title}`}
-              accessibilityState={{ selected: isSelected }}
-              className="absolute w-8 h-8 items-center justify-center"
-              style={{ top: pos.top, left: pos.left }}
-            >
-              {/* Neutral, larger and darker when chosen: a selection is never amber or red (OD-7). */}
-              <Icon name="pin" size={isSelected ? 'lg' : 'md'} tone={isSelected ? 'primary' : 'tertiary'} />
-            </TouchableOpacity>
-          );
-        })}
+      <Card padding="none" className="relative overflow-hidden h-[340px]">
+        <DiasporaMap
+          viewport={{ region, onChange: (next) => setPanned({ fitted, region: next }) }}
+          overlays={{ markers, clustering: false }}
+          interaction={{
+            selectedMarkerId: markers.find((marker) => marker.entityId === selectedMapEvent?.id)?.id ?? null,
+            // A tap on the map itself clears the choice: `DiasporaMap` sends null for it.
+            onSelectMarker: (marker) =>
+              setSelectedMapEvent(marker ? eventsList.find((event) => event.id === marker.entityId) ?? null : null),
+          }}
+          chrome={{ showControls: false }}
+          accessibilityLabel={`Map of ${markers.length} ${markers.length === 1 ? 'event' : 'events'}`}
+          style={{ flex: 1 }}
+        />
 
         {/* Callout Overlay */}
         {selectedMapEvent && (
@@ -96,7 +109,12 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
           </View>
         )}
       </Card>
-      <Text className="text-[11px] text-content-muted font-bold text-center">Tap a marker to view the event</Text>
+
+      <Text className="text-[11px] text-content-muted font-bold text-center">
+        {unplaced > 0
+          ? `Tap a pin to see the event. ${unplaced} more ${unplaced === 1 ? 'has' : 'have'} no place on the map; the list shows ${unplaced === 1 ? 'it' : 'them'}.`
+          : 'Tap a pin to see the event.'}
+      </Text>
     </View>
   );
 }
