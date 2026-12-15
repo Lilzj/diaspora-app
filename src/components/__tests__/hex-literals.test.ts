@@ -42,14 +42,9 @@ interface Allowance {
 const ALLOWED: Allowance[] = [
   { path: 'lib/maps/', reason: 'Maps: layer palettes, pins and heat shapes are data colours drawn on a map.' },
   { path: 'components/MapPreviewCard.tsx', reason: 'Maps: a drawn map preview, with its water, roads and range rings.' },
-  { path: 'components/screens/community-life-events/EventMap.tsx', reason: 'Maps: a drawn map, with its water, land and roads.' },
   { path: 'lib/platform/receipt-document.ts', reason: 'Print: a receipt is an HTML document, printed light whatever the app scheme.' },
   { path: 'components/guides/reading-theme.ts', reason: 'Reading themes: fixed pages the reader chose, whatever the scheme.' },
   { path: 'mocks/', reason: 'Fixtures: colours carried by records that stand in for server data.' },
-  {
-    path: 'providers/notification-provider.tsx',
-    reason: 'In-app banner tints with no token yet; Wave 2’s Notice and its tone map replace them.',
-  },
   { path: 'app/(auth)/index.tsx', values: ['#050B18'], reason: 'Illustration: the night sky behind the globe photograph.' },
   {
     path: 'app/community-life/org/[id].tsx',
