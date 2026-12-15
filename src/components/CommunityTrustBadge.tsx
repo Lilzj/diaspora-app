@@ -86,10 +86,11 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
       id: 'service_provider',
       label: 'Verified Provider',
       icon: 'home-outline',
-      // The label's coral, a fixed palette step no tone names.
+      // The icon keeps its coral, a mark. The words are the secondary text colour: coral
+      // words read 2.6:1 on the muted surface in light (RC-7).
       iconColor: palettes.accent[400],
       bgColor: 'bg-surface-muted', // Warm coral light tint
-      textColor: 'text-accent-400',
+      textColor: 'text-content-secondary',
       borderColor: 'border-subtle'
     });
   }

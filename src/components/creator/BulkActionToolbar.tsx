@@ -75,7 +75,7 @@ export const BulkActionToolbar: React.FC = () => {
           className="flex-row items-center gap-1 bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
         >
           <Icon name="archive-outline" size="xs" tone="inverse" />
-          <Text className="text-[11px] font-bold text-subtle">Archive</Text>
+          <Text className="text-[11px] font-bold text-content-inverse">Archive</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -83,7 +83,7 @@ export const BulkActionToolbar: React.FC = () => {
           className="flex-row items-center gap-1 bg-surface-inverse border border-line px-2.5 py-1.5 rounded-xl"
         >
           <Icon name="pause-outline" size="xs" tone="inverse" />
-          <Text className="text-[11px] font-bold text-subtle">Pause</Text>
+          <Text className="text-[11px] font-bold text-content-inverse">Pause</Text>
         </TouchableOpacity>
 
         <Button
@@ -94,13 +94,14 @@ export const BulkActionToolbar: React.FC = () => {
           fullWidth={false}
         />
 
-        <TouchableOpacity
+        <Button
+          label="Delete"
+          icon="trash-outline"
+          variant="danger"
           onPress={() => handleAction('delete', 'Delete')}
-          className="flex-row items-center gap-1 bg-rose-900/60 border border-rose-700 px-2.5 py-1.5 rounded-xl"
-        >
-          <Icon name="trash-outline" size="xs" tone="inverse" />
-          <Text className="text-[11px] font-bold text-rose-300">Delete</Text>
-        </TouchableOpacity>
+          size="sm"
+          fullWidth={false}
+        />
 
         <TouchableOpacity
           onPress={clearSelection}
