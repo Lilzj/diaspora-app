@@ -13,7 +13,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useAuthStore } from '@/store/auth';
@@ -126,23 +126,14 @@ export default function ChallengeDetailScreen() {
         canJoin || canClaim ? (
           <>
             {canClaim ? (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label="Claim your reward"
                 accessibilityLabel={`Claim ${challenge?.reward?.label ?? 'your reward'}`}
-                accessibilityState={{
-                  busy: actions.join.isPending || actions.claim.isPending,
-                }}
-                disabled={actions.join.isPending || actions.claim.isPending}
+                isLoading={actions.join.isPending || actions.claim.isPending}
+                loadingLabel="Just a moment…"
                 onPress={claim}
-                style={{ backgroundColor: tokens.color.success.default }}
-                className="rounded-full py-4 items-center"
-              >
-                <Text className="text-white text-xs font-bold uppercase tracking-wider">
-                  {actions.join.isPending || actions.claim.isPending
-                    ? 'Just a moment…'
-                    : 'Claim your reward'}
-                </Text>
-              </Pressable>
+                size="lg"
+              />
             ) : (
               <Button
                 label="Join this challenge"

@@ -240,7 +240,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           <Text className="text-[11px] text-content-muted font-semibold mt-1 text-right">Sending...</Text>
         )}
         {message.delivery.status === 'failed' && (
-          <Text className="text-[11px] text-red-500 font-bold mt-1 text-right">Failed to send. Tap to retry.</Text>
+          <Text className="text-[11px] text-error-default font-bold mt-1 text-right">Failed to send. Tap to retry.</Text>
         )}
       </View>
     </Pressable>

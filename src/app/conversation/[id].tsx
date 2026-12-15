@@ -46,7 +46,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import type { Message, ConnectionState, ReplyReference, Conversation } from '@/types/conversation';
-import { statusColours, useTheme } from '@/design-system';
+import { useTheme } from '@/design-system';
 
 // The day separator is drawn by `ThreadMessage`, where its rule now lives.
 export { formatDateSeparator } from '@/components/conversation/ThreadMessage';
@@ -532,7 +532,7 @@ export default function ConversationScreen() {
                 style={{
                   fontSize: 15,
                   fontWeight: '600',
-                  color: 'danger' in opt && opt.danger ? statusColours.error.solid : tokens.color.text.primary,
+                  color: 'danger' in opt && opt.danger ? tokens.color.error.default : tokens.color.text.primary,
                   flex: 1,
                 }}
               >

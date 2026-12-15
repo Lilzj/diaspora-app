@@ -16,6 +16,7 @@ import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
 import { palettes, statusColours } from '@/design-system/tokens';
+import { useTheme } from '@/design-system';
 
 interface Props {
   context: ConversationContextSnapshot;
@@ -41,6 +42,19 @@ function getStatusLabel(status?: string): string {
     case 'Unavailable': return 'Unavailable';
     case 'PriceChanged': return 'Price Changed';
     default: return status || '';
+  }
+}
+
+/**
+ * The status's words, in the scheme's colours: the solid colours above are for its dot
+ * and its mark, and as words they did not follow dark mode (RC-7).
+ */
+function getStatusTone(status?: string): 'success' | 'error' | 'warning' | null {
+  switch (status) {
+    case 'Available': case 'Active': return 'success';
+    case 'Sold': case 'Rented': case 'Filled': return 'error';
+    case 'PriceChanged': return 'warning';
+    default: return null;
   }
 }
 
@@ -71,6 +85,9 @@ export function ContextCard({ context }: Props) {
     context.currentEntityStatus || ''
   );
   const statusIcon = getStatusIcon(context.currentEntityStatus);
+  const { tokens } = useTheme();
+  const statusTone = getStatusTone(context.currentEntityStatus);
+  const statusWords = statusTone ? tokens.color[statusTone].default : tokens.color.text.muted;
 
   return (
     <Gutter className="mb-3">
@@ -143,7 +160,7 @@ export function ContextCard({ context }: Props) {
                     <Icon name={statusIcon} size="xs" color={getStatusColor(context.currentEntityStatus)} style={{ marginRight: 4 }} />
                   ) : null}
                   <Text className="text-[11px] font-bold"
-                    style={{ color: getStatusColor(context.currentEntityStatus) }}>
+                    style={{ color: statusWords }}>
                     {getStatusLabel(context.currentEntityStatus)}
                   </Text>
                 </View>

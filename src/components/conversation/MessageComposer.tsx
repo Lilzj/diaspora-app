@@ -167,8 +167,8 @@ export function MessageComposer({
 
       {isRecording && (
         <View className="flex-row items-center justify-center py-2">
-          <View className="w-2 h-2 rounded-full bg-red-500 mr-2" />
-          <Text className="text-xs font-bold text-red-500">Recording... Slide left to cancel</Text>
+          <View className="w-2 h-2 rounded-full bg-error-solid mr-2" />
+          <Text className="text-xs font-bold text-error-default">Recording... Slide left to cancel</Text>
         </View>
       )}
     </Gutter>
