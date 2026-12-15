@@ -301,10 +301,18 @@ describe('the own chat bubble', () => {
 
   it('quotes a reply as the received side does, in no white', () => {
     const replyTo = { messageId: 'm0', senderName: 'Amaka', previewText: 'See you at six' };
-    render(<ReplyBubble replyTo={replyTo as never} isCurrentUser />);
+    render(
+      <ThemeProvider>
+        <ReplyBubble replyTo={replyTo as never} isCurrentUser />
+      </ThemeProvider>
+    );
     const mine = textColours();
     screen.unmount();
-    render(<ReplyBubble replyTo={replyTo as never} isCurrentUser={false} />);
+    render(
+      <ThemeProvider>
+        <ReplyBubble replyTo={replyTo as never} isCurrentUser={false} />
+      </ThemeProvider>
+    );
     expect(mine).toEqual(textColours());
     expect(mine.filter((colour) => typeof colour === 'string' && WHITE.test(colour))).toEqual([]);
   });

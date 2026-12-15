@@ -154,6 +154,18 @@ describe('the reader', () => {
     // A scrim is drawn over a photo, usually its sibling.
     expect(fixed(read('const A = () => <View><Image /><View className="bg-black/50"><Text className="text-white">3</Text></View></View>;')[0])).toBe(false);
   });
+
+  it('reads an rgba() below 1 as translucent, written in place or behind a name', () => {
+    // The reply quote: a fixed grey on 8 % amber over the page, 3.37:1 in dark mode.
+    const quote = '<Text style={{ color: palettes.neutral[500] }}>Q</Text>';
+    expect(fixed(read(`const A = () => <View style={{ backgroundColor: 'rgba(245, 147, 0, 0.08)' }}>${quote}</View>;`)[0])).toBe(true);
+    expect(fixed(read(`const TINT = 'rgba(245,147,0,.08)';\nconst A = () => <View style={{ backgroundColor: TINT }}>${quote}</View>;`)[0])).toBe(true);
+    // At 1 it is a fixed fill, and a black or white one is a scrim.
+    expect(fixed(read(`const A = () => <View style={{ backgroundColor: 'rgba(245, 147, 0, 1)' }}>${quote}</View>;`)[0])).toBe(false);
+    expect(
+      fixed(read(`const A = () => <View><Image /><View style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}><Text style={{ color: 'white' }}>3</Text></View></View>;`)[0])
+    ).toBe(false);
+  });
 });
 
 describe('the fixed colours left', () => {

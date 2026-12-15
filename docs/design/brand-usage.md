@@ -164,6 +164,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `palette-classes.test.ts` | A class names a palette step that does not exist. |
 | `dark-mode-fills.test.ts` | A fill cannot follow the scheme. |
 | `text-colour-on-containers.test.ts` | A text colour is set on a View, which React Native never passes to its Text. |
+| `text-colour.test.ts` | A React Native Text draws no colour, or draws a fixed one on a surface that follows the scheme. A translucent fill (a class with an opacity, an eight-digit hex, an `rgba()` below 1) shows the surface under it. |
 | `overlays.test.ts` | Any file but `AppModal.tsx` opens a React Native `Modal`, or the primitives' scrim is not the `scrim` token. |
 | `focused-status-bar.test.tsx` | A screen renders a `StatusBar` other than through `FocusedStatusBar`, or code outside `AppModal.tsx` sets the bar imperatively. |
 | `icons.test.ts` | An emoji or a glyph icon appears in `src/` outside tests (flags, ©, ® and ™ are let through, and two files are allowed with their reasons); anything but `Icon` imports `@expo/vector-icons`; an icon is amber outside its listed brand moments; or something pressable that is only an icon has no label. |
