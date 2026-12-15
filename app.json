@@ -74,7 +74,8 @@
           "color": "#F59300",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "./plugins/with-native-deprecation-warnings"
     ],
     "extra": {
       "router": {},
