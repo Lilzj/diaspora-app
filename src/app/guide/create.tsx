@@ -326,7 +326,7 @@ export default function CreateGuideScreen() {
 
   // Custom live parser to display text formatted blocks
   const parseRichPreview = (rawText: string) => {
-    if (!rawText) return <Text className="text-content-faint italic">No content written yet. Use the formatting toolbar to write your guide.</Text>;
+    if (!rawText) return <Text className="text-content-muted italic">No content written yet. Use the formatting toolbar to write your guide.</Text>;
 
     const tokens = rawText.split(/(\[TIP\][\s\S]*?\[\/TIP\]|\[WARNING\][\s\S]*?\[\/WARNING\]|\[CALLOUT\][\s\S]*?\[\/CALLOUT\]|\[IMAGE\][\s\S]*?\[\/IMAGE\]|\[LINK\][\s\S]*?\[\/LINK\])/g);
 
@@ -348,7 +348,7 @@ export default function CreateGuideScreen() {
         const url = token.replace('[IMAGE]', '').replace('[/IMAGE]', '').trim();
         return (
           <View key={index} className="rounded-xl overflow-hidden my-3 border border-faint">
-            <Text className="bg-surface-muted px-3 py-1 text-[11px] text-content-faint font-bold uppercase">Image Attachment</Text>
+            <Text className="bg-surface-muted px-3 py-1 text-[11px] text-content-muted font-bold uppercase">Image Attachment</Text>
             <Text className="text-xs text-content-muted p-2" numberOfLines={1}>{url}</Text>
           </View>
         );
@@ -361,7 +361,7 @@ export default function CreateGuideScreen() {
         return (
           <Card key={index} variant="inset" padding="none" className="my-2 py-1 px-3 inline-flex flex-row items-center justify-between">
             <Text className="text-xs font-bold text-content-primary underline">{label}</Text>
-            <Text className="text-[11px] text-content-faint font-semibold">{url}</Text>
+            <Text className="text-[11px] text-content-muted font-semibold">{url}</Text>
           </Card>
         );
       }
@@ -796,7 +796,7 @@ export default function CreateGuideScreen() {
               />
 
               {/* Live Rich Render Preview */}
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-3">Live Rich Editor Preview</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-3">Live Rich Editor Preview</Text>
               <Card className="min-h-[100px]">
                 {parseRichPreview(content)}
               </Card>
@@ -808,7 +808,7 @@ export default function CreateGuideScreen() {
             <View className="pb-8">
               {/* QA Review stats */}
               <Card variant="inset" className="mb-6">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Estimated Metrics & QA checks</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Estimated Metrics & QA checks</Text>
                 
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Word Count:</Text>
@@ -840,7 +840,7 @@ export default function CreateGuideScreen() {
               </Card>
 
               {/* Published Article View representation */}
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Article Layout Representation</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Article Layout Representation</Text>
               <Card padding="lg">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
                   {categories.find((category) => category.key === selectedCategory)?.name ??

@@ -210,7 +210,7 @@ export default function CreatorDiscoverScreen() {
             ) : null}
 
             <Text
-              style={{ color: tokens.color.text.disabled }}
+              style={{ color: tokens.color.text.muted }}
               className="text-[11px] font-semibold text-center mt-2 mb-4 leading-relaxed"
             >
               Creators who have turned off discovery are not in these results at all. Diaspora decides

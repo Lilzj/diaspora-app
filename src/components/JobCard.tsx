@@ -236,7 +236,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
             job card carries perks. */}
         <View className="flex-row items-center justify-between border-t border-faint pt-3 mt-3">
           <Text className="text-base font-bold text-content-primary">{getSalaryDisplay()}</Text>
-          <Text className="text-[11px] text-content-faint font-bold">{getDaysRemaining()}</Text>
+          <Text className="text-[11px] text-content-muted font-bold">{getDaysRemaining()}</Text>
         </View>
       </Card>
     );
@@ -254,7 +254,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
         </View>
 
         <View className="flex-row items-center">
-          <Text className="text-[11px] text-content-faint font-semibold mr-3">{getDaysRemaining()}</Text>
+          <Text className="text-[11px] text-content-muted font-semibold mr-3">{getDaysRemaining()}</Text>
           <TouchableOpacity
             onPress={handleSaveToggle}
             accessibilityRole="button"
@@ -301,7 +301,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
           job card carries perks. */}
       <View className="flex-row items-center justify-between border-t border-faint pt-4 mt-4">
         <View className="flex-1 min-w-0 mr-3">
-          <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Salary</Text>
+          <Text className="text-xs text-content-muted font-bold uppercase tracking-wider">Salary</Text>
           <Text className="text-lg font-bold text-content-primary mt-0.5" numberOfLines={2}>{getSalaryDisplay()}</Text>
         </View>
 

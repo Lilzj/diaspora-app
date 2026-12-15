@@ -116,7 +116,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
           {/* Weekdays */}
           <View className="flex-row mb-2">
             {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, idx) => (
-              <Text key={idx} className="flex-1 text-center text-xs font-bold text-content-faint">
+              <Text key={idx} className="flex-1 text-center text-xs font-bold text-content-muted">
                 {day}
               </Text>
             ))}
@@ -165,7 +165,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
 
       {/* Day Agenda Details */}
       <View>
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
           Schedule for {selectedDateStr}
         </Text>
         

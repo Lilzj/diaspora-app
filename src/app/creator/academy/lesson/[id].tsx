@@ -231,7 +231,7 @@ export default function LessonViewerScreen() {
           ) : null}
 
           <Text
-            style={{ color: tokens.color.text.disabled }}
+            style={{ color: tokens.color.text.muted }}
             className="text-[11px] font-semibold text-center mt-8 leading-relaxed"
           >
             {isQuiz

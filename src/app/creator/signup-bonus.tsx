@@ -196,7 +196,7 @@ export default function SignupBonusScreen() {
           ) : null}
 
           <Text
-            style={{ color: tokens.color.text.disabled }}
+            style={{ color: tokens.color.text.muted }}
             className="text-[11px] font-semibold text-center mt-6 mb-4 leading-relaxed"
           >
             Diaspora awards the points, not this app. Accepting tells Diaspora you want the bonus;

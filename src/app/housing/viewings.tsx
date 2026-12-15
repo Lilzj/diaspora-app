@@ -189,7 +189,7 @@ export default function ViewingsScreen() {
       >
         <ScrollView className="flex-1" refreshControl={refreshControl} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 48 }}>
           {open.length > 0 && (
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-3 mb-2">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-3 mb-2">
               Open
             </Text>
           )}
@@ -206,7 +206,7 @@ export default function ViewingsScreen() {
           ))}
 
           {past.length > 0 && (
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-5 mb-2">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-5 mb-2">
               Past
             </Text>
           )}

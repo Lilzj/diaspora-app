@@ -43,11 +43,11 @@ export function ContributorRow({ contributor, rank }: ContributorRowProps) {
         )}
         <View className="flex-row items-center gap-1 mt-0.5">
           <Icon name="library-outline" size="xs" tone="faint" />
-          <Text className="flex-shrink text-xs text-content-faint">
+          <Text className="flex-shrink text-xs text-content-muted">
             {contributor.expertiseCategories.join(', ')}
           </Text>
         </View>
-        <Text className="text-xs text-content-faint mt-0.5">
+        <Text className="text-xs text-content-muted mt-0.5">
           {contributor.guidesPublished} guides · {followers} {followers === 1 ? 'follower' : 'followers'}
         </Text>
       </View>

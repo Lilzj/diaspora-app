@@ -351,7 +351,7 @@ export function FreshnessIndicator({
       <View className="flex-row items-center flex-wrap">
         <Icon name="time-outline" size="xs" tone="faint" />
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-bold ml-1.5"
         >
           {computed ? `Updated ${computed}` : 'No update date published'}
@@ -361,7 +361,7 @@ export function FreshnessIndicator({
 
       {freshness.methodology ? (
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold mt-1 leading-relaxed"
         >
           {freshness.methodology}
@@ -370,7 +370,7 @@ export function FreshnessIndicator({
 
       {timezoneNote ? (
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold mt-1 leading-relaxed"
         >
           {timezoneNote}
@@ -440,7 +440,7 @@ export function SuppressionNote() {
     <Text
       accessible
       accessibilityRole="text"
-      style={{ color: tokens.color.text.disabled }}
+      style={{ color: tokens.color.text.muted }}
       className="text-[11px] font-semibold leading-relaxed mt-2"
     >
       Some figures are withheld where the group they cover is small enough that publishing a number

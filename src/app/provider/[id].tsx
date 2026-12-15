@@ -530,7 +530,7 @@ export default function ProviderDetailScreen() {
           ) : null}
           {!isOwner ? (
             <TouchableOpacity onPress={() => setReportModalVisible(true)} className="items-center py-4 mb-4">
-              <Text className="text-sm text-content-faint">Report this listing</Text>
+              <Text className="text-sm text-content-muted">Report this listing</Text>
             </TouchableOpacity>
           ) : null}
         </Gutter>

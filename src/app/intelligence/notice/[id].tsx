@@ -113,7 +113,7 @@ export default function NoticeScreen() {
               <Text className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md mr-2 bg-surface-muted text-content-secondary">
                 {card.severity}
               </Text>
-              <Text className="text-[11px] font-bold text-content-faint">{card.categoryName}</Text>
+              <Text className="text-[11px] font-bold text-content-muted">{card.categoryName}</Text>
             </View>
 
             <Text className="text-2xl font-bold text-content-primary leading-snug mb-2">
@@ -127,7 +127,7 @@ export default function NoticeScreen() {
                 isOfficial={card.isOfficial}
               />
             </View>
-            <Text className="text-[11px] font-bold text-content-faint mb-5">
+            <Text className="text-[11px] font-bold text-content-muted mb-5">
               {posted ? `Posted ${posted}` : ''}
               {posted && expires ? ' · ' : ''}
               {expires ? `${card.isExpired ? 'Expired' : 'Until'} ${expires}` : ''}
@@ -139,7 +139,7 @@ export default function NoticeScreen() {
             <Text className="text-sm text-content-primary leading-relaxed mb-6">{notice.content}</Text>
 
             {notice.referenceNumber ? (
-              <Text className="text-[11px] font-bold text-content-faint mb-3">
+              <Text className="text-[11px] font-bold text-content-muted mb-3">
                 Reference: {notice.referenceNumber}
               </Text>
             ) : null}

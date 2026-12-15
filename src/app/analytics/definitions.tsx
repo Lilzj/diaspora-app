@@ -206,7 +206,7 @@ export default function AnalyticsDefinitionsScreen() {
                         ) : null}
 
                         <Text
-                          style={{ color: tokens.color.text.disabled }}
+                          style={{ color: tokens.color.text.muted }}
                           className="text-[11px] font-semibold mt-2 leading-relaxed"
                         >
                           {entry.freshnessPolicy} · Owned by {entry.owner} ·{' '}

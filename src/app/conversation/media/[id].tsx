@@ -106,7 +106,7 @@ export default function ConversationMediaScreen() {
                 <Icon name="document-text-outline" size="md" tone="primary" style={{ marginRight: 12 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-primary" numberOfLines={1}>{item.fileName}</Text>
-                  <Text className="text-[11px] text-content-faint">
+                  <Text className="text-[11px] text-content-muted">
                     {item.sizeBytes ? `${(item.sizeBytes / 1024).toFixed(0)} KB` : ''}
                   </Text>
                 </View>
@@ -126,7 +126,7 @@ export default function ConversationMediaScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-sm font-bold text-content-primary">Voice Note</Text>
-                  <Text className="text-[11px] text-content-faint">
+                  <Text className="text-[11px] text-content-muted">
                     {item.durationSeconds}s
                   </Text>
                 </View>

@@ -46,7 +46,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
             <Icon name={icon} size="xs" tone="primary" style={{ marginRight: 8 }} />
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-primary">{event.title}</Text>
-              <Text className="text-[11px] text-content-faint font-semibold">{event.timestamp} · {event.identityName}</Text>
+              <Text className="text-[11px] text-content-muted font-semibold">{event.timestamp} · {event.identityName}</Text>
             </View>
           </View>
 

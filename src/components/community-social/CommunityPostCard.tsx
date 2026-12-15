@@ -131,7 +131,7 @@ export function CommunityPostCard({
       <View className="flex-row items-center justify-between mb-2">
         <View className="flex-row items-center flex-1 mr-2">
           <Icon name={categoryIcon(post.category)} size="xs" tone="faint" style={{ marginRight: 6 }} />
-          <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider">
+          <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider">
             {categoryLabel(post.category)}
           </Text>
           {post.isPinned ? (
@@ -182,7 +182,7 @@ export function CommunityPostCard({
       <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-faint">
         <View className="flex-row items-center gap-1 flex-1 mr-2">
           {post.cityName ? <Icon name="location-outline" size="xs" tone="faint" /> : null}
-          <Text className="text-[11px] font-bold text-content-faint flex-1" numberOfLines={1}>
+          <Text className="text-[11px] font-bold text-content-muted flex-1" numberOfLines={1}>
             {post.cityName ? `${post.areaName ? `${post.areaName}, ` : ''}${post.cityName}` : ''}
           </Text>
         </View>
@@ -197,7 +197,7 @@ export function CommunityPostCard({
       {post.visibility && post.visibility !== 'public' ? (
         <View className="flex-row items-center gap-1 mt-1">
           <Icon name="people-outline" size="xs" tone="faint" />
-          <Text className="text-[11px] font-bold text-content-faint">{visibilityLabel(post.visibility)} only</Text>
+          <Text className="text-[11px] font-bold text-content-muted">{visibilityLabel(post.visibility)} only</Text>
         </View>
       ) : null}
 

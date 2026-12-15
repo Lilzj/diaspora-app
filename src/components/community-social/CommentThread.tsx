@@ -356,7 +356,7 @@ export function CommentThreadComposer({ maxLength, isPending, error, onPost }: C
         maxLength={maxLength}
       />
       <View className="flex-row justify-between items-center mt-3 pt-2 border-t border-faint">
-        <Text className="text-[11px] text-content-faint font-semibold">
+        <Text className="text-[11px] text-content-muted font-semibold">
           {draft.length}/{maxLength}
         </Text>
         <Button
@@ -442,7 +442,7 @@ function ThreadFooter({ thread }: { thread: UseCommentThreadResult }) {
           twenty can carry a hundred rows. Saying which is what stops the
           figure reading as a contradiction of what is on screen. */}
       {thread.totalCount !== null ? (
-        <Text className="text-[11px] font-bold text-content-faint mt-3 text-center">
+        <Text className="text-[11px] font-bold text-content-muted mt-3 text-center">
           {thread.totalCount} {thread.totalCount === 1 ? 'comment' : 'comments'} on this thread
         </Text>
       ) : null}
@@ -601,7 +601,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           {/* A role, so a neutral pill (Wave 2i). It was white on amber, 2.32:1. */}
           {isThreadAuthor && !comment.isTombstoned ? <StatusPill tone="neutral" label="Author" size="sm" /> : null}
         </View>
-        <Text className="text-[11px] text-content-faint font-bold">
+        <Text className="text-[11px] text-content-muted font-bold">
           {relativeTime(comment.createdAt)}
           {comment.isEdited ? ' · edited' : ''}
         </Text>
@@ -612,7 +612,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           draw a blank bubble with a reply count under it. */}
       <Text
         className={`text-xs leading-relaxed ${
-          comment.isTombstoned ? 'text-content-faint italic' : 'text-content-secondary'
+          comment.isTombstoned ? 'text-content-muted italic' : 'text-content-secondary'
         }`}
       >
         {commentBodyText(comment)}
@@ -650,7 +650,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
                 accessibilityLabel="Report this comment"
                 onPress={() => onReport(comment.commentId)}
               >
-                <Text className="text-[11px] font-bold text-content-faint">Report</Text>
+                <Text className="text-[11px] font-bold text-content-muted">Report</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -675,7 +675,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
             maxLength={maxLength}
           />
           <View className="flex-row justify-end items-center mt-2">
-            <Text className="text-[11px] text-content-faint font-semibold mr-3">
+            <Text className="text-[11px] text-content-muted font-semibold mr-3">
               {replyDraft.length}/{maxLength}
             </Text>
             <Button
@@ -701,7 +701,7 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           onPress={() => onToggleCollapse(comment.commentId)}
           className="mt-2"
         >
-          <Text className="text-[11px] font-bold text-content-faint">
+          <Text className="text-[11px] font-bold text-content-muted">
             {isCollapsed ? `Show replies (${comment.replyCount})` : 'Collapse thread'}
           </Text>
         </TouchableOpacity>

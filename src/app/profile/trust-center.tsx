@@ -200,7 +200,7 @@ export default function TrustCenterScreen() {
         <Gutter className="bg-surface-card py-6 border-b border-faint">
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-1 mr-3">
-              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">Community Access Status</Text>
+              <Text className="text-[11px] text-content-muted font-bold uppercase tracking-widest">Community Access Status</Text>
               <Text className="text-2xl font-bold text-content-primary tracking-tight mt-0.5">Diaspora Verification</Text>
             </View>
             <StatusPill tone={getAccountStateTone(accountState)} label={getAccountStateLabel(accountState)} />
@@ -285,7 +285,7 @@ export default function TrustCenterScreen() {
               {/* Layered Verifications Checklist */}
               <TourSpotlight spotlightKey="trust_status_card">
               <Card padding="lg">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Verification Ranks</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Verification Ranks</Text>
                 
                 <View className="gap-4">
                   {/* One state per row, from the member's own cases (20 Oct 2026):
@@ -338,7 +338,7 @@ export default function TrustCenterScreen() {
               {/* Country timelines and reputation details */}
               <TourSpotlight spotlightKey="trust_reputation_tiers">
               <Card padding="lg">
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Country Experience timeline</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Country Experience timeline</Text>
                 
                 <ListState
                   loading={isLoading && countryHistory.length === 0}
@@ -463,7 +463,7 @@ export default function TrustCenterScreen() {
           {/* Tab 3: Visual Trust Journey */}
           {activeTab === 'journey' && (
             <Card padding="lg">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-6">Your diaspora progress timeline</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-6">Your diaspora progress timeline</Text>
 
               <ListState
                 loading={timeline.isLoading}
@@ -493,7 +493,7 @@ export default function TrustCenterScreen() {
                           held. Sliced rather than formatted so a timezone library
                           is not dragged into this screen for one line.
                         */}
-                        <Text className="text-[11px] text-content-faint font-bold ml-auto">
+                        <Text className="text-[11px] text-content-muted font-bold ml-auto">
                           {evt.timestamp.slice(0, 10)}
                         </Text>
                       </View>

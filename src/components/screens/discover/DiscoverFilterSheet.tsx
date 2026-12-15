@@ -70,7 +70,7 @@ export function DiscoverFilterSheet({
           ) : (
             <View>
               {/* Verified toggle */}
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Trust Level</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Trust Level</Text>
               <ChoiceCard
                 multiple
                 title="Show only Community Verified providers"

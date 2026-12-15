@@ -141,7 +141,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
               <Text className="text-xs font-bold text-content-muted uppercase">
                 Use my current location
               </Text>
-              <Text className="text-[11px] text-content-faint mt-1 font-semibold text-center">
+              <Text className="text-[11px] text-content-muted mt-1 font-semibold text-center">
                 Only if you are at the property. You can post without a pin.
               </Text>
             </View>

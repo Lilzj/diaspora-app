@@ -161,7 +161,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
         </View>
       ) : (
         <View className="p-4 items-center justify-center border-t border-faint">
-          <Text className="text-xs font-bold text-content-faint">
+          <Text className="text-xs font-bold text-content-muted">
             {pins.length > 0
               ? `Showing ${pins.length} active pins. Tap a pin to view details.`
               : 'No search results found on this map range.'}

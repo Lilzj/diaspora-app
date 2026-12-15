@@ -590,7 +590,7 @@ export default function JobDetailScreen() {
                 <Text key={line} className="text-sm text-content-secondary mt-2">{line}</Text>
               ))
             ) : (
-              <Text className="text-xs text-content-faint mt-2 leading-relaxed">
+              <Text className="text-xs text-content-muted mt-2 leading-relaxed">
                 Not enough applications yet to show how quickly this employer replies.
               </Text>
             )}
@@ -725,7 +725,7 @@ export default function JobDetailScreen() {
             className="items-center py-6"
             accessibilityRole="button"
           >
-            <Text className="text-xs text-content-faint font-bold uppercase">Report this job</Text>
+            <Text className="text-xs text-content-muted font-bold uppercase">Report this job</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -807,7 +807,7 @@ function Figure({ value, label }: { value: number; label: string }) {
   return (
     <View>
       <Text className="text-xl font-bold text-content-primary">{value}</Text>
-      <Text className="text-[11px] font-bold uppercase tracking-wider text-content-faint mt-0.5">{label}</Text>
+      <Text className="text-[11px] font-bold uppercase tracking-wider text-content-muted mt-0.5">{label}</Text>
     </View>
   );
 }

@@ -112,7 +112,7 @@ export default function KnowledgeUpdatesScreen() {
       <Gutter className="flex-row items-center justify-between py-3 bg-surface-card border-b border-faint">
         <View className="flex-1 pr-4">
           <Text className="text-xs font-bold text-content-strong">Show Expired Alerts</Text>
-          <Text className="text-[11px] text-content-faint mt-0.5">
+          <Text className="text-[11px] text-content-muted mt-0.5">
             Display outdated warnings or expired community listings.
           </Text>
         </View>

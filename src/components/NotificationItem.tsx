@@ -217,7 +217,7 @@ export function NotificationItem({
           <Text className="text-xs text-content-muted mt-1 leading-relaxed" numberOfLines={2}>
             {body}
           </Text>
-          <Text className="text-[11px] text-content-faint mt-1.5 font-bold uppercase tracking-wider">
+          <Text className="text-[11px] text-content-muted mt-1.5 font-bold uppercase tracking-wider">
             {relativeTime(createdAt)}
           </Text>
         </View>
@@ -229,7 +229,7 @@ export function NotificationItem({
             <View style={{ backgroundColor: tokens.color.navigation.badge }} className="w-2 h-2 rounded-full mr-2" />
           )}
           {onDelete && showSwipeHint && (
-            <Text className="text-content-faint text-xs font-bold mr-1" style={{ fontSize: 11 }}>
+            <Text className="text-content-muted text-xs font-bold mr-1" style={{ fontSize: 11 }}>
               ⇠ Swipe
             </Text>
           )}

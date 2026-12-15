@@ -179,7 +179,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           {/* Top Header: Urgency badge & Expiry time */}
           <View className="flex-row items-center justify-between mb-3">
             <StatusPill tone={urgency.tone} label={urgency.label} icon={urgency.icon} />
-            <Text className="text-xs text-content-faint font-bold">
+            <Text className="text-xs text-content-muted font-bold">
               Expires {expiresIn}
             </Text>
           </View>
@@ -201,7 +201,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           <View className="flex-row items-center justify-between border-t border-faint pt-2.5 mb-3">
             <View className="flex-row items-center gap-1">
               <Icon name="location-outline" size="xs" tone="faint" />
-              <Text className="text-xs text-content-faint font-bold">
+              <Text className="text-xs text-content-muted font-bold">
                 {update.location.areaName}
                 {update.location.distanceKm != null && ` · ${update.location.distanceKm.toFixed(1)} km away`}
               </Text>
@@ -215,7 +215,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           {/* Trust Indicator panel */}
           <Card variant="inset" padding="sm" className="mb-3">
             <View className="flex-row items-center justify-between mb-1.5">
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Community trust scoring</Text>
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-wider">Community trust scoring</Text>
               <View className="flex-row items-center gap-1">
                 {verification.icon ? <Icon name={verification.icon} size="xs" tone={verification.tone} /> : null}
                 <Text className={`text-xs font-bold ${verification.className}`}>
@@ -282,7 +282,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
 
           {/* Bottom Panel: Author Info */}
           <View className="flex-row items-center justify-between pt-2 border-t border-faint">
-            <Text className="text-xs text-content-faint font-bold">
+            <Text className="text-xs text-content-muted font-bold">
               Alert posted by: <Text className="text-content-secondary font-bold">{author.name}</Text>
             </Text>
             <ReputationBadge level={author.reputationLevel} size="sm" showLabel={false} />

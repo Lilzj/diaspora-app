@@ -514,7 +514,7 @@ export default function HousingDetailScreen() {
           <Text className="text-base font-bold text-content-primary text-center">
             We could not load this home
           </Text>
-          <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
+          <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed max-w-[260px]">
             Diaspora could not be reached just now, so we cannot say whether this home is still
             listed. Check your connection and try again.
           </Text>
@@ -531,7 +531,7 @@ export default function HousingDetailScreen() {
         <Gutter className="flex-1 items-center justify-center py-6">
           <Icon name="search" size="xl" tone="primary" style={{ marginBottom: 12 }} />
           <Text className="text-base font-bold text-content-primary">This home is no longer listed</Text>
-          <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[240px]">It may have been let or taken down by the landlord.</Text>
+          <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed max-w-[240px]">It may have been let or taken down by the landlord.</Text>
           <Button label="Go back" className="mt-6 w-full" onPress={() => backOr()} />
         </Gutter>
       </SafeAreaView>
@@ -707,7 +707,7 @@ export default function HousingDetailScreen() {
 
           <View className="flex-row items-center justify-between border-t border-faint pt-4">
             <View>
-              <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Monthly Rent</Text>
+              <Text className="text-xs text-content-muted font-bold uppercase tracking-wider">Monthly Rent</Text>
               {/* A landlord may publish without a price — `price.isDisclosed`
                   is false and `amount` is null. This used to render the word
                   "undefined" next to a currency symbol. */}
@@ -718,7 +718,7 @@ export default function HousingDetailScreen() {
             </View>
             
             <View className="items-end">
-              <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">Lease & Security</Text>
+              <Text className="text-xs text-content-muted font-bold uppercase tracking-wider">Lease & Security</Text>
               <Text className="text-sm font-bold text-content-strong mt-0.5">
                 {listing.deposit ? `Deposit: ${getCurrencySymbol()}${listing.deposit}` : 'No deposit stated'}
               </Text>
@@ -775,12 +775,12 @@ export default function HousingDetailScreen() {
 
         {/* Property Parameters & Details overview */}
         <Gutter className="bg-surface-card py-5 mt-3 border-y border-subtle">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Listing Details</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Listing Details</Text>
           <View className="flex-row flex-wrap gap-y-4">
             <View className="w-1/2 flex-row items-center">
               <Icon name="bed-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
-                <Text className="text-[11px] font-bold text-content-faint uppercase">Bedrooms</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase">Bedrooms</Text>
                 <Text className="text-xs font-bold text-content-strong">{listing.bedrooms} Bedroom{listing.bedrooms > 1 && 's'}</Text>
               </View>
             </View>
@@ -788,7 +788,7 @@ export default function HousingDetailScreen() {
             <View className="w-1/2 flex-row items-center">
               <Icon name="water-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
-                <Text className="text-[11px] font-bold text-content-faint uppercase">Bathrooms</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase">Bathrooms</Text>
                 <Text className="text-xs font-bold text-content-strong">{listing.bathrooms} Bathroom{listing.bathrooms > 1 && 's'}</Text>
               </View>
             </View>
@@ -796,7 +796,7 @@ export default function HousingDetailScreen() {
             <View className="w-1/2 flex-row items-center">
               <Icon name="home-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
-                <Text className="text-[11px] font-bold text-content-faint uppercase">Furnishing</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase">Furnishing</Text>
                 <Text className="text-xs font-bold text-content-strong">{listing.furnished}</Text>
               </View>
             </View>
@@ -804,7 +804,7 @@ export default function HousingDetailScreen() {
             <View className="w-1/2 flex-row items-center">
               <Icon name="calendar-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
-                <Text className="text-[11px] font-bold text-content-faint uppercase">Availability</Text>
+                <Text className="text-[11px] font-bold text-content-muted uppercase">Availability</Text>
                 {/* `availability.availableFrom` is null for a listing with no
                     stated start date, which rendered a blank value under a
                     heading. Available now is what null means here. */}
@@ -821,7 +821,7 @@ export default function HousingDetailScreen() {
         {/* Lifestyle Match Badges */}
         {listing.lifestyleMatches && listing.lifestyleMatches.length > 0 && (
           <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">Lifestyle Match</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5">Lifestyle Match</Text>
             <View className="flex-row flex-wrap gap-2">
               {listing.lifestyleMatches.map((badge, idx) => {
                 const { label, icon } = lifestyleBadge(badge);
@@ -838,7 +838,7 @@ export default function HousingDetailScreen() {
 
         {/* Description */}
         <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">About the property</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">About the property</Text>
           <Text className="text-sm text-content-secondary leading-relaxed">{listing.description}</Text>
         </Gutter>
 
@@ -848,7 +848,7 @@ export default function HousingDetailScreen() {
             amenity or a rule crashed the app (14 Oct 2026). */}
         {listing.amenities && listing.amenities.length > 0 && (
           <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Included Amenities</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Included Amenities</Text>
             <View className="flex-row flex-wrap gap-y-3">
               {listing.amenities.map((item, idx) => (
                 <View key={idx} className="w-1/2 flex-row items-center mb-1">
@@ -863,10 +863,10 @@ export default function HousingDetailScreen() {
         {/* House Rules */}
         {listing.houseRules && listing.houseRules.length > 0 && (
           <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">House Rules</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">House Rules</Text>
             {listing.houseRules.map((rule, idx) => (
               <View key={idx} className="flex-row items-start mb-3">
-                <Text className="text-content-faint mr-2.5">•</Text>
+                <Text className="text-content-muted mr-2.5">•</Text>
                 <Text className="text-xs text-content-tertiary font-semibold leading-relaxed flex-1">{labelOf(rule, 'text')}</Text>
               </View>
             ))}
@@ -875,7 +875,7 @@ export default function HousingDetailScreen() {
 
         {/* Location & Map Preview */}
         <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Map & Surroundings</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Map & Surroundings</Text>
           {listing.location.landmark && (
             <Text className="text-xs text-content-muted font-bold mb-3">
               Near landmark: <Text className="text-content-secondary">{listing.location.landmark}</Text>
@@ -901,7 +901,7 @@ export default function HousingDetailScreen() {
 
         {/* Host Profile Profile Widget */}
         <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Property Host</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Property Host</Text>
           
           <View className="flex-row items-center justify-between mb-4 bg-surface-background/50 p-4 border border-faint rounded-2xl">
             <View className="flex-row items-center flex-1">
@@ -914,7 +914,7 @@ export default function HousingDetailScreen() {
                   {listing.host.isVerified && (
                     <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.2 rounded font-bold mr-1 uppercase">VERIFIED</Text>
                   )}
-                  <Text className="text-[11px] text-content-faint font-semibold">{listing.host.reputationLevel}</Text>
+                  <Text className="text-[11px] text-content-muted font-semibold">{listing.host.reputationLevel}</Text>
                 </View>
               </View>
             </View>
@@ -957,14 +957,14 @@ export default function HousingDetailScreen() {
                     <Icon name="star" size="xs" tone="primary" />
                     <Text className="text-sm font-bold text-content-primary">{hostRating.average.toFixed(1)}</Text>
                   </View>
-                  <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">
+                  <Text className="text-[11px] text-content-muted font-bold uppercase mt-0.5">
                     {hostRating.totalReviews} {hostRating.totalReviews === 1 ? 'review' : 'reviews'}
                   </Text>
                 </>
               ) : (
                 <>
                   <Text className="text-sm font-bold text-content-muted">—</Text>
-                  <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">No reviews yet</Text>
+                  <Text className="text-[11px] text-content-muted font-bold uppercase mt-0.5">No reviews yet</Text>
                 </>
               )}
             </View>
@@ -972,7 +972,7 @@ export default function HousingDetailScreen() {
               {listing.host.isVerified
                 ? <Icon name="checkmark-circle" size="xs" tone="success" accessibilityLabel="Verified" />
                 : <Text className="text-sm font-bold text-content-primary">—</Text>}
-              <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">
+              <Text className="text-[11px] text-content-muted font-bold uppercase mt-0.5">
                 {listing.host.badge ?? 'Verification'}
               </Text>
             </View>
@@ -980,14 +980,14 @@ export default function HousingDetailScreen() {
               <Text className="text-xs font-bold text-content-strong text-center" numberOfLines={1}>
                 {listing.host.kind ?? 'Landlord'}
               </Text>
-              <Text className="text-[11px] text-content-faint font-bold uppercase mt-0.5">Host Type</Text>
+              <Text className="text-[11px] text-content-muted font-bold uppercase mt-0.5">Host Type</Text>
             </View>
           </View>
         </Gutter>
 
         {/* Contact actions section */}
         <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Contact Host</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Contact Host</Text>
 
           {/* Phase 11: no deposit protection exists, so say how to deal safely. */}
           <View className="mb-4">
@@ -1044,8 +1044,8 @@ export default function HousingDetailScreen() {
         {/* Nearby Platform Integrations (Location-first links) */}
         {(nearbyJobs.length > 0 || nearbyProviders.length > 0 || nearbyGuides.length > 0) && (
           <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-1.5">Nearby Community Hub</Text>
-            <Text className="text-[11px] text-content-faint font-semibold mb-5 leading-relaxed">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1.5">Nearby Community Hub</Text>
+            <Text className="text-[11px] text-content-muted font-semibold mb-5 leading-relaxed">
               Diaspora places that matter nearby. Explore jobs, guides, and providers inside {listing.location.cityName}:
             </Text>
 
@@ -1126,14 +1126,14 @@ export default function HousingDetailScreen() {
           />
         ) : (
           <TouchableOpacity onPress={() => setReportModalVisible(true)} className="items-center py-6">
-            <Text className="text-xs text-content-faint font-bold uppercase">Report / Audit this housing listing</Text>
+            <Text className="text-xs text-content-muted font-bold uppercase">Report / Audit this housing listing</Text>
           </TouchableOpacity>
         )}
 
         {/* Suggested similar listings */}
         {similarListings.length > 0 && (
           <Gutter className="py-6 mb-12 bg-surface-card border-t border-subtle">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">Similar Housing Nearby</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Similar Housing Nearby</Text>
             {similarListings.map((item) => (
               <HousingCard key={item.id} listing={item} />
             ))}

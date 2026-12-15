@@ -305,7 +305,7 @@ export default function EditHousingListingScreen() {
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Edit home" />
       <ScrollView ref={scrollRef} className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">About the home</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">About the home</Text>
         <Input label="Title" value={form.title} onChangeText={(text) => set('title', text)} className="mb-4" />
         <Input label="Summary" value={form.summary} onChangeText={(text) => set('summary', text)} className="mb-4" />
         <Input
@@ -317,7 +317,7 @@ export default function EditHousingListingScreen() {
           rows={4}
         />
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">Rent</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2">Rent</Text>
         {/* The listing's currency, stated rather than chosen. */}
         {currency ? (
           <Card variant="inset" padding="none" className="flex-row items-center px-3 py-2 mb-4">
@@ -343,7 +343,7 @@ export default function EditHousingListingScreen() {
         {toggle('Utilities included', form.utilitiesIncluded, (next) => set('utilitiesIncluded', next))}
         {toggle('Internet included', form.internetIncluded, (next) => set('internetIncluded', next))}
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2">The property</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2">The property</Text>
         <View className="flex-row gap-3">
           <View className="flex-1">
             <Input label="Bedrooms" value={form.bedrooms} onChangeText={(text) => set('bedrooms', text)} keyboardType="number-pad" className="mb-4" />
@@ -383,7 +383,7 @@ export default function EditHousingListingScreen() {
           </Text>
         ) : null}
 
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Availability</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">Availability</Text>
         <DatePickerInput
           label="Available from"
           value={form.availableFrom}
@@ -392,7 +392,7 @@ export default function EditHousingListingScreen() {
         />
 
         <Text
-          className="text-xs font-bold text-content-faint uppercase tracking-widest mt-6 mb-2"
+          className="text-xs font-bold text-content-muted uppercase tracking-widest mt-6 mb-2"
           // A Content Health photo tip opens this screen with `?focus=photos`
           // (Android UAT, 3 Nov 2026). The heading is a direct child of the
           // scroll content, so its layout y is a scroll position.
@@ -468,7 +468,7 @@ export default function EditHousingListingScreen() {
           {parsed?.missing ? (
             <Text className="text-sm text-error-default mb-3 text-center">{parsed.missing}</Text>
           ) : !hasChanges ? (
-            <Text className="text-xs text-content-faint mb-3 text-center">Nothing has changed yet.</Text>
+            <Text className="text-xs text-content-muted mb-3 text-center">Nothing has changed yet.</Text>
           ) : null}
           <Button
             label="Save changes"

@@ -162,7 +162,7 @@ export default function ReputationDashboard() {
             every penalty, ever. "XP SCORE: N POINTS" called it points, the
             word the wallet uses for something that can become money.
           */}
-          <Text className="text-[11px] text-content-faint font-bold uppercase mt-1 mb-5">Lifetime XP: {reputation.combinedScore}</Text>
+          <Text className="text-[11px] text-content-muted font-bold uppercase mt-1 mb-5">Lifetime XP: {reputation.combinedScore}</Text>
 
           {reputation.nextLevel && (
             <View className="w-full">
@@ -173,7 +173,7 @@ export default function ReputationDashboard() {
               <View className="h-2.5 bg-surface-muted rounded-full overflow-hidden mb-1.5">
                 <View className="h-full bg-primary-500 rounded-full" style={{ width: `${combinedProgress * 100}%` }} />
               </View>
-              <Text className="text-[11px] text-content-faint font-semibold text-center">
+              <Text className="text-[11px] text-content-muted font-semibold text-center">
                 {reputation.nextLevel.pointsNeeded} XP needed to level up
               </Text>
             </View>
@@ -234,11 +234,11 @@ export default function ReputationDashboard() {
 
         {/* Capabilities Benefits Checklist */}
         <Card padding="lg" className="mb-6">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">Capabilities progression</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5">Capabilities progression</Text>
           {benefits.map((b, idx) => (
             <View key={idx} className="flex-row items-center justify-between py-2 border-b border-faint last:border-b-0">
               <View className="flex-1 mr-3 flex-row items-center">
-                <Text className={`text-xs ${b.unlocked ? 'text-content-strong font-bold' : 'text-content-faint font-medium'}`}>
+                <Text className={`text-xs ${b.unlocked ? 'text-content-strong font-bold' : 'text-content-muted font-medium'}`}>
                   {b.title}
                 </Text>
               </View>
@@ -258,7 +258,7 @@ export default function ReputationDashboard() {
             The newest first, from the whole history — not a period, which
             "Recent XP Statement" implied.
           */}
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">Latest XP activity</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5">Latest XP activity</Text>
 
           <ListState
             loading={ledger.isLoading}
@@ -284,7 +284,7 @@ export default function ReputationDashboard() {
                   <Text className="text-xs font-bold text-content-strong leading-snug">
                     {item.description ?? item.eventType}
                   </Text>
-                  <Text className="text-[11px] text-content-faint font-semibold mt-0.5">
+                  <Text className="text-[11px] text-content-muted font-semibold mt-0.5">
                     {relativeDay(item.createdAt)}
                   </Text>
                 </View>
@@ -305,7 +305,7 @@ export default function ReputationDashboard() {
         </Card>
 
         {/* Dimension breakdowns (Original 3D charts card preserved but styled cleanly) */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Dimensional breakdown metrics</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Dimensional breakdown metrics</Text>
         <ReputationDimensionCard
           dimension="contribution"
           score={reputation.contributionScore}

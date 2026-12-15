@@ -152,7 +152,7 @@ export default function PhoneVerificationScreen() {
             </Text>
 
             <Card variant="inset" padding="lg" className="w-full mb-6">
-              <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
+              <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">
                 Number on your account
               </Text>
               <Text className="text-xl font-bold text-content-primary">
@@ -206,7 +206,7 @@ export default function PhoneVerificationScreen() {
 
         {step === 'verify' ? (
           <View>
-            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">
               Verification code
             </Text>
             <Input
@@ -232,7 +232,7 @@ export default function PhoneVerificationScreen() {
             </View>
 
             {challenge && !challenge.isServerAuthoritative ? (
-              <Text className="text-xs text-content-faint font-semibold leading-relaxed mb-4">
+              <Text className="text-xs text-content-muted font-semibold leading-relaxed mb-4">
                 The resend timer is this app’s estimate. The server does not yet say how long to
                 wait.
               </Text>

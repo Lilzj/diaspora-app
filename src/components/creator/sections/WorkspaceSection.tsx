@@ -446,7 +446,7 @@ function WorkspaceSectionHeader({
 
       {/* Cards versus timeline */}
       <View className="flex-row justify-between items-center mb-3 px-1">
-        <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
+        <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
           {/* Was "Showing N Published Items", and it counted drafts. Harmless
               while the list was empty for everybody; wrong the moment it filled
               from `GET /guides/mine`, which returns every guide in any state —
@@ -471,7 +471,7 @@ function WorkspaceSectionHeader({
       {workspaceStore.activeCategory === 'drafts' && (
         <View>
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
               Draft Center ({draftItems.length + draftStore.drafts.length + deviceDrafts.drafts.length})
             </Text>
             {/*
@@ -531,7 +531,7 @@ function WorkspaceSectionHeader({
               key={draft.kind}
               accessibilityLabel={`Unfinished ${draft.label}: ${draft.title}`}
             >
-              <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
+              <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
                 {draft.label} · not published · on this phone
               </Text>
               <Text className="text-base font-bold text-content-primary mt-1">{draft.title}</Text>
@@ -578,7 +578,7 @@ function WorkspaceSectionHeader({
       {/* Archive centre */}
       {workspaceStore.activeCategory === 'archived' && (
         <View>
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Archive Center ({contentStore.archivedItems.length})
           </Text>
 

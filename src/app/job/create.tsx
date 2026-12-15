@@ -631,7 +631,7 @@ export default function CreateJobScreen() {
                 </Text>
               </Card>
 
-              <Text className="text-xs text-content-faint mt-4 leading-relaxed">
+              <Text className="text-xs text-content-muted mt-4 leading-relaxed">
                 Publishing makes this visible to every member and open to applications straight away.
                 Applicants reach you in your hiring workspace, by name.
               </Text>

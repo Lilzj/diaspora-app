@@ -178,7 +178,7 @@ export function RecommendationCard({
       </View>
 
       <View className="border-t border-faint pt-2">
-        <Text className="text-[11px] font-bold text-content-faint" numberOfLines={2}>
+        <Text className="text-[11px] font-bold text-content-muted" numberOfLines={2}>
           {item.reason.text}
         </Text>
         {!isOpenable ? (
@@ -186,7 +186,7 @@ export function RecommendationCard({
           // path, an announcement or a country, and this application has no
           // screen for any of them — a card that silently did nothing on tap
           // would read as a bug rather than as a missing feature.
-          <Text className="text-[11px] font-bold text-content-faint mt-1">
+          <Text className="text-[11px] font-bold text-content-muted mt-1">
             Not available in the app yet
           </Text>
         ) : null}

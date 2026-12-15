@@ -323,7 +323,7 @@ function EditJobForm({ job }: { job: JobResponse }) {
 
 function SectionLabel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <Text className={`text-xs font-bold text-content-faint uppercase tracking-widest mb-3 ${className}`}>
+    <Text className={`text-xs font-bold text-content-muted uppercase tracking-widest mb-3 ${className}`}>
       {children}
     </Text>
   );

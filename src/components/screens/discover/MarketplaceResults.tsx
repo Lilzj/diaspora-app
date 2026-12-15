@@ -28,7 +28,7 @@ export function MarketplaceNotes({ listings, origin, view }: { listings: Listing
   return (
     <>
       <View className="flex-row justify-between items-center mb-4">
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
           {/* "20+" while more pages remain: twenty is what has loaded, not what exists. */}
           {`${displayedMarketplaceListings.length}${marketCursor ? '+' : ''} ${
                            displayedMarketplaceListings.length === 1 && !marketCursor ? 'item' : 'items'

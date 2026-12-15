@@ -933,7 +933,7 @@ export default function CreateListingScreen() {
                 onChangeText={setBrand}
               />
 
-              <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+              <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
                 {fields.condition === 'accepted' ? 'Condition you would accept' : 'Item Condition'}
               </Text>
               {CONDITIONS.map((cond) => (
@@ -1204,7 +1204,7 @@ export default function CreateListingScreen() {
                 ) : (
                   <Card variant="inset" padding="none" className="w-full h-40 items-center justify-center">
                     <Text className="text-xs font-bold text-content-muted">No cover photo added</Text>
-                    <Text className="text-[11px] text-content-faint mt-1 font-semibold">Listings with a photo get far more replies</Text>
+                    <Text className="text-[11px] text-content-muted mt-1 font-semibold">Listings with a photo get far more replies</Text>
                   </Card>
                 )}
                 <View className="mt-4">

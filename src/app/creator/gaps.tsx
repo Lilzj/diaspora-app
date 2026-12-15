@@ -100,7 +100,7 @@ export default function CreatorGapRegisterScreen() {
         </CreatorSection>
 
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
         >
           The same register, in full prose, is in

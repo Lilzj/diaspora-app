@@ -54,7 +54,7 @@ type VisaListRow = string | VisaAdvisoryResponse;
 
 function renderVisaRow({ item }: ListRenderItemInfo<VisaListRow>) {
   return typeof item === 'string' ? (
-    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">
+    <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2">
       {item}
     </Text>
   ) : (
@@ -175,7 +175,7 @@ function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
             anyway so an editor's draft list can show what is not yet publishable. */}
       </View>
 
-      <Text className="text-[11px] font-bold text-content-faint mb-2">
+      <Text className="text-[11px] font-bold text-content-muted mb-2">
         {advisory.appliesToCountryCode
           ? `For ${advisory.appliesToCountryCode} nationals`
           : 'Applies to everybody'}
@@ -203,7 +203,7 @@ function VisaRow({ advisory }: { advisory: VisaAdvisoryResponse }) {
         ) : advisory.processingTime ? (
           <View className="flex-row items-center gap-1">
             <Icon name="timer-outline" size="xs" tone="faint" />
-            <Text className="text-[11px] font-bold text-content-faint">{advisory.processingTime}</Text>
+            <Text className="text-[11px] font-bold text-content-muted">{advisory.processingTime}</Text>
           </View>
         ) : null}
       </View>

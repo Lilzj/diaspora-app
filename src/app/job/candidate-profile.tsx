@@ -296,7 +296,7 @@ export default function CandidateProfileScreen() {
             <Text className="text-sm font-bold uppercase tracking-widest text-content-strong mb-1">
               Who can find you
             </Text>
-            <Text className="text-xs text-content-faint mb-4 leading-relaxed">
+            <Text className="text-xs text-content-muted mb-4 leading-relaxed">
               Changing this takes effect immediately and does not touch anything else on your work
               profile. An employer you apply to always sees your application, whatever you choose
               here.

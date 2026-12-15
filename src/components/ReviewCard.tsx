@@ -24,7 +24,7 @@ export function ReviewCard({ reviewerName, reviewerAvatar, rating, body, date }:
         </View>
         <View className="flex-1">
           <Text className="font-semibold text-content-primary">{reviewerName}</Text>
-          <Text className="text-xs text-content-faint">{date}</Text>
+          <Text className="text-xs text-content-muted">{date}</Text>
         </View>
         {/* The stars are the only place the rating is shown, so they say it as one. */}
         <View className="flex-row" accessible accessibilityLabel={`Rated ${rating} out of 5`}>

@@ -326,7 +326,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
     >
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Primary Actions Group */}
-        <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-2">Primary Operations</Text>
+        <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2">Primary Operations</Text>
 
         <TouchableOpacity
           onPress={() => {
@@ -342,7 +342,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <Icon name="pencil-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">Edit {item.contentType}</Text>
-            <Text className="text-[11px] text-content-faint">Change its details, photos and price</Text>
+            <Text className="text-[11px] text-content-muted">Change its details, photos and price</Text>
           </View>
         </TouchableOpacity>
 
@@ -362,7 +362,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             <Icon name="copy-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
             <View className="flex-1">
               <Text className="text-xs font-bold text-content-strong">Duplicate Content</Text>
-              <Text className="text-[11px] text-content-faint">Create a draft copy to reuse structure</Text>
+              <Text className="text-[11px] text-content-muted">Create a draft copy to reuse structure</Text>
             </View>
           </TouchableOpacity>
         )}
@@ -377,7 +377,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <Icon name="stats-chart-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">View Detailed Insights</Text>
-            <Text className="text-[11px] text-content-faint">Inspect view counts, reading times, conversion rates</Text>
+            <Text className="text-[11px] text-content-muted">Inspect view counts, reading times, conversion rates</Text>
           </View>
         </TouchableOpacity>
 
@@ -391,7 +391,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <Icon name="chatbubble-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">Manage Comments & Feedback</Text>
-            <Text className="text-[11px] text-content-faint">Reply, pin top responses, or report inappropriate flags</Text>
+            <Text className="text-[11px] text-content-muted">Reply, pin top responses, or report inappropriate flags</Text>
           </View>
         </TouchableOpacity>
 
@@ -402,7 +402,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
         {(item.contentType === 'Marketplace' && canPerform('markSold', 'Marketplace'))
         || (item.contentType === 'Housing' && canPerform('markOccupied', 'Housing')) ? (
           <>
-            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mt-4 mb-2">Status</Text>
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">Status</Text>
             {item.contentType === 'Marketplace' ? (
               <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center gap-1">
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.line }} />
@@ -421,7 +421,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <Icon name="sync-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">About listing freshness</Text>
-            <Text className="text-[11px] text-content-faint">How ranking works, and how to buy reach</Text>
+            <Text className="text-[11px] text-content-muted">How ranking works, and how to buy reach</Text>
           </View>
         </TouchableOpacity>
 
@@ -447,7 +447,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <Icon name="flash-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
             <Text className="text-xs font-bold text-content-strong">Promote this listing</Text>
-            <Text className="text-[11px] text-content-faint">Increase search priority and local reach</Text>
+            <Text className="text-[11px] text-content-muted">Increase search priority and local reach</Text>
           </View>
         </TouchableOpacity>
 

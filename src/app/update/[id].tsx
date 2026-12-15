@@ -286,7 +286,7 @@ export default function UpdateDetailScreen() {
                   size={40}
                 />
                 <View className="flex-1 ml-3">
-                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider">
+                  <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider">
                     Posted by
                   </Text>
                   <Text className="text-sm font-bold text-content-primary mt-0.5">
@@ -376,7 +376,7 @@ export default function UpdateDetailScreen() {
                     onPress={() => setReportTarget({ contentType: 'post', contentId: post.postId })}
                     className="items-center py-8"
                   >
-                    <Text className="text-xs text-content-faint font-bold uppercase">
+                    <Text className="text-xs text-content-muted font-bold uppercase">
                       Report this post
                     </Text>
                   </TouchableOpacity>

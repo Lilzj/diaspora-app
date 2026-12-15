@@ -19,9 +19,9 @@ export function SearchSuggestions({ search }: SearchSuggestionsProps) {
       {recentSearches.length > 0 && (
         <View className="mb-4">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Recent Searches</Text>
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Recent Searches</Text>
             <TouchableOpacity onPress={clearRecent}>
-              <Text className="text-xs font-semibold text-content-faint">Clear</Text>
+              <Text className="text-xs font-semibold text-content-muted">Clear</Text>
             </TouchableOpacity>
           </View>
           <View className="flex-row flex-wrap">
@@ -41,7 +41,7 @@ export function SearchSuggestions({ search }: SearchSuggestionsProps) {
 
       {suggestions.length > 0 && (
         <>
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Popular Searches</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Popular Searches</Text>
           <View className="flex-row flex-wrap">
             {suggestions.map((item, idx) => (
               <TouchableOpacity

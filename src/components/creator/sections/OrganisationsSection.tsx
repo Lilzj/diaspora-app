@@ -34,7 +34,7 @@ export function OrganisationsSection() {
           ("Joshua", a stock photo, 980 followers) and organisations, and
           nothing read the choice. */}
       <View className="flex-row justify-between items-center mb-3">
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">
           Your organisations
         </Text>
         <Button

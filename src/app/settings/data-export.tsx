@@ -117,7 +117,7 @@ export default function DataExportScreen() {
               >
                 <View className="flex-1 pr-3">
                   <Text className="text-content-primary font-medium">{section.dataSet}</Text>
-                  <Text className="text-content-faint text-xs mt-0.5">{moduleLabel(section.module)}</Text>
+                  <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(section.module)}</Text>
                 </View>
                 <Text className="text-content-muted">{section.records.length}</Text>
               </Card>
@@ -133,7 +133,7 @@ export default function DataExportScreen() {
                   {data.modulesWithoutExportProvider.length === 1 ? '' : 's'} of Diaspora cannot
                   contribute to an export yet, so anything you have there is not in this file.
                 </Text>
-                <Text className="text-content-faint text-xs mt-2 leading-5">
+                <Text className="text-content-muted text-xs mt-2 leading-5">
                   {data.modulesWithoutExportProvider.join(' · ')}
                 </Text>
               </Card>
@@ -148,12 +148,12 @@ export default function DataExportScreen() {
             />
 
             {shared && (
-              <Text className="text-content-faint text-xs text-center mt-3">
+              <Text className="text-content-muted text-xs text-center mt-3">
                 Shared. Diaspora did not keep a copy of where it went.
               </Text>
             )}
 
-            <Text className="text-content-faint text-xs text-center mt-4 leading-5">
+            <Text className="text-content-muted text-xs text-center mt-4 leading-5">
               Generated {new Date(data.generatedAt).toLocaleString()}. An export is a snapshot —
               anything you do after this moment is not in it.
             </Text>

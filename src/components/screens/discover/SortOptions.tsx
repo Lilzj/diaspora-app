@@ -19,7 +19,7 @@ export function SortOptions({ filters, search }: SortOptionsProps) {
 
   return (
     <>
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Sort By</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Sort By</Text>
       <FilterChips
         options={sortOptionsFor(activeTab).map((option) => ({ value: option, label: SORT_LABELS[option] }))}
         value={effectiveSort(activeTab, sortBy)}

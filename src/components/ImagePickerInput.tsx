@@ -174,7 +174,7 @@ export function ImagePickerInput({
   return (
     <View className="mb-4 w-full">
       {hideLabel ? null : (
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">
           {label}
         </Text>
       )}
@@ -269,7 +269,7 @@ export function ImagePickerInput({
                 <Text className="text-xs font-bold text-content-muted mt-2">
                   {allowCamera ? 'Tap to Add Photo' : 'Tap to Select Photo'}
                 </Text>
-                <Text className="text-[11px] text-content-faint mt-1">
+                <Text className="text-[11px] text-content-muted mt-1">
                   {allowCamera ? 'Camera or Gallery' : 'From Photo Gallery'}
                 </Text>
               </>
@@ -283,7 +283,7 @@ export function ImagePickerInput({
           <Text className="text-xs font-bold text-content-muted text-center">
             {allowCamera ? 'Tap to add your photo' : 'Tap to select a photo'}
           </Text>
-          <Text className="text-[11px] text-content-faint mt-1 leading-relaxed text-center">
+          <Text className="text-[11px] text-content-muted mt-1 leading-relaxed text-center">
             {allowCamera ? 'Take one now, or choose from your gallery.' : 'From your photo gallery.'}
           </Text>
         </View>

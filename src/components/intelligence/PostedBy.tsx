@@ -28,7 +28,7 @@ export function PostedBy({
   return (
     <View className="flex-row items-center flex-wrap" accessible accessibilityLabel={label}>
       <Text
-        className={`${compact ? 'text-[11px]' : 'text-xs'} font-bold text-content-faint mr-2`}
+        className={`${compact ? 'text-[11px]' : 'text-xs'} font-bold text-content-muted mr-2`}
         numberOfLines={1}
       >
         {label}

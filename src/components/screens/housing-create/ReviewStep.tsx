@@ -39,7 +39,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
             bullet points actually contained. The label now describes
             the thing the button does.
           */}
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-wider">Listing checklist</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-wider">Listing checklist</Text>
           <Button label="Check listing" size="sm" fullWidth={false} onPress={runListingCheck} />
         </View>
 
@@ -71,7 +71,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
         )}
       </Card>
 
-      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Housing Card Preview</Text>
+      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Housing Card Preview</Text>
       
       {/* Simulated Card design */}
       <Card padding="none" className="overflow-hidden mb-4">

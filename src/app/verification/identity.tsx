@@ -217,7 +217,7 @@ export default function IdentityVerificationScreen() {
         {step === 'document_select' && (
           <View>
             <Text className="text-xl font-bold text-content-primary mb-2">Select Document Type</Text>
-            <Text className="text-xs text-content-faint mb-6 uppercase tracking-wider font-semibold">Government-issued document required</Text>
+            <Text className="text-xs text-content-muted mb-6 uppercase tracking-wider font-semibold">Government-issued document required</Text>
 
             <ListGroup>
               {([
@@ -238,7 +238,7 @@ export default function IdentityVerificationScreen() {
         {step === 'capture' && (
           <View>
             <Text className="text-xl font-bold text-content-primary mb-2">Photograph your {formatDocumentType(docType)}</Text>
-            <Text className="text-xs text-content-faint mb-6 leading-relaxed">
+            <Text className="text-xs text-content-muted mb-6 leading-relaxed">
               Make sure the whole page is in frame and the text is readable.
             </Text>
 
@@ -257,7 +257,7 @@ export default function IdentityVerificationScreen() {
               aspect={[3, 2]}
             />
 
-            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mt-6 mb-2">
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mt-6 mb-2">
               Where was it issued?
             </Text>
             <FilterChips
@@ -286,7 +286,7 @@ export default function IdentityVerificationScreen() {
         {step === 'selfie' && (
           <View>
             <Text className="text-xl font-bold text-content-primary mb-2">Add a selfie</Text>
-            <Text className="text-xs text-content-faint mb-6 leading-relaxed">
+            <Text className="text-xs text-content-muted mb-6 leading-relaxed">
               A reviewer compares it with the photo on your document. Face the camera in good light.
             </Text>
 

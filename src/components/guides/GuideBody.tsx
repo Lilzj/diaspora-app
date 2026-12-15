@@ -51,7 +51,7 @@ export function GuideBody({
 }: GuideBodyProps) {
   if (sections.length === 0) {
     return (
-      <Text className="text-sm text-content-faint italic">
+      <Text className="text-sm text-content-muted italic">
         This guide has no content yet.
       </Text>
     );
@@ -228,14 +228,14 @@ function GuideMediaBlock({ block }: { block: GuideBlockResponse }) {
             accessibilityLabel={isLoading ? 'Loading image' : block.mediaId ? 'Image unavailable' : undefined}
           />
           {!isLoading && !block.mediaId ? (
-            <Text className="text-[11px] text-content-faint mt-1 font-semibold">
+            <Text className="text-[11px] text-content-muted mt-1 font-semibold">
               No image attached
             </Text>
           ) : null}
         </Card>
       )}
       {block.content ? (
-        <Text className="text-[11px] text-content-faint mt-1.5 italic">{block.content}</Text>
+        <Text className="text-[11px] text-content-muted mt-1.5 italic">{block.content}</Text>
       ) : null}
     </View>
   );

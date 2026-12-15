@@ -100,7 +100,7 @@ export default function PrivacySettingsScreen() {
         </Card>
 
         <Card padding="lg" className="mb-5">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">
             What other members can see today
           </Text>
 
@@ -157,7 +157,7 @@ export default function PrivacySettingsScreen() {
           These three are real and reach the server. Everything above is a description of current behaviour, not a setting.
         </Text>
 
-        <Text className="text-[11px] text-content-faint leading-relaxed mb-10 px-1">
+        <Text className="text-[11px] text-content-muted leading-relaxed mb-10 px-1">
           If you need something hidden that you cannot hide here, contact support before posting it. Diaspora would rather tell you what it cannot do than let you find out afterwards.
         </Text>
 

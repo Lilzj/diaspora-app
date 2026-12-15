@@ -55,7 +55,7 @@ export function RatingDisplay({ average, totalReviews, distribution, size = 'sm'
     <View className="flex-row items-center">
       <Icon name="star" size="xs" tone="primary" accessibilityLabel="Rating" style={{ marginRight: 4 }} />
       <Text className="text-sm font-medium text-content-primary">{average.toFixed(1)}</Text>
-      <Text className="text-sm text-content-faint ml-1">({totalReviews})</Text>
+      <Text className="text-sm text-content-muted ml-1">({totalReviews})</Text>
     </View>
   );
 }

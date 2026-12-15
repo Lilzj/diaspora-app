@@ -664,7 +664,7 @@ export function ChartCard({
 
           {shouldNormalise && series.length > 1 ? (
             <Text
-              style={{ color: tokens.color.text.disabled }}
+              style={{ color: tokens.color.text.muted }}
               className="text-[11px] font-semibold mt-2 leading-relaxed"
             >
               Each line is scaled to its own range so the shapes can be compared. The actual

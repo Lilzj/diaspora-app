@@ -144,7 +144,7 @@ export default function CreateSelectorScreen() {
 
               {/* Value proposition to the community */}
               <View className="mt-3.5 pt-2.5 border-t border-faint">
-                <Text className="text-xs text-content-faint font-medium italic leading-relaxed">
+                <Text className="text-xs text-content-muted font-medium italic leading-relaxed">
                   Value: {opt.value}
                 </Text>
               </View>

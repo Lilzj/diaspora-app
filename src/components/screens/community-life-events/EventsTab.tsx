@@ -246,7 +246,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                 </View>
                 <View className="flex-row items-center gap-1">
                   <Icon name="time-outline" size="xs" tone="faint" />
-                  <Text className="text-[11px] font-bold text-content-faint">
+                  <Text className="text-[11px] font-bold text-content-muted">
                     {item.date} · {item.time}
                   </Text>
                 </View>

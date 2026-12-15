@@ -136,7 +136,7 @@ export function ReportContentSheet({
 
         {chosen ? (
           <View className="mt-2">
-            <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-1.5">
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-1.5">
               {needsDescription ? 'What happened (required)' : 'Anything to add (optional)'}
             </Text>
             <Input

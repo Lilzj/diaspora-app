@@ -123,7 +123,7 @@ export default function DeleteAccountScreen() {
               key={`${result.module}-${result.dataSet}-${index}`}
             >
               <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
-              <Text className="text-content-faint text-xs mt-0.5">{moduleLabel(result.module)}</Text>
+              <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(result.module)}</Text>
             </Card>
           ))}
 
@@ -170,7 +170,7 @@ export default function DeleteAccountScreen() {
 
         {preview && (
           <>
-            <Text className="text-content-faint text-xs uppercase tracking-wider px-1 mb-2">
+            <Text className="text-content-muted text-xs uppercase tracking-wider px-1 mb-2">
               What will happen
             </Text>
 
@@ -181,7 +181,7 @@ export default function DeleteAccountScreen() {
                 key={`${result.module}-${result.dataSet}-${index}`}
               >
                 <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
-                <Text className="text-content-faint text-xs mt-0.5">{moduleLabel(result.module)}</Text>
+                <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(result.module)}</Text>
               </Card>
             ))}
 
@@ -196,13 +196,13 @@ export default function DeleteAccountScreen() {
                   erase their data automatically yet. Your account will be closed and anonymised, so
                   nothing there will name you — but ask support if you need it removed outright.
                 </Text>
-                <Text className="text-content-faint text-xs mt-2 leading-5">
+                <Text className="text-content-muted text-xs mt-2 leading-5">
                   {preview.modulesWithoutErasureProvider.join(' · ')}
                 </Text>
               </Card>
             )}
 
-            <Text className="text-content-faint text-xs uppercase tracking-wider px-1 mt-4 mb-2">
+            <Text className="text-content-muted text-xs uppercase tracking-wider px-1 mt-4 mb-2">
               Confirm it is you
             </Text>
 

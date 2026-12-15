@@ -825,7 +825,7 @@ export default function OrgProfileScreen() {
           * and event counts in `statistics`.
           */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5">This organisation</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5">This organisation</Text>
 
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center gap-1">
@@ -857,7 +857,7 @@ export default function OrgProfileScreen() {
               <Text className="text-sm font-bold text-content-primary">
                 {org.statistics?.memberCount ?? 0}
               </Text>
-              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">
+              <Text className="text-[11px] text-content-muted font-bold uppercase tracking-widest">
                 {org.statistics?.memberCount === 1 ? 'Member' : 'Members'}
               </Text>
             </View>
@@ -865,7 +865,7 @@ export default function OrgProfileScreen() {
               <Text className="text-sm font-bold text-content-primary">
                 {org.statistics?.publishedEventCount ?? 0}
               </Text>
-              <Text className="text-[11px] text-content-faint font-bold uppercase tracking-widest">
+              <Text className="text-[11px] text-content-muted font-bold uppercase tracking-widest">
                 Events posted
               </Text>
             </View>
@@ -887,14 +887,14 @@ export default function OrgProfileScreen() {
           {activeTab === 'About' && (
             <View className="gap-5">
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Mission Statement</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Mission Statement</Text>
                 <Text className="text-sm text-content-secondary font-semibold leading-relaxed italic">
                   "{org.mission}"
                 </Text>
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">About Us</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">About Us</Text>
                 <Text className="text-sm text-content-secondary font-semibold leading-relaxed">
                   {org.description}
                 </Text>
@@ -927,7 +927,7 @@ export default function OrgProfileScreen() {
                 */}
               {isEditingHours ? (
                 <View>
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Opening Hours</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Opening Hours</Text>
                   <OperatingHoursEditor
                     hours={operatingHours}
                     isSaving={isSavingHours}
@@ -938,7 +938,7 @@ export default function OrgProfileScreen() {
               ) : operatingHours.length > 0 || canManage ? (
                 <View>
                   <View className="flex-row items-center justify-between mb-3">
-                    <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Opening Hours</Text>
+                    <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Opening Hours</Text>
                     {canManage ? (
                       <TouchableOpacity
                         accessibilityRole="button"
@@ -973,7 +973,7 @@ export default function OrgProfileScreen() {
               {/* Leaders / Organizers */}
               {org.leaders && org.leaders.length > 0 && (
                 <View>
-                  <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">Leadership / Organizers</Text>
+                  <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Leadership / Organizers</Text>
                   <View className="flex-row gap-4">
                     {org.leaders.map((leader, idx) => (
                       <Card padding="sm" className="flex-row items-center flex-1" key={idx}>

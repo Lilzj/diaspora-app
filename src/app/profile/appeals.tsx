@@ -151,7 +151,7 @@ export default function AppealsScreen() {
 
     return (
       <Card variant="inset" className="mt-4">
-        <Text className="text-[11px] font-bold text-content-faint uppercase tracking-wider mb-3">Moderation Queue Progress</Text>
+        <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-3">Moderation Queue Progress</Text>
         
         <View className="flex-row justify-between items-center relative">
           {/* Connector line */}
@@ -167,14 +167,14 @@ export default function AppealsScreen() {
                 <View className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
                   isCurrent ? 'bg-primary-500 border-primary-600' : isCompleted ? 'bg-primary-300 border-primary-400' : 'bg-surface-card border-subtle'
                 }`}>
-                  <Text className={`text-[11px] font-bold ${isCurrent || isCompleted ? 'text-on-primary' : 'text-content-faint'}`}>
+                  <Text className={`text-[11px] font-bold ${isCurrent || isCompleted ? 'text-on-primary' : 'text-content-muted'}`}>
                     {idx + 1}
                   </Text>
                 </View>
                 <Text 
                   numberOfLines={2}
                   className={`text-[11px] font-bold text-center mt-1.5 w-full leading-tight ${
-                    isCurrent ? 'text-content-brand' : isCompleted ? 'text-content-secondary' : 'text-content-faint'
+                    isCurrent ? 'text-content-brand' : isCompleted ? 'text-content-secondary' : 'text-content-muted'
                   }`}
                 >
                   {step.label}
@@ -214,7 +214,7 @@ export default function AppealsScreen() {
           <Card padding="lg" className="mb-6">
             <Text className="text-base font-bold text-content-primary mb-4">File Governance Appeal</Text>
 
-            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
             <FilterChips
               options={[
                 { value: 'Verification' as const, label: 'Residency Verification' },
@@ -244,7 +244,7 @@ export default function AppealsScreen() {
               </Text>
             ) : (
               <>
-                <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Reference ID</Text>
+                <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Reference ID</Text>
                 {/* Both fields carried only a placeholder. The visible label above
                     each is a sibling Text, which a screen reader does not associate
                     with the field — so this form announced two unnamed inputs. It
@@ -261,7 +261,7 @@ export default function AppealsScreen() {
               </>
             )}
 
-            <Text className="text-xs text-content-faint font-bold uppercase tracking-widest mb-2">Justification / Reason</Text>
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Justification / Reason</Text>
             <Input
               testID="appeal-reason"
               value={reason}
@@ -274,7 +274,7 @@ export default function AppealsScreen() {
             />
 
             {/* The server's floor, stated before the member hits it. */}
-            <Text className="text-[11px] text-content-faint font-semibold mb-6">
+            <Text className="text-[11px] text-content-muted font-semibold mb-6">
               {reason.trim().length < APPEAL_REASON_MIN_LENGTH
                 ? `${APPEAL_REASON_MIN_LENGTH - reason.trim().length} more characters needed`
                 : `${reason.trim().length} characters`}
@@ -327,7 +327,7 @@ export default function AppealsScreen() {
                   </View>
                 </View>
 
-                <Text className="text-[11px] text-content-faint font-bold mb-3">
+                <Text className="text-[11px] text-content-muted font-bold mb-3">
                   Filed on {item.createdAt.slice(0, 10)}
                   {item.isCorrectionRequest ? ' · Correction request' : ''}
                   {item.evidenceCount > 0 ? ` · ${item.evidenceCount} evidence items` : ''}

@@ -416,7 +416,7 @@ export default function SwapCreateScreen() {
                 </View>
 
                 <View className="border-t border-faint pt-3 mt-3">
-                  <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest mb-1">Wants in exchange</Text>
+                  <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-1">Wants in exchange</Text>
                   <Text className="text-sm font-bold text-content-strong">{draft.wants.trim()}</Text>
                   {draft.topUp !== 'None' && topUpAmount ? (
                     <Text className="text-xs font-bold text-content-muted mt-1">

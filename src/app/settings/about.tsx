@@ -87,7 +87,7 @@ export default function AboutSettingsScreen() {
           />
         </SettingsGroup>
 
-        <Text className="text-center text-xs text-content-faint mt-8 mb-4">
+        <Text className="text-center text-xs text-content-muted mt-8 mb-4">
           © 2026 Diaspora Platform Ltd. All rights reserved.
         </Text>
       </ScrollEndScrollView>

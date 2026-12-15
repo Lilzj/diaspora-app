@@ -93,7 +93,7 @@ export default function EmbassyDirectoryScreen() {
             className="mb-1"
           />
         ) : (
-          <Text className="text-[11px] text-content-faint font-semibold pb-1">
+          <Text className="text-[11px] text-content-muted font-semibold pb-1">
             Every mission in the directory. Open a country page to narrow it.
           </Text>
         )}
@@ -165,7 +165,7 @@ function EmbassyRow({ embassy }: { embassy: EmbassyResponse }) {
 
       {/* Both codes, always. Neither is derivable from the other and a member
           reading one mission needs to know which question it answers. */}
-      <Text className="text-[11px] font-bold text-content-faint mb-2">
+      <Text className="text-[11px] font-bold text-content-muted mb-2">
         In {embassy.countryCode}
         {embassy.city ? ` · ${embassy.city}` : ''} · Serving {embassy.servesCountryCode}
       </Text>

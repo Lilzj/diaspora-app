@@ -195,7 +195,7 @@ export default function EditUpdateScreen() {
           rows={5}
           error={missing ?? undefined}
         />
-        <Text className="text-xs text-content-faint -mt-2 mb-4 text-right">
+        <Text className="text-xs text-content-muted -mt-2 mb-4 text-right">
           {body.length}/{POST_BODY_MAX_LENGTH}
         </Text>
 
@@ -222,7 +222,7 @@ export default function EditUpdateScreen() {
         />
 
         {post.attachments.length > 0 ? (
-          <Text className="text-xs text-content-faint mb-4">
+          <Text className="text-xs text-content-muted mb-4">
             Photos on this update are kept as they are.
           </Text>
         ) : null}
@@ -235,7 +235,7 @@ export default function EditUpdateScreen() {
           loadingLabel="Saving…"
         />
         {!changed && !isPending ? (
-          <Text className="text-xs text-content-faint mt-2 text-center">No changes yet.</Text>
+          <Text className="text-xs text-content-muted mt-2 text-center">No changes yet.</Text>
         ) : null}
       </ScrollView>
     );

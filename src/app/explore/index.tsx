@@ -107,7 +107,7 @@ export default function ExploreDashboardScreen() {
               <Icon name="search" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-secondary">Features Discovered</Text>
-                <Text className="text-[11px] text-content-faint">
+                <Text className="text-[11px] text-content-muted">
                   {toursCompleted} of {totalTours} walkthroughs finished on this device
                 </Text>
               </View>
@@ -135,7 +135,7 @@ export default function ExploreDashboardScreen() {
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">
             Product Tours
           </Text>
-          <Text className="text-[11px] text-content-faint font-semibold mb-3.5">
+          <Text className="text-[11px] text-content-muted font-semibold mb-3.5">
             Each one walks you through the real screens, highlighting the controls as you go.
           </Text>
 
@@ -156,7 +156,7 @@ export default function ExploreDashboardScreen() {
                     <Text className="text-xs font-bold text-content-primary">
                       {tour.title}
                     </Text>
-                    <Text className="text-[11px] text-content-faint mt-0.5" numberOfLines={1}>
+                    <Text className="text-[11px] text-content-muted mt-0.5" numberOfLines={1}>
                       {tour.description}
                     </Text>
                   </View>

@@ -267,7 +267,7 @@ export default function HomeScreen() {
           <Avatar uri={user?.avatarUrl} name={user?.fullName || 'Member'} size={38} />
           <View className="ml-3">
             {/* Greeting. Without a name it greets no one by name; it used to fall back to a real person's first name. */}
-            <Text className="text-xs text-content-faint font-bold uppercase tracking-wider">
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-wider">
               {user?.fullName ? `Welcome back, ${user.fullName}` : 'Welcome back'}
             </Text>
             {/* Location Switcher Trigger */}
@@ -409,7 +409,7 @@ export default function HomeScreen() {
                     size={40}
                   />
                   <View className="flex-1 ml-3">
-                    <Text className="text-[11px] font-bold text-content-faint uppercase tracking-widest">
+                    <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">
                       Your community
                     </Text>
                     <Text className="text-sm font-bold text-content-strong mt-0.5">
@@ -601,7 +601,7 @@ function FeedSectionRail({
           profile can still cold-start one rail by never having used that part of
           the app. Saying so is what makes the rail's contents explicable. */}
       {section.isColdStart ? (
-        <Text className="mb-2 text-[11px] font-bold text-content-faint uppercase tracking-wider" style={{ paddingHorizontal: gutter }}>
+        <Text className="mb-2 text-[11px] font-bold text-content-muted uppercase tracking-wider" style={{ paddingHorizontal: gutter }}>
           Popular picks
         </Text>
       ) : null}

@@ -30,7 +30,7 @@ export function WizardProgress({ name, step, total }: WizardProgressProps) {
     <Gutter className="bg-surface-card border-b border-faint py-3">
       <View className="flex-row justify-between items-center mb-2">
         <Text
-          className="text-xs font-bold text-content-faint uppercase tracking-widest flex-1 mr-3"
+          className="text-xs font-bold text-content-muted uppercase tracking-widest flex-1 mr-3"
           numberOfLines={1}
         >
           {name}

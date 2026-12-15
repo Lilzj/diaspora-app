@@ -335,7 +335,7 @@ export default function EditGuideScreen() {
                 accessibilityLabel="Current cover photo"
               />
             ) : (
-              <Text className="text-xs text-content-faint">The current cover photo is kept.</Text>
+              <Text className="text-xs text-content-muted">The current cover photo is kept.</Text>
             )}
             <TouchableOpacity
               accessibilityRole="button"
@@ -368,7 +368,7 @@ export default function EditGuideScreen() {
               const label = TEXT_KINDS[block.kind];
               if (!label) {
                 return (
-                  <Text key={block.blockId} className="text-xs text-content-faint mb-4">
+                  <Text key={block.blockId} className="text-xs text-content-muted mb-4">
                     {block.kind} block — kept as it is.
                   </Text>
                 );
@@ -415,7 +415,7 @@ export default function EditGuideScreen() {
             </TouchableOpacity>
           </Card>
         ))}
-        <Text className="text-xs text-content-faint mb-4">
+        <Text className="text-xs text-content-muted mb-4">
           Empty a paragraph to remove it. Pictures, tables and links are kept as they are.
           {base.status === 'Published' ? ' Your changes are visible to readers as soon as you save.' : ''}
         </Text>
@@ -429,7 +429,7 @@ export default function EditGuideScreen() {
           loadingLabel="Saving…"
         />
         {!changed && !isSaving ? (
-          <Text className="text-xs text-content-faint mt-2 text-center">No changes yet.</Text>
+          <Text className="text-xs text-content-muted mt-2 text-center">No changes yet.</Text>
         ) : null}
       </ScrollView>
     );

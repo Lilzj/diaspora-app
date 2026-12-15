@@ -302,7 +302,7 @@ export default function CreatorRevenueScreen() {
 
             {summary ? (
               <Text
-                style={{ color: tokens.color.text.disabled }}
+                style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
               >
                 Totalled {new Date(summary.generatedAt).toLocaleTimeString()}. Your wallet balance is

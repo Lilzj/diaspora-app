@@ -203,7 +203,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           <View className="flex-row justify-between items-center mb-6">
             <View>
               <Text className="text-2xl font-bold text-content-primary tracking-tight">Location Context</Text>
-              <Text className="text-xs font-bold text-content-faint mt-0.5">Where are you looking for services?</Text>
+              <Text className="text-xs font-bold text-content-muted mt-0.5">Where are you looking for services?</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -293,7 +293,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
             {loading ? (
               <View className="flex-1 justify-center items-center">
                 <ActivityIndicator color={palettes.primary[500]} size="large" />
-                <Text className="text-xs font-bold text-content-faint mt-2">Searching places...</Text>
+                <Text className="text-xs font-bold text-content-muted mt-2">Searching places...</Text>
               </View>
             ) : searchQuery.length > 0 ? (
               // Search Results: a handful of suggestions, in one group.
@@ -312,7 +312,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                       ))}
                     </ListGroup>
                     {attribution ? (
-                      <Text className="text-[11px] text-content-faint px-2 pt-2">Powered by {attribution}</Text>
+                      <Text className="text-[11px] text-content-muted px-2 pt-2">Powered by {attribution}</Text>
                     ) : null}
                   </>
                 ) : (
@@ -337,7 +337,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
               // Default lists (Saved & Recents)
               <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
                 {/* Saved Locations */}
-                <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3.5 mt-2">Saved Locations</Text>
+                <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5 mt-2">Saved Locations</Text>
                 
                 {/* ── Kept by the platform since 16 Sep 2026 ──────────────────
                     These rows were an in-memory record with no persistence of
@@ -426,7 +426,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                 {store.recentLocations.length > 0 && (
                   <View className="mt-6">
                     <View className="flex-row items-center justify-between mb-3.5">
-                      <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Recent Searches</Text>
+                      <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Recent Searches</Text>
                       <TouchableOpacity onPress={store.clearRecentLocations} className="p-1">
                         <Text className="text-xs font-bold text-content-secondary">Clear all</Text>
                       </TouchableOpacity>

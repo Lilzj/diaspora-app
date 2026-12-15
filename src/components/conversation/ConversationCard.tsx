@@ -139,7 +139,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
               </View>
             )}
           </View>
-          <Text className={`text-[11px] ml-2 ${hasUnread ? 'text-warning-default font-bold' : 'text-content-faint font-semibold'}`}>
+          <Text className={`text-[11px] ml-2 ${hasUnread ? 'text-warning-default font-bold' : 'text-content-muted font-semibold'}`}>
             {lastMsg ? formatTime(lastMsg.createdAt) : ''}
           </Text>
         </View>

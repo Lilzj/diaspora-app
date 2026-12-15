@@ -174,7 +174,7 @@ export default function RegisterScreen() {
 
           {/* Interactive Terms & Privacy Links */}
           <View className="mt-4">
-            <Text className="text-xs text-content-faint leading-relaxed">
+            <Text className="text-xs text-content-muted leading-relaxed">
               By creating an account, you agree to our{' '}
               <Text onPress={openTerms} className="text-content-link font-semibold underline">
                 Terms of Service

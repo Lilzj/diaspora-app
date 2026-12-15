@@ -97,7 +97,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
           <Icon name="timer-outline" size="xs" tone="primary" style={{ marginRight: 8 }} />
           <View>
             <Text className="text-xs font-bold text-content-strong">Duration</Text>
-            <Text className="text-[11px] text-content-faint">~ 2 - 3 minutes (Highly interactive)</Text>
+            <Text className="text-[11px] text-content-muted">~ 2 - 3 minutes (Highly interactive)</Text>
           </View>
         </View>
 
@@ -105,7 +105,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
           <Icon name="bulb-outline" size="xs" tone="primary" style={{ marginRight: 8 }} />
           <View>
             <Text className="text-xs font-bold text-content-strong">Benefits</Text>
-            <Text className="text-[11px] text-content-faint">Unlocks verifications faster, prevents scams.</Text>
+            <Text className="text-[11px] text-content-muted">Unlocks verifications faster, prevents scams.</Text>
           </View>
         </View>
       </Card>

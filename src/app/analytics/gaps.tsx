@@ -185,7 +185,7 @@ function GapRow({
               {gap.priority}
             </Text>
             <Text
-              style={{ color: tokens.color.text.disabled }}
+              style={{ color: tokens.color.text.muted }}
               className="text-[11px] font-bold uppercase tracking-widest ml-2"
             >
               {gap.coverage === 'partial' ? 'partly covered' : 'nothing behind it'} · {gap.owner}
@@ -208,7 +208,7 @@ function GapRow({
           </Text>
           {gap.missingBackendCapability.map((item) => (
             <View key={item} className="flex-row items-start mb-1">
-              <Text style={{ color: tokens.color.text.disabled }} className="text-[11px] mr-1.5">
+              <Text style={{ color: tokens.color.text.muted }} className="text-[11px] mr-1.5">
                 ·
               </Text>
               <Text

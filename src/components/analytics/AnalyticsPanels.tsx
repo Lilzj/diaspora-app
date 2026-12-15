@@ -188,7 +188,7 @@ export function BreakdownPanel({
         <Text
           accessible
           accessibilityRole="text"
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-bold mt-2"
         >
           {hidden} more not shown
@@ -436,7 +436,7 @@ export function FunnelPanel({
 
             {dropOff !== null && dropOff !== undefined && dropOff > 0.001 ? (
               <Text
-                style={{ color: tokens.color.text.disabled }}
+                style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-bold mt-0.5"
               >
                 {formatPercentage(dropOff, { locale })} stop here
@@ -472,7 +472,7 @@ export function FunnelPanel({
                 {step.label}
               </Text>
               <Text
-                style={{ color: tokens.color.text.disabled }}
+                style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-semibold leading-relaxed"
               >
                 {step.reason}
@@ -496,7 +496,7 @@ export function FunnelPanel({
 
       {funnel.computation === 'client-derived' ? (
         <Text
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold mt-2 leading-relaxed"
         >
           The percentages are worked out on this device from the counts above, rather than being
@@ -625,7 +625,7 @@ export function RetentionGrid({
         <Text
           accessible
           accessibilityRole="text"
-          style={{ color: tokens.color.text.disabled }}
+          style={{ color: tokens.color.text.muted }}
           className="text-[11px] font-semibold mt-3 leading-relaxed"
         >
           Cells marked “—” are periods that have not finished yet, not periods where nobody came
@@ -657,7 +657,7 @@ export function RetentionGrid({
                 {cohort.cohortDate}
               </Text>
               <Text
-                style={{ color: tokens.color.text.disabled }}
+                style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-semibold leading-relaxed"
               >
                 {cohort.reason}
@@ -695,7 +695,7 @@ function RetentionCell({
         }}
         className="h-8 mr-[3px] rounded-md border items-center justify-center"
       >
-        <Text style={{ color: tokens.color.text.disabled }} className="text-[11px] font-bold">
+        <Text style={{ color: tokens.color.text.muted }} className="text-[11px] font-bold">
           —
         </Text>
       </View>

@@ -112,7 +112,7 @@ export default function MyReviewsScreen() {
 
         {/* ── Reviews of your business — this half is live ─────────────── */}
         <View className="border-t border-faint mt-6 pt-6">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-3">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">
             Reviews of your business
           </Text>
 
@@ -146,7 +146,7 @@ export default function MyReviewsScreen() {
                   {Array.from({ length: Math.max(0, Math.min(5, Math.round(review.rating))) }, (_, star) => (
                     <Icon key={star} name="star" size="xs" tone="primary" />
                   ))}
-                  <Text className="text-sm font-bold text-content-faint ml-1">{`${review.rating}/5`}</Text>
+                  <Text className="text-sm font-bold text-content-muted ml-1">{`${review.rating}/5`}</Text>
                 </View>
                 {review.title ? (
                   <Text className="text-sm font-bold text-content-primary mt-1">{review.title}</Text>

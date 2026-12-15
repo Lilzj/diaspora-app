@@ -162,7 +162,7 @@ export default function LandlordProfileScreen() {
           <Text className="text-base font-bold text-content-primary text-center">
             {unreachable ? 'We could not load this landlord' : 'This landlord is not listed'}
           </Text>
-          <Text className="text-xs text-content-faint text-center mt-1.5 leading-relaxed max-w-[260px]">
+          <Text className="text-xs text-content-muted text-center mt-1.5 leading-relaxed max-w-[260px]">
             {unreachable
               ? 'Diaspora could not be reached just now, so we cannot say whether this landlord is still listed. Check your connection and try again.'
               : 'The profile may have been closed. Any homes they listed are no longer shown either.'}
@@ -231,7 +231,7 @@ export default function LandlordProfileScreen() {
               screen this replaced printed "Tenure: undefined Years on Platform"
               and a follower count nothing sends. */}
           {joined ? (
-            <Text className="text-[11px] text-content-faint font-bold uppercase tracking-wider mb-1">
+            <Text className="text-[11px] text-content-muted font-bold uppercase tracking-wider mb-1">
               {joined}
             </Text>
           ) : null}
@@ -256,7 +256,7 @@ export default function LandlordProfileScreen() {
             booked — and an empty row is better than a dead button. */}
         {landlord.ownerUserId || landlord.phoneNumber || landlord.email || landlord.websiteUrl ? (
           <Gutter className="bg-surface-card py-6 mt-3 border-y border-subtle">
-            <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
+            <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">
               Get in touch
             </Text>
             <View className="flex-row flex-wrap gap-3">
@@ -310,7 +310,7 @@ export default function LandlordProfileScreen() {
         ) : null}
 
         <Gutter className="py-6 mb-10 mt-3 bg-surface-card border-y border-subtle">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-4">
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">
             Homes from {landlord.name}
           </Text>
 

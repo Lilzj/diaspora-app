@@ -466,7 +466,7 @@ export function ComparisonCard({
               )
             ) : (
               <Text
-                style={{ color: tokens.color.text.disabled }}
+                style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-bold"
               >
                 —

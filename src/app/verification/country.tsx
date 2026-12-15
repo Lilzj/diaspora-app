@@ -241,7 +241,7 @@ export default function CountryVerificationScreen() {
           and validates the length; the old field took the first two letters of
           whatever was typed, so "United Kingdom" was submitted as `UN`.
         */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Target Country</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Target Country</Text>
         <Input
           value={country ? `${country.flag} ${country.name}` : countryQuery}
           onChangeText={(next) => {
@@ -266,7 +266,7 @@ export default function CountryVerificationScreen() {
               >
                 <Text className="text-base mr-3">{item.flag}</Text>
                 <Text className="text-xs font-bold text-content-secondary">{item.name}</Text>
-                <Text className="text-[11px] text-content-faint ml-auto font-bold">{item.code}</Text>
+                <Text className="text-[11px] text-content-muted ml-auto font-bold">{item.code}</Text>
               </TouchableOpacity>
             ))}
           </Card>
@@ -276,7 +276,7 @@ export default function CountryVerificationScreen() {
 
         {/* Input: Date of Arrival */}
         <View className="flex-row justify-between items-center mb-1">
-          <Text className="text-xs font-bold text-content-faint uppercase tracking-widest">Date of Arrival</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Date of Arrival</Text>
           {calculatedYears !== null && (
             <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded">
               {calculatedYears} years calculated
@@ -291,7 +291,7 @@ export default function CountryVerificationScreen() {
         />
 
         {/* Dropdown Input: Document Type */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Document Type</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Document Type</Text>
         <Card
           className="mb-4 flex-row justify-between items-center"
           onPress={() => setIsDocSelectorOpen(!isDocSelectorOpen)}
@@ -327,7 +327,7 @@ export default function CountryVerificationScreen() {
           the submission carries. It replaces a 1.2-second timer that invented a
           filename and a file size.
         */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Upload Verification File</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Upload Verification File</Text>
         <ImagePickerInput
           label="Verification document"
           value={documentMediaId}
@@ -335,12 +335,12 @@ export default function CountryVerificationScreen() {
           kind="verificationDocument"
           aspect={[3, 2]}
         />
-        <Text className="text-[11px] text-content-faint mt-1 mb-6 font-semibold">
+        <Text className="text-[11px] text-content-muted mt-1 mb-6 font-semibold">
           Photographs up to 5 MB. Make sure your name and the date are readable.
         </Text>
 
         {/* Additional notes */}
-        <Text className="text-xs font-bold text-content-faint uppercase tracking-widest mb-2">Optional Additional Notes</Text>
+        <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Optional Additional Notes</Text>
         <Input
           value={additionalNotes}
           onChangeText={(next) => setAdditionalNotes(next.slice(0, SUPPORTING_NOTES_MAX_LENGTH))}
