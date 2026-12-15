@@ -66,37 +66,37 @@ interface ToastProps extends ToastOptions {
 
 function ToastComponent({ type, title, message, duration = 3000, onPress, onDismiss }: ToastProps) {
   const insets = useSafeAreaInsets();
-  const { tokens, colorScheme } = useTheme();
-  const isDark = colorScheme === 'dark';
+  const { tokens } = useTheme();
 
   const translateY = useSharedValue(-200);
   const opacity = useSharedValue(0);
 
-  // Determine Toast styles based on type
+  // The status tokens in both schemes, as `Notice` draws them. Light used a private
+  // copy of Tailwind's tints (VI-030); its fills were already the tokens' values.
   const typeConfig = {
     success: {
       icon: 'checkmark-circle' as const,
       tone: 'success' as const,
-      bgColor: isDark ? tokens.color.success.surface : '#F0FDF4',
-      borderColor: isDark ? tokens.color.success.default + '40' : '#DCFCE7',
+      bgColor: tokens.color.success.surface,
+      borderColor: tokens.color.success.default + '40',
     },
     error: {
       icon: 'close-circle' as const,
       tone: 'error' as const,
-      bgColor: isDark ? tokens.color.error.surface : '#FEF2F2',
-      borderColor: isDark ? tokens.color.error.default + '40' : '#FEE2E2',
+      bgColor: tokens.color.error.surface,
+      borderColor: tokens.color.error.default + '40',
     },
     warning: {
       icon: 'warning' as const,
       tone: 'warning' as const,
-      bgColor: isDark ? tokens.color.warning.surface : '#FFFBEB',
-      borderColor: isDark ? tokens.color.warning.default + '40' : '#FEF3C7',
+      bgColor: tokens.color.warning.surface,
+      borderColor: tokens.color.warning.default + '40',
     },
     info: {
       icon: 'information-circle' as const,
       tone: 'info' as const,
-      bgColor: isDark ? tokens.color.info.surface : '#EFF6FF',
-      borderColor: isDark ? tokens.color.info.default + '40' : '#DBEAFE',
+      bgColor: tokens.color.info.surface,
+      borderColor: tokens.color.info.default + '40',
     },
   }[type];
 

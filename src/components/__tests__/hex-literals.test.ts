@@ -45,10 +45,6 @@ const ALLOWED: Allowance[] = [
   { path: 'lib/platform/receipt-document.ts', reason: 'Print: a receipt is an HTML document, printed light whatever the app scheme.' },
   { path: 'components/guides/reading-theme.ts', reason: 'Reading themes: fixed pages the reader chose, whatever the scheme.' },
   { path: 'mocks/', reason: 'Fixtures: colours carried by records that stand in for server data.' },
-  {
-    path: 'providers/notification-provider.tsx',
-    reason: 'In-app banner tints with no token yet; Wave 2’s Notice and its tone map replace them.',
-  },
   { path: 'app/(auth)/index.tsx', values: ['#050B18'], reason: 'Illustration: the night sky behind the globe photograph.' },
   {
     path: 'app/community-life/org/[id].tsx',
