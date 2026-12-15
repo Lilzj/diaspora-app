@@ -151,19 +151,28 @@ export function readTextColours(
       .map((match) => match.replace(/[${}\s]/g, ''))
       .some((name) => !declared.has(name) && !imported.has(name));
 
+  /**
+   * `key: value` in a style. A value's own commas stay in it: `rgba(245,147,0,0.08)`
+   * cut at its first comma would lose the alpha that makes it translucent.
+   */
+  const keyValue = (key: string) => new RegExp(`(?<![A-Za-z])${key}\\s*:\\s*((?:[^,}\\n(]|\\([^)\\n]*\\))+)`, 'g');
+
   /** Each value a style gives `key`, resolved on its own: `CATEGORY_COLOR[category]` becomes its hexes. */
   const styleValues = (style: string, key: string) => {
-    const direct = [...style.matchAll(new RegExp(`(?<![A-Za-z])${key}\\s*:\\s*([^,}\\n]+)`, 'g'))].map((match) => match[1]);
+    const direct = [...style.matchAll(keyValue(key))].map((match) => match[1]);
     // A style from a call or a name (`style={chipText(on)}`) is read where it is written.
-    const values = direct.length > 0 || !style ? direct : [...resolve(style).matchAll(new RegExp(`(?<![A-Za-z])${key}\\s*:\\s*([^,}\\n]+)`, 'g'))].map((match) => match[1]);
+    const values = direct.length > 0 || !style ? direct : [...resolve(style).matchAll(keyValue(key))].map((match) => match[1]);
     return values.map((value) => `${key}: ${resolve(value)}`);
   };
 
   /**
-   * A translucent fill shows what is under it, so it is as fixed as that. A black or
+   * A translucent fill shows what is under it, so it is as fixed as that: a class with
+   * an opacity, an eight-digit hex, a hex with an alpha added, or an `rgba()` below 1.
+   * An 8 % amber tint over the page is nearly as dark as the page in dark mode. A black or
    * white scrim is the exception: it is drawn over a photo, usually its sibling.
    */
-  const TRANSLUCENT = /(?<![\w-])bg-(?!black\/|white\/)[\w-]+\/\d+|#[0-9A-Fa-f]{8}\b|\+\s*['"][0-9A-Fa-f]{2}['"]/;
+  const TRANSLUCENT =
+    /(?<![\w-])bg-(?!black\/|white\/)[\w-]+\/\d+|#[0-9A-Fa-f]{8}\b|\+\s*['"][0-9A-Fa-f]{2}['"]|\brgba\(\s*(?!0\s*,\s*0\s*,\s*0\s*,|255\s*,\s*255\s*,\s*255\s*,)[^)]*,\s*0?\.\d+\s*\)/;
 
   const fillOf = (
     element: JsxOpeningLikeElement,
