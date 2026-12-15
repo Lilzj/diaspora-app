@@ -57,9 +57,13 @@ The owner's decision of 14 Dec 2026 (VI-076, VI-072, VI-078):
 ### Focus
 
 - **A field in focus has a 2 px ink edge** (`border-focus`: near-black in light, near-white
-  in dark), 11:1 against its resting `line` edge. It was a 1 px amber edge at 1.98:1, under
+  in dark), 5.3:1 against its resting `edge` (4.3:1 in dark). It was a 1 px amber edge at 1.98:1, under
   the 3:1 a focus indicator needs (VI-082), and amber is reserved. The caret and the text
   selection are ink too, never the system's accent.
+- **A field at rest, and a switch that is off, have the `edge` colour** (`#7E88A3` light,
+  `#6E748C` dark): 3:1 or more on the page, a card and the muted surface, because an empty
+  field is only its edge (WCAG 1.4.11). `line` stays the hairline of cards and dividers,
+  which their words already identify; a disabled field keeps `subtle`.
 
 ### Status
 
@@ -177,6 +181,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `faint-words.test.ts` | A `Text` anywhere is drawn faint (the class, `text.disabled`, a pale palette step or its hex, directly or through a constant), but a disabled part listed with its reason; or muted reads under 4.5:1 on the page, a card or the muted surface, in either scheme. |
 | `dark-maps.test.tsx` | In a dark app the Google map is not given the dark style; a drawn map draws a colour of the other scheme's palette; a dark map colour is light; the dark map's labels read under 4.5:1 on its land; or a map ID appears, which bills every load. |
 | `reading-theme-contrast.test.ts` | A reading theme's words or title read under 4.5:1 on its page, or a theme stops scoping its own scheme to the reader. |
+| `control-edges.test.tsx` | `edge` reads under 3:1 on the page, a card or the muted surface in either scheme, or a field at rest, a search field or a switch that is off draws anything but `edge` (a disabled field draws `subtle`). |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
 
 ## Owner decisions, 8 and 9 Dec 2026
