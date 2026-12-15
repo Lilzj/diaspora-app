@@ -3,11 +3,11 @@
 //
 // The `react-native-maps` implementation of `MapSurface`.
 //
-// ⚠ NOT ACTIVE IN THIS BUILD. `react-native-maps@1.27.2` is in `package.json`
-//   but has no config plugin, no API key and no development build containing
-//   the native module — see MAP-PROVIDER-GAP-001. `resolveMapSurfaceProvider()`
-//   selects the canvas renderer, and this file loads to `null` rather than
-//   crashing the bundle. ⚠
+// Selected when `EXPO_PUBLIC_MAP_PROVIDER` is `native` and the platform's key
+// is set (`config/map-config.ts`), which also has `app.config.js` add the
+// `react-native-maps` plugin with that key. Otherwise `resolveMapSurfaceProvider()`
+// selects the canvas renderer, and where the native module is missing this file
+// loads to `null` rather than crashing the bundle.
 //
 // It is written now, rather than left for later, for a specific reason: it is
 // the proof that the abstraction in `providers/types.ts` is adequate. An
@@ -38,6 +38,8 @@ import type { GeoCoordinate, MapCluster, MapMarker, MapViewport, MarkerCategory 
 import { getMapProviderConfig } from '@/config/map-config';
 import { MAP_PROVIDER_GAPS } from '@/config/map-provider-gaps';
 import { CATEGORY_COLOR } from './canvas-map';
+import { useTheme } from '@/design-system';
+import { DARK_MAP_STYLE } from '../map-palette';
 import { useTracksUntilDrawn } from '@/lib/maps/marker-snapshot';
 import type { MapSurfaceProps, MapSurfaceProvider } from './types';
 import { heatLayerPolygons } from '../heat-shapes';
@@ -129,6 +131,7 @@ export function NativeMapSurface(props: MapSurfaceProps) {
 
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const config = getMapProviderConfig();
+  const { colorScheme, tokens } = useTheme();
 
   const handleRegionChange = useCallback(
     (region: NativeRegion, details?: { isGesture?: boolean }) => {
@@ -163,7 +166,7 @@ export function NativeMapSurface(props: MapSurfaceProps) {
         accessible
         accessibilityLabel="The map could not be loaded on this device. A list of results is available instead."
       >
-        <Text style={{ fontWeight: '700', color: '#4B5563' }}>Map unavailable on this device</Text>
+        <Text style={{ fontWeight: '700', color: tokens.color.text.secondary }}>Map unavailable on this device</Text>
       </View>
     );
   }
@@ -178,7 +181,9 @@ export function NativeMapSurface(props: MapSurfaceProps) {
       // Never add `googleMapId` (cloud styling) here. The mobile Maps SDK is free
       // and unlimited only without a map ID; with one, every load bills against a
       // 10,000-a-month SKU, and the platform's budget is the free tier (27 Sep 2026).
-      customMapStyle={undefined}
+      // Dark mode is a JSON style the device applies, which the free tier allows:
+      // the map stayed light in a dark app (VI-044).
+      customMapStyle={colorScheme === 'dark' ? DARK_MAP_STYLE : undefined}
       initialRegion={initialRegion}
       region={toRegion(viewport)}
       onRegionChange={handleRegionChange}

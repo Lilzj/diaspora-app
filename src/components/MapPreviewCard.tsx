@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import Svg, { Circle, Line, Path, G } from 'react-native-svg';
+import { View, Text, TouchableOpacity } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { PlatformLocation } from '@/store/location';
-import { fixedColours } from '@/design-system';
+import { fixedColours, useTheme } from '@/design-system';
+import { DRAWN_MAP } from '@/lib/maps/map-palette';
 import { DistanceBadge } from './DistanceBadge';
 import { Icon } from './Icon';
 import { Card } from './Card';
@@ -26,6 +27,8 @@ interface MapPreviewCardProps {
 
 export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) {
   const [selectedPin, setSelectedPin] = useState<MapPin | null>(null);
+  // The drawn map follows the scheme: its white roads and pale rings drew a negative of it in dark (VI-044).
+  const ink = DRAWN_MAP[useTheme().colorScheme];
 
   // SVG Dimension Constants
   const width = 320;
@@ -62,15 +65,15 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
         {/* SVG Styled Map Grid */}
         <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} style={{ position: 'absolute' }}>
           {/* Radial grid lines for radius indicator */}
-          <Circle cx={cx} cy={cy} r={35} fill="none" stroke="#DBEAFE" strokeWidth={1} strokeDasharray="3,3" />
-          <Circle cx={cx} cy={cy} r={75} fill="none" stroke="#DBEAFE" strokeWidth={1} strokeDasharray="3,3" />
-          <Circle cx={cx} cy={cy} r={115} fill="none" stroke="#DBEAFE" strokeWidth={1} strokeDasharray="3,3" />
+          <Circle cx={cx} cy={cy} r={35} fill="none" stroke={ink.ring} strokeWidth={1} strokeDasharray="3,3" />
+          <Circle cx={cx} cy={cy} r={75} fill="none" stroke={ink.ring} strokeWidth={1} strokeDasharray="3,3" />
+          <Circle cx={cx} cy={cy} r={115} fill="none" stroke={ink.ring} strokeWidth={1} strokeDasharray="3,3" />
           
           {/* Mock Road/Grid Patterns */}
-          <Path d={`M 0,${cy} L ${width},${cy}`} stroke="#FFF" strokeWidth={5} opacity={0.6} />
-          <Path d={`M ${cx},0 L ${cx},${height}`} stroke="#FFF" strokeWidth={5} opacity={0.6} />
-          <Path d="M 40,0 L 40,240 M 280,0 L 280,240" stroke="#FFF" strokeWidth={3} opacity={0.4} />
-          <Path d="M 0,60 L 320,60 M 0,180 L 320,180" stroke="#FFF" strokeWidth={3} opacity={0.4} />
+          <Path d={`M 0,${cy} L ${width},${cy}`} stroke={ink.road} strokeWidth={5} opacity={0.6} />
+          <Path d={`M ${cx},0 L ${cx},${height}`} stroke={ink.road} strokeWidth={5} opacity={0.6} />
+          <Path d="M 40,0 L 40,240 M 280,0 L 280,240" stroke={ink.road} strokeWidth={3} opacity={0.4} />
+          <Path d="M 0,60 L 320,60 M 0,180 L 320,180" stroke={ink.road} strokeWidth={3} opacity={0.4} />
 
           {/* Center Pulsing GPS Ring */}
           <Circle cx={cx} cy={cy} r={12} fill="#F59300" opacity={0.15} />

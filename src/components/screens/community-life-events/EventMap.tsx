@@ -12,6 +12,8 @@ import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import { Card } from '@/components/Card';
+import { useTheme } from '@/design-system';
+import { DRAWN_MAP } from '@/lib/maps/map-palette';
 
 interface EventMapProps {
   eventSearch: EventSearch;
@@ -21,6 +23,8 @@ interface EventMapProps {
 export function EventMap({ eventSearch, lists }: EventMapProps) {
   const { selectedMapEvent, setSelectedMapEvent } = eventSearch;
   const { eventsList } = lists;
+  // The drawn map follows the scheme: a pale river, white roads and a pale park drew a negative of it in dark (VI-044).
+  const ink = DRAWN_MAP[useTheme().colorScheme];
 
   return (
     <View className="mb-4">
@@ -29,16 +33,16 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
         <View className="absolute inset-0 bg-surface-muted">
           <Svg height="100%" width="100%">
             {/* River */}
-            <Path d="M0,150 Q100,120 200,180 T400,160 L400,240 Q300,220 200,240 T0,200 Z" fill="#A5C9EB" />
+            <Path d="M0,150 Q100,120 200,180 T400,160 L400,240 Q300,220 200,240 T0,200 Z" fill={ink.water} />
             {/* Grid Roads */}
-            <Rect x="50" y="0" width="10" height="340" fill="#FFFFFF" />
-            <Rect x="200" y="0" width="12" height="340" fill="#FFFFFF" />
-            <Rect x="320" y="0" width="8" height="340" fill="#FFFFFF" />
-            <Rect x="0" y="100" width="400" height="10" fill="#FFFFFF" />
-            <Rect x="0" y="260" width="400" height="12" fill="#FFFFFF" />
+            <Rect x="50" y="0" width="10" height="340" fill={ink.road} />
+            <Rect x="200" y="0" width="12" height="340" fill={ink.road} />
+            <Rect x="320" y="0" width="8" height="340" fill={ink.road} />
+            <Rect x="0" y="100" width="400" height="10" fill={ink.road} />
+            <Rect x="0" y="260" width="400" height="12" fill={ink.road} />
             
             {/* Park Block */}
-            <Rect x="75" y="20" width="100" height="60" rx="10" fill="#C5E8C5" />
+            <Rect x="75" y="20" width="100" height="60" rx="10" fill={ink.park} />
             <Text style={{ position: 'absolute', top: 40, left: 95 }} className="text-[11px] font-bold text-content-muted uppercase tracking-widest">Green Park</Text>
           </Svg>
         </View>
