@@ -30,6 +30,7 @@ import {
   Section,
   readableDate,
 } from '@/components/community';
+import { pinnedFooter } from '@/components/community/pinned-footer';
 import { FinancialErrorInline } from '@/components/financial';
 import {
   useOpportunity,
@@ -117,57 +118,56 @@ export default function OpportunityScreen() {
       subtitle={opportunity?.organizationName}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       footer={
-        opportunity ? (
-          <View>
-            {submit.isError ? (
-              <View className="mb-3">
-                <FinancialErrorInline error={submit.error as FinancialError} />
-              </View>
-            ) : null}
-
-            {isApplying ? (
-              <PrimaryButton
-                label="Send application"
-                icon="paper-plane-outline"
-                busy={submit.isPending}
-                disabled={submit.isPending || !why.trim()}
-                accessibilityHint={
-                  why.trim() ? 'Sends your application to the organiser' : 'Tell them why first'
-                }
-                onPress={onSubmit}
-              />
-            ) : showApplyButton ? (
-              <PrimaryButton
-                label="Apply to volunteer"
-                icon="hand-left-outline"
-                disabled={!refusal.allowed}
-                accessibilityHint={refusal.allowed ? 'Opens the application' : refusal.message}
-                onPress={() => {
-                  trackCommunityEvent('community.volunteer_application.started', {
-                    opportunityId: opportunity.opportunityId,
-                    cause: opportunity.cause,
-                  });
-                  setShiftId(opportunity.shifts.find((shift) => !shift.isFull)?.shiftId ?? null);
-                  setIsApplying(true);
-                }}
-              />
-            ) : showWithdraw && opportunity.myApplicationId ? (
-              <SecondaryButton
-                label="Withdraw my application"
-                icon="return-up-back-outline"
-                disabled={withdraw.isPending}
-                onPress={() => {
-                  trackCommunityEvent('community.volunteer_application.withdrawn', {
-                    opportunityId: opportunity.opportunityId,
-                  });
-                  withdraw.mutate(opportunity.myApplicationId as string);
-                }}
-              />
-            ) : opportunity.cannotApplyReason ? (
-              <InlineRefusal icon="information-circle-outline" reason={opportunity.cannotApplyReason} />
-            ) : null}
-          </View>
-        ) : null
+        opportunity
+          ? pinnedFooter(
+              submit.isError ? (
+                <View className="mb-3">
+                  <FinancialErrorInline error={submit.error as FinancialError} />
+                </View>
+              ) : null,
+              isApplying ? (
+                <PrimaryButton
+                  label="Send application"
+                  icon="paper-plane-outline"
+                  busy={submit.isPending}
+                  disabled={submit.isPending || !why.trim()}
+                  accessibilityHint={
+                    why.trim() ? 'Sends your application to the organiser' : 'Tell them why first'
+                  }
+                  onPress={onSubmit}
+                />
+              ) : showApplyButton ? (
+                <PrimaryButton
+                  label="Apply to volunteer"
+                  icon="hand-left-outline"
+                  disabled={!refusal.allowed}
+                  accessibilityHint={refusal.allowed ? 'Opens the application' : refusal.message}
+                  onPress={() => {
+                    trackCommunityEvent('community.volunteer_application.started', {
+                      opportunityId: opportunity.opportunityId,
+                      cause: opportunity.cause,
+                    });
+                    setShiftId(opportunity.shifts.find((shift) => !shift.isFull)?.shiftId ?? null);
+                    setIsApplying(true);
+                  }}
+                />
+              ) : showWithdraw && opportunity.myApplicationId ? (
+                <SecondaryButton
+                  label="Withdraw my application"
+                  icon="return-up-back-outline"
+                  disabled={withdraw.isPending}
+                  onPress={() => {
+                    trackCommunityEvent('community.volunteer_application.withdrawn', {
+                      opportunityId: opportunity.opportunityId,
+                    });
+                    withdraw.mutate(opportunity.myApplicationId as string);
+                  }}
+                />
+              ) : opportunity.cannotApplyReason ? (
+                <InlineRefusal icon="information-circle-outline" reason={opportunity.cannotApplyReason} />
+              ) : null
+            )
+          : null
       }
     >
       {!opportunity ? (

@@ -38,6 +38,7 @@ import {
   Section,
   readableDate,
 } from '@/components/community';
+import { pinnedFooter } from '@/components/community/pinned-footer';
 import { AmountDisplay, FinancialErrorInline } from '@/components/financial';
 import {
   useCancelMembership,
@@ -175,44 +176,43 @@ export default function MembershipManageScreen() {
       subtitle={membership?.organizationName}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch }}
       footer={
-        membership ? (
-          <View>
-            {checkout.isError ? (
-              <View className="mb-3">
-                <FinancialErrorInline error={checkout.error as FinancialError} />
-              </View>
-            ) : null}
-
-            {showPay ? (
-              <PrimaryButton
-                label={membership.status === 'PaymentFailed' ? 'Try the payment again' : 'Pay and activate'}
-                icon="card-outline"
-                busy={checkout.isPending}
-                disabled={checkout.isPending || !payRefusal.allowed}
-                accessibilityHint={
-                  payRefusal.allowed
-                    ? 'Takes payment through your Diaspora wallet'
-                    : payRefusal.message
-                }
-                onPress={onPay}
-              />
-            ) : showRenew ? (
-              <PrimaryButton
-                label="Renew membership"
-                icon="refresh-outline"
-                busy={renew.isPending}
-                disabled={renew.isPending}
-                onPress={() => {
-                  trackCommunityEvent('community.membership.renewal.started', {
-                    organizationId: membership.organizationId,
-                    tierId: membership.tierId,
-                  });
-                  renew.mutate(membership.membershipId);
-                }}
-              />
-            ) : null}
-          </View>
-        ) : null
+        membership
+          ? pinnedFooter(
+              checkout.isError ? (
+                <View className="mb-3">
+                  <FinancialErrorInline error={checkout.error as FinancialError} />
+                </View>
+              ) : null,
+              showPay ? (
+                <PrimaryButton
+                  label={membership.status === 'PaymentFailed' ? 'Try the payment again' : 'Pay and activate'}
+                  icon="card-outline"
+                  busy={checkout.isPending}
+                  disabled={checkout.isPending || !payRefusal.allowed}
+                  accessibilityHint={
+                    payRefusal.allowed
+                      ? 'Takes payment through your Diaspora wallet'
+                      : payRefusal.message
+                  }
+                  onPress={onPay}
+                />
+              ) : showRenew ? (
+                <PrimaryButton
+                  label="Renew membership"
+                  icon="refresh-outline"
+                  busy={renew.isPending}
+                  disabled={renew.isPending}
+                  onPress={() => {
+                    trackCommunityEvent('community.membership.renewal.started', {
+                      organizationId: membership.organizationId,
+                      tierId: membership.tierId,
+                    });
+                    renew.mutate(membership.membershipId);
+                  }}
+                />
+              ) : null
+            )
+          : null
       }
     >
       {!membership ? (

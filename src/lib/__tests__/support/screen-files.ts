@@ -33,6 +33,11 @@ export function filesUnder(root: string): string[] {
   return found;
 }
 
+/** A file's source, read the way the sweeps read it. */
+export function sourceOf(file: string): string {
+  return fs.readFileSync(file, 'utf8');
+}
+
 /** Every file a screen is made of: the routes, and the parts of the composed screens. */
 export function screenFiles(): string[] {
   return [...filesUnder(APP_ROOT), ...filesUnder(SCREEN_PARTS_ROOT)];
