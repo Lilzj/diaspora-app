@@ -51,6 +51,7 @@ import {
   SimulationResult,
 } from '@/components/automation';
 import { anyReachesOtherPeople } from '@/lib/automation/actions';
+import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { AutomationError } from '@/lib/automation/errors';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -125,6 +126,20 @@ export default function AutomationDetailScreen() {
         automationId: automation.id,
         status: 'ACTIVE',
       });
+    } catch (cause) {
+      setActionError(cause instanceof AutomationError ? cause : null);
+    }
+  }, [automation, mutations]);
+
+  // The run opens straight away: it is the answer to "what did that do?", and
+  // the run page says it in full where the three-row list below cannot.
+  const handleRunNow = useCallback(async () => {
+    if (!automation) return;
+    setActionError(null);
+
+    try {
+      const run = await mutations.runNow.mutateAsync(automation.id);
+      router.push(`/automation/run/${run.id}?automationId=${automation.id}` as never);
     } catch (cause) {
       setActionError(cause instanceof AutomationError ? cause : null);
     }
@@ -253,6 +268,22 @@ export default function AutomationDetailScreen() {
                 : undefined
             }
           />
+
+          {/* "I run it myself" (16 Dec 2026): the only way such an automation
+              ever runs, so it sits where its runs are listed. Only while it is
+              on: a paused automation offers "Turn on" as its one primary
+              action, and this one would be refused. */}
+          {automation.status === 'ACTIVE' && triggerDefinition(automation.trigger.key)?.delivery === 'manual' ? (
+            <View className="mb-3">
+              <Button
+                label="Run it now"
+                accessibilityHint="Runs it once, now. It does what it says under Then."
+                variant="primary"
+                isLoading={mutations.runNow.isPending}
+                onPress={handleRunNow}
+              />
+            </View>
+          ) : null}
 
           {/* Not "never run". In this build nothing runs, and a bare "never
               run" would read as a fault rather than as the platform's
