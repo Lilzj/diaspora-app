@@ -17,6 +17,7 @@ import { isPaymentSettled, isPaymentSuccessful } from '@/lib/domain/community-st
 import { useAuthStore } from '@/store/auth';
 import type {
   MembershipDiscoveryParams,
+  SaveMembershipProgrammeRequest,
   SubmitMembershipApplicationRequest,
 } from '@/types/community-advanced';
 import {
@@ -69,6 +70,28 @@ export function useMembershipProgramme(organizationId: string | undefined) {
     isSimulated: false,
     isEnabled: true,
   };
+}
+
+/**
+ * Opens or rewrites an organisation's membership programme.
+ *
+ * The answer is the saved programme, so it replaces the cached one; the tier
+ * list, discovery and the hub are refetched because each shows the programme
+ * from its own query.
+ */
+export function useSaveMembershipProgramme() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...mutationOptions,
+    mutationFn: (request: SaveMembershipProgrammeRequest) => b18.saveMembershipProgramme(request),
+    onSuccess: (programme) => {
+      queryClient.setQueryData(communityProgrammeKeys.programme(programme.organizationId), programme);
+      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.tiers(programme.organizationId) });
+      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.membershipDiscoveryAll() });
+      void queryClient.invalidateQueries({ queryKey: communityGapKeys.hubAll() });
+    },
+  });
 }
 
 /**
