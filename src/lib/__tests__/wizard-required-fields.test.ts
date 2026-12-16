@@ -205,7 +205,9 @@ const CONVERTED: {
       'Town or city',
       'Address line',
       'Monthly rent',
-      'Phone number',
+      // Only when the landlord chose to show a way to reach them (16 Dec 2026):
+      // with "Diaspora messages only" nothing is shown, and the server needs none.
+      'Phone number or email',
       'Cover image',
     ],
   },
