@@ -242,6 +242,14 @@ describe('SMS is spent only where it earns its cost', () => {
   });
 
   it('but sign-in does not', () => {
-    expect(LOGIN).not.toMatch(/otp/i);
+    // Sign-in sends no code. It may hand a member to the code screen, and only
+    // one whose phone was never confirmed (16 Dec 2026): their first text failed
+    // at sign-up. That is phone verification, the one time a text proves
+    // something, and the member asks for the code there themselves.
+    expect(LOGIN).not.toMatch(/sendOtp|resendOtp|resend-otp|otp\/(start|sign-in)|verifyPhone/i);
+    expect(LOGIN.match(/\/\(auth\)\/otp/g) ?? []).toHaveLength(1);
+    expect(LOGIN).toMatch(
+      /if \(cause instanceof PhoneNotConfirmedError\) \{\s*router\.push\(\{ pathname: '\/\(auth\)\/otp'/
+    );
   });
 });

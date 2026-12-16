@@ -154,6 +154,56 @@ function problemDetail(payload: unknown): string | undefined {
   return undefined;
 }
 
+/**
+ * `Identity.Otp.DeliveryFailed`: the server answered, and the text carrying the
+ * code did not go (16 Dec 2026). Compared without case: the casing of a code is
+ * the server's, and the meaning is not.
+ */
+const CODE_NOT_SENT = 'identity.otp.deliveryfailed';
+
+function isCodeNotSent(payload: unknown): boolean {
+  return problemCode(payload)?.toLowerCase() === CODE_NOT_SENT;
+}
+
+/**
+ * The account was created, and its first code could not be sent (16 Dec 2026).
+ *
+ * `RegisterUserCommandHandler` keeps the account when the text fails, "so the
+ * member can request a code from the resend endpoint without re-entering
+ * everything", and answers 503 `Identity.Otp.DeliveryFailed`. The app read that
+ * as "Diaspora could not be reached" and left the details in place, so the
+ * member's retry registered again and was refused: "An account already exists
+ * for this phone number". This is not an error to retry. The caller goes on to
+ * the code screen, which offers to send the code.
+ */
+export class RegistrationCodeNotSentError extends Error {
+  constructor() {
+    super('Your account was created, but the code could not be sent.');
+    this.name = 'RegistrationCodeNotSentError';
+  }
+}
+
+/**
+ * `Identity.User.PhoneNotConfirmed`: the password is right, and the account's phone was
+ * never confirmed because its first code was never sent (16 Dec 2026). Answered only once
+ * the password is proved.
+ */
+const PHONE_NOT_CONFIRMED = 'identity.user.phonenotconfirmed';
+
+/**
+ * Signing in found an account whose sign-up stopped before the phone was confirmed.
+ *
+ * Not a wrong password, and nothing for support to do: the member confirms the phone
+ * (`resend-otp`, then `verify-phone`), which also signs them in. Registering again is
+ * refused, because the account exists, so before 16 Dec 2026 this member had no way on.
+ */
+export class PhoneNotConfirmedError extends Error {
+  constructor() {
+    super('Confirm your phone number to finish signing up.');
+    this.name = 'PhoneNotConfirmedError';
+  }
+}
+
 function attemptsRemaining(payload: unknown): number | undefined {
   if (!payload || typeof payload !== 'object') return undefined;
   const value = (payload as { attemptsRemaining?: unknown }).attemptsRemaining;
@@ -180,6 +230,17 @@ function toAuthError(
     const status = cause.response.status;
     const payload = cause.response.data;
     const detail = problemDetail(payload);
+
+    // The server answered: it is the text that did not go. "Diaspora could not
+    // be reached", which a 503 otherwise reads as, says the opposite.
+    if (isCodeNotSent(payload)) {
+      throw integrationError('ProviderUnavailable', {
+        provider: PROVIDER,
+        capability: CAPABILITY,
+        message: 'Diaspora could not send the code by text.',
+        hint: 'Nothing is lost. Try sending it again in a few minutes.',
+      });
+    }
 
     if (status === 429) {
       throw integrationError('RateLimited', {
@@ -300,6 +361,10 @@ export async function register(body: RegisterRequestBody): Promise<RegistrationR
     );
     return unwrap(response.data, 'Registration');
   } catch (cause) {
+    // Only the body is read, so no axios check is needed: anything without one is not this.
+    if (isCodeNotSent((cause as { response?: { data?: unknown } } | null)?.response?.data)) {
+      throw new RegistrationCodeNotSentError();
+    }
     return toAuthError(cause, { anonymous: true, mutating: true });
   }
 }
@@ -389,6 +454,10 @@ export async function loginWithPassword(
     );
     return assertSession(unwrap(response.data, 'Sign-in'));
   } catch (cause) {
+    const code = problemCode((cause as { response?: { data?: unknown } } | null)?.response?.data);
+    if (code?.toLowerCase() === PHONE_NOT_CONFIRMED) {
+      throw new PhoneNotConfirmedError();
+    }
     return toAuthError(cause, { anonymous: true, mutating: false });
   }
 }

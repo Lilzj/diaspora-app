@@ -6,7 +6,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { loginWithPassword } from '@/lib/api/auth-api';
+import { loginWithPassword, PhoneNotConfirmedError } from '@/lib/api/auth-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
@@ -125,6 +125,14 @@ export default function LoginScreen() {
         router.replace('/access-gateway');
       }
     } catch (cause) {
+      // The account exists and its phone was never confirmed: its first text failed at
+      // sign-up (16 Dec 2026). The code screen asks for the number and sends a code;
+      // confirming it signs the member in. Registering again would be refused.
+      if (cause instanceof PhoneNotConfirmedError) {
+        router.push({ pathname: '/(auth)/otp', params: { purpose: 'register', codeNotSent: '1' } });
+        return;
+      }
+
       // Signing in is paused: count down from the server's `Retry-After`.
       if (
         isIntegrationError(cause) &&

@@ -37,6 +37,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Notice } from '@/components/Notice';
+import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { useAuthStore } from '@/store/auth';
@@ -69,12 +71,26 @@ export default function OtpScreen() {
     expiresAt,
     attemptsRemaining,
     resendAvailableInSeconds,
+    codeNotSent,
   } = useLocalSearchParams<{
-    phone: string;
+    /** Absent when the member came from sign-in: then this screen asks for it. */
+    phone?: string;
     expiresAt?: string;
     attemptsRemaining?: string;
     resendAvailableInSeconds?: string;
+    /** '1' when the account was created and its first text failed (16 Dec 2026). */
+    codeNotSent?: string;
   }>();
+
+  // Whether a code has gone to the phone at all. Not, after a failed first text:
+  // then the screen says so and offers to send it now, with no countdown.
+  const [codeSent, setCodeSent] = useState(codeNotSent !== '1');
+
+  // The number the code goes to. Sign-in knows an email and a password, not the phone,
+  // so a member sent here from sign-in types the number they signed up with.
+  const askForPhone = !phone;
+  const [phoneNumber, setPhoneNumber] = useState(phone ?? '');
+  const number = phoneNumber.replace(/\s+/g, '');
 
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   // The box being typed into wears the focus edge, as every field does (VI-082).
@@ -99,7 +115,9 @@ export default function OtpScreen() {
         }
       : null
   );
-  const [secondsLeft, setSecondsLeft] = useState(() => Number(resendAvailableInSeconds) || 60);
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    codeNotSent === '1' ? 0 : Number(resendAvailableInSeconds) || 60
+  );
 
   const inputs = useRef<(React.ComponentRef<typeof TextInput> | null)[]>([]);
   const adoptSession = useAuthStore((s) => s.adoptSession);
@@ -124,8 +142,8 @@ export default function OtpScreen() {
         setError('Please enter the full code');
         return;
       }
-      if (!phone) {
-        setError('We do not have a phone number to verify.');
+      if (!number) {
+        setError('Enter the phone number you signed up with.');
         return;
       }
 
@@ -134,7 +152,7 @@ export default function OtpScreen() {
       setHint(null);
 
       try {
-        const result = await verifyPhone({ phoneNumber: phone, code });
+        const result = await verifyPhone({ phoneNumber: number, code });
 
         trackIntegrationEvent('verification.otp.succeeded', { provider: 'sms.platform' });
 
@@ -185,7 +203,7 @@ export default function OtpScreen() {
     // every render. It closes over animated values and `router`, none of which
     // vary per render, so the omission costs nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [otp, phone, adoptSession]
+    [otp, number, adoptSession]
   );
 
   // Auto-submit when all six boxes are filled. Safe now that nothing fills them
@@ -259,7 +277,11 @@ export default function OtpScreen() {
   };
 
   const handleResend = async () => {
-    if (secondsLeft > 0 || !phone) return;
+    if (secondsLeft > 0) return;
+    if (!number) {
+      setError('Enter the phone number you signed up with.');
+      return;
+    }
 
     setOtp(Array(OTP_LENGTH).fill(''));
     setError('');
@@ -268,8 +290,9 @@ export default function OtpScreen() {
 
     try {
       // `POST /auth/resend-otp`, which returns the server's real budget.
-      const next = await sendOtp({ phoneNumber: phone, purpose: 'verify' });
+      const next = await sendOtp({ phoneNumber: number, purpose: 'verify' });
       setChallenge(next);
+      setCodeSent(true);
       setSecondsLeft(next.cooldownSeconds);
       trackIntegrationEvent('verification.otp.requested', { provider: 'sms.platform' });
     } catch (cause) {
@@ -288,7 +311,13 @@ export default function OtpScreen() {
       <ScreenHeader
         variant="large"
         title="Enter verification code"
-        subtitle={`We sent a 6-digit code to ${phone ?? 'your phone'}`}
+        subtitle={
+          codeSent
+            ? `We sent a 6-digit code to ${number || 'your phone'}`
+            : askForPhone
+              ? 'Your account is created. Now confirm your phone.'
+              : `Your account is created. Now confirm ${number}.`
+        }
       />
 
       {isSuccess ? (
@@ -311,6 +340,30 @@ export default function OtpScreen() {
            screen had no scroll container at all — so Verify and Resend were
            simply behind the keyboard with no way to reach either. */
         <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 20 }}>
+          {!codeSent && askForPhone ? (
+            <View className="mb-5">
+              <Notice tone="info" title="Confirm your phone to finish signing up">
+                Your account is created, but its phone number was never confirmed. Enter the number
+                you signed up with, with its country code, and send the code.
+              </Notice>
+              <Input
+                className="mt-4"
+                label="The phone number you signed up with"
+                placeholder="+230 5 123 4567"
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                value={phoneNumber}
+                onChangeText={setPhoneNumber}
+              />
+            </View>
+          ) : !codeSent ? (
+            <View className="mb-5">
+              <Notice tone="warning" title="The code was not sent">
+                Diaspora could not send the text with your code. Your account is safe. Send the code
+                below; it can take a minute to arrive.
+              </Notice>
+            </View>
+          ) : null}
           <View className="flex-row justify-between mb-6">
             {otp.map((digit, index) => (
               <TextInput
@@ -358,7 +411,10 @@ export default function OtpScreen() {
           <Button label="Verify" isLoading={isLoading} onPress={() => void handleVerify()} className="mt-2" />
 
           <View className="flex-row items-center justify-center mt-8">
-            <Text className="text-content-muted text-sm font-medium">Didn't receive the code? </Text>
+            {/* Not before a code has gone: "didn't receive it" beside "Send the code" asks about nothing. */}
+            {codeSent ? (
+              <Text className="text-content-muted text-sm font-medium">Didn't receive the code? </Text>
+            ) : null}
             <Button
               variant="ghost"
               size="sm"
@@ -368,12 +424,18 @@ export default function OtpScreen() {
                   ? `Resend in ${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(
                       secondsLeft % 60
                     ).padStart(2, '0')}`
-                  : 'Resend Code'
+                  : codeSent
+                    ? 'Resend Code'
+                    : 'Send the code'
               }
               onPress={() => void handleResend()}
               disabled={secondsLeft > 0}
               accessibilityLabel={
-                secondsLeft > 0 ? `Resend available in ${secondsLeft} seconds` : 'Resend code'
+                secondsLeft > 0
+                  ? `Resend available in ${secondsLeft} seconds`
+                  : codeSent
+                    ? 'Resend code'
+                    : 'Send the code'
               }
             />
           </View>
