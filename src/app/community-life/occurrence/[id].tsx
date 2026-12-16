@@ -27,6 +27,7 @@ import {
   Section,
   readableDate,
 } from '@/components/community';
+import { pinnedFooter } from '@/components/community/pinned-footer';
 import { FinancialErrorInline } from '@/components/financial';
 import {
   useCancelRegistration,
@@ -114,60 +115,59 @@ export default function OccurrenceScreen() {
       subtitle={occurrence?.title}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
       footer={
-        occurrence && !isPast ? (
-          <View>
-            {register.isError ? (
-              <View className="mb-3">
-                <FinancialErrorInline error={register.error as FinancialError} />
-              </View>
-            ) : null}
-
-            {isCancelled ? (
-              <InlineRefusal
-                icon="close-circle-outline"
-                reason={occurrence.cancellationReason ?? 'This date has been cancelled.'}
-              />
-            ) : showRegister ? (
-              <PrimaryButton
-                label={occurrence.isFull ? 'Join the waiting list' : 'Register for this date'}
-                icon={occurrence.isFull ? 'list-outline' : 'checkmark-circle-outline'}
-                busy={register.isPending}
-                disabled={register.isPending || !refusal.allowed}
-                accessibilityHint={
-                  refusal.allowed
-                    ? occurrence.isFull
-                      ? 'This date is full — you will be told if a place opens up'
-                      : 'Holds you a place'
-                    : refusal.message
-                }
-                onPress={() => {
-                  trackCommunityEvent('community.event.registered', {
-                    occurrenceId: occurrence.occurrenceId,
-                    seriesId: occurrence.seriesId,
-                  });
-                  register.mutate({ occurrenceId: occurrence.occurrenceId });
-                }}
-              />
-            ) : showCancelRegistration && registration ? (
-              <SecondaryButton
-                label={
-                  registrationStatus === 'Waitlisted'
-                    ? 'Leave the waiting list'
-                    : 'Cancel my registration'
-                }
-                icon="close-outline"
-                disabled={cancelRegistration.isPending}
-                onPress={() => {
-                  trackCommunityEvent('community.event.registration.cancelled', {
-                    occurrenceId: occurrence.occurrenceId,
-                    seriesId: occurrence.seriesId,
-                  });
-                  cancelRegistration.mutate(registration.registrationId);
-                }}
-              />
-            ) : null}
-          </View>
-        ) : null
+        occurrence && !isPast
+          ? pinnedFooter(
+              register.isError ? (
+                <View className="mb-3">
+                  <FinancialErrorInline error={register.error as FinancialError} />
+                </View>
+              ) : null,
+              isCancelled ? (
+                <InlineRefusal
+                  icon="close-circle-outline"
+                  reason={occurrence.cancellationReason ?? 'This date has been cancelled.'}
+                />
+              ) : showRegister ? (
+                <PrimaryButton
+                  label={occurrence.isFull ? 'Join the waiting list' : 'Register for this date'}
+                  icon={occurrence.isFull ? 'list-outline' : 'checkmark-circle-outline'}
+                  busy={register.isPending}
+                  disabled={register.isPending || !refusal.allowed}
+                  accessibilityHint={
+                    refusal.allowed
+                      ? occurrence.isFull
+                        ? 'This date is full — you will be told if a place opens up'
+                        : 'Holds you a place'
+                      : refusal.message
+                  }
+                  onPress={() => {
+                    trackCommunityEvent('community.event.registered', {
+                      occurrenceId: occurrence.occurrenceId,
+                      seriesId: occurrence.seriesId,
+                    });
+                    register.mutate({ occurrenceId: occurrence.occurrenceId });
+                  }}
+                />
+              ) : showCancelRegistration && registration ? (
+                <SecondaryButton
+                  label={
+                    registrationStatus === 'Waitlisted'
+                      ? 'Leave the waiting list'
+                      : 'Cancel my registration'
+                  }
+                  icon="close-outline"
+                  disabled={cancelRegistration.isPending}
+                  onPress={() => {
+                    trackCommunityEvent('community.event.registration.cancelled', {
+                      occurrenceId: occurrence.occurrenceId,
+                      seriesId: occurrence.seriesId,
+                    });
+                    cancelRegistration.mutate(registration.registrationId);
+                  }}
+                />
+              ) : null
+            )
+          : null
       }
     >
       {!occurrence ? (
