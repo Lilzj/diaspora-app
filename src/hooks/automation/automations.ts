@@ -255,11 +255,47 @@ export function useAutomationMutations(scope: AutomationScope) {
     },
   });
 
+  /**
+   * Runs a manual automation once, now (`POST /automations/{id}/run`).
+   *
+   * Until 16 Dec 2026 nothing called this. "I run it myself" is the trigger the
+   * catalogue calls the one a member can rely on, and an automation built on it
+   * had no way to be run: its page offered Test and Pause only. The server
+   * refuses any other trigger with `automation.not_manually_runnable`.
+   *
+   * One key per press, kept across a retry of that press, so a double tap or a
+   * retry after a timeout reaches the server as the same run (it namespaces the
+   * key `manual:{key}`). Released once the run is recorded, so the next press
+   * is a new run; an indeterminate failure keeps it, as creation does.
+   */
+  const runNow = useMutation({
+    mutationFn: async (automationId: string) => {
+      if (isOffline) throw offlineError('Running an automation');
+
+      const operation = { operation: 'automation', subject: `run:${automationId}` };
+      const idempotencyKey = await acquireIdempotencyKey(operation);
+
+      try {
+        const run = await automationApi.runAutomationManually(automationId, idempotencyKey);
+        await releaseIdempotencyKey(operation);
+        return run;
+      } catch (cause) {
+        const error = toAutomationError(cause, { mutating: true });
+        if (error.isTerminal && !error.isIndeterminate) {
+          await releaseIdempotencyKey(operation);
+        }
+        throw error;
+      }
+    },
+    onSuccess: invalidate,
+  });
+
   return {
     create,
     update,
     setStatus,
     remove,
+    runNow,
     isOffline,
   };
 }
