@@ -265,6 +265,57 @@ export interface SubmitMembershipApplicationRequest {
   idempotencyKey?: string;
 }
 
+/** One benefit as the programme write sends it. An `id` keeps an existing benefit. */
+export interface MembershipBenefitInput {
+  id?: string | null;
+  title: string;
+  description?: string | null;
+  icon?: string | null;
+  isActive: boolean;
+}
+
+/** One requirement as the programme write sends it. An `id` keeps an existing requirement. */
+export interface MembershipRequirementInput {
+  id?: string | null;
+  label: string;
+  description?: string | null;
+  kind: MembershipRequirement['kind'];
+  actionRoute?: string | null;
+}
+
+/**
+ * One tier as the programme write sends it (`MembershipTierRequest`).
+ *
+ * A `tierId` keeps the tier and its members: the server replaces the tier list
+ * wholesale, so a tier sent without its id is a new one and the old one is
+ * removed — which the server refuses while it has members.
+ */
+export interface MembershipTierInput {
+  tierId?: string | null;
+  name: string;
+  description?: string | null;
+  /** Absent for a free tier. Never zero: the absence is the meaning. */
+  priceAmount?: number | null;
+  /** Required with a price; checked against the currency catalogue. */
+  currency?: string | null;
+  billingPeriod: BillingPeriod;
+  capacity?: number | null;
+  isRecommended: boolean;
+  sortOrder: number;
+  benefits: MembershipBenefitInput[];
+  requirements: MembershipRequirementInput[];
+}
+
+/** `PUT /communities/{organizationId}/membership`: opens or rewrites a programme. */
+export interface SaveMembershipProgrammeRequest {
+  organizationId: string;
+  summary: string;
+  visibility: MembershipVisibility;
+  isOpen: boolean;
+  requiresApproval: boolean;
+  tiers: MembershipTierInput[];
+}
+
 /** §7's discovery filters. */
 export interface MembershipDiscoveryParams {
   query?: string;

@@ -147,6 +147,7 @@ import type {
   PollVotingType,
   RecurringDonation,
   RecurringDonationStatus,
+  SaveMembershipProgrammeRequest,
   TimeSeriesPoint,
   VolunteerApplicant,
   VolunteerApplication,
@@ -211,6 +212,8 @@ export const communityProgrammeKeys = {
     ['community-programme', 'membership', 'tiers', organizationId] as const,
   membershipDiscovery: (fingerprint: string) =>
     ['community-programme', 'membership', 'discover', fingerprint] as const,
+  /** Every discovery page, whatever its filters: what a saved programme invalidates. */
+  membershipDiscoveryAll: () => ['community-programme', 'membership', 'discover'] as const,
   myMemberships: () => ['community-programme', 'membership', 'me'] as const,
   membership: (id: string) => ['community-programme', 'membership', id] as const,
   organizationMembers: (organizationId: string, state?: string) =>
@@ -1395,6 +1398,41 @@ export async function fetchMembershipTiers(organizationId: string): Promise<Memb
     `${ROOT}/${encodeURIComponent(organizationId)}/membership/tiers`
   );
   return (wire ?? []).map(toTier);
+}
+
+/**
+ * `PUT /communities/{organizationId}/membership` — MembershipEndpoints.cs:197.
+ *
+ * Opens a programme, or rewrites one. Role-gated (`ManageTiers` on the
+ * organisation), and the server answers 403 rather than filtering.
+ *
+ * **The tier list is replaced wholesale** (`SaveMembershipProgramme.cs`): a
+ * tier sent without its `tierId` is new, and a tier left out is removed — which
+ * the server refuses while that tier has members. The same goes for benefits
+ * and requirements by `id`. No idempotency key: sending the same programme
+ * twice writes the same programme twice.
+ *
+ * Until 16 Dec 2026 nothing in the app called this, so no organisation could
+ * open a programme and every membership screen had nothing to show.
+ *
+ * Its own straight-line request rather than `write`: the response-drift sweep
+ * types a body read through `unwrapEnvelope<T>` but not through `write`'s
+ * three-way call, so every `write` counts as a read nobody checks. This one is
+ * checked against the published `MembershipProgrammeResponse`.
+ */
+export async function saveMembershipProgramme(
+  request: SaveMembershipProgrammeRequest
+): Promise<MembershipProgramme> {
+  const { organizationId, ...body } = request;
+  try {
+    const response = await apiClient.put<unknown>(
+      `${ROOT}/${encodeURIComponent(organizationId)}/membership`,
+      body
+    );
+    return toProgramme(unwrapEnvelope<ProgrammeWire>(response.data) as ProgrammeWire);
+  } catch (cause) {
+    throw toFinancialError(cause, 'mutating');
+  }
 }
 
 /**

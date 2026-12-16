@@ -96,6 +96,16 @@ export default function OrganizationDashboardScreen() {
       allowed: capabilities.canManageMembers,
     },
     {
+      // Until 16 Dec 2026 nothing in the app could open a programme, so no
+      // organisation took members through Diaspora at all.
+      key: 'membership',
+      label: 'Membership programme',
+      hint: 'Tiers, prices and who can join',
+      icon: 'card-outline',
+      route: `/community-life/membership/setup?organizationId=${id}`,
+      allowed: capabilities.canManageTiers,
+    },
+    {
       key: 'events',
       label: 'Events',
       hint: 'Series, occurrences and attendees',

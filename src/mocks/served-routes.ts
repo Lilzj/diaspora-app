@@ -210,6 +210,7 @@ export const SERVED_ROUTES: readonly (readonly ['get' | 'post' | 'put' | 'patch'
   ['get', '/communities/organizations/me'],
   ['post', '/communities/ownership-offers/{transferId}/decision'],
   ['get', '/communities/ownership-offers/mine'],
+  ['get', '/communities/pending'],
   ['get', '/communities/polls'],
   ['post', '/communities/polls'],
   ['get', '/communities/polls/{pollId}'],
