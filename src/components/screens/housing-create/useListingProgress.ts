@@ -26,7 +26,7 @@ export function useListingProgress(
   const { cityName, addressLine } = location;
   const { rent } = pricing;
   const { coverPhoto } = photos;
-  const { contactPhone } = contact;
+  const { contactPhone, contactEmail, publishContact } = contact;
   const { propertyType } = catalogue;
 
   /**
@@ -65,7 +65,16 @@ export function useListingProgress(
       { label: 'Address line', filled: !!addressLine.trim() },
     ],
     [{ label: 'Monthly rent', filled: !!rent.trim() }],
-    [{ label: 'Phone number', filled: !!contactPhone.trim() }],
+    // A way to reach the landlord is asked for only when they chose to show one
+    // (16 Dec 2026). With "Diaspora messages only" members reach them in the app,
+    // the number would be kept private, and the server opens a landlord profile
+    // with no contact at all (`LandlordContact.Create` takes none). Every
+    // first-time landlord was stopped here for a number nobody would see. The
+    // marketplace wizard asks for one only when calls are offered, for the same
+    // reason.
+    publishContact
+      ? [{ label: 'Phone number or email', filled: !!contactPhone.trim() || !!contactEmail.trim() }]
+      : [],
     [],
     [{ label: 'Cover image', filled: !!coverPhoto }],
   ];
