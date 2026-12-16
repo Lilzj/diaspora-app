@@ -33,7 +33,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
-import { register } from '@/lib/api/auth-api';
+import { register, RegistrationCodeNotSentError } from '@/lib/api/auth-api';
 import { clearRegistrationDraft, getRegistrationDraft } from '@/lib/platform/registration-draft';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
@@ -129,6 +129,19 @@ export default function EnableLocationScreen() {
         },
       });
     } catch (cause) {
+      // The account exists; only the text with its code failed (16 Dec 2026).
+      // The details are cleared as on success, because sending them again is
+      // refused ("An account already exists for this phone number"), and the
+      // code screen offers to send the code.
+      if (cause instanceof RegistrationCodeNotSentError) {
+        clearRegistrationDraft();
+        router.replace({
+          pathname: '/(auth)/otp',
+          params: { phone: params.phone, purpose: 'register', codeNotSent: '1' },
+        });
+        return;
+      }
+
       setError(
         isIntegrationError(cause)
           ? { message: cause.message, hint: cause.hint ?? null }
