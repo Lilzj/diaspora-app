@@ -189,6 +189,12 @@ export default function ConversationScreen() {
     setActionSheetVisible(true);
   }, []);
 
+  // A message that did not go, sent again under the id it was first sent with,
+  // so a first try that did reach the server is not posted twice.
+  const handleRetry = useCallback((message: Message) => {
+    if (message.localId) void ConversationHub.retrySend(id, message.localId);
+  }, [id]);
+
   const jumpToMessage = useCallback((messageId: string) => {
     const index = convMessages.findIndex((m) => m.messageId === messageId);
     if (index >= 0) void listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
@@ -199,8 +205,8 @@ export default function ConversationScreen() {
   const renderMessage = useCallback(({ item, index }: ListRenderItemInfo<Message>) => (
     <ThreadMessage message={item} previous={index > 0 ? convMessages[index - 1] : undefined}
       currentUserId={currentUserId} participants={conversation?.participants}
-      onLongPress={handleLongPress} onReplyPress={jumpToMessage} />
-  ), [convMessages, currentUserId, conversation?.participants, handleLongPress, jumpToMessage]);
+      onLongPress={handleLongPress} onReplyPress={jumpToMessage} onRetry={handleRetry} />
+  ), [convMessages, currentUserId, conversation?.participants, handleLongPress, jumpToMessage, handleRetry]);
 
   const handleReply = useCallback(() => {
     if (!selectedMessage) return;
@@ -634,31 +640,19 @@ export default function ConversationScreen() {
       <AttachmentPicker
         visible={attachmentPickerVisible}
         onClose={() => setAttachmentPickerVisible(false)}
-        onImageSelected={() => {
+        onPhotosSelected={(photos) => {
           setAttachmentPickerVisible(false);
-          /* FBL-007. This read `type: 'success'`, "Image Selected", "Image will
-           * be sent in the full release." The member had just granted camera or
-           * photo-library access and taken or chosen a picture; the handler
-           * discarded it and showed them green. A success alert announced an
-           * action that did not happen, which is the one thing the audit's
-           * unimplemented-functionality taxonomy treats as a defect regardless
-           * of intent.
+          /* Sent (16 Dec 2026). This said "Not sent: photos cannot be sent in a
+           * message yet", which was true: nothing let the person a photo was
+           * sent to read it, and nothing kept it past the next day's sweep. The
+           * server now does both, and each photo appears at once and then goes.
+           * One that fails says so on its own bubble, and a tap sends it again.
            *
-           * "in the full release" was false twice. The picture was not going to
-           * be sent later, and the capability it blamed as missing is not
-           * missing from the server: `SendMessageRequest.attachment` carries
-           * `mediaAssetId`, thumbnail, mime type, size, dimensions and caption,
-           * and the deployment serves GET /conversations/{id}/media. What is
-           * absent is this client's upload-then-send wiring, which is a feature
-           * and not a sentence — so until it exists the member is told plainly,
-           * the way this screen's own document and location branches already do.
-           *
-           * The rule that keeps it plain is in capability-claims.test.ts. */
-          showAlert({
-            type: 'info',
-            title: 'Not sent',
-            message: 'Photos cannot be sent in a message yet. Nothing was added to this conversation.',
-          });
+           * Before that it read "Image Selected" in green over a photo it threw
+           * away (FBL-007); the rule against that is capability-claims.test.ts. */
+          void ConversationHub.sendPhotos(id, photos, replyTo?.messageId);
+          setReplyTo(undefined);
+          setTimeout(scrollToBottom, 100);
         }}
       />
 

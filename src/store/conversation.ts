@@ -19,6 +19,8 @@ import type {
   MuteDuration,
   MessageStatus,
   MessageDeliveryReceipt,
+  MessageType,
+  MessageAttachment,
 } from '@/types/conversation';
 
 // ---------------------------------------------------------------------------
@@ -109,10 +111,19 @@ interface ConversationState {
       /** The member sending it. A pending bubble carries their real id, never a fixture's. */
       senderId: string;
       senderName: string;
+      /** A photo, with the file on this phone as its address until it is sent. Text when absent. */
+      type?: MessageType;
+      attachment?: MessageAttachment;
     }
   ) => void;
   confirmOptimisticMessage: (localId: string, confirmed: Message) => void;
   failOptimisticMessage: (localId: string) => void;
+  /**
+   * Changes a message this device is still sending: back to "sending" when it is
+   * tried again, or the media id its photo was given, so a second try does not
+   * upload the same photo twice. Nothing happens to a message the server has.
+   */
+  reviseOptimisticMessage: (localId: string, revise: (message: ThreadMessage) => ThreadMessage) => void;
   updateMessageStatus: (
     conversationId: string,
     messageId: string,
@@ -401,7 +412,7 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
     });
   },
 
-  addOptimisticMessage: (conversationId, { text, replyToMessageId, localId, senderId, senderName }) => {
+  addOptimisticMessage: (conversationId, { text, replyToMessageId, localId, senderId, senderName, type, attachment }) => {
     set((state) => {
       const existing = state.messages[conversationId] || [];
 
@@ -413,8 +424,9 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
           conversationId,
           senderId,
           senderName,
-          type: 'text',
+          type: type ?? 'text',
           text,
+          attachment,
           delivery: { status: 'sending' },
           createdAt: new Date().toISOString(),
           localId,
@@ -474,6 +486,18 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
           m.localId === localId
             ? { ...m, delivery: { ...m.delivery, status: 'failed' as MessageStatus } }
             : m
+        );
+      }
+      return { messages: allMessages };
+    });
+  },
+
+  reviseOptimisticMessage: (localId, revise) => {
+    set((state) => {
+      const allMessages = { ...state.messages };
+      for (const convId of Object.keys(allMessages)) {
+        allMessages[convId] = allMessages[convId].map((m) =>
+          m.localId === localId && m.isOptimistic ? revise(m) : m
         );
       }
       return { messages: allMessages };
