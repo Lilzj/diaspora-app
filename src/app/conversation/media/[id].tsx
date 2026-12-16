@@ -4,12 +4,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList } from 'react-native';
-import { Image } from 'expo-image';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon, type IconName } from '@/components/Icon';
 import { Tabs } from '@/components/Tabs';
 import { useLocalSearchParams } from 'expo-router';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
+import { ChatPhoto } from '@/components/conversation/ChatPhoto';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ListEmpty, ListState } from '@/components/ListState';
 import type { ConversationMediaGallery } from '@/types/conversation';
@@ -91,7 +91,8 @@ export default function ConversationMediaScreen() {
             numColumns={3}
             renderItem={({ item }) => (
               <View style={{ flex: 1/3, aspectRatio: 1, padding: 1 }}>
-                <Image source={{ uri: item.url }} style={{ flex: 1 }} contentFit="cover" />
+                {/* Signed for the reader: a chat photo is private to the conversation. */}
+                <ChatPhoto attachment={item} style={{ flex: 1 }} showLabel={false} />
               </View>
             )}
             ListEmptyComponent={<ListEmpty icon="image-outline" title="No photos yet" />}

@@ -12,7 +12,12 @@ import { Sheet } from '@/components/overlays/AppModal';
 interface Props {
   visible: boolean;
   onClose: () => void;
-  onImageSelected: (uri: string) => void;
+  /**
+   * Every photo taken or chosen, whole: its size and type travel with it to the
+   * upload. It handed over the first photo's address alone, so a member who
+   * chose five sent at most one.
+   */
+  onPhotosSelected: (photos: ImagePicker.ImagePickerAsset[]) => void;
   onDocumentSelected?: (name: string, size: number) => void;
   onVoiceNote?: () => void;
 }
@@ -24,7 +29,7 @@ const OPTIONS: { key: string; icon: IconName; label: string; sublabel: string }[
   { key: 'location', icon: 'location-outline', label: 'Location', sublabel: 'Share your location' },
 ];
 
-export function AttachmentPicker({ visible, onClose, onImageSelected, onDocumentSelected }: Props) {
+export function AttachmentPicker({ visible, onClose, onPhotosSelected, onDocumentSelected }: Props) {
   const { showAlert } = useNotification();
   const handleOption = async (key: string) => {
     onClose();
@@ -42,7 +47,7 @@ export function AttachmentPicker({ visible, onClose, onImageSelected, onDocument
         allowsEditing: true,
       });
       if (!result.canceled && result.assets[0]) {
-        onImageSelected(result.assets[0].uri);
+        onPhotosSelected([result.assets[0]]);
       }
     } else if (key === 'gallery') {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -56,8 +61,8 @@ export function AttachmentPicker({ visible, onClose, onImageSelected, onDocument
         allowsMultipleSelection: true,
         selectionLimit: 5,
       });
-      if (!result.canceled && result.assets[0]) {
-        onImageSelected(result.assets[0].uri);
+      if (!result.canceled && result.assets.length > 0) {
+        onPhotosSelected(result.assets);
       }
     } else if (key === 'document') {
       // Mock document selection — expo-document-picker not installed

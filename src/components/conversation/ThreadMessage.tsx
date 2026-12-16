@@ -49,6 +49,8 @@ interface ThreadMessageProps {
   onLongPress: (message: Message) => void;
   /** Jump to the message a reply quotes. */
   onReplyPress: (messageId: string) => void;
+  /** Send a message that did not go, again. */
+  onRetry?: (message: Message) => void;
 }
 
 export function ThreadMessage({
@@ -58,6 +60,7 @@ export function ThreadMessage({
   participants,
   onLongPress,
   onReplyPress,
+  onRetry,
 }: ThreadMessageProps) {
   const isCurrentUser = isOwnMessage(message, currentUserId);
   // An avatar heads each run of messages from the same person.
@@ -80,6 +83,7 @@ export function ThreadMessage({
         showAvatar={showAvatar}
         onLongPress={onLongPress}
         onReplyPress={onReplyPress}
+        onRetry={onRetry}
       />
     </View>
   );

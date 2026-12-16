@@ -166,25 +166,31 @@ describe('nothing is announced as done that was not done', () => {
   });
 });
 
-describe('the conversation screen does not announce a photo it discards', () => {
+describe('the conversation screen sends a photo it is given, and announces nothing about it', () => {
+  // It said "Image will be sent in the full release" in green over a photo it
+  // threw away (FBL-007), then "Not sent: photos cannot be sent in a message
+  // yet", which was true until the server let the other person read a chat
+  // photo (16 Dec 2026). The photo now appears in the thread and goes; a photo
+  // that fails says so on its own bubble. `conversation-photo-send.test.ts`
+  // holds the sending itself.
   const SCREEN = join(SCREENS, 'conversation', '[id].tsx');
   const source = visibleCopy(SCREEN);
 
-  it('still handles a chosen image', () => {
+  it('still handles the chosen photos', () => {
     // If the picker stops being wired at all this suite is guarding nothing and
     // should be re-read rather than left running green.
-    expect(source).toContain('onImageSelected');
+    expect(source).toContain('onPhotosSelected');
   });
 
-  it('tells the member the photo was not sent', () => {
-    expect(source).toContain('Not sent');
+  it('hands them to the hub to send', () => {
+    expect(source).toMatch(/onPhotosSelected=\{\(photos\) => \{[^}]*ConversationHub\.sendPhotos\(id, photos/);
+  });
+
+  it('no longer says a photo cannot be sent', () => {
+    expect(source).not.toContain('Photos cannot be sent');
   });
 
   it('does not promise a later release', () => {
-    // The original copy blamed a capability the server already has:
-    // `SendMessageRequest.attachment` carries a `mediaAssetId`, and the
-    // deployment serves GET /conversations/{id}/media. What is missing is this
-    // client's upload-then-send wiring.
     expect(source).not.toMatch(NOT_HAPPENED);
   });
 });

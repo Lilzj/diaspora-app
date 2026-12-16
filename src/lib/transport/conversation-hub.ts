@@ -31,11 +31,18 @@ import { usePresenceStore } from '@/store/presence';
 import { useTypingStore } from '@/store/typing';
 import { showAlertOutsideReact } from '@/providers/notification-provider';
 import { mediaImageUrl } from '@/lib/platform/media-url';
+import { guessMimeType, uploadDirect } from '@/lib/api/media-api';
+import { newIdempotencyKey } from '@/lib/domain/idempotency';
+import { isDeviceFile } from '@/lib/domain/chat-photo';
 import type {
   BlockedUser,
   Conversation,
   ConversationMediaGallery,
+  ImageAttachment,
+  Message,
   MessageAttachment,
+  MessageType,
+  ThreadMessage,
   OpenConversationParams,
   ConversationContextSnapshot,
   MuteDuration,
@@ -61,6 +68,90 @@ function withResolvedAddresses<T extends MessageAttachment>(items: T[] | undefin
     thumbnailUrl:
       item.thumbnailUrl ?? mediaImageUrl(item.thumbnailMediaId, 'thumbnail') ?? undefined,
   }));
+}
+
+/** What a pending message says, before the device stamps it with its sender. */
+interface HeldContent {
+  text?: string;
+  replyToMessageId?: string;
+  type?: MessageType;
+  attachment?: MessageAttachment;
+}
+
+/** A photo to send, as the camera and the image picker hand it over. */
+export interface ChatPhotoFile {
+  uri: string;
+  mimeType?: string | null;
+  fileSize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+
+/**
+ * The id a device gives a message it sends. The server keeps the first message
+ * it sees under each one and answers a repeat with that message, so a send tried
+ * again after a dropped connection can never post twice.
+ *
+ * Was `local-${Date.now()}`. Several photos chosen at once are queued in the
+ * same millisecond, and two sends under one id would be one message.
+ */
+function newLocalId(): string {
+  return `local-${newIdempotencyKey()}`;
+}
+
+/** A message this device is still sending, or null once the server has it. */
+function heldMessage(conversationId: string, localId: string): ThreadMessage | null {
+  const thread = useConversationStore.getState().messages[conversationId] ?? [];
+
+  return thread.find((message) => message.localId === localId && message.isOptimistic) ?? null;
+}
+
+/**
+ * A pending photo, uploaded. Once only: the media id is written back onto the
+ * pending message, so trying again after a failed send reuses the upload rather
+ * than sending the same bytes a second time.
+ *
+ * Uploaded with no owner. The server makes the message its owner when the
+ * message is sent (`ConversationMediaClaimer`), which is also what lets the
+ * other people in the conversation read it.
+ */
+async function uploadedPhoto(localId: string, photo: ImageAttachment): Promise<ImageAttachment> {
+  if (photo.mediaAssetId) return photo;
+
+  const uri = photo.url ?? '';
+  const name = uri.split('/').pop()?.split('?')[0] || 'photo.jpg';
+  const asset = await uploadDirect(
+    { uri, name, mimeType: photo.mimeType || guessMimeType(name), sizeBytes: photo.sizeBytes ?? null },
+    { kind: 'image' }
+  );
+
+  const uploaded: ImageAttachment = {
+    ...photo,
+    mediaAssetId: asset.mediaId,
+    mimeType: asset.contentType || photo.mimeType,
+    sizeBytes: asset.sizeBytes || photo.sizeBytes,
+    // The upload shrinks a large photo, so its own size is the one to record.
+    width: asset.metadata?.width ?? photo.width,
+    height: asset.metadata?.height ?? photo.height,
+    uploadState: 'completed',
+  };
+
+  useConversationStore.getState().reviseOptimisticMessage(localId, (message) => ({ ...message, attachment: uploaded }));
+
+  return uploaded;
+}
+
+/**
+ * The sent message, still drawn from the file the sender chose. The server
+ * gives no address for a photo (`MessageAttachmentResponse.Url` is null), and
+ * the file is on this phone already: swapping it for a signed link would show
+ * the sender a loading panel over a photo they had just been looking at.
+ */
+function withDeviceCopy(confirmed: Message, deviceUri: string | undefined): Message {
+  const attachment = confirmed.attachment;
+  if (attachment?.type !== 'image' || attachment.url || !isDeviceFile(deviceUri)) return confirmed;
+
+  return { ...confirmed, attachment: { ...attachment, url: deviceUri } };
 }
 
 // ---------------------------------------------------------------------------
@@ -331,36 +422,124 @@ class ConversationHubService {
     text: string,
     replyToMessageId?: string
   ): Promise<void> {
-    const store = useConversationStore.getState();
-    const localId = `local-${Date.now()}`;
+    const localId = newLocalId();
+    this.hold(conversationId, localId, { text, replyToMessageId });
+    await this.deliver(conversationId, localId);
+  }
 
-    // Optimistic update, under the member's own identity: the conversation's
-    // `isCurrentUser` participant, or the signed-in account before it is loaded.
+  /**
+   * Sends photos, one message each, in the order they were chosen (16 Dec 2026).
+   *
+   * Every photo appears in the thread at once, drawn from the file on this
+   * phone, and then each is uploaded and sent in turn. A reply quotes the first.
+   * One that fails says so on its own bubble, and a tap sends it again.
+   */
+  async sendPhotos(
+    conversationId: string,
+    photos: readonly ChatPhotoFile[],
+    replyToMessageId?: string
+  ): Promise<void> {
+    const localIds = photos.map((photo, index) => {
+      const localId = newLocalId();
+      this.hold(conversationId, localId, {
+        replyToMessageId: index === 0 ? replyToMessageId : undefined,
+        type: 'image',
+        attachment: {
+          attachmentId: newIdempotencyKey(),
+          type: 'image',
+          uploadState: 'uploading',
+          url: photo.uri,
+          mimeType: photo.mimeType ?? undefined,
+          sizeBytes: photo.fileSize ?? undefined,
+          width: photo.width ?? undefined,
+          height: photo.height ?? undefined,
+          createdAt: new Date().toISOString(),
+        },
+      });
+      return localId;
+    });
+
+    // In turn rather than at once: the order they arrive in is the order they were chosen.
+    for (const localId of localIds) {
+      await this.deliver(conversationId, localId);
+    }
+  }
+
+  /**
+   * Sends a message that did not go, again, under the id it was first sent
+   * with. If the first try reached the server after all, the server answers
+   * with that message rather than posting a second one.
+   */
+  async retrySend(conversationId: string, localId: string): Promise<void> {
+    const held = heldMessage(conversationId, localId);
+    if (held?.delivery.status !== 'failed') return;
+
+    useConversationStore.getState().reviseOptimisticMessage(localId, (message) => ({
+      ...message,
+      delivery: { ...message.delivery, status: 'sending' },
+    }));
+    await this.deliver(conversationId, localId);
+  }
+
+  /**
+   * A pending message in the thread, under the member's own identity: the
+   * conversation's `isCurrentUser` participant, or the signed-in account before
+   * it is loaded.
+   */
+  private hold(
+    conversationId: string,
+    localId: string,
+    content: HeldContent
+  ): void {
+    const store = useConversationStore.getState();
     const member = useAuthStore.getState().user;
     const conversation = store.conversations.find((c) => c.conversationId === conversationId);
+
     store.addOptimisticMessage(conversationId, {
-      text,
-      replyToMessageId,
+      ...content,
       localId,
       senderId: currentUserIdIn(conversation, member?.userId) ?? '',
       senderName: member?.fullName?.trim() ?? '',
     });
+  }
+
+  /** Uploads a pending message's photo if it has one, then sends the message. */
+  private async deliver(conversationId: string, localId: string): Promise<void> {
+    const held = heldMessage(conversationId, localId);
+    if (!held) return;
 
     try {
+      const photo = held.attachment?.type === 'image' ? await uploadedPhoto(localId, held.attachment) : undefined;
+
       const res = await apiClient.post(`/conversations/${conversationId}/messages`, {
         conversationId,
-        text,
-        replyToMessageId,
+        text: held.text,
+        replyToMessageId: held.replyTo?.messageId,
         localId,
+        ...(photo
+          ? {
+              type: 'image',
+              // The device's own address is not sent: it means nothing anywhere else.
+              attachment: {
+                attachmentId: photo.attachmentId,
+                type: 'image',
+                mediaAssetId: photo.mediaAssetId,
+                mimeType: photo.mimeType,
+                sizeBytes: photo.sizeBytes,
+                width: photo.width,
+                height: photo.height,
+              },
+            }
+          : {}),
       });
-      const confirmed = res.data.data;
-      store.confirmOptimisticMessage(localId, confirmed);
+      const confirmed = withDeviceCopy(res.data.data, held.attachment?.url);
+      useConversationStore.getState().confirmOptimisticMessage(localId, confirmed);
 
       // Simulate delivery progression
       const client = getRealtimeClient();
       client.simulateDeliveryProgression(conversationId, confirmed.messageId, confirmed.senderId);
     } catch {
-      store.failOptimisticMessage(localId);
+      useConversationStore.getState().failOptimisticMessage(localId);
     }
   }
 
@@ -536,6 +715,11 @@ class ConversationHubService {
    * and it is exactly the knowledge the audit says leaks when a screen owns its
    * own request: the route, the envelope *and* the assumption that the server
    * hands back an address. The address is resolved here, once, at the boundary.
+   *
+   * **Except for photos (16 Dec 2026).** "Reachable through `MediaAssetId`" was
+   * true of the anonymous address only for something public. A chat photo is
+   * private to the conversation, so that address refused it and every cell drew
+   * an empty box again. Photos keep the identifier and the screen signs it.
    */
   async media(conversationId: string): Promise<ConversationMediaGallery> {
     const response = await apiClient.get<{ data?: Partial<ConversationMediaGallery> }>(
@@ -545,7 +729,10 @@ class ConversationHubService {
     const gallery = response.data?.data;
 
     return {
-      images: withResolvedAddresses(gallery?.images),
+      // Not resolved to the anonymous address: a chat photo is private to the
+      // conversation, and that address answers "not found" for it. The gallery
+      // signs each one for the reader (`ChatPhoto`, 16 Dec 2026).
+      images: Array.isArray(gallery?.images) ? gallery.images : [],
       documents: withResolvedAddresses(gallery?.documents),
       voice: withResolvedAddresses(gallery?.voice),
     };

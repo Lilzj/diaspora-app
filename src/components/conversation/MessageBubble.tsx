@@ -10,6 +10,8 @@ import { Image } from 'expo-image';
 import { Icon } from '@/components/Icon';
 import { ReadReceipt } from './ReadReceipt';
 import { ReplyBubble } from './ReplyBubble';
+import { ChatPhoto } from './ChatPhoto';
+import { CHAT_PHOTO_WIDTH, chatPhotoHeight } from '@/lib/domain/chat-photo';
 import { initialsOf } from '@/lib/domain/conversation-identity';
 import type { Message } from '@/types/conversation';
 import { useThemeTokens } from '@/design-system';
@@ -25,6 +27,11 @@ interface Props {
   onLongPress?: (message: Message) => void;
   onReplyPress?: (messageId: string) => void;
   onImagePress?: (url: string) => void;
+  /**
+   * Sends a message that did not go again. Without it a failed message says only
+   * that it was not sent: it used to say "Tap to retry" with nothing listening.
+   */
+  onRetry?: (message: Message) => void;
 }
 
 function formatMessageTime(iso: string): string {
@@ -48,7 +55,7 @@ function formatVoiceDuration(secs: number): string {
  */
 const VOICE_TRACK = Array.from({ length: 20 }, (_, index) => `bar-${index}`);
 
-export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLongPress, onReplyPress, onImagePress }: Props) {
+export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLongPress, onReplyPress, onImagePress, onRetry }: Props) {
   // Which voice note is playing, not whether one is: the thread is a FlashList
   // (FARCH-004), which hands this bubble the next message as one scrolls away,
   // and a flag would have carried "playing" onto a voice note nobody pressed.
@@ -57,6 +64,7 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   const tokens = useThemeTokens();
   // Every row spans the thread; its side inset is the screen gutter.
   const gutter = useScreenGutter();
+  const retryable = message.delivery.status === 'failed' && Boolean(onRetry);
 
   // System messages
   if (message.type === 'system') {
@@ -97,6 +105,8 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
   return (
     <Pressable
       onLongPress={() => !message.isDeleted && onLongPress?.(message)}
+      onPress={retryable ? () => onRetry?.(message) : undefined}
+      accessibilityHint={retryable ? 'Sends this message again' : undefined}
       className={`flex-row items-end mb-1 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
       style={{ paddingHorizontal: gutter }}
     >
@@ -142,13 +152,20 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
 
           {/* IMAGE */}
           {!message.isDeleted && message.type === 'image' && message.attachment?.type === 'image' && (
-            <TouchableOpacity onPress={() => onImagePress?.(message.attachment?.url || '')} activeOpacity={0.9}>
-              <Image
-                source={{ uri: message.attachment.url }}
-                // Blank, rather than another message's photograph, while a recycled row loads this one.
-                recyclingKey={message.attachment.url}
-                style={{ width: 220, height: 170 }}
-                contentFit="cover"
+            <TouchableOpacity
+              onPress={() => onImagePress?.(message.attachment?.url || '')}
+              disabled={!onImagePress}
+              activeOpacity={0.9}
+            >
+              {/* Private to the conversation, so drawn from a signed link or from the sender's own
+                  file, never from the anonymous media address (chat-photo.ts). */}
+              <ChatPhoto
+                attachment={message.attachment}
+                style={{
+                  width: CHAT_PHOTO_WIDTH,
+                  height: chatPhotoHeight(message.attachment.width, message.attachment.height),
+                }}
+                testID={`chat-photo-${message.messageId}`}
               />
               {message.text && (
                 <Text className="px-3 py-2" style={{ color: textColor, fontSize: 14 }}>{message.text}</Text>
@@ -240,7 +257,9 @@ export function MessageBubble({ message, isCurrentUser, showAvatar = true, onLon
           <Text className="text-[11px] text-content-muted font-semibold mt-1 text-right">Sending...</Text>
         )}
         {message.delivery.status === 'failed' && (
-          <Text className="text-[11px] text-error-default font-bold mt-1 text-right">Failed to send. Tap to retry.</Text>
+          <Text className="text-[11px] text-error-default font-bold mt-1 text-right">
+            {retryable ? 'Not sent. Tap to try again.' : 'Not sent.'}
+          </Text>
         )}
       </View>
     </Pressable>
