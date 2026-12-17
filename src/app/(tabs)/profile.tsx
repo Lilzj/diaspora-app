@@ -13,9 +13,11 @@ import { useExploreStore } from '@/store/explore';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
+import { useNotification } from '@/providers/notification-provider';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuthStore();
+  const { showAlert } = useNotification();
 
   /**
    * Whether the platform actually considers this member verified.
@@ -46,17 +48,34 @@ export default function ProfileScreen() {
     <View className="flex-1 bg-surface-background">
       {/* Remediation Wave A: `signOut` now invalidates the server session
           before it clears the local one, so it is awaited. Navigating first
-          would unmount this screen mid-request. */}
+          would unmount this screen mid-request.
+
+          It asks first (VI-039, owner's decision 17 Dec 2026). One tap at the
+          top of the screen signed the member out, and signing back in takes
+          the email and the password. Logging out loses nothing, so the answer
+          is the dialog's one amber action, not a red one. */}
       <ScreenHeader
         variant="large"
         title="My Profile"
         showBack={false}
         textAction={{
           label: 'Log out',
-          onPress: async () => {
-            await signOut();
-            router.replace('/(auth)/login');
-          },
+          onPress: () =>
+            showAlert({
+              type: 'question',
+              title: 'Log out of Diaspora?',
+              message: 'You will need your email and password to sign in again.',
+              buttons: [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Log out',
+                  onPress: async () => {
+                    await signOut();
+                    router.replace('/(auth)/login');
+                  },
+                },
+              ],
+            }),
         }}
       />
 
