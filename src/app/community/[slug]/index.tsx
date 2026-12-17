@@ -25,7 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -67,6 +67,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import type { IconName } from '@/components/Icon';
+import { CommunitySectionHeading } from '@/components/community-directory/CommunitySectionHeading';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
@@ -455,7 +456,7 @@ export default function CommunityProfileScreen() {
 
         {/* Statistics preview */}
         <Gutter className="mt-5">
-          <SectionHeading
+          <CommunitySectionHeading
             title="This community in numbers"
             actionLabel="All figures"
             onAction={() => router.push(`/community/${slug}/statistics`)}
@@ -491,7 +492,7 @@ export default function CommunityProfileScreen() {
 
         {/* Governance links — hidden, not disabled, when not permitted. */}
         <Gutter className="mt-5">
-          <SectionHeading title="About this community" />
+          <CommunitySectionHeading title="About this community" />
 
           <ListGroup className="mb-2">
             {/* Members and their roles — real, unlike the role directory rows
@@ -561,7 +562,7 @@ export default function CommunityProfileScreen() {
         {/* Ambassadors preview */}
         {(ambassadors.data?.length ?? 0) > 0 ? (
           <Gutter className="mt-5">
-            <SectionHeading
+            <CommunitySectionHeading
               title="People who help here"
               actionLabel="See all"
               onAction={() => router.push(`/community/${slug}/ambassadors`)}
@@ -617,42 +618,6 @@ export default function CommunityProfileScreen() {
 // ═════════════════════════════════════════════════════════════════════════════
 // Local pieces
 // ═════════════════════════════════════════════════════════════════════════════
-
-function SectionHeading({
-  title,
-  actionLabel,
-  onAction,
-}: {
-  title: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}) {
-  const { tokens } = useTheme();
-
-  return (
-    <View className="flex-row items-center justify-between mb-2">
-      <Text
-        accessibilityRole="header"
-        style={{ color: tokens.color.text.primary }}
-        className="text-sm font-bold"
-      >
-        {title}
-      </Text>
-      {actionLabel && onAction ? (
-        <TouchableOpacity
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={actionLabel}
-          onPress={onAction}
-        >
-          <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
-            {actionLabel}
-          </Text>
-        </TouchableOpacity>
-      ) : null}
-    </View>
-  );
-}
 
 function ActionButton({
   label,

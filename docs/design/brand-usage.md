@@ -33,6 +33,20 @@ this page writes them out.
   dividers, chevrons and disabled glyphs (VI-006). `Text` has no faint tone, and
   `tokens.color.text.disabled` is faint under another name, for a disabled part only.
 
+### Words you press
+
+The owner set this rule on 17 Dec 2026 (VI-035). It writes down the split Wave 3 drew.
+
+- **A word that opens something from inside a form or a sentence is a link.** It is
+  `text-content-link` (`#924F00` light, `#F59300` dark): "Forgot password?", "Sign up", and
+  "Already have an account? Sign in". The `ghost` `Button` draws it.
+- **"See all" and "View all" open a list from a section's heading.** They are neutral
+  (`text-content-secondary`), sentence case, and followed by `ListRow`'s faint `chevron-forward`,
+  as a row that opens something is (VI-005). They are not amber and not in capitals.
+- **A word that goes back or dismisses is quiet.** It is grey (`text-content-muted` or
+  `text-content-secondary`): "Back to sign in", "Cancel", "Not now". It is never the link
+  colour, which would make leaving look like going somewhere.
+
 ### Money
 
 The owner's decision of 14 Dec 2026 (VI-076, VI-072, VI-078):
@@ -184,6 +198,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `reading-theme-contrast.test.ts` | A reading theme's words or title read under 4.5:1 on its page, or a theme stops scoping its own scheme to the reader. |
 | `control-edges.test.tsx` | `edge` reads under 3:1 on the page, a card or the muted surface in either scheme, or a field at rest, a search field or a switch that is off draws anything but `edge` (a disabled field draws `subtle`). |
 | `amber-fills.test.ts` | Something you press is filled with amber outside `Button` and `IconButton`; a switch is not a `Toggle`; or amber comes and goes with a state (an outline, tint, underline, label or check mark that marks a selection); or a Tailwind `amber`, `orange` or `yellow` class appears anywhere, because brand amber is `primary` and the warning colour is `warning`. The few exceptions are listed, each with the PR that removes it. |
+| `words-you-press.test.ts` | A "See all", "View all" or a section heading's open link is not neutral, is in capitals, or has no faint chevron (Creator's section action, which is also a Show/Hide toggle, needs no chevron); a word that goes back or dismisses is not grey or is in the link colour; or sign-in's "Forgot password?" or "Sign up" leaves the link colour. |
 
 ## Owner decisions, 8 and 9 Dec 2026
 

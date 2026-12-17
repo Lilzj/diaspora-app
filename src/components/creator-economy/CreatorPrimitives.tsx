@@ -425,11 +425,10 @@ export function CreatorSection({
             onPress={onAction}
             hitSlop={8}
           >
-            {/* A section's action in place is neutral; amber is the one primary action's (OD-2, Wave 3). */}
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
+            {/* A section's action in place is neutral; amber is the one primary action's (OD-2, Wave 3).
+                Sentence case, as every open link (VI-035). No chevron: it is also a challenge's
+                Show/Hide toggle, which opens nothing. */}
+            <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
               {actionLabel}
             </Text>
           </Pressable>
