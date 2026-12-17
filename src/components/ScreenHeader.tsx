@@ -16,7 +16,9 @@ import type { IconName } from './Icon';
  *
  * - `default`: a 56 dp bar on the card surface with a hairline under it. The
  *   back button, the title in the centre (with an optional `subtitle` under
- *   it) and up to two `actions` on the right.
+ *   it) and up to two `actions` on the right. A title too long to centre takes
+ *   the room between the buttons, and a second line if it needs one, rather
+ *   than an ellipsis.
  * - `large`: for a top-level screen, such as a tab or a step of sign-in. The
  *   title is large and left-aligned on the page's own background, and there is
  *   one title per screen (VI-041).
@@ -85,6 +87,8 @@ export interface ScreenHeaderProps {
 /** `IconButton` at `lg`: the 48 dp touch target, with a 24 px icon. */
 const BUTTON = 48;
 const MAX_ACTIONS = 2;
+/** The title slot's own padding on each side (`px-2`). */
+const TITLE_PAD = 8;
 const NO_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export function ScreenHeader({
@@ -104,6 +108,26 @@ export function ScreenHeader({
   // instead of an error. The app always has the provider.
   const insets = React.useContext(SafeAreaInsetsContext) ?? NO_INSETS;
   const [textWidth, setTextWidth] = React.useState(0);
+
+  // The title's room, measured on the device. A title is centred on the screen
+  // while it fits between two equal sides. One that does not, such as "What are
+  // you listing?" beside "Save & exit" at 360 dp, or "Charitable Causes" beside
+  // "Raise a cause" at 411 dp, was cut to an ellipsis (Wave 5 finding 62). It now
+  // takes the room between the buttons instead, and a second line if it needs
+  // one. A title that fills its centred slot is one that was cut there; the
+  // choice is kept for that title, so a wizard's next step starts centred again.
+  const slotWidth = React.useRef(0);
+  const titleLaidOut = React.useRef<{ title: string; width: number } | null>(null);
+  const [uncentredTitle, setUncentredTitle] = React.useState<string | null>(null);
+  const between = Boolean(title) && uncentredTitle === title;
+
+  // Called from the two layout callbacks, whichever comes last. A measurement of
+  // an earlier title never decides for this one.
+  const checkTitleRoom = (heading: string) => {
+    const laidOut = titleLaidOut.current;
+    if (slotWidth.current <= 0 || laidOut?.title !== heading) return;
+    if (laidOut.width >= slotWidth.current - TITLE_PAD * 2 - 0.5) setUncentredTitle(heading);
+  };
 
   if (__DEV__ && actions && actions.length > MAX_ACTIONS) {
     console.warn(`ScreenHeader: ${actions.length} actions given, ${MAX_ACTIONS} drawn. Move the rest into the screen.`);
@@ -189,10 +213,15 @@ export function ScreenHeader({
   }
 
   // Both sides take the wider one's width, so the title is centred on the
-  // screen rather than between two buttons of different widths.
+  // screen rather than between two buttons of different widths: unless that
+  // cuts the title, when each side keeps only its own (`between`, above).
   const leftWidth = back ? BUTTON : 0;
-  const rightWidth = shown.length * BUTTON + (textAction ? textWidth : 0);
+  // The measured row holds any icons as well, so it stands in for their count
+  // rather than adding to it. Until it is measured, the icons alone.
+  const rightWidth = Math.max(shown.length * BUTTON, textAction ? textWidth : 0);
   const side = Math.max(leftWidth, rightWidth);
+  const heading = !transparent && title ? title : null;
+  const measuring = heading !== null && !between;
 
   return (
     <View
@@ -205,17 +234,36 @@ export function ScreenHeader({
       pointerEvents={transparent ? 'box-none' : 'auto'}
     >
       <View className="min-h-14 flex-row items-center px-2" pointerEvents="box-none">
-        <View style={{ minWidth: side }} className="flex-row items-center justify-start">
+        <View style={{ minWidth: between ? leftWidth : side }} className="flex-row items-center justify-start">
           {back}
         </View>
-        <View className="flex-1 items-center px-2" pointerEvents="none">
-          {!transparent && title ? (
+        <View
+          className="flex-1 items-center px-2"
+          pointerEvents="none"
+          onLayout={
+            measuring && heading
+              ? (e: LayoutChangeEvent) => {
+                  slotWidth.current = e.nativeEvent.layout.width;
+                  checkTitleRoom(heading);
+                }
+              : undefined
+          }
+        >
+          {heading ? (
             <Text
               accessibilityRole="header"
-              numberOfLines={1}
+              numberOfLines={between ? 2 : 1}
+              onLayout={
+                measuring
+                  ? (e: LayoutChangeEvent) => {
+                      titleLaidOut.current = { title: heading, width: e.nativeEvent.layout.width };
+                      checkTitleRoom(heading);
+                    }
+                  : undefined
+              }
               className="text-heading-md font-semibold text-content-primary text-center"
             >
-              {title}
+              {heading}
             </Text>
           ) : null}
           {/* Two lines: centred between the buttons, a module's sentence did not
@@ -226,7 +274,7 @@ export function ScreenHeader({
             </Text>
           ) : null}
         </View>
-        <View style={{ minWidth: side }} className="flex-row items-center justify-end">
+        <View style={{ minWidth: between ? rightWidth : side }} className="flex-row items-center justify-end">
           {right}
         </View>
       </View>

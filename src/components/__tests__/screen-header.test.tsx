@@ -140,6 +140,64 @@ describe('ScreenHeader', () => {
     expect(screen.getByRole('header').props.numberOfLines).toBe(1);
   });
 
+  describe('a title too long to centre (Wave 5 finding 62)', () => {
+    // A wizard step at 360 dp: no back button, and "Save & exit" 100 dp wide.
+    // Both sides take 100, which leaves the centred title 360 - 16 - 200 = 144 dp,
+    // 128 inside its own padding. "What are you listing?" needs more than that,
+    // and read "What are you …" on the device.
+    const step = (title: string) => (
+      <ScreenHeader title={title} showBack={false} textAction={{ label: 'Save & exit', onPress: jest.fn() }} />
+    );
+
+    /** The device's layout pass, for the nearest node from `node` up that listens for one, if any does. */
+    function layOut(node: ReactTestInstance | null, width: number) {
+      let target: ReactTestInstance | null = node;
+      while (target && !target.props.onLayout) target = target.parent;
+      if (target) fireEvent(target, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height: 40 } } });
+    }
+
+    /** Lays the bar out as the device does: the word action, the title's slot, then the title. */
+    function layOutBar(titleWidth: number) {
+      layOut(screen.getByText('Save & exit'), 100);
+      const title = screen.getByRole('header');
+      // The slot is the first node above the title with a layout listener of its
+      // own: the Text's wrappers carry the title's listener too.
+      let slot: ReactTestInstance | null = title.parent;
+      while (slot && (!slot.props.onLayout || slot.props.onLayout === title.props.onLayout)) slot = slot.parent;
+      layOut(slot, 144);
+      layOut(title, titleWidth);
+    }
+
+    const sides = () => styled((s) => s.minWidth !== undefined).map((node) => StyleSheet.flatten(node.props.style).minWidth);
+
+    it('takes the room between the buttons, and a second line, when it is cut centred', () => {
+      render(step('What are you listing?'));
+      layOutBar(128); // it fills the centred slot: cut
+
+      expect(sides()).toEqual([0, 100]);
+      expect(screen.getByRole('header').props.numberOfLines).toBe(2);
+    });
+
+    it('stays centred, on one line, when it fits', () => {
+      render(step('Add photos'));
+      layOutBar(90);
+
+      expect(sides()).toEqual([100, 100]);
+      expect(screen.getByRole('header').props.numberOfLines).toBe(1);
+    });
+
+    it("starts the wizard's next step centred again, until that title is measured", () => {
+      render(step('What are you listing?'));
+      layOutBar(128);
+      expect(sides()).toEqual([0, 100]);
+
+      screen.rerender(step('Add photos'));
+      expect(sides()).toEqual([100, 100]);
+      // The last title's width must not decide for this one.
+      expect(screen.getByRole('header').props.numberOfLines).toBe(1);
+    });
+  });
+
   describe('large', () => {
     it('heads a top-level screen with a large title and its actions beside it', () => {
       render(
