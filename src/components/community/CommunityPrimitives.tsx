@@ -361,11 +361,9 @@ export function Section({
             className="flex-row items-center"
           >
             {/* An "open" link is neutral with ListRow's faint chevron (VI-005, Wave 3g). It
-                was amber on every section of the Community Life hub. */}
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-bold uppercase tracking-wider"
-            >
+                was amber on every section of the Community Life hub, then in capitals
+                until VI-035: "See all", as every other open link reads. */}
+            <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
               {action}
             </Text>
             <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />

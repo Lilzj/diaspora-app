@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import type { IconName } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { ListRow } from '@/components/ListRow';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { useTheme } from '@/design-system';
@@ -57,11 +57,15 @@ export function MonetizationSection({
             accessibilityRole="button"
             accessibilityLabel={action.label}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            className="flex-row items-center"
           >
-            {/* A header's action in place is neutral; amber is the one primary action's (OD-2, Wave 3). */}
+            {/* A header's action in place is neutral; amber is the one primary action's (OD-2, Wave 3).
+                Each opens something ("See all", "See plans", "All billing"), so it ends in
+                ListRow's faint chevron as every open link does (VI-035). */}
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
               {action.label}
             </Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
           </TouchableOpacity>
         ) : null}
       </View>

@@ -105,10 +105,7 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
             className="flex-row items-center"
           >
             {/* An "open" link is neutral with ListRow's chevron, not brand text and a "→" (Wave 3). */}
-            <Text
-              style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-bold uppercase tracking-tight"
-            >
+            <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-bold">
               View all ({ordered.length})
             </Text>
             <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />

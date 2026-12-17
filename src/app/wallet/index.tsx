@@ -52,7 +52,7 @@ import { presentSubscriptionStatus, presentWalletStatus } from '@/lib/domain/fin
 import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
 import type { FinancialError } from '@/lib/transport/financial-errors';
-import type { IconName } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
@@ -385,15 +385,19 @@ export default function WalletScreen() {
             Recent activity
           </Text>
 
+          {/* An open link: neutral, sentence case, ListRow's faint chevron (VI-035). It was
+              "SEE ALL" in the link colour, the one "See all" in the app drawn that way. */}
           <TouchableOpacity
             onPress={() => router.push('/wallet/transactions')}
             accessibilityRole="button"
             accessibilityLabel="See all transactions"
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            className="flex-row items-center"
           >
-            <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold uppercase tracking-wider">
+            <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
               See all
             </Text>
+            <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
           </TouchableOpacity>
         </View>
 
