@@ -105,9 +105,9 @@ describe('the Security activity screen', () => {
     expect(screen.getByText('Check this')).toBeTruthy();
     expect(screen.getByText('Important')).toBeTruthy();
     expect(screen.queryByText('Refresh token rotated.')).toBeNull();
-    // The API records its hosting edge's address for every event, not the member's
-    // (all 318 events of 17 Dec 2026), so the address is not shown at all.
-    expect(screen.queryByText('192.0.2.10')).toBeNull();
+    // The member's own address since backend #130; one line per event that has one.
+    expect(screen.getAllByText('192.0.2.10')).toHaveLength(1);
+    expect(screen.getByLabelText('From IP address 192.0.2.10')).toBeTruthy();
   });
 
   it('says it could not read the history, never that nothing has happened', () => {
