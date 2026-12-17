@@ -125,7 +125,6 @@ const PREVIEW_CALLOUTS: { tag: string; icon: IconName; tone: 'success' | 'error'
 export default function CreateGuideScreen() {
   const { showAlert } = useNotification();
   const gutter = useScreenGutter();
-  const trustStore = useTrustStore();
 
   // Whether this member may publish a guide, as the Guides service itself says:
   // the `guides.publish` feature on their access decision, which it grants to
@@ -519,12 +518,6 @@ export default function CreateGuideScreen() {
           // cleared before anything was attempted, so a member whose publish
           // failed lost the text as well as the guide.
           clearDraft();
-
-          // The local trust record now describes something that happened.
-          trustStore.addAuditLog(
-            'Guide Published',
-            `Published guide "${guide.title}" (${guide.guideId}, version ${guide.currentVersion})`
-          );
 
           useTrustStore.setState((state) => {
             const hasPublishedFirstGuide = state.trustJourney.some(
