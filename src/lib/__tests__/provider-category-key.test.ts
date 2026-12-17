@@ -68,7 +68,7 @@ describe('the provider wizard category', () => {
   it('sends the slug, never the fixture id', () => {
     const fs = require('fs') as { readFileSync(p: string, e: string): string };
     const path = require('path') as { join(...s: string[]): string };
-    const source = fs.readFileSync(path.join(process.cwd(), 'src', 'app', '(tabs)', 'post.tsx'), 'utf8');
+    const source = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'post.tsx'), 'utf8');
 
     expect(source).toMatch(/category: categoryKey\(selectedCategories\[0\]\)/);
     expect(source).not.toMatch(/category: selectedCategories\[0\]/);
@@ -81,7 +81,7 @@ describe('the provider wizard category', () => {
   it('offers the categories in the shared dropdown with search, and the town in the shared picker', () => {
     const fs = require('fs') as { readFileSync(p: string, e: string): string };
     const path = require('path') as { join(...s: string[]): string };
-    const source = fs.readFileSync(path.join(process.cwd(), 'src', 'app', '(tabs)', 'post.tsx'), 'utf8');
+    const source = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'post.tsx'), 'utf8');
     // One dropdown with search, multi-select, keyed on slugs (14 Oct 2026);
     // the first choice is still the category and the rest are tags.
     expect(source).toMatch(/<SearchableSelect\s+multiple/);

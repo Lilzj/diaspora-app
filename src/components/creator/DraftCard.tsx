@@ -80,7 +80,7 @@ export const DraftCard: React.FC<DraftCardProps> = ({ draft }) => {
     } else if (draft.draftType === 'Housing') {
       router.push('/housing/create');
     } else {
-      router.push('/(tabs)/post');
+      router.push('/post');
     }
   };
 

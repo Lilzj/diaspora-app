@@ -73,7 +73,7 @@ describe('the forms that send a town’s coordinates', () => {
   });
 
   it('the business wizard and edit prefer the member’s own pin to the town', () => {
-    const wizard = source('app', '(tabs)', 'post.tsx');
+    const wizard = source('app', 'post.tsx');
     expect(wizard).toContain('ownPinOrTown(pin, cityName, townPin)?.latitude');
     expect(wizard).toContain('setTownPin(coordinatesOf(town))');
     const edit = source('app', 'provider', 'edit', '[id].tsx');

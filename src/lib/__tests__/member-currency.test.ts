@@ -54,7 +54,7 @@ describe('the app', () => {
     // A sweep that finds nothing passes; pin that it found the forms it is about.
     const names = all.map((file) => file.replace(/\\/g, '/'));
     for (const form of [
-      'app/(tabs)/post.tsx',
+      'app/post.tsx',
       'app/marketplace/create.tsx',
       'app/housing/create.tsx',
       'app/job/create.tsx',

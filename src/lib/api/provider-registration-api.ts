@@ -16,7 +16,7 @@
 //
 // ── What this file replaces ──────────────────────────────────────────────────
 //
-// The provider wizard at `app/(tabs)/post.tsx` had **no API import of any
+// The provider wizard at `app/post.tsx` had **no API import of any
 // kind**. Six steps of the member's work ended at:
 //
 //     const handlePublish = () => {

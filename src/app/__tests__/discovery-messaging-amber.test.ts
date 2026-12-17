@@ -40,7 +40,8 @@ const code = (file: string) => withoutComments(fs.readFileSync(at(file), 'utf8')
 
 /** Every screen and component of the five areas. */
 const AREA = [
-  ...['index.tsx', 'discover.tsx', 'messages.tsx', 'search.tsx'].map((file) => at('app', '(tabs)', file)),
+  ...['index.tsx', 'discover.tsx', 'messages.tsx'].map((file) => at('app', '(tabs)', file)),
+  at('app', 'search.tsx'),
   ...filesUnder(at('app', '(tabs)', 'knowledge')),
   at('app', 'notifications.tsx'),
   ...['conversation', 'saved', 'guide', 'update', 'country', 'explore', 'contributor'].flatMap((dir) =>

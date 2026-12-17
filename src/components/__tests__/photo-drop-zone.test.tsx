@@ -140,7 +140,7 @@ const WIZARDS: { name: string; file: string[]; zones: number; handlers: string }
   },
   {
     name: 'provider directory',
-    file: ['src', 'app', '(tabs)', 'post.tsx'],
+    file: ['src', 'app', 'post.tsx'],
     zones: 1,
     handlers: 'handleAddPhoto|handleUploadPhoto',
   },

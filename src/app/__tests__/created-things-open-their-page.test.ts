@@ -31,7 +31,7 @@ const name = (file: string) => path.relative(SRC, file).replace(/\\/g, '/');
 it('is opened by the provider wizard alone', () => {
   const openers = filesUnder(SRC).filter((file) => code(file).includes("'/listing-success'")).map(name);
 
-  expect(openers).toEqual(['app/(tabs)/post.tsx']);
+  expect(openers).toEqual(['app/post.tsx']);
 });
 
 describe('each create flow opens what it made, on the page where a draft is published', () => {

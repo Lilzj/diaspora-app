@@ -1065,7 +1065,7 @@ export default function HousingDetailScreen() {
                 <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby Service Providers</Text>
                 {nearbyProviders.map((item) => (
                   // `ProviderSummary`, which is what `GET /providers` actually
-                  // returns and what `(tabs)/search.tsx` already renders into
+                  // returns and what `app/search.tsx` already renders into
                   // this same card.
                   //
                   // This block read `listingId`, `title`, `rating`,

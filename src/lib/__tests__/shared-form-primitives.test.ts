@@ -33,13 +33,13 @@ it('reads the whole source tree', () => {
   // Canary: a walk that read nothing, or stopped at the top, would pass every test below.
   expect(FILES.length).toBeGreaterThan(900);
   expect(FILES.map((file) => file.name)).toEqual(
-    expect.arrayContaining(['app/(tabs)/post.tsx', 'components/forms/WizardHeader.tsx', 'lib/platform/device-drafts.ts'])
+    expect.arrayContaining(['app/post.tsx', 'components/forms/WizardHeader.tsx', 'lib/platform/device-drafts.ts'])
   );
 });
 
 describe('drafts', () => {
   const WIZARDS = [
-    'app/(tabs)/post.tsx',
+    'app/post.tsx',
     'app/marketplace/create.tsx',
     'components/screens/housing-create/useHousingDraft.ts',
     'app/verification/diaspora.tsx',
@@ -124,7 +124,7 @@ describe('photos', () => {
 
 describe('step wizards', () => {
   const WIZARDS = [
-    'app/(tabs)/post.tsx',
+    'app/post.tsx',
     'app/housing/create.tsx',
     'app/guide/create.tsx',
     'app/marketplace/create.tsx',
