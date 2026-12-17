@@ -75,7 +75,8 @@
           "defaultChannel": "default"
         }
       ],
-      "./plugins/with-native-deprecation-warnings"
+      "./plugins/with-native-deprecation-warnings",
+      "./plugins/with-splash-status-bar"
     ],
     "extra": {
       "router": {},
