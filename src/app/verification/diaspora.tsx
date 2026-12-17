@@ -756,7 +756,7 @@ function ExistingSubmission({ status, submittedAt }: { status: VerificationStatu
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
-      <ScreenHeader title="Diaspora Verification" />
+      <ScreenHeader title="Diaspora verification" />
       <Gutter className="flex-1 justify-center">
         <Icon name={approved ? 'checkmark-circle' : 'hourglass-outline'} size="xl" tone={approved ? 'success' : 'primary'} style={{ alignSelf: 'center', marginBottom: 16 }} />
         <Text className="text-xl font-bold text-content-primary text-center mb-2">

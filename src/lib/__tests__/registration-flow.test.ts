@@ -105,7 +105,6 @@ const AUTH_SCREENS = [
   'index',
   'login',
   'register',
-  'choose-language',
   'choose-origin',
   'choose-country',
   'phone',

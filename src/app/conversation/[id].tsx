@@ -368,7 +368,7 @@ export default function ConversationScreen() {
         <Icon name="chatbubble-outline" size="xl" tone="primary" style={{ marginBottom: 16 }} />
         <Text className="text-base font-bold text-content-tertiary">Conversation not found</Text>
         <TouchableOpacity onPress={() => ConversationHub.openConversation(id)} className="mt-4">
-          <Text className="text-warning-default font-bold">← Back to Inbox</Text>
+          <Text className="text-warning-default font-bold">← Back to inbox</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );

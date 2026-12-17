@@ -175,6 +175,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `theme-sync.test.ts` | `global.css` or `theme.generated.json` differs from `tokens.ts`. Fix it with `npm run tokens:sync`. |
 | `hex-literals.test.ts` | A hex colour appears outside `src/design-system/` without an allow-list entry and a reason. |
 | `type-scale.test.ts` | Text is below 11 px, or weight is above bold outside the numerals. |
+| `sentence-case-actions.test.ts`, `sentence-case-titles.test.ts` | A button label, a header's or an empty state's action, the words of a plain text action, or a screen's or section's title is in Title Case (a word after the first capitalised, proper names aside); a proper name on the list is no longer used; or the Trust Centre is spelled "Center". |
 | `palette-classes.test.ts` | A class names a palette step that does not exist. |
 | `dark-mode-fills.test.ts` | A fill cannot follow the scheme. |
 | `text-colour-on-containers.test.ts` | A text colour is set on a View, which React Native never passes to its Text. |

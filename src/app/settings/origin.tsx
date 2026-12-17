@@ -17,7 +17,7 @@ export default function OriginSettingsScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
-      <ScreenHeader title="Origin Country" />
+      <ScreenHeader title="Origin country" />
       <ScrollEndFlatList
         data={allCountries}
         keyExtractor={(item) => item.code}

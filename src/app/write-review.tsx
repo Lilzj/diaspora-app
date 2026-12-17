@@ -112,7 +112,7 @@ export default function WriteReviewScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
-      <ScreenHeader title="Write a Review" />
+      <ScreenHeader title="Write a review" />
 
       {/* Was a fixed View: with the keyboard up on a short device the review
           field and the submit button were both off-screen with no way to

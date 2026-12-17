@@ -425,7 +425,7 @@ export default function ListingDetailScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
-        title="Marketplace Item"
+        title="Marketplace item"
         actions={[
           { icon: 'share-outline', label: 'Share this item', onPress: handleShare },
           {
@@ -910,7 +910,7 @@ export default function ListingDetailScreen() {
             onPress={() => setReportModalVisible(true)}
             className="py-6 items-center"
           >
-            <Text className="text-xs font-bold text-error-default">Report Listing to Community Moderators</Text>
+            <Text className="text-xs font-bold text-error-default">Report listing to community moderators</Text>
           </TouchableOpacity>
         )}
       </ScrollEndScrollView>

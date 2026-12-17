@@ -97,7 +97,7 @@ export default function ReputationDashboard() {
   if (!reputation) {
     return (
       <View className="flex-1 bg-surface-card">
-        <ScreenHeader title="Reputation Progression" />
+        <ScreenHeader title="Reputation progression" />
         {error === null ? (
           <View className="flex-1 items-center justify-center" accessibilityLabel="Loading your reputation">
             <ActivityIndicator />
@@ -149,7 +149,7 @@ export default function ReputationDashboard() {
 
   return (
     <View className="flex-1 bg-surface-card">
-      <ScreenHeader title="Reputation Progression" />
+      <ScreenHeader title="Reputation progression" />
 
       <ScrollEndScrollView className="flex-1 pt-6" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter }}>
         

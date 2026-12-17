@@ -219,7 +219,7 @@ export default function CountryVerificationScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-background">
-      <ScreenHeader variant="large" title="Verify Residency" />
+      <ScreenHeader variant="large" title="Verify residency" />
 
       {/* The address and evidence fields sit low in this form; with a plain
           ScrollView the keyboard covered them and the submit button. */}

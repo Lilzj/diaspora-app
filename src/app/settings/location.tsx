@@ -17,7 +17,7 @@ export default function LocationSettingsScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
-      <ScreenHeader title="Current Location" />
+      <ScreenHeader title="Current location" />
       <ScrollEndFlatList
         data={allCountries}
         keyExtractor={(item) => item.code}

@@ -586,7 +586,7 @@ export default function HousingDetailScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
-        title="Homes & Housing"
+        title="Homes & housing"
         actions={[
           {
             icon: saved ? 'heart' : 'heart-outline',
@@ -1126,7 +1126,7 @@ export default function HousingDetailScreen() {
           />
         ) : (
           <TouchableOpacity onPress={() => setReportModalVisible(true)} className="items-center py-6">
-            <Text className="text-xs text-content-muted font-bold uppercase">Report / Audit this housing listing</Text>
+            <Text className="text-xs text-content-muted font-bold uppercase">Report / audit this housing listing</Text>
           </TouchableOpacity>
         )}
 

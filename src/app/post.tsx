@@ -765,7 +765,7 @@ export default function PostScreen() {
                 className="flex-row items-center justify-between py-4 border-t border-faint mt-4"
               >
                 <Text className="text-sm font-bold text-content-strong">
-                  Expand Optional Social Links & Email
+                  Expand optional social links & email
                 </Text>
                 <Icon name={socialsExpanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" />
               </TouchableOpacity>
@@ -987,10 +987,10 @@ export default function PostScreen() {
 
                 <View className="flex-row">
                   <TouchableOpacity onPress={handleCopyWeekdays} className="mr-3 bg-surface-muted px-2 py-1 rounded">
-                    <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to Weekdays</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to weekdays</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={handleCopyAllDays} className="bg-surface-muted px-2 py-1 rounded">
-                    <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to All</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to all</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1032,7 +1032,7 @@ export default function PostScreen() {
                 className="flex-row items-center justify-between py-4 mt-2"
               >
                 <Text className="text-sm font-bold text-content-strong">
-                  Set Custom Holiday Hours (Future-ready)
+                  Set custom holiday hours (future-ready)
                 </Text>
                 <Icon name={holidayExpanded ? 'chevron-up' : 'chevron-down'} size="xs" tone="faint" />
               </TouchableOpacity>

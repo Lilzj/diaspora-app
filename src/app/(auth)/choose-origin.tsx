@@ -40,7 +40,7 @@ export default function ChooseOriginScreen() {
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <ScreenHeader
         variant="large"
-        title="Country of Origin"
+        title="Country of origin"
         subtitle="Where are you originally from? This helps us personalise your experience."
       />
 

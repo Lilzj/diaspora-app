@@ -148,7 +148,7 @@ export default function DeleteAccountScreen() {
   // ── Before ─────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
-      <ScreenHeader title="Delete Account" />
+      <ScreenHeader title="Delete account" />
       <ScrollEndScrollView
         className="flex-1 pt-4"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}

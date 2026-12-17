@@ -1163,7 +1163,7 @@ export default function EventDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="Report this event to community moderators"
           >
-            <Text className="text-xs font-bold text-error-default">Report Event to Community Moderators</Text>
+            <Text className="text-xs font-bold text-error-default">Report event to community moderators</Text>
           </TouchableOpacity>
         )}
       </ScrollEndScrollView>

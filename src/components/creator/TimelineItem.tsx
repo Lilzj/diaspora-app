@@ -64,7 +64,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({ event, onPressConten
             onPress={() => onPressContent?.(event.contentId!)}
             className="mt-2 pt-2 border-t border-faint flex-row items-center"
           >
-            <Text className="text-[11px] font-bold text-content-secondary">View Associated Item</Text>
+            <Text className="text-[11px] font-bold text-content-secondary">View associated item</Text>
             <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
           </TouchableOpacity>
         )}

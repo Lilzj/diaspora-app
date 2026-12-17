@@ -189,7 +189,7 @@ export default function AppealsScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
-      <ScreenHeader title="Policy Appeals" />
+      <ScreenHeader title="Policy appeals" />
 
       {/* The appeal body is a multiline field near the bottom of the form; with
           a plain ScrollView the keyboard covered both it and the submit. */}

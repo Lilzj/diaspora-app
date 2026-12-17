@@ -123,7 +123,7 @@ export default function KnowledgeLayout() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">
           {/* Country Selector Filter Chip */}
           <Chip
-            label={selectedCountry ? selectedCountry : 'All Countries'}
+            label={selectedCountry ? selectedCountry : 'All countries'}
             icon="location-outline"
             trailingIcon="chevron-down"
             size="sm"
@@ -208,7 +208,7 @@ export default function KnowledgeLayout() {
         >
           <View className="flex-row items-center gap-1">
             <Icon name="earth-outline" size="xs" tone="secondary" />
-            <Text className="text-sm font-bold text-content-secondary">All Countries</Text>
+            <Text className="text-sm font-bold text-content-secondary">All countries</Text>
           </View>
           {selectedCountry === null && <Icon name="checkmark" size="sm" tone="selection-control" />}
         </TouchableOpacity>
@@ -247,7 +247,7 @@ export default function KnowledgeLayout() {
 
           {/*
             Settled, successful and genuinely empty. A picker that just
-            showed "All Countries" and a blank space would read as a
+            showed "All countries" and a blank space would read as a
             half-loaded list rather than as an answer.
           */}
           {countries.isSuccess && countries.data.length === 0 && (

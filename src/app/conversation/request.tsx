@@ -29,7 +29,7 @@ export default function ConversationRequestsScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
-        title="Message Requests"
+        title="Message requests"
         showBack
       />
 

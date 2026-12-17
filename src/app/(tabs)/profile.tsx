@@ -56,7 +56,7 @@ export default function ProfileScreen() {
           is the dialog's one amber action, not a red one. */}
       <ScreenHeader
         variant="large"
-        title="My Profile"
+        title="My profile"
         showBack={false}
         textAction={{
           label: 'Log out',
@@ -233,10 +233,10 @@ export default function ProfileScreen() {
           </ListGroup>
 
           <ListGroup className="w-full mt-4">
-            {/* Trust & Safety Center Card */}
+            {/* The Trust Centre */}
             <ListRow
               icon="shield-checkmark-outline"
-              title="Trust & Safety Center"
+              title="Trust Centre"
               subtitle="Manage verifications, sessions & privacy"
               onPress={() => router.push('/profile/trust-center')}
             />
