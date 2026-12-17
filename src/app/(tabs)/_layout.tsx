@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TourSpotlight } from '@/components/explore/TourProvider';
@@ -11,6 +11,7 @@ import {
   NAV_DESTINATIONS,
   NAV_BAR_HEIGHT,
 } from '@/components/navigation/destinations';
+import { TabLabel, TAB_LABEL_FONT } from '@/components/navigation/TabLabel';
 
 /** Destinations that own a tab. `create` opens a screen, the rest are roots. */
 const TAB_ORDER = ['index', 'discover', 'create', 'messages', 'knowledge', 'profile'] as const;
@@ -18,16 +19,6 @@ const TAB_ORDER = ['index', 'discover', 'create', 'messages', 'knowledge', 'prof
 /** Maps an expo-router screen name to its entry in the shared destination list. */
 const destinationFor = (screen: string) =>
   NAV_DESTINATIONS[TAB_ORDER.indexOf(screen as (typeof TAB_ORDER)[number])];
-
-/**
- * Six tabs share the width: 68.5 dp each on a 411 dp phone, 60 dp at 360 dp.
- * "Knowledge" in 12 px bold needs about 63 dp, so with the navigator's own label
- * and item padding it read "Knowled…" even on the reference phone, and
- * "Messages" went too at 360 dp (visual audit VI-089). The label is drawn here
- * instead: one line, the full item width, shrinking to fit only where 12 px
- * does not — so it is 12 px wherever it fits, as before.
- */
-const LABEL_STYLE = { fontSize: 12, fontWeight: '700', marginTop: -4, marginBottom: 4 } as const;
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -45,7 +36,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: nav.activeLabel,
         tabBarInactiveTintColor: nav.inactive,
         headerShown: false,
-        tabBarLabelStyle: LABEL_STYLE,
+        tabBarLabelStyle: TAB_LABEL_FONT,
         tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarStyle: {
           borderTopWidth: 1,
@@ -72,15 +63,11 @@ export default function TabLayout() {
             name={screen}
             options={{
               title: dest.label,
-              tabBarLabel: ({ color }) => (
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  style={[LABEL_STYLE, { color: color as string, textAlign: 'center', alignSelf: 'stretch' }]}
-                >
-                  {dest.label}
-                </Text>
+              // The label is drawn by TabLabel so it can fit "Knowledge" on a
+              // phone (VI-089); `position` says whether this bar put it below the
+              // icon (phones) or beside it (768 dp and wider).
+              tabBarLabel: ({ color, position }) => (
+                <TabLabel label={dest.label} color={color as string} position={position} />
               ),
               tabBarAccessibilityLabel:
                 isMessages && totalUnread > 0
