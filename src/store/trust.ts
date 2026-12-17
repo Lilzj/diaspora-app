@@ -10,13 +10,19 @@
 // This store survives for two reasons, and only two:
 //
 //   1. **Concerns Trust does not serve.** `privacySettings`, `blockedUsers`,
-//      `mutedUsers`, `trustedDevices`, `auditLogs` and `notifications` have no
-//      route anywhere under `/api/v1/trust` — the ones the old dev handler
-//      served (`/trust/audit`, `/trust/privacy`) were invented. They are local
-//      state because there is nowhere else for them to be, and
-//      `profile/audit-log.tsx` and `profile/privacy-settings.tsx` still read
-//      them. Naming that here rather than leaving it implied: those two screens
-//      show local data and no backend has ever seen it.
+//      `mutedUsers`, `trustedDevices` and `notifications` have no route
+//      anywhere under `/api/v1/trust` — the ones the old dev handler served
+//      (`/trust/audit`, `/trust/privacy`) were invented. They are local state
+//      because there is nowhere else for them to be, and
+//      `profile/privacy-settings.tsx` still reads them: it shows local data
+//      that no backend has ever seen.
+//
+//      `auditLogs` and `addAuditLog` are gone (17 Dec 2026, VI-045). They held
+//      three invented events, an "iPhone 15 Pro (London, UK)" sign-in among them,
+//      and stamped every local entry with the same invented IP, and
+//      `profile/audit-log.tsx` showed them as the member's own security
+//      history. Identity always served the real one: the screen reads
+//      `GET /auth/security-events` now (`hooks/security-events.ts`).
 //
 //   2. **A synchronous mirror for `lib/trustEngine.ts`.** The engine is called
 //      from `evaluateAction` inside a submit handler and from a render body; it
@@ -78,7 +84,8 @@
 //
 // ── What was deliberately NOT removed ────────────────────────────────────────
 //
-//   `revokeDevice` and `trustedDevices` — a ninth orphan, and verified to have
+//   `revokeDevice` and `trustedDevices` (their two invented devices removed on
+//   17 Dec 2026, VI-045; the field starts empty) — a ninth orphan, and verified to have
 //   no reader anywhere since `TrustEngine.calculateRiskScore()` (its last one)
 //   was deleted in this same wave. Left because `profile/account-security.tsx`
 //   is being edited concurrently and because removing a device list is a
@@ -100,7 +107,6 @@ import type {
   CountryExperienceInterval,
   TrustedDevice,
   UserPrivacySettings,
-  AuditLogEvent,
   AppealRequest,
   TrustTimelineEvent,
   TrustNotification,
@@ -143,8 +149,7 @@ interface TrustState {
   mutedUsers: string[];
   trustedDevices: TrustedDevice[];
   
-  // Audit Logs & Appeals
-  auditLogs: AuditLogEvent[];
+  // Appeals
   appeals: AppealRequest[];
   
   // Rate Limits & Cooldown counters (actions timestamps)
@@ -164,7 +169,6 @@ interface TrustState {
   unblockUser: (userId: string) => void;
   muteUser: (userId: string) => void;
   unmuteUser: (userId: string) => void;
-  addAuditLog: (action: string, details: string) => void;
   checkAndRecordActionRateLimit: (actionKey: string, limitCount: number, windowMs: number, cooldownMs: number, dryRun?: boolean) => { allowed: boolean; waitTimeSec?: number };
   addNotification: (title: string, description: string, type: TrustNotification['type']) => void;
   clearNotification: (id: string) => void;
@@ -203,11 +207,6 @@ const DEFAULT_PRIVACY: UserPrivacySettings = {
   verificationVisibility: true,
 };
 
-const DEFAULT_DEVICES: TrustedDevice[] = [
-  { deviceId: 'dev-1', deviceName: 'iPhone 15 Pro', location: 'London, UK', lastActive: 'Active now', isCurrent: true },
-  { deviceId: 'dev-2', deviceName: 'Samsung Galaxy S23', location: 'Port Louis, Mauritius', lastActive: '2 days ago', isCurrent: false },
-];
-
 /**
  * The verification checklist before the server has answered.
  *
@@ -232,12 +231,6 @@ const UNKNOWN_VERIFICATIONS: Record<VerificationType, VerificationStatus> = {
   CommunityGuide: 'Pending',
   Contributor: 'Pending',
 };
-
-const DEFAULT_AUDIT: AuditLogEvent[] = [
-  { eventId: 'al-1', timestamp: '2026-07-14T02:30:00Z', action: 'Device Login', details: 'Successful login from iPhone 15 Pro (London, UK)', ipAddress: '82.165.97.12', deviceFingerprint: 'ios-fp-1234' },
-  { eventId: 'al-2', timestamp: '2026-07-13T18:15:00Z', action: 'Update Saved Settings', details: 'Modified phone number visibility to Private', ipAddress: '82.165.97.12', deviceFingerprint: 'ios-fp-1234' },
-  { eventId: 'al-3', timestamp: '2026-07-12T09:45:00Z', action: 'Verification Submitted', details: 'Passport upload sent for Country Verification', ipAddress: '82.165.97.12', deviceFingerprint: 'ios-fp-1234' },
-];
 
 export const useTrustStore = create<TrustState>((set, get) => ({
   // ── Server-owned, mirrored ─────────────────────────────────────────────────
@@ -287,34 +280,16 @@ export const useTrustStore = create<TrustState>((set, get) => ({
   privacySettings: DEFAULT_PRIVACY,
   blockedUsers: [],
   mutedUsers: [],
-  trustedDevices: DEFAULT_DEVICES,
-
-  auditLogs: DEFAULT_AUDIT,
+  trustedDevices: [],
 
   activityTimestamps: {},
 
   notifications: [],
 
   revokeDevice: (deviceId) => {
-    set((state) => {
-      const revoked = state.trustedDevices.find(d => d.deviceId === deviceId);
-      const name = revoked ? revoked.deviceName : 'Device';
-      
-      return {
-        trustedDevices: state.trustedDevices.filter((d) => d.deviceId !== deviceId),
-        auditLogs: [
-          {
-            eventId: `al-${Date.now()}`,
-            timestamp: new Date().toISOString(),
-            action: 'Revoked Device Session',
-            details: `Successfully terminated session for ${name}`,
-            ipAddress: '127.0.0.1',
-            deviceFingerprint: deviceId,
-          },
-          ...state.auditLogs,
-        ],
-      };
-    });
+    set((state) => ({
+      trustedDevices: state.trustedDevices.filter((d) => d.deviceId !== deviceId),
+    }));
   },
 
   updatePrivacySettings: (settings) => {
@@ -324,48 +299,29 @@ export const useTrustStore = create<TrustState>((set, get) => ({
         ...settings,
       },
     }));
-    get().addAuditLog('Privacy Settings Changed', 'User modified trust center privacy values.');
   },
 
   blockUser: (userId) => {
     set((state) => ({
       blockedUsers: [...state.blockedUsers.filter((u) => u !== userId), userId],
     }));
-    get().addAuditLog('User Blocked', `Blocked communications with user ${userId}`);
   },
 
   unblockUser: (userId) => {
     set((state) => ({
       blockedUsers: state.blockedUsers.filter((u) => u !== userId),
     }));
-    get().addAuditLog('User Unblocked', `Restored access for user ${userId}`);
   },
 
   muteUser: (userId) => {
     set((state) => ({
       mutedUsers: [...state.mutedUsers.filter((u) => u !== userId), userId],
     }));
-    get().addAuditLog('User Muted', `Muted feed content from user ${userId}`);
   },
 
   unmuteUser: (userId) => {
     set((state) => ({
       mutedUsers: state.mutedUsers.filter((u) => u !== userId),
-    }));
-    get().addAuditLog('User Unmuted', `Unmuted content feed from user ${userId}`);
-  },
-
-  addAuditLog: (action, details) => {
-    const log: AuditLogEvent = {
-      eventId: `al-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      action,
-      details,
-      ipAddress: '82.165.97.12',
-      deviceFingerprint: 'ios-fp-1234',
-    };
-    set((state) => ({
-      auditLogs: [log, ...state.auditLogs].slice(0, 50), // keep latest 50 logs
     }));
   },
 

@@ -457,7 +457,6 @@ export const TrustEngine = {
 
     if (count > 3) {
       // Re-use of same photo reference > 3 times triggers verification alerts
-      useTrustStore.getState().addAuditLog('Fraud Triggered', `Anti-Spam flagged rapid reuse of image URL: ${cleanUrl}`);
       return { fraudTriggered: true, count };
     }
 

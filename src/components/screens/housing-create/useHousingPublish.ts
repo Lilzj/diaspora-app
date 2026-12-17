@@ -30,7 +30,7 @@ export function useHousingPublish(
   catalogue: HousingCatalogue,
 ) {
   const { showAlert } = useNotification();
-  const { trustStore, countryCode, landlordDisplayName } = account;
+  const { countryCode, landlordDisplayName } = account;
   const { setIsSubmitting } = wizard;
   const {
     title, summary, description, bedrooms, bathrooms, furnished, houseRulesText,
@@ -256,8 +256,6 @@ export function useHousingPublish(
       if (outcome.kind === 'published') {
         // The only branch permitted to say "published", and it says it only
         // because `POST .../publish` returned success.
-        trustStore.addAuditLog('Housing Posted', `Published housing listing: "${title}"`);
-
         showAlert({
           type: 'success',
           title: 'Listing published',
@@ -273,10 +271,6 @@ export function useHousingPublish(
         });
         return;
       }
-
-      // Saved but not visible. The audit log records what really happened, so a
-      // member reading their own security history is not told it was published.
-      trustStore.addAuditLog('Housing Draft Saved', `Saved housing listing as a draft: "${title}"`);
 
       // Each refusal gets its own sentence. "Something went wrong" would leave a
       // landlord with an invisible listing and no idea which of the three

@@ -133,7 +133,9 @@ describe('guide/create.tsx publishes to the server', () => {
   });
 
   it('writes to the trust store from the server’s response, not from form state', () => {
-    expect(CREATE).toContain('`Published guide "${guide.title}"');
+    // It also wrote a local audit-log entry ("Published guide …"); that device-only log
+    // is gone (VI-045, 17 Dec 2026). The journey event, keyed by the server's id, remains.
+    expect(CREATE).not.toContain('addAuditLog');
     expect(CREATE).toContain('eventId: `je-firstguide-${guide.guideId}`');
   });
 

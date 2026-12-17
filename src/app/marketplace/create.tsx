@@ -14,7 +14,6 @@ import { DraftBanner } from '@/components/forms/DraftBanner';
 import { ContactChoice } from '@/components/forms/ContactChoice';
 import { coordinatesOf, ownPinOrTown } from '@/lib/platform/place-coordinates';
 import { Input } from '@/components/Input';
-import { useTrustStore } from '@/store/trust';
 import { PhotoDropZone } from '@/components/PhotoDropZone';
 import { usePhotoUpload } from '@/hooks/photo-upload';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
@@ -163,7 +162,6 @@ export default function CreateListingScreen() {
   const bottomInset = useBottomInset();
   const gutter = useScreenGutter();
 
-  const trustStore = useTrustStore();
 
   // Whether this member may sell, as the Marketplace service itself says: the
   // `marketplace.listings.create` feature on their access decision, which it
@@ -699,7 +697,6 @@ export default function CreateListingScreen() {
       setIsSubmitting(false);
 
       if (outcome.kind === 'published') {
-        trustStore.addAuditLog('Marketplace Listing Published', `Published marketplace item: "${title}"`);
         showAlert({
           type: 'success',
           title: 'Listing Published',
@@ -720,7 +717,6 @@ export default function CreateListingScreen() {
       // so. The server's own sentence names what is missing ("it still needs at
       // least one photograph"), so it is shown rather than replaced with a
       // generic one.
-      trustStore.addAuditLog('Marketplace Listing Saved As Draft', `Saved draft: "${title}"`);
       showAlert({
         type: 'info',
         title: 'Saved as a draft',

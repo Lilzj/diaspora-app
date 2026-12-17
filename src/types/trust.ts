@@ -289,15 +289,6 @@ export interface UserPrivacySettings {
   verificationVisibility: boolean;
 }
 
-export interface AuditLogEvent {
-  eventId: string;
-  timestamp: string;
-  action: string;
-  details: string;
-  ipAddress: string;
-  deviceFingerprint: string;
-}
-
 /**
  * What a member is appealing. `AppealType` in `TrustEnums.cs`.
  * `RewardHold` is a hold on the member's own points (RWD-14, CS-4a).

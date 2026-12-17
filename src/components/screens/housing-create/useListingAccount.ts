@@ -3,11 +3,8 @@
 // Lifted out of `app/housing/create.tsx` (FSOLID-001), which composes it.
 
 import { useAuthStore } from '@/store/auth';
-import { useTrustStore } from '@/store/trust';
 
 export function useListingAccount() {
-  const trustStore = useTrustStore();
-
   // Whether this member may list a home, as the Housing service itself says:
   // the `housing.listings.create` feature on their access decision, which it
   // grants to verified accounts. Null until the session is restored — an
@@ -43,7 +40,7 @@ export function useListingAccount() {
   const memberName = useAuthStore((state) => state.user?.fullName);
   const landlordDisplayName = (memberName ?? '').trim() || 'Diaspora member';
 
-  return { trustStore, mayList, countryCode, landlordDisplayName };
+  return { mayList, countryCode, landlordDisplayName };
 }
 
 /** What `useListingAccount` holds, as the screen reads it. */

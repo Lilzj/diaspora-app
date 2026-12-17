@@ -3,63 +3,94 @@ import { View, Text } from 'react-native';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
-import { useTrustStore } from '@/store/trust';
-import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
+import { ListState } from '@/components/ListState';
+import { StatusPill } from '@/components/StatusPill';
+import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { useSecurityEvents } from '@/hooks/security-events';
+import { securityEventTitle, securityEventTone } from '@/lib/domain/security-events';
+import { formatRelativeTime } from '@/utils/format';
 
-export default function AuditLogScreen() {
+/**
+ * Settings → Security activity: what has happened to the member's account, as the
+ * server recorded it (`GET /auth/security-events`).
+ *
+ * Until 17 Dec 2026 this screen read three events seeded in the trust store, a
+ * sign-in "from iPhone 15 Pro (London, UK)" among them, and showed them to every
+ * member as their own history under a claim of "tamper-proof … ledger storage"
+ * (visual audit VI-045). The history is the server's now, or it says it could
+ * not be read; it is never made up.
+ */
+export default function SecurityActivityScreen() {
   const gutter = useScreenGutter();
-  // The guard rail: the phone's gesture area plus breathing room.
   const bottomInset = useBottomInset();
-
-  const trustStore = useTrustStore();
-  const logs = trustStore.auditLogs;
+  const { events, isLoading, isUnread, isEmpty, refresh } = useSecurityEvents();
 
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title="Security Audit Logs" />
+      <ScreenHeader title="Security activity" />
 
-      <ScrollEndScrollView className="flex-1 py-6" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
-        <Card padding="lg">
-          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Account Activity Trace</Text>
-          <Text className="text-sm font-bold text-content-primary mb-6">Sensitive Operations History</Text>
-
-          <View className="space-y-6">
-            {logs.map((item) => (
-              <View key={item.eventId} className="border-b border-faint pb-4 mb-4 last:border-b-0 last:pb-0 last:mb-0">
-                <View className="flex-row justify-between items-center mb-1.5">
-                  <Text className="text-xs font-bold text-content-strong">{item.action}</Text>
-                  <Text className="text-[11px] text-content-muted font-bold">
-                    {new Date(item.timestamp).toLocaleString()}
-                  </Text>
-                </View>
-
-                <Text className="text-xs text-content-muted mb-2 leading-relaxed">{item.details}</Text>
-
-                <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-                  <View className="flex-row items-center gap-1">
-                    <Icon name="globe-outline" size="xs" tone="faint" />
-                    <Text className="text-[11px] font-bold text-content-muted">IP: {item.ipAddress}</Text>
-                  </View>
-                  <View className="flex-row items-center gap-1">
-                    <Icon name="key-outline" size="xs" tone="faint" />
-                    <Text className="text-[11px] font-bold text-content-muted">ID: {item.deviceFingerprint}</Text>
-                  </View>
-                </View>
-              </View>
-            ))}
-
-            {logs.length === 0 && (
-              <Text className="text-xs text-content-muted italic text-center py-6">No security events found.</Text>
-            )}
-          </View>
-        </Card>
-
-        <Text className="text-xs text-content-muted text-center leading-relaxed mt-6 px-4">
-          Audit logs are tamper-proof read-only security events preserved on secure ledger storage to keep your profile secure.
+      <ScrollEndScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 16, paddingBottom: bottomInset }}
+      >
+        <Text className="text-sm text-content-secondary leading-relaxed mb-4">
+          Sign-ins, sign-outs and changes to your account, as Diaspora recorded them. If something here was not you,
+          change your password and sign out on every device.
         </Text>
+
+        <ListState
+          loading={isLoading}
+          loadingLabel="Loading your security activity"
+          error={
+            isUnread
+              ? {
+                  icon: 'cloud-offline-outline',
+                  title: 'Your security activity could not be loaded',
+                  message: 'Check your connection and try again.',
+                }
+              : null
+          }
+          onRetry={refresh}
+          isEmpty={isEmpty}
+          empty={{
+            icon: 'shield-checkmark-outline',
+            title: 'Nothing recorded yet',
+            message: 'Sign-ins and changes to your account will appear here.',
+          }}
+        >
+          <Card padding="none">
+            {events.map((event, index) => {
+              const marker = securityEventTone(event.severity);
+              return (
+                <View key={event.id} testID="security-event" className={`px-4 py-3.5 ${index > 0 ? 'border-t border-faint' : ''}`}>
+                  <View className="flex-row items-start justify-between">
+                    <Text className="flex-1 mr-3 text-sm font-bold text-content-primary">{securityEventTitle(event.type)}</Text>
+                    <Text className="text-xs text-content-muted">{formatRelativeTime(event.occurredAt)}</Text>
+                  </View>
+
+                  {event.description ? (
+                    <Text className="mt-1 text-sm leading-relaxed text-content-secondary">{event.description}</Text>
+                  ) : null}
+
+                  {marker || event.ipAddress ? (
+                    <View className="mt-2 flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                      {marker ? <StatusPill label={marker.label} tone={marker.tone} /> : null}
+                      {event.ipAddress ? (
+                        <View className="flex-row items-center gap-1" accessibilityLabel={`IP address ${event.ipAddress}`}>
+                          <Icon name="globe-outline" size="xs" tone="muted" />
+                          <Text className="text-xs text-content-muted">{event.ipAddress}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </Card>
+        </ListState>
       </ScrollEndScrollView>
     </View>
   );
