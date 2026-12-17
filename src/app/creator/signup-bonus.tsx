@@ -112,7 +112,7 @@ export default function SignupBonusScreen() {
             style={{
               backgroundColor: isAwarded ? tokens.color.success.default : tokens.color.secondary[500],
             }}
-            className="rounded-3xl p-6 items-center"
+            className="rounded-2xl p-6 items-center"
             accessible
             accessibilityLabel={`${formatPoints(bonus.points)} welcome bonus. ${presentation.description}`}
           >

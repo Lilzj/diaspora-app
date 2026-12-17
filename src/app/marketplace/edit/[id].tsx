@@ -505,7 +505,7 @@ export default function EditMarketplaceListingScreen() {
                         <Image source={{ uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                       ) : null}
                       {mediaId === coverId && !isRemoved ? (
-                        <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded">
+                        <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded-xs">
                           <Text className="text-[11px] font-bold text-content-strong">COVER</Text>
                         </View>
                       ) : null}
@@ -532,7 +532,7 @@ export default function EditMarketplaceListingScreen() {
                   <Card key={photo.mediaId} variant="inset" padding="none" className="w-[30%] h-24 overflow-hidden relative">
                     <Image source={{ uri: photo.previewUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                     {/* Not saved yet. An amber edge said so; the card's edge is the same for every card now. */}
-                    <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded">
+                    <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded-xs">
                       <Text className="text-[11px] font-bold text-content-strong">NEW</Text>
                     </View>
                     <TouchableOpacity

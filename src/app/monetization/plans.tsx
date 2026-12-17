@@ -212,7 +212,7 @@ export default function PlansScreen() {
                 <View
                   key={index}
                   style={{ backgroundColor: tokens.color.neutral[100], opacity: 1 - index * 0.25 }}
-                  className="rounded-3xl h-52"
+                  className="rounded-2xl h-52"
                 />
               ))}
             </View>

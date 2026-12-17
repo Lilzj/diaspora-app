@@ -225,7 +225,7 @@ export default function CreatorReferralsScreen() {
           {/* ── The code ─────────────────────────────────────────────────── */}
           <View
             style={{ backgroundColor: tokens.color.secondary[500] }}
-            className="rounded-3xl p-5"
+            className="rounded-2xl p-5"
             accessible
             accessibilityLabel={`Your invite code is ${data.code.split('').join(' ')}. ${data.rewardDescription}`}
           >

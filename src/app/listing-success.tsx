@@ -158,7 +158,7 @@ export default function ListingSuccessScreen() {
       <ScrollView className="flex-1 mt-6" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <View className="items-center mb-6">
-          <View className="w-24 h-24 rounded-full bg-surface-muted items-center justify-center mb-5 border border-success-default/15 shadow-md shadow-success-default/5">
+          <View className="w-24 h-24 rounded-full bg-surface-muted items-center justify-center mb-5 border border-success-default/15 shadow-elevated shadow-success-default/5">
             <Icon name={isPublished ? 'sparkles-outline' : 'document-text-outline'} size="xl" tone="primary" />
           </View>
 

@@ -1143,7 +1143,7 @@ export default function CreateListingScreen() {
                             onPress={() => reorderGallery(index)}
                             accessibilityRole="button"
                             accessibilityLabel={`Move gallery photo ${index + 1} earlier`}
-                            className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded flex-row items-center"
+                            className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded-xs flex-row items-center"
                           >
                             <Icon name="chevron-back" size="xs" tone="strong" />
                             <Text className="text-[11px] font-bold text-content-strong">MOVE</Text>

@@ -12,6 +12,7 @@ import {
   palettes,
   radius,
   schemeColours,
+  shadow,
   spacing,
   statusColours,
   typography,
@@ -182,6 +183,16 @@ export function tailwindTheme() {
     },
     spacing: Object.fromEntries(Object.entries(spacing).map(([key, value]) => [key, px(value)])),
     borderRadius: Object.fromEntries(Object.entries(radius).map(([key, value]) => [key, px(value)])),
+    // The four shadow tokens as classes (VI-029): `shadow-sm`, `shadow-card`,
+    // `shadow-elevated`, `shadow-floating`. NativeWind takes Android's elevation
+    // from `elevation` under the same key as the box shadow.
+    boxShadow: Object.fromEntries(
+      Object.entries(shadow).map(([key, value]) => [
+        key,
+        `${value.shadowOffset.width}px ${value.shadowOffset.height}px ${value.shadowRadius}px rgba(0, 0, 0, ${value.shadowOpacity})`,
+      ])
+    ),
+    elevation: Object.fromEntries(Object.entries(shadow).map(([key, value]) => [key, String(value.elevation)])),
     fontFamily: { mono: fontFamily.mono },
   };
 }

@@ -160,7 +160,7 @@ export default function SubscriptionScreen() {
       >
         {query.isLoading || !subscription ? (
           <View accessible accessibilityLabel="Loading your plan." style={{ gap: 12 }}>
-            <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-3xl h-44" />
+            <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-2xl h-44" />
             <View style={{ backgroundColor: tokens.color.neutral[100], opacity: 0.6 }} className="rounded-2xl h-28" />
           </View>
         ) : (

@@ -278,7 +278,7 @@ export default function CountryVerificationScreen() {
         <View className="flex-row justify-between items-center mb-1">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Date of Arrival</Text>
           {calculatedYears !== null && (
-            <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded-xs">
               {calculatedYears} years calculated
             </Text>
           )}

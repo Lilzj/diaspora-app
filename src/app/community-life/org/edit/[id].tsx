@@ -381,7 +381,7 @@ function PhotoGrid({
               contentFit="cover"
             />
             {(ref.role === 'Cover' || ref.role === 'Logo') && !isRemoved ? (
-              <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded bg-black/60">
+              <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded-xs bg-black/60">
                 <Text className="text-[11px] font-bold text-white">{ref.role}</Text>
               </View>
             ) : null}
@@ -399,7 +399,7 @@ function PhotoGrid({
       {added.map((photo) => (
         <Card padding="none" className="w-24 h-24 overflow-hidden" key={photo.mediaId}>
           <Image source={{ uri: photo.localUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-          <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded bg-black/60">
+          <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded-xs bg-black/60">
             <Text className="text-[11px] font-bold text-white">New</Text>
           </View>
           <TouchableOpacity

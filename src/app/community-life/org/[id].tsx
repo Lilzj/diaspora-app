@@ -674,7 +674,7 @@ export default function OrgProfileScreen() {
             contentFit="cover"
           />
           {/* Logo overlay */}
-          <View className="absolute bottom-[-30px] left-6 w-20 h-20 rounded-3xl bg-surface-card p-1 border border-subtle shadow overflow-hidden">
+          <View className="absolute bottom-[-30px] left-6 w-20 h-20 rounded-2xl bg-surface-card p-1 border border-subtle shadow-card overflow-hidden">
             <Image
               source={{ uri: mediaUri(org.logoMediaId) }}
               style={{ width: '100%', height: '100%', borderRadius: 20 }}
@@ -689,7 +689,7 @@ export default function OrgProfileScreen() {
             {/* The kind is a label: neutral, as on the cards (VI-061). `category` is not a
               * field; the response spells it `organizationTypeName` (and the key
               * `organizationTypeKey`), and this chip was blank on every profile. */}
-            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest bg-surface-muted px-2 py-0.5 rounded-xs">
               {org.organizationTypeName ?? org.organizationTypeKey}
             </Text>
             {org.isVerified && <StatusPill tone="positive" icon="checkmark-circle" label="Verified hub" size="sm" />}
@@ -839,7 +839,7 @@ export default function OrgProfileScreen() {
               </Text>
             </View>
             {org.verificationBadge && (
-              <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded uppercase">
+              <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded-xs uppercase">
                 {org.verificationBadge}
               </Text>
             )}

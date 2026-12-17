@@ -215,7 +215,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                   onPress={() => handleShareEvent(item)}
                   accessibilityRole="button"
                   accessibilityLabel={`Share ${item.title}`}
-                  className="w-9 h-9 bg-surface-card/90 rounded-full items-center justify-center shadow"
+                  className="w-9 h-9 bg-surface-card/90 rounded-full items-center justify-center shadow-card"
                 >
                   <Icon name="share-social-outline" size="xs" tone="secondary" />
                 </TouchableOpacity>
@@ -224,7 +224,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                   accessibilityRole="button"
                   accessibilityLabel={`Save ${item.title}`}
                   accessibilityState={{ selected: isSaved(item.id) }}
-                  className="w-9 h-9 bg-surface-card/90 rounded-full items-center justify-center shadow"
+                  className="w-9 h-9 bg-surface-card/90 rounded-full items-center justify-center shadow-card"
                 >
                   <Icon name={isSaved(item.id) ? 'heart' : 'heart-outline'} size="xs" tone="primary" />
                 </TouchableOpacity>
@@ -241,7 +241,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                     {item.category}
                   </Text>
                   {item.price === 0 && (
-                    <Text className="text-[11px] font-bold text-content-primary bg-surface-muted px-1.5 rounded uppercase">FREE</Text>
+                    <Text className="text-[11px] font-bold text-content-primary bg-surface-muted px-1.5 rounded-xs uppercase">FREE</Text>
                   )}
                 </View>
                 <View className="flex-row items-center gap-1">

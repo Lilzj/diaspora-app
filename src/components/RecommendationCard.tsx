@@ -43,7 +43,7 @@ import {
 } from '@/lib/api/recommendations-api';
 import type { Recommendation } from '@/types/recommendations';
 import { readableKey } from '@/lib/platform/readable-key';
-import { fixedColours } from '@/design-system/tokens';
+import { shadow } from '@/design-system/tokens';
 import { Icon } from './Icon';
 import { StatusPill } from './StatusPill';
 import { Card } from '@/components/Card';
@@ -216,13 +216,7 @@ export function RecommendationCard({
       onPress={() => onOpen(item)}
       activeOpacity={0.9}
       className={className}
-      style={{
-        shadowColor: fixedColours.black,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 8,
-        elevation: 3,
-      }}
+      style={shadow.card}
     >
       {body}
     </TouchableOpacity>

@@ -88,7 +88,7 @@ export function PointsBalanceCard({
         .filter(Boolean)
         .join(' ')}
       style={{ backgroundColor: tokens.color.secondary[500] }}
-      className="rounded-3xl p-5"
+      className="rounded-2xl p-5"
     >
       <View className="flex-row items-center justify-between mb-2">
         {/* Reward points: granted by programmes, not by contributing, which earns XP. */}

@@ -40,7 +40,7 @@ export function DistanceBadge({
   return (
     <View className={`flex-row items-center flex-wrap gap-1.5 ${className}`}>
       <View
-        className={`flex-row items-center gap-1 px-2 py-0.5 rounded border ${tone.box}`}
+        className={`flex-row items-center gap-1 px-2 py-0.5 rounded-xs border ${tone.box}`}
       >
         <Icon name="location-outline" size="xs" tone={tone.icon} />
         <Text className={`text-[11px] font-bold tracking-wide uppercase ${tone.text}`}>
@@ -48,7 +48,7 @@ export function DistanceBadge({
         </Text>
       </View>
       {showCommuteTime && distanceKm > 0 && (
-        <View className="flex-row items-center bg-surface-background px-2 py-0.5 rounded border border-subtle">
+        <View className="flex-row items-center bg-surface-background px-2 py-0.5 rounded-xs border border-subtle">
           <Icon
             name={commuteMode === 'walk' ? 'walk' : commuteMode === 'transit' ? 'bus' : 'car'}
             size="xs"

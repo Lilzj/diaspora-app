@@ -123,6 +123,13 @@ The owner's decision of 14 Dec 2026 (VI-076, VI-072, VI-078):
 - **Cards** are `rounded-lg` (16 px), with a 1 px `line` edge, the `border.default` token, and
   drawn only by `Card` (VI-016, VI-028). A panel inside a card is the `inset` card, 12 px and
   muted. **Controls** (buttons, chips, inputs) are pills, `rounded-full` (OD-4).
+- **Corners are named steps:** `rounded-xs` 4, `-sm` 8, `-md` 12, `-lg` 16, `-xl` 20, `-2xl` 24,
+  `-3xl` 32 px, and `-full`. Plain `rounded` is not used: it was 4 px, below `-sm`, and the
+  name said smaller where the corner was larger (VI-018).
+- **Shadows are the four tokens:** `shadow-sm` (elevation 1), `shadow-card` (3),
+  `shadow-elevated` (6) and `shadow-floating` (12), from `tokens.shadow`. Tailwind's stock
+  `shadow`, `-md`, `-lg`, `-xl` and `-2xl` are not used, and a style takes its elevation from a
+  token (VI-029).
 - **Spacing** is a 4 px grid: `n` is `4n` px for every key, so `h-14` is 56 px, the large
   button.
 - **The screen gutter is 20 px** (OD-8): the left and right margin of every screen's content,
@@ -185,6 +192,7 @@ Each of these decides its look once; screens pass content and state, not colours
 | `icons.test.ts` | An emoji or a glyph icon appears in `src/` outside tests (flags, ©, ® and ™ are let through, and two files are allowed with their reasons); anything but `Icon` imports `@expo/vector-icons`; an icon is amber outside its listed brand moments; or something pressable that is only an icon has no label. |
 | `inputs.test.ts` | A `TextInput` is drawn anywhere but `Input` (the code-entry boxes are allowed, with their reason); an `Input`'s `className` draws (a colour, edge, radius, height, padding or type); or the focus edge is under 3:1 against the resting edge or a surface, in either scheme. |
 | `cards.test.ts` | A box with a surface fill and corners of 12 px or more is drawn anywhere but `Card` (icon tiles and pills are not cards; the listed exceptions carry their reasons); a `Card`'s `className` or `style` draws a fill, an edge, corners or a shadow; or `Card` leaves the 16 px corners or the `line` edge. |
+| `radius-shadow-scale.test.ts` | The radius steps or the four shadows stop increasing in order; a class is plain `rounded` (or a side of it) or `rounded-3xl`; a class is one of Tailwind's stock shadows; or a style writes its own elevation, but Welcome's amber glow and the unlock banner's ordering, listed with their reasons. |
 | `notices.test.ts` | A panel with a status fill, or with a status or brand-amber edge, is drawn anywhere but `Notice` (pills, icon discs and full-width strips are not notices; the listed exception carries its reason); a gap code (`gap.id`, `missingContract`, a written `…-GAP-008`) reaches text or a label a member reads or hears, outside a `__DEV__` branch and the three developers' registers; or a `Notice`'s `className` or `style` draws. |
 | `status-pills.test.ts` | A pill or a small tag with a status colour in its fill, edge or words is drawn anywhere but `StatusPill` (dots, icon discs, progress bars and pressable chips are not status pills); one of the old tone maps comes back; a module names its tones in its own words again; a `StatusPill`'s `className` or `style` draws; or a tone's words fall under 4.5:1 on the pill in either scheme. |
 | `list-rows.test.ts` | A menu row (a pressable that starts with an icon, holds a title and at most a subtitle and a value, and ends in a chevron or an arrow) is drawn anywhere but `ListRow` (content cards with a picture or a body are not menu rows); anything says "OPEN →"; or a `ListRow`'s or `ListGroup`'s `className` draws. |

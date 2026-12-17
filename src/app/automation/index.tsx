@@ -47,7 +47,7 @@ import {
   useBottomInset,
   useFloatingFooter,
 } from '@/components/layout/bottom-inset';
-import { fixedColours, useTheme } from '@/design-system';
+import { shadow, useTheme } from '@/design-system';
 import { useMyOrganizations } from '@/hooks/community-life';
 import { useAutomationScopeStore } from '@/store/automation-scope';
 import {
@@ -239,7 +239,8 @@ export default function AutomationCenterScreen() {
       {canCreate ? (
         <FloatingFooter
           {...footer.props}
-          style={{ shadowColor: fixedColours.black, shadowOpacity: 0.12, shadowRadius: 12, elevation: 6 }}
+          // The elevated shadow token, turned to point up from the foot of the screen (VI-029).
+          style={{ ...shadow.elevated, shadowOffset: { width: 0, height: -4 } }}
         >
           {quota.isNearLimit || quota.isAtLimit ? (
             // §55: warn before the limit rather than refusing at it.

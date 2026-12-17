@@ -143,7 +143,7 @@ export default function ModerationQueueScreen() {
                   {queueRowReasons(item).map((reason) => (
                     <Text
                       key={reason}
-                      className="text-[11px] font-bold text-content-secondary bg-surface-muted px-2 py-1 rounded mr-2 mb-1.5"
+                      className="text-[11px] font-bold text-content-secondary bg-surface-muted px-2 py-1 rounded-xs mr-2 mb-1.5"
                     >
                       {humanise(reason)}
                     </Text>

@@ -313,7 +313,7 @@ export function Sheet({
               // the sheet reserves its own bottom inset.
               paddingBottom: insets.bottom,
             }}
-            className="rounded-t-3xl w-full"
+            className="rounded-t-2xl w-full"
           >
             {/* One grab handle on every sheet. Decorative: a sheet closes from its
                 header, its scrim or Back, so a screen reader is not sent to it. */}

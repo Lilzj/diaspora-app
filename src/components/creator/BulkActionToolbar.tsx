@@ -59,7 +59,7 @@ export const BulkActionToolbar: React.FC = () => {
   };
 
   return (
-    <View className="absolute bottom-6 left-6 right-6 bg-surface-inverse rounded-3xl p-4 shadow-2xl flex-row items-center justify-between border border-line">
+    <View className="absolute bottom-6 left-6 right-6 bg-surface-inverse rounded-2xl p-4 shadow-floating flex-row items-center justify-between border border-line">
       <View className="flex-row items-center mr-2">
         {/* The count's disc is the card colour: the toolbar is already the inverse
             surface, so an inverse disc would vanish into it. It was amber (OD-2). */}

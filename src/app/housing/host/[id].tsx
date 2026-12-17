@@ -216,7 +216,7 @@ export default function LandlordProfileScreen() {
                 would be this screen deciding what the platform verified. */}
             {landlord.isVerified ? <StatusPill tone="positive" label="Verified" icon="checkmark-circle" /> : null}
             {landlord.badge ? (
-              <Text className="text-[11px] font-bold text-content-muted uppercase bg-surface-background border border-subtle px-2 py-0.5 rounded">
+              <Text className="text-[11px] font-bold text-content-muted uppercase bg-surface-background border border-subtle px-2 py-0.5 rounded-xs">
                 {landlord.badge}
               </Text>
             ) : null}

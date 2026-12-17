@@ -134,7 +134,7 @@ export const PublishingIdentitySelector: React.FC = () => {
                   </View>
                 )}
                 {identity.badgeText && (
-                  <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-1.5 py-0.2 rounded mt-1 self-start">
+                  <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-1.5 py-0.2 rounded-xs mt-1 self-start">
                     {identity.badgeText}
                   </Text>
                 )}

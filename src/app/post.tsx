@@ -940,7 +940,7 @@ export default function PostScreen() {
                             directory shows, and a member who does not know that
                             cannot choose it. */}
                         {index === 0 && (
-                          <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded">
+                          <View className="absolute bottom-1 left-1 bg-surface-card/80 px-1 rounded-xs">
                             <Text className="text-[11px] font-bold text-content-strong">
                               COVER
                             </Text>
@@ -986,10 +986,10 @@ export default function PostScreen() {
                 </TouchableOpacity>
 
                 <View className="flex-row">
-                  <TouchableOpacity onPress={handleCopyWeekdays} className="mr-3 bg-surface-muted px-2 py-1 rounded">
+                  <TouchableOpacity onPress={handleCopyWeekdays} className="mr-3 bg-surface-muted px-2 py-1 rounded-xs">
                     <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to weekdays</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={handleCopyAllDays} className="bg-surface-muted px-2 py-1 rounded">
+                  <TouchableOpacity onPress={handleCopyAllDays} className="bg-surface-muted px-2 py-1 rounded-xs">
                     <Text className="text-[11px] font-bold text-content-tertiary">Copy Mon to all</Text>
                   </TouchableOpacity>
                 </View>
@@ -1016,7 +1016,7 @@ export default function PostScreen() {
                     {/* Closed Switch */}
                     <TouchableOpacity
                       onPress={() => updateDayHour(idx, 'closed', !dayItem.closed)}
-                      className="ml-4 bg-surface-muted border border-subtle px-2 py-1 rounded"
+                      className="ml-4 bg-surface-muted border border-subtle px-2 py-1 rounded-xs"
                     >
                       <Text className="text-[11px] font-bold text-content-tertiary">
                         {dayItem.closed ? 'Open' : 'Close'}
@@ -1096,7 +1096,7 @@ export default function PostScreen() {
                   <View className="flex-row justify-between items-center mb-1">
                     <View className="flex-row flex-wrap">
                       {selectedCategories.map((catId) => (
-                        <Text key={catId} className="text-[11px] font-bold text-content-secondary uppercase tracking-widest mr-2 bg-surface-muted px-2 py-0.5 rounded">
+                        <Text key={catId} className="text-[11px] font-bold text-content-secondary uppercase tracking-widest mr-2 bg-surface-muted px-2 py-0.5 rounded-xs">
                           {categoryName(catId)}
                         </Text>
                       ))}
@@ -1106,7 +1106,7 @@ export default function PostScreen() {
                         unpublished listing was shown a verification tick — the
                         one badge on this platform that is supposed to mean
                         somebody checked. */}
-                    <Text className="text-[11px] bg-surface-muted text-content-muted px-2 py-0.5 rounded font-bold">
+                    <Text className="text-[11px] bg-surface-muted text-content-muted px-2 py-0.5 rounded-xs font-bold">
                       PREVIEW
                     </Text>
                   </View>

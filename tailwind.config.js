@@ -28,6 +28,8 @@ module.exports = {
       fontSize: generated.fontSize,
       spacing: generated.spacing,
       borderRadius: generated.borderRadius,
+      boxShadow: generated.boxShadow,
+      elevation: generated.elevation,
       // The platform's own fonts (owner decision OD-6): nothing to load, and no
       // `font-primary`. Monospace differs by platform.
       fontFamily: { mono: platformSelect(generated.fontFamily.mono) },

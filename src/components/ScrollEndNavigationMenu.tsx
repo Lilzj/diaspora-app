@@ -15,7 +15,7 @@ import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flas
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConversationStore, selectTotalUnread } from '@/store/conversation';
-import { useTheme } from '@/design-system';
+import { shadow, useTheme } from '@/design-system';
 import { CountBadge } from './CountBadge';
 import { Icon } from './Icon';
 import {
@@ -114,7 +114,7 @@ export function ScrollEndNavigationMenu({ visible, activeTab }: ScrollEndNavigat
         // but this bar overlays scrolling content and still needs to separate
         // from it on Android.
         shadowOffset: { width: 0, height: -4 },
-        elevation: 10,
+        elevation: shadow.floating.elevation,
       }}
     >
       {NAV_DESTINATIONS.map((item) => {

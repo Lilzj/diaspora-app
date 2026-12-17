@@ -166,7 +166,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (displayedBadges.length === 0) return null;
 
   const badgeTextSize = size === 'md' ? 'text-xs' : 'text-[11px]';
-  const containerPadding = size === 'md' ? 'px-2 py-0.5 rounded-lg border mr-2 mb-1.5' : 'px-1.5 py-0.5 rounded border mr-1.5 mb-1';
+  const containerPadding = size === 'md' ? 'px-2 py-0.5 rounded-lg border mr-2 mb-1.5' : 'px-1.5 py-0.5 rounded-xs border mr-1.5 mb-1';
 
   return (
     <View className="flex-row flex-wrap items-center">

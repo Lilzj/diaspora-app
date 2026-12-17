@@ -96,7 +96,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           {/* Publishing Identity */}
           <View className="flex-row items-center mt-1.5">
             <Text className="text-[11px] text-content-muted font-semibold mr-1">Published as:</Text>
-            <View className="bg-surface-muted px-1.5 py-0.2 rounded flex-row items-center">
+            <View className="bg-surface-muted px-1.5 py-0.2 rounded-xs flex-row items-center">
               <Text className="text-[11px] font-bold text-content-secondary">{item.publishingIdentity.name}</Text>
               {item.publishingIdentity.verified && (
                 <Icon

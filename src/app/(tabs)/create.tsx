@@ -135,7 +135,7 @@ export default function CreateSelectorScreen() {
 
             <View className="flex-1">
               <View className="flex-row items-center mb-1">
-                <Text className="text-[11px] font-bold text-content-secondary tracking-wider mr-2 bg-surface-muted px-2 py-0.5 rounded">
+                <Text className="text-[11px] font-bold text-content-secondary tracking-wider mr-2 bg-surface-muted px-2 py-0.5 rounded-xs">
                   {opt.badge}
                 </Text>
               </View>

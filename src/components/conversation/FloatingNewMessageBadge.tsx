@@ -19,7 +19,7 @@ export function FloatingNewMessageBadge({ count, onPress }: Props) {
       icon="arrow-down"
       size="sm"
       fullWidth={false}
-      className="absolute bottom-20 self-center shadow-md"
+      className="absolute bottom-20 self-center shadow-elevated"
       onPress={onPress}
     />
   );

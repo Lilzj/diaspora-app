@@ -93,7 +93,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
                 <Icon name="timer-outline" size="xs" tone="muted" />
                 <Text className="text-[11px] text-content-muted font-bold">{tutorial.readingTimeMinutes} min</Text>
               </View>
-              <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
+              <View className={`px-1.5 py-0.5 rounded-xs border ${difficultyTone[tutorial.difficulty].box}`}>
                 <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
               </View>
             </View>
@@ -129,7 +129,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
         {/* Top Badging row */}
         <View className="flex-row items-center gap-1.5 mb-1.5">
           {isCompleted && <StatusPill tone="positive" label="Completed" icon="checkmark-circle" size="sm" />}
-          <View className={`px-1.5 py-0.5 rounded border ${difficultyTone[tutorial.difficulty].box}`}>
+          <View className={`px-1.5 py-0.5 rounded-xs border ${difficultyTone[tutorial.difficulty].box}`}>
             <Text className={`text-[11px] font-bold ${difficultyTone[tutorial.difficulty].text}`}>{tutorial.difficulty}</Text>
           </View>
           <Text className="text-[11px] text-content-muted font-semibold">·</Text>

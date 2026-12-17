@@ -469,16 +469,22 @@ export const layout = {
  * `3xl` was 21 px, smaller than `2xl`; it is held at `2xl` until Wave 2's `Card`
  * moves cards to `lg` (VI-018, VI-028). `DEFAULT` is the plain `rounded` class.
  */
+/**
+ * In Tailwind's order, each step larger than the last (VI-018). `DEFAULT` (plain
+ * `rounded`) was 4 px, below `sm`, and `3xl` repeated `2xl`. No class names either
+ * now (`radius-shadow-scale.test.ts`): `DEFAULT` holds its place so Tailwind's own
+ * 3.5 px cannot come back under the name.
+ */
 export const radius = {
   none: 0,
   xs: 4,
-  DEFAULT: 4,
   sm: 8,
+  DEFAULT: 10,
   md: 12,
   lg: 16, // Standard card radius
   xl: 20,
   '2xl': 24,
-  '3xl': 24,
+  '3xl': 32,
   full: 9999,
 } as const;
 

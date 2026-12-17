@@ -756,23 +756,23 @@ export default function CreateGuideScreen() {
 
               {/* Formatting Toolbar */}
               <Card variant="inset" padding="none" className="flex-row items-center p-2.5 gap-2">
-                <TouchableOpacity onPress={() => insertTag('tip')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                <TouchableOpacity onPress={() => insertTag('tip')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded-xs">
                   <Icon name="bulb-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Tip</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('warning')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                <TouchableOpacity onPress={() => insertTag('warning')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded-xs">
                   <Icon name="warning-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Warn</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('callout')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                <TouchableOpacity onPress={() => insertTag('callout')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded-xs">
                   <Icon name="chatbubble-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Notice</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('bullet')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                <TouchableOpacity onPress={() => insertTag('bullet')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded-xs">
                   <Icon name="list-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">List</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => insertTag('link')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded">
+                <TouchableOpacity onPress={() => insertTag('link')} className="flex-row items-center gap-1 bg-surface-card border border-subtle px-2 py-1 rounded-xs">
                   <Icon name="link-outline" size="xs" tone="secondary" />
                   <Text className="text-[11px] font-bold text-content-secondary">Link</Text>
                 </TouchableOpacity>
