@@ -17,7 +17,7 @@ export default function HelpSettingsScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
-      <ScreenHeader title="Help & Support" />
+      <ScreenHeader title="Help & support" />
       <ScrollEndScrollView className="flex-1 pt-4"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* Explore Diaspora Hub Entry Point */}

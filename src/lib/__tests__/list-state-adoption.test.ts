@@ -77,7 +77,6 @@ describe('virtualised lists', () => {
   /** Lists of things the app already holds: nothing is read, so nothing can be loading or fail. */
   const NOTHING_TO_READ: Record<string, string> = {
     'app/(auth)/choose-country.tsx': 'a picker over the countries the app ships with',
-    'app/(auth)/choose-language.tsx': 'a picker over the languages the app ships with',
     'app/(auth)/choose-origin.tsx': 'a picker over the countries the app ships with',
     'app/settings/location.tsx': 'a picker over the countries the app ships with',
     'app/settings/origin.tsx': 'a picker over the countries the app ships with',

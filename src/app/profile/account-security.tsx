@@ -140,7 +140,7 @@ export default function AccountSecurityScreen() {
 
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title="Account Security" />
+      <ScreenHeader title="Account security" />
 
       <ScrollEndScrollView className="flex-1 py-6" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
@@ -166,7 +166,7 @@ export default function AccountSecurityScreen() {
             </View>
             {devices.length > 1 && (
               <TouchableOpacity onPress={handleLogoutAll}>
-                <Text className="text-xs font-bold text-error-default">Revoke Others</Text>
+                <Text className="text-xs font-bold text-error-default">Revoke others</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -292,7 +292,7 @@ export default function AccountSecurityScreen() {
             className="flex-row justify-between items-center py-3 border-b border-faint"
           >
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-bold text-content-strong">Phone Verification (SMS OTP)</Text>
+              <Text className="text-xs font-bold text-content-strong">Phone verification (SMS OTP)</Text>
               <Text className="text-[11px] text-content-muted mt-0.5">
                 {isPhoneVerified
                   ? 'Receives the codes that confirm withdrawals and changes to where your money goes'

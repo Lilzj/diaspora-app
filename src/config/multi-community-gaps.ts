@@ -1330,7 +1330,7 @@ export const MULTI_COMMUNITY_GAPS: Record<string, CommunityGap> = {
       'The onboarding flow is complete — welcome, residence, primary community, interested communities, discovery, preferences, notification preferences, done — with Skip, "change later", search, browse and a genuine no-communities-found state. Suggestions come from the platform’s Communities recommendation surface and are shown **with the reason** the server gave; communities the member already belongs to are left out. Nothing is preselected: §55 forbids automatically assigning a community from location, and the flow never pre-ticks a community because the member is in a particular country.',
     coverage: 'partial',
     existingBackendCapability: [
-      'The existing `(auth)/choose-origin`, `choose-country`, `choose-language` and `enable-location` flow is real and is reused unchanged — Phase 13 adds steps after it rather than replacing it.',
+      'The existing `(auth)/choose-origin`, `choose-country` and `enable-location` flow is real and is reused unchanged — Phase 13 adds steps after it rather than replacing it.',
       'The Communities recommendation surface, `/recommendations/communities`, is the suggestion route: ranked and explained by the server, filtered by `country`, and read by `fetchCommunitySuggestionsReal`. Named without its verb because `FeedEndpoints.MapSurface` maps it through an interpolated path that the register drift check cannot read, and a route-form claim would be reported as absent. (This line used to name `/explore/recommendations`, which is not served.)',
     ],
     missingBackendCapability: [

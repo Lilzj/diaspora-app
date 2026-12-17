@@ -205,7 +205,7 @@ export default function MyListingsScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
-      <ScreenHeader title="My Listings" />
+      <ScreenHeader title="My listings" />
 
       {/* Nothing shown and a read left unanswered is an error, never "No listings
           yet" (FARCH-007, 27 Nov 2026). The three reads settle rather than throw, so

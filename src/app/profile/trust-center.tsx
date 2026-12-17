@@ -174,7 +174,7 @@ export default function TrustCenterScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
-        title="Trust & Safety Center"
+        title="Trust Centre"
         showBack
         actions={[{ icon: 'book-outline', label: 'Community guidelines', onPress: () => router.push('/profile/community-guidelines') }]}
       />

@@ -63,7 +63,7 @@ export default function ConversationMediaScreen() {
 
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title="Media & Files" showBack />
+      <ScreenHeader title="Media & files" showBack />
 
       {/* The selected tab was a warning-coloured label over an amber underline;
           the shared tabs mark it with the selection underline (OD-7). */}

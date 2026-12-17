@@ -234,7 +234,7 @@ export default function DonationCausesScreen() {
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
-        title="Charitable Causes"
+        title="Charitable causes"
         showBack
         textAction={{
           // "Post a Cause" described a submission this screen could not make.

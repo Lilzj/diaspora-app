@@ -326,7 +326,7 @@ const TourOverlay: React.FC = () => {
  * Without this a tour could only ever spotlight elements on the screen it
  * started from, which is how six of the eight tours came to reference keys that
  * were never on screen: the launcher sent every tour to the home dashboard, and
- * their targets are on Discover, Creator, the Trust Center and Community Life.
+ * their targets are on Discover, Creator, the Trust Centre and Community Life.
  *
  * `push`, never `replace` — the same rule as the launcher. A walkthrough is
  * something a member steps into and comes back from, and `replace` would throw

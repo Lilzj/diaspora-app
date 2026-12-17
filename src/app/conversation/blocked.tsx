@@ -114,7 +114,7 @@ export default function BlockedUsersScreen() {
 
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title="Blocked Users" showBack />
+      <ScreenHeader title="Blocked users" showBack />
 
       {/* Still three states, now drawn by the shared list state (FARCH-007, 27 Nov
           2026). The list stays mounted when empty, so a pull still reads again. */}

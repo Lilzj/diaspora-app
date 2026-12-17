@@ -73,7 +73,7 @@ export default function DataExportScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
-      <ScreenHeader title="Download My Data" />
+      <ScreenHeader title="Download my data" />
       <ScrollEndScrollView
         className="flex-1 pt-4"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}

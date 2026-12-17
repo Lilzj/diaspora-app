@@ -116,7 +116,7 @@ export default function CreateSelectorScreen() {
       <View className="flex-1 bg-surface-background">
       <ScreenHeader
         variant="large"
-        title="Create Post"
+        title="Create post"
         subtitle="What would you like to contribute to the diaspora community today?"
         showBack={false}
       />

@@ -71,7 +71,7 @@ export function LockedFeatureCard({ featureName, fullScreen = true }: LockedFeat
     <Gutter className="flex-row flex-wrap justify-center pb-6">
       <Button variant="ghost" size="sm" fullWidth={false} label="Guidelines" onPress={() => router.push('/profile/community-guidelines')} />
       <Button variant="ghost" size="sm" fullWidth={false} label="Privacy Policy" onPress={() => router.push('/profile/privacy-settings')} />
-      <Button variant="ghost" size="sm" fullWidth={false} label="Trust Center" onPress={() => router.push('/profile/trust-center')} />
+      <Button variant="ghost" size="sm" fullWidth={false} label="Trust Centre" onPress={() => router.push('/profile/trust-center')} />
     </Gutter>
   );
 

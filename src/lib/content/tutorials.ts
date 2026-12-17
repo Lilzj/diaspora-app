@@ -29,8 +29,8 @@ export const bundledTutorials: Tutorial[] = [
         description: 'You will need a digital copy of a local utility bill, bank statement, or rental lease agreement showing your name and address.',
       },
       {
-        title: 'Open the Trust & Safety Center',
-        description: 'Navigate to your Profile tab and select the "Trust & Safety Center" panel.',
+        title: 'Open the Trust Centre',
+        description: 'Navigate to your Profile tab and select the "Trust Centre" row.',
       },
       {
         title: 'Submit Resident Verification Documents',

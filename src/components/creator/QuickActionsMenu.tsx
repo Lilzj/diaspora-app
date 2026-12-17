@@ -361,7 +361,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           >
             <Icon name="copy-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
             <View className="flex-1">
-              <Text className="text-xs font-bold text-content-strong">Duplicate Content</Text>
+              <Text className="text-xs font-bold text-content-strong">Duplicate content</Text>
               <Text className="text-[11px] text-content-muted">Create a draft copy to reuse structure</Text>
             </View>
           </TouchableOpacity>
@@ -376,7 +376,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
         >
           <Icon name="stats-chart-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
-            <Text className="text-xs font-bold text-content-strong">View Detailed Insights</Text>
+            <Text className="text-xs font-bold text-content-strong">View detailed insights</Text>
             <Text className="text-[11px] text-content-muted">Inspect view counts, reading times, conversion rates</Text>
           </View>
         </TouchableOpacity>
@@ -390,7 +390,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
         >
           <Icon name="chatbubble-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
           <View className="flex-1">
-            <Text className="text-xs font-bold text-content-strong">Manage Comments & Feedback</Text>
+            <Text className="text-xs font-bold text-content-strong">Manage comments & feedback</Text>
             <Text className="text-[11px] text-content-muted">Reply, pin top responses, or report inappropriate flags</Text>
           </View>
         </TouchableOpacity>
@@ -406,12 +406,12 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             {item.contentType === 'Marketplace' ? (
               <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center gap-1">
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.line }} />
-                <Text className="text-xs font-bold text-content-strong">Mark as Sold</Text>
+                <Text className="text-xs font-bold text-content-strong">Mark as sold</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity onPress={() => handleStatusChange('Rented')} className="py-2.5 flex-row items-center gap-1">
                 <Icon name="home-outline" size="xs" tone="strong" />
-                <Text className="text-xs font-bold text-content-strong">Mark as Rented</Text>
+                <Text className="text-xs font-bold text-content-strong">Mark as rented</Text>
               </TouchableOpacity>
             )}
           </>
@@ -482,7 +482,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             accessibilityLabel={`Archive ${item.title}`}
           >
             <Icon name="archive-outline" size="sm" tone="secondary" style={{ marginRight: 12 }} />
-            <Text className="text-xs font-bold text-content-secondary">Archive Content</Text>
+            <Text className="text-xs font-bold text-content-secondary">Archive content</Text>
           </TouchableOpacity>
         ) : null}
 

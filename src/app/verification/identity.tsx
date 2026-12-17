@@ -175,7 +175,7 @@ export default function IdentityVerificationScreen() {
       {WIZARD_STEPS.includes(step) ? (
         <WizardHeader name="Verify Identity" steps={STEP_TITLES} step={WIZARD_STEPS.indexOf(step)} />
       ) : (
-        <ScreenHeader title="Verify Identity" showBack={step !== 'analyzing' && step !== 'submitted'} />
+        <ScreenHeader title="Verify identity" showBack={step !== 'analyzing' && step !== 'submitted'} />
       )}
 
       <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: gutter }}>
@@ -337,7 +337,7 @@ export default function IdentityVerificationScreen() {
               to do anything else. Publishing stays locked until the review finishes.
             </Text>
 
-            <Button label="Return to Trust Center" onPress={() => router.replace('/profile/trust-center')} className="w-full" />
+            <Button label="Return to Trust Centre" onPress={() => router.replace('/profile/trust-center')} className="w-full" />
           </View>
         )}
 

@@ -240,7 +240,7 @@ export function ImagePickerInput({
                 <>
                   <Icon name="camera-outline" size="md" color={fixedColours.white} />
                   <Text className="text-white text-[11px] font-bold mt-1 uppercase">
-                    Change Photo
+                    Change photo
                   </Text>
                 </>
               )}

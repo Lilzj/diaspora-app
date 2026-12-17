@@ -48,7 +48,7 @@ import { backOr } from '@/lib/platform/navigation';
 export default function ReleaseNotesScreen() {
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title="Release Notes" subtitle="What's New" />
+      <ScreenHeader title="Release notes" subtitle="What's New" />
 
       <ScrollEndScrollView
         className="flex-1"

@@ -5,7 +5,7 @@
 //
 // `profile/account-security.tsx` told the member:
 //
-//     Phone Verification (SMS OTP)
+//     Phone verification (SMS OTP)
 //     Link a phone number for SMS multi-factor login checks        ✓ Configured
 //
 // Sign-in has no second factor. `LoginCommandHandler` verifies the password,
