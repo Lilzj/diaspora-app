@@ -36,7 +36,7 @@ export default function ModerationDecisionScreen() {
   };
 
   return (
-    <View className="flex-1 bg-surface-base">
+    <View className="flex-1 bg-surface-background">
       <ScreenHeader title="A decision about your content" />
 
       {isLoading ? (
