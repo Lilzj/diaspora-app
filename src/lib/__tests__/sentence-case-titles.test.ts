@@ -14,6 +14,7 @@
 import path from 'path';
 import { filesUnder, sourceOf } from './support/screen-files';
 import { PROPER_NAMES, isTitleCase, labelsIn, pressableWordsIn, titlesIn } from './support/sentence-case';
+import { withoutComments } from './support/source-text';
 
 const SRC = path.join(process.cwd(), 'src');
 const name = (file: string) => path.relative(SRC, file).replace(/\\/g, '/');
@@ -43,6 +44,19 @@ describe('titles are in sentence case', () => {
   it('spells the Trust Centre one way', () => {
     const center = [...titles, ...labels].filter((entry) => /Trust (?:& Safety )?Center/.test(entry.text));
     expect(center.map((entry) => `${entry.file}: "${entry.text}"`)).toEqual([]);
+  });
+
+  it('spells it one way in running text too, an `&amp;` included', () => {
+    // Settings said "the Trust &amp; Safety Center" in a sentence: no title or
+    // label, and the entity hid it from a search for "&". Every word in a screen
+    // or component is read here, comments aside; the route's file name and the
+    // tour's `featureKey` are identifiers and live elsewhere.
+    const OLD_NAME = /Trust (?:& Safety |&amp; Safety )?Center/;
+    const found = sources
+      .filter(({ source }) => OLD_NAME.test(withoutComments(source)))
+      .map(({ file, source }) => `${file}: ${withoutComments(source).match(OLD_NAME)?.[0]}`);
+    expect(found).toEqual([]);
+    expect(OLD_NAME.test('lives in the Trust &amp; Safety Center, and')).toBe(true);
   });
 
   it('keeps a proper name only while a label, a text action or a title uses it', () => {
