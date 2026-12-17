@@ -242,6 +242,19 @@ describe('pending revenue is never presented as available money', () => {
 
     expect(screen.queryByText(/not yet yours to withdraw/i)).toBeNull();
   });
+
+  it('writes both figures as every other amount, whether or not a symbol was served (VI-052)', () => {
+    // It read "Rs0.00" over "0.00": the symbol joined to the number, then none at all.
+    renderWithTheme(
+      <RevenueHeadline
+        available={fromMinorUnits(0, 'MUR', 2, 'Rs')}
+        pending={fromMinorUnits(0, 'MUR', 2, null)}
+        isAvailableReal
+      />
+    );
+
+    expect(screen.getAllByText('Rs 0.00')).toHaveLength(2);
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

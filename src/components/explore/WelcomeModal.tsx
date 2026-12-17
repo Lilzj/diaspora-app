@@ -48,7 +48,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
           />
 
           {/* Each hugs its label. As equal halves on a 360 dp screen each is
-              128 px, short of the ~134 px "Skip Onboarding" needs on one line. */}
+              128 px, short of the ~134 px "Skip onboarding" needs on one line. */}
           <View className="flex-row justify-center gap-2">
             {/* Remind Me Later */}
             <Button
@@ -61,7 +61,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
 
             {/* Skip */}
             <Button
-              label="Skip Onboarding"
+              label="Skip onboarding"
               variant="outline"
               size="sm"
               fullWidth={false}

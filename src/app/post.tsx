@@ -880,7 +880,7 @@ export default function PostScreen() {
                   </View>
                 </View>
                 <Button
-                  label="+ Add Service / Menu Item"
+                  label="+ Add service / menu item"
                   variant="outline"
                   size="sm"
                   disabled={!newServiceName.trim()}

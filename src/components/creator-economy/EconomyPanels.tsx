@@ -45,6 +45,7 @@ import type {
 } from '@/types/creator-economy';
 import type { Money, Withdrawal } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { describeMoney, formatMoney } from '@/lib/domain/money';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // POINTS
@@ -343,8 +344,8 @@ export function RevenueHeadline({
       padding="lg"
       accessible
       accessibilityLabel={[
-        `Available to withdraw: ${available.currency} ${available.amount.toFixed(2)}.`,
-        pending ? `Pending, not yet available: ${pending.currency} ${pending.amount.toFixed(2)}.` : null,
+        `Available to withdraw: ${describeMoney(available)}.`,
+        pending ? `Pending, not yet available: ${describeMoney(pending)}.` : null,
       ]
         .filter(Boolean)
         .join(' ')}
@@ -362,11 +363,7 @@ export function RevenueHeadline({
         numberOfLines={1}
         adjustsFontSizeToFit
       >
-        {available.symbol ?? ''}
-        {available.amount.toLocaleString(undefined, {
-          minimumFractionDigits: available.exponent,
-          maximumFractionDigits: available.exponent,
-        })}
+        {formatMoney(available)}
       </Text>
 
       {pending ? (
@@ -380,11 +377,7 @@ export function RevenueHeadline({
               className="text-content-primary text-sm font-bold mt-0.5"
               style={{ fontVariant: ['tabular-nums'] }}
             >
-              {pending.symbol ?? ''}
-              {pending.amount.toLocaleString(undefined, {
-                minimumFractionDigits: pending.exponent,
-                maximumFractionDigits: pending.exponent,
-              })}
+              {formatMoney(pending)}
             </Text>
           </View>
         </Card>
@@ -565,8 +558,7 @@ export function EarningRow({
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"
           >
-            after {earning.fee.symbol ?? ''}
-            {earning.fee.amount.toFixed(2)} fee
+            after {formatMoney(earning.fee)} fee
           </Text>
         ) : null}
       </View>
@@ -658,8 +650,7 @@ export function PayoutRow({ payout }: { payout: Withdrawal }) {
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"
           >
-            after {payout.fee.symbol ?? ''}
-            {payout.fee.amount.toFixed(2)} fee
+            after {formatMoney(payout.fee)} fee
           </Text>
         ) : null}
       </View>

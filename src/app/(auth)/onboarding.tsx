@@ -71,7 +71,7 @@ export default function OnboardingScreen() {
 
       <Gutter className="pb-6">
         <Button
-          label={currentSlide === slides.length - 1 ? 'Get Started' : 'Next'}
+          label={currentSlide === slides.length - 1 ? 'Get started' : 'Next'}
           variant="primary"
           onPress={() => {
             if (currentSlide === slides.length - 1) {

@@ -295,7 +295,7 @@ export default function AddMoneyScreen() {
               className="text-3xl font-bold tracking-tight"
               accessibilityLabel={formatMoney(intent.amount)}
             >
-              {intent.amount.symbol}{intent.amount.amount.toFixed(intent.amount.exponent)}
+              {formatMoney(intent.amount)}
             </Text>
           </View>
 

@@ -4,7 +4,7 @@
 // `_layout.tsx` sent a signed-out member *into* `(auth)`. Nothing sent a
 // signed-in one back *out*, and the app's initial route is `(auth)/index` — the
 // marketing page. So on every cold start a member with a valid session landed on
-// "Join Your Community · Already have an account? Sign in" and signed in again.
+// "Join your community · Already have an account? Sign in" and signed in again.
 //
 // The session was never the problem, which is what made it invisible from the
 // client alone. Observed on a device, in one launch window:

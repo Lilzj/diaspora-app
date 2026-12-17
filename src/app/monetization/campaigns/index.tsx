@@ -253,13 +253,9 @@ export default function CampaignsScreen() {
                   campaigns.length === 0
                     ? 'A campaign puts your business in front of people across Diaspora — the home feed, search, category directories and more.'
                     : 'Try another tab.',
-                action:
-                  campaigns.length === 0
-                    ? {
-                        label: 'Create your first campaign',
-                        onPress: () => router.push('/monetization/campaigns/create'),
-                      }
-                    : undefined,
+                // No action of its own: "Create a campaign" stands above this list.
+                // A second button to the same builder made two primary actions on
+                // one screen (VI-054).
               }}
             >
               <View style={{ gap: 10 }}>

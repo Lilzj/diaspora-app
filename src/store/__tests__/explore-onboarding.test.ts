@@ -9,7 +9,7 @@
  * it as an open question rather than a finding. Same install, same stored state,
  * settles it.
  *
- * The cause was one line. `WelcomeModal`'s "Skip Onboarding" called `skipTour()`
+ * The cause was one line. `WelcomeModal`'s "Skip onboarding" called `skipTour()`
  * under a comment reading `// Mark onboarding as completed/skipped`, and `skipTour`
  * opens with `if (!activeTour) return;`. From the welcome modal no tour has started,
  * so the call returned on its first line and wrote nothing at all. Only `finishTour`

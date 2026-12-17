@@ -324,8 +324,7 @@ export default function WithdrawScreen() {
               className="text-3xl font-bold tracking-tight"
               accessibilityLabel={formatMoney(withdrawal.net)}
             >
-              {withdrawal.net.symbol}
-              {withdrawal.net.amount.toFixed(withdrawal.net.exponent)}
+              {formatMoney(withdrawal.net)}
             </Text>
             <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-semibold mt-2">
               to {withdrawal.destinationLabel}

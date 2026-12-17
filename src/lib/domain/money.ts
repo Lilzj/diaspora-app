@@ -235,6 +235,31 @@ export function toRequestAmount(value: Money): number {
 
 // ── Formatting ───────────────────────────────────────────────────────────────
 
+/**
+ * Symbols for the currencies the platform seeds (`country-currency.ts`). Not
+ * `Intl`'s `narrowSymbol`: Hermes ships a trimmed ICU on some Android builds,
+ * and a price must read the same on every device. An unknown code prints the
+ * code itself — honest, never somebody else's symbol.
+ */
+const CURRENCY_SYMBOLS: Readonly<Record<string, string>> = {
+  GBP: '£',
+  USD: '$',
+  EUR: '€',
+  MUR: 'Rs ',
+  NGN: '₦',
+  GHS: '₵',
+  KES: 'KSh ',
+  ZAR: 'R ',
+  INR: '₹',
+  CAD: 'CA$',
+  AUD: 'A$',
+  NZD: 'NZ$',
+  JMD: 'J$',
+  TTD: 'TT$',
+  BRL: 'R$',
+  PHP: '₱',
+};
+
 export interface FormatMoneyOptions {
   /**
    * Show the ISO code instead of the symbol. Used where two currencies can
@@ -250,26 +275,35 @@ export interface FormatMoneyOptions {
 }
 
 /**
- * How a currency is written in front of an amount: its symbol, or its code where
- * it has none or the code is asked for. A symbol that ends in a letter ("Rs",
- * "KD") is spaced from the number as a code is, "Rs 10", where a sign such as "£"
- * is not: "£10". One rule for the field, the quick amounts and the text around
- * them, which read "Rs 0.00" beside "Rs10" (VI-052). The letter test is by case,
- * so it holds for Latin, Greek and Cyrillic symbols without a Unicode regex.
+ * How a currency is written in front of an amount, the one rule every price and
+ * balance uses (VI-052):
+ *
+ * - the symbol the server sent; where it sent none, the platform's own for a
+ *   currency it seeds (`CURRENCY_SYMBOLS`); else the ISO code. Revenue read
+ *   "Rs0.00", "0.00" and "MUR 0.00" for one wallet because some amounts arrive
+ *   without a symbol and two formatters filled the gap differently.
+ * - a symbol that ends in a letter ("Rs", "KD") is spaced from the number as a
+ *   code is, "Rs 10", where a sign such as "£" is not: "£10". The letter test is
+ *   by case, so it holds for Latin, Greek and Cyrillic symbols without a Unicode
+ *   regex.
+ * - `showCode` asks for the code, for lists that mix currencies.
  */
 export function currencyUnit(currency: string, symbol: string | null | undefined, showCode = false): string {
-  if (showCode || !symbol) return `${currency} `;
-  const last = symbol[symbol.length - 1];
-  return last.toLowerCase() !== last.toUpperCase() ? `${symbol} ` : symbol;
+  if (showCode) return `${currency} `;
+  const sign = symbol?.trim() || CURRENCY_SYMBOLS[currency.trim().toUpperCase()]?.trim();
+  if (!sign) return `${currency} `;
+  const last = sign[sign.length - 1];
+  return last.toLowerCase() !== last.toUpperCase() ? `${sign} ` : sign;
 }
 
 /**
  * Formats an amount for display.
  *
  * The symbol comes from the server (`Money.symbol`, sourced from the currency
- * catalogue) rather than a table in this file. `JobCard.tsx:75` hard-codes two
- * currencies and prints the raw code for every other one; that table would have
- * been copied into every card in this phase and the copies would have drifted.
+ * catalogue). Where an amount arrives without one, `currencyUnit` falls back to
+ * the platform's symbol for the currencies it seeds, then to the ISO code. There
+ * is one such table, here: `JobCard.tsx:75` once hard-coded two currencies of
+ * its own, and copies of that kind drift.
  *
  * `Intl.NumberFormat` does the digit grouping and the decimal separator, so a
  * French-locale device sees `1 250,00 €` and a British one `£1,250.00` from the
@@ -347,30 +381,6 @@ export function amountPlaceholder(exponent: number): string {
 // `code === 'GBP' ? '£' : '$'`, so a Mauritian event read in pounds and every
 // other currency in dollars. This is the one lookup they share (14 Oct 2026).
 
-/**
- * Symbols for the currencies the platform seeds (`country-currency.ts`). Not
- * `Intl`'s `narrowSymbol`: Hermes ships a trimmed ICU on some Android builds,
- * and a price must read the same on every device. An unknown code prints the
- * code itself — honest, never somebody else's symbol.
- */
-const CURRENCY_SYMBOLS: Readonly<Record<string, string>> = {
-  GBP: '£',
-  USD: '$',
-  EUR: '€',
-  MUR: 'Rs ',
-  NGN: '₦',
-  GHS: '₵',
-  KES: 'KSh ',
-  ZAR: 'R ',
-  INR: '₹',
-  CAD: 'CA$',
-  AUD: 'A$',
-  NZD: 'NZ$',
-  JMD: 'J$',
-  TTD: 'TT$',
-  BRL: 'R$',
-  PHP: '₱',
-};
 
 /**
  * The prefix a price is written with: the server's symbol when it sent one,
@@ -381,10 +391,11 @@ export function currencySymbol(
   currency: string | null | undefined,
   serverSymbol?: string | null
 ): string {
-  if (serverSymbol) return serverSymbol;
   const code = (currency ?? '').trim().toUpperCase();
-  if (!code) return '';
-  return CURRENCY_SYMBOLS[code] ?? `${code} `;
+  if (!code && !serverSymbol) return '';
+  // The same rule as a `Money`: a server symbol "Rs" is spaced too, "Rs 10", where
+  // it used to print "Rs10" beside an amount that reads "Rs 10.00".
+  return currencyUnit(code, serverSymbol);
 }
 
 /**

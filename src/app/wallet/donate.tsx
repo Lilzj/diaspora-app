@@ -36,7 +36,7 @@ import {
 } from '@/components/financial';
 import { useCreateDonation, useCurrencies, useDonationCauses } from '@/hooks/financial';
 import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
-import { progressRatio, toRequestAmount, zeroLike } from '@/lib/domain/money';
+import { formatMoney, progressRatio, toRequestAmount, zeroLike } from '@/lib/domain/money';
 import { useAuthStore } from '@/store/auth';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { useLocationStore } from '@/store/location';
@@ -386,7 +386,7 @@ function CauseCard({
           <View className="flex-row items-center justify-between mt-1.5">
             <AmountDisplay value={cause.raised} size="small" tone="default" compact />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
-              of {cause.target.symbol ?? ''}{cause.target.amount.toLocaleString()} · {cause.supporterCount} supporters
+              of {formatMoney(cause.target)} · {cause.supporterCount} supporters
             </Text>
           </View>
         </View>

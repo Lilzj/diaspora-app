@@ -15,6 +15,7 @@ import { useTheme } from '@/design-system';
 import { AmountDisplay } from '@/components/financial';
 import { Gutter } from '@/components/layout/gutter';
 import type { CampaignSupporter } from '@/types/community-advanced';
+import { formatMoney } from '@/lib/domain/money';
 
 /** One supporter: who, what they said, and what they gave where they chose to show it. */
 export function CampaignSupporterRow({ supporter }: { supporter: CampaignSupporter }) {
@@ -28,7 +29,7 @@ export function CampaignSupporterRow({ supporter }: { supporter: CampaignSupport
       accessibilityRole="text"
       accessibilityLabel={`${supporter.displayName}${
         supporter.amount
-          ? `, ${supporter.amount.symbol ?? ''}${supporter.amount.amount}`
+          ? `, ${formatMoney(supporter.amount)}`
           : ''
       }${supporter.message ? `. ${supporter.message}` : ''}`}
     >

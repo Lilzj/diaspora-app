@@ -351,7 +351,7 @@ export default function AccessGatewayScreen() {
             )}
 
             <Button
-              label="Explore Diaspora (Limited Access)"
+              label="Explore Diaspora (limited access)"
               variant="ghost"
               onPress={() => {
                 setExploringLimited(true);
@@ -395,10 +395,10 @@ export default function AccessGatewayScreen() {
               </Card>
             ) : (
               <View className="space-y-3 mb-8">
-                <Button label="Upload Again" variant="primary" onPress={handleRetryUpload} />
+                <Button label="Upload again" variant="primary" onPress={handleRetryUpload} />
                 
                 {!showAppealForm ? (
-                  <Button label="File an Appeal" variant="ghost" onPress={() => setShowAppealForm(true)} />
+                  <Button label="File an appeal" variant="ghost" onPress={() => setShowAppealForm(true)} />
                 ) : (
                   <Card padding="lg" className="mt-4">
                     <Text className="text-sm font-bold text-content-strong mb-3">Submit Appeal Request</Text>
@@ -441,7 +441,7 @@ export default function AccessGatewayScreen() {
             )}
 
             <Button
-              label="Explore Diaspora (Limited Access)"
+              label="Explore Diaspora (limited access)"
               variant="ghost"
               onPress={() => {
                 setExploringLimited(true);
@@ -476,7 +476,7 @@ export default function AccessGatewayScreen() {
             </Card>
 
             <Button
-              label="Explore Diaspora (Limited Access)"
+              label="Explore Diaspora (limited access)"
               variant="ghost"
               onPress={() => {
                 setExploringLimited(true);

@@ -180,7 +180,7 @@ export default function EligibilityErrorScreen() {
         <View className="gap-3 mb-6">
           {params.errorType === 'location_mismatch' && (
             <Button
-              label={isRetrying ? 'Re-detecting location...' : 'Retry Verification (GPS)'}
+              label={isRetrying ? 'Re-detecting location...' : 'Retry verification (GPS)'}
               variant="primary"
               disabled={isRetrying}
               onPress={handleRetry}
@@ -188,13 +188,13 @@ export default function EligibilityErrorScreen() {
           )}
 
           <Button
-            label="Review Eligibility Details"
+            label="Review eligibility details"
             variant="outline"
             onPress={() => router.back()}
           />
 
           <Button
-            label="Exit Application"
+            label="Exit application"
             variant="ghost"
             onPress={handleCloseApp}
           />

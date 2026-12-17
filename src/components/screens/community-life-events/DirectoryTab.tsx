@@ -89,7 +89,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
           icon: 'calendar-outline',
           title: 'No organizations found',
           message: "We couldn't find any listings matching your search. Create one now!",
-          action: { label: 'Register Hub', onPress: () => router.push('/community-life/org/create') },
+          action: { label: 'Register hub', onPress: () => router.push('/community-life/org/create') },
         }}
       >
         {orgsList.map((org) => {

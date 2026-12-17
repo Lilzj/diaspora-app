@@ -193,8 +193,10 @@ describe('CampaignCard', () => {
 
   it('speaks the money as a sentence a reader can follow', () => {
     renderWithTheme(<CampaignCard campaign={realCampaign} onPress={() => {}} />);
+    // The figures as the card writes them (VI-052): "£2,150.00", where the label
+    // used to say "£2,150" over a card that read "£2,150.00".
     expect(
-      screen.getByLabelText(/£2,150 of £4,000 raised, 54 per cent\. 67 supporters/s)
+      screen.getByLabelText(/£2,150\.00 of £4,000\.00 raised, 54 per cent\. 67 supporters/s)
     ).toBeTruthy();
   });
 

@@ -79,7 +79,7 @@ describe('the registration form', () => {
     fireEvent.changeText(screen.getByLabelText('Full Name'), 'Test Member');
     fireEvent.changeText(screen.getByLabelText('Email Address'), 'member@example.com');
     fireEvent.changeText(screen.getByLabelText('Password'), 'Kestrel-Harbour-42!');
-    fireEvent.press(screen.getByText('Next: Choose Origin'));
+    fireEvent.press(screen.getByText('Next: choose origin'));
 
     expect(await screen.findByText(VERDICT)).toBeTruthy();
     expectInOrder(['Password', VERDICT, 'Referral code (optional)']);

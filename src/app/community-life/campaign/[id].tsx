@@ -66,6 +66,7 @@ import { campaignSupporterKey, renderCampaignSupporter } from '@/components/comm
 import { bucketProgress, moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CampaignSupporter } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
+import { formatMoney } from '@/lib/domain/money';
 
 type Tab = 'story' | 'updates' | 'supporters' | 'transparency';
 
@@ -333,8 +334,7 @@ export default function CampaignScreen() {
                       style={{ color: tokens.color.text.placeholder }}
                       className="text-[11px] font-bold mt-0.5"
                     >
-                      of {campaign.progress.target.value.symbol ?? ''}
-                      {campaign.progress.target.value.amount.toLocaleString()} target
+                      of {formatMoney(campaign.progress.target.value)} target
                     </Text>
                   ) : null}
                 </View>
@@ -368,9 +368,9 @@ export default function CampaignScreen() {
               {campaign.progress.percentage.value !== null ? (
                 <ProgressBar
                   percentage={campaign.progress.percentage.value}
-                  label={`${campaign.progress.raised.value.symbol ?? ''}${campaign.progress.raised.value.amount.toLocaleString()} raised${
+                  label={`${formatMoney(campaign.progress.raised.value)} raised${
                     campaign.progress.target.value
-                      ? ` of ${campaign.progress.target.value.symbol ?? ''}${campaign.progress.target.value.amount.toLocaleString()}`
+                      ? ` of ${formatMoney(campaign.progress.target.value)}`
                       : ''
                   }, ${campaign.progress.percentage.value} per cent`}
                   tone={campaign.status === 'GoalReached' ? 'positive' : 'pending'}
@@ -637,7 +637,7 @@ export default function CampaignScreen() {
                       className="flex-row items-center py-2"
                       accessible
                       accessibilityRole="text"
-                      accessibilityLabel={`${milestone.label}, ${milestone.target.symbol ?? ''}${milestone.target.amount}. ${milestone.isReached ? 'Reached.' : 'Not reached yet.'}`}
+                      accessibilityLabel={`${milestone.label}, ${formatMoney(milestone.target)}. ${milestone.isReached ? 'Reached.' : 'Not reached yet.'}`}
                     >
                       <Icon
                         name={milestone.isReached ? 'checkmark-circle' : 'ellipse-outline'}
@@ -716,7 +716,7 @@ export default function CampaignScreen() {
                             className="text-[11px] font-bold mt-0.5"
                           >
                             {line.spent
-                              ? `${line.spent.symbol ?? ''}${line.spent.amount.toLocaleString()} spent`
+                              ? `${formatMoney(line.spent)} spent`
                               : 'not spent yet'}
                           </Text>
                           {/*

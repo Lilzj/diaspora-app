@@ -8,7 +8,7 @@
 //
 // Every member on the platform was shown the same two fabricated businesses as
 // **their own listings**, with fabricated ratings and fabricated review counts,
-// and a "Create Listing" button they would never see because the list was never
+// and a "Create listing" button they would never see because the list was never
 // empty. Somebody who had posted nothing believed they had posted two things;
 // somebody who had posted something real never saw it.
 //
@@ -236,7 +236,7 @@ export default function MyListingsScreen() {
               icon="clipboard-outline"
               title="No listings yet"
               message="Anything you list — an item, a home, or your business — appears here, published or not."
-              action={{ label: 'Create Listing', onPress: () => router.push('/post') }}
+              action={{ label: 'Create listing', onPress: () => router.push('/post') }}
             />
           }
           contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: bottomInset }}

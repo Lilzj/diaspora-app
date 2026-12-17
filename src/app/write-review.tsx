@@ -174,7 +174,7 @@ export default function WriteReviewScreen() {
           ) : null}
 
           <Button
-            label={isSubmitting ? 'Submitting…' : 'Submit Review'}
+            label={isSubmitting ? 'Submitting…' : 'Submit review'}
             onPress={handleSubmit}
             disabled={built.refusal !== undefined || isSubmitting}
           />
