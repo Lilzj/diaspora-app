@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { initMocks } from '@/mocks';
 
 import { TourProvider } from '@/components/explore/TourProvider';
+import { OfflineFrame } from '@/components/layout/OfflineFrame';
 import { StartupLocationPrompt } from '@/components/StartupLocationPrompt';
 import { VerificationDecisionNotice } from '@/components/VerificationDecisionNotice';
 import { StartupNotificationPrompt } from '@/components/StartupNotificationPrompt';
@@ -290,7 +291,8 @@ function AppContainer({ children }: { children: React.ReactNode }) {
         return false;
       }}
     >
-      {children}
+      {/* Below every screen, a bar while the app is offline (VI-086). */}
+      <OfflineFrame>{children}</OfflineFrame>
     </View>
   );
 }
