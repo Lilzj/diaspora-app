@@ -189,7 +189,7 @@ export default function SettingsScreen() {
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-medium leading-relaxed"
           >
-            Your verification status lives in the Trust &amp; Safety Center, and your saved items on
+            Your verification status lives in the Trust Centre, and your saved items on
             your Profile. Your location is changed from the banner on Discover.
           </Text>
         </View>
