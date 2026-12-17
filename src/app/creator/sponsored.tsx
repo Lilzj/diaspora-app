@@ -174,10 +174,11 @@ export default function SponsoredContentScreen() {
                     action: { label: 'See your promotions', onPress: () => router.push('/monetization/promotions') },
                   }
                 : {
+                    // No action: the footer's "Promote something" is the one way in.
+                    // The empty state repeated it, two buttons to one sheet (VI-054).
                     icon: 'megaphone-outline',
                     title: 'Nothing here',
                     message: active.empty,
-                    action: sponsorRefusal.allowed ? { label: 'Promote something', onPress: startSponsorship } : undefined,
                   }
             }
           >

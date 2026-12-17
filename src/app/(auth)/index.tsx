@@ -133,7 +133,7 @@ export default function WelcomeScreen() {
             {/* CTA Buttons */}
             <View className="flex-col">
               <Button
-                label="Join Your Community"
+                label="Join your community"
                 variant="primary"
                 size="lg"
                 onPress={handleGetStarted}

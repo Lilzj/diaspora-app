@@ -79,7 +79,7 @@ describe('opened to review a points hold', () => {
     renderScreen();
 
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
-    fireEvent.press(screen.getByText('Submit Appeal'));
+    fireEvent.press(screen.getByText('Submit appeal'));
 
     expect(mockSubmit).toHaveBeenCalledWith({ type: 'RewardHold', targetId: 'member-1', reason: REASON });
   });
@@ -89,7 +89,7 @@ describe('opened plainly', () => {
   it('still asks for a reference for every other kind of appeal', () => {
     renderScreen();
 
-    fireEvent.press(screen.getByText('File New Appeal'));
+    fireEvent.press(screen.getByText('File new appeal'));
 
     expect(screen.getByTestId('appeal-reference')).toBeTruthy();
   });
@@ -97,10 +97,10 @@ describe('opened plainly', () => {
   it('offers a points hold among the kinds of appeal, under the member’s own id', () => {
     renderScreen();
 
-    fireEvent.press(screen.getByText('File New Appeal'));
+    fireEvent.press(screen.getByText('File new appeal'));
     fireEvent.press(screen.getByText('Points Hold'));
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
-    fireEvent.press(screen.getByText('Submit Appeal'));
+    fireEvent.press(screen.getByText('Submit appeal'));
 
     expect(screen.queryByTestId('appeal-reference')).toBeNull();
     expect(mockSubmit).toHaveBeenCalledWith({ type: 'RewardHold', targetId: 'member-1', reason: REASON });
@@ -113,14 +113,14 @@ describe('appealing a wallet freeze', () => {
   it('files it against the member’s own wallet, with no reference to type', () => {
     renderScreen();
 
-    fireEvent.press(screen.getByText('File New Appeal'));
+    fireEvent.press(screen.getByText('File new appeal'));
     fireEvent.press(screen.getByText('Wallet Frozen'));
 
     expect(screen.queryByTestId('appeal-reference')).toBeNull();
     expect(screen.getByText('We will review the freeze on your wallet.')).toBeTruthy();
 
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
-    fireEvent.press(screen.getByText('Submit Appeal'));
+    fireEvent.press(screen.getByText('Submit appeal'));
 
     expect(mockSubmit).toHaveBeenCalledWith({ type: 'Money', targetId: 'wallet-1', reason: REASON });
   });
@@ -131,7 +131,7 @@ describe('appealing a wallet freeze', () => {
 
     expect(screen.queryByTestId('appeal-reference')).toBeNull();
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
-    fireEvent.press(screen.getByText('Submit Appeal'));
+    fireEvent.press(screen.getByText('Submit appeal'));
 
     expect(mockSubmit).toHaveBeenCalledWith({ type: 'Money', targetId: 'wallet-9', reason: REASON });
   });
@@ -140,10 +140,10 @@ describe('appealing a wallet freeze', () => {
     mockWallet = null;
     renderScreen();
 
-    fireEvent.press(screen.getByText('File New Appeal'));
+    fireEvent.press(screen.getByText('File new appeal'));
     fireEvent.press(screen.getByText('Wallet Frozen'));
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
-    fireEvent.press(screen.getByText('Submit Appeal'));
+    fireEvent.press(screen.getByText('Submit appeal'));
 
     expect(screen.getByText('You have no wallet to appeal about yet.')).toBeTruthy();
     expect(mockSubmit).not.toHaveBeenCalled();

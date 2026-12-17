@@ -190,7 +190,7 @@ export default function RegisterScreen() {
 
         <Gutter className="py-6">
           <Button
-            label={isCheckingPassword ? 'Checking your password…' : 'Next: Choose Origin'}
+            label={isCheckingPassword ? 'Checking your password…' : 'Next: choose origin'}
             disabled={!canContinue || isCheckingPassword}
             onPress={() => void handleContinue()}
           />

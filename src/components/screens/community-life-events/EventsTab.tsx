@@ -173,7 +173,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
             timeFilter: eventTimeFilter,
             freeOnly: eventFree,
           }),
-          action: { label: 'Create Event', onPress: () => router.push('/community-life/event/create') },
+          action: { label: 'Create event', onPress: () => router.push('/community-life/event/create') },
         }}
       >
         {viewMode === 'map' ? (

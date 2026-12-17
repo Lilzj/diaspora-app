@@ -28,7 +28,7 @@ import { useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { PaymentSheet } from './PaymentSheet';
 import { useCanTransact, useCreatePaymentIntent, useCurrencies } from '@/hooks/financial';
-import { moneyFromMajor, toRequestAmount } from '@/lib/domain/money';
+import { formatMoney, moneyFromMajor, toRequestAmount } from '@/lib/domain/money';
 import type { MonetizationSubjectType, PaymentIntent, PaymentMethodKind } from '@/types/financial';
 
 export interface SubjectPaymentProps {
@@ -124,7 +124,7 @@ export function SubjectPaymentButton({
         accessibilityLabel={
           isDisabled
             ? `${label ?? 'Pay'}. ${blockedBy?.message ?? 'Not available on your account yet.'}`
-            : `${label ?? 'Pay'} ${payable.symbol ?? ''}${payable.amount}`
+            : `${label ?? 'Pay'} ${formatMoney(payable)}`
         }
       />
 

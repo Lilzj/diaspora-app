@@ -690,7 +690,7 @@ export default function SearchScreen() {
               icon="search-outline"
               title="Nothing matched that search"
               message={`We could not find service providers matching "${query}". The sections above report separately on guides, jobs, events and organisations.`}
-              action={{ label: 'Clear Search', onPress: clearSearch }}
+              action={{ label: 'Clear search', onPress: clearSearch }}
             />
           ) : null}
 

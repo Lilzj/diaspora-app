@@ -52,6 +52,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorRequirement, GrantApplicationField } from '@/types/creator-economy';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Gutter } from '@/components/layout/gutter';
+import { formatMoney } from '@/lib/domain/money';
 
 export default function GrantDetailScreen() {
   const { showAlert } = useNotification();
@@ -286,8 +287,7 @@ export default function GrantDetailScreen() {
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-semibold mt-1"
                   >
-                    from {grant.fundingMinimum.symbol ?? ''}
-                    {grant.fundingMinimum.amount.toFixed(0)}
+                    from {formatMoney(grant.fundingMinimum)}
                   </Text>
                 ) : null}
               </View>

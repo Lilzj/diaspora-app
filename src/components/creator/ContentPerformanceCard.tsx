@@ -15,6 +15,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { CreatorContentPerformance } from '@/types/creator-economy';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
+import { formatMoney } from '@/lib/domain/money';
 
 /**
  * One of the member's items, with its figures.
@@ -113,8 +114,7 @@ export function ContentPerformanceCard({
               style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
               className="text-[15px] font-bold"
             >
-              {item.revenue.symbol ?? ''}
-              {item.revenue.amount.toFixed(2)}
+              {formatMoney(item.revenue)}
             </Text>
           </View>
         ) : null}

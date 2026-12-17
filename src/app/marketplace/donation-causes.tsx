@@ -563,7 +563,7 @@ export default function DonationCausesScreen() {
               ) : null}
               {selectedCause.contactPhone ? (
                 <Button
-                  label="Call Organizer"
+                  label="Call organizer"
                   icon="call-outline"
                   variant="outline"
                   size="lg"

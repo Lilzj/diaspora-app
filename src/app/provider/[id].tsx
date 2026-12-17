@@ -500,7 +500,7 @@ export default function ProviderDetailScreen() {
                 permitted. */}
             {provider.viewerState?.canReview ? (
               <Button
-                label={provider.viewerState.ownReviewId ? 'Edit your review' : 'Write a Review'}
+                label={provider.viewerState.ownReviewId ? 'Edit your review' : 'Write a review'}
                 variant="outline"
                 className="mt-2"
                 onPress={() =>

@@ -49,6 +49,7 @@ import { SimulatedFigure, VerifiedFigure } from './CommunityGapNotice';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
+import { formatMoney } from '@/lib/domain/money';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
 
@@ -82,7 +83,7 @@ export function MembershipProgrammeCard({
   const priceLabel = hasFree
     ? 'Free to join'
     : cheapest?.price
-      ? `From ${cheapest.price.symbol ?? ''}${cheapest.price.amount.toFixed(2)} ${cheapest.billingPeriod === 'Yearly' ? 'a year' : cheapest.billingPeriod === 'Monthly' ? 'a month' : ''}`.trim()
+      ? `From ${formatMoney(cheapest.price)} ${cheapest.billingPeriod === 'Yearly' ? 'a year' : cheapest.billingPeriod === 'Monthly' ? 'a month' : ''}`.trim()
       : 'Membership available';
 
   return (
@@ -214,7 +215,7 @@ export function MembershipTierCard({
   const isDisabled = tier.isFull || unmet.length > 0;
 
   const priceLabel = tier.price
-    ? `${tier.price.symbol ?? ''}${tier.price.amount.toFixed(2)} ${
+    ? `${formatMoney(tier.price)} ${
         tier.billingPeriod === 'Yearly'
           ? 'a year'
           : tier.billingPeriod === 'Monthly'
@@ -480,8 +481,8 @@ export function CampaignCard({
   const state = describeCampaign(campaign.status);
   const { raised, target, percentage, supporterCount, daysRemaining } = campaign.progress;
 
-  const money = `${raised.value.symbol ?? ''}${raised.value.amount.toLocaleString()}${
-    target.value ? ` of ${target.value.symbol ?? ''}${target.value.amount.toLocaleString()}` : ''
+  const money = `${formatMoney(raised.value)}${
+    target.value ? ` of ${formatMoney(target.value)}` : ''
   }`;
 
   return (
@@ -555,7 +556,7 @@ export function CampaignCard({
             <AmountDisplay value={raised.value} size="small" accessibilityPrefix="Raised" />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               {target.value
-                ? `of ${target.value.symbol ?? ''}${target.value.amount.toLocaleString()} · ${supporterCount.value} supporters`
+                ? `of ${formatMoney(target.value)} · ${supporterCount.value} supporters`
                 : `${supporterCount.value} supporters`}
             </Text>
           </View>

@@ -202,7 +202,7 @@ export default function AppealsScreen() {
         <View className="mb-6 flex-row justify-between items-center">
           <Text className="text-sm font-bold text-content-muted">Governance Appeals</Text>
           <Button
-            label={showSubmitForm ? 'Hide Form' : 'File New Appeal'}
+            label={showSubmitForm ? 'Hide form' : 'File new appeal'}
             size="sm"
             fullWidth={false}
             onPress={() => setShowSubmitForm(!showSubmitForm)}
@@ -291,7 +291,7 @@ export default function AppealsScreen() {
             ) : null}
 
             <Button
-              label={isPending ? 'Filing Appeal...' : 'Submit Appeal'}
+              label={isPending ? 'Filing appeal...' : 'Submit appeal'}
               disabled={isPending || !canSubmit}
               onPress={() => void handleSubmitAppeal()}
               className="w-full"

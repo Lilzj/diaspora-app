@@ -248,8 +248,21 @@ describe('formatting', () => {
     expect(formatMoney(fromMinorUnits(1234, 'KWD', 3, 'KD'), { locale: 'en-GB' })).toBe('KD 1.234');
     expect(formatMoney(fromMinorUnits(1000, 'BGN', 2, 'лв'), { locale: 'en-GB' })).toBe('лв 10.00');
     expect(currencyUnit('GBP', '£')).toBe('£');
-    expect(currencyUnit('MUR', null)).toBe('MUR ');
     expect(currencyUnit('MUR', 'Rs', true)).toBe('MUR ');
+  });
+
+  it('fills a missing symbol from the platform table, so one wallet reads one way (VI-052)', () => {
+    // Revenue showed "Rs0.00", "0.00" and "MUR 0.00" for one wallet: the summary's
+    // amounts arrive without a symbol, and three formatters filled the gap three ways.
+    const served = fromMinorUnits(0, 'MUR', 2, 'Rs');
+    const bare = fromMinorUnits(0, 'MUR', 2, null);
+    expect(formatMoney(served, { locale: 'en-GB' })).toBe('Rs 0.00');
+    expect(formatMoney(bare, { locale: 'en-GB' })).toBe('Rs 0.00');
+    expect(currencyUnit('MUR', null)).toBe('Rs ');
+    expect(currencyUnit('mur', undefined)).toBe('Rs ');
+    expect(currencyUnit('NGN', null)).toBe('₦');
+    // A currency the platform does not seed still prints its code, never a guess.
+    expect(currencyUnit('XAF', null)).toBe('XAF ');
   });
 
   it('gives a placeholder matching the currency precision', () => {
@@ -318,8 +331,11 @@ describe('progressRatio', () => {
 describe('currencySymbol and formatPrice', () => {
   const { currencySymbol, formatPrice } = require('../domain/money') as typeof import('../domain/money');
 
-  it('prefers the symbol the server sent', () => {
-    expect(currencySymbol('MUR', 'Rs')).toBe('Rs');
+  it('prefers the symbol the server sent, spaced as a Money is', () => {
+    // It printed "Rs" here, so a price read "Rs10" beside a balance reading "Rs 10.00".
+    expect(currencySymbol('MUR', 'Rs')).toBe('Rs ');
+    expect(currencySymbol('GBP', '£')).toBe('£');
+    expect(formatPrice(10, 'MUR', { serverSymbol: 'Rs', locale: 'en-GB' })).toBe('Rs 10');
   });
 
   it('knows the platform currencies and prints the code for any other', () => {
