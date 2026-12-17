@@ -236,7 +236,7 @@ export default function MyListingsScreen() {
               icon="clipboard-outline"
               title="No listings yet"
               message="Anything you list — an item, a home, or your business — appears here, published or not."
-              action={{ label: 'Create Listing', onPress: () => router.push('/(tabs)/post') }}
+              action={{ label: 'Create Listing', onPress: () => router.push('/post') }}
             />
           }
           contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: bottomInset }}

@@ -6,7 +6,7 @@
  *   social accounts the business editor does not hold;
  * - "Share with your network" did nothing when pressed: its handler was empty.
  *
- * The provider wizard (`(tabs)/post.tsx`) is the one flow that opens this page,
+ * The provider wizard (`app/post.tsx`) is the one flow that opens this page,
  * with the new business's id and whether it went live.
  */
 import React from 'react';

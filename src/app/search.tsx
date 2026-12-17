@@ -181,6 +181,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SearchBar } from '@/components/SearchBar';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { CategoryChip } from '@/components/CategoryChip';
 import { ListEmpty, ListState, type ListMessage } from '@/components/ListState';
 import { providerKeys } from '@/lib/api/providers-api';
@@ -233,9 +234,7 @@ const CATEGORIES_EMPTY: ListMessage = { icon: 'grid-outline', title: 'Service ca
 
 export default function SearchScreen() {
   const gutter = useScreenGutter();
-  // Under the tab bar, which is in the layout flow and reserves the safe
-  // area itself, so this is the breathing room above it.
-  const bottomInset = useBottomInset({ chrome: 'tab-bar' });
+  const bottomInset = useBottomInset();
 
   const params = useLocalSearchParams<{ category?: string }>();
   const [query, setQuery] = useState('');
@@ -402,7 +401,8 @@ export default function SearchScreen() {
     !providerSearch.isLoading && !providerSearch.isError && providers.length === 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-surface-background">
+    <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
+      <ScreenHeader title="Search" />
       {/* Search Header */}
       <View className="bg-surface-card pt-2 pb-3 border-b border-faint">
         <Gutter className="flex-row items-center">

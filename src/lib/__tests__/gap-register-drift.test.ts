@@ -248,7 +248,7 @@ describe('the three events the platform accepts and never received', () => {
     // `providers` is a fresh array on every render; keying the *emitter* on it
     // would fill the 200-record ring buffer with one search. A `useMemo` over
     // the same array is fine and there is one — this is about the effect.
-    const search = source('app', '(tabs)', 'search.tsx');
+    const search = source('app', 'search.tsx');
 
     expect(search).toMatch(
       /trackContentImpression\([\s\S]{0,300}\}, \[providerImpressionKey\]\)/

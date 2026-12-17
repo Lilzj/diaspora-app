@@ -691,9 +691,9 @@ export { OBJECTIVES as CAMPAIGN_OBJECTIVE_OPTIONS, PLACEMENTS as CAMPAIGN_PLACEM
  * inventing a number and offers what the platform actually sells.
  *
  * **The price is the tier's own currency, not the member's.** Every tier is
- * priced in GBP today. Showing "Rs 5,000" over a £50 product would be a second
- * figure that does not match the charge — the exact thing the server's rule
- * exists to prevent.
+ * priced in USD, the platform's one currency (since 17 Dec 2026; it was GBP).
+ * Showing "Rs 5,000" over a $50 product would be a second figure that does not
+ * match the charge — the exact thing the server's rule exists to prevent.
  */
 export function CampaignTierSelector({
   products,

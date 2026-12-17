@@ -233,7 +233,7 @@ const CONVERTED: {
   },
   {
     name: 'provider directory',
-    file: ['(tabs)', 'post.tsx'],
+    file: ['post.tsx'],
     // `RegisterProviderRequest` marks Name, ProviderType and Category required.
     // The type is not asked for — the wizard offers one kind of listing and
     // sends `Business` — so these two are what the member supplies. Its other

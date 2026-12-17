@@ -100,7 +100,7 @@ const ENROL_ROUTE: Record<WorkspaceSourceKey, string | null> = {
   marketplace: '/marketplace/create',
   housing: '/housing/create',
   events: null,
-  providers: '/(tabs)/post',
+  providers: '/post',
 };
 
 const ENROL_LABEL: Record<WorkspaceSourceKey, string> = {

@@ -43,7 +43,7 @@
 // ── Why client-side narrowing is acceptable here, and where it is not ────────
 //
 // It is acceptable because it is what the application **already does**:
-// `(tabs)/discover.tsx:316` and `(tabs)/search.tsx:69` have filtered on
+// `(tabs)/discover.tsx:316` and `app/search.tsx:69` have filtered on
 // `owner.originCountry?.code` since long before this phase. Phase 13 does not
 // introduce the technique; it moves it into one auditable place, names it a
 // projection, and makes the UI admit it.

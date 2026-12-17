@@ -106,7 +106,7 @@ export default function MyReviewsScreen() {
             label="Find a business"
             variant="outline"
             className="mt-6"
-            onPress={() => router.push('/(tabs)/search')}
+            onPress={() => router.push('/search')}
           />
         </View>
 

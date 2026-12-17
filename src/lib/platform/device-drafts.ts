@@ -74,7 +74,7 @@ export interface DeviceDraftSummary {
 const KEY_PREFIX = 'diaspora_wizard_draft_';
 
 const META: Record<ListedDraftKind, { route: string; label: string; untitled: string }> = {
-  provider: { route: '/(tabs)/post', label: 'Business', untitled: 'Untitled business' },
+  provider: { route: '/post', label: 'Business', untitled: 'Untitled business' },
   housing: { route: '/housing/create', label: 'Home', untitled: 'Untitled home' },
   marketplace: { route: '/marketplace/create', label: 'Marketplace item', untitled: 'Untitled item' },
 };

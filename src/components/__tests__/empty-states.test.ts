@@ -36,7 +36,7 @@ const ALLOWED: Record<string, { states: number; why: string }> = {
     states: 1,
     why: 'The sign-up refusal: the countries it compared in a card, a closing sentence, three steps and a developer panel. More than an empty state.',
   },
-  'app/(tabs)/post.tsx': {
+  'app/post.tsx': {
     states: 1,
     why: "The photo slot's placeholder before a photo is added: part of the form.",
   },
