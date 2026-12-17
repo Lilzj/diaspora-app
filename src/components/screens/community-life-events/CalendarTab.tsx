@@ -108,7 +108,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
         <Card className="mb-5">
           <View className="flex-row justify-between items-center mb-3 px-1">
             <Text className="text-base font-bold text-content-strong">{calendarMonth.label}</Text>
-            <View className="bg-surface-background px-2 py-0.5 rounded border border-subtle">
+            <View className="bg-surface-background px-2 py-0.5 rounded-xs border border-subtle">
               <Text className="text-[11px] font-bold text-content-muted uppercase">Cached Calendar Mode</Text>
             </View>
           </View>

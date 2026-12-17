@@ -110,7 +110,7 @@ export default function WelcomeScreen() {
 
             {/* Trust and Scale Metrics Callout. The figures are ink: they were amber,
                 success green and info blue, decoration in colours that mean an outcome (VI-033). */}
-            <View style={{ marginTop: 32 }} className="w-full bg-surface-background/70 border border-faint rounded-3xl p-4 flex-row justify-around items-center">
+            <View style={{ marginTop: 32 }} className="w-full bg-surface-background/70 border border-faint rounded-2xl p-4 flex-row justify-around items-center">
               <View className="items-center">
                 <Text className="text-lg font-bold text-content-primary">50+</Text>
                 <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mt-0.5">Countries</Text>

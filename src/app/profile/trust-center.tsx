@@ -483,7 +483,7 @@ export default function TrustCenterScreen() {
                       {/* Event Circle Anchor */}
                       {/* Neutral: a timeline marker is not progress or an action (OD-2). The ring
                           is the card's colour, so it is not a white ring in dark mode. */}
-                      <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-line border-2 border-surface-card items-center justify-center shadow" />
+                      <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-line border-2 border-surface-card items-center justify-center shadow-card" />
 
                       <View className="flex-row items-center gap-1.5 mb-1">
                         <Icon name={servedIconName(evt.icon, 'shield-checkmark-outline')} size="xs" tone="secondary" />

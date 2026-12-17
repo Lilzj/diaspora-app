@@ -618,7 +618,7 @@ export function MapAttributionBar({
 
   return (
     <View
-      className="absolute right-2 px-2 py-0.5 rounded items-end"
+      className="absolute right-2 px-2 py-0.5 rounded-xs items-end"
       style={{ bottom: 4 + bottomInset, backgroundColor: `${tokens.color.surface.card}CC` }}
       pointerEvents="none"
       accessible

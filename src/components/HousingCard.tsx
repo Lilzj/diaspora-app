@@ -68,7 +68,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
     return lifestyleMatches.slice(0, 2).map((match, i) => {
       const { label: text, icon } = lifestyleBadge(match);
       return (
-        <View key={i} className="bg-surface-background px-2 py-0.5 rounded border border-faint mr-1.5 flex-row items-center">
+        <View key={i} className="bg-surface-background px-2 py-0.5 rounded-xs border border-faint mr-1.5 flex-row items-center">
           {icon ? <Icon name={icon} size="xs" tone="muted" style={{ marginRight: 4 }} /> : null}
           <Text className="text-[11px] font-bold text-content-muted uppercase">{text}</Text>
         </View>
@@ -83,7 +83,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           <ListingPhoto uri={coverImage} style={{ width: '100%', height: 140 }} />
           {/* Top Row: Save heart & category */}
           <View className="absolute top-2 left-2 right-2 flex-row justify-between items-center">
-            <View className="bg-surface-card/90 backdrop-blur px-2 py-0.5 rounded border border-faint">
+            <View className="bg-surface-card/90 backdrop-blur px-2 py-0.5 rounded-xs border border-faint">
               <Text className="text-[11px] font-bold text-content-strong uppercase">{listingType} · {propertyType}</Text>
             </View>
             <TouchableOpacity
@@ -141,10 +141,10 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
         {/* Floating elements on cover */}
         <View className="absolute top-3 left-3 right-3 flex-row justify-between items-center">
           <View className="flex-row gap-1.5">
-            <View className="bg-black/50 px-2.5 py-0.5 rounded">
+            <View className="bg-black/50 px-2.5 py-0.5 rounded-xs">
               <Text className="text-[11px] font-bold text-white uppercase">{listingType}</Text>
             </View>
-            <View className="bg-black/50 px-2.5 py-0.5 rounded border border-white/10">
+            <View className="bg-black/50 px-2.5 py-0.5 rounded-xs border border-white/10">
               <Text className="text-[11px] font-bold text-white uppercase">{propertyType}</Text>
             </View>
           </View>

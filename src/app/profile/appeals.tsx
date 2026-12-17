@@ -322,7 +322,7 @@ export default function AppealsScreen() {
                 <View className="flex-row justify-between items-center mb-2">
                   {/* A label, not an action or progress: neutral (OD-2). */}
                   <Text className="text-xs font-bold text-content-muted uppercase tracking-wider">{item.type} Appeal</Text>
-                  <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded">
+                  <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded-xs">
                     <Text className="text-[11px] text-content-muted font-bold uppercase">{item.status}</Text>
                   </View>
                 </View>

@@ -562,7 +562,7 @@ export default function ListingDetailScreen() {
             </Text>
             )}
             {!listing.swap && listing.negotiable && (listing.price ?? 0) > 0 && (
-              <Text className="text-xs font-bold text-content-secondary bg-surface-muted px-2 py-0.5 rounded border border-subtle">
+              <Text className="text-xs font-bold text-content-secondary bg-surface-muted px-2 py-0.5 rounded-xs border border-subtle">
                 NEGOTIABLE
               </Text>
             )}
@@ -769,7 +769,7 @@ export default function ListingDetailScreen() {
             <View>
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Local Proximity Hub</Text>
             </View>
-            <View className="bg-surface-background px-2 py-0.5 rounded border border-faint">
+            <View className="bg-surface-background px-2 py-0.5 rounded-xs border border-faint">
               <Text className="text-[11px] font-bold text-content-tertiary uppercase">Within {listing.location.cityName}</Text>
             </View>
           </View>

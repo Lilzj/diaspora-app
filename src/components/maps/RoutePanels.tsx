@@ -522,7 +522,7 @@ export function NavigationBanner({
   return (
     <View
       style={{ backgroundColor: tone.surface, borderColor: `${tone.default}44` }}
-      className="rounded-3xl border p-4"
+      className="rounded-2xl border p-4"
       accessible
       accessibilityRole="text"
       accessibilityLiveRegion="polite"

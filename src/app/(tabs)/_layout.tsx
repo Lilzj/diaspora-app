@@ -4,7 +4,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TourSpotlight } from '@/components/explore/TourProvider';
 import { useConversationStore, selectTotalUnread } from '@/store/conversation';
-import { fixedColours, useTheme } from '@/design-system';
+import { shadow, useTheme } from '@/design-system';
 import { CountBadge } from '@/components/CountBadge';
 import { Icon } from '@/components/Icon';
 import {
@@ -45,11 +45,10 @@ export default function TabLayout() {
           paddingBottom: insets.bottom || tokens.spacing[2],
           paddingTop: tokens.spacing[2],
           backgroundColor: nav.background,
-          shadowColor: fixedColours.black,
+          // The smallest shadow token, turned to point up at the content (VI-029).
+          ...shadow.sm,
           shadowOffset: { width: 0, height: -4 },
           shadowOpacity: 0.02,
-          shadowRadius: 8,
-          elevation: 2,
         },
       }}
     >

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useExploreStore, ElementLayout } from '@/store/explore';
 import { TourStep } from '@/types/explore';
-import { palettes } from '@/design-system/tokens';
+import { shadow } from '@/design-system/tokens';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 
@@ -230,13 +230,10 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
 };
 
 const styles = StyleSheet.create({
+  // The coach mark floats over the screen it explains: the floating shadow token (VI-029).
+  // It drew its own, elevation 20, the deepest in the app but one.
   card: {
-    // Add subtle visual enhancements in CSS that shadow styling doesn't fully capture
-    elevation: 20,
-    shadowColor: palettes.neutral[900],
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
+    ...shadow.floating,
   },
 });
 export default CoachMark;

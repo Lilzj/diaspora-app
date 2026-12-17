@@ -189,7 +189,7 @@ export default function RewardsScreen() {
                 {/* The balance. A count with a unit — never a currency. */}
                 <View
                   style={{ backgroundColor: tokens.color.secondary[500] }}
-                  className="rounded-3xl p-5 mt-5"
+                  className="rounded-2xl p-5 mt-5"
                   accessible
                   accessibilityLabel={`${balance.available.toLocaleString()} points available${balance.pending > 0 ? `, ${vestingSentence(balance.pending, balance.nextVestsAt)}` : ''}.`}
                 >

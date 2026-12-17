@@ -9,6 +9,7 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import { useSchemeColours, useTheme } from '@/design-system/ThemeContext';
+import { shadow } from '@/design-system/tokens';
 import { Button } from '@/components/Button';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
@@ -428,7 +429,7 @@ const styles = StyleSheet.create({
         shadowRadius: 16,
       },
       android: {
-        elevation: 8,
+        elevation: shadow.floating.elevation,
       },
       web: {
         shadowColor: 'rgba(0,0,0,0.1)',

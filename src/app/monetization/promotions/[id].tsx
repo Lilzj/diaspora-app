@@ -278,7 +278,7 @@ export default function PromotionDetailScreen() {
     return (
       <Shell title="Promotion">
         <Gutter className="py-5" accessible accessibilityLabel="Loading the promotion." style={{ gap: 12 }}>
-          <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-3xl h-40" />
+          <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-2xl h-40" />
           <View style={{ backgroundColor: tokens.color.neutral[100], opacity: 0.6 }} className="rounded-2xl h-24" />
         </Gutter>
       </Shell>

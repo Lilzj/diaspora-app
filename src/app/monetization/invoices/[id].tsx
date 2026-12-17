@@ -82,7 +82,7 @@ export default function InvoiceScreen() {
     return (
       <Shell>
         <Gutter className="py-5" accessible accessibilityLabel="Loading the invoice.">
-          <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-3xl h-64" />
+          <View style={{ backgroundColor: tokens.color.neutral[100] }} className="rounded-2xl h-64" />
         </Gutter>
       </Shell>
     );

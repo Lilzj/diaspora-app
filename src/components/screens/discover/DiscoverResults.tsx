@@ -66,8 +66,8 @@ function DiscoverSkeleton({ activeTab }: { activeTab: string }) {
           [1, 2, 3].map((n) => (
             <Card className="opacity-60" key={n}>
               <View className="h-32 bg-subtle rounded-xl mb-4" />
-              <View className="h-6 bg-subtle rounded w-2/3 mb-2" />
-              <View className="h-4 bg-subtle rounded w-1/2" />
+              <View className="h-6 bg-subtle rounded-xs w-2/3 mb-2" />
+              <View className="h-4 bg-subtle rounded-xs w-1/2" />
             </Card>
           ))
         )}

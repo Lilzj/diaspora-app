@@ -134,7 +134,7 @@ export function ConversationCard({ conversation, onLongPress }: Props) {
               {conversationTitle(conversation)}
             </Text>
             {other?.trust.isVerified && (
-              <View className="ml-1.5 bg-surface-muted border border-subtle px-1 py-0.5 rounded">
+              <View className="ml-1.5 bg-surface-muted border border-subtle px-1 py-0.5 rounded-xs">
                 <Icon name="checkmark-circle" size="xs" tone="success" accessibilityLabel="Verified" />
               </View>
             )}

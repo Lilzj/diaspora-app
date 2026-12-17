@@ -310,7 +310,7 @@ export default function ProviderDetailScreen() {
         {/* Cover. It runs up under the status bar; the header floats over it. */}
         <ProviderImage media={provider.coverMedia} width="100%" height={300} />
 
-        <Gutter className="bg-surface-card rounded-t-3xl -mt-6 pt-6">
+        <Gutter className="bg-surface-card rounded-t-2xl -mt-6 pt-6">
           {/* Title & verification. `verification.isVerified` is the server's own
               answer — the badge is never derived from a string comparison here. */}
           <View className="flex-row items-start mb-1">

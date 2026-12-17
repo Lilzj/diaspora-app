@@ -53,7 +53,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
   return (
     <View
       style={{ backgroundColor: tokens.color.secondary[500], borderColor: 'transparent' }}
-      className="rounded-3xl border p-5"
+      className="rounded-2xl border p-5"
     >
       {/* Header: which wallet, and whether it can be used at all */}
       <View className="flex-row items-center justify-between mb-4">

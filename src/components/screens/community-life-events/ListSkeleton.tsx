@@ -8,9 +8,9 @@ import { View } from 'react-native';
 export function ListSkeleton({ label }: { label: string }) {
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} className="gap-4">
-      <View className="h-44 bg-subtle rounded-3xl animate-pulse" />
-      <View className="h-6 bg-subtle rounded w-2/3" />
-      <View className="h-4 bg-subtle rounded w-1/2" />
+      <View className="h-44 bg-subtle rounded-2xl animate-pulse" />
+      <View className="h-6 bg-subtle rounded-xs w-2/3" />
+      <View className="h-4 bg-subtle rounded-xs w-1/2" />
     </View>
   );
 }

@@ -106,7 +106,7 @@ export function DirectoryTab({ directorySearch, lists, place, saved }: Directory
 
               <View className="flex-1 mr-2">
                 <View className="flex-row items-center flex-wrap gap-1 mb-1">
-                  <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-2 py-0.5 rounded uppercase">
+                  <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-2 py-0.5 rounded-xs uppercase">
                     {organizationKind(org)}
                   </Text>
                   {org.isVerified && (

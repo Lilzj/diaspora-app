@@ -108,12 +108,12 @@ function renderAuthoredGuide({ item: guide }: ListRenderItemInfo<GuideCardRespon
             {guide.readingTimeMinutes} min read
           </Text>
           {guide.isVerified && (
-            <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-1.5 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-1.5 py-0.5 rounded-xs">
               VERIFIED
             </Text>
           )}
           {guide.isFeatured && (
-            <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-1.5 py-0.5 rounded">
+            <Text className="text-[11px] font-bold text-content-secondary bg-surface-muted px-1.5 py-0.5 rounded-xs">
               FEATURED
             </Text>
           )}

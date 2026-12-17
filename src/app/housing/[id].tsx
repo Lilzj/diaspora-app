@@ -912,7 +912,7 @@ export default function HousingDetailScreen() {
                 <Text className="text-sm font-bold text-content-primary">{listing.host.name}</Text>
                 <View className="flex-row items-center mt-1 flex-wrap gap-1">
                   {listing.host.isVerified && (
-                    <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.2 rounded font-bold mr-1 uppercase">VERIFIED</Text>
+                    <Text className="text-[11px] bg-surface-muted text-success-default px-1.5 py-0.2 rounded-xs font-bold mr-1 uppercase">VERIFIED</Text>
                   )}
                   <Text className="text-[11px] text-content-muted font-semibold">{listing.host.reputationLevel}</Text>
                 </View>

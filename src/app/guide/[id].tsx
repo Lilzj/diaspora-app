@@ -411,7 +411,7 @@ export default function GuideReaderScreen() {
       <TouchableOpacity
         onPress={() => setTocOpen(true)}
         accessibilityRole="button" accessibilityLabel="Table of contents"
-        className="absolute bottom-6 right-6 w-12 h-12 bg-surface-inverse rounded-full items-center justify-center z-40 shadow-lg shadow-black/20"
+        className="absolute bottom-6 right-6 w-12 h-12 bg-surface-inverse rounded-full items-center justify-center z-40 shadow-floating shadow-black/20"
       >
         <Icon name="list-outline" size="sm" {...readerTone('inverse')} />
       </TouchableOpacity>
@@ -454,7 +454,7 @@ export default function GuideReaderScreen() {
               <TouchableOpacity
                 key={sz}
                 onPress={() => setTextSize(sz)}
-                className={`w-7 h-7 rounded items-center justify-center ${textSize === sz ? 'bg-surface-card shadow border border-subtle' : ''}`}
+                className={`w-7 h-7 rounded-xs items-center justify-center ${textSize === sz ? 'bg-surface-card shadow-card border border-subtle' : ''}`}
               >
                 <Text className="text-[11px] font-bold text-content-secondary">{sz}</Text>
               </TouchableOpacity>
@@ -653,7 +653,7 @@ export default function GuideReaderScreen() {
                     {guide.currentVersion > 0 ? (
                       <TouchableOpacity
                         onPress={() => setVersionModalOpen(true)}
-                        className="bg-subtle px-2 py-0.5 rounded"
+                        className="bg-subtle px-2 py-0.5 rounded-xs"
                       >
                         <Text className="text-[11px] font-bold text-content-secondary">
                           v{guide.currentVersion} History →

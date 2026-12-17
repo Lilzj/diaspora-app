@@ -113,7 +113,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
           <ListingPhoto uri={coverImage} style={{ width: '100%', height: 120 }} />
           {/* Cover float badges */}
           <View className="absolute top-2 left-2 right-2 flex-row justify-between items-center">
-            <View className={`${intentStyle.bg} px-1.5 py-0.5 rounded`}>
+            <View className={`${intentStyle.bg} px-1.5 py-0.5 rounded-xs`}>
               <Text className={`text-[11px] font-bold uppercase ${intentStyle.text}`}>{intentStyle.label}</Text>
             </View>
             <TouchableOpacity
@@ -158,7 +158,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
         <View className="relative">
           <ListingPhoto uri={coverImage} style={{ width: '100%', height: 130 }} />
           <View className="absolute top-2 left-2 right-2 flex-row justify-between items-center">
-            <View className={`${intentStyle.bg} px-2 py-0.5 rounded`}>
+            <View className={`${intentStyle.bg} px-2 py-0.5 rounded-xs`}>
               <Text className={`text-[11px] font-bold uppercase ${intentStyle.text}`}>{intentStyle.label}</Text>
             </View>
             <TouchableOpacity
@@ -209,7 +209,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
           showLabel={false}
         />
         <View className="absolute top-1.5 left-1.5">
-          <View className={`${intentStyle.bg} px-1.5 py-0.5 rounded`}>
+          <View className={`${intentStyle.bg} px-1.5 py-0.5 rounded-xs`}>
             <Text className={`text-[11px] font-bold uppercase ${intentStyle.text}`}>{intentStyle.label}</Text>
           </View>
         </View>
@@ -242,7 +242,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
               {priceLine()}
             </Text>
             {!swap && negotiable && (price ?? 0) > 0 && (
-              <View className="bg-surface-muted px-1 py-0.2 rounded border border-success-default/30">
+              <View className="bg-surface-muted px-1 py-0.2 rounded-xs border border-success-default/30">
                 <Text className="text-[11px] font-bold text-content-secondary uppercase">Nego</Text>
               </View>
             )}
