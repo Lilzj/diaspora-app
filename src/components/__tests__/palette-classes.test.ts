@@ -15,6 +15,13 @@
  * So this test is the thing that says something. It does not care what the
  * class means; it only asserts that every palette class named in the source is
  * a key the config can actually resolve.
+ *
+ * That holds for a colour named by key as much as by step. The moderation case
+ * screen painted its page with `bg-surface-base`, a key `surface` never had,
+ * so nothing painted it and React Navigation's light grey showed through. In
+ * dark mode its near-white words all but vanished on that grey (visual audit
+ * finding 57, 17 Dec 2026). The step check could not see it: it reads only
+ * `-family-<number>`.
  */
 
 // `@types/node` is not a dependency of this app, so these are pulled in through
@@ -56,6 +63,41 @@ const TAILWIND_STEPS = new Set(['50', '100', '200', '300', '400', '500', '600', 
 const COLOUR_CLASS =
   /\b(?:bg|text|border|divide|ring|placeholder|shadow|from|via|to)-([a-zA-Z]+)-(\d+)\b/g;
 
+/** Utilities that take a colour, for the checks by name. */
+const UTILITY = '(?:bg|text|border(?:-[trblxy])?|divide|ring|placeholder|shadow|from|via|to|fill|stroke|outline|decoration)';
+
+/** A colour named by its key: `bg-surface-card`, `text-content-muted`, `bg-selection-on-chip`. */
+const NAMED_CLASS = new RegExp(`\\b${UTILITY}-([a-zA-Z]+)-([a-z][a-zA-Z-]*)\\b`, 'g');
+
+/** A colour group named bare, `text-success` or `bg-primary`. It paints only if the group has a `DEFAULT`. */
+const BARE_CLASS = new RegExp(`\\b${UTILITY}-([a-zA-Z]+)(?![\\w/-])`, 'g');
+
+/**
+ * The classes in `source` that name a key, or a bare group, the config cannot
+ * resolve, and how many it read. Only this config's own groups are judged:
+ * `text-center` and `border-dashed` name no group and never count.
+ */
+function unresolvedNames(source: string): { strays: string[]; checked: number } {
+  const strays: string[] = [];
+  let checked = 0;
+
+  for (const [full, group, key] of source.matchAll(NAMED_CLASS)) {
+    const palette = PALETTES[group];
+    if (!palette || typeof palette !== 'object') continue;
+    checked += 1;
+    if (!(key in (palette as Record<string, unknown>))) strays.push(full);
+  }
+
+  for (const [full, group] of source.matchAll(BARE_CLASS)) {
+    const palette = PALETTES[group];
+    if (!palette || typeof palette !== 'object') continue;
+    checked += 1;
+    if (!('DEFAULT' in (palette as Record<string, unknown>))) strays.push(full);
+  }
+
+  return { strays, checked };
+}
+
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -71,11 +113,17 @@ function walk(dir: string, out: string[] = []): string[] {
 
 describe('palette classes', () => {
   const missing: string[] = [];
+  const unnamed: string[] = [];
+  let namedChecked = 0;
 
   beforeAll(() => {
     for (const file of walk(SRC)) {
       const rel = path.relative(SRC, file).replace(/\\/g, '/');
       const source = fs.readFileSync(file, 'utf8');
+
+      const named = unresolvedNames(source);
+      namedChecked += named.checked;
+      for (const full of named.strays) unnamed.push(`${rel} — ${full}`);
 
       for (const match of source.matchAll(COLOUR_CLASS)) {
         const [full, family, step] = match;
@@ -106,5 +154,30 @@ describe('palette classes', () => {
       classes: [],
       occurrences: 0,
     });
+  });
+
+  it('names only keys a colour group defines', () => {
+    const byClass = [...new Set(unnamed.map((m) => m.split('— ')[1]))].sort();
+    expect({ classes: byClass, occurrences: unnamed.length }).toEqual({
+      classes: [],
+      occurrences: 0,
+    });
+  });
+
+  it('reads the colour classes named by key', () => {
+    // A sweep that finds nothing passes for the wrong reason. There were 2,866.
+    expect(namedChecked).toBeGreaterThan(2000);
+  });
+
+  it('catches a key or a bare group the palette does not have', () => {
+    // No screen names a group bare today, so this is the only proof the bare check fires.
+    expect(unresolvedNames('flex-1 bg-surface-base').strays).toEqual(['bg-surface-base']);
+    expect(unresolvedNames('text-success').strays).toEqual(['text-success']);
+    expect(unresolvedNames('text-primary-foreground').strays).toEqual(['text-primary-foreground']);
+    expect(
+      unresolvedNames(
+        'bg-surface-background text-content-primary/80 bg-selection-on-chip border-t-surface-card text-success-surface'
+      ).strays
+    ).toEqual([]);
   });
 });
