@@ -25,6 +25,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListState } from '@/components/ListState';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Chip } from '@/components/Chip';
 import { useTheme } from '@/design-system';
 import { FinancialErrorInline } from '@/components/financial';
@@ -183,9 +184,11 @@ export default function CampaignsScreen() {
           onPress={() => router.push('/monetization/campaigns/reviews')}
           accessibilityRole="button"
           accessibilityLabel="Open the advertising review queue"
-          className="mt-4 py-2 active:opacity-75"
+          className="mt-4 py-2 flex-row items-center self-start active:opacity-75"
         >
-          <Text className="text-xs font-bold text-content-muted">Review queue</Text>
+          {/* An open link: neutral with ListRow's faint chevron (VI-035). It was muted, with none. */}
+          <Text className="text-xs font-bold text-content-secondary">Review queue</Text>
+          <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </TouchableOpacity>
 
         {/* Create. The primary action on an advertising dashboard. */}

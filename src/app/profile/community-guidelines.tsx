@@ -19,7 +19,7 @@ export default function CommunityGuidelinesScreen() {
         <Card padding="lg" className="mb-4">
           {/* Section labels are neutral: amber is for the one primary action and progress (OD-2). */}
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Our Foundation</Text>
-          <Text className="text-xl font-bold text-content-primary tracking-tight mb-3">Community-First Trust</Text>
+          <Text className="text-xl font-bold text-content-primary tracking-tight mb-3">Community-first trust</Text>
           <Text className="text-xs text-content-tertiary leading-relaxed">
             Diaspora is a private, trusted environment for individuals living outside their country of origin. We are not a general-purpose social network. Every interaction here should support fellow expats and maintain local safety.
           </Text>
@@ -30,28 +30,28 @@ export default function CommunityGuidelinesScreen() {
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">Publishing Standards</Text>
 
           <View className="border-b border-faint pb-3">
-            <Text className="text-xs font-bold text-content-strong mb-1">1. Guide Quality Standards</Text>
+            <Text className="text-xs font-bold text-content-strong mb-1">1. Guide quality standards</Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">
               Guides must contain accurate, up-to-date, and actionable steps (e.g. visa processing, housing guides). We review and flag low-quality outline blocks, ads, or copy-pasted articles.
             </Text>
           </View>
 
           <View className="border-b border-faint pb-3">
-            <Text className="text-xs font-bold text-content-strong mb-1">2. Marketplace Directories</Text>
+            <Text className="text-xs font-bold text-content-strong mb-1">2. Marketplace directories</Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">
               Only post physical items or verified local services. Listings with duplicate stock imagery, hidden pricing, or false locations are instantly flagged for fraud review.
             </Text>
           </View>
 
           <View className="border-b border-faint pb-3">
-            <Text className="text-xs font-bold text-content-strong mb-1">3. Jobs & Housing Listings</Text>
+            <Text className="text-xs font-bold text-content-strong mb-1">3. Jobs & housing listings</Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">
               Postings must feature clear terms, accurate salaries/rents, and verified contact points. Impersonation of landlords or employers leads to permanent account suspension.
             </Text>
           </View>
 
           <View>
-            <Text className="text-xs font-bold text-content-strong mb-1">4. Comment & Feedback Policy</Text>
+            <Text className="text-xs font-bold text-content-strong mb-1">4. Comment & feedback policy</Text>
             <Text className="text-[11px] text-content-muted leading-relaxed">
               Comments must remain respectful. Spamming, advertising, harassment, or spreading false information in reviews will degrade your trust rating and suspend comments capability.
             </Text>
@@ -74,7 +74,7 @@ export default function CommunityGuidelinesScreen() {
         {/* Consequences of Violations */}
         <Card padding="lg" className="mb-10">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2">Policy Enforcement</Text>
-          <Text className="text-sm font-bold text-content-primary mb-3">Consequences of Violations</Text>
+          <Text className="text-sm font-bold text-content-primary mb-3">Consequences of violations</Text>
           
           <View className="gap-3">
             <View className="flex-row items-start gap-2">
@@ -88,7 +88,7 @@ export default function CommunityGuidelinesScreen() {
             <View className="flex-row items-start gap-2 border-t border-faint pt-2.5">
               <Icon name="ban-outline" size="xs" tone="error" />
               <View className="flex-1">
-                <Text className="text-xs font-bold text-content-strong">Restricted Standing</Text>
+                <Text className="text-xs font-bold text-content-strong">Restricted standing</Text>
                 <Text className="text-[11px] text-content-muted">Repeated warnings restrict publishing and comment actions while permitting profile reading.</Text>
               </View>
             </View>

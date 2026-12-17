@@ -255,7 +255,7 @@ export default function DonationCausesScreen() {
         <Card variant="inset" className="flex-row items-start mt-3 mb-4">
           <Icon name="heart-outline" size="sm" tone="secondary" style={{ marginRight: 12, marginTop: 2 }} />
           <View className="flex-1">
-            <Text className="text-base font-bold text-content-primary mb-0.5">Support a Community Cause</Text>
+            <Text className="text-base font-bold text-content-primary mb-0.5">Support a community cause</Text>
             <Text className="text-xs text-content-secondary leading-relaxed">
               Browse charitable causes posted by organisations and individuals in your diaspora community. Donate, volunteer, or offer goods & skills.
             </Text>
@@ -511,7 +511,7 @@ export default function DonationCausesScreen() {
                 <View className="flex-row justify-between border-b border-subtle/50 pb-2">
                   <View className="flex-row items-center gap-1">
                     <Icon name="flash-outline" size="xs" tone="muted" />
-                    <Text className="text-xs text-content-muted font-semibold">Urgency Level</Text>
+                    <Text className="text-xs text-content-muted font-semibold">Urgency level</Text>
                   </View>
                   <Text className="text-xs text-content-strong font-bold">{selectedCause.urgency}</Text>
                 </View>

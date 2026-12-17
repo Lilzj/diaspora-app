@@ -39,7 +39,7 @@ export function ListingTypeStep({ catalogue }: ListingTypeStepProps) {
       {/* The server's types, filtered by Rent/Share, in the one
           category control every form uses (14 Oct 2026). */}
       <SearchableSelect
-        label="Property Category"
+        label="Property category"
         placeholder="Choose the property type"
         searchPlaceholder="Search property types"
         options={visibleTypes.map((type) => ({

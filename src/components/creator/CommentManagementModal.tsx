@@ -80,7 +80,7 @@ export const CommentManagementModal: React.FC<CommentManagementModalProps> = ({ 
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Comment Management"
+      title="Comment management"
       subtitle={item.title}
       height="55%"
       scrollable={false}

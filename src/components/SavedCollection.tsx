@@ -33,7 +33,7 @@ export function SavedCollectionCard({ collection }: SavedCollectionCardProps) {
             {collection.isAvailable ? (
               <Text className="text-sm text-content-muted">{collection.count} saved</Text>
             ) : (
-              <Text className="text-sm text-content-muted">Coming Soon</Text>
+              <Text className="text-sm text-content-muted">Coming soon</Text>
             )}
           </View>
         </View>

@@ -125,7 +125,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
           className="px-4 py-3 items-center justify-center"
           onPress={() => router.push('/explore/release-notes')}
         >
-          <Text className="text-content-muted text-xs font-bold">All Logs</Text>
+          <Text className="text-content-muted text-xs font-bold">All logs</Text>
         </Card>
       </View>
     </Card>

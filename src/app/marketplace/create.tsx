@@ -892,7 +892,7 @@ export default function CreateListingScreen() {
               {/* The shared dropdown with search (14 Oct 2026), the same control
                   every form uses to pick a category. Values are server keys. */}
               <SearchableSelect
-                label="Product Category"
+                label="Product category"
                 placeholder="Select a category"
                 searchPlaceholder="Search categories"
                 options={categoryCatalogue.topCategories.map((cat) => ({
@@ -911,7 +911,7 @@ export default function CreateListingScreen() {
 
               {category ? (
                 <SearchableSelect
-                  label="Subcategory (Optional)"
+                  label="Subcategory (optional)"
                   placeholder={subcategoryOptions.length > 0 ? 'Select a subcategory (optional)' : 'No subcategories'}
                   searchPlaceholder="Search subcategories"
                   options={subcategoryOptions.map((sub) => ({ key: sub.key, label: sub.name }))}
@@ -923,7 +923,7 @@ export default function CreateListingScreen() {
               ) : null}
 
               <Input className="mb-4"
-                label="Brand (Optional)"
+                label="Brand (optional)"
                 placeholder="e.g. Apple, Nike, Samsung, IKEA"
                 value={brand}
                 onChangeText={setBrand}
@@ -957,7 +957,7 @@ export default function CreateListingScreen() {
               </Text>
 
               <Input className="mb-4"
-                label="Product Title"
+                label="Product title"
                 placeholder="e.g. iPhone 13 Pro Max - 128GB Unlocked"
                 value={title}
                 onChangeText={setTitle}
@@ -1002,7 +1002,7 @@ export default function CreateListingScreen() {
                         onPress={() => setNegotiable(!negotiable)} accessibilityRole="checkbox"
                         accessibilityState={{ checked: negotiable }}
                       >
-                        <Text className="text-xs font-bold text-content-secondary flex-1">Price is Negotiable (Or Best Offer)</Text>
+                        <Text className="text-xs font-bold text-content-secondary flex-1">Price is negotiable (or best offer)</Text>
                         <Icon name={negotiable ? 'checkbox' : 'square-outline'} size="xs" tone={negotiable ? 'selection-control' : 'muted'} />
                       </Card>
                     </>
@@ -1035,7 +1035,7 @@ export default function CreateListingScreen() {
 
               {fields.quantity && (
                 <Input
-                  label="Quantity Available"
+                  label="Quantity available"
                   placeholder="e.g. 1"
                   value={quantity}
                   onChangeText={setQuantity}
@@ -1094,7 +1094,7 @@ export default function CreateListingScreen() {
                   "➕ Add Photo" — two answers to one question, on one step,
                   and a third answer two screens away. */}
               <PhotoDropZone
-                label="Cover Image"
+                label="Cover image"
                 prompt="Tap to upload cover image"
                 previewUri={coverPhoto?.previewUri ?? null}
                 changeLabel="Change Cover Photo"
@@ -1106,7 +1106,7 @@ export default function CreateListingScreen() {
               />
 
               <PhotoDropZone
-                label="Gallery Photos"
+                label="Gallery photos"
                 prompt="Tap to add a gallery photo"
                 {...gallery.dropZone}
                 onPress={handleAddGalleryPhoto}

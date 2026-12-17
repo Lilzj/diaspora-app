@@ -45,7 +45,7 @@ export function JobFilters({ filters, search }: JobFiltersProps) {
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Trust Level</Text>
       <ChoiceCard
         multiple
-        title="Show only Verified Employers"
+        title="Show only verified employers"
         selected={filterVerified}
         onPress={() => setFilterVerified(!filterVerified)}
         className="mb-6"

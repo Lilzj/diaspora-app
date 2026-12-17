@@ -83,7 +83,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
 
       {/* Heading */}
       <Text className="text-xl font-bold text-content-primary text-center leading-tight mb-2">
-        Build Your New Life Abroad, Confidently
+        Build your new life abroad, confidently
       </Text>
 
       {/* Subtitle */}
@@ -97,7 +97,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ visible, onClose }) 
           <Icon name="timer-outline" size="xs" tone="primary" style={{ marginRight: 8 }} />
           <View>
             <Text className="text-xs font-bold text-content-strong">Duration</Text>
-            <Text className="text-[11px] text-content-muted">~ 2 - 3 minutes (Highly interactive)</Text>
+            <Text className="text-[11px] text-content-muted">~ 2 - 3 minutes (highly interactive)</Text>
           </View>
         </View>
 

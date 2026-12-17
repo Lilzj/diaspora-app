@@ -215,7 +215,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           {/* Trust Indicator panel */}
           <Card variant="inset" padding="sm" className="mb-3">
             <View className="flex-row items-center justify-between mb-1.5">
-              <Text className="text-xs font-bold text-content-muted uppercase tracking-wider">Community trust scoring</Text>
+              <Text className="text-xs font-bold text-content-muted">Community trust scoring</Text>
               <View className="flex-row items-center gap-1">
                 {verification.icon ? <Icon name={verification.icon} size="xs" tone={verification.tone} /> : null}
                 <Text className={`text-xs font-bold ${verification.className}`}>

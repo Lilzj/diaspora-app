@@ -320,7 +320,7 @@ export default function PayoutAccountsScreen() {
                 >
                   <Text
                     style={{ color: tokens.color.text.primary }}
-                    className="text-[11px] font-bold uppercase tracking-widest"
+                    className="text-[11px] font-bold"
                   >
                     Cancel
                   </Text>
@@ -474,7 +474,7 @@ function DestinationRow({
           >
             <Text
               style={{ color: tokens.color.text.primary }}
-              className="text-[11px] font-bold uppercase tracking-widest"
+              className="text-[11px] font-bold"
             >
               Check again
             </Text>
@@ -492,7 +492,7 @@ function DestinationRow({
         >
           <Text
             style={{ color: tokens.color.error.default }}
-            className="text-[11px] font-bold uppercase tracking-widest"
+            className="text-[11px] font-bold"
           >
             Remove
           </Text>

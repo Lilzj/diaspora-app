@@ -68,7 +68,7 @@ export default function GuideVersionsScreen() {
 
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title={guide?.title ?? 'Guide'} subtitle="Version History" />
+      <ScreenHeader title={guide?.title ?? 'Guide'} subtitle="Version history" />
 
       <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         {/* The header stays while the history loads, and a failed read is said

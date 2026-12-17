@@ -36,10 +36,10 @@ export function ConversationRequestCard({ request, onAccept, onDecline, onBlock 
         {/* Request header */}
         <View className="bg-surface-muted border-b border-subtle px-4 py-2.5 flex-row items-center">
           <Icon name="mail-unread-outline" size="xs" tone="warning" style={{ marginRight: 8 }} />
-          <Text className="text-xs font-bold text-warning-default">Message Request</Text>
+          <Text className="text-xs font-bold text-warning-default">Message request</Text>
           {!request.fromUser.trust.isVerified && (
             <View className="ml-auto bg-surface-muted border border-subtle px-2 py-0.5 rounded-full">
-              <Text className="text-[11px] font-bold text-content-tertiary">Unknown User</Text>
+              <Text className="text-[11px] font-bold text-content-tertiary">Unknown user</Text>
             </View>
           )}
         </View>

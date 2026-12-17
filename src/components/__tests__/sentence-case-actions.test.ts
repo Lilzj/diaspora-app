@@ -17,7 +17,7 @@
  */
 import path from 'path';
 import { filesUnder, sourceOf } from '@/lib/__tests__/support/screen-files';
-import { isTitleCase, labelsIn, pressableWordsIn } from '@/lib/__tests__/support/sentence-case';
+import { capitalisedActionsIn, isTitleCase, labelsIn, pressableWordsIn } from '@/lib/__tests__/support/sentence-case';
 
 const SRC = path.join(process.cwd(), 'src');
 const ROOTS = [path.join(SRC, 'app'), path.join(SRC, 'components')];
@@ -48,6 +48,15 @@ describe('actions are in sentence case (VI-011)', () => {
     expect(pressed.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.file}: "${entry.text}"`)).toEqual(
       []
     );
+  });
+
+  it('draws no text action in capitals', () => {
+    // An `uppercase` class turned "View statement" into "VIEW STATEMENT" whatever the source said.
+    const capitals = sources.flatMap(({ file, source }) => capitalisedActionsIn(source).map((text) => `${file}: "${text}"`));
+    expect(capitals).toEqual([]);
+    expect(
+      capitalisedActionsIn('<Pressable onPress={go}><Text className="text-[11px] font-bold uppercase tracking-wider">Promote again</Text></Pressable>')
+    ).toEqual(['Promote again']);
   });
 
   it('tells Title Case from a sentence', () => {

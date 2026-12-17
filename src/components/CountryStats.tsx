@@ -29,7 +29,7 @@ export function CountryStats({ stats, variant = 'card' }: CountryStatsProps) {
         </View>
         {/* An "open" link is neutral with ListRow's chevron, not an amber "→" (Wave 3). */}
         <View className="flex-row items-center mt-3">
-          <Text className="text-xs text-content-secondary font-medium">View Country Page</Text>
+          <Text className="text-xs text-content-secondary font-medium">View country page</Text>
           <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
         </View>
       </Card>
@@ -55,10 +55,10 @@ export function CountryStats({ stats, variant = 'card' }: CountryStatsProps) {
         <View className="flex-row justify-between mb-4">
           <StatBox value={stats.providerCount} label="Providers" />
           <StatBox value={stats.guideCount} label="Guides" />
-          <StatBox value={stats.updatesToday} label="Updates Today" />
+          <StatBox value={stats.updatesToday} label="Updates today" />
         </View>
         <View className="flex-row justify-around mb-4">
-          <StatBox value={stats.verifiedContributorCount} label="Verified Contributors" />
+          <StatBox value={stats.verifiedContributorCount} label="Verified contributors" />
           <StatBox value={stats.expertCount} label="Experts" />
         </View>
       </View>

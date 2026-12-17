@@ -201,7 +201,7 @@ export default function TrustCenterScreen() {
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-1 mr-3">
               <Text className="text-[11px] text-content-muted font-bold uppercase tracking-widest">Community Access Status</Text>
-              <Text className="text-2xl font-bold text-content-primary tracking-tight mt-0.5">Diaspora Verification</Text>
+              <Text className="text-2xl font-bold text-content-primary tracking-tight mt-0.5">Diaspora verification</Text>
             </View>
             <StatusPill tone={getAccountStateTone(accountState)} label={getAccountStateLabel(accountState)} />
           </View>
@@ -210,18 +210,18 @@ export default function TrustCenterScreen() {
             <Card variant="inset" className="mb-2">
               <View className="flex-row items-center gap-1 mb-1">
                 <Icon name="lock-closed-outline" size="xs" tone="warning" />
-                <Text className="text-xs font-bold text-warning-default">Limited Community Access Active</Text>
+                <Text className="text-xs font-bold text-warning-default">Limited community access active</Text>
               </View>
               <Text className="text-xs text-content-tertiary">
                 Verify your identity and country residency to unlock providers, jobs, housing, and messaging.
               </Text>
             </Card>
           ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
-            <Notice tone="info" icon="hourglass-outline" title="Verification Under Compliance Review" className="mb-2">
+            <Notice tone="info" icon="hourglass-outline" title="Verification under compliance review" className="mb-2">
               Our safety agents are manually checking your uploaded documents. Check back soon.
             </Notice>
           ) : accountState === 'VerificationRejected' ? (
-            <Notice tone="error" title="Verification Document Rejected" className="mb-2">
+            <Notice tone="error" title="Verification document rejected" className="mb-2">
               Your submitted scan could not be verified. You can retry upload or file an appeal.
             </Notice>
           ) : (

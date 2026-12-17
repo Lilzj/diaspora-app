@@ -33,7 +33,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Content Health Center"
+      title="Content health center"
       subtitle="Quality and freshness checks"
       height="88%"
       scrollable={false}
@@ -199,7 +199,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
         {unhealthyItems.length === 0 && (
           <EmptyState
             icon="sparkles-outline"
-            title="All Content is Healthy!"
+            title="All content is healthy!"
             message="No action required at this time."
           />
         )}

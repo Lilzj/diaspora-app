@@ -24,7 +24,7 @@ export default function HelpSettingsScreen() {
         <ListGroup className="mb-5">
           <ListRow
             icon="rocket-outline"
-            title="Explore Diaspora Hub"
+            title="Explore Diaspora hub"
             subtitle="Interactive guides, safety academies, release notes, and guided tours of all features."
             onPress={() => router.push('/explore')}
           />
@@ -46,13 +46,13 @@ export default function HelpSettingsScreen() {
           />
           <SettingsItem
             icon="mail-outline"
-            title="Contact Us"
+            title="Contact us"
             subtitle="Send us a message"
             onPress={() => setSheet('contact')}
           />
           <SettingsItem
             icon="flag-outline"
-            title="Report a Problem"
+            title="Report a problem"
             subtitle="Something broken, unsafe or wrong"
             onPress={() => setSheet('report')}
           />

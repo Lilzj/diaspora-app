@@ -159,7 +159,7 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Trust Level</Text>
       <ChoiceCard
         multiple
-        title="Show only Verified Hosts"
+        title="Show only verified hosts"
         selected={filterVerifiedHost}
         onPress={() => setFilterVerifiedHost(!filterVerifiedHost)}
         className="mb-6"

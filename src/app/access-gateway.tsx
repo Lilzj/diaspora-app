@@ -289,7 +289,7 @@ export default function AccessGatewayScreen() {
           </View>
         </View>
         <Card variant="inset" padding="none" className="px-3 py-1.5" onPress={handleLogout}>
-          <Text className="text-xs font-bold text-error-default">Sign Out</Text>
+          <Text className="text-xs font-bold text-error-default">Sign out</Text>
         </Card>
       </Gutter>
 
@@ -308,7 +308,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Icon name="shield-checkmark-outline" size="lg" tone="primary" />
               </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification Under Review</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification under review</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Your Diaspora verification files have been sent for manual compliance check. We restrict community access until verified.
               </Text>
@@ -326,7 +326,7 @@ export default function AccessGatewayScreen() {
                     <Text className="text-xs font-semibold text-content-strong">{diasporaVerification.nationality ?? '—'}</Text>
                   </View>
                   <View className="flex-row justify-between py-1.5 border-b border-faint">
-                    <Text className="text-xs text-content-muted">Current Residence</Text>
+                    <Text className="text-xs text-content-muted">Current residence</Text>
                     <Text className="text-xs font-semibold text-content-strong">{diasporaVerification.residenceCountry ?? '—'}</Text>
                   </View>
                   <View className="flex-row justify-between py-1.5 border-b border-faint">
@@ -369,7 +369,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Icon name="warning-outline" size="lg" tone="warning" />
               </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification Rejected</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification rejected</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Unfortunately, our safety agents could not approve your submitted documents.
               </Text>
@@ -377,7 +377,7 @@ export default function AccessGatewayScreen() {
 
             {/* The reviewer's own words, or nothing invented in their place (6 Nov 2026: this
                 fell back to a made-up finding about the member's document). */}
-            <Notice tone="error" title="Moderation Reject Details" className="mb-6">
+            <Notice tone="error" title="Moderation reject details" className="mb-6">
               {diasporaVerification?.rejectionReasonDetails ??
                 "We could not load the reviewer's explanation. Try again in a moment."}
             </Notice>
@@ -387,7 +387,7 @@ export default function AccessGatewayScreen() {
               <Card variant="inset" padding="lg" className="mb-8">
                 <View className="flex-row items-center gap-1">
                   <Icon name="hourglass-outline" size="xs" tone="warning" />
-                  <Text className="text-xs font-bold text-warning-default">Appeal Under Review</Text>
+                  <Text className="text-xs font-bold text-warning-default">Appeal under review</Text>
                 </View>
                 <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                   Your priority appeal has been submitted and is currently inside the safety review queue. We will notify you once reviewed.
@@ -401,7 +401,7 @@ export default function AccessGatewayScreen() {
                   <Button label="File an appeal" variant="ghost" onPress={() => setShowAppealForm(true)} />
                 ) : (
                   <Card padding="lg" className="mt-4">
-                    <Text className="text-sm font-bold text-content-strong mb-3">Submit Appeal Request</Text>
+                    <Text className="text-sm font-bold text-content-strong mb-3">Submit appeal request</Text>
                     
                     <Text className="text-xs text-content-muted font-bold uppercase mb-2">Appeal Explanation</Text>
                     <Input
@@ -459,16 +459,16 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Icon name="hourglass-outline" size="lg" tone="primary" />
               </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Appeal Review Active</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Appeal review active</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Your appeal request is under compliance review. We will notify you immediately once resolved.
               </Text>
             </View>
 
             <Card variant="inset" padding="lg" className="mb-6">
-              <Text className="text-xs font-bold text-content-strong mb-2">Appeal Details Status</Text>
+              <Text className="text-xs font-bold text-content-strong mb-2">Appeal details status</Text>
               <Text className="text-xs text-content-tertiary leading-relaxed">
-                Status: <Text className="font-bold text-warning-default">Pending Safety Check</Text>
+                Status: <Text className="font-bold text-warning-default">Pending safety check</Text>
               </Text>
               <Text className="text-xs text-content-tertiary leading-relaxed mt-2">
                 "Our safety and compliance board is reviewing your submitted documents and explanation details."
@@ -494,7 +494,7 @@ export default function AccessGatewayScreen() {
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
                 <Icon name="alert-circle" size="lg" tone="error" />
               </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Account Suspended</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Account suspended</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
                 Your Diaspora account is suspended.
               </Text>

@@ -546,7 +546,7 @@ export function NavigationBanner({
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-bold uppercase tracking-wider"
+              className="text-[11px] font-bold"
             >
               Stop
             </Text>

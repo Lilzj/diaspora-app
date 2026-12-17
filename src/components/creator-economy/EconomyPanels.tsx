@@ -161,7 +161,7 @@ export function PointsBalanceCard({
           >
             <Text
               style={{ color: tokens.color.secondary[500] }}
-              className="text-[11px] font-bold uppercase tracking-wider"
+              className="text-[11px] font-bold"
             >
               Convert to credit
             </Text>
@@ -175,7 +175,7 @@ export function PointsBalanceCard({
             onPress={onViewHistory}
             className="flex-1 rounded-full py-3 items-center border border-white/40"
           >
-            <Text className="text-white text-[11px] font-bold uppercase tracking-wider">
+            <Text className="text-white text-[11px] font-bold">
               History
             </Text>
           </Pressable>

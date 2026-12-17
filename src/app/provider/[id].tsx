@@ -432,7 +432,7 @@ export default function ProviderDetailScreen() {
               wrong currency. */}
           {provider.services.length > 0 && (
             <View className="mb-6">
-              <Text className="text-lg font-semibold text-content-primary mb-3">Services & Menu</Text>
+              <Text className="text-lg font-semibold text-content-primary mb-3">Services & menu</Text>
               {provider.services.map((service) => (
                 <View key={service.serviceId} className="flex-row items-center justify-between py-3 border-b border-faint">
                   <Text className="text-base text-content-primary flex-1 pr-3">{service.name}</Text>
@@ -451,7 +451,7 @@ export default function ProviderDetailScreen() {
               and must not be rendered as "Closed". */}
           {openHours.length > 0 && (
             <View className="mb-6">
-              <Text className="text-lg font-semibold text-content-primary mb-3">Business Hours</Text>
+              <Text className="text-lg font-semibold text-content-primary mb-3">Business hours</Text>
               {openHours.map((hours) => (
                 <View key={hours.dayOfWeek} className="flex-row items-center justify-between py-2">
                   <Text className="text-sm text-content-secondary w-24">{hours.dayOfWeek}</Text>

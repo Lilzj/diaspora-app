@@ -13,7 +13,16 @@
  */
 import path from 'path';
 import { filesUnder, sourceOf } from './support/screen-files';
-import { PROPER_NAMES, isTitleCase, labelsIn, pressableWordsIn, titlesIn } from './support/sentence-case';
+import {
+  PROPER_NAMES,
+  declaredWordsIn,
+  isTitleCase,
+  labelsIn,
+  pressableWordsIn,
+  propTextsIn,
+  shortTextsIn,
+  titlesIn,
+} from './support/sentence-case';
 import { withoutComments } from './support/source-text';
 
 const SRC = path.join(process.cwd(), 'src');
@@ -25,6 +34,8 @@ const titles = sources.flatMap(({ file, source }) => titlesIn(source).map((text)
 const labels = sources.flatMap(({ file, source }) =>
   [...labelsIn(source), ...pressableWordsIn(source)].map((text) => ({ file, text }))
 );
+const shortTexts = sources.flatMap(({ file, source }) => shortTextsIn(source).map((text) => ({ file, text })));
+const propTexts = sources.flatMap(({ file, source }) => propTextsIn(source).map((text) => ({ file, text })));
 
 describe('titles are in sentence case', () => {
   it('reads the titles of every screen and section', () => {
@@ -60,9 +71,35 @@ describe('titles are in sentence case', () => {
   });
 
   it('keeps a proper name only while a label, a text action or a title uses it', () => {
-    const words = [...titles, ...labels].map((entry) => entry.text);
+    const words = [...titles, ...labels, ...shortTexts, ...propTexts].map((entry) => entry.text);
     const unused = PROPER_NAMES.filter(({ name: proper }) => !words.some((text) => text.includes(proper)));
     expect(unused.map((entry) => entry.name)).toEqual([]);
+  });
+
+  it('has no heading, label or card title in Title Case (17 Dec device pass)', () => {
+    // A reader that found nothing would pass everything.
+    expect(shortTexts.length).toBeGreaterThan(400);
+    expect(
+      shortTexts.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.file}: "${entry.text}"`)
+    ).toEqual([]);
+    expect(shortTextsIn('<Text className="text-sm font-bold">Trusted Devices</Text>')).toEqual(['Trusted Devices']);
+    expect(shortTextsIn('<Text className="text-[11px] uppercase">Active Sessions</Text>')).toEqual([]);
+    expect(shortTextsIn('<Text>Tap Save on a guide to keep it here.</Text>')).toEqual([]);
+  });
+
+  it('has no field label, row title or other short prop in Title Case', () => {
+    expect(propTexts.length).toBeGreaterThan(500);
+    expect(propTexts.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.file}: "${entry.text}"`)).toEqual([]);
+    expect(propTextsIn('<Input label="Email Address" placeholder="e.g. Rose Hill, Peckham" />')).toEqual(['Email Address']);
+  });
+
+  it('has no field a wizard names, or step it counts, in Title Case', () => {
+    const declared = sources.flatMap(({ file, source }) => declaredWordsIn(source).map((text) => ({ file, text })));
+    expect(declared.length).toBeGreaterThan(40);
+    expect(declared.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.file}: "${entry.text}"`)).toEqual([]);
+    expect(
+      declaredWordsIn("const STEPS = ['Basic Info', 'Location'] as const; const x = [{ label: 'Event Title', ok: true }];")
+    ).toEqual(['Event Title', 'Basic Info', 'Location']);
   });
 
   it('would have caught the titles it replaced', () => {

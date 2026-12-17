@@ -660,14 +660,14 @@ export default function PostScreen() {
                 Provide foundational details about your service so that community members can discover your brand in directory searches.
               </Text>
               <Input
-                label="Business or Service Name"
+                label="Business or service name"
                 placeholder="e.g. Mama Afrika Kitchen"
                 value={businessName}
                 onChangeText={setBusinessName}
                 className="mb-4"
               />
               <Input
-                label="Short Description"
+                label="Short description"
                 placeholder="Describe your dishes, services, background or specialty..."
                 value={description}
                 onChangeText={setDescription}
@@ -745,7 +745,7 @@ export default function PostScreen() {
               {pinNote ? <Text className="text-xs text-content-muted mb-4">{pinNote}</Text> : <View className="mb-4" />}
 
               <PhoneInputWithCode
-                label="Primary Phone Number"
+                label="Primary phone number"
                 value={phone}
                 onChangePhone={setPhone}
               />
@@ -773,7 +773,7 @@ export default function PostScreen() {
               {socialsExpanded && (
                 <View className="mt-2 flex-col gap-1.5">
                   <Input
-                    label="Business Email Address"
+                    label="Business email address"
                     placeholder="e.g. info@mamaafrika.com"
                     value={email}
                     onChangeText={setEmail}
@@ -781,21 +781,21 @@ export default function PostScreen() {
                     className="mb-4"
                   />
                   <Input
-                    label="Instagram Account"
+                    label="Instagram account"
                     placeholder="@mamaafrikakitchen"
                     value={instagram}
                     onChangeText={setInstagram}
                     className="mb-4"
                   />
                   <Input
-                    label="Facebook Page Url"
+                    label="Facebook page URL"
                     placeholder="facebook.com/mamaafrikakitchen"
                     value={facebook}
                     onChangeText={setFacebook}
                     className="mb-4"
                   />
                   <Input
-                    label="TikTok Handler"
+                    label="TikTok handle"
                     placeholder="@mamaafrikacooking"
                     value={tiktok}
                     onChangeText={setTiktok}
@@ -851,7 +851,7 @@ export default function PostScreen() {
               <Card>
                 <Text className="text-xs font-bold text-content-strong uppercase tracking-widest mb-3">Add Custom Item</Text>
                 <Input
-                  label="Service / Item Name"
+                  label="Service / item name"
                   placeholder="e.g. Men’s haircut, or Egusi soup"
                   value={newServiceName}
                   onChangeText={setNewServiceName}
@@ -907,7 +907,7 @@ export default function PostScreen() {
                   task, and until today this screen drew it as four 112px dashed
                   boxes while they drew it two other ways again. */}
               <PhotoDropZone
-                label="Gallery Photos"
+                label="Gallery photos"
                 prompt={
                   uploadedPhotos.length >= MAX_PHOTOS
                     ? 'Four photos is the maximum — remove one to add another'
@@ -1139,7 +1139,7 @@ export default function PostScreen() {
                   {/* Contact Buttons */}
                   <View className="flex-row border-t border-b border-faint py-3 mb-4">
                     <View className="flex-1 items-center border-r border-faint">
-                      <Text className="text-xs text-content-muted">Call Phone</Text>
+                      <Text className="text-xs text-content-muted">Call phone</Text>
                       <Text className="text-xs font-bold text-content-strong mt-0.5">{phone || 'None'}</Text>
                     </View>
                     <View className="flex-1 items-center border-r border-faint">

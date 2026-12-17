@@ -152,7 +152,7 @@ export function ContextCard({ context }: Props) {
             {/* Live Status */}
             {context.currentEntityStatus && (
               <View className="px-3 py-2.5 flex-row items-center justify-between">
-                <Text className="text-[11px] text-content-muted font-semibold">Current Status</Text>
+                <Text className="text-[11px] text-content-muted font-semibold">Current status</Text>
                 <View className="flex-row items-center">
                   <View className="w-2 h-2 rounded-full mr-1.5"
                     style={{ backgroundColor: getStatusColor(context.currentEntityStatus) }} />

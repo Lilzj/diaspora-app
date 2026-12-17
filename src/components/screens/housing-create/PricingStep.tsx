@@ -40,7 +40,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       <CurrencyNote currency={memberCurrency} />
 
       <Input
-        label="Monthly Rent Amount"
+        label="Monthly rent amount"
         placeholder="e.g. 1500"
         value={rent}
         onChangeText={setRent}
@@ -49,7 +49,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       />
 
       <Input
-        label="Security Deposit Required"
+        label="Security deposit required"
         placeholder="e.g. 1500"
         value={deposit}
         onChangeText={setDeposit}
@@ -78,7 +78,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       </View>
 
       {/* Lease */}
-      <Text className="text-xs font-bold text-content-secondary mb-2">Lease Length</Text>
+      <Text className="text-xs font-bold text-content-secondary mb-2">Lease length</Text>
       <FilterChips
         options={leaseOptions.map((opt) => ({ value: opt.key, label: opt.label }))}
         value={leaseDuration}
@@ -90,7 +90,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       />
 
       {/* Move-in. A date that is none of the presets came from the calendar. */}
-      <Text className="text-xs font-bold text-content-secondary mb-2">Availability Date</Text>
+      <Text className="text-xs font-bold text-content-secondary mb-2">Availability date</Text>
       <FilterChips
         options={AVAILABILITY_CHIPS}
         value={
@@ -113,7 +113,7 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
 
       {!['Available Now', 'Available This Week', 'Available Next Month'].includes(availabilityDate) && (
         <DatePickerInput
-          label="Selected Availability Date"
+          label="Selected availability date"
           value={availabilityDate.match(/^\d{4}-\d{2}-\d{2}$/) ? availabilityDate : ''}
           onChangeDate={setAvailabilityDate}
           placeholder="Select custom availability date..."

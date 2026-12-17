@@ -193,7 +193,7 @@ export default function LoginScreen() {
             </Card>
           ) : null}
 
-          <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
+          <Text className="text-sm font-semibold text-content-secondary mb-2">Email address</Text>
 
           <Input
             leadingIcon="mail-outline"

@@ -39,7 +39,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       </Text>
 
       <Input
-        label="Listing Title"
+        label="Listing title"
         placeholder="e.g. Spacious 2-Bed Flat Near City Centre"
         value={title}
         onChangeText={setTitle}
@@ -95,7 +95,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       </View>
 
       {/* Furnishing */}
-      <Text className="text-xs font-bold text-content-secondary mb-2">Furnishing Status</Text>
+      <Text className="text-xs font-bold text-content-secondary mb-2">Furnishing status</Text>
       <FilterChips
         options={furnishingOptions.map((opt) => ({ value: opt.key, label: opt.label }))}
         value={furnished}
@@ -150,7 +150,7 @@ export function PropertyDetailsStep({ amenities, catalogue, details }: PropertyD
       )}
 
       <Input
-        label="House Rules (comma-separated)"
+        label="House rules (comma-separated)"
         placeholder="e.g. Non-smoking home, Quiet hours after 10 PM, No pets allowed"
         value={houseRulesText}
         onChangeText={setHouseRulesText}

@@ -156,7 +156,7 @@ export default function KnowledgeLayout() {
         {/* Category Scroll Row */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row mt-2 py-1">
           <Chip
-            label="All Categories"
+            label="All categories"
             size="sm"
             selected={selectedCategory === null}
             onPress={() => setSelectedCategory(null, null)}

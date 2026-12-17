@@ -76,7 +76,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
       {/* Simulated Card design */}
       <Card padding="none" className="overflow-hidden mb-4">
         <View className="bg-surface-muted h-36 justify-center items-center">
-          <Text className="text-xs font-semibold text-content-muted">Image Cover Placeholder</Text>
+          <Text className="text-xs font-semibold text-content-muted">Image cover placeholder</Text>
         </View>
         <View className="p-4">
           <View className="bg-surface-muted px-2 py-0.5 rounded-xs border border-subtle mb-2 self-start">

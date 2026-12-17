@@ -132,7 +132,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           className="flex-row items-center mt-4"
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text style={{ color: fixedColours.white }} className="text-[11px] font-bold uppercase tracking-wider">
+          <Text style={{ color: fixedColours.white }} className="text-[11px] font-bold">
             View statement
           </Text>
           <Icon name="chevron-forward" size="xs" color={fixedColours.white} />

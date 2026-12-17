@@ -29,7 +29,7 @@ import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The six steps, by the name each one is headed with. */
-const STEPS = ['Category', 'Basic Info', 'Location', 'Contact & Socials', 'Verification', 'Preview & Publish'] as const;
+const STEPS = ['Category', 'Basic info', 'Location', 'Contact & socials', 'Verification', 'Preview & publish'] as const;
 
 // Organisation types are the server's since 13 Oct 2026 (`useCommunityLifeCatalogue`).
 // The form offered "Doctors", "Lawyers", "Restaurants", "Embassies" and more that are
@@ -279,11 +279,11 @@ export default function CreateOrgScreen() {
   const requiredByStep: Record<number, { label: string; ok: boolean }[]> = {
     1: [],
     2: [
-      { label: 'Organization Name', ok: formData.name.trim().length > 0 },
+      { label: 'Organization name', ok: formData.name.trim().length > 0 },
       { label: 'One-line summary', ok: formData.summary.trim().length > 0 },
       { label: 'Description', ok: formData.description.trim().length > 0 },
     ],
-    3: [{ label: 'Address Line', ok: formData.addressLine.trim().length > 0 }],
+    3: [{ label: 'Address line', ok: formData.addressLine.trim().length > 0 }],
     4: [],
     5: [],
     6: [],
@@ -393,7 +393,7 @@ export default function CreateOrgScreen() {
           {/* STEP 1: CATEGORY */}
           {step === 1 && (
             <View>
-              <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select Hub Category</Text>
+              <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select hub category</Text>
               <Text className="text-xs text-content-muted font-semibold mb-5">Categorize your organization so members can locate you.</Text>
               
               {/* The shared dropdown with search (14 Oct 2026). Server keys. */}
@@ -417,7 +417,7 @@ export default function CreateOrgScreen() {
           {step === 2 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub Details</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub details</Text>
                 <Text className="text-xs text-content-muted font-semibold">Introduce your mission and services to members.</Text>
               </View>
 
@@ -481,7 +481,7 @@ export default function CreateOrgScreen() {
                 </View>
                 <View className="flex-1">
                   <ImagePickerInput
-                    label="Cover Image"
+                    label="Cover image"
                     value={formData.coverImage}
                     onChangeImage={(uri) => updateField('coverImage', uri)}
                   />
@@ -494,7 +494,7 @@ export default function CreateOrgScreen() {
           {step === 3 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub Location</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Hub location</Text>
                 <Text className="text-xs text-content-muted font-semibold">Where can members visit your organization?</Text>
               </View>
 
@@ -536,7 +536,7 @@ export default function CreateOrgScreen() {
           {step === 4 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Contact & Social Channels</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Contact & social channels</Text>
                 <Text className="text-xs text-content-muted font-semibold">Help diaspora members consult or reach your leadership.</Text>
               </View>
 
@@ -609,7 +609,7 @@ export default function CreateOrgScreen() {
           {step === 5 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Identity Verification</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Identity verification</Text>
                 <Text className="text-xs text-content-muted font-semibold font-medium">To unlock the verified badge and directory priority, upload official documents.</Text>
               </View>
 
@@ -639,7 +639,7 @@ export default function CreateOrgScreen() {
           {step === 6 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & Publish Hub</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & publish hub</Text>
                 <Text className="text-xs text-content-muted font-semibold font-medium">Review your organization profile before sharing.</Text>
               </View>
 

@@ -182,7 +182,7 @@ describe('in place of the rows', () => {
   it('draws the locked card first', () => {
     mockAccountState = 'LimitedAccess';
     wrap(<DiscoverResultsEmpty {...results({ providerSearch: { isLoading: true } })} />);
-    expect(screen.getByText(/Community access is available after Diaspora Verification/)).toBeTruthy();
+    expect(screen.getByText(/Community access is available after Diaspora verification/)).toBeTruthy();
     expect(screen.queryByLabelText('Loading providers')).toBeNull();
   });
 

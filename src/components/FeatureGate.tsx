@@ -57,7 +57,7 @@ export function LockedFeatureCard({ featureName, fullScreen = true }: LockedFeat
   const state = (
     <EmptyState
       icon="lock-closed-outline"
-      title="Community access is available after Diaspora Verification"
+      title="Community access is available after Diaspora verification"
       message={`Verify your identity and residency to unlock trusted ${featureName.toLowerCase()}, jobs, housing, marketplace, guides, community updates, and events.`}
       actions={[
         { label: 'Start Verification', primary: fullScreen, onPress: () => router.push('/verification/diaspora') },

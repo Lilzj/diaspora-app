@@ -38,7 +38,7 @@ export function OfflineBanner({ lists }: OfflineBannerProps) {
         {isRetrying ? (
           <ActivityIndicator size="small" color={fixedColours.white} />
         ) : (
-          <Text className="text-white text-[11px] font-bold uppercase">Retry</Text>
+          <Text className="text-white text-[11px] font-bold">Retry</Text>
         )}
       </TouchableOpacity>
     </Gutter>

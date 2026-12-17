@@ -120,6 +120,11 @@ describe('words you press (VI-035)', () => {
     expect(faults).toEqual([]);
   });
 
+  it('draws Advertising\'s "Review queue" as an open link (17 Dec device pass)', () => {
+    const queue = pressed.find((entry) => entry.file === 'app/monetization/campaigns/index.tsx' && entry.words === 'Review queue');
+    expect(queue && openLinkFaults(queue)).toEqual([]);
+  });
+
   it('keeps the sign-in links in the link colour', () => {
     const login = pressed.filter((entry) => entry.file === 'app/(auth)/login.tsx');
     for (const words of ['Forgot password?', 'Sign up']) {

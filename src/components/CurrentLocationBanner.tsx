@@ -75,7 +75,7 @@ export function CurrentLocationBanner({
             onPress={onActionPress}
             className="bg-surface-inverse px-3.5 py-2 rounded-xl active:bg-surface-inverse"
           >
-            <Text className="text-content-inverse font-bold text-[11px] uppercase">
+            <Text className="text-content-inverse font-bold text-[11px]">
               Enable
             </Text>
           </TouchableOpacity>

@@ -376,7 +376,7 @@ export default function UpdateDetailScreen() {
                     onPress={() => setReportTarget({ contentType: 'post', contentId: post.postId })}
                     className="items-center py-8"
                   >
-                    <Text className="text-xs text-content-muted font-bold uppercase">
+                    <Text className="text-xs text-content-muted font-bold">
                       Report this post
                     </Text>
                   </TouchableOpacity>

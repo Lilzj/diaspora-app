@@ -202,7 +202,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           {/* Title Row */}
           <View className="flex-row justify-between items-center mb-6">
             <View>
-              <Text className="text-2xl font-bold text-content-primary tracking-tight">Location Context</Text>
+              <Text className="text-2xl font-bold text-content-primary tracking-tight">Location context</Text>
               <Text className="text-xs font-bold text-content-muted mt-0.5">Where are you looking for services?</Text>
             </View>
             <TouchableOpacity
@@ -244,7 +244,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
             <Card variant="inset" padding="none" className="h-12 px-4 flex-row items-center gap-3">
               <View className="flex-row items-center mr-1">
                 <Icon name="airplane" size="xs" tone={store.travelMode ? 'primary' : 'muted'} />
-                <Text className="text-xs font-bold text-content-primary ml-1.5">Travel Mode</Text>
+                <Text className="text-xs font-bold text-content-primary ml-1.5">Travel mode</Text>
               </View>
               <Toggle
                 value={store.travelMode}
@@ -352,7 +352,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                       has been forgotten.
                     </Text>
                     <TouchableOpacity onPress={savedPlaces.refetch} className="mt-2">
-                      <Text className="text-xs font-bold text-content-secondary uppercase">Try again</Text>
+                      <Text className="text-xs font-bold text-content-secondary">Try again</Text>
                     </TouchableOpacity>
                   </View>
                 ) : null}

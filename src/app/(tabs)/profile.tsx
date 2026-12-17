@@ -312,7 +312,7 @@ export default function ProfileScreen() {
                 coloured progress bar that repeated it went with the row accents. */}
             <ListRow
               icon="rocket-outline"
-              title="Explore Diaspora Hub"
+              title="Explore Diaspora hub"
               subtitle={`Interactive education (${completedTutorials.length}/${totalTutorials} Guides Completed)`}
               onPress={() => router.push('/explore')}
             />

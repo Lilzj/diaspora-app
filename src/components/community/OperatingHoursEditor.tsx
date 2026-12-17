@@ -317,7 +317,7 @@ export function OperatingHoursEditor({
           disabled={isSaving}
           className="border border-subtle rounded-full px-5 py-3 items-center"
         >
-          <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
+          <Text className="text-[11px] font-bold text-content-secondary">
             Cancel
           </Text>
         </TouchableOpacity>

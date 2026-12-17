@@ -725,7 +725,7 @@ export default function JobDetailScreen() {
             className="items-center py-6"
             accessibilityRole="button"
           >
-            <Text className="text-xs text-content-muted font-bold uppercase">Report this job</Text>
+            <Text className="text-xs text-content-muted font-bold">Report this job</Text>
           </TouchableOpacity>
         ) : null}
 

@@ -808,7 +808,7 @@ export default function EventDetailScreen() {
                 }
                 className="px-3 py-1.5 rounded-full border border-subtle"
               >
-                <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+                <Text className="text-[11px] font-bold text-content-secondary">
                   Set places
                 </Text>
               </TouchableOpacity>
@@ -857,7 +857,7 @@ export default function EventDetailScreen() {
                   onPress={() => submitCapacity(null)}
                   className="px-4 rounded-full border border-subtle justify-center"
                 >
-                  <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+                  <Text className="text-[11px] font-bold text-content-secondary">
                     No limit
                   </Text>
                 </TouchableOpacity>
@@ -868,7 +868,7 @@ export default function EventDetailScreen() {
                   onPress={() => setCapacityDraft(null)}
                   className="px-4 rounded-full border border-subtle justify-center"
                 >
-                  <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-wider">
+                  <Text className="text-[11px] font-bold text-content-secondary">
                     Cancel
                   </Text>
                 </TouchableOpacity>
@@ -1024,7 +1024,7 @@ export default function EventDetailScreen() {
           
           <Card variant="inset" padding="none" className="h-32 overflow-hidden justify-center items-center">
             <Icon name="map" size="lg" tone="faint" />
-            <Text className="text-xs text-content-muted font-bold mt-2">Mini-Map Preview</Text>
+            <Text className="text-xs text-content-muted font-bold mt-2">Mini-map preview</Text>
             {/* `|| 51.5` / `|| -0.1` is central London. An event whose venue has
               * no coordinates was therefore shown a specific latitude and
               * longitude it does not have, on a panel captioned as its map —
@@ -1194,7 +1194,7 @@ export default function EventDetailScreen() {
               onPress={handleCall}
             >
               <Icon name="call-outline" size="xs" tone="secondary" />
-              <Text className="text-xs font-bold text-content-secondary">Direct Call</Text>
+              <Text className="text-xs font-bold text-content-secondary">Direct call</Text>
             </Card>
           )}
           <Button
