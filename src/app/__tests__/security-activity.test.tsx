@@ -104,8 +104,10 @@ describe('the Security activity screen', () => {
     expect(screen.getByText('Sign-in failed')).toBeTruthy();
     expect(screen.getByText('Check this')).toBeTruthy();
     expect(screen.getByText('Important')).toBeTruthy();
-    expect(screen.getByText('192.0.2.10')).toBeTruthy();
     expect(screen.queryByText('Refresh token rotated.')).toBeNull();
+    // The API records its hosting edge's address for every event, not the member's
+    // (all 318 events of 17 Dec 2026), so the address is not shown at all.
+    expect(screen.queryByText('192.0.2.10')).toBeNull();
   });
 
   it('says it could not read the history, never that nothing has happened', () => {
