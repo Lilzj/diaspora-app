@@ -221,7 +221,7 @@ export default function CommunityAlertsScreen() {
     await Share.share({
       // The area name, not the coordinate. §39: a shared alert should say
       // "Rye Lane" and not hand a precise position to whatever app receives it.
-      message: `${alert.title} — ${alert.areaName}, ${alert.cityName}. Reported on Diaspora.`,
+      message: `${[alert.title, [alert.areaName, alert.cityName].filter(Boolean).join(', ')].filter(Boolean).join(' — ')}. Reported on Diaspora.`,
     });
   }, []);
 

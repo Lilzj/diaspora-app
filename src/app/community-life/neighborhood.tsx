@@ -36,6 +36,7 @@ import { useMemberPoint } from '@/hooks/member-point';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { Event } from '@/types/community-life';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const RADII_KM = [1, 2, 5, 10] as const;
 type Radius = (typeof RADII_KM)[number];
@@ -121,7 +122,7 @@ export default function AreaEventsScreen() {
                     ))}
                   </View>
                   <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-3">
-                    {`Counted within ${activity.radiusKm} km; events over the last ${activity.windowDays} days and still to come.`}
+                    {`Counted within ${activity.radiusKm} km; events over the last ${activity.windowDays} ${countNoun(activity.windowDays, 'day')} and still to come.`}
                   </Text>
                 </Card>
               </Gutter>

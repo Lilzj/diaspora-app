@@ -71,6 +71,7 @@ import {
   TabUnavailable,
 } from './OrganizationTabShared';
 import { NO_ROWS, type OrganizationRow, type OrganizationTabList } from './OrganizationRows';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface MembersTabProps {
   organizationId: string;
@@ -218,7 +219,7 @@ export function useMembersTab({
           value={search}
           onChangeText={onSearchChange}
           placeholder={
-            totalCount ? `Search ${totalCount} members` : `Search members of ${organizationName}`
+            totalCount ? `Search ${totalCount} ${countNoun(totalCount, 'member')}` : `Search members of ${organizationName}`
           }
           accessibilityLabel="Search members"
           returnKeyType="search"
@@ -439,7 +440,7 @@ function MemberCard({
                     type: 'warning',
                     title: 'Removal is not available yet',
                     message:
-                      'Changing a role is supported. Removing a member needs a contract the organisation service does not expose yet — see Organization-Management-Backend-Gaps.md.',
+                      'Changing a role is supported. Removing a member is not possible in the app yet.',
                     buttons: [{ text: 'Close', style: 'cancel' }],
                   })
                 }

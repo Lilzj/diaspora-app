@@ -1,5 +1,7 @@
 // Diaspora Platform - Geolocation & Distance Utilities
 
+import { countNoun } from '@/lib/domain/value-words';
+
 /**
  * Calculates the great-circle distance between two points on the Earth's surface
  * using the Haversine formula. Returns distance in kilometers.
@@ -74,7 +76,7 @@ export function getCommuteTimeEstimate(
 
   const rounded = Math.round(minutes);
   if (rounded <= 1) return '1 min';
-  if (rounded < 60) return `${rounded} mins`;
+  if (rounded < 60) return `${rounded} ${countNoun(rounded, 'min')}`;
   
   const hours = Math.floor(rounded / 60);
   const remainingMins = rounded % 60;

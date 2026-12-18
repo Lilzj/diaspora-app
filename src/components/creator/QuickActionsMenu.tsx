@@ -319,7 +319,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={`${item.contentType} Actions`}
+      title={`${item.contentType} actions`}
       subtitle={item.title}
       height="85%"
       scrollable={false}

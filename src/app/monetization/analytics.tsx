@@ -50,6 +50,7 @@ import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const PREMIUM_KEY = 'analytics.advanced';
 
@@ -99,7 +100,7 @@ export default function AnalyticsScreen() {
             className="flex-row"
             accessible
             accessibilityRole="text"
-            accessibilityLabel={`You have ${promotions.counts.active} promotions running, ${promotions.counts.scheduled} scheduled and ${promotions.counts.ended} finished.`}
+            accessibilityLabel={`You have ${promotions.counts.active} ${countNoun(promotions.counts.active, 'promotion')} running, ${promotions.counts.scheduled} scheduled and ${promotions.counts.ended} finished.`}
           >
             {[
               { label: 'Running', value: promotions.counts.active },
@@ -248,7 +249,7 @@ export default function AnalyticsScreen() {
                           key={`${subject.subjectType}-${subject.subjectId}`}
                           accessible
                           accessibilityRole="text"
-                          accessibilityLabel={`${subject.title}. ${subject.views} views, ${subject.engagements} interactions.`}
+                          accessibilityLabel={`${subject.title}. ${subject.views} ${countNoun(subject.views, 'view')}, ${subject.engagements} ${countNoun(subject.engagements, 'interaction')}.`}
                           style={{
                             borderTopColor: tokens.color.border.default,
                             borderTopWidth: index === 0 ? 0 : 1,
@@ -273,8 +274,8 @@ export default function AnalyticsScreen() {
                               style={{ color: tokens.color.text.placeholder }}
                               className="text-[11px] font-medium mt-0.5"
                             >
-                              {subject.views.toLocaleString()} views ·{' '}
-                              {subject.engagements.toLocaleString()} interactions
+                              {subject.views.toLocaleString()} {countNoun(subject.views, 'view')} ·{' '}
+                              {subject.engagements.toLocaleString()} {countNoun(subject.engagements, 'interaction')}
                             </Text>
                           </View>
                           <Icon name="chevron-forward" size="xs" tone="muted" />

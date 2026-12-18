@@ -44,6 +44,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useGuide, useGuideVersionDiff, useGuideVersions } from '@/hooks/guides';
 import { guideKeys } from '@/lib/api/guides-api';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function GuideVersionsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -122,7 +123,7 @@ export default function GuideVersionsScreen() {
                   {version.title}
                 </Text>
                 <Text className="text-xs text-content-muted mb-3">
-                  {version.wordCount} words · {version.readingTimeMinutes} min read
+                  {version.wordCount} {countNoun(version.wordCount, 'word')} · {version.readingTimeMinutes} min read
                 </Text>
 
                 {version.revisionNotes ? (

@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { placeOf } from '@/lib/platform/listing-place';
 import { JOB_TYPE_LABELS, describeSalary, describeSchedule, lastOpenDay, placesLeftLabel } from '@/lib/api/job-detail-api';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface JobCardProps {
   /** The card every job list sends: `GET /jobs`, an employer's jobs, similar jobs. */
@@ -172,7 +173,7 @@ export const JobCard = memo(function JobCard({ job, variant = 'list' }: JobCardP
     const days = Math.round((last.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     if (days <= 0) return 'Expires today';
     if (days === 1) return 'Expires tomorrow';
-    return `Expires in ${days} days`;
+    return `Expires in ${days} ${countNoun(days, 'day')}`;
   };
 
   /**

@@ -64,6 +64,7 @@ import type { Event } from '@/types/community-life';
 import { Icon, type IconName } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** A destination on the hub's quick grid. */
 interface Destination {
@@ -407,7 +408,7 @@ export default function CommunityLifeScreen() {
                 summary.areaActivity.organizationCount
               } organisations, ${summary.areaActivity.totalRsvps} RSVPs in the last ${
                 summary.areaActivity.windowDays
-              } days`}
+              } ${countNoun(summary.areaActivity.windowDays, 'day')}`}
               accessibilityHint="Opens your neighbourhood"
             >
               <View className="flex-row justify-between">
@@ -420,7 +421,7 @@ export default function CommunityLifeScreen() {
                   value={countLabel(summary.areaActivity.organizationCount, summary.areaActivity.isLowerBound)}
                 />
                 <NeighborhoodStat
-                  label={summary.areaActivity.windowDays === 365 ? 'RSVPs this year' : `RSVPs, ${summary.areaActivity.windowDays} days`}
+                  label={summary.areaActivity.windowDays === 365 ? 'RSVPs this year' : `RSVPs, ${summary.areaActivity.windowDays} ${countNoun(summary.areaActivity.windowDays, 'day')}`}
                   value={countLabel(summary.areaActivity.totalRsvps, summary.areaActivity.isLowerBound)}
                 />
               </View>

@@ -1,5 +1,7 @@
 // Diaspora Platform - Copy Formatting Utilities
 
+import { countNoun } from '@/lib/domain/value-words';
+
 /**
  * Formats a raw document type key string to a clean, user-facing readable label.
  * Example: 'StudentPermit' -> 'Student Permit', 'DriverLicense' -> "Driver's License".
@@ -78,14 +80,14 @@ export function formatRelativeTime(value: string | Date | undefined | null): str
     if (ahead < 90) return 'in 1 min';
 
     const minutesAhead = Math.floor(ahead / 60);
-    if (minutesAhead < 60) return `in ${minutesAhead} mins`;
+    if (minutesAhead < 60) return `in ${minutesAhead} ${countNoun(minutesAhead, 'min')}`;
 
     const hoursAhead = Math.floor(minutesAhead / 60);
-    if (hoursAhead < 24) return hoursAhead === 1 ? 'in 1 hour' : `in ${hoursAhead} hours`;
+    if (hoursAhead < 24) return hoursAhead === 1 ? 'in 1 hour' : `in ${hoursAhead} ${countNoun(hoursAhead, 'hour')}`;
 
     const daysAhead = Math.floor(hoursAhead / 24);
     if (daysAhead === 1) return 'tomorrow';
-    if (daysAhead < 7) return `in ${daysAhead} days`;
+    if (daysAhead < 7) return `in ${daysAhead} ${countNoun(daysAhead, 'day')}`;
 
     // Past a week, a date is more use than a count: "in 34 days" is a number
     // somebody has to convert, and the date is what they will look for.
@@ -96,13 +98,13 @@ export function formatRelativeTime(value: string | Date | undefined | null): str
   if (seconds < 90) return '1 min ago';
 
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} mins ago`;
+  if (minutes < 60) return `${minutes} ${countNoun(minutes, 'min')} ago`;
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} ${countNoun(hours, 'hour')} ago`;
 
   const days = Math.floor(hours / 24);
-  if (days < 7) return days === 1 ? 'Yesterday' : `${days} days ago`;
+  if (days < 7) return days === 1 ? 'Yesterday' : `${days} ${countNoun(days, 'day')} ago`;
 
   return then.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }

@@ -112,6 +112,7 @@ import {
   type ProgrammeAnalytics,
 } from './community-programme-api';
 import { DEFAULT_AREA_RADIUS_KM, fetchAreaReport, type AreaReport } from '../maps/geo-client';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * The platform envelope.
@@ -2176,7 +2177,7 @@ async function fetchOrganizationDataset(
     : [
         window.days === null
           ? 'Covers the organisation’s whole history (charts show the last two years), the nearest window this route computes to the range chosen.'
-          : `Covers the last ${window.days} days, the nearest window this route computes to the range chosen.`,
+          : `Covers the last ${window.days} ${countNoun(window.days, 'day')}, the nearest window this route computes to the range chosen.`,
       ];
 
   if (members.status === 'fulfilled') {
@@ -2296,7 +2297,7 @@ async function fetchNeighborhoodDataset(
       sourceName: 'Diaspora community life',
       methodology: 'Counted from live records at the moment of the request.',
       limitations: [
-        `RSVPs and attendance cover the last ${wire.windowDays} days, ending now.`,
+        `RSVPs and attendance cover the last ${wire.windowDays} ${countNoun(wire.windowDays, 'day')}, ending now.`,
         ...(wire.isLowerBound ? ['A count stopped at the server’s cap; the true figure is at least the one shown.'] : []),
       ],
     };

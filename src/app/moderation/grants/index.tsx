@@ -26,6 +26,7 @@ import { useAdminGrants, useGrantAdminActions } from '@/hooks/grant-admin';
 import { isGrantAdminRefusal, type AdminGrant, type GrantWindowAction } from '@/lib/creator/grant-admin-api';
 import { grantCategoryLabel } from '@/lib/domain/creator-economy';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** "₦500,000", or "NGN 500,000" where the phone cannot format the currency. */
 function formatGrantAmount(money: AdminGrant['fundingAmount']): string {
@@ -148,7 +149,7 @@ export default function GrantAdminScreen() {
                   <Text className="text-sm font-bold text-content-primary mt-0.5">{grant.title}</Text>
                   <Text className="text-[11px] text-content-muted mt-0.5">
                     {stateWords(grant)} · {grant.countryCodes.length ? grant.countryCodes.join(', ') : 'Everywhere'} ·{' '}
-                    {grant.applicantCount === 1 ? '1 application' : `${grant.applicantCount} applications`}
+                    {grant.applicantCount === 1 ? '1 application' : `${grant.applicantCount} ${countNoun(grant.applicantCount, 'application')}`}
                   </Text>
                 </View>
                 <Text className="text-sm font-bold text-content-primary">{formatGrantAmount(grant.fundingAmount)}</Text>

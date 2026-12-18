@@ -90,6 +90,7 @@ import { AnalyticsEmptyState, AnalyticsSection, WithheldMetricsNote } from './An
 import { MetricGrid, useMetricDefinitionSheet } from './MetricCards';
 import { AnalyticsFetchingIndicator, AnalyticsScreen } from './AnalyticsScreen';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 export interface SubjectDashboardProps {
   subject: AnalyticsSubject;
@@ -256,7 +257,7 @@ export function SubjectDashboard({
 
   const exportSummary = useMemo(
     () =>
-      `${dataset?.metrics.length ?? 0} figures for ${title}, covering ${describeRange(
+      `${dataset?.metrics.length ?? 0} ${countNoun(dataset?.metrics.length ?? 0, 'figure')} for ${title}, covering ${describeRange(
         controls.range,
         locale
       )}. The file will contain exactly what is on this screen — nothing you cannot already see here.`,

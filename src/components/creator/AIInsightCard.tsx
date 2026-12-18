@@ -32,7 +32,7 @@ export const AIInsightCard: React.FC<AIInsightCardProps> = ({ onActionClick }) =
       id: 'ai-2',
       icon: 'chatbubble-outline',
       title: 'Listing received no messages in 7 days',
-      description: 'Your 2-Bedroom Woolwich apartment listing has had zero inquiries recently. Reducing price by 5% or adding bathroom photos improves engagement.',
+      description: 'Your 2-bedroom Woolwich apartment listing has had zero inquiries recently. Reducing price by 5% or adding bathroom photos improves engagement.',
       actionText: 'Apply Recommendation',
       actionType: 'housing_fix',
       bg: 'bg-surface-muted border-subtle',

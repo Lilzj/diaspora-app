@@ -45,7 +45,7 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import { Gutter } from '@/components/layout/gutter';
-import { valueWords } from '@/lib/domain/value-words';
+import { countNoun, valueWords } from '@/lib/domain/value-words';
 
 export default function MembershipProgrammeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -90,11 +90,13 @@ export default function MembershipProgrammeScreen() {
   const canPay = canPayForMembership(programme?.myStatus ?? 'NotAMember');
 
   const unmet = selectedTier?.requirements.filter((requirement) => !requirement.isMet) ?? [];
+  // A place has the parts the organisation gave: ", , Beau Bassin-Rose Hill" when it gave one (18 Dec 2026).
+  const place = [programme?.location?.areaName, programme?.location?.cityName].filter(Boolean).join(', ');
 
   return (
     <CommunityScreen
       title={programme?.organizationName ?? 'Membership'}
-      subtitle={programme ? `${programme.memberCount.toLocaleString()} members` : undefined}
+      subtitle={programme ? `${programme.memberCount.toLocaleString()} ${countNoun(programme.memberCount, 'member')}` : undefined}
       load={{ isLoading, error: isError ? error : null, onRetry: refetch }}
       footer={
         programme && programme.isOpen ? (
@@ -181,7 +183,7 @@ export default function MembershipProgrammeScreen() {
                   className="text-[11px] font-bold mt-0.5"
                 >
                   {programme.categoryName ?? valueWords(programme.category)}
-                  {programme.location ? ` · ${programme.location.areaName}, ${programme.location.cityName}` : ''}
+                  {place ? ` · ${place}` : ''}
                 </Text>
               </View>
             </View>
@@ -341,7 +343,7 @@ export default function MembershipProgrammeScreen() {
                   <DetailRow
                     label="Where"
                     icon="location-outline"
-                    value={`${programme.location.addressLine}, ${programme.location.areaName}, ${programme.location.cityName}`}
+                    value={[programme.location.addressLine, programme.location.areaName, programme.location.cityName].filter(Boolean).join(', ')}
                   />
                 ) : null}
               </Card>

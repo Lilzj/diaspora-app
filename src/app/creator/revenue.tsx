@@ -59,6 +59,7 @@ import type { CreatorEarning } from '@/types/creator-economy';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_EARNINGS: CreatorEarning[] = [];
@@ -388,7 +389,7 @@ export default function CreatorRevenueScreen() {
                     tone="muted"
                     hint={
                       summary.clearingDays
-                        ? `Clears ${summary.clearingDays} days after it is earned`
+                        ? `Clears ${summary.clearingDays} ${countNoun(summary.clearingDays, 'day')} after it is earned`
                         : 'Not yours to withdraw yet'
                     }
                   />

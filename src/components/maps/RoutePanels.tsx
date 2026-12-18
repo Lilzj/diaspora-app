@@ -33,6 +33,7 @@ import type {
 import { navigationPhaseLabel } from '@/lib/maps/navigation-machine';
 import { EstimateQualifier } from './MapsGapNotice';
 import { PrimaryButton, SecondaryButton } from './MapPrimitives';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // FORMATTING
@@ -372,7 +373,7 @@ function TransitLeg({ segment, isLast }: { segment: RouteSegment; isLast: boolea
               segment.transit.departureAt
             )}, arriving ${segment.transit.arrivalStop} at ${formatClock(
               segment.transit.arrivalAt
-            )}. About ${segment.transit.stopCount} stops.`
+            )}. About ${segment.transit.stopCount} ${countNoun(segment.transit.stopCount, 'stop')}.`
           : `${segment.summary}, ${formatDuration(segment.duration.seconds)}, ${formatMetres(
               segment.distance.metres
             )}.`

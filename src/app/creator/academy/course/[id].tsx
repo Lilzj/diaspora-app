@@ -34,6 +34,7 @@ import { servedIconName } from '@/lib/platform/served-icon';
 import { readableKey } from '@/lib/platform/readable-key';
 import type { CreatorLesson } from '@/types/creator-economy';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const LEVEL_LABELS: Record<string, string> = {
   beginner: 'Beginner',
@@ -177,7 +178,7 @@ export default function CourseDetailScreen() {
                   className="text-[11px] font-bold mt-2"
                 >
                   {LEVEL_LABELS[String(course.level)] ?? course.level} · about{' '}
-                  {course.estimatedMinutes} minutes · {course.lessonCount} lessons
+                  {course.estimatedMinutes} {countNoun(course.estimatedMinutes, 'minute')} · {course.lessonCount} {countNoun(course.lessonCount, 'lesson')}
                 </Text>
               </View>
             </View>

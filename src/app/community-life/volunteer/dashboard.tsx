@@ -35,6 +35,7 @@ import {
 import { describeVolunteerApplication, describeVolunteerAssignment } from '@/lib/domain/community-state';
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 type Tab = 'applications' | 'assignments' | 'impact';
 
@@ -317,7 +318,7 @@ export default function VolunteerDashboardScreen() {
                           >
                             {readableDate(assignment.date)}
                             {assignment.confirmedHours
-                              ? ` · ${assignment.confirmedHours} hours confirmed`
+                              ? ` · ${assignment.confirmedHours} ${countNoun(assignment.confirmedHours, 'hour')} confirmed`
                               : ' · hours not confirmed'}
                           </Text>
                         </View>
@@ -413,7 +414,7 @@ export default function VolunteerDashboardScreen() {
                               style={{ color: tokens.color.text.placeholder }}
                               className="text-[11px] font-bold mt-0.5"
                             >
-                              {certificate.organizationName} · {certificate.hours} hours ·{' '}
+                              {certificate.organizationName} · {certificate.hours} {countNoun(certificate.hours, 'hour')} ·{' '}
                               {readableDate(certificate.issuedAt)}
                             </Text>
                           </View>

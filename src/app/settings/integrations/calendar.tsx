@@ -36,6 +36,7 @@ import { hasDeviceCalendar } from '@/lib/integrations/providers/device-calendar'
 import type { CalendarSyncSettings } from '@/types/integrations';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function CalendarIntegrationScreen() {
   const gutter = useScreenGutter();
@@ -179,9 +180,9 @@ function describeReminders(minutes: number[]): string {
   const first = minutes[0];
   if (first >= 60) {
     const hours = Math.round(first / 60);
-    return hours === 1 ? '1 hour before' : `${hours} hours before`;
+    return hours === 1 ? '1 hour before' : `${hours} ${countNoun(hours, 'hour')} before`;
   }
-  return `${first} minutes before`;
+  return `${first} ${countNoun(first, 'minute')} before`;
 }
 
 function describeConflict(behaviour: CalendarSyncSettings['conflictBehaviour']): string {

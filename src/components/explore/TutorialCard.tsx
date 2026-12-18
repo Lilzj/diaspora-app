@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
 import { fixedColours } from '@/design-system';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface TutorialCardProps {
   tutorial: Tutorial;
@@ -53,7 +54,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
           onPress={handlePress}
           style={[StyleSheet.absoluteFill, { zIndex: 1 }]}
           accessibilityRole="button"
-          accessibilityLabel={`${tutorial.title}, ${tutorial.difficulty} tutorial, ${tutorial.readingTimeMinutes} minutes. ${isCompleted ? 'Completed' : 'Not completed'}`}
+          accessibilityLabel={`${tutorial.title}, ${tutorial.difficulty} tutorial, ${tutorial.readingTimeMinutes} ${countNoun(tutorial.readingTimeMinutes, 'minute')}. ${isCompleted ? 'Completed' : 'Not completed'}`}
         />
 
         {/* Card Visual Contents */}
@@ -122,7 +123,7 @@ export const TutorialCard: React.FC<TutorialCardProps> = ({
         onPress={handlePress}
         style={[StyleSheet.absoluteFill, { zIndex: 1 }]}
         accessibilityRole="button"
-        accessibilityLabel={`${tutorial.title}, ${tutorial.difficulty} tutorial, ${tutorial.readingTimeMinutes} minutes. ${isCompleted ? 'Completed' : 'Not completed'}`}
+        accessibilityLabel={`${tutorial.title}, ${tutorial.difficulty} tutorial, ${tutorial.readingTimeMinutes} ${countNoun(tutorial.readingTimeMinutes, 'minute')}. ${isCompleted ? 'Completed' : 'Not completed'}`}
       />
 
       <View className="flex-1 mr-4">

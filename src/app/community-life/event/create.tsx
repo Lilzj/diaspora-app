@@ -628,7 +628,7 @@ export default function CreateEventScreen() {
       {isSubmitting ? (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color={palettes.primary[500]} />
-          <Text className="text-xs text-content-muted font-semibold mt-3">Publishing Community Event...</Text>
+          <Text className="text-xs text-content-muted font-semibold mt-3">Publishing community event...</Text>
         </View>
       ) : (
         <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -1068,7 +1068,7 @@ export default function CreateEventScreen() {
                 </View>
                 <View className="mt-3.5">
                   <Text className="text-[11px] font-bold text-content-muted uppercase">{eventCategoryName(formData.category)}</Text>
-                  <Text className="text-base font-bold text-content-primary mt-1 leading-snug">{formData.title || 'Untitled Event'}</Text>
+                  <Text className="text-base font-bold text-content-primary mt-1 leading-snug">{formData.title || 'Untitled event'}</Text>
                   {/* The review is what the member checks before publishing, so it shows what
                       will be saved: both days of a multi-day event, and a place even when the
                       optional area is blank (it was a bare 📍 for an event with a city only). */}

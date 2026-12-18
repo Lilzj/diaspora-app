@@ -11,6 +11,7 @@ import { StatusPill } from './StatusPill';
 import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { fixedColours } from '@/design-system/tokens';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface GuideCardProps {
   guide: GuideSummary;
@@ -252,7 +253,7 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
               <Text className="text-sm text-content-muted font-bold">{guide.helpfulCount} helpful ·</Text>
               <Icon name="chatbubble-outline" size="xs" tone="faint" />
               <Text className="text-sm text-content-muted font-bold">
-                {guide.commentCount} comments · Updated {timeAgo}
+                {guide.commentCount} {countNoun(guide.commentCount, 'comment')} · Updated {timeAgo}
               </Text>
             </View>
           </View>

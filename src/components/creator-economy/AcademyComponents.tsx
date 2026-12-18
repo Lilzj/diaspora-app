@@ -38,6 +38,7 @@ import type {
   LessonQuizResult,
 } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Course
@@ -71,11 +72,11 @@ export function CourseCard({
       accessibilityLabel={[
         course.title,
         course.summary,
-        `${LEVEL_LABELS[String(course.level)] ?? course.level}, about ${course.estimatedMinutes} minutes, ${course.lessonCount} lessons.`,
+        `${LEVEL_LABELS[String(course.level)] ?? course.level}, about ${course.estimatedMinutes} ${countNoun(course.estimatedMinutes, 'minute')}, ${course.lessonCount} ${countNoun(course.lessonCount, 'lesson')}.`,
         isComplete
           ? 'Completed.'
           : isInProgress
-            ? `${progress?.lessonsCompleted} of ${progress?.lessonCount} lessons done.`
+            ? `${progress?.lessonsCompleted} of ${progress?.lessonCount} ${countNoun(progress?.lessonCount, 'lesson')} done.`
             : 'Not started.',
         course.awardsCertificate ? 'Awards a certificate.' : null,
       ]
@@ -107,7 +108,7 @@ export function CourseCard({
               className="text-[11px] font-bold"
             >
               {LEVEL_LABELS[String(course.level)] ?? course.level} · {course.estimatedMinutes} min ·{' '}
-              {course.lessonCount} lessons
+              {course.lessonCount} {countNoun(course.lessonCount, 'lesson')}
             </Text>
           </View>
         </View>
@@ -202,7 +203,7 @@ export function CourseProgressBar({
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`${title}: ${progress.lessonsCompleted} of ${progress.lessonCount} lessons done, ${Math.round(percentage)} percent complete.`}
+      accessibilityLabel={`${title}: ${progress.lessonsCompleted} of ${progress.lessonCount} ${countNoun(progress.lessonCount, 'lesson')} done, ${Math.round(percentage)} percent complete.`}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(percentage) }}
     >
       <View className="flex-row justify-between items-baseline mb-1.5">
@@ -210,7 +211,7 @@ export function CourseProgressBar({
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-bold"
         >
-          {progress.lessonsCompleted} of {progress.lessonCount} lessons
+          {progress.lessonsCompleted} of {progress.lessonCount} {countNoun(progress.lessonCount, 'lesson')}
         </Text>
         <Text className={`text-[11px] font-bold ${STATUS_TEXT[tone]}`}>
           {Math.round(percentage)}%
@@ -257,7 +258,7 @@ export function LessonCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Lesson ${index + 1}: ${lesson.title}. ${lesson.kind}, about ${lesson.estimatedMinutes} minutes. ${
+      accessibilityLabel={`Lesson ${index + 1}: ${lesson.title}. ${lesson.kind}, about ${lesson.estimatedMinutes} ${countNoun(lesson.estimatedMinutes, 'minute')}. ${
         lesson.isComplete ? 'Completed.' : isLocked ? 'Locked.' : 'Not started.'
       }`}
       accessibilityState={{ disabled: isLocked }}

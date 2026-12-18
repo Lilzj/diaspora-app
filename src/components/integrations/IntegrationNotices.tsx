@@ -43,6 +43,7 @@ import { requiresSimulationMarker, statusDescription, statusLabel } from '@/lib/
 import type { IntegrationMode, IntegrationStatus } from '@/types/integrations';
 import { Notice, NoticeText } from '@/components/Notice';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE
@@ -278,5 +279,5 @@ export function IntegrationErrorNotice({
 function formatWait(seconds: number): string {
   if (seconds < 60) return `${seconds} seconds`;
   const minutes = Math.ceil(seconds / 60);
-  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+  return minutes === 1 ? '1 minute' : `${minutes} ${countNoun(minutes, 'minute')}`;
 }

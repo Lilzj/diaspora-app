@@ -46,6 +46,7 @@ import { daysUntil } from '@/lib/community/closure';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const MAX_REASON = 1000;
 
@@ -197,7 +198,7 @@ export default function CommunityDeletionReviewScreen() {
                     className="text-[11px] font-bold mt-0.5"
                   >
                     Asked by {item.requestedByName ?? 'its owner'} on {formatDate(item.requestedAt)}
-                    {left === null ? '' : left === 0 ? ' · the wait is over' : ` · ${left} days left`}
+                    {left === null ? '' : left === 0 ? ' · the wait is over' : ` · ${left} ${countNoun(left, 'day')} left`}
                   </Text>
 
                   <Text

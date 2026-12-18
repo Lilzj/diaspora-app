@@ -184,7 +184,7 @@ export default function KnowledgeUpdatesScreen() {
               message={
                 showExpiredUpdates
                   ? 'Nothing has been posted here, expired or otherwise.'
-                  : 'Nothing active right now. Turn on "Show Expired Alerts" to look through what has already passed.'
+                  : 'Nothing active right now. Turn on "Show expired alerts" to look through what has already passed.'
               }
             />
           }

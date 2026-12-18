@@ -236,7 +236,7 @@ export default function OpportunityScreen() {
                     <DetailRow
                       label="Where"
                       icon="location-outline"
-                      value={`${opportunity.location.addressLine}, ${opportunity.location.areaName}, ${opportunity.location.cityName}`}
+                      value={[opportunity.location.addressLine, opportunity.location.areaName, opportunity.location.cityName].filter(Boolean).join(', ')}
                     />
                     {opportunity.startDate ? (
                       <DetailRow

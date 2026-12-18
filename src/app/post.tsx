@@ -824,7 +824,7 @@ export default function PostScreen() {
               <CurrencyNote currency={memberCurrency} />
 
               {/* Current Services & Menu List */}
-              <Text className="text-sm font-bold text-content-strong mb-3">Current Offerings ({services.length})</Text>
+              <Text className="text-sm font-bold text-content-strong mb-3">Current offerings ({services.length})</Text>
               <Card variant="inset" className="mb-6">
                 {services.map((svc) => (
                   <View key={svc.id} className="flex-row items-center justify-between py-2.5 border-b border-faint last:border-b-0">
@@ -860,7 +860,7 @@ export default function PostScreen() {
                 <View className="flex-row gap-3">
                   <View className="flex-1">
                     <Input
-                      label={`Min Price (${currency})`}
+                      label={`Min price (${currency})`}
                       placeholder="8"
                       value={newMinPrice}
                       onChangeText={setNewMinPrice}
@@ -870,7 +870,7 @@ export default function PostScreen() {
                   </View>
                   <View className="flex-1">
                     <Input
-                      label={`Max Price (${currency})`}
+                      label={`Max price (${currency})`}
                       placeholder="12"
                       value={newMaxPrice}
                       onChangeText={setNewMaxPrice}

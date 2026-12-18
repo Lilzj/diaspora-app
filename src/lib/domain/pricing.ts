@@ -33,6 +33,7 @@ import { describeMoney, formatMoney, fromMinorUnits } from './money';
 import { periodsPerYear } from './entitlements';
 import type { BillingCycleView } from '@/types/monetization';
 import type { BillingInterval, Money, PromotionQuote, SubscriptionPlan } from '@/types/financial';
+import { countNoun } from '@/lib/domain/value-words';
 
 export type PriceState =
   | 'free'
@@ -326,7 +327,7 @@ export function describeTrial(
   const price = formatMoney(plan.price, { locale: context.locale });
 
   return {
-    headline: `${plan.trialDays} days free`,
+    headline: `${plan.trialDays} ${countNoun(plan.trialDays, 'day')} free`,
     afterwards: `Then ${price} ${cycle.phrase}. Cancel any time before it ends and you pay nothing.`,
   };
 }

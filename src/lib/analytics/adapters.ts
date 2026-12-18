@@ -72,6 +72,7 @@ import type {
 import type { OrganizationAnalytics } from '@/types/community-advanced';
 import type { PremiumAnalytics } from '@/types/monetization-gaps';
 import { ANALYTICS_DEFINITIONS } from './definitions';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Key mapping
@@ -587,7 +588,7 @@ export function fromPremiumAnalytics(
     limitations:
       premium.reportingLagHours > 0
         ? [
-            `Figures can trail live activity by up to ${premium.reportingLagHours} hours.`,
+            `Figures can trail live activity by up to ${premium.reportingLagHours} ${countNoun(premium.reportingLagHours, 'hour')}.`,
           ]
         : undefined,
   };

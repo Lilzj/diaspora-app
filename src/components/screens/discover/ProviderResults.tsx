@@ -23,6 +23,7 @@ import type { OriginFilter } from '@/components/screens/discover/useOriginFilter
 import type { ProviderTab } from '@/components/screens/discover/useProviderTab';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 type Provider = OriginFilter['filteredListings'][number];
 
@@ -77,7 +78,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
             <View className="flex-row items-center gap-1">
               <Icon name="star" size="xs" tone="primary" />
               <Text className="text-xs font-bold text-content-secondary">
-                {`${item.reviewSummary.average} (${item.reviewSummary.totalReviews} reviews)`}
+                {`${item.reviewSummary.average} (${item.reviewSummary.totalReviews} ${countNoun(item.reviewSummary.totalReviews, 'review')})`}
               </Text>
             </View>
           ) : (
@@ -88,7 +89,7 @@ export const ProviderResultCard = memo(function ProviderResultCard({ provider: i
               "● Closed", which is a claim about the business. */}
           {item.isOpenNow !== null && item.isOpenNow !== undefined ? (
             <Text className={`text-xs font-bold ${item.isOpenNow ? 'text-success-default' : 'text-content-muted'}`}>
-              {item.isOpenNow ? '● Open Now' : '● Closed'}
+              {item.isOpenNow ? '● Open now' : '● Closed'}
             </Text>
           ) : null}
         </View>

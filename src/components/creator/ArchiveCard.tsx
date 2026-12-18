@@ -81,7 +81,7 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
       <Text className="text-sm font-bold text-content-strong leading-snug my-1">{item.title}</Text>
 
       <Text className="text-[11px] text-content-muted font-semibold mb-3">
-        Original Identity: {item.publishingIdentityName}
+        Original identity: {item.publishingIdentityName}
       </Text>
 
       <View className="flex-row justify-between items-center pt-2.5 border-t border-faint">

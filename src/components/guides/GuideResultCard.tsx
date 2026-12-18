@@ -43,6 +43,7 @@ import { Icon } from '@/components/Icon';
 import type { GuideCardResponse } from '@/types/guides';
 import { readableKey } from '@/lib/platform/readable-key';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface GuideResultCardProps {
   guide: GuideCardResponse;
@@ -175,7 +176,7 @@ function relativeDate(iso: string): string {
   const days = Math.floor((Date.now() - then) / 86_400_000);
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} days ago`;
+  if (days < 30) return `${days} ${countNoun(days, 'day')} ago`;
   if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} years ago`;
+  return `${Math.floor(days / 365)} ${countNoun(Math.floor(days / 365), 'year')} ago`;
 }

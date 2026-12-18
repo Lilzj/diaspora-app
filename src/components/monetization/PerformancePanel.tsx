@@ -26,6 +26,7 @@ import type { PerformanceMetric, PerformanceReport } from '@/types/monetization-
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 export interface PerformancePanelProps {
   report: PerformanceReport | null;
@@ -114,7 +115,7 @@ export function PerformancePanel({
             report.periodEnd
           ).toLocaleDateString()}.${
             report.reportingLagHours
-              ? ` Figures update about every ${report.reportingLagHours} hours.`
+              ? ` Figures update about every ${report.reportingLagHours} ${countNoun(report.reportingLagHours, 'hour')}.`
               : ''
           }`}
         </Text>
@@ -221,7 +222,7 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
     <Card
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Trend over ${series.length} days. ${total.toLocaleString()} impressions in total, with the busiest day on ${new Date(best.date).toLocaleDateString()}.`}
+      accessibilityLabel={`Trend over ${series.length} ${countNoun(series.length, 'day')}. ${total.toLocaleString()} impressions in total, with the busiest day on ${new Date(best.date).toLocaleDateString()}.`}
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}

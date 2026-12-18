@@ -49,6 +49,7 @@ import type {
   AnalyticsRangePreset,
   AnalyticsTimeRange,
 } from '@/types/analytics';
+import { countNoun } from '@/lib/domain/value-words';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -337,7 +338,7 @@ export function describeRangeProblem(problem: CustomRangeProblem, maxDays = 730)
     case 'future':
       return 'Analytics only cover days that have already happened.';
     case 'tooLong':
-      return `Ranges are limited to ${maxDays} days. Pick a shorter window, or export the data instead.`;
+      return `Ranges are limited to ${maxDays} ${countNoun(maxDays, 'day')}. Pick a shorter window, or export the data instead.`;
   }
 }
 

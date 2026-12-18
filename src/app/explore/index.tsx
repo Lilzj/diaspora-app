@@ -12,6 +12,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { StatusPill } from '@/components/StatusPill';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Explore hub
@@ -108,7 +109,7 @@ export default function ExploreDashboardScreen() {
               <View className="flex-1">
                 <Text className="text-xs font-bold text-content-secondary">Features discovered</Text>
                 <Text className="text-[11px] text-content-muted">
-                  {toursCompleted} of {totalTours} walkthroughs finished on this device
+                  {toursCompleted} of {totalTours} {countNoun(totalTours, 'walkthrough')} finished on this device
                 </Text>
               </View>
             </View>

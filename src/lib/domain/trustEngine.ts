@@ -3,6 +3,7 @@ import { useAuthStore } from '@/store/auth';
 import { useReputationStore } from '@/store/reputation';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import type { FeatureUnlockRequirement } from '@/types/trust';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * The country a trust reading is about: the one asked for, else the member's
@@ -259,7 +260,7 @@ export const TrustEngine = {
         unmet.push(`Requires ${cfg.MIN_REPUTATION} reputation in target country (you have ${countryPoints})`);
       }
       if (residencyYears < cfg.MIN_RESIDENCE_YEARS) {
-        unmet.push(`Requires ${cfg.MIN_RESIDENCE_YEARS} years residence (you have ${residencyYears} yrs)`);
+        unmet.push(`Requires ${cfg.MIN_RESIDENCE_YEARS} years residence (you have ${residencyYears} ${countNoun(residencyYears, 'yr')})`);
       }
 
       if (unmet.length > 0) {
@@ -347,22 +348,22 @@ export const TrustEngine = {
     ) => {
       const requirements = [
         {
-          description: 'Verified Phone Number',
+          description: 'Verified phone number',
           isMet: isPhoneVerified,
           currentProgress: isPhoneVerified ? 'Verified' : 'Pending binding',
         },
         {
-          description: `Verified Residency in ${country || 'your country'}`,
+          description: `Verified residency in ${country || 'your country'}`,
           isMet: isCountryVerified,
           currentProgress: isCountryVerified ? 'Verified' : 'Unverified',
         },
         {
-          description: `Country Reputation Points (Requires ${minRep})`,
+          description: `Country reputation points (requires ${minRep})`,
           isMet: countryPoints >= minRep,
-          currentProgress: `${countryPoints} / ${minRep} pts`,
+          currentProgress: `${countryPoints} / ${minRep} ${countNoun(minRep, 'pt')}`,
         },
         {
-          description: `Residence Duration (Requires ${minResidence} year${minResidence > 1 ? 's' : ''})`,
+          description: `Residence duration (requires ${minResidence} year${minResidence > 1 ? 's' : ''})`,
           isMet: residencyYears >= minResidence,
           currentProgress: `${residencyYears} / ${minResidence} yr${residencyYears > 1 ? 's' : ''}`,
         },

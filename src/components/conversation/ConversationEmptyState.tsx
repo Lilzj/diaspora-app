@@ -55,7 +55,7 @@ const STATES: Record<string, { icon: ListMessage['icon']; title: string; descrip
   Support: {
     icon: 'help-buoy-outline',
     title: 'No support tickets',
-    description: 'Need help? Contact Diaspora Support from the Help Center.',
+    description: 'Need help? Open Help in Settings to contact us.',
   },
   Archived: {
     icon: 'archive-outline',

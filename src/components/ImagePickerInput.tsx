@@ -267,10 +267,10 @@ export function ImagePickerInput({
               <>
                 <Icon name={allowCamera ? 'camera-outline' : 'images-outline'} size="lg" tone="muted" />
                 <Text className="text-xs font-bold text-content-muted mt-2">
-                  {allowCamera ? 'Tap to Add Photo' : 'Tap to Select Photo'}
+                  {allowCamera ? 'Tap to add photo' : 'Tap to select photo'}
                 </Text>
                 <Text className="text-[11px] text-content-muted mt-1">
-                  {allowCamera ? 'Camera or Gallery' : 'From Photo Gallery'}
+                  {allowCamera ? 'Camera or gallery' : 'From photo gallery'}
                 </Text>
               </>
             )}

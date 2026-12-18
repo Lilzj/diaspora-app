@@ -236,7 +236,7 @@ export default function EligibilityErrorScreen() {
                   ))}
                 </View>
                 <Text className="text-[11px] text-content-muted mt-3 leading-relaxed">
-                  *Selecting a simulated country updates locationStore instantly. Press "Retry Verification" above to check compliance after overrides.
+                  *Selecting a simulated country updates locationStore instantly. Press "Retry verification" above to check compliance after overrides.
                 </Text>
               </Card>
             )}

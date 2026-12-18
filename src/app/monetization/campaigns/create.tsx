@@ -75,6 +75,7 @@ import type {
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ── There is no placement step ─────────────────────────────────────────────
 //
@@ -424,7 +425,7 @@ export default function CreateCampaignScreen() {
                 label="Audience"
                 value={hasSelection ? describeAudience(audience) : 'Everybody on Diaspora'}
               />
-              <ReviewRow label="Runs for" value={`${durationDays} days`} />
+              <ReviewRow label="Runs for" value={`${durationDays} ${countNoun(durationDays, 'day')}`} />
               <ReviewRow
                 label="Total budget"
                 value={parsedBudget ? pricing.format(parsedBudget) : '—'}
@@ -477,13 +478,13 @@ export default function CreateCampaignScreen() {
           visible={sheetOpen}
           onClose={() => setSheetOpen(false)}
           title={name.trim().length > 0 ? name.trim() : 'Advertising campaign'}
-          description={`${describeObjective(objective).label} · ${durationDays} days`}
+          description={`${describeObjective(objective).label} · ${durationDays} ${countNoun(durationDays, 'day')}`}
           subjectLabel="your campaign"
           listPrice={parsedBudget}
           payable={parsedBudget}
           details={[
             { label: 'Goal', value: describeObjective(objective).label },
-            { label: 'Runs for', value: `${durationDays} days` },
+            { label: 'Runs for', value: `${durationDays} ${countNoun(durationDays, 'day')}` },
             { label: 'Plan', value: tier?.name ?? '—' },
             {
               label: 'Audience',

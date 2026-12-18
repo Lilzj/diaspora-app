@@ -35,6 +35,7 @@ import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputatio
 import type { WireReputationDimension, WireReputationProfile } from '@/types/trust';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** A relative date for the ledger, without dragging in a formatting library. */
 function relativeDay(iso: string): string {
@@ -43,7 +44,7 @@ function relativeDay(iso: string): string {
   const days = Math.floor((Date.now() - then) / 86_400_000);
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
-  if (days < 7) return `${days} days ago`;
+  if (days < 7) return `${days} ${countNoun(days, 'day')} ago`;
   if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
   return new Date(then).toISOString().slice(0, 10);
 }

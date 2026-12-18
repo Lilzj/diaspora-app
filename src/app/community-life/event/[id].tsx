@@ -504,7 +504,7 @@ export default function EventDetailScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
         <Icon name="warning" size="xl" tone="error" />
-        <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Event Not Found'}</Text>
+        <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Event not found'}</Text>
         <Text className="text-xs text-content-muted mt-1.5 text-center leading-relaxed">
           {unreachable
             ? 'Check your connection and try again. The event is still there.'

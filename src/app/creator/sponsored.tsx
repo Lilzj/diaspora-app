@@ -45,6 +45,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { SponsoredContentItem } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 type Group = 'live' | 'pending' | 'finished';
 
@@ -168,7 +169,7 @@ export default function SponsoredContentScreen() {
                     title:
                       query.placements.length === 1
                         ? 'You have one promotion running'
-                        : `You have ${query.placements.length} promotions`,
+                        : `You have ${query.placements.length} ${countNoun(query.placements.length, 'promotion')}`,
                     message:
                       'Diaspora records what you bought, when it runs and what it cost. How each one is performing is not something it can show yet.',
                     action: { label: 'See your promotions', onPress: () => router.push('/monetization/promotions') },

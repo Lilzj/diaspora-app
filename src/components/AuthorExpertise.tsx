@@ -11,6 +11,7 @@ import { CommunityTrustBadge } from './CommunityTrustBadge';
 import { Icon } from './Icon';
 import { useLiveFollowerCount } from '@/hooks/community-social';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface AuthorExpertiseProps {
   userId: string;
@@ -50,7 +51,7 @@ export function AuthorExpertise({
         <ReputationBadge level={reputationLevel} size="sm" showLabel={false} />
         {primaryCountry && (
           <Text className="text-xs text-content-muted ml-1">
-            {primaryCountry.flag} {primaryCountry.yearsOfResidence}yrs
+            {primaryCountry.flag} {primaryCountry.yearsOfResidence}{countNoun(primaryCountry.yearsOfResidence, 'yr')}
           </Text>
         )}
       </TouchableOpacity>
@@ -71,7 +72,7 @@ export function AuthorExpertise({
           <View className="flex-row items-center mt-0.5 flex-wrap">
             {primaryCountry && (
               <Text className="text-xs text-content-muted mr-2">
-                {primaryCountry.flag} {primaryCountry.countryName} · {primaryCountry.yearsOfResidence} yrs
+                {primaryCountry.flag} {primaryCountry.countryName} · {primaryCountry.yearsOfResidence} {countNoun(primaryCountry.yearsOfResidence, 'yr')}
               </Text>
             )}
             <CommunityTrustBadge

@@ -40,6 +40,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { RewardHistoryEntry } from '@/types/financial-gaps';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -151,7 +152,7 @@ export default function RewardsScreen() {
   // point. The server's reason now, through the one shared map.
   const blockedText = policy
     ? policy.isEligible
-      ? `You need at least ${policy.minimumPoints.toLocaleString()} points to convert.`
+      ? `You need at least ${policy.minimumPoints.toLocaleString()} ${countNoun(policy.minimumPoints, 'point')} to convert.`
       : conversionReasonText(policy.ineligibleReason)
     : 'Conversion unavailable';
 
@@ -191,7 +192,7 @@ export default function RewardsScreen() {
                   style={{ backgroundColor: tokens.color.secondary[500] }}
                   className="rounded-2xl p-5 mt-5"
                   accessible
-                  accessibilityLabel={`${balance.available.toLocaleString()} points available${balance.pending > 0 ? `, ${vestingSentence(balance.pending, balance.nextVestsAt)}` : ''}.`}
+                  accessibilityLabel={`${balance.available.toLocaleString()} ${countNoun(balance.available, 'point')} available${balance.pending > 0 ? `, ${vestingSentence(balance.pending, balance.nextVestsAt)}` : ''}.`}
                 >
                   {/*
                     "Reward points", not "Contribution points": no content
@@ -246,10 +247,10 @@ export default function RewardsScreen() {
                   <Card
                     className="mt-4"
                     accessible
-                    accessibilityLabel={`${balance.nextThreshold - balance.available} points until ${balance.nextThresholdLabel}.`}
+                    accessibilityLabel={`${balance.nextThreshold - balance.available} ${countNoun(balance.nextThreshold - balance.available, 'point')} until ${balance.nextThresholdLabel}.`}
                   >
                     <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
-                      {Math.max(0, balance.nextThreshold - balance.available).toLocaleString()} points until{' '}
+                      {Math.max(0, balance.nextThreshold - balance.available).toLocaleString()} {countNoun(Math.max(0, balance.nextThreshold - balance.available), 'point')} until{' '}
                       {balance.nextThresholdLabel}
                     </Text>
                     <View
@@ -379,7 +380,7 @@ function RewardRow({ entry }: { entry: RewardHistoryEntry }) {
   return (
     <Gutter
       accessible
-      accessibilityLabel={`${entry.reason}. ${isNegative ? 'minus ' : 'plus '}${Math.abs(entry.points)} points. ${formatRelativeTime(entry.occurredAt)}.`}
+      accessibilityLabel={`${entry.reason}. ${isNegative ? 'minus ' : 'plus '}${Math.abs(entry.points)} ${countNoun(Math.abs(entry.points), 'point')}. ${formatRelativeTime(entry.occurredAt)}.`}
       style={{ borderBottomColor: tokens.color.border.default }}
       className="flex-row items-center border-b py-3.5"
     >

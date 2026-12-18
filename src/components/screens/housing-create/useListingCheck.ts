@@ -8,6 +8,7 @@ import type { HousingLocation } from '@/components/screens/housing-create/useHou
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
 import type { HousingPhotos } from '@/components/screens/housing-create/useHousingPhotos';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** One line of the listing checklist: its mark, drawn by `Icon`, and what was measured. */
 export interface ChecklistLine {
@@ -100,8 +101,8 @@ export function useListingCheck(
     );
     lines.push(
       description.trim().length >= 80
-        ? done(`Description — ${description.trim().length} characters.`)
-        : improve(`Description — ${description.trim().length} characters. Listings with more detail get fewer repeat questions.`)
+        ? done(`Description — ${description.trim().length} ${countNoun(description.trim().length, 'character')}.`)
+        : improve(`Description — ${description.trim().length} ${countNoun(description.trim().length, 'character')}. Listings with more detail get fewer repeat questions.`)
     );
     lines.push(
       propertyType
@@ -113,8 +114,8 @@ export function useListingCheck(
     // member can see exactly what was measured.
     lines.push(
       title.trim().length >= 25
-        ? done(`Title — ${title.trim().length} characters.`)
-        : improve(`Title — ${title.trim().length} characters. Short titles are easy to scroll past.`)
+        ? done(`Title — ${title.trim().length} ${countNoun(title.trim().length, 'character')}.`)
+        : improve(`Title — ${title.trim().length} ${countNoun(title.trim().length, 'character')}. Short titles are easy to scroll past.`)
     );
     lines.push(
       cityName.trim()

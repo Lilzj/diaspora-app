@@ -43,6 +43,7 @@ import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** How many statement pages to walk looking for a transaction's entries. */
 const MAX_LEDGER_PAGES = 4;
@@ -197,7 +198,7 @@ export default function TransactionDetailScreen() {
             >
               {entries.length === 1
                 ? 'This transaction produced one entry.'
-                : `This transaction produced ${entries.length} entries.`}
+                : `This transaction produced ${entries.length} ${countNoun(entries.length, 'entry', 'entries')}.`}
             </Text>
 
             <Card padding="none" className="overflow-hidden">

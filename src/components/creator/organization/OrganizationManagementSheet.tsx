@@ -79,6 +79,7 @@ import { NO_ROWS, organizationRowKey, organizationRowType, type OrganizationTabL
 import { usePostsTab } from './PostsTab';
 import { RolesTab } from './RolesTab';
 import { TimelineTab } from './TimelineTab';
+import { countNoun } from '@/lib/domain/value-words';
 
 export type OrganizationTab = 'timeline' | 'posts' | 'events' | 'members' | 'roles';
 
@@ -273,7 +274,7 @@ function OrganizationSheetBody({
                 className="text-[11.5px] font-bold"
                 numberOfLines={1}
               >
-                {organization.membersCount.toLocaleString()} members · {organization.followersCount.toLocaleString()} followers
+                {organization.membersCount.toLocaleString()} {countNoun(organization.membersCount, 'member')} · {organization.followersCount.toLocaleString()} {countNoun(organization.followersCount, 'follower')}
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}

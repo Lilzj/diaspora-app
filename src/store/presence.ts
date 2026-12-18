@@ -4,6 +4,7 @@
 
 import { create } from 'zustand';
 import type { PresenceStatus } from '@/types/conversation';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface PresenceEntry {
   status: PresenceStatus;
@@ -61,6 +62,6 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
     if (mins < 60) return `Last seen ${mins}m ago`;
     if (hrs < 24) return `Last seen ${hrs}h ago`;
     if (days === 1) return 'Last seen yesterday';
-    return `Last seen ${days} days ago`;
+    return `Last seen ${days} ${countNoun(days, 'day')} ago`;
   },
 }));

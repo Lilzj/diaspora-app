@@ -41,6 +41,7 @@ import type {
   CreatorMilestoneReward,
   GrantApplication,
 } from '@/types/creator-economy';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reward
@@ -399,7 +400,7 @@ export function GrantCard({
         grant.title,
         grant.summary,
         `Up to ${grant.fundingAmount.currency} ${grant.fundingAmount.amount.toFixed(0)}.`,
-        `${metCount} of ${grant.requirements.length} requirements met.`,
+        `${metCount} of ${grant.requirements.length} ${countNoun(grant.requirements.length, 'requirement')} met.`,
         grantWindow ? `${grantWindow.text}.` : null,
         grant.applicationState ? `You have applied. Status: ${grant.applicationState}.` : null,
         grant.isEligible ? null : grant.ineligibleReason,
@@ -457,7 +458,7 @@ export function GrantCard({
             style={{ color: tokens.color.text.secondary }}
             className="text-[11px] font-bold ml-1"
           >
-            {metCount}/{grant.requirements.length} requirements
+            {metCount}/{grant.requirements.length} {countNoun(grant.requirements.length, 'requirement')}
           </Text>
         </View>
 
