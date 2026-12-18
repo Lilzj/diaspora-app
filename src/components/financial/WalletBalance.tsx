@@ -30,6 +30,7 @@ import { describeMoney, isZero } from '@/lib/domain/money';
 import type { Wallet } from '@/types/financial';
 import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface WalletBalanceProps {
   wallet: Wallet;
@@ -128,7 +129,7 @@ export function WalletBalanceCard({ wallet, isStale, onPressStatement }: WalletB
           onPress={onPressStatement}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`View statement. ${wallet.entryCount} entries.`}
+          accessibilityLabel={`View statement. ${wallet.entryCount} ${countNoun(wallet.entryCount, 'entry', 'entries')}.`}
           className="flex-row items-center mt-4"
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >

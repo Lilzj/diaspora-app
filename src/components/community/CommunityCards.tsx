@@ -50,7 +50,7 @@ import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
 import { formatMoney } from '@/lib/domain/money';
-import { valueWords } from '@/lib/domain/value-words';
+import { countNoun, valueWords } from '@/lib/domain/value-words';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
 
@@ -90,7 +90,7 @@ export function MembershipProgrammeCard({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${programme.organizationName}. ${programme.categoryName ?? valueWords(programme.category)}. ${priceLabel}. ${programme.memberCount} members. Your status: ${state.label}.`}
+      accessibilityLabel={`${programme.organizationName}. ${programme.categoryName ?? valueWords(programme.category)}. ${priceLabel}. ${programme.memberCount} ${countNoun(programme.memberCount, 'member')}. Your status: ${state.label}.`}
       accessibilityHint="Opens the membership details"
     >
       <View className="flex-row">
@@ -121,7 +121,7 @@ export function MembershipProgrammeCard({
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"
           >
-            {programme.categoryName ?? valueWords(programme.category)} · {programme.memberCount.toLocaleString()} members
+            {programme.categoryName ?? valueWords(programme.category)} · {programme.memberCount.toLocaleString()} {countNoun(programme.memberCount, 'member')}
           </Text>
 
           <View className="flex-row items-center mt-2">
@@ -491,8 +491,8 @@ export function CampaignCard({
       onPress={onPress}
       accessibilityLabel={`${campaign.title}. ${money} raised${
         percentage.value === null ? ', no target set' : `, ${percentage.value} per cent`
-      }. ${supporterCount.value} supporters.${
-        daysRemaining !== null && daysRemaining !== undefined ? ` ${daysRemaining} days left.` : ''
+      }. ${supporterCount.value} ${countNoun(supporterCount.value, 'supporter')}.${
+        daysRemaining !== null && daysRemaining !== undefined ? ` ${daysRemaining} ${countNoun(daysRemaining, 'day')} left.` : ''
       } ${state.label}.`}
       accessibilityHint="Opens the campaign"
     >
@@ -557,8 +557,8 @@ export function CampaignCard({
             <AmountDisplay value={raised.value} size="small" accessibilityPrefix="Raised" />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
               {target.value
-                ? `of ${formatMoney(target.value)} · ${supporterCount.value} supporters`
-                : `${supporterCount.value} supporters`}
+                ? `of ${formatMoney(target.value)} · ${supporterCount.value} ${countNoun(supporterCount.value, 'supporter')}`
+                : `${supporterCount.value} ${countNoun(supporterCount.value, 'supporter')}`}
             </Text>
           </View>
 
@@ -688,7 +688,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${poll.question}. ${typeLabel}. ${poll.totalResponses} responses so far. ${state.label}.${
+      accessibilityLabel={`${poll.question}. ${typeLabel}. ${poll.totalResponses} ${countNoun(poll.totalResponses, 'response')} so far. ${state.label}.${
         poll.hasVoted ? ' You have voted.' : ''
       }`}
       accessibilityHint="Opens the poll"
@@ -731,7 +731,7 @@ export function PollCard({ poll, onPress }: { poll: CommunityPoll; onPress: () =
         style={{ color: tokens.color.text.placeholder }}
         className="text-[11px] font-bold mt-1.5"
       >
-        {typeLabel} · {poll.totalResponses.toLocaleString()} responses
+        {typeLabel} · {poll.totalResponses.toLocaleString()} {countNoun(poll.totalResponses, 'response')}
         {poll.organizationName ? ` · ${poll.organizationName}` : ''}
       </Text>
     </Card>

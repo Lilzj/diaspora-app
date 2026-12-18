@@ -49,7 +49,7 @@ export function DiscoverPlaceHeader({
         className="shrink-0 flex-row items-center gap-1 bg-surface-background px-3 py-1.5 rounded-full border border-subtle"
       >
         <Icon name={isMapView ? 'list-outline' : 'map-outline'} size="xs" tone="secondary" />
-        <Text className="text-xs font-bold text-content-secondary">{isMapView ? 'List View' : 'Map View'}</Text>
+        <Text className="text-xs font-bold text-content-secondary">{isMapView ? 'List view' : 'Map view'}</Text>
       </TouchableOpacity>
     </View>
   );

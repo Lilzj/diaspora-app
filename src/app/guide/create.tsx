@@ -95,6 +95,7 @@ import {
 } from '@/lib/platform/guide-composer';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * A guide draft as this wizard writes it. It is held for the session only, so
@@ -156,7 +157,6 @@ export default function CreateGuideScreen() {
   // Held for this session only, as it always was: see `device-drafts`.
   const { bannerVisible: draftBannerVisible, save, restore, discard: discardDraft, clear: clearDraft, hasDraft } =
     useDeviceDraft<GuideDraftData>('guide');
-  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   // Form States
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
@@ -805,7 +805,7 @@ export default function CreateGuideScreen() {
                 
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Word count:</Text>
-                  <Text className="text-xs font-bold text-content-strong">{wordCount} words</Text>
+                  <Text className="text-xs font-bold text-content-strong">{wordCount} {countNoun(wordCount, 'word')}</Text>
                 </View>
                 <View className="flex-row justify-between mb-3 border-b border-faint pb-2">
                   <Text className="text-xs text-content-tertiary font-semibold">Estimated read time:</Text>
@@ -841,7 +841,7 @@ export default function CreateGuideScreen() {
                     'UNFILED'}{' '}
                   · {selectedCountryOption?.countryName ?? selectedCountry ?? 'NO COUNTRY'}
                 </Text>
-                <Text className="text-xl font-bold text-content-primary mb-2 leading-snug">{title || 'Guide Title'}</Text>
+                <Text className="text-xl font-bold text-content-primary mb-2 leading-snug">{title || 'Guide title'}</Text>
                 <Text className="text-sm font-semibold text-content-muted mb-4 leading-relaxed">{summary || 'Guide summary placeholder...'}</Text>
                 <View className="border-t border-faint pt-4">
                   {parseRichPreview(content)}

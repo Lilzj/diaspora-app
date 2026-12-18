@@ -28,6 +28,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import { PriceTag } from './PriceTag';
 import type { PromotionOption, PromotionPackage } from '@/types/monetization';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Packages
@@ -94,13 +95,13 @@ function PackageCard({
     isAvailable: pkg.hasAvailableOption,
     unavailableReason: pkg.options.find((option) => !option.isAvailable)?.unavailableReason,
     // Only "from" when there is genuinely more than one price to choose between.
-    suffix: pkg.options.length > 1 ? null : pkg.cheapest?.durationDays ? `for ${pkg.cheapest.durationDays} days` : null,
+    suffix: pkg.options.length > 1 ? null : pkg.cheapest?.durationDays ? `for ${pkg.cheapest.durationDays} ${countNoun(pkg.cheapest.durationDays, 'day')}` : null,
   });
 
   const spoken = [
     pkg.name,
     pkg.placementDescription,
-    pkg.options.length > 1 ? `${pkg.options.length} durations available, from ${price.spoken}` : price.spoken,
+    pkg.options.length > 1 ? `${pkg.options.length} ${countNoun(pkg.options.length, 'duration')} available, from ${price.spoken}` : price.spoken,
     `Up to ${pkg.bestPriorityWeight} times normal visibility`,
     pkg.hasAvailableOption ? null : 'Not available to you at the moment',
   ]
@@ -129,9 +130,9 @@ function PackageCard({
       <View className="flex-row items-center mt-3 flex-wrap" style={{ gap: 12 }}>
         <Metric icon="trending-up-outline" label={`${pkg.bestPriorityWeight}× visibility`} />
         {pkg.options.length > 1 ? (
-          <Metric icon="calendar-outline" label={`${pkg.options.length} durations`} />
+          <Metric icon="calendar-outline" label={`${pkg.options.length} ${countNoun(pkg.options.length, 'duration')}`} />
         ) : pkg.cheapest?.durationDays ? (
-          <Metric icon="calendar-outline" label={`${pkg.cheapest.durationDays} days`} />
+          <Metric icon="calendar-outline" label={`${pkg.cheapest.durationDays} ${countNoun(pkg.cheapest.durationDays, 'day')}`} />
         ) : null}
         {pkg.options.some((option) => option.isRenewable) ? (
           <Metric icon="refresh-outline" label="Renewable" />
@@ -188,7 +189,7 @@ export function PromotionDurationSelector({
         const perDay = option.pricePerDay ? pricing.format(option.pricePerDay) : null;
 
         const spoken = [
-          option.durationDays ? `${option.durationDays} days` : option.name,
+          option.durationDays ? `${option.durationDays} ${countNoun(option.durationDays, 'day')}` : option.name,
           price.spoken,
           perDay ? `about ${perDay} a day` : null,
           option.isAvailable ? null : option.unavailableReason,
@@ -199,7 +200,7 @@ export function PromotionDurationSelector({
         return (
           <ChoiceCard
             key={option.code}
-            title={option.durationDays ? `${option.durationDays} days` : option.name}
+            title={option.durationDays ? `${option.durationDays} ${countNoun(option.durationDays, 'day')}` : option.name}
             description={perDay ? `about ${perDay} a day` : undefined}
             selected={isSelected}
             onPress={() => option.isAvailable && onSelect(option)}

@@ -81,13 +81,13 @@ export const FEATURE_TOURS: Tour[] = [
       {
         targetKey: 'discover_filters',
         title: 'Verified sellers only',
-        description: 'Open the filters to show listings only from members with approved Residency Verification.',
+        description: 'Open the filters to show listings only from members with approved residency verification.',
         placement: 'bottom',
       },
       {
         targetKey: 'discover_results',
         title: 'Item condition & intent',
-        description: 'Every listing shows whether it is New, Like New or Used, and whether it is for Sale, Rent or Free — so you can tell at a glance before you tap.',
+        description: 'Every listing shows whether it is new, like new or used, and whether it is for sale, rent or free — so you can tell at a glance before you tap.',
         placement: 'bottom',
       },
       {
@@ -205,7 +205,7 @@ export const FEATURE_TOURS: Tour[] = [
       {
         targetKey: 'trust_status_card',
         title: 'Verification statuses',
-        description: 'Upload required documents to verify your Phone, Identity, and Residency status.',
+        description: 'Upload required documents to verify your phone, identity, and residency status.',
         placement: 'bottom',
       },
       {
@@ -232,7 +232,7 @@ export const FEATURE_TOURS: Tour[] = [
     entryRoute: '/(tabs)/discover',
     title: 'Neighborhood proximity circle',
     version: '1.2.0',
-    description: 'Learn how our Hyperlocal Discovery Engine keeps you connected to your immediate community.',
+    description: 'Learn how our hyperlocal discovery engine keeps you connected to your immediate community.',
     triggerRule: {
       type: 'FirstVisit',
       featureKey: 'Neighborhood',

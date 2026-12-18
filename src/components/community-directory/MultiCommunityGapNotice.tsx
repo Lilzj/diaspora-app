@@ -47,6 +47,7 @@ import type {
   DataSource,
 } from '@/types/community-directory';
 import type { ScopeProjection } from '@/lib/community/scope';
+import { countNoun } from '@/lib/domain/value-words';
 
 export interface MultiCommunityGapNoticeProps {
   /** A key from `MULTI_COMMUNITY_GAPS`. An unknown key renders nothing. */
@@ -529,12 +530,12 @@ function formatWhen(iso: string): string {
 
   const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
   if (minutes < 2) return 'just now';
-  if (minutes < 60) return `${minutes} minutes ago`;
+  if (minutes < 60) return `${minutes} ${countNoun(minutes, 'minute')} ago`;
 
   const days = Math.floor(minutes / (60 * 24));
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} days ago`;
+  if (days < 30) return `${days} ${countNoun(days, 'day')} ago`;
   if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} years ago`;
+  return `${Math.floor(days / 365)} ${countNoun(Math.floor(days / 365), 'year')} ago`;
 }

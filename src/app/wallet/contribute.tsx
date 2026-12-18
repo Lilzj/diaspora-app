@@ -52,6 +52,7 @@ import type {
 } from '@/types/financial';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** The five kinds, in the words the client's donation screen already used. */
 const KIND_LABELS: Record<string, { label: string; icon: string; unit: string }> = {
@@ -414,7 +415,7 @@ function FundCard({
       description={fund.description}
       selected={isSelected}
       onPress={onSelect}
-      accessibilityLabel={`${fund.name}. ${fund.description}. ${fund.contributorCount} contributors.`}
+      accessibilityLabel={`${fund.name}. ${fund.description}. ${fund.contributorCount} ${countNoun(fund.contributorCount, 'contributor')}.`}
     >
       {ratio !== null && fund.target ? (
         <View className="mt-3">
@@ -432,13 +433,13 @@ function FundCard({
           <View className="flex-row items-center justify-between mt-1.5">
             <AmountDisplay value={fund.raised} size="small" tone="default" compact />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
-              {fund.contributorCount} contributors
+              {fund.contributorCount} {countNoun(fund.contributorCount, 'contributor')}
             </Text>
           </View>
         </View>
       ) : (
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-2">
-          {fund.contributorCount} contributors
+          {fund.contributorCount} {countNoun(fund.contributorCount, 'contributor')}
         </Text>
       )}
     </ChoiceCard>

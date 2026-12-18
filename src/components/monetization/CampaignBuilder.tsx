@@ -43,6 +43,7 @@ import type {
   TargetingOptions,
 } from '@/types/monetization-gaps';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Objective
@@ -268,7 +269,7 @@ function Field({
         rows={3}
         placeholder={placeholder}
         accessibilityLabel={label}
-        accessibilityHint={`${hint} ${remaining} characters left.`}
+        accessibilityHint={`${hint} ${remaining} ${countNoun(remaining, 'character')} left.`}
       />
 
       <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-1.5 leading-relaxed">
@@ -557,7 +558,7 @@ export function BudgetForm({
         </Text>
 
         <FilterChips
-          options={[7, 14, 30, 60].map((days) => ({ value: String(days), label: `${days} days` }))}
+          options={[7, 14, 30, 60].map((days) => ({ value: String(days), label: `${days} ${countNoun(days, 'day')}` }))}
           value={String(durationDays)}
           onChange={(days) => onDurationChange(Number(days))}
           size="sm"
@@ -571,9 +572,9 @@ export function BudgetForm({
       {total ? (
         <Notice
           tone="info"
-          accessibilityLabel={`Over ${durationDays} days that is about ${pricing.describe(total)} in total.`}
+          accessibilityLabel={`Over ${durationDays} ${countNoun(durationDays, 'day')} that is about ${pricing.describe(total)} in total.`}
         >
-          Over {durationDays} days that is about {pricing.format(total)} in total.
+          Over {durationDays} {countNoun(durationDays, 'day')} that is about {pricing.format(total)} in total.
         </Notice>
       ) : null}
     </View>
@@ -758,7 +759,7 @@ export function CampaignTierSelector({
             selected={isSelected}
             onPress={() => onSelect(product)}
             accessibilityLabel={`${product.name}. ${price ?? "Price on request"}. ${
-              product.durationDays ? `Runs for ${product.durationDays} days.` : ""
+              product.durationDays ? `Runs for ${product.durationDays} ${countNoun(product.durationDays, 'day')}.` : ""
             } ${product.description}`}
           >
             {price ? (
@@ -775,7 +776,7 @@ export function CampaignTierSelector({
                 style={{ color: tokens.color.text.placeholder }}
                 className="text-[11px] font-bold uppercase tracking-widest mt-2"
               >
-                {`Runs for ${product.durationDays} days`}
+                {`Runs for ${product.durationDays} ${countNoun(product.durationDays, 'day')}`}
               </Text>
             ) : null}
           </ChoiceCard>

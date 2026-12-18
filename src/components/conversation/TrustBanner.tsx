@@ -12,6 +12,7 @@ import { fixedColours } from '@/design-system/tokens';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface Props {
   trust: ConversationTrustProfile;
@@ -44,7 +45,7 @@ export function TrustBanner({ trust, displayName }: Props) {
           {trust.isVerified && (
             <View className="bg-teal-600 rounded-full px-2.5 py-1 mr-2 flex-row items-center gap-1">
               <Icon name="checkmark-circle" size="xs" color={fixedColours.white} />
-              <Text className="text-white font-bold text-[11px]">{trust.verificationLabel || 'Diaspora Verified'}</Text>
+              <Text className="text-white font-bold text-[11px]">{trust.verificationLabel || 'Diaspora verified'}</Text>
             </View>
           )}
           {trust.reputationLevel && (
@@ -58,7 +59,7 @@ export function TrustBanner({ trust, displayName }: Props) {
             <View className="items-center">
               <StarRating rating={trust.rating} />
               <Text className="text-[11px] text-content-muted font-semibold mt-0.5">
-                {trust.rating.toFixed(1)} ({trust.reviewCount ?? 0} reviews)
+                {trust.rating.toFixed(1)} ({trust.reviewCount ?? 0} {countNoun(trust.reviewCount ?? 0, 'review')})
               </Text>
             </View>
           )}

@@ -51,6 +51,7 @@ import { TourSpotlight } from '@/components/explore/TourProvider';
 import { useAuthStore } from '@/store/auth';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * The country the gates are measured against.
@@ -293,10 +294,10 @@ export default function TrustCenterScreen() {
                       submitted residency case sat in review. Government ID is
                       not offered: nothing on the platform depends on it. */}
                   {([
-                    { id: 'Phone', label: 'Phone linked', desc: 'Secure sign-in and account recovery', icon: 'phone-portrait-outline', route: '/verification/phone', status: statusOf('Phone') },
+                    { id: 'Phone', label: 'Phone number', desc: 'Secure sign-in and account recovery', icon: 'phone-portrait-outline', route: '/verification/phone', status: statusOf('Phone') },
                     { id: 'Diaspora', label: 'Diaspora verification', desc: 'Your nationality and where you live — unlocks publishing jobs, homes, listings and guides', icon: 'shield-checkmark-outline', route: '/verification/diaspora', status: statusOf('Diaspora') },
-                    { id: 'Country', label: 'Country residency', desc: 'Proof of where you live now — Verified Resident badge, local posts for that country, and your confirmations count as a resident’s', icon: 'home-outline', route: '/verification/country', status: statusOf('Country') },
-                    { id: 'Email', label: 'Email verified', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
+                    { id: 'Country', label: 'Country residency', desc: 'Proof of where you live now — Verified resident badge, local posts for that country, and your confirmations count as a resident’s', icon: 'home-outline', route: '/verification/country', status: statusOf('Country') },
+                    { id: 'Email', label: 'Email address', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
                   ] as const).map((v) => {
                     const state = rowState(v.status);
                     const open = () => router.push(v.route as never);
@@ -371,7 +372,7 @@ export default function TrustCenterScreen() {
                               <View>
                                 <Text className="text-sm font-bold text-content-primary">{c.countryName}</Text>
                                 <Text className="text-[11px] text-content-muted mt-0.5">
-                                  {c.startYear} – {c.endYear || 'Present'} · {c.role}
+                                  {c.startYear} – {c.endYear || 'present'} · {c.role}
                                 </Text>
                               </View>
                             </View>
@@ -379,7 +380,7 @@ export default function TrustCenterScreen() {
                             <View className="items-end">
                               {/* Reputation, not money: ink, as the Reputation screen draws XP. Amber is
                                   for the one primary action and progress (OD-2). */}
-                              <Text className="text-xs font-bold text-content-primary">{rep ? `${rep.points} pts` : '0 pts'}</Text>
+                              <Text className="text-xs font-bold text-content-primary">{rep ? `${rep.points} ${countNoun(rep.points, 'pt')}` : '0 pts'}</Text>
                               <View className="flex-row mt-0.5" accessible={stars > 0} accessibilityLabel={`${stars} stars`}>
                                 {Array.from({ length: stars }, (_, i) => (
                                   <Icon key={i} name="star" size="xs" tone="primary" />

@@ -9,6 +9,8 @@
 // the same thing.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { countNoun } from '@/lib/domain/value-words';
+
 /**
  * Reputation XP. True today: nothing moves XP into Financial, and
  * `FinancialArchitectureTests` keeps Financial from referencing Trust at all.
@@ -48,7 +50,7 @@ export const CREDIT_IS_ONE_WAY =
 export function creditHoldSentence(holdDays: number | null): string | null {
   if (!holdDays) return null;
 
-  const days = holdDays === 1 ? '1 day' : `${holdDays.toLocaleString()} days`;
+  const days = holdDays === 1 ? '1 day' : `${holdDays.toLocaleString()} ${countNoun(holdDays, 'day')}`;
 
   return `The credit can be spent or withdrawn ${days} after you convert.`;
 }

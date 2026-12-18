@@ -47,6 +47,7 @@ import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const SUGGESTED = [5, 10, 25, 50];
 
@@ -348,7 +349,7 @@ function CauseCard({
       title={cause.title}
       selected={isSelected}
       onPress={onSelect}
-      accessibilityLabel={`${cause.title}. Organised by ${cause.organizerName}. ${cause.urgency} urgency. ${cause.supporterCount} supporters.`}
+      accessibilityLabel={`${cause.title}. Organised by ${cause.organizerName}. ${cause.urgency} urgency. ${cause.supporterCount} ${countNoun(cause.supporterCount, 'supporter')}.`}
     >
       {/* The shield stood beside the title; the radio mark has that corner now. */}
       <View className="flex-row items-center gap-1 mt-1 mb-2">
@@ -386,13 +387,13 @@ function CauseCard({
           <View className="flex-row items-center justify-between mt-1.5">
             <AmountDisplay value={cause.raised} size="small" tone="default" compact />
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold">
-              of {formatMoney(cause.target)} · {cause.supporterCount} supporters
+              of {formatMoney(cause.target)} · {cause.supporterCount} {countNoun(cause.supporterCount, 'supporter')}
             </Text>
           </View>
         </View>
       ) : (
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-2">
-          {cause.supporterCount} supporters
+          {cause.supporterCount} {countNoun(cause.supporterCount, 'supporter')}
         </Text>
       )}
     </ChoiceCard>

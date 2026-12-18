@@ -37,6 +37,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { AnalyticsPeriod } from '@/types/community-advanced';
 import type { Money } from '@/types/financial';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
   { value: '30d', label: '30 days' },
@@ -158,7 +159,7 @@ export default function CommunityImpactScreen() {
                       style={{ color: tokens.color.text.secondary }}
                       className="text-[11px] font-bold ml-1.5"
                     >
-                      {realGiving.nonMonetaryCount} contributions of goods, time or skills
+                      {realGiving.nonMonetaryCount} {countNoun(realGiving.nonMonetaryCount, 'contribution')} of goods, time or skills
                     </Text>
                   </View>
                 ) : null}

@@ -14,6 +14,7 @@ import { ListGroup, ListRow } from '@/components/ListRow';
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
 import { useNotification } from '@/providers/notification-provider';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuthStore();
@@ -313,7 +314,7 @@ export default function ProfileScreen() {
             <ListRow
               icon="rocket-outline"
               title="Explore Diaspora hub"
-              subtitle={`Interactive education (${completedTutorials.length}/${totalTutorials} Guides Completed)`}
+              subtitle={`Interactive education (${completedTutorials.length}/${totalTutorials} ${countNoun(totalTutorials, 'guide')} completed)`}
               onPress={() => router.push('/explore')}
             />
 

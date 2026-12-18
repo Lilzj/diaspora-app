@@ -46,6 +46,7 @@ import type {
 import type { Money, Withdrawal } from '@/types/financial';
 import { Card } from '@/components/Card';
 import { describeMoney, formatMoney } from '@/lib/domain/money';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // POINTS
@@ -78,7 +79,7 @@ export function PointsBalanceCard({
     <View
       accessible
       accessibilityLabel={[
-        `${points.available.toLocaleString()} points available.`,
+        `${points.available.toLocaleString()} ${countNoun(points.available, 'point')} available.`,
         points.pending > 0 ? `${points.pending.toLocaleString()} still being confirmed.` : null,
         `${points.lifetimeEarned.toLocaleString()} earned in total.`,
         points.nextThreshold && points.nextThresholdLabel
@@ -899,7 +900,7 @@ export function CreatorDirectoryCard({
         creator.displayName,
         creator.isVerifiedCreator ? 'Verified creator.' : null,
         creator.bio,
-        `${formatCount(creator.followers)} followers, ${creator.contentPublished} published.`,
+        `${formatCount(creator.followers)} ${countNoun(creator.followers, 'follower')}, ${creator.contentPublished} published.`,
         creator.expertise.length > 0 ? `Writes about ${creator.expertise.join(', ')}.` : null,
       ]
         .filter(Boolean)
@@ -931,7 +932,7 @@ export function CreatorDirectoryCard({
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"
           >
-            {formatCount(creator.followers)} followers · {creator.contentPublished} published
+            {formatCount(creator.followers)} {countNoun(creator.followers, 'follower')} · {creator.contentPublished} published
             {creator.countryCode ? ` · ${creator.countryCode}` : ''}
           </Text>
         </View>

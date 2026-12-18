@@ -69,6 +69,7 @@
 import { apiClient } from '../transport/apiClient';
 import { toFinancialError } from '../transport/financial-errors';
 import type { EventCategory, OrgCategory } from '@/types/community-life';
+import { readableKey } from '../platform/readable-key';
 
 const ROOT = '/community-life';
 
@@ -319,6 +320,20 @@ export function organizationTypeName(typeKey: string | undefined | null): string
     return 'Other';
   }
   return SEEDED_ORGANIZATION_TYPE_NAMES[typeKey as OrganizationTypeKey];
+}
+
+/**
+ * An event category's name for its key ("Worship service" for `worship-service`).
+ * An events list sends the key without its name, and a card drew the key itself:
+ * "WORSHIP-SERVICE" on the device pass of 18 Dec 2026. A key the seeds do not
+ * have is read as words, so a category added on the server still reads as one.
+ */
+export function eventCategoryName(categoryKey: string | undefined | null): string {
+  if (!categoryKey) return '';
+  if (Object.prototype.hasOwnProperty.call(SEEDED_EVENT_CATEGORY_NAMES, categoryKey)) {
+    return SEEDED_EVENT_CATEGORY_NAMES[categoryKey as EventCategoryKey];
+  }
+  return readableKey(categoryKey);
 }
 
 // ── The live catalogue ───────────────────────────────────────────────────────

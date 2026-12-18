@@ -52,6 +52,7 @@ import type { RewardConversionPreview } from '@/types/financial-gaps';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * The points a conversion leaves behind. The server takes the fewest points
@@ -61,7 +62,7 @@ import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 function keptSentence(kept: number): string {
   return kept === 1
     ? 'The other point is worth less than the smallest amount of credit, so it stays with you.'
-    : `The other ${kept.toLocaleString()} points are worth less than the smallest amount of credit, so they stay with you.`;
+    : `The other ${kept.toLocaleString()} ${countNoun(kept, 'point')} are worth less than the smallest amount of credit, so they stay with you.`;
 }
 
 function presentConversionStatus(status: string, availableAt?: string | null): StatusPresentation {
@@ -185,7 +186,7 @@ export default function ConvertRewardsScreen() {
       type: 'question',
       title: 'Convert your points?',
       message:
-        `${quote.pointsUsed.toLocaleString()} points become ${formatMoney(quote.netValue)} of Diaspora credit.` +
+        `${quote.pointsUsed.toLocaleString()} ${countNoun(quote.pointsUsed, 'point')} become ${formatMoney(quote.netValue)} of Diaspora credit.` +
         (kept > 0 ? ` ${keptSentence(kept)}` : '') +
         (holdSentence ? ` ${holdSentence}` : '') +
         ' Points cannot be converted back.',
@@ -276,7 +277,7 @@ export default function ConvertRewardsScreen() {
               {formatMoney(completed.netValue)}
             </Text>
             <Text style={{ color: tokens.color.text.secondary }} className="text-sm font-semibold mt-2">
-              from {completed.points.toLocaleString()} points
+              from {completed.points.toLocaleString()} {countNoun(completed.points, 'point')}
             </Text>
           </View>
 
@@ -319,7 +320,7 @@ export default function ConvertRewardsScreen() {
           <Card
             className="mt-5"
             accessible
-            accessibilityLabel={`You have ${balance?.available.toLocaleString() ?? 0} points. ${policy.pointsPerMajorUnit.toLocaleString()} points is worth 1 ${policy.currency}.${holdSentence ? ` ${holdSentence}` : ''}`}
+            accessibilityLabel={`You have ${balance?.available.toLocaleString() ?? 0} ${countNoun(balance?.available ?? 0, 'point')}. ${policy.pointsPerMajorUnit.toLocaleString()} ${countNoun(policy.pointsPerMajorUnit, 'point')} is worth 1 ${policy.currency}.${holdSentence ? ` ${holdSentence}` : ''}`}
           >
             <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold uppercase tracking-widest mb-2">
               The rate
@@ -330,7 +331,7 @@ export default function ConvertRewardsScreen() {
               for yen, ten times for dinars.
             */}
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold tracking-tight">
-              {policy.pointsPerMajorUnit.toLocaleString()} points = 1 {policy.currency}
+              {policy.pointsPerMajorUnit.toLocaleString()} {countNoun(policy.pointsPerMajorUnit, 'point')} = 1 {policy.currency}
             </Text>
             {/*
               The most is the server's `maximumNow`: the smallest of the single
@@ -340,7 +341,7 @@ export default function ConvertRewardsScreen() {
               neither "no fee" nor a fee is a fact this screen should assert.
             */}
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-1.5 leading-relaxed">
-              At least {policy.minimumPoints.toLocaleString()} points, and at most{' '}
+              At least {policy.minimumPoints.toLocaleString()} {countNoun(policy.minimumPoints, 'point')}, and at most{' '}
               {policy.maximumPoints.toLocaleString()} right now. Diaspora works out the exact value — the
               figure below comes from the server, not from this app.
             </Text>
@@ -385,8 +386,8 @@ export default function ConvertRewardsScreen() {
               accessibilityRole="button"
               accessibilityLabel={
                 isCapped
-                  ? `Convert the most you can right now, ${useMost.toLocaleString()} points`
-                  : `Convert all ${useMost.toLocaleString()} points`
+                  ? `Convert the most you can right now, ${useMost.toLocaleString()} ${countNoun(useMost, 'point')}`
+                  : `Convert all ${useMost.toLocaleString()} ${countNoun(useMost, 'point')}`
               }
               className="mt-3 self-start"
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -413,7 +414,7 @@ export default function ConvertRewardsScreen() {
                 value={quote.netValue}
                 emphasis
                 hint={
-                  `Uses ${quote.pointsUsed.toLocaleString()} points.` +
+                  `Uses ${quote.pointsUsed.toLocaleString()} ${countNoun(quote.pointsUsed, 'point')}.` +
                   (points > quote.pointsUsed ? ` ${keptSentence(points - quote.pointsUsed)}` : '')
                 }
               />

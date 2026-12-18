@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
 import { usePublishingIdentityStore } from '@/store/publishing-identity';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
+import { countNoun } from '@/lib/domain/value-words';
 
 export const PublishingIdentitySelector: React.FC = () => {
   const { tokens } = useTheme();
@@ -113,7 +114,7 @@ export const PublishingIdentitySelector: React.FC = () => {
       >
         <ScrollView showsVerticalScrollIndicator={false}>
           {identities.map((identity) => {
-            const description = `${identity.handle} · ${identity.followerCount} followers`;
+            const description = `${identity.handle} · ${identity.followerCount} ${countNoun(identity.followerCount, 'follower')}`;
             return (
               <ChoiceCard
                 key={identity.id}

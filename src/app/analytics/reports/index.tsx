@@ -30,6 +30,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { describeRange } from '@/lib/analytics/time-range';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 type Scope = 'mine' | 'favorites';
 
@@ -152,7 +153,7 @@ export default function SavedReportsScreen() {
                     className="text-[11px] font-semibold mt-0.5"
                   >
                     {describeRange(report.query.range)} ·{' '}
-                    {report.query.metrics?.length ?? 0} figures · Private
+                    {report.query.metrics?.length ?? 0} {countNoun(report.query.metrics?.length ?? 0, 'figure')} · Private
                   </Text>
                 </Pressable>
 

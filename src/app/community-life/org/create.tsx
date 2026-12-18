@@ -385,7 +385,7 @@ export default function CreateOrgScreen() {
       {isSubmitting ? (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color={palettes.primary[500]} />
-          <Text className="text-xs text-content-muted font-semibold mt-3">Registering Community Hub...</Text>
+          <Text className="text-xs text-content-muted font-semibold mt-3">Registering community hub...</Text>
         </View>
       ) : (
         <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -649,7 +649,7 @@ export default function CreateOrgScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-[11px] font-bold text-content-muted uppercase">{organizationTypeName(formData.category)}</Text>
-                  <Text className="text-sm font-bold text-content-primary mt-0.5">{formData.name || 'Untitled Organization'}</Text>
+                  <Text className="text-sm font-bold text-content-primary mt-0.5">{formData.name || 'Untitled organization'}</Text>
                   <View className="flex-row items-center gap-1 mt-0.5">
                     <Icon name="location-outline" size="xs" tone="muted" />
                     <Text className="text-[11px] text-content-muted font-bold flex-1">{formData.areaName}</Text>

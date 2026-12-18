@@ -54,6 +54,7 @@ import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { CreatorReward } from '@/types/creator-economy';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 type Tab = 'spend' | 'earn' | 'history';
 
@@ -140,7 +141,7 @@ export default function CreatorRewardsScreen() {
       return conversionReasonText(policy.data.ineligibleReason);
     }
     if (available < policy.data.minimumPoints) {
-      return `You need at least ${policy.data.minimumPoints.toLocaleString()} points to convert.`;
+      return `You need at least ${policy.data.minimumPoints.toLocaleString()} ${countNoun(policy.data.minimumPoints, 'point')} to convert.`;
     }
     return undefined;
   }, [available, convertRefusal, policy.data]);

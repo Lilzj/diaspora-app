@@ -30,6 +30,7 @@ import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const STATUS_COPY: Record<AnalyticsDefinition['status'], { label: string; tone: 'ok' | 'partial' | 'gap' }> =
   {
@@ -93,7 +94,7 @@ export default function AnalyticsDefinitionsScreen() {
       style={{ flex: 1, backgroundColor: tokens.color.surface.background }}
       edges={['left', 'right']}
     >
-      <ScreenHeader title="What the figures mean" subtitle={`${counts.total} definitions`} showBack />
+      <ScreenHeader title="What the figures mean" subtitle={`${counts.total} ${countNoun(counts.total, 'definition')}`} showBack />
 
       <Gutter className="pt-4">
         <Input
@@ -110,7 +111,7 @@ export default function AnalyticsDefinitionsScreen() {
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-semibold mt-3 leading-relaxed"
         >
-          {counts.connected + counts.partial} of {counts.total} figures have something real behind
+          {counts.connected + counts.partial} of {counts.total} {countNoun(counts.total, 'figure')} have something real behind
           them today. The rest are what Diaspora would measure once it records the events they
           need — the definitions are the ones a real implementation would have to honour.
         </Text>

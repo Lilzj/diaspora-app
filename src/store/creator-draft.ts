@@ -110,7 +110,7 @@ export const useCreatorDraftStore = create<CreatorDraftState>((set) => ({
     const cloned: CreatorDraft = {
       ...target,
       id: `dr-clone-${Date.now()}`,
-      title: `${target.title} (Copy)`,
+      title: `${target.title} (copy)`,
       lastEdited: 'Just duplicated',
       // Was 'saved'. Nothing saved it. There is no duplicate/clone route in any
       // module, so a copy made here has never been anywhere but this process.

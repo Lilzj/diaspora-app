@@ -781,7 +781,7 @@ export default function HousingDetailScreen() {
               <Icon name="bed-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
                 <Text className="text-[11px] font-bold text-content-muted uppercase">Bedrooms</Text>
-                <Text className="text-xs font-bold text-content-strong">{listing.bedrooms} Bedroom{listing.bedrooms > 1 && 's'}</Text>
+                <Text className="text-xs font-bold text-content-strong">{listing.bedrooms} bedroom{listing.bedrooms === 1 ? '' : 's'}</Text>
               </View>
             </View>
 
@@ -789,7 +789,7 @@ export default function HousingDetailScreen() {
               <Icon name="water-outline" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View>
                 <Text className="text-[11px] font-bold text-content-muted uppercase">Bathrooms</Text>
-                <Text className="text-xs font-bold text-content-strong">{listing.bathrooms} Bathroom{listing.bathrooms > 1 && 's'}</Text>
+                <Text className="text-xs font-bold text-content-strong">{listing.bathrooms} bathroom{listing.bathrooms === 1 ? '' : 's'}</Text>
               </View>
             </View>
 

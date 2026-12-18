@@ -37,6 +37,7 @@ import type { LessonQuizResult } from '@/types/creator-economy';
 import { backOr } from '@/lib/platform/navigation';
 import { appRouteFor } from '@/lib/platform/server-route';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function LessonViewerScreen() {
   const { tokens } = useTheme();
@@ -132,7 +133,7 @@ export default function LessonViewerScreen() {
     <CreatorScreen
       title={lesson?.title ?? 'Lesson'}
       subtitle={
-        lesson ? `${String(lesson.kind)} · about ${lesson.estimatedMinutes} minutes` : undefined
+        lesson ? `${String(lesson.kind)} · about ${lesson.estimatedMinutes} ${countNoun(lesson.estimatedMinutes, 'minute')}` : undefined
       }
       availability={{ gapKey: 'academy', isEnabled: lessonQuery.isEnabled }}
       load={{

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Icon } from './Icon';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface RatingDisplayProps {
   average: number;
@@ -28,7 +29,7 @@ export function RatingDisplay({ average, totalReviews, distribution, size = 'sm'
               );
             })}
           </View>
-          <Text className="text-sm text-content-muted mt-1">{totalReviews} reviews</Text>
+          <Text className="text-sm text-content-muted mt-1">{totalReviews} {countNoun(totalReviews, 'review')}</Text>
         </View>
         <View className="flex-1">
           {[5, 4, 3, 2, 1].map((star) => {

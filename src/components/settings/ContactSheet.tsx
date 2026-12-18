@@ -31,6 +31,7 @@ import { Notice } from '@/components/Notice';
 import { Sheet } from '@/components/overlays/AppModal';
 import { useTheme } from '@/design-system';
 import { useNotification } from '@/providers/notification-provider';
+import { countNoun } from '@/lib/domain/value-words';
 
 export type ContactKind = 'contact' | 'report';
 
@@ -152,7 +153,7 @@ export function ContactSheet({ kind, visible, onClose }: ContactSheetProps) {
       >
         {message.trim().length < 10
           ? 'A sentence or two is enough — enough for somebody to act on.'
-          : `${message.trim().length} characters`}
+          : `${message.trim().length} ${countNoun(message.trim().length, 'character')}`}
       </Text>
 
       <Button

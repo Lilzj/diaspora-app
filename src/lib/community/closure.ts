@@ -19,6 +19,8 @@
 // time is.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { countNoun } from '@/lib/domain/value-words';
+
 /** Midnight local, expressed as a UTC instant. The unit a person counts days in. */
 function startOfDay(date: Date): number {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
@@ -48,5 +50,5 @@ export function daysUntil(iso: string, now: Date = new Date()): number | null {
 export function daysLeftLabel(days: number): string {
   if (days === 0) return 'The wait is over.';
   if (days === 1) return '1 day to go.';
-  return `${days} days to go.`;
+  return `${days} ${countNoun(days, 'day')} to go.`;
 }

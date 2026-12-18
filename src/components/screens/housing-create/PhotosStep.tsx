@@ -37,7 +37,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
         label="Cover image *"
         prompt="Tap to upload cover image"
         previewUri={coverPhoto?.previewUri ?? null}
-        changeLabel="Change Cover Photo"
+        changeLabel="Change cover photo"
         // Busy, what the wait is, and the platform's own sentence if it
         // refused: nothing was added to the listing, and this is how the
         // member finds out.

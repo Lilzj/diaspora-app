@@ -17,7 +17,7 @@ export const bundledTutorials: Tutorial[] = [
   {
     id: 'tut-1',
     title: 'Verify your country residency status',
-    summary: 'A complete walkthrough on uploading utility bills or work permits to earn the Verified Resident badge.',
+    summary: 'A complete walkthrough on uploading utility bills or work permits to earn the verified resident badge.',
     categoryId: 'trust-verification',
     readingTimeMinutes: 4,
     difficulty: 'Intermediate',
@@ -34,11 +34,11 @@ export const bundledTutorials: Tutorial[] = [
       },
       {
         title: 'Submit resident verification documents',
-        description: 'Click on Country Verification, select your target country, upload files, and click Submit. Verification takes 12-24 hours.',
+        description: 'Click on country verification, select your target country, upload files, and click Submit. Verification takes 12-24 hours.',
       },
       {
         title: 'Discover what this unlocks',
-        description: 'Verified Residents receive a green badge, rank higher in directories, and satisfy guide publishing criteria.',
+        description: 'Verified residents receive a green badge, rank higher in directories, and satisfy guide publishing criteria.',
       },
     ],
   },
@@ -58,7 +58,7 @@ export const bundledTutorials: Tutorial[] = [
       },
       {
         title: 'Navigate to Creator Studio',
-        description: 'Ensure you satisfy residency requirements, then tap Creator Studio -> Create Guide.',
+        description: 'Ensure you satisfy residency requirements, then tap Creator Studio -> Create guide.',
       },
       {
         title: 'Format for readability',
@@ -82,7 +82,7 @@ export const bundledTutorials: Tutorial[] = [
     steps: [
       {
         title: 'Check the verification shield',
-        description: 'Always check if the seller is a Verified Resident. Non-verified accounts carry higher risk.',
+        description: 'Always check if the seller is a verified resident. Non-verified accounts carry higher risk.',
       },
       {
         title: 'Insist on safe handovers',
@@ -94,7 +94,7 @@ export const bundledTutorials: Tutorial[] = [
       },
       {
         title: 'Report suspicious activity',
-        description: 'If a deal feels too good to be true, or the seller pressures you, tap "Report Listing" to alert our compliance team.',
+        description: 'If a deal feels too good to be true, or the seller pressures you, tap "Report listing" to alert our compliance team.',
       },
     ],
   },
@@ -110,11 +110,11 @@ export const bundledTutorials: Tutorial[] = [
     steps: [
       {
         title: 'Apply the verified host filter',
-        description: 'In the housing finder, toggle "Verified Host Only". These landlords have submitted verified utility and ownership deeds.',
+        description: 'In the housing finder, toggle "Verified host only". These landlords have submitted verified utility and ownership deeds.',
       },
       {
         title: 'Use lifestyle matching filters',
-        description: 'Toggle tags for Quiet Hours, Remote Work, Dietary Preferences, or Languages spoken to find compatible roommates.',
+        description: 'Toggle tags for quiet hours, remote work, dietary preferences, or languages spoken to find compatible roommates.',
       },
       {
         title: 'Arrange a video viewing first',
@@ -138,7 +138,7 @@ export const bundledTutorials: Tutorial[] = [
     steps: [
       {
         title: 'Identify sponsor flag',
-        description: 'Diaspora job cards display tags like "Visa Sponsor Available" or "Right to Work Required". Filter accordingly.',
+        description: 'Diaspora job cards display tags like "Visa sponsor available" or "Right to work required". Filter accordingly.',
       },
       {
         title: 'Read employer ratings',
@@ -165,7 +165,7 @@ export const bundledTutorials: Tutorial[] = [
       },
       {
         title: 'Unlock privileges',
-        description: 'Points unlock tiers: Resident, Active Contributor, Trusted Contributor, and finally Community Expert.',
+        description: 'Points unlock tiers: Resident, Active contributor, Trusted contributor, and finally Community expert.',
       },
       {
         title: 'Governance privileges',
@@ -211,7 +211,7 @@ export const bundledTutorials: Tutorial[] = [
       },
       {
         title: 'Verify review statuses',
-        description: 'Look for "Verified Customer" labels on reviews to confirm the reviewer completed a transaction.',
+        description: 'Look for "Verified customer" labels on reviews to confirm the reviewer completed a transaction.',
       },
       {
         title: 'Store operating hours',

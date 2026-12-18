@@ -357,7 +357,7 @@ export default function SeriesDetailScreen() {
                 <DetailRow
                   label="Where"
                   icon="location-outline"
-                  value={`${series.location.addressLine}, ${series.location.areaName}, ${series.location.cityName}`}
+                  value={[series.location.addressLine, series.location.areaName, series.location.cityName].filter(Boolean).join(', ')}
                 />
                 {series.location.landmark ? (
                   <DetailRow label="Landmark" icon="flag-outline" value={series.location.landmark} />

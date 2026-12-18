@@ -79,6 +79,7 @@ import { DraftBanner } from '@/components/forms/DraftBanner';
 import { Card } from '@/components/Card';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * An alert draft as this wizard writes it. It is held for the session only, so
@@ -507,7 +508,7 @@ export default function CreateUpdateScreen() {
         <View className="flex-row justify-between mb-2">
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Expiration Limit</Text>
           {/* The chosen value, neutral: the selected chip below already says which (VI-036). */}
-          <Text className="text-xs font-bold text-content-strong">Expires in {expiresHours} hours</Text>
+          <Text className="text-xs font-bold text-content-strong">Expires in {expiresHours} {countNoun(expiresHours, 'hour')}</Text>
         </View>
         <Card variant="inset" className="mb-5">
           <Text className="text-[11px] text-content-muted mb-3">

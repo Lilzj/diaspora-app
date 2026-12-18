@@ -144,7 +144,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
           className="px-2.5 py-1 flex-row items-center"
           onPress={() => onOpenComments(item)}
         >
-          <Text className="text-[11px] font-bold text-content-secondary">Manage Comments ({item.commentsCount})</Text>
+          <Text className="text-[11px] font-bold text-content-secondary">Manage comments ({item.commentsCount})</Text>
         </Card>
       </View>
     </Card>

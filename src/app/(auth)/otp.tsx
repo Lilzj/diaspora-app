@@ -425,7 +425,7 @@ export default function OtpScreen() {
                       secondsLeft % 60
                     ).padStart(2, '0')}`
                   : codeSent
-                    ? 'Resend Code'
+                    ? 'Resend code'
                     : 'Send the code'
               }
               onPress={() => void handleResend()}

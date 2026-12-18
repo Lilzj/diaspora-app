@@ -639,7 +639,7 @@ export default function OrgProfileScreen() {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
         <Icon name="warning" size="xl" tone="error" />
-        <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Hub Profile Not Found'}</Text>
+        <Text className="text-lg font-bold text-content-strong text-center mt-3">{errorMsg || 'Hub profile not found'}</Text>
         <Button label="Back to directory" onPress={() => backOr()} fullWidth={false} className="mt-6" />
       </SafeAreaView>
     );

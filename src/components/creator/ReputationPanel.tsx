@@ -27,6 +27,7 @@ import { badgeSourceLabel, toBadgeItem } from '@/config/badges';
 import { useCreatorReputation, usePublicCreatorReputation } from '@/hooks/creator-economy';
 import type { CreatorReputation } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface ReputationPanelProps {
   reputation: CreatorReputation;
@@ -63,7 +64,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
             style={{ color: tokens.color.text.primary, fontVariant: ['tabular-nums'] }}
             className="text-sm font-bold"
           >
-            {reputation.score.toLocaleString()} points
+            {reputation.score.toLocaleString()} {countNoun(reputation.score, 'point')}
           </Text>
         ) : null}
       </View>
@@ -72,7 +73,7 @@ export function ReputationPanel({ reputation, showBadges = false, testID }: Repu
       reputation.pointsToNextTier !== undefined &&
       reputation.nextTierLabel ? (
         <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold mt-1">
-          {reputation.pointsToNextTier.toLocaleString()} points to {reputation.nextTierLabel}
+          {reputation.pointsToNextTier.toLocaleString()} {countNoun(reputation.pointsToNextTier, 'point')} to {reputation.nextTierLabel}
         </Text>
       ) : null}
 

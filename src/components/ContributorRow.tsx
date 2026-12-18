@@ -8,6 +8,7 @@ import { FollowButton } from './FollowButton';
 import { Icon } from './Icon';
 import { Card } from './Card';
 import { useLiveFollowerCount } from '@/hooks/community-social';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface ContributorRowProps {
   contributor: AuthorExpertiseType;
@@ -38,7 +39,7 @@ export function ContributorRow({ contributor, rank }: ContributorRowProps) {
         <ReputationBadge level={contributor.reputationLevel} size="sm" />
         {primaryCountry && (
           <Text className="text-xs text-content-muted mt-0.5">
-            {primaryCountry.flag} {primaryCountry.countryName} · {primaryCountry.yearsOfResidence} yrs
+            {primaryCountry.flag} {primaryCountry.countryName} · {primaryCountry.yearsOfResidence} {countNoun(primaryCountry.yearsOfResidence, 'yr')}
           </Text>
         )}
         <View className="flex-row items-center gap-1 mt-0.5">

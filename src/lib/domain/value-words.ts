@@ -67,3 +67,15 @@ export const VALUE_WORDS: Readonly<Record<string, string>> = {
 export function valueWords(value: string): string {
   return VALUE_WORDS[value] ?? value;
 }
+
+/**
+ * The noun for a count: singular for one, plural otherwise ("1 supporter", "0
+ * supporters", "−1 point"). Only the noun: the caller draws the number in its
+ * own format, so `toLocaleString` and `formatCount` stay where they are.
+ *
+ * The device pass of 18 Dec 2026 read "1 members", "1 supporters" and "1 mins
+ * left": about 80 counts were drawn with a plural written after them.
+ */
+export function countNoun(count: number | null | undefined, singular: string, plural = `${singular}s`): string {
+  return Math.abs(Number(count)) === 1 ? singular : plural;
+}

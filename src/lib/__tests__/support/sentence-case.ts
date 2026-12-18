@@ -30,19 +30,35 @@ export const PROPER_NAMES: { name: string; why: string }[] = [
   { name: 'Grow', why: 'a place in the app (a section of the profile tab)' },
   { name: 'Analytics', why: 'a place in the app (a section of the profile tab)' },
   { name: 'Twitter', why: 'the service, beside its new name X' },
+  { name: 'Google Calendar', why: "Google's product, a calendar the app writes to" },
+  { name: 'Apple Calendar', why: "Apple's app, the device calendar on an iPhone" },
+  { name: 'Diaspora Platform Ltd', why: 'the company, in the copyright line' },
 ];
 
-/** True when a word after the first of a sentence is capitalised, proper names aside. */
-export function isTitleCase(text: string): boolean {
+/** Proper names out of the way, each as one lower-case word. */
+function withoutNames(text: string): string {
   let rest = text;
   // Whole words only, so "Mon" leaves "Money" alone. Longest first: "Trust Centre" before a shorter name in it.
   for (const { name } of [...PROPER_NAMES].sort((a, b) => b.name.length - a.name.length)) {
     rest = rest.replace(new RegExp(`(?<![A-Za-z])${name}(?![A-Za-z])`, 'g'), 'x');
   }
+  return rest;
+}
+
+/**
+ * What starts a new phrase: the end of a sentence, and the separators the app
+ * writes between parts of one line ("Payment · Yesterday", "Location: On", a line
+ * break). The word after one may take a capital; the word after that may not.
+ */
+const PHRASE_END = /^[.!?·•|:—\n]$/;
+/** A word is a token, and so is a number: "8 Hours" starts with "8". A `/` joins ("Africa/Lagos"). */
+const TOKENS = /[A-Za-z0-9][A-Za-z0-9'’/]*|[.!?·•|:—\n]/g;
+
+/** True when a word after the first of a sentence is capitalised, proper names aside. */
+export function isTitleCase(text: string): boolean {
   let sentenceStart = true;
-  // A number is a word: "8 Hours" starts with "8", so "Hours" is a capital mid-sentence.
-  for (const token of rest.match(/[A-Za-z0-9][A-Za-z0-9'’]*|[.!?]/g) ?? []) {
-    if (/^[.!?]$/.test(token)) {
+  for (const token of withoutNames(text).match(TOKENS) ?? []) {
+    if (PHRASE_END.test(token)) {
       sentenceStart = true;
       continue;
     }
@@ -53,6 +69,37 @@ export function isTitleCase(text: string): boolean {
     if (/^[A-Z][a-z]/.test(token)) return true;
   }
   return false;
+}
+
+/**
+ * Two or more capitalised words in a row inside a sentence: "our Hyperlocal
+ * Discovery Engine", "Turn on "Show Expired Alerts"". A sentence may name one
+ * thing with a capital ("Open Help in Settings"); a run of them is Title Case.
+ * Quotes end a phrase, as a quoted label starts its own.
+ */
+export function titlePhrasesIn(text: string): string[] {
+  const runs: string[] = [];
+  let run: string[] = [];
+  let sentenceStart = true;
+  const close = () => {
+    if (run.length >= 2) runs.push(run.join(' '));
+    run = [];
+  };
+  for (const token of withoutNames(text).match(/[A-Za-z0-9][A-Za-z0-9'’/]*|[.!?·•|:—\n"“”]/g) ?? []) {
+    if (/^[.!?·•|:—\n"“”]$/.test(token)) {
+      close();
+      sentenceStart = true;
+      continue;
+    }
+    if (sentenceStart) {
+      sentenceStart = false;
+      continue;
+    }
+    if (/^[A-Z][a-z]/.test(token)) run.push(token);
+    else close();
+  }
+  close();
+  return runs;
 }
 
 const QUOTED = /"([^"\n]+)"|'([^'\n]+)'/g;

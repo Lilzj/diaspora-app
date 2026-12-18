@@ -38,6 +38,7 @@ import type { AppealStatus, AppealType } from '@/types/trust';
 import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 // The tracker the screen draws. Not a sequence — three of these are terminal
 // outcomes — which is why `appealTrackerIndex` in `lib/trust-api.ts` owns the
@@ -277,7 +278,7 @@ export default function AppealsScreen() {
             <Text className="text-[11px] text-content-muted font-semibold mb-6">
               {reason.trim().length < APPEAL_REASON_MIN_LENGTH
                 ? `${APPEAL_REASON_MIN_LENGTH - reason.trim().length} more characters needed`
-                : `${reason.trim().length} characters`}
+                : `${reason.trim().length} ${countNoun(reason.trim().length, 'character')}`}
             </Text>
 
             {submitError !== null && (

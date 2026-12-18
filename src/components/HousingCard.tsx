@@ -16,7 +16,7 @@ import { StatusPill } from './StatusPill';
 // to render the absence rather than an empty `<Image>`.
 import { ListingPhoto } from './ListingPhoto';
 import { fixedColours } from '@/design-system/tokens';
-import { valueWords } from '@/lib/domain/value-words';
+import { countNoun, valueWords } from '@/lib/domain/value-words';
 
 interface HousingCardProps {
   /** A mapped home, or the raw row a list route sent — see `asHousingCardListing`. */
@@ -113,11 +113,11 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           <View className="flex-row items-center gap-2 mb-3">
             <View className="flex-row items-center gap-1">
               <Icon name="bed-outline" size="xs" tone="muted" />
-              <Text className="text-xs font-semibold text-content-muted">{bedrooms} Bed</Text>
+              <Text className="text-xs font-semibold text-content-muted">{bedrooms} {countNoun(bedrooms, 'bed')}</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="water-outline" size="xs" tone="muted" />
-              <Text className="text-xs font-semibold text-content-muted">{bathrooms} Bath</Text>
+              <Text className="text-xs font-semibold text-content-muted">{bathrooms} {countNoun(bathrooms, 'bath')}</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="home-outline" size="xs" tone="muted" />
@@ -201,11 +201,11 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
           <View className="flex-row items-center gap-3">
             <View className="flex-row items-center gap-1">
               <Icon name="bed-outline" size="xs" tone="muted" />
-              <Text className="text-sm text-content-muted font-semibold">{bedrooms} Bed</Text>
+              <Text className="text-sm text-content-muted font-semibold">{bedrooms} {countNoun(bedrooms, 'bed')}</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="water-outline" size="xs" tone="muted" />
-              <Text className="text-sm text-content-muted font-semibold">{bathrooms} Bath</Text>
+              <Text className="text-sm text-content-muted font-semibold">{bathrooms} {countNoun(bathrooms, 'bath')}</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="home-outline" size="xs" tone="muted" />

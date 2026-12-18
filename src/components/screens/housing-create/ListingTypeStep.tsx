@@ -29,7 +29,7 @@ export function ListingTypeStep({ catalogue }: ListingTypeStepProps) {
         {(['Rent', 'Share'] as const).map((type) => (
           <ChoiceCard
             key={type}
-            title={type === 'Rent' ? 'Entire Place for Rent' : 'Shared Room / Flatmate Search'}
+            title={type === 'Rent' ? 'Entire place for rent' : 'Shared room / flatmate search'}
             selected={listingType === type}
             onPress={() => setListingType(type)}
           />

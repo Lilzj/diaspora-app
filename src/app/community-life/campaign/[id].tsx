@@ -65,7 +65,7 @@ import { bucketProgress, moneyProps, trackCommunityEvent } from '@/lib/platform/
 import type { CampaignSupporter } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
 import { formatMoney } from '@/lib/domain/money';
-import { valueWords } from '@/lib/domain/value-words';
+import { countNoun, valueWords } from '@/lib/domain/value-words';
 
 type Tab = 'story' | 'updates' | 'supporters' | 'transparency';
 
@@ -384,7 +384,7 @@ export default function CampaignScreen() {
                     style={{ color: tokens.color.text.secondary }}
                     className="text-[11px] font-bold ml-1.5"
                   >
-                    {campaign.progress.supporterCount.value.toLocaleString()} supporters
+                    {campaign.progress.supporterCount.value.toLocaleString()} {countNoun(campaign.progress.supporterCount.value, 'supporter')}
                   </Text>
                 </View>
 
@@ -396,7 +396,7 @@ export default function CampaignScreen() {
                       style={{ color: tokens.color.text.secondary }}
                       className="text-[11px] font-bold ml-1.5"
                     >
-                      {campaign.progress.daysRemaining} days left
+                      {campaign.progress.daysRemaining} {countNoun(campaign.progress.daysRemaining, 'day')} left
                     </Text>
                   </View>
                 ) : null}

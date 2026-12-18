@@ -54,6 +54,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -279,7 +280,7 @@ export default function CountryVerificationScreen() {
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Date of Arrival</Text>
           {calculatedYears !== null && (
             <Text className="text-[11px] font-bold text-success-default bg-surface-muted px-2 py-0.5 rounded-xs">
-              {calculatedYears} years calculated
+              {calculatedYears} {countNoun(calculatedYears, 'year')} calculated
             </Text>
           )}
         </View>

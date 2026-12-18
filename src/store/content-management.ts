@@ -314,7 +314,7 @@ export const useContentManagementStore = create<ContentManagementState>((set, ge
     const cloned: UnifiedContentItem = {
       ...itemToClone,
       id: `clone-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      title: `${itemToClone.title} (Copy)`,
+      title: `${itemToClone.title} (copy)`,
       createdDate: 'Just now',
       lastUpdated: 'Just duplicated',
       views: 0,

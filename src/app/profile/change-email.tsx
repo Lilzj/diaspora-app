@@ -12,6 +12,7 @@ import { pendingExpiry } from '@/lib/domain/pending-email-change';
 import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * Changes the email address a member signs in with (`PUT /auth/email`, served
@@ -43,7 +44,7 @@ const ADDRESS_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** "in 40 seconds", "at about 14:05", "tomorrow at about 09:30". */
 function describeWait(seconds: number, now: Date = new Date()): string {
   if (seconds < 90) return `in ${Math.max(1, Math.round(seconds))} seconds`;
-  if (seconds < 60 * 60) return `in ${Math.ceil(seconds / 60)} minutes`;
+  if (seconds < 60 * 60) return `in ${Math.ceil(seconds / 60)} ${countNoun(Math.ceil(seconds / 60), 'minute')}`;
 
   const at = new Date(now.getTime() + seconds * 1000);
   const clock = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;

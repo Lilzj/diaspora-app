@@ -2,9 +2,9 @@
  * The Discover header — Android UAT, 3 Nov 2026.
  *
  * The header read "📍 Explore Grand Baie, Mauritius · Grand Baie ▾": the town
- * twice, with neither line allowed to shrink, so "Map View" was pushed against
+ * twice, with neither line allowed to shrink, so "Map view" was pushed against
  * the right edge of the screen. The place is now said once, on one line that
- * gives way before the Map View pill does.
+ * gives way before the Map view pill does.
  */
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -46,12 +46,12 @@ describe('the Discover place header', () => {
     expect(iconNames()).toContain('location-outline');
   });
 
-  it('keeps the place on one line, so it shrinks before Map View does', () => {
+  it('keeps the place on one line, so it shrinks before Map view does', () => {
     renderHeader(GRAND_BAIE);
 
     const place = screen.getByText('Grand Baie, Mauritius', HIDDEN);
     expect(place.props.numberOfLines).toBe(1);
-    expect(screen.getByText('Map View', HIDDEN)).toBeTruthy();
+    expect(screen.getByText('Map view', HIDDEN)).toBeTruthy();
     expect(iconNames()).toContain('map-outline');
   });
 
@@ -59,16 +59,16 @@ describe('the Discover place header', () => {
     const { onOpenPlace, onToggleMap } = renderHeader(GRAND_BAIE);
 
     fireEvent.press(screen.getByLabelText('Change place: Grand Baie, Mauritius'));
-    fireEvent.press(screen.getByText('Map View', HIDDEN));
+    fireEvent.press(screen.getByText('Map view', HIDDEN));
 
     expect(onOpenPlace).toHaveBeenCalledTimes(1);
     expect(onToggleMap).toHaveBeenCalledTimes(1);
   });
 
-  it('says List View while the map is showing', () => {
+  it('says List view while the map is showing', () => {
     renderHeader(GRAND_BAIE, true);
 
-    expect(screen.getByText('List View', HIDDEN)).toBeTruthy();
+    expect(screen.getByText('List view', HIDDEN)).toBeTruthy();
     expect(iconNames()).toContain('list-outline');
   });
 

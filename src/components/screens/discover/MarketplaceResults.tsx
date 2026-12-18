@@ -39,7 +39,7 @@ export function MarketplaceNotes({ listings, origin, view }: { listings: Listing
           className="bg-surface-muted px-3 py-1.5 rounded-full border border-subtle"
         >
           <Text className="text-xs font-bold text-content-secondary">
-            {isGridView ? '☰ List View' : '⊞ Grid View'}
+            {isGridView ? '☰ List view' : '⊞ Grid view'}
           </Text>
         </TouchableOpacity>
       </View>

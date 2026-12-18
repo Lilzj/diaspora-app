@@ -56,6 +56,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function WalletScreen() {
   const gutter = useScreenGutter();
@@ -326,7 +327,7 @@ export default function WalletScreen() {
             <QuickAction
               icon="sparkles-outline"
               label="Rewards"
-              detail={rewardPoints === undefined ? undefined : `${rewardPoints.toLocaleString()} pts`}
+              detail={rewardPoints === undefined ? undefined : `${rewardPoints.toLocaleString()} ${countNoun(rewardPoints, 'pt')}`}
               onPress={() => router.push('/wallet/rewards')}
             />
           </QuickActionRow>

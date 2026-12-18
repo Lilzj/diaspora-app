@@ -491,8 +491,8 @@ export default function CreateListingScreen() {
 
     lines.push(
       title.trim().length >= 15
-        ? `Title — ${title.trim().length} characters.`
-        : `Title — ${title.trim().length} characters. Include what the item is and its make or model.`
+        ? `Title — ${title.trim().length} character${title.trim().length === 1 ? '' : 's'}.`
+        : `Title — ${title.trim().length} character${title.trim().length === 1 ? '' : 's'}. Include what the item is and its make or model.`
     );
     lines.push(
       catObj
@@ -502,8 +502,8 @@ export default function CreateListingScreen() {
     lines.push(`Condition — ${CONDITIONS.find((c) => c.value === condition)?.label ?? condition}.`);
     lines.push(
       description.trim().length >= 60
-        ? `Description — ${description.trim().length} characters.`
-        : `Description — ${description.trim().length} characters. Faults and wear described up front prevent disputes at handover.`
+        ? `Description — ${description.trim().length} character${description.trim().length === 1 ? '' : 's'}.`
+        : `Description — ${description.trim().length} character${description.trim().length === 1 ? '' : 's'}. Faults and wear described up front prevent disputes at handover.`
     );
 
     const photoCount = (coverPhoto ? 1 : 0) + galleryPhotos.length;
@@ -1097,7 +1097,7 @@ export default function CreateListingScreen() {
                 label="Cover image"
                 prompt="Tap to upload cover image"
                 previewUri={coverPhoto?.previewUri ?? null}
-                changeLabel="Change Cover Photo"
+                changeLabel="Change cover photo"
                 // Busy, what the wait is, and the server's own sentence if it
                 // refused: nothing was added to the listing, and this is how the
                 // member finds out.

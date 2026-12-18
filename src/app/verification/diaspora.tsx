@@ -439,7 +439,7 @@ export default function DiasporaVerificationWizard() {
                 onPress={() => setActivePickerField('nationality')}
               >
                 <Text className={`text-xs font-semibold ${nationality ? 'text-content-strong' : 'text-content-muted'}`}>
-                  {nationality ? countryName(nationality) : 'Select Nationality'}
+                  {nationality ? countryName(nationality) : 'Select nationality'}
                 </Text>
                 <Icon name="chevron-down" size="xs" tone="faint" />
               </Card>
@@ -453,7 +453,7 @@ export default function DiasporaVerificationWizard() {
                 onPress={() => setActivePickerField('residenceCountry')}
               >
                 <Text className={`text-xs font-semibold ${residenceCountry ? 'text-content-strong' : 'text-content-muted'}`}>
-                  {residenceCountry ? countryName(residenceCountry) : 'Select Residence Country'}
+                  {residenceCountry ? countryName(residenceCountry) : 'Select residence country'}
                 </Text>
                 <Icon name="chevron-down" size="xs" tone="faint" />
               </Card>
@@ -478,7 +478,7 @@ export default function DiasporaVerificationWizard() {
                   onPress={() => setActivePickerField('issueCountry')}
                 >
                   <Text className={`text-xs font-semibold ${issueCountry ? 'text-content-strong' : 'text-content-muted'}`} numberOfLines={1}>
-                    {issueCountry ? countryName(issueCountry) : 'Select Country'}
+                    {issueCountry ? countryName(issueCountry) : 'Select country'}
                   </Text>
                   <Icon name="chevron-down" size="xs" tone="faint" />
                 </Card>

@@ -44,6 +44,7 @@ import type {
   SalaryPeriod,
   WorkplaceType,
 } from '@/types/jobs-hiring';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface Envelope<T> {
   data: T;
@@ -574,7 +575,7 @@ export function workArrangementFacts(
     label: 'Where',
     value:
       work.workplaceType === 'Hybrid' && typeof days === 'number' && days > 0
-        ? `Hybrid, ${days === 1 ? 'one day' : `${days} days`} a week on site`
+        ? `Hybrid, ${days === 1 ? 'one day' : `${days} ${countNoun(days, 'day')}`} a week on site`
         : where,
   });
 
@@ -865,10 +866,10 @@ export function employerResponsiveness(
   if (typeof hours === 'number' && Number.isFinite(hours) && hours >= 0) {
     if (hours < 24) {
       const rounded = Math.max(1, Math.round(hours));
-      lines.push(`Usually replies within ${rounded === 1 ? 'an hour' : `${rounded} hours`}.`);
+      lines.push(`Usually replies within ${rounded === 1 ? 'an hour' : `${rounded} ${countNoun(rounded, 'hour')}`}.`);
     } else {
       const days = Math.round(hours / 24);
-      lines.push(`Usually replies within ${days === 1 ? 'a day' : `${days} days`}.`);
+      lines.push(`Usually replies within ${days === 1 ? 'a day' : `${days} ${countNoun(days, 'day')}`}.`);
     }
   }
 

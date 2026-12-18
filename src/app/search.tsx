@@ -422,7 +422,7 @@ export default function SearchScreen() {
             >
               <View className="flex-1 flex-row items-center">
                 <Icon name="location-outline" size="xs" tone="strong" style={{ marginRight: 8 }} />
-                <Text className="text-xs font-bold text-content-strong">Search Near: {locationLabel(activeLocation)}</Text>
+                <Text className="text-xs font-bold text-content-strong">Search near: {locationLabel(activeLocation)}</Text>
               </View>
               <Text className="text-xs text-content-muted font-bold">Change</Text>
               <Icon name="chevron-down" size="xs" tone="muted" style={{ marginLeft: 4 }} />

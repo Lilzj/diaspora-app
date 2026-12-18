@@ -21,6 +21,7 @@ import type { DonationCause } from '@/types/financial';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const SUPPORT_TYPES = ['Monetary', 'Goods / items', 'Volunteer service', 'Professional skills', 'Food & supplies'];
 
@@ -367,7 +368,7 @@ export default function DonationCausesScreen() {
                 </View>
                 <View className="flex-row items-center gap-1">
                   <Icon name="people-outline" size="xs" tone="faint" />
-                  <Text className="text-[11px] text-content-muted">{cause.supportersCount} supporters</Text>
+                  <Text className="text-[11px] text-content-muted">{cause.supportersCount} {countNoun(cause.supportersCount, 'supporter')}</Text>
                 </View>
               </View>
 

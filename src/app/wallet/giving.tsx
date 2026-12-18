@@ -43,6 +43,7 @@ import type { Contribution, Donation } from '@/types/financial';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** The four non-monetary kinds, in the words the donation screen already uses. */
 function describeContributionKind(kind: string): string {
@@ -150,7 +151,7 @@ export default function GivingScreen() {
                 style={{ backgroundColor: tokens.color.neutral[100], borderColor: `${tokens.color.secondary[500]}33` }}
                 className="rounded-2xl border p-4 mb-5"
                 accessible
-                accessibilityLabel={`You have made ${history.nonMonetaryContributionCount} contributions of goods, time or skills.`}
+                accessibilityLabel={`You have made ${history.nonMonetaryContributionCount} ${countNoun(history.nonMonetaryContributionCount, 'contribution')} of goods, time or skills.`}
               >
                 <Text style={{ color: tokens.color.secondary[700] }} className="text-xs font-bold leading-relaxed">
                   You have given goods, time or skills {history.nonMonetaryContributionCount}{' '}

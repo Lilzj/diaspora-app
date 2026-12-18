@@ -40,6 +40,7 @@ import { useAuthStore } from '@/store/auth';
 import type { AuthSession } from '@/types/auth';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** "2 hours ago" from an ISO timestamp, without pulling in a date library. */
 function lastSeenLabel(iso: string): string {
@@ -48,7 +49,7 @@ function lastSeenLabel(iso: string): string {
 
   const minutes = Math.max(0, Math.round((Date.now() - then) / 60_000));
   if (minutes < 2) return 'Active now';
-  if (minutes < 60) return `${minutes} minutes ago`;
+  if (minutes < 60) return `${minutes} ${countNoun(minutes, 'minute')} ago`;
 
   const hours = Math.round(minutes / 60);
   if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;

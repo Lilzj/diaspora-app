@@ -62,6 +62,7 @@ import {
   toKm,
 } from '../geo';
 import { fail, ok, type ProviderResult, type RoutingProvider } from './types';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * How much longer a real journey is than the crow-flies distance.
@@ -321,14 +322,14 @@ function buildTransitSegments(
         {
           id: `${idPrefix}-alight`,
           manoeuvre: 'alight',
-          text: `Alight after about ${transit.stopCount} stops`,
+          text: `Alight after about ${transit.stopCount} ${countNoun(transit.stopCount, 'stop')}`,
           distance: routeDistance(pathLengthMetres(ride), 'transit'),
           duration: { seconds: rideSeconds },
           coordinate: alightAt,
           transit,
         },
       ],
-      summary: `${transit.line} · about ${transit.stopCount} stops`,
+      summary: `${transit.line} · about ${transit.stopCount} ${countNoun(transit.stopCount, 'stop')}`,
       transit,
     },
     {

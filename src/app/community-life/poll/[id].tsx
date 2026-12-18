@@ -48,6 +48,7 @@ import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { PollResult } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function PollScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -214,7 +215,7 @@ export default function PollScreen() {
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold ml-1"
                 >
-                  {poll.totalResponses.toLocaleString()} responses
+                  {poll.totalResponses.toLocaleString()} {countNoun(poll.totalResponses, 'response')}
                 </Text>
               </View>
               {poll.isAnonymous ? (

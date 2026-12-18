@@ -51,6 +51,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function OccurrenceScreen() {
   const { showAlert } = useNotification();
@@ -218,7 +219,7 @@ export default function OccurrenceScreen() {
                 <DetailRow
                   label="Where"
                   icon="location-outline"
-                  value={`${occurrence.location.addressLine}, ${occurrence.location.areaName}, ${occurrence.location.cityName}`}
+                  value={[occurrence.location.addressLine, occurrence.location.areaName, occurrence.location.cityName].filter(Boolean).join(', ')}
                 />
                 <DetailRow
                   label="Places"
@@ -252,10 +253,10 @@ export default function OccurrenceScreen() {
                   <ListRow
                     icon="repeat"
                     title={series.title}
-                    subtitle={`${series.recurrence.description ?? 'Repeats'} · ${series.occurrenceCount} dates`}
+                    subtitle={`${series.recurrence.description ?? 'Repeats'} · ${series.occurrenceCount} ${countNoun(series.occurrenceCount, 'date')}`}
                     accessibilityLabel={
                       `${series.title}. ${series.recurrence.description ?? 'Repeating event'}. ` +
-                      `${series.occurrenceCount} dates.`
+                      `${series.occurrenceCount} ${countNoun(series.occurrenceCount, 'date')}.`
                     }
                     accessibilityHint="Opens the whole series"
                     onPress={() => router.push(`/community-life/series/${series.seriesId}` as never)}

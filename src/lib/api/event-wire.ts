@@ -42,6 +42,7 @@
 import { formatPrice } from '@/lib/domain/money';
 import { API_BASE_URL } from '../transport/apiClient';
 import type { Event, EventCategory, RSVPStatus } from '@/types/community-life';
+import { eventCategoryName } from '@/lib/domain/community-life-catalogue';
 
 /**
  * An event as the platform sends it.
@@ -356,8 +357,9 @@ export function toEvent(wire: EventWire): Event {
     coverImage: cover || gallery[0] || '',
     gallery: cover ? [cover, ...gallery.filter((uri) => uri !== cover)] : gallery,
     // The client's category union is a display vocabulary, not the platform's
-    // key set. The name is what a person should read; the key is the fallback.
-    category: (wire.categoryName ?? wire.categoryKey ?? '') as EventCategory,
+    // key set. The name is what a person should read; a list sends only the key,
+    // so its name comes from the catalogue, never the key itself ("WORSHIP-SERVICE").
+    category: (wire.categoryName ?? eventCategoryName(wire.categoryKey)) as EventCategory,
     date: start?.date ?? '',
     time: start?.time ?? '',
     endTime: end?.time ?? '',

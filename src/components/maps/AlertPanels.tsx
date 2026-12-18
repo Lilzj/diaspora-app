@@ -32,6 +32,7 @@ import { Icon, iconToneColour, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { StatusPill, STATUS_ICON_TONE, type StatusTone } from '@/components/StatusPill';
+import { countNoun } from '@/lib/domain/value-words';
 
 /**
  * Each severity's word, icon and tone (`status-tone.ts`). Emergency and urgent
@@ -93,7 +94,7 @@ export function AlertStatusBadge({ alert }: { alert: CommunityAlert }) {
         tone="warning"
         label={`Expires in ${Math.round(expiresInMs / 60000)} min`}
         size="sm"
-        accessibilityLabel={`This alert expires in about ${Math.round(expiresInMs / 60000)} minutes`}
+        accessibilityLabel={`This alert expires in about ${Math.round(expiresInMs / 60000)} ${countNoun(Math.round(expiresInMs / 60000), 'minute')}`}
       />
     );
   }

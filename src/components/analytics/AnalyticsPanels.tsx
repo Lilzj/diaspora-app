@@ -53,6 +53,7 @@ import type {
 import { AnalyticsEmptyState } from './AnalyticsPrimitives';
 import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BREAKDOWN — §8, §41
@@ -575,7 +576,7 @@ export function RetentionGrid({
 
           {retention.cohorts.map((cohort) => {
             const spoken = [
-              `Cohort starting ${cohort.cohortDate}, ${formatCount(cohort.cohortSize, { locale })} members.`,
+              `Cohort starting ${cohort.cohortDate}, ${formatCount(cohort.cohortSize, { locale })} ${countNoun(cohort.cohortSize, 'member')}.`,
               ...cohort.values.map((value, index) =>
                 value === null
                   ? `${retention.offsetLabels[index]}: not measured yet.`
@@ -603,7 +604,7 @@ export function RetentionGrid({
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-bold"
                   >
-                    {formatCount(cohort.cohortSize, { locale, compact: true })} members
+                    {formatCount(cohort.cohortSize, { locale, compact: true })} {countNoun(cohort.cohortSize, 'member')}
                   </Text>
                 </View>
 

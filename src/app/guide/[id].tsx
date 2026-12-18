@@ -560,7 +560,7 @@ export default function GuideReaderScreen() {
               
               <View className="flex-row items-center mb-6 flex-wrap">
                 <Icon name="time-outline" size="xs" {...readerTone('faint')} style={{ marginRight: 4 }} />
-                <Text className="text-xs text-content-muted font-bold">{remainingTimeMinutes} mins left</Text>
+                <Text className="text-xs text-content-muted font-bold">{remainingTimeMinutes} min{remainingTimeMinutes === 1 ? '' : 's'} left</Text>
                 <Text className="text-xs text-content-muted mx-2">·</Text>
                 {/* `trustMark.verifiedAt` — Trust's decision, and null when there has
                     never been one. "Not verified" is the honest reading of that;
@@ -656,7 +656,7 @@ export default function GuideReaderScreen() {
                         className="bg-subtle px-2 py-0.5 rounded-xs"
                       >
                         <Text className="text-[11px] font-bold text-content-secondary">
-                          v{guide.currentVersion} History →
+                          v{guide.currentVersion} history →
                         </Text>
                       </TouchableOpacity>
                     ) : (
@@ -709,7 +709,7 @@ export default function GuideReaderScreen() {
                   <Icon name="thumbs-up-outline" size="xs" {...readerTone('tertiary')} />
                   <Text className="text-xs text-content-tertiary font-semibold">{helpfulCount} helpful ·</Text>
                   <Icon name="eye-outline" size="xs" {...readerTone('tertiary')} />
-                  <Text className="text-xs text-content-tertiary font-semibold">{guide.engagement.views} views ·</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">{guide.engagement.views} view{guide.engagement.views === 1 ? '' : 's'} ·</Text>
                   <Icon name="bookmark-outline" size="xs" {...readerTone('tertiary')} />
                   <Text className="text-xs text-content-tertiary font-semibold">{guide.engagement.bookmarkCount} saved</Text>
                 </View>
@@ -727,7 +727,7 @@ export default function GuideReaderScreen() {
                   >
                     <Icon name={isHelpfulActive ? 'thumbs-up' : 'thumbs-up-outline'} size="xs" {...readerTone(isHelpfulActive ? 'primary' : 'secondary')} />
                     <Text className={`text-xs font-bold ${isHelpfulActive ? 'text-content-primary' : 'text-content-secondary'}`}>
-                      {vote.isPending ? 'Sending…' : isHelpfulActive ? 'Marked Helpful' : 'Mark Helpful'}
+                      {vote.isPending ? 'Sending…' : isHelpfulActive ? 'Marked helpful' : 'Mark helpful'}
                     </Text>
                   </Card>
                   )}
@@ -891,7 +891,7 @@ export default function GuideReaderScreen() {
                   <View className="flex-row justify-between items-center mb-1">
                     <Text className="text-sm font-bold text-content-strong">
                       v{ver.versionNumber}
-                      {ver.versionNumber === guide.currentVersion ? ' (Current)' : ''}
+                      {ver.versionNumber === guide.currentVersion ? ' (current)' : ''}
                     </Text>
                     <Text className="text-[11px] text-content-muted font-bold">
                       {new Date(ver.publishedAt).toLocaleDateString()}
@@ -911,7 +911,7 @@ export default function GuideReaderScreen() {
                       : 'No revision notes were left for this version.'}
                   </Text>
                   <Text className="text-[11px] text-content-muted mt-1.5">
-                    {ver.wordCount} words · {ver.readingTimeMinutes} min read
+                    {ver.wordCount} word{ver.wordCount === 1 ? '' : 's'} · {ver.readingTimeMinutes} min read
                   </Text>
                 </Card>
               </View>

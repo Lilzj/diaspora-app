@@ -12,6 +12,7 @@ import type { HousingLocation } from '@/components/screens/housing-create/useHou
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface ReviewStepProps {
   catalogue: HousingCatalogue;
@@ -82,7 +83,7 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
           <View className="bg-surface-muted px-2 py-0.5 rounded-xs border border-subtle mb-2 self-start">
             <Text className="text-[11px] font-bold text-content-muted uppercase">{listingType} · {propertyTypeName ?? 'Property type not chosen'}</Text>
           </View>
-          <Text className="text-base font-bold text-content-primary leading-snug">{title || 'Opportunity Title'}</Text>
+          <Text className="text-base font-bold text-content-primary leading-snug">{title || 'Opportunity title'}</Text>
           <View className="flex-row items-center gap-1 mt-1">
             <Icon name="location-outline" size="xs" tone="muted" />
             <Text className="text-xs text-content-muted font-bold">{cityName || 'Town not chosen'}</Text>
@@ -91,11 +92,11 @@ export function ReviewStep({ catalogue, check, details, location, pricing }: Rev
           <View className="flex-row items-center gap-3 border-t border-faint pt-2.5 mt-2.5 mb-2.5">
             <View className="flex-row items-center gap-1">
               <Icon name="bed-outline" size="xs" tone="muted" />
-              <Text className="text-[11px] text-content-muted font-semibold">{bedrooms} Bed</Text>
+              <Text className="text-[11px] text-content-muted font-semibold">{bedrooms} {countNoun(Number(bedrooms), 'bed')}</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="water-outline" size="xs" tone="muted" />
-              <Text className="text-[11px] text-content-muted font-semibold">{bathrooms} Bath</Text>
+              <Text className="text-[11px] text-content-muted font-semibold">{bathrooms} {countNoun(Number(bathrooms), 'bath')}</Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="home-outline" size="xs" tone="muted" />

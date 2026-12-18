@@ -28,6 +28,7 @@ import {
   titlesIn,
 } from './support/sentence-case';
 import { withoutComments } from './support/source-text';
+import { drawnTextsIn } from './support/drawn-words';
 
 const SRC = path.join(process.cwd(), 'src');
 const name = (file: string) => path.relative(SRC, file).replace(/\\/g, '/');
@@ -89,7 +90,9 @@ describe('titles are in sentence case', () => {
     const words = [...titles, ...labels, ...shortTexts, ...propTexts, ...listWords, ...labelMapWords].map(
       (entry) => entry.text
     );
-    const unused = PROPER_NAMES.filter(({ name: proper }) => !words.some((text) => text.includes(proper)));
+    // And every word the syntax-tree reader draws: "Google Calendar" is only in a sentence.
+    const drawnWords = dataSources.flatMap(({ file, source }) => drawnTextsIn(source, file).flatMap((entry) => entry.texts));
+    const unused = PROPER_NAMES.filter(({ name: proper }) => ![...words, ...drawnWords].some((text) => text.includes(proper)));
     expect(unused.map((entry) => entry.name)).toEqual([]);
   });
 

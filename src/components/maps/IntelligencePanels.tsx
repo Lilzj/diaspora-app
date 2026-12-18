@@ -49,6 +49,7 @@ import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -631,7 +632,7 @@ export function ScoreDimensionRow({ dimension }: { dimension: ScoreDimension }) 
         `${dimension.label}: ${dimension.score} out of 100.`,
         dimension.explanation ?? '',
         dimension.trend
-          ? `${dimension.trend.direction === 'up' ? 'Up' : dimension.trend.direction === 'down' ? 'Down' : 'Unchanged'} ${dimension.trend.delta} points over ${dimension.trend.periodDays} days.`
+          ? `${dimension.trend.direction === 'up' ? 'Up' : dimension.trend.direction === 'down' ? 'Down' : 'Unchanged'} ${dimension.trend.delta} ${countNoun(dimension.trend.delta, 'point')} over ${dimension.trend.periodDays} ${countNoun(dimension.trend.periodDays, 'day')}.`
           : '',
         isSimulated ? 'This is a development estimate.' : '',
       ]
@@ -1033,11 +1034,15 @@ export function SafetyCountsPanel({
       </Text>
 
       {counts.map((count) => {
+        const days =
+          count.from && count.to
+            ? Math.max(1, Math.round((new Date(count.to).getTime() - new Date(count.from).getTime()) / 86_400_000))
+            : 0;
         const period =
           count.from && count.to
             ? count.kind === 'police-recorded-crime'
               ? `${formatMonth(count.from)} – ${formatMonth(count.to)}`
-              : `${Math.max(1, Math.round((new Date(count.to).getTime() - new Date(count.from).getTime()) / 86_400_000))} days to ${formatMonth(count.to)}`
+              : `${days} ${countNoun(days, 'day')} to ${formatMonth(count.to)}`
             : null;
 
         return (
@@ -1181,8 +1186,8 @@ export function SafetyScorePanel({ score }: { score: SafetyScore }) {
           style={{ color: tokens.color.text.secondary }}
           className="text-[11px] font-bold mt-1.5"
         >
-          {score.trend.direction === 'up' ? 'Improving' : 'Declining'} — {score.trend.delta} points
-          over {score.trend.periodDays} days
+          {score.trend.direction === 'up' ? 'Improving' : 'Declining'} — {score.trend.delta} {countNoun(score.trend.delta, 'point')}
+          over {score.trend.periodDays} {countNoun(score.trend.periodDays, 'day')}
         </Text>
       ) : null}
 

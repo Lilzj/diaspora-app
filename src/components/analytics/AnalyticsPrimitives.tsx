@@ -34,6 +34,7 @@ import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { ListEmpty } from '@/components/ListState';
 import { BleedScrollView } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // LAYOUT
@@ -302,7 +303,7 @@ export function WithheldMetricsNote({ count }: { count: number }) {
   const sentence =
     count === 1
       ? 'One figure is not shown here, either because it is not available or because it is not part of what you can see.'
-      : `${count} figures are not shown here, either because they are not available or because they are not part of what you can see.`;
+      : `${count} ${countNoun(count, 'figure')} are not shown here, either because they are not available or because they are not part of what you can see.`;
 
   return (
     <View

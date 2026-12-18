@@ -24,6 +24,7 @@ import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import type { PromotionOption, PromotionTarget } from '@/types/monetization';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 export interface PromotionPreviewProps {
   target: PromotionTarget;
@@ -39,7 +40,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
   const kind = describePlacementKind(option.placementKind);
 
   const endsPhrase = option.durationDays
-    ? `Runs for ${option.durationDays} days`
+    ? `Runs for ${option.durationDays} ${countNoun(option.durationDays, 'day')}`
     : 'Runs until you stop it';
 
   const startPhrase = startsAt
@@ -162,7 +163,7 @@ export function promotionReviewDetails(
 
   return [
     { label: 'What', value: `${kind.label} on your ${target.noun}` },
-    ...(option.durationDays ? [{ label: 'Runs for', value: `${option.durationDays} days` }] : []),
+    ...(option.durationDays ? [{ label: 'Runs for', value: `${option.durationDays} ${countNoun(option.durationDays, 'day')}` }] : []),
     {
       label: 'Starts',
       value: startsAt ? new Date(startsAt).toLocaleDateString() : 'When the payment clears',
