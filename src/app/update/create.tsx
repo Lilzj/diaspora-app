@@ -487,7 +487,7 @@ export default function CreateUpdateScreen() {
           maxLength={500}
           multiline
           rows={4}
-          accessibilityLabel="Alert Message"
+          accessibilityLabel="Alert message"
           className="mb-5"
         />
 

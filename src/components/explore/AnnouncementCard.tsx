@@ -43,7 +43,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
       padding="lg"
       className="mb-2"
       accessible={true}
-      accessibilityLabel={`What's New in Version ${announcement.version}: ${announcement.title}`}
+      accessibilityLabel={`What's new in version ${announcement.version}: ${announcement.title}`}
     >
       {/* Header Row */}
       <View className="flex-row items-center justify-between mb-2">

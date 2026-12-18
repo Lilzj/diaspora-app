@@ -222,7 +222,7 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
     <Card
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Trend over ${series.length} ${countNoun(series.length, 'day')}. ${total.toLocaleString()} impressions in total, with the busiest day on ${new Date(best.date).toLocaleDateString()}.`}
+      accessibilityLabel={`Trend over ${series.length} ${countNoun(series.length, 'day')}. ${total.toLocaleString()} ${countNoun(total, 'impression')} in total, with the busiest day on ${new Date(best.date).toLocaleDateString()}.`}
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}

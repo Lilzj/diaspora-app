@@ -742,7 +742,7 @@ export default function GuideReaderScreen() {
                     onPress={handleBookmarkPress}
                     disabled={setBookmark.isPending}
                     accessibilityRole="button"
-                    accessibilityLabel={viewerState.isSaved ? 'Saved. Tap to remove from Saved' : saveControl.label}
+                    accessibilityLabel={viewerState.isSaved ? 'Saved. Tap to remove from saved' : saveControl.label}
                     accessibilityState={{ disabled: setBookmark.isPending, selected: viewerState.isSaved }}
                   >
                     <Icon name={saveControl.iconName} size="xs" {...readerTone(viewerState.isSaved ? 'success' : 'secondary')} />

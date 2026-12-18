@@ -249,7 +249,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
               <Toggle
                 value={store.travelMode}
                 onValueChange={handleTravelToggle}
-                accessibilityLabel="Travel Mode"
+                accessibilityLabel="Travel mode"
               />
             </Card>
           </View>

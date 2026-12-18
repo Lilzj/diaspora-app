@@ -329,7 +329,7 @@ export default function RewardsScreen() {
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-medium leading-relaxed mb-1"
                   >
-                    {entries.length} of {allEntries.length} loaded entries fall in this period.
+                    In this period: {entries.length} of {allEntries.length} loaded {countNoun(allEntries.length, 'entry', 'entries')}.
                     Scroll to load more.
                   </Text>
                 ) : null}

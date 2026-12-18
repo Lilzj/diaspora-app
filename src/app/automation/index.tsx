@@ -69,6 +69,7 @@ import {
 } from '@/types/automation';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const TABS: { value: AutomationFilterTab; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -298,8 +299,8 @@ function Summary({
       accessibilityRole="text"
       accessibilityLabel={
         canExecute
-          ? `${activeCount} active of ${totalCount} automations.`
-          : `${activeCount} active of ${totalCount} automations. This deployment is not running them at the moment.`
+          ? `${activeCount} active of ${totalCount} ${countNoun(totalCount, 'automation')}.`
+          : `${activeCount} active of ${totalCount} ${countNoun(totalCount, 'automation')}. This deployment is not running them at the moment.`
       }
       padding="none"
       className="px-4 py-3 mb-3 mt-2"

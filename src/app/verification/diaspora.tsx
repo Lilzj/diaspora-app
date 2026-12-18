@@ -467,7 +467,7 @@ export default function DiasporaVerificationWizard() {
                   value={documentNumber}
                   onChangeText={setDocumentNumber}
                   placeholder="e.g. AA0012345"
-                  accessibilityLabel="Document ID Number"
+                  accessibilityLabel="Document ID number"
                 />
               </View>
               <View className="flex-1">
@@ -514,7 +514,7 @@ export default function DiasporaVerificationWizard() {
                 value={supportingNotes}
                 onChangeText={setSupportingNotes}
                 placeholder="Mention details that may speed up your verification..."
-                accessibilityLabel="Optional Supporting Notes"
+                accessibilityLabel="Optional supporting notes"
                 multiline
                 rows={1}
               />

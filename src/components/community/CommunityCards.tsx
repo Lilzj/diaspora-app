@@ -242,7 +242,7 @@ export function MembershipTierCard({
       selected={isSelected}
       onPress={onSelect}
       disabled={isDisabled}
-      accessibilityLabel={`${tier.name}. ${priceLabel}. ${tier.benefits.length} benefits. ${reason}`}
+      accessibilityLabel={`${tier.name}. ${priceLabel}. ${tier.benefits.length} ${countNoun(tier.benefits.length, 'benefit')}. ${reason}`}
     >
       <View className="flex-row items-center flex-wrap mt-2">
         {tier.price ? (

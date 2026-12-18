@@ -24,6 +24,7 @@ import { describeEntitlementValue } from '@/lib/domain/entitlements';
 import type { PlanComparisonRow, SubscriptionPlan } from '@/types/monetization';
 import { Icon } from '@/components/Icon';
 import { BleedScrollView } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 const FIRST_COLUMN = 148;
 const PLAN_COLUMN = 116;
@@ -178,7 +179,7 @@ export function PlanComparisonTable({
           accessibilityLabel={
             showShared
               ? 'Hide the features every plan includes'
-              : `Show the ${shared.length} features every plan includes`
+              : `Show the ${shared.length} ${countNoun(shared.length, 'feature')} every plan includes`
           }
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           className="flex-row items-center justify-center py-3 mt-1"

@@ -119,7 +119,7 @@ export default function KnowledgeUpdatesScreen() {
         <Toggle
           value={showExpiredUpdates}
           onValueChange={toggleShowExpiredUpdates}
-          accessibilityLabel="Show Expired Alerts"
+          accessibilityLabel="Show expired alerts"
         />
       </Gutter>
 

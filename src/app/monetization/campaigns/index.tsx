@@ -40,6 +40,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 type Bucket = 'all' | 'live' | 'review' | 'finished';
 
@@ -126,7 +127,7 @@ export default function CampaignsScreen() {
             <Card
               accessible
               accessibilityRole="text"
-              accessibilityLabel={`Across your campaigns: shown ${performance.summary.totalImpressions.toLocaleString()} times, tapped ${performance.summary.totalClicks.toLocaleString()} times, ${performance.summary.totalConversions.toLocaleString()} results, ${pricing.describe(
+              accessibilityLabel={`Across your campaigns: shown ${performance.summary.totalImpressions.toLocaleString()} ${countNoun(performance.summary.totalImpressions, 'time')}, tapped ${performance.summary.totalClicks.toLocaleString()} ${countNoun(performance.summary.totalClicks, 'time')}, ${performance.summary.totalConversions.toLocaleString()} ${countNoun(performance.summary.totalConversions, 'result')}, ${pricing.describe(
                 performance.summary.totalSpend
               )} spent.`}
             >

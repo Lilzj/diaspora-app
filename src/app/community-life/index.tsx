@@ -404,9 +404,9 @@ export default function CommunityLifeScreen() {
               }
               accessibilityLabel={`${summary.areaActivity.displayName}: ${
                 summary.areaActivity.isLowerBound ? 'at least ' : ''
-              }${summary.areaActivity.upcomingEventCount} upcoming events, ${
+              }${summary.areaActivity.upcomingEventCount} upcoming ${countNoun(summary.areaActivity.upcomingEventCount, 'event')}, ${
                 summary.areaActivity.organizationCount
-              } organisations, ${summary.areaActivity.totalRsvps} RSVPs in the last ${
+              } ${countNoun(summary.areaActivity.organizationCount, 'organisation')}, ${summary.areaActivity.totalRsvps} ${countNoun(summary.areaActivity.totalRsvps, 'RSVP')} in the last ${
                 summary.areaActivity.windowDays
               } ${countNoun(summary.areaActivity.windowDays, 'day')}`}
               accessibilityHint="Opens your neighbourhood"

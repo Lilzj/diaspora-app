@@ -42,6 +42,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 function formatDay(iso: string): string {
   const date = new Date(iso);
@@ -90,7 +91,7 @@ export default function PromotionsAnalyticsScreen() {
           testID="promotions-analytics-totals"
           accessible
           accessibilityRole="text"
-          accessibilityLabel={`Your promotions were shown ${summary.totalImpressions.toLocaleString()} times, tapped ${summary.totalClicks.toLocaleString()} times, led to ${summary.totalConversions.toLocaleString()} actions, and cost ${pricing.describe(summary.totalSpend)}.`}
+          accessibilityLabel={`Your promotions were shown ${summary.totalImpressions.toLocaleString()} ${countNoun(summary.totalImpressions, 'time')}, tapped ${summary.totalClicks.toLocaleString()} ${countNoun(summary.totalClicks, 'time')}, led to ${summary.totalConversions.toLocaleString()} ${countNoun(summary.totalConversions, 'action')}, and cost ${pricing.describe(summary.totalSpend)}.`}
         >
           {[
             { label: 'Shown', value: summary.totalImpressions.toLocaleString() },

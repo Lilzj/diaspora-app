@@ -209,7 +209,7 @@ export default function DonateScreen() {
                 'or skills rather than money.'
               }
               onPress={() => router.push('/wallet/contribute')}
-              accessibilityLabel={`${otherCauses.length} causes need goods, time or skills rather than money`}
+              accessibilityLabel={`${otherCauses.length} ${countNoun(otherCauses.length, 'cause needs', 'causes need')} goods, time or skills rather than money`}
             />
           </ListGroup>
         ) : null}

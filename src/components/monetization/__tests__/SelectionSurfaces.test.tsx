@@ -418,7 +418,9 @@ describe('the plan comparison table', () => {
     // checkmarks push the two rows that matter below the fold.
     renderMonetization(<PlanComparisonTable plans={plans} rows={rows} />);
 
-    const toggle = screen.getByLabelText(/Show the \d+ features every plan includes/i);
+    // One row is shared here. The toggle said "Show the 1 features" until 18 Dec 2026.
+    expect(rows.filter((row) => !row.isDifferentiator)).toHaveLength(1);
+    const toggle = screen.getByLabelText('Show the 1 feature every plan includes');
     expect(toggle.props.accessibilityState?.expanded).toBe(false);
 
     fireEvent.press(toggle);

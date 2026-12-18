@@ -164,7 +164,7 @@ export function toMapCluster(cell: ClusterWire): MapCluster | null {
           },
     breakdown,
     memberIds: [],
-    accessibilityLabel: `${cell.name}: ${parts.join(', ') || `${cell.total} results`}. Opens the area around it.`,
+    accessibilityLabel: `${cell.name}: ${parts.join(', ') || `${cell.total} ${cell.total === 1 ? 'result' : 'results'}`}. Opens the area around it.`,
   };
 }
 
