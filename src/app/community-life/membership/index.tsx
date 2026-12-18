@@ -37,8 +37,9 @@ import { Gutter } from '@/components/layout/gutter';
 const CATEGORIES: { value: OrgCategory | 'All'; label: string }[] = [
   { value: 'All', label: 'All' },
   { value: 'Associations', label: 'Associations' },
-  { value: 'Churches', label: 'Churches' },
-  { value: 'Mosques', label: 'Mosques' },
+  // One chip: the server has a single type, `place-of-worship`, for churches and
+  // mosques alike, so two chips would each have shown both (owner, 18 Dec 2026).
+  { value: 'Churches', label: 'Places of worship' },
   { value: 'Professional Associations', label: 'Professional' },
   { value: 'Student Associations', label: 'Student' },
   { value: 'Cultural Organizations', label: 'Cultural' },

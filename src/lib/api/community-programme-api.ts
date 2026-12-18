@@ -109,8 +109,9 @@ import { toFinancialError } from '../transport/financial-errors';
 import { readPage, unwrapEnvelope } from '../transport/platform-envelope';
 import { partsInZone } from './event-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
+import { organizationTypeName, toOrgCategory, toOrganizationTypeKey } from '../domain/community-life-catalogue';
 import type { Money } from '@/types/financial';
-import type { EventCategory, EventLocation, OrgCategory } from '@/types/community-life';
+import type { EventCategory, EventLocation } from '@/types/community-life';
 import type {
   AnnouncementScope,
   CreateEventSeriesRequest,
@@ -909,13 +910,6 @@ const REQUIREMENT_KINDS = [
   'Verification', 'Residency', 'Age', 'Invitation', 'Referral', 'Document', 'Other',
 ] as const satisfies readonly MembershipRequirement['kind'][];
 
-const ORG_CATEGORIES = [
-  'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
-  'Professional Associations', 'Community Centres', 'NGOs', 'Doctors', 'Lawyers',
-  'Accountants', 'Immigration Consultants', 'Cultural Organizations', 'Sports Clubs',
-  'Business Associations', 'Volunteer Organizations', 'Restaurants', 'Other',
-] as const satisfies readonly OrgCategory[];
-
 const ORG_ROLES = [
   'Owner', 'Administrator', 'Organizer', 'Treasurer', 'Moderator', 'Member',
 ] as const satisfies readonly OrganizationRole[];
@@ -1011,7 +1005,10 @@ function toProgramme(wire: ProgrammeWire): MembershipProgramme {
     organizationName: wire.organizationName,
     // A B5 media id, not a URL. See the file header.
     organizationLogo: null,
-    category: oneOf(wire.category, ORG_CATEGORIES, 'Other'),
+    // The server sends the organization's type key (`place-of-worship`), never a
+    // client category, so a list of display categories never matched (18 Dec 2026).
+    category: toOrgCategory(wire.category),
+    categoryName: organizationTypeName(wire.category),
     isVerified: wire.isVerified,
     visibility: oneOf(wire.visibility, VISIBILITIES, 'Private'),
     isOpen: wire.isOpen,
@@ -1448,7 +1445,9 @@ export function discoverMemberships(
 ): Promise<CommunityPage<MembershipProgramme>> {
   return readList<ProgrammeWire>(`${ROOT}/memberships/discover`, {
     query: params.query,
-    category: params.category === 'All' ? undefined : params.category,
+    // The server filters on the organization's type key: a display category never
+    // matched one, so every chip but All came back empty (18 Dec 2026).
+    category: params.category && params.category !== 'All' ? toOrganizationTypeKey(params.category) : undefined,
     countryCode: params.countryCode,
     cityName: params.cityName,
     neighborhoodAreaId: params.neighborhood,

@@ -295,13 +295,30 @@ export function toEventCategory(categoryKey: string | undefined | null): EventCa
   return 'Other';
 }
 
-/** See {@link toEventCategory}. */
+/**
+ * See {@link toEventCategory}. `other` is claimed by six display categories,
+ * `Embassies` first, so the loop alone named every organization the catalogue
+ * cannot place an embassy (18 Dec 2026). It is `'Other'`.
+ */
 export function toOrgCategory(typeKey: string | undefined | null): OrgCategory {
-  if (!typeKey) return 'Other';
+  if (!typeKey || typeKey === 'other') return 'Other';
   for (const [category, key] of Object.entries(ORGANIZATION_TYPE_KEYS)) {
     if (key === typeKey) return category as OrgCategory;
   }
   return 'Other';
+}
+
+/**
+ * An organization type's name as the server's catalogue gives it ("Place of
+ * worship"). It is what a card shows: the server knows a type, not one of the
+ * client's categories, and churches and mosques share `place-of-worship`. A key
+ * the seeds do not have is "Other".
+ */
+export function organizationTypeName(typeKey: string | undefined | null): string {
+  if (!typeKey || !Object.prototype.hasOwnProperty.call(SEEDED_ORGANIZATION_TYPE_NAMES, typeKey)) {
+    return 'Other';
+  }
+  return SEEDED_ORGANIZATION_TYPE_NAMES[typeKey as OrganizationTypeKey];
 }
 
 // ── The live catalogue ───────────────────────────────────────────────────────
