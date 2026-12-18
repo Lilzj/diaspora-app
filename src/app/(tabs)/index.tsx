@@ -451,12 +451,12 @@ export default function HomeScreen() {
           contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 20 }}
           className="mb-2"
         >
-          <QuickActionChip label="Find Services" icon="search" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Providers' } } as never)} />
+          <QuickActionChip label="Find services" icon="search" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Providers' } } as never)} />
           <QuickActionChip label="Community Life" icon="sparkles-outline" onPress={() => router.push('/community-life')} />
           <QuickActionChip label="Browse Guides" icon="book-outline" onPress={() => router.push('/knowledge/guides')} />
-          <QuickActionChip label="Find Jobs" icon="briefcase-outline" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Jobs' } } as never)} />
-          <QuickActionChip label="Find Housing" icon="home-outline" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Housing' } } as never)} />
-          <QuickActionChip label="Create Post" icon="add" onPress={() => router.push('/create')} />
+          <QuickActionChip label="Find jobs" icon="briefcase-outline" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Jobs' } } as never)} />
+          <QuickActionChip label="Find housing" icon="home-outline" onPress={() => router.push({ pathname: '/(tabs)/discover', params: { tab: 'Housing' } } as never)} />
+          <QuickActionChip label="Create post" icon="add" onPress={() => router.push('/create')} />
         </ScrollView>
 
         {/* ── The recommendations feed ─────────────────────────────────────── */}

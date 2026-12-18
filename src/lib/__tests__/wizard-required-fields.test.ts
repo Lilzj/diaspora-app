@@ -254,11 +254,11 @@ const CONVERTED: {
     // the button stayed live, so an unanswered document type met a control
     // that did nothing and said nothing.
     fields: [
-      'Document Type',
-      'My Nationality',
-      'Current Residence Country',
-      'Issue Country',
-      'Document ID Number',
+      'Document type',
+      'My nationality',
+      'Current residence country',
+      'Issue country',
+      'Document ID number',
       'Document scan',
       'Selfie',
     ],
@@ -287,14 +287,14 @@ const CONVERTED: {
     // The country and the date were required only by `missingRequired`, which
     // runs at Publish — six steps after the member last saw either of them.
     fields: [
-      'Event Title',
+      'Event title',
       'One-line summary',
       'Description',
       'Date',
-      'Start Time',
-      'End Time',
+      'Start time',
+      'End time',
       'Country of residence (set it on your profile)',
-      'Address Line',
+      'Address line',
     ],
   },
   {
@@ -303,7 +303,7 @@ const CONVERTED: {
     // No country here: this form has no country field at all. It is filled
     // from the member's residence, so it cannot be named as a missing field —
     // it is said at Publish, with the place it can actually be set.
-    fields: ['Organization Name', 'One-line summary', 'Description', 'Address Line'],
+    fields: ['Organization name', 'One-line summary', 'Description', 'Address line'],
   },
   {
     name: 'job',

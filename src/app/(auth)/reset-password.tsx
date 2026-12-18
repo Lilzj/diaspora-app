@@ -142,7 +142,7 @@ export default function ResetPasswordScreen() {
         <Gutter className="pt-5">
           {/* Prefilled from the previous screen, and still editable: a member who
               mistyped their address there should not have to start over. */}
-          <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
+          <Text className="text-sm font-semibold text-content-secondary mb-2">Email address</Text>
           <Input
             leadingIcon="mail-outline"
             testID="email-input"

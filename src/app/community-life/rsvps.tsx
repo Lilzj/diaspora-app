@@ -117,7 +117,7 @@ export default function MyRsvpsScreen() {
               ) : (
                 <Text
                   style={{ color: tokens.color.text.primary }}
-                  className="text-[11px] font-bold uppercase tracking-widest"
+                  className="text-[11px] font-bold"
                 >
                   Load more
                 </Text>

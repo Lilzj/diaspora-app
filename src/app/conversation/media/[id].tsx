@@ -126,7 +126,7 @@ export default function ConversationMediaScreen() {
                   <Icon name="mic-outline" size="xs" tone="primary" />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-sm font-bold text-content-primary">Voice Note</Text>
+                  <Text className="text-sm font-bold text-content-primary">Voice note</Text>
                   <Text className="text-[11px] text-content-muted">
                     {item.durationSeconds}s
                   </Text>

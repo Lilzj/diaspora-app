@@ -100,7 +100,7 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
             {/* Neutral: green on an action is a status colour used as decoration, and the link
                 colour is brand amber's (primary-800, amber itself in dark), the one primary action's (Wave 3). */}
             <Icon name="arrow-undo-outline" size="xs" tone="secondary" />
-            <Text className="text-xs font-bold text-content-secondary">Restore Content</Text>
+            <Text className="text-xs font-bold text-content-secondary">Restore content</Text>
           </Card>
         ) : (
           <Text className="text-[11px] font-semibold text-content-muted">

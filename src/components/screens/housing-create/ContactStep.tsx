@@ -25,13 +25,13 @@ export function ContactStep({ contact }: ContactStepProps) {
       </Text>
 
       <PhoneInputWithCode
-        label="WhatsApp / Call Phone Number"
+        label="WhatsApp / call phone number"
         value={contactPhone}
         onChangePhone={setContactPhone}
       />
 
       <Input
-        label="Email Address"
+        label="Email address"
         placeholder="e.g. host@diasporahosts.co.uk"
         value={contactEmail}
         onChangeText={setContactEmail}

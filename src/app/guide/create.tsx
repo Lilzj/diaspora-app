@@ -695,7 +695,7 @@ export default function CreateGuideScreen() {
               {/* `maxLength` mirrors `GuideLimits`, so the member cannot type
                   past a ceiling the server would refuse them at the last step. */}
               <Input
-                label="Guide Title"
+                label="Guide title"
                 placeholder="e.g. How to get a Mauritian Work Permit"
                 value={title}
                 onChangeText={setTitle}
@@ -704,7 +704,7 @@ export default function CreateGuideScreen() {
               />
 
               <Input
-                label="Short Summary"
+                label="Short summary"
                 placeholder="A quick 1-2 sentence preview of what the guide teaches..."
                 value={summary}
                 onChangeText={setSummary}
@@ -714,7 +714,7 @@ export default function CreateGuideScreen() {
                 rows={2}
               />
 
-              <ImagePickerInput label="Cover Photo" value={coverImage} onChangeImage={setCoverImage} />
+              <ImagePickerInput label="Cover photo" value={coverImage} onChangeImage={setCoverImage} />
             </View>
           )}
 
@@ -725,15 +725,15 @@ export default function CreateGuideScreen() {
               <View className="flex-row justify-between mb-4">
                 <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-2.5 py-1.5" onPress={() => triggerAiAction('outline')}>
                   <Icon name="color-wand-outline" size="xs" tone="tertiary" />
-                  <Text className="text-[11px] font-bold text-content-tertiary">AI Outline</Text>
+                  <Text className="text-[11px] font-bold text-content-tertiary">AI outline</Text>
                 </Card>
                 <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-2.5 py-1.5" onPress={() => triggerAiAction('improve')}>
                   <Icon name="sparkles-outline" size="xs" tone="tertiary" />
-                  <Text className="text-[11px] font-bold text-content-tertiary">AI Improve</Text>
+                  <Text className="text-[11px] font-bold text-content-tertiary">AI improve</Text>
                 </Card>
                 <Card variant="inset" padding="none" className="flex-row items-center gap-1 px-2.5 py-1.5" onPress={() => triggerAiAction('title')}>
                   <Icon name="bulb-outline" size="xs" tone="tertiary" />
-                  <Text className="text-[11px] font-bold text-content-tertiary">AI Titles</Text>
+                  <Text className="text-[11px] font-bold text-content-tertiary">AI titles</Text>
                 </Card>
               </View>
 
@@ -749,7 +749,7 @@ export default function CreateGuideScreen() {
                 <Card variant="inset" className="mb-4">
                   <Text className="text-xs text-content-secondary leading-relaxed font-semibold">{aiSuggestions}</Text>
                   <TouchableOpacity onPress={() => setAiSuggestions(null)} className="mt-2 align-self-end">
-                    <Text className="text-[11px] font-bold text-content-secondary uppercase">Dismiss</Text>
+                    <Text className="text-[11px] font-bold text-content-secondary">Dismiss</Text>
                   </TouchableOpacity>
                 </Card>
               )}
@@ -804,11 +804,11 @@ export default function CreateGuideScreen() {
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Estimated Metrics & QA checks</Text>
                 
                 <View className="flex-row justify-between mb-2">
-                  <Text className="text-xs text-content-tertiary font-semibold">Word Count:</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">Word count:</Text>
                   <Text className="text-xs font-bold text-content-strong">{wordCount} words</Text>
                 </View>
                 <View className="flex-row justify-between mb-3 border-b border-faint pb-2">
-                  <Text className="text-xs text-content-tertiary font-semibold">Estimated Read Time:</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">Estimated read time:</Text>
                   <Text className="text-xs font-bold text-content-strong">{readTimeMin} min read</Text>
                 </View>
 

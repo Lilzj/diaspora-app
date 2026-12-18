@@ -47,7 +47,7 @@ import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 
 /** The six steps, by the name each one is headed with. */
-const STEPS = ['Category', 'Details', 'Date & Time', 'Location', 'Contact & Pricing', 'Preview & Publish'] as const;
+const STEPS = ['Category', 'Details', 'Date & time', 'Location', 'Contact & pricing', 'Preview & publish'] as const;
 
 // Event categories are the server's since 13 Oct 2026 (`useCommunityLifeCatalogue`).
 // The form's own 29 labels were folded onto the server's 18 keys, so a member who
@@ -453,14 +453,14 @@ export default function CreateEventScreen() {
   const requiredByStep: Record<number, { label: string; ok: boolean }[]> = {
     1: [],
     2: [
-      { label: 'Event Title', ok: formData.title.trim().length > 0 },
+      { label: 'Event title', ok: formData.title.trim().length > 0 },
       { label: 'One-line summary', ok: formData.summary.trim().length > 0 },
       { label: 'Description', ok: formData.description.trim().length > 0 },
     ],
     3: [
       { label: 'Date', ok: formData.date.trim().length > 0 },
-      { label: 'Start Time', ok: formData.time.trim().length > 0 },
-      { label: 'End Time', ok: formData.endTime.trim().length > 0 },
+      { label: 'Start time', ok: formData.time.trim().length > 0 },
+      { label: 'End time', ok: formData.endTime.trim().length > 0 },
       // Optional, but when given it must not be before the start. ISO dates compare
       // as strings. The server's own ceiling is 30 days.
       {
@@ -470,7 +470,7 @@ export default function CreateEventScreen() {
     ],
     4: [
       { label: 'Country of residence (set it on your profile)', ok: formData.countryCode.trim().length > 0 },
-      { label: 'Address Line', ok: formData.addressLine.trim().length > 0 },
+      { label: 'Address line', ok: formData.addressLine.trim().length > 0 },
     ],
     5: [],
     6: [],
@@ -636,7 +636,7 @@ export default function CreateEventScreen() {
           {/* STEP 1: CATEGORY */}
           {step === 1 && (
             <View>
-              <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select Event Type</Text>
+              <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Select event type</Text>
               <Text className="text-xs text-content-muted font-semibold mb-5">Categorize your event so members can find it under specific filters.</Text>
               
               {/* The shared dropdown with search (14 Oct 2026). Server keys. */}
@@ -660,7 +660,7 @@ export default function CreateEventScreen() {
           {step === 2 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">About Your Event</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">About your event</Text>
                 <Text className="text-xs text-content-muted font-semibold">Introduce your event with a title, description and cover image.</Text>
               </View>
 
@@ -711,7 +711,7 @@ export default function CreateEventScreen() {
               </View>
 
               <ImagePickerInput
-                label="Cover Image"
+                label="Cover image"
                 value={formData.coverImage}
                 onChangeImage={(uri) => updateField('coverImage', uri)}
               />
@@ -722,7 +722,7 @@ export default function CreateEventScreen() {
           {step === 3 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Timing Details</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Timing details</Text>
                 <Text className="text-xs text-content-muted font-semibold">Specify the date, timings and recurring settings.</Text>
               </View>
 
@@ -798,7 +798,7 @@ export default function CreateEventScreen() {
           {step === 4 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Event Location</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Event location</Text>
                 <Text className="text-xs text-content-muted font-semibold">Where will the attendees gather?</Text>
               </View>
 
@@ -856,7 +856,7 @@ export default function CreateEventScreen() {
                     onPress={() => setZoneDraft(formData.timezone)}
                     className="mt-3 self-start"
                   >
-                    <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
+                    <Text className="text-[11px] font-bold text-content-secondary">
                       Change timezone
                     </Text>
                   </TouchableOpacity>
@@ -921,7 +921,7 @@ export default function CreateEventScreen() {
                         onPress={() => setZoneDraft(null)}
                         className="border border-subtle rounded-full px-5 py-2.5"
                       >
-                        <Text className="text-[11px] font-bold text-content-secondary uppercase tracking-widest">
+                        <Text className="text-[11px] font-bold text-content-secondary">
                           Cancel
                         </Text>
                       </TouchableOpacity>
@@ -969,7 +969,7 @@ export default function CreateEventScreen() {
           {step === 5 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Pricing & Contacts</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Pricing & contacts</Text>
                 <Text className="text-xs text-content-muted font-semibold font-medium">Define entry costs and organizer coordinates.</Text>
               </View>
 
@@ -1025,7 +1025,7 @@ export default function CreateEventScreen() {
           {step === 6 && (
             <View className="gap-5">
               <View>
-                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & Publish</Text>
+                <Text className="text-lg font-bold text-content-primary tracking-tight mb-1">Preview & publish</Text>
                 <Text className="text-xs text-content-muted font-semibold font-medium">Verify your event layout before sharing it with the diaspora.</Text>
               </View>
 

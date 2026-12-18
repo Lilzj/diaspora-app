@@ -73,7 +73,7 @@ export function DiscoverFilterSheet({
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Trust Level</Text>
               <ChoiceCard
                 multiple
-                title="Show only Community Verified providers"
+                title="Show only community-verified providers"
                 selected={filterVerified}
                 onPress={() => setFilterVerified(!filterVerified)}
                 className="mb-6"

@@ -130,7 +130,7 @@ export default function ForgotPasswordScreen() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
       >
         <Gutter className="pt-5">
-          <Text className="text-sm font-semibold text-content-secondary mb-2">Email Address</Text>
+          <Text className="text-sm font-semibold text-content-secondary mb-2">Email address</Text>
 
           <Input
             leadingIcon="mail-outline"

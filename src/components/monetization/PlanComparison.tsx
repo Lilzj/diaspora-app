@@ -105,7 +105,7 @@ export function PlanComparisonTable({
                   {isCurrent ? (
                     <Text
                       style={{ color: tokens.color.text.primary }}
-                      className="text-[11px] font-bold uppercase tracking-widest mt-1"
+                      className="text-[11px] font-bold mt-1"
                     >
                       Current
                     </Text>

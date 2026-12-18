@@ -22,6 +22,10 @@ export const PROPER_NAMES: { name: string; why: string }[] = [
   { name: 'Community Guidelines', why: 'a document' },
   { name: 'Local Alert', why: 'the feature, "Publish Local Alert"' },
   { name: 'Mon', why: 'Monday, in the opening-hours editor\'s "Copy Mon to weekdays"' },
+  { name: 'Terms of Service', why: 'a document' },
+  { name: 'Google Maps', why: "Google's product" },
+  { name: 'FaceID', why: "Apple's name for face unlock" },
+  { name: 'WebAuthn', why: 'a web standard' },
 ];
 
 /** True when a word after the first of a sentence is capitalised, proper names aside. */
@@ -109,10 +113,43 @@ export const TITLED = [
 /** The literal titles in a file's source, from the components in `TITLED`. */
 export function titlesIn(source: string): string[] {
   const code = withoutComments(source);
-  return tagsOf(code, TITLED).flatMap((tag) => {
-    const value = attribute(tag, 'title');
-    return value ? literalsOf(value) : [];
-  });
+  return tagsOf(code, TITLED).flatMap((tag) =>
+    // A header's subtitle too: "Guided Product Tours" sat under "Explore Diaspora".
+    ['title', 'subtitle'].flatMap((name) => {
+      const value = attribute(tag, name);
+      return value ? literalsOf(value).filter((text) => !text.trim().endsWith('.')) : [];
+    })
+  );
+}
+
+/** Props that carry words on the other components: a field's label, a row's or a notice's title. */
+const WORD_PROPS = ['label', 'title', 'hint', 'subtitle', 'message', 'description'];
+
+/**
+ * Short words passed as a literal prop to a component that is not a button or a
+ * screen title (those are read above): an `Input`'s label, a `ListRow`'s title,
+ * a `Notice`'s title, a chip's label. 2 to 7 words, no full stop. 60 of these
+ * were in Title Case ("Email Address", "Find Services", "Contact Us"), so login
+ * said "Email address" over register's "Email Address". A placeholder is left
+ * out: it holds an example value, and those are full of place names.
+ */
+export function propTextsIn(source: string): string[] {
+  const code = withoutComments(source);
+  const skip = new Set([...BUTTONS, ...TITLED]);
+  const found: string[] = [];
+  for (const match of code.matchAll(/<([A-Z]\w*)\b/g)) {
+    if (skip.has(match[1])) continue;
+    const start = (match.index ?? 0) + match[0].length;
+    const end = code.indexOf('>', start);
+    const tag = code.slice(start, end < 0 ? start + 2000 : end);
+    for (const name of WORD_PROPS) {
+      const value = new RegExp(`\\b${name}="([^"]+)"`).exec(tag);
+      if (!value) continue;
+      const words = value[1].split(/\s+/).filter(Boolean);
+      if (words.length >= 2 && words.length <= 7 && !value[1].trim().endsWith('.')) found.push(value[1]);
+    }
+  }
+  return found;
 }
 
 /**
@@ -133,6 +170,62 @@ export function pressableWordsIn(source: string): string[] {
       const words = text[1].trim();
       if (words) found.push(words);
     }
+  }
+  return found;
+}
+
+/**
+ * Short words a screen draws as a literal `Text`: 2 to 7 words that do not end
+ * in a full stop, so a heading, a field's label or a card's title, not a
+ * sentence. A `Text` with an `uppercase` class is left out: it is drawn in
+ * capitals whatever its source says. 96 of these were in Title Case after the
+ * titles and buttons were done ("Trusted Devices", "Email Address", "Current
+ * Residence"); the device pass of 17 Dec found them.
+ */
+export function shortTextsIn(source: string): string[] {
+  const code = withoutComments(source);
+  const found: string[] = [];
+  for (const text of code.matchAll(/<Text\b([^>]*)>([^<{]+)<\/Text>/g)) {
+    if (/\buppercase\b/.test(text[1])) continue;
+    const words = text[2].split(/\s+/).filter(Boolean);
+    const joined = words.join(' ');
+    if (words.length >= 2 && words.length <= 7 && !joined.endsWith('.')) found.push(joined);
+  }
+  return found;
+}
+
+/**
+ * The words of each text action drawn in capitals: a pressable whose one `Text`
+ * has an `uppercase` class. "VIEW STATEMENT", "PROMOTE AGAIN" and 37 more read
+ * as shouting beside every sentence-case button; the source said "View
+ * statement", so the label guard could not see it.
+ */
+export function capitalisedActionsIn(source: string): string[] {
+  const code = withoutComments(source);
+  const found: string[] = [];
+  for (const match of code.matchAll(/<(TouchableOpacity|Pressable)\b/g)) {
+    const close = code.indexOf(`</${match[1]}>`, (match.index ?? 0) + match[0].length);
+    if (close < 0) continue;
+    const body = code.slice((match.index ?? 0) + match[0].length, close);
+    if (body.includes(`<${match[1]}`)) continue;
+    const texts = [...body.matchAll(/<Text\b([^>]*)>([^<{]+)<\/Text>/g)];
+    if (texts.length === 1 && /\buppercase\b/.test(texts[0][1])) found.push(texts[0][2].trim());
+  }
+  return found;
+}
+
+/**
+ * Words a wizard declares rather than draws: the name of a field its gate says
+ * is missing (`{ label: 'Event title', ok: … }`) and the steps of its progress
+ * (`const STEPS = [...]`). They reach the member in the gate's message and over
+ * each step. 23 were in Title Case ("Event Title", "Document ID Number", "Basic
+ * Info") while the fields above them had been set in sentence case.
+ */
+export function declaredWordsIn(source: string): string[] {
+  const code = withoutComments(source);
+  const found = [...code.matchAll(/\{\s*label:\s*'([^']+)',\s*ok:/g)].map((match) => match[1]);
+  for (const steps of code.matchAll(/const STEPS\s*=\s*\[([^\]]+)\]/g)) {
+    for (const step of steps[1].matchAll(/'([^']+)'/g)) found.push(step[1]);
   }
   return found;
 }

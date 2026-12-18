@@ -30,9 +30,9 @@ describe('the Home search bar', () => {
   });
 
   it('the quick chips open the tab they name, not always Providers', () => {
-    expect(home).toMatch(/label="Find Jobs"[^\n]*params: \{ tab: 'Jobs' \}/);
-    expect(home).toMatch(/label="Find Housing"[^\n]*params: \{ tab: 'Housing' \}/);
-    expect(home).toMatch(/label="Find Services"[^\n]*params: \{ tab: 'Providers' \}/);
+    expect(home).toMatch(/label="Find jobs"[^\n]*params: \{ tab: 'Jobs' \}/);
+    expect(home).toMatch(/label="Find housing"[^\n]*params: \{ tab: 'Housing' \}/);
+    expect(home).toMatch(/label="Find services"[^\n]*params: \{ tab: 'Providers' \}/);
   });
 
   it('says when the place is outside the member country, and opens nothing', () => {

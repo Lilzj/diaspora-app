@@ -66,7 +66,7 @@ describe('the wizard reads the field map', () => {
   const wizard: string = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'marketplace', 'create.tsx'), 'utf8');
 
   it('shows Quantity only where the listing has stock', () => {
-    expect(wizard).toMatch(/\{fields\.quantity && \(\s*<Input\s+label="Quantity Available"/);
+    expect(wizard).toMatch(/\{fields\.quantity && \(\s*<Input\s+label="Quantity available"/);
   });
 
   it('shows the price block only where the listing has a price', () => {

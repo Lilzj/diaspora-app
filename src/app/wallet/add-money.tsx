@@ -330,7 +330,7 @@ export default function AddMoneyScreen() {
                 style={{ borderColor: tokens.color.border.default }}
                 className="h-12 rounded-full border items-center justify-center"
               >
-                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
+                <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                   Check again
                 </Text>
               </TouchableOpacity>
@@ -344,7 +344,7 @@ export default function AddMoneyScreen() {
               style={{ borderColor: tokens.color.border.default }}
               className="h-12 rounded-full border items-center justify-center"
             >
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold uppercase tracking-wider">
+              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
                 Back to wallet
               </Text>
             </TouchableOpacity>

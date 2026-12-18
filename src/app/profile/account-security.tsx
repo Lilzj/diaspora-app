@@ -162,7 +162,7 @@ export default function AccountSecurityScreen() {
           <View className="flex-row justify-between items-center mb-4">
             <View>
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest">Active Sessions</Text>
-              <Text className="text-base font-bold text-content-primary tracking-tight mt-0.5">Trusted Devices</Text>
+              <Text className="text-base font-bold text-content-primary tracking-tight mt-0.5">Trusted devices</Text>
             </View>
             {devices.length > 1 && (
               <TouchableOpacity onPress={handleLogoutAll}>
@@ -316,15 +316,15 @@ export default function AccountSecurityScreen() {
 
           <View className="flex-row justify-between items-center py-3 border-b border-faint opacity-55">
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-bold text-content-strong">Biometric Verification PIN (MFA)</Text>
-              <Text className="text-[11px] text-content-muted mt-0.5">Verify via FaceID/Fingerprint for high-value wallet payouts</Text>
+              <Text className="text-xs font-bold text-content-strong">Biometric verification PIN (MFA)</Text>
+              <Text className="text-[11px] text-content-muted mt-0.5">Verify via FaceID/fingerprint for high-value wallet payouts</Text>
             </View>
             <Text className="text-xs font-bold text-content-muted uppercase">Coming Soon</Text>
           </View>
 
           <View className="flex-row justify-between items-center py-3 opacity-55">
             <View className="flex-1 mr-4">
-              <Text className="text-xs font-bold text-content-strong">Hardware Security Tokens</Text>
+              <Text className="text-xs font-bold text-content-strong">Hardware security tokens</Text>
               <Text className="text-[11px] text-content-muted mt-0.5">Secure operations using FIDO2 WebAuthn keys</Text>
             </View>
             <Text className="text-xs font-bold text-content-muted uppercase">Coming Soon</Text>

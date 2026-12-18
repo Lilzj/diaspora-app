@@ -152,7 +152,7 @@ export default function NotificationsScreen() {
             activeOpacity={0.7}
           >
             {/* An action in place, so neutral: amber is the one primary action's (OD-2, Wave 3h). */}
-            <Text className="text-xs font-bold text-content-secondary uppercase tracking-wider">
+            <Text className="text-xs font-bold text-content-secondary">
               Mark all as read
             </Text>
           </TouchableOpacity>

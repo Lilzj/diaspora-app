@@ -395,7 +395,7 @@ function CalendarRow({
         {isDefault ? (
           <Text
             style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold uppercase tracking-widest mt-0.5"
+            className="text-[11px] font-bold mt-0.5"
           >
             Default
           </Text>

@@ -256,7 +256,7 @@ export default function CommunityAlertsScreen() {
             {/* The notice's action, neutral: amber is the one primary action's (OD-2, Wave 3i). */}
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-bold uppercase tracking-wider"
+              className="text-xs font-bold"
             >
               Choose a place
             </Text>

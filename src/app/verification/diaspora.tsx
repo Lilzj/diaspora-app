@@ -60,7 +60,7 @@ import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 // verification whose `status` is `Rejected`, which is why the success handler
 // below reads the status rather than the HTTP result.
 
-const STEPS = ['Document Type', 'Document Details', 'Upload File', 'Facematch (Selfie)', 'Confirm'];
+const STEPS = ['Document type', 'Document details', 'Upload file', 'Facematch (selfie)', 'Confirm'];
 
 /** Exactly `DiasporaVerificationHandler.AcceptedDocuments`, minus `Other`. */
 const ACCEPTED_DOCUMENTS: { value: WireVerificationDocumentType; label: string; icon: IconName }[] = [
@@ -309,18 +309,18 @@ export default function DiasporaVerificationWizard() {
   const today = localIsoDate(new Date());
 
   const requiredByStep: Record<number, { label: string; ok: boolean }[]> = {
-    0: [{ label: 'Document Type', ok: Boolean(docType) }],
+    0: [{ label: 'Document type', ok: Boolean(docType) }],
     1: [
-      { label: 'My Nationality', ok: nationality.trim().length > 0 },
-      { label: 'Current Residence Country', ok: residenceCountry.trim().length > 0 },
-      { label: 'Issue Country', ok: issueCountry.trim().length > 0 },
-      { label: 'Document ID Number', ok: documentNumber.trim().length > 0 },
+      { label: 'My nationality', ok: nationality.trim().length > 0 },
+      { label: 'Current residence country', ok: residenceCountry.trim().length > 0 },
+      { label: 'Issue country', ok: issueCountry.trim().length > 0 },
+      { label: 'Document ID number', ok: documentNumber.trim().length > 0 },
       // The server refuses both since 7 Oct 2026, after a passport "issued" three
       // weeks ahead was accepted and approved. Said here, on the step, rather than
       // as a 400 after the selfie. A draft saved before the calendar greyed these
       // days out can still hold one, which is why the calendar is not enough.
-      { label: 'Issue Date (cannot be in the future)', ok: !issueDate || issueDate <= today },
-      { label: 'Expiry Date (must be after the issue date)', ok: !expiryDate || !issueDate || expiryDate > issueDate },
+      { label: 'Issue date (cannot be in the future)', ok: !issueDate || issueDate <= today },
+      { label: 'Expiry date (must be after the issue date)', ok: !expiryDate || !issueDate || expiryDate > issueDate },
     ],
     2: [{ label: 'Document scan', ok: Boolean(uploadedDocUri) }],
     // Required by the type handler even though the DTO marks it optional, so
@@ -597,23 +597,23 @@ export default function DiasporaVerificationWizard() {
               
               <View className="space-y-2.5">
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
-                  <Text className="text-xs text-content-muted">Declared Nationality</Text>
+                  <Text className="text-xs text-content-muted">Declared nationality</Text>
                   <Text className="text-xs font-bold text-content-strong">{countryName(nationality)}</Text>
                 </View>
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
-                  <Text className="text-xs text-content-muted">Current Residence</Text>
+                  <Text className="text-xs text-content-muted">Current residence</Text>
                   <Text className="text-xs font-bold text-content-strong">{countryName(residenceCountry)}</Text>
                 </View>
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
-                  <Text className="text-xs text-content-muted">Document Type</Text>
+                  <Text className="text-xs text-content-muted">Document type</Text>
                   <Text className="text-xs font-bold text-content-strong">{formatDocumentType(docType)}</Text>
                 </View>
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
-                  <Text className="text-xs text-content-muted">Document Number</Text>
+                  <Text className="text-xs text-content-muted">Document number</Text>
                   <Text className="text-xs font-bold text-content-strong">{documentNumber}</Text>
                 </View>
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
-                  <Text className="text-xs text-content-muted">Issue / Expiry Dates</Text>
+                  <Text className="text-xs text-content-muted">Issue / expiry dates</Text>
                   <Text className="text-xs font-bold text-content-strong">{issueDate} / {expiryDate}</Text>
                 </View>
                 <View className="flex-row justify-between py-1.5">
@@ -642,7 +642,7 @@ export default function DiasporaVerificationWizard() {
           setActivePickerField(null);
           setCountrySearchQuery('');
         }}
-        title={`Select ${activePickerField === 'nationality' ? 'Nationality' : activePickerField === 'residenceCountry' ? 'Residence Country' : 'Issue Country'}`}
+        title={`Select ${activePickerField === 'nationality' ? 'nationality' : activePickerField === 'residenceCountry' ? 'residence country' : 'issue country'}`}
         height="80%"
         scrollable={false}
         testID="country-picker-sheet"

@@ -194,7 +194,7 @@ export const CoachMark: React.FC<CoachMarkProps> = ({
           accessibilityLabel="Pause tour, continue later"
           className="py-2"
         >
-          <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider">
+          <Text className="text-[11px] font-bold text-content-muted">
             Pause tour
           </Text>
         </TouchableOpacity>

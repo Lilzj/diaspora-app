@@ -200,7 +200,7 @@ export default function ListingSuccessScreen() {
             editor's own contents. Sharing did nothing when pressed: it shares a
             live business in the provider page's words (`provider/[id].tsx`), and
             a draft, or a page with no business behind it, offers neither. */}
-        <ListGroup title="Suggested Next Steps" className="mb-6">
+        <ListGroup title="Suggested next steps" className="mb-6">
           <ListRow
             title="Verify your business identity"
             subtitle="Submit standard registration forms or Gov ID to earn the Verified badge."

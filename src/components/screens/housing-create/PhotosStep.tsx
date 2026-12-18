@@ -34,7 +34,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
           Nothing about the task differs between them, so the only
           thing that differs now is the heading and what it asks for. */}
       <PhotoDropZone
-        label="Cover Image *"
+        label="Cover image *"
         prompt="Tap to upload cover image"
         previewUri={coverPhoto?.previewUri ?? null}
         changeLabel="Change Cover Photo"
@@ -46,7 +46,7 @@ export function PhotosStep({ photos }: PhotosStepProps) {
       />
 
       <PhotoDropZone
-        label="Gallery Images"
+        label="Gallery images"
         prompt="Tap to add a gallery photo"
         {...gallery.dropZone}
         onPress={handleAddGalleryPhoto}

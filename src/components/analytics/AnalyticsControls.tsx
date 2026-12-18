@@ -342,7 +342,7 @@ export function AnalyticsFilterBar({
             {/* An action in place, neutral: amber is the one primary action's (OD-2, Wave 3i). */}
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-[11px] font-bold uppercase tracking-wider"
+              className="text-[11px] font-bold"
             >
               Clear
             </Text>

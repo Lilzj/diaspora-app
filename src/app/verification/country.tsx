@@ -366,7 +366,7 @@ export default function CountryVerificationScreen() {
 
         {/* Trust compliance guidelines / privacy policies */}
         <Card variant="inset" padding="lg" className="mb-10">
-          <Text className="text-xs font-bold text-content-strong mb-3">Safe & Secure Compliance Guidelines</Text>
+          <Text className="text-xs font-bold text-content-strong mb-3">Safe & secure compliance guidelines</Text>
           
           <View className="space-y-3">
             <View>
@@ -376,13 +376,13 @@ export default function CountryVerificationScreen() {
               </Text>
             </View>
             <View className="mt-3">
-              <Text className="text-xs font-bold text-content-secondary">Privacy & Encryption protection:</Text>
+              <Text className="text-xs font-bold text-content-secondary">Privacy & encryption protection:</Text>
               <Text className="text-[11px] text-content-muted leading-relaxed mt-0.5">
                 All documents are encrypted using bank-grade AES-256 standard and saved in isolated storage containers. Only certified compliance reviewers have access.
               </Text>
             </View>
             <View className="mt-3">
-              <Text className="text-xs font-bold text-content-secondary">Timeline & Data Retention policy:</Text>
+              <Text className="text-xs font-bold text-content-secondary">Timeline & data retention policy:</Text>
               <Text className="text-[11px] text-content-muted leading-relaxed mt-0.5">
                 Application review completes in 24-48 business hours. Uploaded documents are automatically deleted from servers 30 days after review finishes.
               </Text>

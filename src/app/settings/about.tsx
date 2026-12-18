@@ -73,7 +73,7 @@ export default function AboutSettingsScreen() {
           />
           <SettingsItem
             icon="scale-outline"
-            title="Open Source Licenses"
+            title="Open source licenses"
             subtitle="Not published yet"
             onPress={() =>
               showAlert({

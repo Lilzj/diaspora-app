@@ -714,7 +714,7 @@ export default function HousingDetailScreen() {
               <Text className="text-xl font-bold text-content-primary mt-0.5">
                 {listing.rent != null ? `${getCurrencySymbol()}${listing.rent}` : 'On application'}
               </Text>
-              {listing.billsIncluded && <Text className="text-[11px] font-bold text-success-default">Bills Included</Text>}
+              {listing.billsIncluded && <Text className="text-[11px] font-bold text-success-default">Bills included</Text>}
             </View>
             
             <View className="items-end">
@@ -1052,7 +1052,7 @@ export default function HousingDetailScreen() {
             {/* Jobs nearby */}
             {nearbyJobs.length > 0 && (
               <View className="mb-6">
-                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby Jobs & Gigs</Text>
+                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby jobs & gigs</Text>
                 {nearbyJobs.map((item) => (
                   <JobCard key={item.jobId} job={item} />
                 ))}
@@ -1062,7 +1062,7 @@ export default function HousingDetailScreen() {
             {/* Service Providers nearby */}
             {nearbyProviders.length > 0 && (
               <View className="mb-6">
-                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby Service Providers</Text>
+                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Nearby service providers</Text>
                 {nearbyProviders.map((item) => (
                   // `ProviderSummary`, which is what `GET /providers` actually
                   // returns and what `app/search.tsx` already renders into
@@ -1096,7 +1096,7 @@ export default function HousingDetailScreen() {
             {/* Guides nearby */}
             {nearbyGuides.length > 0 && (
               <View className="mb-2">
-                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Local Settlement Guides</Text>
+                <Text className="text-xs font-bold text-content-tertiary mb-3.5">Local settlement guides</Text>
                 {nearbyGuides.map((item) => (
                   // The server's card shape: the old `GuideCard` read a fixture
                   // `country.flag` and crashed this page once a guide existed.
@@ -1126,7 +1126,7 @@ export default function HousingDetailScreen() {
           />
         ) : (
           <TouchableOpacity onPress={() => setReportModalVisible(true)} className="items-center py-6">
-            <Text className="text-xs text-content-muted font-bold uppercase">Report / audit this housing listing</Text>
+            <Text className="text-xs text-content-muted font-bold">Report / audit this housing listing</Text>
           </TouchableOpacity>
         )}
 

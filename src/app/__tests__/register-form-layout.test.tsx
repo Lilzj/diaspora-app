@@ -68,7 +68,7 @@ describe('the registration form', () => {
   it('says under the email that it is how the member signs in', () => {
     showForm();
 
-    expectInOrder(['Email Address', 'You will sign in with this email and your password.', 'Password']);
+    expectInOrder(['Email address', 'You will sign in with this email and your password.', 'Password']);
     expect(screen.queryByText(/lose access to your phone number/)).toBeNull();
   });
 
@@ -76,8 +76,8 @@ describe('the registration form', () => {
     (checkPassword as jest.Mock).mockResolvedValue({ accepted: false, message: VERDICT });
     showForm();
 
-    fireEvent.changeText(screen.getByLabelText('Full Name'), 'Test Member');
-    fireEvent.changeText(screen.getByLabelText('Email Address'), 'member@example.com');
+    fireEvent.changeText(screen.getByLabelText('Full name'), 'Test Member');
+    fireEvent.changeText(screen.getByLabelText('Email address'), 'member@example.com');
     fireEvent.changeText(screen.getByLabelText('Password'), 'Kestrel-Harbour-42!');
     fireEvent.press(screen.getByText('Next: choose origin'));
 

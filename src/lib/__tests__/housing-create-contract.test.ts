@@ -220,7 +220,7 @@ describe('the housing create payload', () => {
     expect(SOURCE).not.toContain('Neighborhood / Area');
     expect(SOURCE).not.toContain('Neighbourhood or area');
     expect(SOURCE).not.toContain('regionName:');
-    expect(SOURCE).toContain('label="Nearby Landmark"');
+    expect(SOURCE).toContain('label="Nearby landmark"');
     expect(SOURCE).toContain('addressLine2: landmark.trim() || undefined');
   });
 

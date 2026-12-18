@@ -257,7 +257,7 @@ export default function RoutePlanningScreen() {
                 {/* An action in place, neutral: amber is the one primary action's (OD-2, Wave 3i). */}
                 <Text
                   style={{ color: tokens.color.text.secondary }}
-                  className="text-[11px] font-bold uppercase tracking-wider"
+                  className="text-[11px] font-bold"
                 >
                   Use my position
                 </Text>
@@ -372,7 +372,7 @@ export default function RoutePlanningScreen() {
             >
               <Text
                 style={{ color: tokens.color.text.placeholder }}
-                className="text-[11px] font-bold uppercase tracking-widest"
+                className="text-[11px] font-bold"
               >
                 Step by step
               </Text>

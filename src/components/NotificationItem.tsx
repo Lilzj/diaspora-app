@@ -109,7 +109,7 @@ function DeleteAction({
     >
       <Reanimated.View style={[{ alignItems: 'center' }, iconStyle]}>
         <Icon name="trash-outline" size="xs" color={fixedColours.white} />
-        <Text className="text-[11px] font-bold text-white mt-1 uppercase tracking-wider">
+        <Text className="text-[11px] font-bold text-white mt-1">
           Delete
         </Text>
       </Reanimated.View>

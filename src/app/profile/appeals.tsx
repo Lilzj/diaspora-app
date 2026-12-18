@@ -102,7 +102,7 @@ export default function AppealsScreen() {
    */
   const required = [
     { label: 'Reference ID', ok: effectiveTarget.trim().length > 0 },
-    { label: 'Justification / Reason', ok: reason.trim().length > 0 },
+    { label: 'Justification / reason', ok: reason.trim().length > 0 },
   ];
 
   const stillNeeded = required.filter((field) => !field.ok).map((field) => field.label);
@@ -200,7 +200,7 @@ export default function AppealsScreen() {
       >
         
         <View className="mb-6 flex-row justify-between items-center">
-          <Text className="text-sm font-bold text-content-muted">Governance Appeals</Text>
+          <Text className="text-sm font-bold text-content-muted">Governance appeals</Text>
           <Button
             label={showSubmitForm ? 'Hide form' : 'File new appeal'}
             size="sm"
@@ -212,7 +212,7 @@ export default function AppealsScreen() {
         {/* Appeal Form */}
         {showSubmitForm && (
           <Card padding="lg" className="mb-6">
-            <Text className="text-base font-bold text-content-primary mb-4">File Governance Appeal</Text>
+            <Text className="text-base font-bold text-content-primary mb-4">File governance appeal</Text>
 
             <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
             <FilterChips

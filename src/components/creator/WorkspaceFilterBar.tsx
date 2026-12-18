@@ -61,7 +61,7 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Advanced Content Filters"
+      title="Advanced content filters"
       subtitle="Filter and sort your workspace items"
       height="85%"
       scrollable={false}

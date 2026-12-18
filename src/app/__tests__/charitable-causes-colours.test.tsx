@@ -96,7 +96,7 @@ describe('Charitable Causes', () => {
   it('opens on a quiet introduction, not a solid amber banner', () => {
     renderScreen();
 
-    const title = screen.getByText('Support a Community Cause');
+    const title = screen.getByText('Support a community cause');
     expect(String(title.props.className)).toContain('text-content-primary');
     const around = classesAround(title);
     expect(around.some((classes) => classes.includes('bg-surface-muted'))).toBe(true);

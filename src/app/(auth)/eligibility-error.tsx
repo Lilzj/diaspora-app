@@ -126,7 +126,7 @@ export default function EligibilityErrorScreen() {
           {params.errorType === 'origin_match' ? (
             <>
               <Text className="text-2xl font-bold text-content-primary text-center mb-4 tracking-tight">
-                Not Eligible for Diaspora
+                Not eligible for Diaspora
               </Text>
               <Text className="text-sm text-content-muted text-center leading-relaxed mb-6">
                 Diaspora is built specifically to support individuals living abroad outside their country of origin.
@@ -135,11 +135,11 @@ export default function EligibilityErrorScreen() {
               <Card variant="inset" padding="lg" className="w-full mb-6">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Verification Details</Text>
                 <View className="flex-row justify-between mb-2">
-                  <Text className="text-xs text-content-tertiary font-semibold">Origin Country:</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">Origin country:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.originCountryName}</Text>
                 </View>
                 <View className="flex-row justify-between">
-                  <Text className="text-xs text-content-tertiary font-semibold">Residence Country:</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">Residence country:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.residenceCountryName}</Text>
                 </View>
               </Card>
@@ -151,7 +151,7 @@ export default function EligibilityErrorScreen() {
           ) : (
             <>
               <Text className="text-2xl font-bold text-content-primary text-center mb-4 tracking-tight">
-                Residency Verification Failed
+                Residency verification failed
               </Text>
               <Text className="text-sm text-content-muted text-center leading-relaxed mb-6">
                 To prevent false profiles and spam listing behaviors, Diaspora requires matching physical GPS telemetry with your declared residence.
@@ -160,11 +160,11 @@ export default function EligibilityErrorScreen() {
               <Card variant="inset" padding="lg" className="w-full mb-6">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Location Mismatch Details</Text>
                 <View className="flex-row justify-between mb-2">
-                  <Text className="text-xs text-content-tertiary font-semibold">Selected Residence:</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">Selected residence:</Text>
                   <Text className="text-xs font-bold text-content-strong">{params.residenceCountryName}</Text>
                 </View>
                 <View className="flex-row justify-between">
-                  <Text className="text-xs text-content-tertiary font-semibold">Detected Location:</Text>
+                  <Text className="text-xs text-content-tertiary font-semibold">Detected location:</Text>
                   <Text className="text-xs font-bold text-error-default">{detectedLoc}</Text>
                 </View>
               </Card>
@@ -209,7 +209,7 @@ export default function EligibilityErrorScreen() {
               className="py-3 px-4 flex-row justify-between items-center"
               onPress={() => setShowDevOverrides(!showDevOverrides)}
             >
-              <Text className="text-xs font-bold text-content-tertiary">Developer Sandbox Spoof Controls</Text>
+              <Text className="text-xs font-bold text-content-tertiary">Developer sandbox spoof controls</Text>
               <Icon name={showDevOverrides ? 'chevron-up' : 'chevron-down'} size="xs" tone="muted" />
             </Card>
 

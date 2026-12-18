@@ -187,7 +187,7 @@ export default function IdentityVerificationScreen() {
               <Icon name="id-card-outline" size="xl" tone="primary" />
             </View>
             <Text className="text-2xl font-bold text-content-primary text-center mb-3 tracking-tight">
-              Secure Identity Verification
+              Secure identity verification
             </Text>
             <Text className="text-sm text-content-muted text-center leading-relaxed mb-6">
               To publish guides, jobs, or high-value listings, Diaspora checks your identity against
@@ -195,7 +195,7 @@ export default function IdentityVerificationScreen() {
             </Text>
 
             <Card variant="inset" padding="lg" className="w-full mb-8">
-              <Text className="text-xs font-bold text-content-strong mb-3">Safe & Protected Data</Text>
+              <Text className="text-xs font-bold text-content-strong mb-3">Safe & protected data</Text>
               <View className="gap-3">
                 <Text className="text-xs text-content-muted leading-relaxed">
                   • Encrypted transfer and secure hosting.
@@ -216,7 +216,7 @@ export default function IdentityVerificationScreen() {
         {/* Step 2: Document Select */}
         {step === 'document_select' && (
           <View>
-            <Text className="text-xl font-bold text-content-primary mb-2">Select Document Type</Text>
+            <Text className="text-xl font-bold text-content-primary mb-2">Select document type</Text>
             <Text className="text-xs text-content-muted mb-6 uppercase tracking-wider font-semibold">Government-issued document required</Text>
 
             <ListGroup>

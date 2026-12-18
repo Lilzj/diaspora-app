@@ -118,7 +118,7 @@ export default function RegisterScreen() {
           </Text>
 
           <Input
-            label="Full Name"
+            label="Full name"
             placeholder="e.g. Amara Kone"
             value={fullName}
             onChangeText={setFullName}
@@ -127,7 +127,7 @@ export default function RegisterScreen() {
           />
 
           <Input
-            label="Email Address"
+            label="Email address"
             placeholder="e.g. amara@diaspora.com"
             value={email}
             onChangeText={setEmail}

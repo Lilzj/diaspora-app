@@ -59,7 +59,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
       />
 
       <Input
-        label="Address Line"
+        label="Address line"
         placeholder="e.g. 12 Royal Road"
         value={addressLine}
         onChangeText={setAddressLine}
@@ -67,7 +67,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
       />
 
       <Input
-        label="Nearby Landmark"
+        label="Nearby landmark"
         placeholder="e.g. Near the bus station, 3 mins to the market"
         value={landmark}
         onChangeText={setLandmark}
@@ -76,7 +76,7 @@ export function LocationStep({ account, location }: LocationStepProps) {
       />
 
       <Text className="text-xs font-bold text-content-secondary mb-3">
-        Map Pin (optional)
+        Map pin (optional)
       </Text>
 
       {coordinates ? (

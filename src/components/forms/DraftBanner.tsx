@@ -32,7 +32,7 @@ export function DraftBanner({ message, onRestore, onDiscard }: DraftBannerProps)
     <Gutter className="mt-4">
       <Notice
         tone="info"
-        title="Unfinished Draft"
+        title="Unfinished draft"
         actions={[
           { label: 'Restore', onPress: onRestore },
           { label: 'Discard', onPress: onDiscard },

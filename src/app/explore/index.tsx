@@ -93,7 +93,7 @@ export default function ExploreDashboardScreen() {
   // `router.replace('/')` that landed the member on the auth Welcome screen.
   return (
     <View className="flex-1 bg-surface-background">
-      <ScreenHeader title="Explore Diaspora" subtitle="Guided Product Tours" />
+      <ScreenHeader title="Explore Diaspora" subtitle="Guided product tours" />
 
       <ScrollEndScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Tour progress — a count of local tours, not a percentage of nothing */}
@@ -106,7 +106,7 @@ export default function ExploreDashboardScreen() {
             <View className="flex-row items-center flex-1 mr-3">
               <Icon name="search" size="sm" tone="primary" style={{ marginRight: 10 }} />
               <View className="flex-1">
-                <Text className="text-xs font-bold text-content-secondary">Features Discovered</Text>
+                <Text className="text-xs font-bold text-content-secondary">Features discovered</Text>
                 <Text className="text-[11px] text-content-muted">
                   {toursCompleted} of {totalTours} walkthroughs finished on this device
                 </Text>

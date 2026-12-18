@@ -124,7 +124,7 @@ export function LocationPermissionCard({
           >
             <Text
               style={{ color: tokens.color.text.secondary }}
-              className="text-xs font-bold uppercase tracking-wider"
+              className="text-xs font-bold"
             >
               Choose a neighbourhood instead
             </Text>

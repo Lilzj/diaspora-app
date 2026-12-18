@@ -177,7 +177,7 @@ export default function MessagesScreen() {
       <SafeAreaView className="flex-1 bg-surface-background items-center justify-center" style={{ paddingHorizontal: gutter }}>
         <Icon name="chatbubble-outline" size="xl" tone="primary" style={{ marginBottom: 24 }} />
         <Text className="text-xl font-bold text-content-primary text-center mb-3">
-          Sign in to Message
+          Sign in to message
         </Text>
         <Text className="text-sm text-content-muted text-center mb-8 leading-relaxed">
           Connect with providers, sellers, and community members directly inside Diaspora.
