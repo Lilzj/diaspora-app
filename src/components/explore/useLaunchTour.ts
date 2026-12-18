@@ -72,7 +72,7 @@ export function useLaunchTour() {
       if (isRestricted) {
         showAlert({
           type: 'warning',
-          title: 'Verification Required',
+          title: 'Verification required',
           message:
             'Interactive live walkthroughs are only available for fully verified members. Please wait for safety verification approval.',
         });
