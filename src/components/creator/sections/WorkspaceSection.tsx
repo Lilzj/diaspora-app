@@ -457,8 +457,8 @@ function WorkspaceSectionHeader({
 
         <SegmentedControl
           segments={[
-            { value: 'grid', label: 'Cards View' },
-            { value: 'timeline', label: 'Timeline Log' },
+            { value: 'grid', label: 'Cards view' },
+            { value: 'timeline', label: 'Timeline log' },
           ]}
           value={viewMode}
           onChange={setViewMode}

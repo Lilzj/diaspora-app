@@ -190,7 +190,7 @@ export const UPDATE_CATEGORY_LABELS: Record<UpdateCategory, string> = {
   Education: 'Education',
   Healthcare: 'Healthcare',
   Shopping: 'Shopping',
-  MarketPrices: 'Market Prices',
+  MarketPrices: 'Market prices',
   Employment: 'Employment',
   Emergency: 'Emergency',
   Community: 'Community',

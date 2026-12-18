@@ -267,10 +267,10 @@ export default function GuideReaderScreen() {
     if (!id) return;
     if (isDownloadedOffline) {
       unsave(id);
-      showAlert({ type: 'warning', title: 'Offline Caching', message: 'Guide has been removed from offline database.' });
+      showAlert({ type: 'warning', title: 'Offline caching', message: 'Guide has been removed from offline database.' });
     } else {
       save(id, 'Guide');
-      showAlert({ type: 'success', title: 'Offline Caching', message: 'Successfully downloaded! This guide will remain available without internet access.' });
+      showAlert({ type: 'success', title: 'Offline caching', message: 'Successfully downloaded! This guide will remain available without internet access.' });
     }
   };
 
@@ -830,7 +830,7 @@ export default function GuideReaderScreen() {
       <Sheet
         visible={tocOpen}
         onClose={() => setTocOpen(false)}
-        title="Table of Contents"
+        title="Table of contents"
         height="70%"
         scrollable={false}
         testID="guide-toc-sheet"
@@ -864,7 +864,7 @@ export default function GuideReaderScreen() {
       <Sheet
         visible={versionModalOpen}
         onClose={() => setVersionModalOpen(false)}
-        title="Version History"
+        title="Version history"
         subtitle="Timeline of community updates"
         height="85%"
         scrollable={false}

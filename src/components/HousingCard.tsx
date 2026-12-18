@@ -16,6 +16,7 @@ import { StatusPill } from './StatusPill';
 // to render the absence rather than an empty `<Image>`.
 import { ListingPhoto } from './ListingPhoto';
 import { fixedColours } from '@/design-system/tokens';
+import { valueWords } from '@/lib/domain/value-words';
 
 interface HousingCardProps {
   /** A mapped home, or the raw row a list route sent — see `asHousingCardListing`. */
@@ -120,7 +121,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="home-outline" size="xs" tone="muted" />
-              <Text className="text-xs font-semibold text-content-muted">{furnished}</Text>
+              <Text className="text-xs font-semibold text-content-muted">{valueWords(furnished ?? '')}</Text>
             </View>
           </View>
 
@@ -208,7 +209,7 @@ export const HousingCard = memo(function HousingCard({ listing: given, variant =
             </View>
             <View className="flex-row items-center gap-1">
               <Icon name="home-outline" size="xs" tone="muted" />
-              <Text className="text-sm text-content-muted font-semibold">{furnished}</Text>
+              <Text className="text-sm text-content-muted font-semibold">{valueWords(furnished ?? '')}</Text>
             </View>
           </View>
 

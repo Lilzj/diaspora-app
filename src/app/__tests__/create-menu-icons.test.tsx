@@ -24,14 +24,14 @@ const METRICS = {
 
 /** Each kind of post, the icon the app gives it elsewhere, and the form it opens. */
 const KINDS = [
-  ['Provider Listing', 'storefront-outline', '/post'],
-  ['Community Guide', 'book-outline', '/guide/create'],
-  ['Community Update', 'megaphone-outline', '/update/create'],
-  ['Jobs & Opportunities', 'briefcase-outline', '/job/create'],
-  ['Homes & Housing', 'home-outline', '/housing/create'],
-  ['Buy & Sell', 'bag-handle-outline', '/marketplace/create'],
-  ['Community Event', 'calendar-outline', '/community-life/event/create'],
-  ['Community Organization Hub', 'business-outline', '/community-life/org/create'],
+  ['Provider listing', 'storefront-outline', '/post'],
+  ['Community guide', 'book-outline', '/guide/create'],
+  ['Community update', 'megaphone-outline', '/update/create'],
+  ['Jobs & opportunities', 'briefcase-outline', '/job/create'],
+  ['Homes & housing', 'home-outline', '/housing/create'],
+  ['Buy & sell', 'bag-handle-outline', '/marketplace/create'],
+  ['Community event', 'calendar-outline', '/community-life/event/create'],
+  ['Community organization hub', 'business-outline', '/community-life/org/create'],
 ] as const;
 
 function renderMenu() {

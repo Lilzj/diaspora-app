@@ -268,8 +268,8 @@ export default function TrustCenterScreen() {
         <Tabs
           tabs={[
             { value: 'overview', label: 'Verifications' },
-            { value: 'unlocks', label: 'Feature Gates' },
-            { value: 'journey', label: 'Trust Journey' },
+            { value: 'unlocks', label: 'Feature gates' },
+            { value: 'journey', label: 'Trust journey' },
           ]}
           value={activeTab}
           onChange={setActiveTab}
@@ -293,10 +293,10 @@ export default function TrustCenterScreen() {
                       submitted residency case sat in review. Government ID is
                       not offered: nothing on the platform depends on it. */}
                   {([
-                    { id: 'Phone', label: 'Phone Linked', desc: 'Secure sign-in and account recovery', icon: 'phone-portrait-outline', route: '/verification/phone', status: statusOf('Phone') },
-                    { id: 'Diaspora', label: 'Diaspora Verification', desc: 'Your nationality and where you live — unlocks publishing jobs, homes, listings and guides', icon: 'shield-checkmark-outline', route: '/verification/diaspora', status: statusOf('Diaspora') },
-                    { id: 'Country', label: 'Country Residency', desc: 'Proof of where you live now — Verified Resident badge, local posts for that country, and your confirmations count as a resident’s', icon: 'home-outline', route: '/verification/country', status: statusOf('Country') },
-                    { id: 'Email', label: 'Email Verified', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
+                    { id: 'Phone', label: 'Phone linked', desc: 'Secure sign-in and account recovery', icon: 'phone-portrait-outline', route: '/verification/phone', status: statusOf('Phone') },
+                    { id: 'Diaspora', label: 'Diaspora verification', desc: 'Your nationality and where you live — unlocks publishing jobs, homes, listings and guides', icon: 'shield-checkmark-outline', route: '/verification/diaspora', status: statusOf('Diaspora') },
+                    { id: 'Country', label: 'Country residency', desc: 'Proof of where you live now — Verified Resident badge, local posts for that country, and your confirmations count as a resident’s', icon: 'home-outline', route: '/verification/country', status: statusOf('Country') },
+                    { id: 'Email', label: 'Email verified', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
                   ] as const).map((v) => {
                     const state = rowState(v.status);
                     const open = () => router.push(v.route as never);

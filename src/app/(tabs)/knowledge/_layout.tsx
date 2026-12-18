@@ -138,7 +138,7 @@ export default function KnowledgeLayout() {
           {([
             { label: 'Trending', value: 'trending', icon: 'flame-outline' },
             { label: 'Newest', value: 'newest', icon: 'time-outline' },
-            { label: 'Most Helpful', value: 'helpful', icon: 'thumbs-up-outline' },
+            { label: 'Most helpful', value: 'helpful', icon: 'thumbs-up-outline' },
             { label: 'Updated', value: 'updated', icon: 'sync-outline' },
           ] as const).map((opt) => (
             <Chip
@@ -194,7 +194,7 @@ export default function KnowledgeLayout() {
       <Sheet
         visible={countryPickerOpen}
         onClose={() => setCountryPickerOpen(false)}
-        title="Filter by Country"
+        title="Filter by country"
         height="70%"
         scrollable={false}
         testID="knowledge-country-sheet"

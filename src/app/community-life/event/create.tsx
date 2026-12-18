@@ -617,7 +617,7 @@ export default function CreateEventScreen() {
     <FeatureGate featureName="Events">
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
-        name="Create Event"
+        name="Create event"
         steps={STEPS}
         // `step` counts from 1 on this screen.
         step={step - 1}

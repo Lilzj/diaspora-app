@@ -131,13 +131,13 @@ export default function AccessGatewayScreen() {
       setUploadedAppealDoc(null);
       showAlert({
         type: 'success',
-        title: 'Appeal Submitted',
+        title: 'Appeal submitted',
         message: 'Your appeal has been received by our Safety team.',
       });
     } catch {
       showToast({
         type: 'error',
-        title: 'Submission Failed',
+        title: 'Submission failed',
         message: 'Failed to submit appeal. Please try again.',
       });
     }
@@ -193,10 +193,10 @@ export default function AccessGatewayScreen() {
   // Timeline layout for verification steps
   const renderVerificationTimeline = (status: string) => {
     const steps = [
-      { key: 'submit', label: 'File Uploaded', completed: true },
-      { key: 'queue', label: 'In Queue', completed: true },
-      { key: 'review', label: 'Compliance Review', active: status === 'Pending' || status === 'UnderReview', completed: status === 'Approved' },
-      { key: 'complete', label: 'Access Granted', active: false, completed: status === 'Approved' },
+      { key: 'submit', label: 'File uploaded', completed: true },
+      { key: 'queue', label: 'In queue', completed: true },
+      { key: 'review', label: 'Compliance review', active: status === 'Pending' || status === 'UnderReview', completed: status === 'Approved' },
+      { key: 'complete', label: 'Access granted', active: false, completed: status === 'Approved' },
     ];
 
     return (

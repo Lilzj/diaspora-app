@@ -14,11 +14,14 @@
 import path from 'path';
 import { FEATURE_TOURS, getTourConfig } from '@/config/featureRegistry';
 import { filesUnder, sourceOf } from './support/screen-files';
+import { VALUE_WORDS, valueWords } from '@/lib/domain/value-words';
 import {
   PROPER_NAMES,
   declaredWordsIn,
   isTitleCase,
+  labelMapWordsIn,
   labelsIn,
+  listWordsIn,
   pressableWordsIn,
   propTextsIn,
   shortTextsIn,
@@ -37,6 +40,17 @@ const labels = sources.flatMap(({ file, source }) =>
 );
 const shortTexts = sources.flatMap(({ file, source }) => shortTextsIn(source).map((text) => ({ file, text })));
 const propTexts = sources.flatMap(({ file, source }) => propTextsIn(source).map((text) => ({ file, text })));
+
+// Words kept in data lists live beyond the screens: content, domain tables, config,
+// stores, types. Mocks are not the app's, and a gap register is written for engineers.
+const DATA_ROOTS = ['app', 'components', 'config', 'design-system', 'hooks', 'lib', 'providers', 'store', 'types', 'utils'];
+const dataSources = DATA_ROOTS.flatMap((root) => filesUnder(path.join(SRC, root)))
+  .filter((file) => !/gaps/i.test(path.basename(file)))
+  .map((file) => ({ file: name(file), source: sourceOf(file) }));
+const listWords = dataSources.flatMap(({ file, source }) => listWordsIn(source).map((text) => ({ file, text })));
+const labelMapWords = dataSources.flatMap(({ file, source }) =>
+  labelMapWordsIn(source).map((text) => ({ file, text }))
+);
 
 describe('titles are in sentence case', () => {
   it('reads the titles of every screen and section', () => {
@@ -72,7 +86,9 @@ describe('titles are in sentence case', () => {
   });
 
   it('keeps a proper name only while a label, a text action or a title uses it', () => {
-    const words = [...titles, ...labels, ...shortTexts, ...propTexts].map((entry) => entry.text);
+    const words = [...titles, ...labels, ...shortTexts, ...propTexts, ...listWords, ...labelMapWords].map(
+      (entry) => entry.text
+    );
     const unused = PROPER_NAMES.filter(({ name: proper }) => !words.some((text) => text.includes(proper)));
     expect(unused.map((entry) => entry.name)).toEqual([]);
   });
@@ -92,6 +108,42 @@ describe('titles are in sentence case', () => {
     expect(propTexts.length).toBeGreaterThan(500);
     expect(propTexts.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.file}: "${entry.text}"`)).toEqual([]);
     expect(propTextsIn('<Input label="Email Address" placeholder="e.g. Rose Hill, Peckham" />')).toEqual(['Email Address']);
+    // An arrow before the prop once ended the tag there: 9 sheet titles were missed.
+    expect(propTextsIn('<Sheet visible onClose={() => close()} title="Filter by Country" />')).toEqual([
+      'Filter by Country',
+    ]);
+  });
+
+  it('has no word in a data list in Title Case (18 Dec 2026)', () => {
+    // A dialog's title and buttons, a chip's or a sort's label, a card's title, a
+    // map from a code to its words. 171 were in Title Case where no reader looked:
+    // "Your Listing", "Mark as Read", "Verified Sellers Only", "Community Expert".
+    expect(listWords.length).toBeGreaterThan(300);
+    expect(labelMapWords.length).toBeGreaterThan(40);
+    const titleCase = [...listWords, ...labelMapWords].filter((entry) => isTitleCase(entry.text));
+    expect(titleCase.map((entry) => `${entry.file}: "${entry.text}"`)).toEqual([]);
+    expect(
+      listWordsIn(
+        "showAlert({ title: 'Your Listing', buttons: [{ text: 'Mark as Read' }] }); const o = { label: on ? 'Unpin Chat' : 'Pin Chat' };"
+      )
+    ).toEqual(['Your Listing', 'Mark as Read', 'Unpin Chat', 'Pin Chat']);
+    expect(labelMapWordsIn("const L: Record<Level, string> = { CommunityExpert: 'Community Expert' };")).toEqual([
+      'Community Expert',
+    ]);
+    // A number is a word: "8 Hours" was a mute button.
+    expect([isTitleCase('8 Hours'), isTitleCase('8 hours')]).toEqual([true, false]);
+  });
+
+  it('draws a fixed value in sentence case and keeps the value itself', () => {
+    // The table changes case and nothing else, so no value is reworded on the way.
+    for (const [value, words] of Object.entries(VALUE_WORDS)) {
+      expect(words.toLowerCase()).toBe(value.toLowerCase());
+      expect(isTitleCase(words)).toBe(false);
+    }
+    expect(valueWords('Like New')).toBe('Like new');
+    expect(valueWords('Bible Study')).toBe('Bible study');
+    // Not one of the app's own values: a name may be in it, so it is drawn as it is.
+    expect(valueWords('Help Ghana Kids')).toBe('Help Ghana Kids');
   });
 
   it('has no field a wizard names, or step it counts, in Title Case', () => {
@@ -149,5 +201,9 @@ describe('titles are in sentence case', () => {
     `;
     expect(titlesIn(sample)).toEqual(['My Profile', 'Edit Listing', 'New Listing', 'Your plan']);
     expect(titlesIn(sample).filter(isTitleCase)).toEqual(['My Profile', 'Edit Listing', 'New Listing']);
+    // A wizard's name, drawn by `WizardProgress`, was read by nothing.
+    expect(titlesIn('<WizardHeader name="Create Community Guide" steps={steps} step={0} />')).toEqual([
+      'Create Community Guide',
+    ]);
   });
 });

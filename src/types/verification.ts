@@ -52,11 +52,11 @@ export interface VerificationSubmitRequest {
 }
 
 export const DOCUMENT_TYPE_LABELS: Record<VerificationDocumentType, string> = {
-  PassportStamp: 'Passport Entry Stamp',
-  ResidencePermit: 'Residence Permit',
-  WorkPermit: 'Work Permit',
-  StudentVisa: 'Student Visa',
-  Other: 'Other Document',
+  PassportStamp: 'Passport entry stamp',
+  ResidencePermit: 'Residence permit',
+  WorkPermit: 'Work permit',
+  StudentVisa: 'Student visa',
+  Other: 'Other document',
 };
 
 export type DiasporaDocumentType =

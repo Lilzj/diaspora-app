@@ -37,7 +37,7 @@ import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 
-const steps = ['Basics', 'Contact Info', 'Services & Menu', 'Photos', 'Business Hours', 'Preview'];
+const steps = ['Basics', 'Contact info', 'Services & menu', 'Photos', 'Business hours', 'Preview'];
 
 interface ServiceItem {
   id: string;
@@ -624,7 +624,7 @@ export default function PostScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
-        name="Create Provider Listing"
+        name="Create provider listing"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}
@@ -982,7 +982,7 @@ export default function PostScreen() {
                   className="flex-row items-center" accessibilityRole="checkbox" accessibilityState={{ checked: is24Hours }}
                 >
                   <Icon name={is24Hours ? 'checkbox' : 'square-outline'} size="sm" tone={is24Hours ? 'selection-control' : 'muted'} style={{ marginRight: 6 }} />
-                  <Text className="text-xs font-bold text-content-strong">24/7 Operations</Text>
+                  <Text className="text-xs font-bold text-content-strong">24/7 operations</Text>
                 </TouchableOpacity>
 
                 <View className="flex-row">

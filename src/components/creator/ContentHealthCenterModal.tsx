@@ -125,7 +125,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.warning }} />
               <Text className="flex-shrink text-sm font-bold text-warning-default">
-                Needs Attention ({stats.needsAttention})
+                Needs attention ({stats.needsAttention})
               </Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">No messages in last 10 days</Text>
@@ -135,7 +135,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.warning }} />
               <Text className="flex-shrink text-sm font-bold text-warning-default">
-                Expiring Soon ({stats.expiringSoon})
+                Expiring soon ({stats.expiringSoon})
               </Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">Event or listing nearing expiry</Text>
@@ -145,7 +145,7 @@ export const ContentHealthCenterModal: React.FC<ContentHealthCenterModalProps> =
             <View className="flex-row items-center gap-1">
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.error }} />
               <Text className="flex-shrink text-sm font-bold text-error-default">
-                Action Required ({stats.actionRequired})
+                Action required ({stats.actionRequired})
               </Text>
             </View>
             <Text className="text-[11px] text-content-muted mt-0.5">User report / status conflict</Text>

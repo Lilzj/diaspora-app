@@ -262,7 +262,7 @@ export function useHousingPublish(
           message: 'Your property is now visible to the community in Discover.',
           buttons: [
             {
-              text: 'View Discover Hub',
+              text: 'View Discover hub',
               onPress: () => {
                 router.replace({ pathname: '/(tabs)/discover', params: { tab: 'Housing' } });
               }

@@ -16,7 +16,7 @@ import { Tutorial } from '@/types/explore';
 export const bundledTutorials: Tutorial[] = [
   {
     id: 'tut-1',
-    title: 'Verify Your Country Residency Status',
+    title: 'Verify your country residency status',
     summary: 'A complete walkthrough on uploading utility bills or work permits to earn the Verified Resident badge.',
     categoryId: 'trust-verification',
     readingTimeMinutes: 4,
@@ -25,7 +25,7 @@ export const bundledTutorials: Tutorial[] = [
     relatedTourId: 'trust',
     steps: [
       {
-        title: 'Gather Your Proof of Address',
+        title: 'Gather your proof of address',
         description: 'You will need a digital copy of a local utility bill, bank statement, or rental lease agreement showing your name and address.',
       },
       {
@@ -33,18 +33,18 @@ export const bundledTutorials: Tutorial[] = [
         description: 'Navigate to your Profile tab and select the "Trust Centre" row.',
       },
       {
-        title: 'Submit Resident Verification Documents',
+        title: 'Submit resident verification documents',
         description: 'Click on Country Verification, select your target country, upload files, and click Submit. Verification takes 12-24 hours.',
       },
       {
-        title: 'Discover What This Unlocks',
+        title: 'Discover what this unlocks',
         description: 'Verified Residents receive a green badge, rank higher in directories, and satisfy guide publishing criteria.',
       },
     ],
   },
   {
     id: 'tut-2',
-    title: 'How to Publish Your First Evergreen Guide',
+    title: 'How to publish your first evergreen guide',
     summary: 'Step-by-step guidance on writing local transit summaries, bank setup guides, or health insurance walkthroughs.',
     categoryId: 'creator-academy',
     readingTimeMinutes: 5,
@@ -53,7 +53,7 @@ export const bundledTutorials: Tutorial[] = [
     relatedTourId: 'creator',
     steps: [
       {
-        title: 'Understand Evergreen Knowledge',
+        title: 'Understand evergreen knowledge',
         description: 'We prioritize guides that remain useful over months (e.g. "Registering with a GP"). Avoid posting temporary updates here.',
       },
       {
@@ -61,18 +61,18 @@ export const bundledTutorials: Tutorial[] = [
         description: 'Ensure you satisfy residency requirements, then tap Creator Studio -> Create Guide.',
       },
       {
-        title: 'Format for Readability',
+        title: 'Format for readability',
         description: 'Use headers, lists, and bold text. Keep paragraphs short. Cite official government websites where applicable.',
       },
       {
-        title: 'Publish and Engage',
+        title: 'Publish and engage',
         description: 'Review guidelines and submit. Once live, answer user questions in the comments to earn helpful votes.',
       },
     ],
   },
   {
     id: 'tut-3',
-    title: 'Avoiding Marketplace Scams & Fake Sellers',
+    title: 'Avoiding marketplace scams & fake sellers',
     summary: 'Essential safety rules to prevent loss of funds, check seller authenticity, and choose safe handover locations.',
     categoryId: 'safety-academy',
     readingTimeMinutes: 3,
@@ -81,26 +81,26 @@ export const bundledTutorials: Tutorial[] = [
     relatedTourId: 'marketplace',
     steps: [
       {
-        title: 'Check the Verification Shield',
+        title: 'Check the verification shield',
         description: 'Always check if the seller is a Verified Resident. Non-verified accounts carry higher risk.',
       },
       {
-        title: 'Insist on Safe Handovers',
+        title: 'Insist on safe handovers',
         description: 'Never pay in advance via bank transfers. Meet in a public, well-lit place (e.g. outside a train station or coffee shop).',
       },
       {
-        title: 'Inspect the Item First',
+        title: 'Inspect the item first',
         description: 'Fully examine the goods (test electronics, check clothing seams) before transferring any cash.',
       },
       {
-        title: 'Report Suspicious Activity',
+        title: 'Report suspicious activity',
         description: 'If a deal feels too good to be true, or the seller pressures you, tap "Report Listing" to alert our compliance team.',
       },
     ],
   },
   {
     id: 'tut-4',
-    title: 'Finding Housing with Verified Hosts',
+    title: 'Finding housing with verified hosts',
     summary: 'Learn how to filter sublets, verify landlord registrations, and find roommates matching your lifestyle.',
     categoryId: 'housing',
     readingTimeMinutes: 4,
@@ -109,15 +109,15 @@ export const bundledTutorials: Tutorial[] = [
     relatedTourId: 'housing',
     steps: [
       {
-        title: 'Apply the Verified Host Filter',
+        title: 'Apply the verified host filter',
         description: 'In the housing finder, toggle "Verified Host Only". These landlords have submitted verified utility and ownership deeds.',
       },
       {
-        title: 'Use Lifestyle Matching Filters',
+        title: 'Use lifestyle matching filters',
         description: 'Toggle tags for Quiet Hours, Remote Work, Dietary Preferences, or Languages spoken to find compatible roommates.',
       },
       {
-        title: 'Arrange a Video Viewing first',
+        title: 'Arrange a video viewing first',
         description: 'If you are abroad, request a live video tour of the property before making any payments.',
       },
       {
@@ -128,7 +128,7 @@ export const bundledTutorials: Tutorial[] = [
   },
   {
     id: 'tut-5',
-    title: 'Job Search Strategies for Newcomers',
+    title: 'Job search strategies for newcomers',
     summary: 'A quick guide on how to filter listings by work visa sponsorship and read employer trust ratings.',
     categoryId: 'jobs',
     readingTimeMinutes: 3,
@@ -137,22 +137,22 @@ export const bundledTutorials: Tutorial[] = [
     relatedTourId: 'jobs',
     steps: [
       {
-        title: 'Identify Sponsor Flag',
+        title: 'Identify sponsor flag',
         description: 'Diaspora job cards display tags like "Visa Sponsor Available" or "Right to Work Required". Filter accordingly.',
       },
       {
-        title: 'Read Employer Ratings',
+        title: 'Read employer ratings',
         description: 'Check community reviews on employer profile pages to see feedback on pay schedules, workspace culture, and onboarding.',
       },
       {
-        title: 'Optimize CV for the Destination',
+        title: 'Optimize CV for the destination',
         description: 'Different countries expect different CV formats. Refer to our Country Guides for CV templates.',
       },
     ],
   },
   {
     id: 'tut-6',
-    title: 'Understanding the Diaspora Reputation System',
+    title: 'Understanding the Diaspora reputation system',
     summary: 'How helpful votes, content creation, and directory reviews dynamically build your community trust status.',
     categoryId: 'trust-verification',
     readingTimeMinutes: 3,
@@ -160,22 +160,22 @@ export const bundledTutorials: Tutorial[] = [
     imageUrl: 'https://images.unsplash.com/photo-1507537297725-24a1c029d3ca?auto=format&fit=crop&w=400&q=80',
     steps: [
       {
-        title: 'What are Reputation Points?',
+        title: 'What are reputation points?',
         description: 'Points are country-specific. You earn them when users upvote your guides or reviews, and when your alerts are confirmed.',
       },
       {
-        title: 'Unlock Privileges',
+        title: 'Unlock privileges',
         description: 'Points unlock tiers: Resident, Active Contributor, Trusted Contributor, and finally Community Expert.',
       },
       {
-        title: 'Governance Privileges',
+        title: 'Governance privileges',
         description: 'Trusted Contributor and above can verify community updates, moderate comments, and request Creator academy access.',
       },
     ],
   },
   {
     id: 'tut-7',
-    title: 'Safe Meeting Locations for Marketplace Handovers',
+    title: 'Safe meeting locations for marketplace handovers',
     summary: 'Where and how to meet for a handover: in daylight, somewhere busy and public, with someone who knows where you are.',
     categoryId: 'safety-academy',
     readingTimeMinutes: 2,
@@ -183,22 +183,22 @@ export const bundledTutorials: Tutorial[] = [
     imageUrl: 'https://images.unsplash.com/photo-1473177104440-ffee2f376098?auto=format&fit=crop&w=400&q=80',
     steps: [
       {
-        title: 'Public Transit Stations',
+        title: 'Public transit stations',
         description: 'Major transit hubs are highly monitored. Meet outside ticket gates near cameras.',
       },
       {
-        title: 'Police Station Safe Zones',
+        title: 'Police station safe zones',
         description: 'In many cities, police station parking lots are recommended zones for online classified transactions.',
       },
       {
-        title: 'Daylight Only',
+        title: 'Daylight only',
         description: 'Never meet sellers late at night. Schedule handovers during public business hours.',
       },
     ],
   },
   {
     id: 'tut-8',
-    title: 'How to Check Provider Distance and Reviews',
+    title: 'How to check provider distance and reviews',
     summary: 'Learn how our Proximity Engine checks service locations, opening statuses, and verified reviews.',
     categoryId: 'finding-services',
     readingTimeMinutes: 3,
@@ -206,22 +206,22 @@ export const bundledTutorials: Tutorial[] = [
     imageUrl: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=400&q=80',
     steps: [
       {
-        title: 'Check Distance Indicators',
+        title: 'Check distance indicators',
         description: 'Cards show "1.2 km away" calculated from your active neighborhood focus.',
       },
       {
-        title: 'Verify Review Statuses',
+        title: 'Verify review statuses',
         description: 'Look for "Verified Customer" labels on reviews to confirm the reviewer completed a transaction.',
       },
       {
-        title: 'Store Operating Hours',
+        title: 'Store operating hours',
         description: 'Check operating schedules to ensure businesses are open. Red/green markers show real-time opening status.',
       },
     ],
   },
   {
     id: 'tut-9',
-    title: 'Unlocking the Community Expert Badge',
+    title: 'Unlocking the community expert badge',
     summary: 'An advanced guide for writers and contributors outlining the exact metrics and moderation standards.',
     categoryId: 'trust-verification',
     readingTimeMinutes: 5,
@@ -229,7 +229,7 @@ export const bundledTutorials: Tutorial[] = [
     imageUrl: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&q=80',
     steps: [
       {
-        title: 'Score Milestone',
+        title: 'Score milestone',
         description: 'Reach 1,000+ points in a single country community category to become eligible.',
       },
       {
@@ -237,14 +237,14 @@ export const bundledTutorials: Tutorial[] = [
         description: 'Submit 5 guides with average rating above 4.5 stars and at least 30 helpful votes.',
       },
       {
-        title: 'Verification Status',
+        title: 'Verification status',
         description: 'Must maintain a verified identity status and have zero active account violations or spam warnings.',
       },
     ],
   },
   {
     id: 'tut-10',
-    title: 'Introduction to Hyperlocal Radius Filters',
+    title: 'Introduction to hyperlocal radius filters',
     summary: 'A simple explanation of how to adjust your proximity diameter to see more listings.',
     categoryId: 'getting-started',
     readingTimeMinutes: 2,

@@ -310,7 +310,7 @@ export default function HousingDetailScreen() {
 
   const handleCall = () => {
     if (isOwner) {
-      showAlert({ type: 'info', title: 'Your Listing', message: 'This housing listing was posted by you.' });
+      showAlert({ type: 'info', title: 'Your listing', message: 'This housing listing was posted by you.' });
       return;
     }
     if (!listing?.host.contactPhone) {
@@ -328,7 +328,7 @@ export default function HousingDetailScreen() {
 
   const handleEmail = () => {
     if (isOwner) {
-      showAlert({ type: 'info', title: 'Your Listing', message: 'This housing listing was posted by you.' });
+      showAlert({ type: 'info', title: 'Your listing', message: 'This housing listing was posted by you.' });
       return;
     }
     if (!listing?.host.contactEmail) {
@@ -346,7 +346,7 @@ export default function HousingDetailScreen() {
 
   const handleMessage = async () => {
     if (isOwner) {
-      showAlert({ type: 'info', title: 'Your Listing', message: 'This housing listing was posted by you.' });
+      showAlert({ type: 'info', title: 'Your listing', message: 'This housing listing was posted by you.' });
       return;
     }
     if (!listing) return;
@@ -473,7 +473,7 @@ export default function HousingDetailScreen() {
     if (isOwner) {
       showAlert({
         type: 'info',
-        title: 'Your Listing',
+        title: 'Your listing',
         message: 'This housing listing was posted by you, so you cannot book a viewing on it.',
       });
       return;

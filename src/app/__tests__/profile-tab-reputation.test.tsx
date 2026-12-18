@@ -97,10 +97,10 @@ describe('the reputation badge', () => {
   it('draws a known level’s icon, and names the level on it when the label is hidden', () => {
     render(<ReputationBadge level="CommunityExpert" showLabel={false} />);
 
-    expect(screen.queryByText('Community Expert')).toBeNull();
+    expect(screen.queryByText('Community expert')).toBeNull();
     expect(screen.UNSAFE_getByType(Ionicons).props).toMatchObject({
       name: 'star-outline',
-      accessibilityLabel: 'Community Expert',
+      accessibilityLabel: 'Community expert',
     });
   });
 });

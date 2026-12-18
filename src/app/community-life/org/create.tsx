@@ -374,7 +374,7 @@ export default function CreateOrgScreen() {
     <FeatureGate featureName="Organizations">
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
-        name="Register Hub"
+        name="Register hub"
         steps={STEPS}
         // `step` counts from 1 on this screen.
         step={step - 1}

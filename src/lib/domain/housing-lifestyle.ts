@@ -9,15 +9,15 @@ import type { IconName } from '@/components/Icon';
 import { splitLeadingEmoji } from '@/lib/platform/served-icon';
 
 export const LIFESTYLE_OPTIONS: { label: string; icon: IconName; value: string }[] = [
-  { label: 'Student Friendly', icon: 'school-outline', value: 'Student Friendly' },
-  { label: 'Family Friendly', icon: 'happy-outline', value: 'Family Friendly' },
-  { label: 'Women Preferred', icon: 'female-outline', value: 'Women Preferred' },
-  { label: 'Remote Worker Friendly', icon: 'laptop-outline', value: 'Remote Worker Friendly' },
-  { label: 'Quiet Environment', icon: 'moon-outline', value: 'Quiet Environment' },
-  { label: 'Shared Living', icon: 'home-outline', value: 'Shared Living' },
-  { label: 'Non-Smoking Home', icon: 'ban-outline', value: 'Non-Smoking Home' },
-  { label: 'Pet Friendly', icon: 'paw-outline', value: 'Pet Friendly' },
-  { label: 'Parking Available', icon: 'car-outline', value: 'Parking Available' },
+  { label: 'Student friendly', icon: 'school-outline', value: 'Student Friendly' },
+  { label: 'Family friendly', icon: 'happy-outline', value: 'Family Friendly' },
+  { label: 'Women preferred', icon: 'female-outline', value: 'Women Preferred' },
+  { label: 'Remote worker friendly', icon: 'laptop-outline', value: 'Remote Worker Friendly' },
+  { label: 'Quiet environment', icon: 'moon-outline', value: 'Quiet Environment' },
+  { label: 'Shared living', icon: 'home-outline', value: 'Shared Living' },
+  { label: 'Non-smoking home', icon: 'ban-outline', value: 'Non-Smoking Home' },
+  { label: 'Pet friendly', icon: 'paw-outline', value: 'Pet Friendly' },
+  { label: 'Parking available', icon: 'car-outline', value: 'Parking Available' },
 ];
 
 /**

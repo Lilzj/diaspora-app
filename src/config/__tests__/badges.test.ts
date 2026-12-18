@@ -108,10 +108,10 @@ describe('toBadgeItem', () => {
 // the type alone, so the app words it the way Trust's own labels do.
 describe('trustBadgeLabel', () => {
   it('words a Trust badge type the way Trust labels it', () => {
-    expect(trustBadgeLabel('PhoneVerified')).toBe('Phone Verified');
-    expect(trustBadgeLabel('EarlyMember')).toBe('Early Member');
-    expect(trustBadgeLabel('GovernmentIdVerified')).toBe('Government ID Verified');
-    expect(trustBadgeLabel('VerifiedOrganization')).toBe('Verified Organization');
+    expect(trustBadgeLabel('PhoneVerified')).toBe('Phone verified');
+    expect(trustBadgeLabel('EarlyMember')).toBe('Early member');
+    expect(trustBadgeLabel('GovernmentIdVerified')).toBe('Government ID verified');
+    expect(trustBadgeLabel('VerifiedOrganization')).toBe('Verified organization');
   });
 
   it('splits a type it does not know into words rather than print it joined', () => {

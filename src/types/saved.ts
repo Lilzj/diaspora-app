@@ -44,5 +44,5 @@ export const SAVED_COLLECTION_CONFIG: Record<SavedContentType, { label: string; 
   Housing: { label: 'Housing', iconName: 'home-outline', isAvailable: true },
   Marketplace: { label: 'Marketplace', iconName: 'cart-outline', isAvailable: true },
   Event: { label: 'Events', iconName: 'calendar-outline', isAvailable: true },
-  Organization: { label: 'Community Groups', iconName: 'business-outline', isAvailable: true },
+  Organization: { label: 'Community groups', iconName: 'business-outline', isAvailable: true },
 };

@@ -47,6 +47,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Gutter } from '@/components/layout/gutter';
+import { valueWords } from '@/lib/domain/value-words';
 
 export default function OpportunityScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -203,7 +204,7 @@ export default function OpportunityScreen() {
                 className="text-[11px] font-bold ml-1.5 flex-1"
                 numberOfLines={1}
               >
-                {opportunity.organizationName} · {opportunity.cause}
+                {opportunity.organizationName} · {valueWords(opportunity.cause)}
               </Text>
               {opportunity.isVerified ? (
                 <Icon name="checkmark-circle" size="xs" tone="info" accessibilityLabel="Verified organisation" />

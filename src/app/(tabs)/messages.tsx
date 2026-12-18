@@ -139,10 +139,10 @@ export default function MessagesScreen() {
                 });
               });
             } else {
-              showAlert({ type: 'question', title: 'Mute Conversation', message: 'How long?', buttons: [
-                { text: '8 Hours', onPress: () => ConversationHub.mute(conv.conversationId, '8h') },
-                { text: '24 Hours', onPress: () => ConversationHub.mute(conv.conversationId, '24h') },
-                { text: '7 Days', onPress: () => ConversationHub.mute(conv.conversationId, '7d') },
+              showAlert({ type: 'question', title: 'Mute conversation', message: 'How long?', buttons: [
+                { text: '8 hours', onPress: () => ConversationHub.mute(conv.conversationId, '8h') },
+                { text: '24 hours', onPress: () => ConversationHub.mute(conv.conversationId, '24h') },
+                { text: '7 days', onPress: () => ConversationHub.mute(conv.conversationId, '7d') },
                 { text: 'Forever', onPress: () => ConversationHub.mute(conv.conversationId, 'forever') },
                 { text: 'Cancel', style: 'cancel' },
               ] });
@@ -154,7 +154,7 @@ export default function MessagesScreen() {
           onPress: () => ConversationHub.archive(conv.conversationId),
         },
         {
-          text: 'Mark as Read',
+          text: 'Mark as read',
           onPress: () => ConversationHub.markRead(conv.conversationId),
         },
         { text: 'Cancel', style: 'cancel' },

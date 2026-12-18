@@ -35,10 +35,10 @@ interface MessageAction {
 
 const actions: MessageAction[] = [
   { key: 'reply', label: 'Reply', icon: 'arrow-undo-outline', alwaysShow: true, danger: false },
-  { key: 'copy', label: 'Copy Text', icon: 'copy-outline', alwaysShow: true, danger: false },
-  { key: 'edit', label: 'Edit Message', icon: 'pencil-outline', senderOnly: true, danger: false },
-  { key: 'delete', label: 'Delete Message', icon: 'trash-outline', senderOnly: true, danger: true },
-  { key: 'report', label: 'Report Message', icon: 'flag-outline', receiverOnly: true, danger: true },
+  { key: 'copy', label: 'Copy text', icon: 'copy-outline', alwaysShow: true, danger: false },
+  { key: 'edit', label: 'Edit message', icon: 'pencil-outline', senderOnly: true, danger: false },
+  { key: 'delete', label: 'Delete message', icon: 'trash-outline', senderOnly: true, danger: true },
+  { key: 'report', label: 'Report message', icon: 'flag-outline', receiverOnly: true, danger: true },
 ];
 
 export function MessageActionSheet({

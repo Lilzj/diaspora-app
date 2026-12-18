@@ -26,7 +26,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { Share, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
@@ -42,7 +41,6 @@ import {
   PrimaryButton,
   ProgressBar,
   SecondaryButton,
-  Section,
   SimulatedFigure,
   VerifiedFigure,
   readableDate,
@@ -67,6 +65,7 @@ import { bucketProgress, moneyProps, trackCommunityEvent } from '@/lib/platform/
 import type { CampaignSupporter } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
 import { formatMoney } from '@/lib/domain/money';
+import { valueWords } from '@/lib/domain/value-words';
 
 type Tab = 'story' | 'updates' | 'supporters' | 'transparency';
 
@@ -534,7 +533,7 @@ export default function CampaignScreen() {
               </Text>
 
               <Card style={{ marginTop: 20 }}>
-                <DetailRow label="Cause" icon="pricetag-outline" value={campaign.category} />
+                <DetailRow label="Cause" icon="pricetag-outline" value={valueWords(campaign.category)} />
                 <DetailRow label="For" icon="person-outline" value={campaign.beneficiaryName} />
                 <DetailRow label="Organiser" icon="business-outline" value={campaign.organizerName} />
                 {campaign.locationLabel ? (

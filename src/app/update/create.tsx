@@ -169,7 +169,7 @@ const TEMPLATES: {
     expiresHours: 4,
   },
   {
-    label: 'Power Outage',
+    label: 'Power outage',
     icon: 'warning-outline',
     category: 'utilities',
     // Was 'near Atlantic Road' — Brixton. Same reason as above.
@@ -178,7 +178,7 @@ const TEMPLATES: {
     expiresHours: 6,
   },
   {
-    label: 'Visa Queue',
+    label: 'Visa queue',
     icon: 'briefcase-outline',
     category: 'immigration',
     message: 'Long wait times (>3 hours) reported today at the local immigration centre for visa documentation processing.',
@@ -186,7 +186,7 @@ const TEMPLATES: {
     expiresHours: 8,
   },
   {
-    label: 'Cultural Fair',
+    label: 'Cultural fair',
     icon: 'sparkles-outline',
     category: 'community',
     message: 'Annual diaspora independence celebration fair starting at the community park. Traditional foods and music!',

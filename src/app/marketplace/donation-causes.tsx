@@ -22,7 +22,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
-const SUPPORT_TYPES = ['Monetary', 'Goods / Items', 'Volunteer Service', 'Professional Skills', 'Food & Supplies'];
+const SUPPORT_TYPES = ['Monetary', 'Goods / items', 'Volunteer service', 'Professional skills', 'Food & supplies'];
 
 const ALL_CAUSES = 'all';
 const FILTER_OPTIONS = [
@@ -57,10 +57,10 @@ function iconForCause(cause: DonationCause): IconName {
 /** `ContributionKind` → the five support types this screen has always shown. */
 const KIND_TO_SUPPORT_TYPE: Record<string, string> = {
   Monetary: 'Monetary',
-  Goods: 'Goods / Items',
-  VolunteerService: 'Volunteer Service',
-  ProfessionalSkills: 'Professional Skills',
-  Supplies: 'Food & Supplies',
+  Goods: 'Goods / items',
+  VolunteerService: 'Volunteer service',
+  ProfessionalSkills: 'Professional skills',
+  Supplies: 'Food & supplies',
 };
 
 /** The backend's cause, in the shape this screen already renders. */
@@ -465,7 +465,7 @@ export default function DonationCausesScreen() {
       <ModalScreen
         visible={!!selectedCause}
         onClose={() => setSelectedCause(null)}
-        title="Cause Details"
+        title="Cause details"
       >
         {selectedCause && (
           <>

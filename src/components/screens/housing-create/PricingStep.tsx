@@ -13,8 +13,9 @@ import type {
 } from '@/components/screens/housing-create/useAvailabilityCalendar';
 import type { HousingCatalogue } from '@/components/screens/housing-create/useHousingCatalogue';
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
+import { valueWords } from '@/lib/domain/value-words';
 
-const AVAILABILITY_CHIPS = AVAILABILITY_OPTIONS.map((opt) => ({ value: opt, label: opt }));
+const AVAILABILITY_CHIPS = AVAILABILITY_OPTIONS.map((opt) => ({ value: opt, label: valueWords(opt) }));
 
 interface PricingStepProps {
   calendar: AvailabilityCalendar;
@@ -61,9 +62,9 @@ export function PricingStep({ calendar, catalogue, pricing }: PricingStepProps) 
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3">Amenities Included in Rent</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-6">
         {([
-          { label: 'Bills Included', icon: 'flash-outline', value: billsIncluded, setter: setBillsIncluded },
-          { label: 'Internet Included', icon: 'wifi-outline', value: internetIncluded, setter: setInternetIncluded },
-          { label: 'Parking Included', icon: 'car-outline', value: parkingAvailable, setter: setParkingAvailable },
+          { label: 'Bills included', icon: 'flash-outline', value: billsIncluded, setter: setBillsIncluded },
+          { label: 'Internet included', icon: 'wifi-outline', value: internetIncluded, setter: setInternetIncluded },
+          { label: 'Parking included', icon: 'car-outline', value: parkingAvailable, setter: setParkingAvailable },
         ] as const).map((perk, i) => (
           <Chip
             key={i}

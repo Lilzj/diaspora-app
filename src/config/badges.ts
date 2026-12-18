@@ -85,19 +85,19 @@ const TRUST_BADGE_ICONS: Record<string, IconName> = {
  * and the byline drew "PhoneVerified" (UAT on the emulator, 4 Nov 2026).
  */
 const TRUST_BADGE_NAMES: Record<string, string> = {
-  PhoneVerified: 'Phone Verified',
-  EmailVerified: 'Email Verified',
-  CountryVerified: 'Country Verified',
-  GovernmentIdVerified: 'Government ID Verified',
-  ProfilePhoto: 'Profile Photo',
-  ProviderVerified: 'Provider Verified',
-  TopContributor: 'Top Contributor',
-  VerifiedMember: 'Verified Member',
-  TrustedContributor: 'Trusted Contributor',
-  CommunityGuide: 'Community Guide',
-  VerifiedBusiness: 'Verified Business',
-  VerifiedOrganization: 'Verified Organization',
-  EarlyMember: 'Early Member',
+  PhoneVerified: 'Phone verified',
+  EmailVerified: 'Email verified',
+  CountryVerified: 'Country verified',
+  GovernmentIdVerified: 'Government ID verified',
+  ProfilePhoto: 'Profile photo',
+  ProviderVerified: 'Provider verified',
+  TopContributor: 'Top contributor',
+  VerifiedMember: 'Verified member',
+  TrustedContributor: 'Trusted contributor',
+  CommunityGuide: 'Community guide',
+  VerifiedBusiness: 'Verified business',
+  VerifiedOrganization: 'Verified organization',
+  EarlyMember: 'Early member',
   Moderator: 'Moderator',
 };
 

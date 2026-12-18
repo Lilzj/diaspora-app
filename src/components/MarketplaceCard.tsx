@@ -87,7 +87,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
   const getIntentStyles = () => {
     switch (intent) {
       case 'Selling':
-        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'For Sale' };
+        return { bg: 'bg-surface-muted border border-subtle', text: 'text-content-strong', label: 'For sale' };
       // One name for a buying request, whichever mapper produced it (16 Oct 2026).
       case 'Buying Request':
       case 'Wanted':

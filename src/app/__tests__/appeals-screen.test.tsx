@@ -71,7 +71,7 @@ describe('opened to review a points hold', () => {
   it('opens the form on a points hold, with no reference to type', () => {
     renderScreen();
 
-    expect(screen.getByText('Points Hold')).toBeTruthy();
+    expect(screen.getByText('Points hold')).toBeTruthy();
     expect(screen.queryByTestId('appeal-reference')).toBeNull();
   });
 
@@ -98,7 +98,7 @@ describe('opened plainly', () => {
     renderScreen();
 
     fireEvent.press(screen.getByText('File new appeal'));
-    fireEvent.press(screen.getByText('Points Hold'));
+    fireEvent.press(screen.getByText('Points hold'));
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
     fireEvent.press(screen.getByText('Submit appeal'));
 
@@ -114,7 +114,7 @@ describe('appealing a wallet freeze', () => {
     renderScreen();
 
     fireEvent.press(screen.getByText('File new appeal'));
-    fireEvent.press(screen.getByText('Wallet Frozen'));
+    fireEvent.press(screen.getByText('Wallet frozen'));
 
     expect(screen.queryByTestId('appeal-reference')).toBeNull();
     expect(screen.getByText('We will review the freeze on your wallet.')).toBeTruthy();
@@ -141,7 +141,7 @@ describe('appealing a wallet freeze', () => {
     renderScreen();
 
     fireEvent.press(screen.getByText('File new appeal'));
-    fireEvent.press(screen.getByText('Wallet Frozen'));
+    fireEvent.press(screen.getByText('Wallet frozen'));
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
     fireEvent.press(screen.getByText('Submit appeal'));
 

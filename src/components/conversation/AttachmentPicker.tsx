@@ -66,9 +66,9 @@ export function AttachmentPicker({ visible, onClose, onPhotosSelected, onDocumen
       }
     } else if (key === 'document') {
       // Mock document selection — expo-document-picker not installed
-      showAlert({ type: 'info', title: 'Select Document', message: 'Document sharing is available in the full release.', buttons: [{ text: 'OK' }] });
+      showAlert({ type: 'info', title: 'Select document', message: 'Document sharing is available in the full release.', buttons: [{ text: 'OK' }] });
     } else if (key === 'location') {
-      showAlert({ type: 'info', title: 'Location Sharing', message: 'Location sharing coming soon!' });
+      showAlert({ type: 'info', title: 'Location sharing', message: 'Location sharing coming soon!' });
     }
   };
 

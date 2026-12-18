@@ -9,6 +9,7 @@ import type { ListingIntent, ListingCondition } from '@/types/marketplace';
 import { amountInputText } from '@/lib/platform/discover-filters';
 import type { MarketSheet } from '@/components/screens/discover/useMarketSheet';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+import { valueWords } from '@/lib/domain/value-words';
 
 /**
  * The marketplace filter chips. Typed as their unions rather than cast at the
@@ -34,12 +35,12 @@ const MARKET_CONDITIONS: readonly ListingCondition[] = [
 const INTENT_OPTIONS: FilterOption<ListingIntent>[] = MARKET_INTENTS.map((intent) => ({
   value: intent,
   // The create form's word for it (16 Oct 2026).
-  label: intent === 'Wanted' ? 'Buying request' : intent,
+  label: intent === 'Wanted' ? 'Buying request' : valueWords(intent),
 }));
 
 const CONDITION_OPTIONS: FilterOption<ListingCondition>[] = MARKET_CONDITIONS.map((cond) => ({
   value: cond,
-  label: cond,
+  label: valueWords(cond),
 }));
 
 interface MarketplaceFiltersProps {
@@ -120,9 +121,9 @@ export function MarketplaceFilters({ marketSheet, search }: MarketplaceFiltersPr
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Delivery & Verification</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-5">
         {([
-          { label: 'Delivery Available', icon: 'cube-outline', value: filterDeliveryAvailable, setter: setFilterDeliveryAvailable },
-          { label: 'Pickup Only', icon: 'storefront-outline', value: filterPickupOnly, setter: setFilterPickupOnly },
-          { label: 'Verified Sellers Only', icon: 'shield-checkmark-outline', value: filterVerifiedSeller, setter: setFilterVerifiedSeller },
+          { label: 'Delivery available', icon: 'cube-outline', value: filterDeliveryAvailable, setter: setFilterDeliveryAvailable },
+          { label: 'Pickup only', icon: 'storefront-outline', value: filterPickupOnly, setter: setFilterPickupOnly },
+          { label: 'Verified sellers only', icon: 'shield-checkmark-outline', value: filterVerifiedSeller, setter: setFilterVerifiedSeller },
         ] as const).map((perk, i) => (
           <Chip
             key={i}

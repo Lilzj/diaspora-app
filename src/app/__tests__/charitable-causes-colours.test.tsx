@@ -108,7 +108,7 @@ describe('Charitable Causes', () => {
 
     // Both causes take goods. A filter chip writes the same words, in its own
     // secondary ink, so the two labels are the muted ones.
-    const labels = screen.getAllByText('Goods / Items').map((label) => String(label.props.className));
+    const labels = screen.getAllByText('Goods / items').map((label) => String(label.props.className));
     expect(labels.filter((classes) => classes.includes('text-content-muted'))).toHaveLength(2);
     expect(labels.join(' ')).not.toMatch(/\btext-primary-\d+/);
   });

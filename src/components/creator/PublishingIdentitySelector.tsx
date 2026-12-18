@@ -106,7 +106,7 @@ export const PublishingIdentitySelector: React.FC = () => {
       <Sheet
         visible={isSelectorOpen}
         onClose={() => setIsSelectorOpen(false)}
-        title="Switch Publishing Identity"
+        title="Switch publishing identity"
         subtitle="Select which profile or organization to publish content as"
         height="70%"
         scrollable={false}

@@ -113,13 +113,13 @@ interface GuideDraftData {
 // No Country step since 14 Oct 2026: a guide is filed under the country the
 // member lives in. The step offered residence and origin both, and a member
 // in Mauritius was asked to choose between two countries for no reason.
-const steps = ['Category', 'Basics', 'Write Content', 'Review & Preview'];
+const steps = ['Category', 'Basics', 'Write content', 'Review & preview'];
 
 /** The callouts the live preview draws: the marker each is written with, its icon and colours, and its label. */
 const PREVIEW_CALLOUTS: { tag: string; icon: IconName; tone: 'success' | 'error' | 'info'; border: string; text: string; label: string }[] = [
   { tag: 'TIP', icon: 'bulb-outline', tone: 'success', border: 'border-success-default', text: 'text-success-default', label: 'Pro-Tip' },
-  { tag: 'WARNING', icon: 'warning-outline', tone: 'error', border: 'border-error-default', text: 'text-error-default', label: 'Important Warning' },
-  { tag: 'CALLOUT', icon: 'information-circle-outline', tone: 'info', border: 'border-info-default', text: 'text-info-default', label: 'Notice Info' },
+  { tag: 'WARNING', icon: 'warning-outline', tone: 'error', border: 'border-error-default', text: 'text-error-default', label: 'Important warning' },
+  { tag: 'CALLOUT', icon: 'information-circle-outline', tone: 'info', border: 'border-info-default', text: 'text-info-default', label: 'Notice info' },
 ];
 
 export default function CreateGuideScreen() {
@@ -438,9 +438,9 @@ export default function CreateGuideScreen() {
     if (coverImage) {
       const fraudCheck = TrustEngine.detectImageReuse(coverImage);
       if (fraudCheck.fraudTriggered) {
-        showAlert({ type: 'info', title: 'Security Exception Triggered', message: 'Spam detection flagged duplicate cover photo uploads. Please choose a unique community photo to publish.', buttons: [
+        showAlert({ type: 'info', title: 'Security exception triggered', message: 'Spam detection flagged duplicate cover photo uploads. Please choose a unique community photo to publish.', buttons: [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'View Guidelines', onPress: () => router.push('/profile/community-guidelines') }
+            { text: 'View guidelines', onPress: () => router.push('/profile/community-guidelines') }
           ] });
         return;
       }
@@ -531,7 +531,7 @@ export default function CreateGuideScreen() {
                 {
                   eventId: `je-firstguide-${guide.guideId}`,
                   type: 'PublishFirstGuide' as const,
-                  label: 'Published First Guide',
+                  label: 'Published first guide',
                   timestamp: new Date().toISOString().split('T')[0],
                   icon: 'book-outline',
                   description: `Wrote and published first blueprint: "${guide.title}"`,
@@ -548,7 +548,7 @@ export default function CreateGuideScreen() {
 
           showAlert({
             type: 'success',
-            title: 'Guide Published',
+            title: 'Guide published',
             message: lostHero
               ? `"${guide.title}" is live. Your cover photo did not attach — you can add it from the guide.`
               : `"${guide.title}" is live and readers can find it now.`,
@@ -623,7 +623,7 @@ export default function CreateGuideScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
-        name="Create Community Guide"
+        name="Create community guide"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}

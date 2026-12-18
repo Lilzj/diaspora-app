@@ -31,21 +31,21 @@ export const WorkspaceFilterBar: React.FC<WorkspaceFilterBarProps> = ({ visible,
   ];
 
   const dateRanges: { key: WorkspaceFilters['dateRange']; label: string }[] = [
-    { key: 'all', label: 'All Time' },
+    { key: 'all', label: 'All time' },
     { key: 'today', label: 'Today' },
-    { key: 'week', label: 'This Week' },
-    { key: 'month', label: 'This Month' },
-    { key: 'last_month', label: 'Last Month' },
+    { key: 'week', label: 'This week' },
+    { key: 'month', label: 'This month' },
+    { key: 'last_month', label: 'Last month' },
   ];
 
   const sortOptions: { key: WorkspaceFilters['sortOption']; label: string }[] = [
-    { key: 'newest', label: 'Newest First' },
-    { key: 'oldest', label: 'Oldest First' },
-    { key: 'most_viewed', label: 'Most Viewed' },
-    { key: 'most_saved', label: 'Most Saved' },
-    { key: 'most_commented', label: 'Most Commented' },
-    { key: 'most_messages', label: 'Most Messages' },
-    { key: 'recently_updated', label: 'Recently Updated' },
+    { key: 'newest', label: 'Newest first' },
+    { key: 'oldest', label: 'Oldest first' },
+    { key: 'most_viewed', label: 'Most viewed' },
+    { key: 'most_saved', label: 'Most saved' },
+    { key: 'most_commented', label: 'Most commented' },
+    { key: 'most_messages', label: 'Most messages' },
+    { key: 'recently_updated', label: 'Recently updated' },
     { key: 'alphabetical', label: 'Alphabetical' },
   ];
 

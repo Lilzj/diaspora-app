@@ -50,7 +50,7 @@ export function RadiusSlider({ value, onChange }: RadiusSliderProps) {
       <Sheet
         visible={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Select Discovery Radius"
+        title="Select discovery radius"
         height="55%"
         scrollable={false}
         testID="radius-sheet"
