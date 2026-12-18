@@ -26,6 +26,10 @@ export const PROPER_NAMES: { name: string; why: string }[] = [
   { name: 'Google Maps', why: "Google's product" },
   { name: 'FaceID', why: "Apple's name for face unlock" },
   { name: 'WebAuthn', why: 'a web standard' },
+  { name: 'Wallet', why: 'a place in the app (a section of the profile tab)' },
+  { name: 'Grow', why: 'a place in the app (a section of the profile tab)' },
+  { name: 'Analytics', why: 'a place in the app (a section of the profile tab)' },
+  { name: 'Twitter', why: 'the service, beside its new name X' },
 ];
 
 /** True when a word after the first of a sentence is capitalised, proper names aside. */
@@ -36,7 +40,8 @@ export function isTitleCase(text: string): boolean {
     rest = rest.replace(new RegExp(`(?<![A-Za-z])${name}(?![A-Za-z])`, 'g'), 'x');
   }
   let sentenceStart = true;
-  for (const token of rest.match(/[A-Za-z][A-Za-z'’]*|[.!?]/g) ?? []) {
+  // A number is a word: "8 Hours" starts with "8", so "Hours" is a capital mid-sentence.
+  for (const token of rest.match(/[A-Za-z0-9][A-Za-z0-9'’]*|[.!?]/g) ?? []) {
     if (/^[.!?]$/.test(token)) {
       sentenceStart = true;
       continue;
@@ -115,7 +120,8 @@ export function titlesIn(source: string): string[] {
   const code = withoutComments(source);
   return tagsOf(code, TITLED).flatMap((tag) =>
     // A header's subtitle too: "Guided Product Tours" sat under "Explore Diaspora".
-    ['title', 'subtitle'].flatMap((name) => {
+    // And a wizard's `name`, which `WizardProgress` draws: "Create Community Guide".
+    ['title', 'subtitle', 'name'].flatMap((name) => {
       const value = attribute(tag, name);
       return value ? literalsOf(value).filter((text) => !text.trim().endsWith('.')) : [];
     })
@@ -140,8 +146,11 @@ export function propTextsIn(source: string): string[] {
   for (const match of code.matchAll(/<([A-Z]\w*)\b/g)) {
     if (skip.has(match[1])) continue;
     const start = (match.index ?? 0) + match[0].length;
-    const end = code.indexOf('>', start);
-    const tag = code.slice(start, end < 0 ? start + 2000 : end);
+    // The tag ends at its first `>` that is not an arrow's: `onClose={() => …}`
+    // ended it early and hid every prop after it ("Filter by Country", 18 Dec).
+    const rest = code.slice(start, start + 2000);
+    const close = /[^=]>/.exec(rest);
+    const tag = close ? rest.slice(0, close.index + 1) : rest;
     for (const name of WORD_PROPS) {
       const value = new RegExp(`\\b${name}="([^"]+)"`).exec(tag);
       if (!value) continue;
@@ -224,8 +233,49 @@ export function capitalisedActionsIn(source: string): string[] {
 export function declaredWordsIn(source: string): string[] {
   const code = withoutComments(source);
   const found = [...code.matchAll(/\{\s*label:\s*'([^']+)',\s*ok:/g)].map((match) => match[1]);
-  for (const steps of code.matchAll(/const STEPS\s*=\s*\[([^\]]+)\]/g)) {
+  // `const steps` too: the listing, guide and business wizards name theirs in lower case.
+  for (const steps of code.matchAll(/const (?:STEPS|steps)\s*=\s*\[([^\]]+)\]/g)) {
     for (const step of steps[1].matchAll(/'([^']+)'/g)) found.push(step[1]);
   }
   return found;
+}
+
+/** A data list's word, under a key whose words a member reads. */
+const LIST_WORD = /\b(?:label|title|text|subtitle|heading)\s*:\s*(?:'([^'\n]+)'|"([^"\n]+)")/g;
+/** Both arms of one written as a choice: `label: pinned ? 'Unpin Conversation' : 'Pin Conversation'`. */
+const LIST_CHOICE = /\b(?:label|title|text|subtitle|heading)\s*:\s*[^'"\n?,]+\?\s*'([^'\n]+)'\s*:\s*'([^'\n]+)'/g;
+
+/**
+ * Words written in a data list rather than drawn in JSX: a dialog's title and
+ * its buttons (`showAlert({ title: 'Your Listing', buttons: [{ text: 'Mark as
+ * Read' }] })`), a chip's or a sort's `{ label: … }`, a card's `{ title: … }`.
+ * They reach the member like any other word, but no reader above looked at
+ * them: 171 were in Title Case on 18 Dec 2026. 2 to 7 words with no full stop,
+ * as for the other short words.
+ */
+export function listWordsIn(source: string): string[] {
+  const code = withoutComments(source);
+  const texts = [
+    ...[...code.matchAll(LIST_WORD)].map((match) => match[1] ?? match[2]),
+    ...[...code.matchAll(LIST_CHOICE)].flatMap((match) => [match[1], match[2]]),
+  ];
+  return texts.filter((text) => {
+    const words = text.split(/\s+/).filter(Boolean);
+    return words.length >= 2 && words.length <= 7 && !text.trim().endsWith('.');
+  });
+}
+
+/** A map from a code to the words for it: `const X: Record<…, string> = { … }`. */
+const LABEL_MAP = /\bconst \w+\s*:\s*(?:Readonly<)?Record<[^=>]+,\s*string>>?\s*=\s*\{([^}]*)\}/g;
+
+/**
+ * The words of each label map: a badge's name for its code, a level's, a fixed
+ * value's ("Community Expert" for `CommunityExpert`, "Like new" for 'Like New').
+ * Only maps to `string`: one typed to a domain union holds values, not words.
+ */
+export function labelMapWordsIn(source: string): string[] {
+  const code = withoutComments(source);
+  return [...code.matchAll(LABEL_MAP)].flatMap((map) =>
+    [...map[1].matchAll(/:\s*'([^'\n]+)'/g)].map((value) => value[1])
+  );
 }

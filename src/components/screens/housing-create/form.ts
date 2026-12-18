@@ -4,13 +4,13 @@
 import type { IconName } from '@/components/Icon';
 
 export const steps = [
-  'Listing & Property Type',
-  'Property Details',
-  'Location & Landmark',
-  'Pricing & Lease',
-  'Contact Channels',
-  'Gallery Photos',
-  'Preview & Publish'
+  'Listing & property type',
+  'Property details',
+  'Location & landmark',
+  'Pricing & lease',
+  'Contact channels',
+  'Gallery photos',
+  'Preview & publish'
 ];
 
 /**

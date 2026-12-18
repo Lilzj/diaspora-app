@@ -44,7 +44,7 @@ export function DiscoverFilterSheet({
     <Sheet
       visible={isFilterModalOpen}
       onClose={() => setIsFilterModalOpen(false)}
-      title="Filters & Sort"
+      title="Filters & sort"
       testID="discover-filter-sheet"
     >
           <View>

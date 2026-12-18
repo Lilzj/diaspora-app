@@ -45,6 +45,7 @@ import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/commun
 import { moneyProps, trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import { Gutter } from '@/components/layout/gutter';
+import { valueWords } from '@/lib/domain/value-words';
 
 export default function MembershipProgrammeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -179,7 +180,7 @@ export default function MembershipProgrammeScreen() {
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold mt-0.5"
                 >
-                  {programme.category}
+                  {valueWords(programme.category)}
                   {programme.location ? ` · ${programme.location.areaName}, ${programme.location.cityName}` : ''}
                 </Text>
               </View>

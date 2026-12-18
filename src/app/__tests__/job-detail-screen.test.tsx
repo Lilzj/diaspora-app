@@ -201,7 +201,7 @@ describe('a candidate reading the walkthrough job', () => {
     await confirm.press('Apply now');
 
     expect(mockApply).toHaveBeenCalledTimes(1);
-    expect(lastAlert().title).toBe('Application Sent');
+    expect(lastAlert().title).toBe('Application sent');
     expect(lastAlert().message).toContain('Walkthrough Test Employer');
   });
 

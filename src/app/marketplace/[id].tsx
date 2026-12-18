@@ -8,13 +8,12 @@ import {
   isPurchasable,
 } from '@/lib/api/marketplace-wire';
 import { fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
-import { marketplaceMediaIds, type MarketplaceListing } from '@/types/marketplace';
+import { marketplaceMediaIds, type MarketplaceListing, type SellerRating } from '@/types/marketplace';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSignedPhotos } from '@/hooks/media';
-import type { SellerRating } from '@/types/marketplace';
 import { useSavedStore } from '@/store/saved';
 import { CommunityTrustBadge } from '@/components/CommunityTrustBadge';
 import { ReportModal } from '@/components/ReportModal';
@@ -59,6 +58,7 @@ import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
+import { valueWords } from '@/lib/domain/value-words';
 
 export default function ListingDetailScreen() {
   const { showAlert } = useNotification();
@@ -523,7 +523,7 @@ export default function ListingDetailScreen() {
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row justify-between items-center mb-2 flex-wrap gap-2">
             <Card variant="inset" padding="none" className="px-3 py-1">
-              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{listing.intent}</Text>
+              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{valueWords(listing.intent)}</Text>
               {/* A donated item says where it goes (16 Oct 2026). */}
               {(listing as { donationCauseTitle?: string | null }).donationCauseTitle ? (
                 <Text className="text-xs font-semibold text-content-secondary mt-1">

@@ -93,7 +93,7 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
     <Dialog
       visible={calendarVisible}
       onClose={() => setCalendarVisible(false)}
-      title="Availability Date"
+      title="Availability date"
       testID="availability-calendar-dialog"
     >
       {/* Header row */}

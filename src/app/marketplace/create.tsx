@@ -62,18 +62,18 @@ const INTENTS = [
 ] as const;
 
 const CONDITIONS = [
-  { label: 'New', desc: 'Brand new, never opened, in original packaging' },
-  { label: 'Like New', desc: 'Looks and functions like new, minimal or no signs of wear' },
-  { label: 'Very Good', desc: 'Minor cosmetic wear, fully operational and clean' },
-  { label: 'Good', desc: 'Some wear and tear, but works perfectly' },
-  { label: 'Fair', desc: 'Visible wear, scratches or issues, but still usable' },
+  { value: 'New', label: 'New', desc: 'Brand new, never opened, in original packaging' },
+  { value: 'Like New', label: 'Like new', desc: 'Looks and functions like new, minimal or no signs of wear' },
+  { value: 'Very Good', label: 'Very good', desc: 'Minor cosmetic wear, fully operational and clean' },
+  { value: 'Good', label: 'Good', desc: 'Some wear and tear, but works perfectly' },
+  { value: 'Fair', label: 'Fair', desc: 'Visible wear, scratches or issues, but still usable' },
 ] as const;
 
 /** What a listing is for: the five offered above, and `Wanted`, which this screen still handles. */
 type ListingIntent = 'Selling' | 'Buying Request' | 'Giving Away' | 'Exchange / Swap' | 'Wanted' | 'Donation';
 
-/** One of the conditions above, as the wizard shows it. */
-type ConditionLabel = (typeof CONDITIONS)[number]['label'];
+/** One of the conditions above: its value, as compared, saved in a draft and sent. */
+type ConditionLabel = (typeof CONDITIONS)[number]['value'];
 
 /**
  * A marketplace draft as this wizard writes it. The fields read with a fallback
@@ -499,7 +499,7 @@ export default function CreateListingScreen() {
         ? `Category — ${catObj.name}.`
         : 'Category — not chosen.'
     );
-    lines.push(`Condition — ${condition}.`);
+    lines.push(`Condition — ${CONDITIONS.find((c) => c.value === condition)?.label ?? condition}.`);
     lines.push(
       description.trim().length >= 60
         ? `Description — ${description.trim().length} characters.`
@@ -699,11 +699,11 @@ export default function CreateListingScreen() {
       if (outcome.kind === 'published') {
         showAlert({
           type: 'success',
-          title: 'Listing Published',
+          title: 'Listing published',
           message: 'Your item is now visible on the Diaspora Marketplace.',
           buttons: [
             {
-              text: 'Browse Marketplace',
+              text: 'Browse marketplace',
               onPress: () => {
                 router.replace({ pathname: '/(tabs)/discover', params: { tab: 'Marketplace' } });
               },
@@ -787,7 +787,7 @@ export default function CreateListingScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
-        name="Post Marketplace Listing"
+        name="Post marketplace listing"
         steps={steps}
         step={currentStep}
         showBack={currentStep > 0}
@@ -934,11 +934,11 @@ export default function CreateListingScreen() {
               </Text>
               {CONDITIONS.map((cond) => (
                 <ChoiceCard
-                  key={cond.label}
+                  key={cond.value}
                   title={cond.label}
                   description={cond.desc}
-                  selected={condition === cond.label}
-                  onPress={() => setCondition(cond.label)}
+                  selected={condition === cond.value}
+                  onPress={() => setCondition(cond.value)}
                   className="mb-3"
                 />
               ))}
@@ -1206,11 +1206,11 @@ export default function CreateListingScreen() {
                 <View className="mt-4">
                   <View className="flex-row justify-between items-center mb-1">
                     <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">
-                      {selectedCategoryObj?.name || 'Other'} · {intent}
+                      {selectedCategoryObj?.name || 'Other'} · {INTENTS.find((i) => i.value === intent)?.label ?? intent}
                     </Text>
-                    <StatusPill tone="neutral" label={condition} size="sm" />
+                    <StatusPill tone="neutral" label={CONDITIONS.find((c) => c.value === condition)?.label ?? condition} size="sm" />
                   </View>
-                  <Text className="text-lg font-bold text-content-primary leading-snug">{title || 'Untitled Item'}</Text>
+                  <Text className="text-lg font-bold text-content-primary leading-snug">{title || 'Untitled item'}</Text>
                   <View className="flex-row items-center gap-1 mt-1">
                     <Icon name="location-outline" size="xs" tone="muted" />
                     <Text className="text-xs text-content-muted font-semibold flex-shrink">{cityName}{landmark.trim() ? ` · ${landmark.trim()}` : ''}</Text>

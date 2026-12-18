@@ -33,7 +33,7 @@ interface CreateOption {
 const OPTIONS: CreateOption[] = [
   {
     id: 'listing',
-    title: 'Provider Listing',
+    title: 'Provider listing',
     desc: 'Add a new business, professional, or service.',
     value: 'Supports diaspora-owned shops and helps the community discover trusted service providers.',
     badge: 'DIRECTORY',
@@ -42,7 +42,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'guide',
-    title: 'Community Guide',
+    title: 'Community guide',
     desc: 'Share your knowledge in a long-form article.',
     value: 'Helps newcomers settle in seamlessly with visa, housing, transit, and local culture guides.',
     badge: 'EVERGREEN',
@@ -51,7 +51,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'update',
-    title: 'Community Update',
+    title: 'Community update',
     desc: 'Post a quick, time-sensitive warning or alert.',
     value: 'Keeps the neighborhood safe and informed on traffic, police checkpoints, or price changes.',
     badge: 'REAL-TIME',
@@ -60,7 +60,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'job',
-    title: 'Jobs & Opportunities',
+    title: 'Jobs & opportunities',
     desc: 'Post an employment option, temporary gig, or shift.',
     value: 'Helps community members discover nearby work, gigs, and opportunities to support themselves.',
     badge: 'WORK & GIGS',
@@ -69,7 +69,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'housing',
-    title: 'Homes & Housing',
+    title: 'Homes & housing',
     desc: 'List an apartment, studio, shared room, or roommate search.',
     value: 'Helps newcomers and community members find safe, trusted accommodation near key spots.',
     badge: 'ACCOMMODATION',
@@ -78,7 +78,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'marketplace',
-    title: 'Buy & Sell',
+    title: 'Buy & sell',
     desc: 'Sell, swap, wanted request, or give away items locally.',
     value: 'Enables members to exchange goods safely, support local commerce, and reduce waste.',
     badge: 'MARKETPLACE',
@@ -87,7 +87,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'community-event',
-    title: 'Community Event',
+    title: 'Community event',
     desc: 'Publish local events, cultural festivals, or conferences.',
     value: 'Brings community members together for shared cultural and networking experiences.',
     badge: 'SOCIAL & LIFE',
@@ -96,7 +96,7 @@ const OPTIONS: CreateOption[] = [
   },
   {
     id: 'community-org',
-    title: 'Community Organization Hub',
+    title: 'Community organization hub',
     desc: 'Register a church, mosque, professional or student union.',
     value: 'Gives your organization a real presence, lets members follow updates, and links local guides.',
     badge: 'COMMUNITY HUB',

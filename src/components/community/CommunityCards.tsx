@@ -50,6 +50,7 @@ import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
 import { formatMoney } from '@/lib/domain/money';
+import { valueWords } from '@/lib/domain/value-words';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
 
@@ -89,7 +90,7 @@ export function MembershipProgrammeCard({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${programme.organizationName}. ${programme.category}. ${priceLabel}. ${programme.memberCount} members. Your status: ${state.label}.`}
+      accessibilityLabel={`${programme.organizationName}. ${valueWords(programme.category)}. ${priceLabel}. ${programme.memberCount} members. Your status: ${state.label}.`}
       accessibilityHint="Opens the membership details"
     >
       <View className="flex-row">
@@ -120,7 +121,7 @@ export function MembershipProgrammeCard({
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"
           >
-            {programme.category} · {programme.memberCount.toLocaleString()} members
+            {valueWords(programme.category)} · {programme.memberCount.toLocaleString()} members
           </Text>
 
           <View className="flex-row items-center mt-2">
@@ -611,7 +612,7 @@ export function OpportunityCard({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${opportunity.title}. ${opportunity.cause}, with ${opportunity.organizationName}. ${opportunity.location.areaName}. ${placesLabel}.${
+      accessibilityLabel={`${opportunity.title}. ${valueWords(opportunity.cause)}, with ${opportunity.organizationName}. ${opportunity.location.areaName}. ${placesLabel}.${
         opportunity.myApplicationStatus !== 'NotApplied' ? ` Your application: ${applicationState.label}.` : ''
       }`}
       accessibilityHint="Opens the volunteer opportunity"
@@ -638,7 +639,7 @@ export function OpportunityCard({
             className="text-[11px] font-bold mt-0.5"
             numberOfLines={1}
           >
-            {opportunity.cause} · {opportunity.organizationName}
+            {valueWords(opportunity.cause)} · {opportunity.organizationName}
           </Text>
 
           <View className="flex-row items-center mt-1.5">

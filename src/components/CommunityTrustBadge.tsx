@@ -46,7 +46,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (hasCountryVerification) {
     badges.push({
       id: 'country_verified',
-      label: 'Country Verified',
+      label: 'Country verified',
       icon: 'shield-checkmark-outline',
       iconTone: 'success',
       bgColor: 'bg-surface-muted', // Forest Teal light tint
@@ -61,7 +61,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (profile.reputationLevel === 'CommunityExpert' || profile.reputationLevel === 'CommunityAmbassador') {
     badges.push({
       id: 'community_expert',
-      label: 'Community Expert',
+      label: 'Community expert',
       icon: 'star-outline',
       iconTone: 'secondary',
       bgColor: 'bg-surface-muted',
@@ -71,7 +71,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   } else if (profile.reputationLevel === 'TrustedContributor') {
     badges.push({
       id: 'trusted_contributor',
-      label: 'Trusted Contributor',
+      label: 'Trusted contributor',
       icon: 'ribbon-outline',
       iconTone: 'secondary',
       bgColor: 'bg-surface-muted',
@@ -84,7 +84,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (profile.providerVerified) {
     badges.push({
       id: 'service_provider',
-      label: 'Verified Provider',
+      label: 'Verified provider',
       icon: 'home-outline',
       // The icon keeps its coral, a mark. The words are the secondary text colour: coral
       // words read 2.6:1 on the muted surface in light (RC-7).
@@ -99,7 +99,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (profile.guidesPublished && profile.guidesPublished > 0) {
     badges.push({
       id: 'guide_author',
-      label: 'Guide Author',
+      label: 'Guide author',
       icon: 'book-outline',
       iconTone: 'info',
       bgColor: 'bg-surface-muted',
@@ -113,7 +113,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
     const yrs = profile.yearsOnPlatform;
     badges.push({
       id: 'years_in_community',
-      label: `${yrs} Yr${yrs > 1 ? 's' : ''} in Community`,
+      label: `${yrs} yr${yrs > 1 ? 's' : ''} in community`,
       icon: 'people-outline',
       iconTone: 'secondary',
       bgColor: 'bg-surface-muted',
@@ -126,7 +126,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (profile.responseTime === 'Immediate' || profile.responseTime === 'Fast') {
     badges.push({
       id: 'responds_quickly',
-      label: 'Responds Quickly',
+      label: 'Responds quickly',
       icon: 'chatbubble-outline',
       iconTone: 'success',
       bgColor: 'bg-surface-muted',
@@ -152,7 +152,7 @@ export function CommunityTrustBadge({ profile, limit, size = 'sm' }: CommunityTr
   if (badges.length === 0 && profile.isVerified) {
     badges.push({
       id: 'verified_general',
-      label: 'Verified Member',
+      label: 'Verified member',
       icon: 'checkmark-circle',
       iconTone: 'tertiary',
       bgColor: 'bg-surface-background',

@@ -151,10 +151,10 @@ export const REPUTATION_LEVEL_THRESHOLDS: Record<ReputationLevel, number> = {
 
 export const REPUTATION_LEVEL_LABELS: Record<ReputationLevel, string> = {
   Member: 'Member',
-  VerifiedResident: 'Verified Resident',
-  TrustedContributor: 'Trusted Contributor',
-  CommunityExpert: 'Community Expert',
-  CommunityAmbassador: 'Community Ambassador',
+  VerifiedResident: 'Verified resident',
+  TrustedContributor: 'Trusted contributor',
+  CommunityExpert: 'Community expert',
+  CommunityAmbassador: 'Community ambassador',
 };
 
 /** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */

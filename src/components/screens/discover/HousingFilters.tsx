@@ -10,6 +10,7 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { amountInputText } from '@/lib/platform/discover-filters';
 import type { HousingSheet } from '@/components/screens/discover/useHousingSheet';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+import { valueWords } from '@/lib/domain/value-words';
 
 /** At least this many. Tapping the chosen one again clears it. */
 const BEDROOM_SEGMENTS = [1, 2, 3, 4].map((num) => ({ value: String(num), label: `${num}+` }));
@@ -17,7 +18,7 @@ const BATHROOM_SEGMENTS = [1, 2, 3].map((num) => ({ value: String(num), label: `
 
 const FURNISHED_OPTIONS = ['All', 'Furnished', 'Unfurnished', 'Partially Furnished'].map((opt) => ({
   value: opt,
-  label: opt,
+  label: valueWords(opt),
 }));
 
 interface HousingFiltersProps {
@@ -109,9 +110,9 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
       <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-2.5">Features & Perks</Text>
       <View className="flex-row flex-wrap gap-2.5 mb-5">
         {([
-          { label: 'Bills Included', icon: 'flash-outline', value: filterBillsIncluded, setter: setFilterBillsIncluded },
-          { label: 'Internet Included', icon: 'wifi-outline', value: filterInternetIncluded, setter: setFilterInternetIncluded },
-          { label: 'Parking Available', icon: 'car-outline', value: filterParkingAvailable, setter: setFilterParkingAvailable },
+          { label: 'Bills included', icon: 'flash-outline', value: filterBillsIncluded, setter: setFilterBillsIncluded },
+          { label: 'Internet included', icon: 'wifi-outline', value: filterInternetIncluded, setter: setFilterInternetIncluded },
+          { label: 'Parking available', icon: 'car-outline', value: filterParkingAvailable, setter: setFilterParkingAvailable },
         ] as const).map((perk, i) => (
           <Chip
             key={i}
@@ -132,10 +133,10 @@ export function HousingFilters({ housingSheet, search }: HousingFiltersProps) {
           // Only what `SearchHousingRequest` can filter on. "Women preferred",
           // "remote worker friendly", "quiet" and "non-smoking" have no field
           // anywhere, and parking has its own toggle above.
-          { label: 'Student Friendly', icon: 'school-outline', val: 'Student Friendly' },
-          { label: 'Family Friendly', icon: 'happy-outline', val: 'Family Friendly' },
-          { label: 'Shared Living', icon: 'home-outline', val: 'Shared Living' },
-          { label: 'Pet Friendly', icon: 'paw-outline', val: 'Pet Friendly' },
+          { label: 'Student friendly', icon: 'school-outline', val: 'Student Friendly' },
+          { label: 'Family friendly', icon: 'happy-outline', val: 'Family Friendly' },
+          { label: 'Shared living', icon: 'home-outline', val: 'Shared Living' },
+          { label: 'Pet friendly', icon: 'paw-outline', val: 'Pet Friendly' },
         ] as const).map((pref) => {
           const active = !!selectedLifestyleMatches[pref.val];
           return (

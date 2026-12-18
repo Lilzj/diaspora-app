@@ -11,9 +11,9 @@ const CONFIG: Record<QualityLabel, { color: string; bg: string; dots: number }> 
 
 const LABEL_TEXT: Record<QualityLabel, string> = {
   Excellent: 'Excellent',
-  VeryGood: 'Very Good',
+  VeryGood: 'Very good',
   Good: 'Good',
-  NeedsUpdate: 'Needs Update',
+  NeedsUpdate: 'Needs update',
 };
 
 interface GuideQualityBadgeProps {

@@ -261,7 +261,7 @@ export default function ConversationScreen() {
 
   const handleDelete = useCallback(() => {
     if (!selectedMessage) return;
-    showAlert({ type: 'warning', title: 'Delete Message', message: 'This message will be deleted for everyone.', buttons: [
+    showAlert({ type: 'warning', title: 'Delete message', message: 'This message will be deleted for everyone.', buttons: [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -392,14 +392,14 @@ export default function ConversationScreen() {
         <Sheet
           visible={optionsSheetVisible}
           onClose={() => setOptionsSheetVisible(false)}
-          title="Conversation Options"
+          title="Conversation options"
           testID="conversation-options-sheet"
         >
           {/* Options */}
           {([
             {
               icon: 'pin-outline',
-              label: conversation?.isPinned ? 'Unpin Conversation' : 'Pin Conversation',
+              label: conversation?.isPinned ? 'Unpin conversation' : 'Pin conversation',
               onPress: async () => {
                 setOptionsSheetVisible(false);
                 if (conversation?.isPinned) {
@@ -412,7 +412,7 @@ export default function ConversationScreen() {
             },
             {
               icon: conversation?.isMuted ? 'notifications-outline' : 'notifications-off-outline',
-              label: conversation?.isMuted ? 'Unmute Notifications' : 'Mute for 24 Hours',
+              label: conversation?.isMuted ? 'Unmute notifications' : 'Mute for 24 hours',
               onPress: async () => {
                 setOptionsSheetVisible(false);
                 if (conversation?.isMuted) {
@@ -424,7 +424,7 @@ export default function ConversationScreen() {
             },
             {
               icon: 'archive-outline',
-              label: conversation?.isArchived ? 'Unarchive' : 'Archive Conversation',
+              label: conversation?.isArchived ? 'Unarchive' : 'Archive conversation',
               onPress: async () => {
                 setOptionsSheetVisible(false);
                 if (conversation?.isArchived) {
@@ -436,7 +436,7 @@ export default function ConversationScreen() {
             },
             {
               icon: 'checkmark',
-              label: 'Mark as Read',
+              label: 'Mark as read',
               onPress: async () => {
                 setOptionsSheetVisible(false);
                 await ConversationHub.markRead(id);
@@ -469,13 +469,13 @@ export default function ConversationScreen() {
             },
             {
               icon: 'ban-outline',
-              label: 'Block User',
+              label: 'Block user',
               danger: true,
               onPress: () => {
                 setOptionsSheetVisible(false);
                 const other = conversation?.participants.find(p => !p.isCurrentUser);
                 if (!other) return;
-                showAlert({ type: 'warning', title: 'Block User', message: `Block ${other.displayName}? They won't be able to message you.`, buttons: [
+                showAlert({ type: 'warning', title: 'Block user', message: `Block ${other.displayName}? They won't be able to message you.`, buttons: [
                     { text: 'Cancel', style: 'cancel' },
                     {
                       text: 'Block',

@@ -51,6 +51,7 @@ import { useMarketplaceCategories } from '@/hooks/marketplace-categories';
 import { draftCategoryKey, marketplaceCategoryIcon } from '@/lib/domain/marketplace-categories';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { valueWords } from '@/lib/domain/value-words';
 
 const CONDITIONS = ['New', 'Like New', 'Very Good', 'Good', 'Fair'];
 
@@ -288,7 +289,7 @@ export default function SwapCreateScreen() {
               <View className="mb-4">
                 <Text className={labelClass}>Condition</Text>
                 <FilterChips
-                  options={CONDITIONS.map((condition) => ({ value: condition, label: condition }))}
+                  options={CONDITIONS.map((condition) => ({ value: condition, label: valueWords(condition) }))}
                   value={draft.condition}
                   onChange={(condition) => update({ condition })}
                   size="sm"
@@ -406,7 +407,7 @@ export default function SwapCreateScreen() {
                     <Text className="text-[11px] font-bold text-content-tertiary">{category?.name ?? 'No category'}</Text>
                   </Card>
                   <Card variant="inset" padding="none" className="px-2.5 py-1">
-                    <Text className="text-[11px] font-bold text-content-tertiary">{draft.condition}</Text>
+                    <Text className="text-[11px] font-bold text-content-tertiary">{valueWords(draft.condition)}</Text>
                   </Card>
                   <Card variant="inset" padding="none" className="px-2.5 py-1">
                     <Text className="text-[11px] font-bold text-content-tertiary">

@@ -179,8 +179,8 @@ export const ACCOUNT_HEALTH_LABELS: Record<AccountHealth, string> = {
   Good: 'Good',
   Restricted: 'Restricted',
   Suspended: 'Suspended',
-  UnderReview: 'Under Review',
-  'Under Review': 'Under Review',
+  UnderReview: 'Under review',
+  'Under Review': 'Under review',
 };
 
 export interface AccountHealthStatus {

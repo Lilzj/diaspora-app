@@ -65,12 +65,12 @@ const STEPS = ['Document type', 'Document details', 'Upload file', 'Facematch (s
 /** Exactly `DiasporaVerificationHandler.AcceptedDocuments`, minus `Other`. */
 const ACCEPTED_DOCUMENTS: { value: WireVerificationDocumentType; label: string; icon: IconName }[] = [
   { value: 'Passport', label: 'Passport', icon: 'id-card-outline' },
-  { value: 'ResidencePermit', label: 'Residence Permit', icon: 'home-outline' },
-  { value: 'WorkPermit', label: 'Work Permit', icon: 'briefcase-outline' },
-  { value: 'OccupationPermit', label: 'Occupation Permit', icon: 'construct-outline' },
-  { value: 'StudentPermit', label: 'Student Permit', icon: 'school-outline' },
-  { value: 'Visa', label: 'Visa Document', icon: 'document-text-outline' },
-  { value: 'GovernmentImmigrationDocuments', label: 'Immigration Document', icon: 'business-outline' },
+  { value: 'ResidencePermit', label: 'Residence permit', icon: 'home-outline' },
+  { value: 'WorkPermit', label: 'Work permit', icon: 'briefcase-outline' },
+  { value: 'OccupationPermit', label: 'Occupation permit', icon: 'construct-outline' },
+  { value: 'StudentPermit', label: 'Student permit', icon: 'school-outline' },
+  { value: 'Visa', label: 'Visa document', icon: 'document-text-outline' },
+  { value: 'GovernmentImmigrationDocuments', label: 'Immigration document', icon: 'business-outline' },
 ];
 
 /** A country's display name from its ISO code. The state holds codes now. */
@@ -198,7 +198,7 @@ export default function DiasporaVerificationWizard() {
     if (!nationality.trim() || !residenceCountry.trim() || !issueCountry.trim() || !documentNumber.trim()) {
       showToast({
         type: 'error',
-        title: 'Validation Error',
+        title: 'Validation error',
         message: 'Please complete all document metadata fields.',
       });
       return;
@@ -206,7 +206,7 @@ export default function DiasporaVerificationWizard() {
     if (!uploadedDocUri) {
       showToast({
         type: 'error',
-        title: 'Validation Error',
+        title: 'Validation error',
         message: 'Please upload a scan of your immigration document.',
       });
       return;
@@ -267,7 +267,7 @@ export default function DiasporaVerificationWizard() {
 
       showAlert({
         type: 'success',
-        title: 'Verification Submitted',
+        title: 'Verification submitted',
         message: 'Your credentials have been submitted for safety compliance audit. Check back in 24-48 business hours.',
         buttons: [
           {
@@ -281,7 +281,7 @@ export default function DiasporaVerificationWizard() {
       setIsSubmitting(false);
       showToast({
         type: 'error',
-        title: 'Submission Failed',
+        title: 'Submission failed',
         message: submitError ?? 'Failed to submit verification details. Please try again.',
       });
     }
@@ -367,7 +367,7 @@ export default function DiasporaVerificationWizard() {
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-card">
       <WizardHeader
-        name="Diaspora Verification"
+        name="Diaspora verification"
         steps={STEPS}
         step={step}
         onBack={prevStep}
@@ -390,7 +390,7 @@ export default function DiasporaVerificationWizard() {
         {/* Draft Recovery Alert */}
         {draftBannerVisible && step === 0 && (
           <DraftBanner
-            message="We found an incomplete Diaspora Verification form draft."
+            message="We found an incomplete Diaspora verification form draft."
             onRestore={handleRestoreDraft}
             onDiscard={handleDiscardDraft}
           />

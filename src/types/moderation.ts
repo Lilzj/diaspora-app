@@ -94,9 +94,9 @@ export const REPORT_REASON_LABELS: Record<ReportReasonCode, string> = {
   Misinformation: 'Misinformation',
   Spam: 'Spam',
   Harassment: 'Harassment',
-  Inappropriate: 'Inappropriate Content',
-  Outdated: 'Outdated Information',
-  Copyright: 'Copyright Violation',
-  PersonalData: 'Exposes Personal Data',
+  Inappropriate: 'Inappropriate content',
+  Outdated: 'Outdated information',
+  Copyright: 'Copyright violation',
+  PersonalData: 'Exposes personal data',
   Other: 'Other',
 };

@@ -23,7 +23,7 @@ export function OriginCountryFilter({ origin }: OriginCountryFilterProps) {
       </Text>
       <FilterChips
         options={[
-          { value: ALL, label: 'All Countries' },
+          { value: ALL, label: 'All countries' },
           ...availableCountries.map((c) => ({ value: c.code, label: `${c.flag} ${c.name}`.trim() })),
         ]}
         value={selectedCountryCode ?? ALL}

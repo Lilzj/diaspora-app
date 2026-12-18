@@ -257,7 +257,7 @@ export default function ProviderDetailScreen() {
 
   const handleCall = () => {
     if (isOwner) {
-      showAlert({ type: 'info', title: 'Your Listing', message: 'This provider listing was posted by you.' });
+      showAlert({ type: 'info', title: 'Your listing', message: 'This provider listing was posted by you.' });
       return;
     }
     if (!phone) {
@@ -275,7 +275,7 @@ export default function ProviderDetailScreen() {
 
   const handleMessage = async () => {
     if (isOwner) {
-      showAlert({ type: 'info', title: 'Your Listing', message: 'This provider listing was posted by you.' });
+      showAlert({ type: 'info', title: 'Your listing', message: 'This provider listing was posted by you.' });
       return;
     }
 

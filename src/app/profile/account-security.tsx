@@ -98,7 +98,7 @@ export default function AccountSecurityScreen() {
   }, [load]);
 
   const handleRevokeDevice = (sessionId: string, deviceName: string) => {
-    showAlert({ type: 'question', title: 'Terminate Session', message: `Are you sure you want to terminate the active session for ${deviceName}? This device will be forced to log in again.`, buttons: [
+    showAlert({ type: 'question', title: 'Terminate session', message: `Are you sure you want to terminate the active session for ${deviceName}? This device will be forced to log in again.`, buttons: [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Revoke',
@@ -110,7 +110,7 @@ export default function AccountSecurityScreen() {
               // the authority on what is still live, and the whole defect this
               // replaces was a client that decided that for itself.
               await load();
-              showAlert({ type: 'success', title: 'Session Terminated', message: 'That device has been signed out.' });
+              showAlert({ type: 'success', title: 'Session terminated', message: 'That device has been signed out.' });
             } catch {
               showAlert({ type: 'error', title: 'Not revoked', message: 'We could not end that session. It is still active — please try again.' });
             }
@@ -120,10 +120,10 @@ export default function AccountSecurityScreen() {
   };
 
   const handleLogoutAll = () => {
-    showAlert({ type: 'warning', title: 'Revoke All Other Sessions', message: 'This will log out all sessions on other devices except this current device.', buttons: [
+    showAlert({ type: 'warning', title: 'Revoke all other sessions', message: 'This will log out all sessions on other devices except this current device.', buttons: [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Logout Others',
+          text: 'Log out others',
           style: 'destructive',
           onPress: async () => {
             try {

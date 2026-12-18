@@ -259,7 +259,7 @@ export default function JobDetailScreen() {
 
             showAlert({
               type: 'success',
-              title: 'Application Sent',
+              title: 'Application sent',
               message: `Your application went to ${job.employer.displayName}. You can see whether they have opened it under "My applications".`,
               buttons: [
                 { text: 'Done', style: 'cancel' },

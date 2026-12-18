@@ -133,14 +133,14 @@ export const TUTORIAL_GROUP_ORDER: readonly TutorialGroup[] = [
 export const TUTORIAL_GROUP_LABELS: Record<TutorialGroup, string> = {
   discover: 'Discover Diaspora',
   community: 'Community',
-  work: 'Work & Opportunities',
-  living: 'Housing & Marketplace',
+  work: 'Work & opportunities',
+  living: 'Housing & marketplace',
   creators: 'Creators',
-  wallet: 'Wallet & Rewards',
-  grow: 'Grow & Monetization',
+  wallet: 'Wallet & rewards',
+  grow: 'Grow & monetization',
   analytics: 'Analytics',
-  trust: 'Trust & Safety',
-  learning: 'Learning & Academies',
+  trust: 'Trust & safety',
+  learning: 'Learning & academies',
 };
 
 export interface TutorialCategory {

@@ -24,6 +24,7 @@ import type { SavedItems } from '@/components/screens/community-life-events/useS
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter } from '@/components/layout/gutter';
+import { valueWords } from '@/lib/domain/value-words';
 
 const ORG_CATEGORIES: OrgCategory[] = [
   'Churches', 'Mosques', 'Associations', 'Embassies', 'Student Associations',
@@ -33,8 +34,8 @@ const ORG_CATEGORIES: OrgCategory[] = [
 ];
 
 const CATEGORY_OPTIONS: FilterOption<OrgCategory | 'All'>[] = [
-  { value: 'All', label: 'All Organizations' },
-  ...ORG_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+  { value: 'All', label: 'All organizations' },
+  ...ORG_CATEGORIES.map((cat) => ({ value: cat, label: valueWords(cat) })),
 ];
 
 interface DirectoryTabProps {

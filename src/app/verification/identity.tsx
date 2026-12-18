@@ -173,7 +173,7 @@ export default function IdentityVerificationScreen() {
   return (
     <View className="flex-1 bg-surface-card">
       {WIZARD_STEPS.includes(step) ? (
-        <WizardHeader name="Verify Identity" steps={STEP_TITLES} step={WIZARD_STEPS.indexOf(step)} />
+        <WizardHeader name="Verify identity" steps={STEP_TITLES} step={WIZARD_STEPS.indexOf(step)} />
       ) : (
         <ScreenHeader title="Verify identity" showBack={step !== 'analyzing' && step !== 'submitted'} />
       )}
@@ -222,11 +222,11 @@ export default function IdentityVerificationScreen() {
             <ListGroup>
               {([
                 { id: 'Passport', name: 'Passport', icon: 'id-card-outline' },
-                { id: 'DriverLicense', name: 'Driving License', icon: 'id-card-outline' },
-                { id: 'NationalId', name: 'National Identity Card', icon: 'card-outline' },
-                { id: 'WorkPermit', name: 'Work Permit', icon: 'briefcase-outline' },
-                { id: 'ResidencePermit', name: 'Residence Permit', icon: 'home-outline' },
-                { id: 'StudentPermit', name: 'Student Permit', icon: 'school-outline' },
+                { id: 'DriverLicense', name: 'Driving license', icon: 'id-card-outline' },
+                { id: 'NationalId', name: 'National identity card', icon: 'card-outline' },
+                { id: 'WorkPermit', name: 'Work permit', icon: 'briefcase-outline' },
+                { id: 'ResidencePermit', name: 'Residence permit', icon: 'home-outline' },
+                { id: 'StudentPermit', name: 'Student permit', icon: 'school-outline' },
               ] as const).map((item) => (
                 <ListRow key={item.id} icon={item.icon} title={item.name} onPress={() => handleSelectDoc(item.id)} />
               ))}

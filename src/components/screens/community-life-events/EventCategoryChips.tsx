@@ -5,6 +5,7 @@ import React from 'react';
 import { FilterChips, type FilterOption } from '@/components/Chip';
 import type { EventCategory } from '@/types/community-life';
 import type { EventSearch } from '@/components/screens/community-life-events/useEventSearch';
+import { valueWords } from '@/lib/domain/value-words';
 
 const EVENT_CATEGORIES: EventCategory[] = [
   'Wedding', 'Naming Ceremony', 'Birthday', 'Graduation', 'Football Match',
@@ -16,8 +17,8 @@ const EVENT_CATEGORIES: EventCategory[] = [
 ];
 
 const CATEGORY_OPTIONS: FilterOption<EventCategory | 'All'>[] = [
-  { value: 'All', label: 'All Categories' },
-  ...EVENT_CATEGORIES.map((cat) => ({ value: cat, label: cat })),
+  { value: 'All', label: 'All categories' },
+  ...EVENT_CATEGORIES.map((cat) => ({ value: cat, label: valueWords(cat) })),
 ];
 
 interface EventCategoryChipsProps {

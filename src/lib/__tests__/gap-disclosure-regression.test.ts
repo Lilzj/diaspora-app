@@ -491,7 +491,7 @@ describe('the disclosures on screen match the platform', () => {
 
     // Block stays. It is the immediate protection and the report does not
     // replace it — the confirmation says so in as many words.
-    expect(screen).toContain('Block User');
+    expect(screen).toContain('Block user');
 
     const modal = source('components', 'ReportModal.tsx');
     expect(modal).toContain('Reporting does not block them');
@@ -716,7 +716,7 @@ describe('a person is reported for conduct, not for being inaccurate', () => {
 
     const labels = Array.from(screen.matchAll(/label: '([^']+)'/g)).map((m) => m[1]);
     expect(labels).toContain('Report this person');
-    expect(labels).toContain('Block User');
+    expect(labels).toContain('Block user');
     expect(labels).not.toContain('Report or block');
 
     // The message-level flow it used to share is untouched.

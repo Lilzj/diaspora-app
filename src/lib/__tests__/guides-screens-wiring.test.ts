@@ -87,7 +87,7 @@ describe('guide/create.tsx publishes to the server', () => {
     // 14 Oct 2026: the Country step offered residence and origin both. A guide
     // is now filed under the residence country and the step is gone.
     // (15 Sep 2026 before that: not only verified residencies — nobody had one.)
-    expect(CREATE).toContain("const steps = ['Category', 'Basics', 'Write Content', 'Review & Preview'];");
+    expect(CREATE).toContain("const steps = ['Category', 'Basics', 'Write content', 'Review & preview'];");
     expect(CREATE).toContain('setSelectedCountry(residenceCountry)');
     expect(CREATE).not.toContain('standing.isVerified');
     expect(CREATE).toContain('countryCode: selectedCountry');
@@ -100,7 +100,7 @@ describe('guide/create.tsx publishes to the server', () => {
   });
 
   it('announces success only inside the mutation’s onSuccess', () => {
-    const successIndex = CREATE.indexOf("title: 'Guide Published'");
+    const successIndex = CREATE.indexOf("title: 'Guide published'");
     const onSuccessIndex = CREATE.indexOf('onSuccess: ({ guide, warnings })');
     const onErrorIndex = CREATE.indexOf('onError: (error)');
 

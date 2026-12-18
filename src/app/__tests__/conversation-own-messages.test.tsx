@@ -188,12 +188,12 @@ describe('the thread, as Aisha sees it', () => {
   it('offers Edit on her own message and not on David’s', () => {
     const own = renderThread([message('m1', AISHA, 'Is the room still available?', 45)]);
     fireEvent(screen.getByText('Is the room still available?'), 'longPress');
-    expect(screen.queryByText('Edit Message')).toBeTruthy();
+    expect(screen.queryByText('Edit message')).toBeTruthy();
     own.unmount();
 
     renderThread([message('m2', DAVID, 'Yes, it is.', 46)]);
     fireEvent(screen.getByText('Yes, it is.'), 'longPress');
-    expect(screen.queryByText('Edit Message')).toBeNull();
+    expect(screen.queryByText('Edit message')).toBeNull();
   });
 });
 

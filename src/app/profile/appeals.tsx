@@ -43,7 +43,7 @@ import { useScreenGutter } from '@/components/layout/gutter';
 // outcomes — which is why `appealTrackerIndex` in `lib/trust-api.ts` owns the
 // mapping from the six real `AppealStatus` values onto it.
 const workflowSteps = [
-  { status: 'PendingReview', label: 'Pending Review' },
+  { status: 'PendingReview', label: 'Pending review' },
   { status: 'Approved', label: 'Approved' },
   { status: 'Rejected', label: 'Rejected' },
   { status: 'Escalated', label: 'Escalated' },
@@ -121,7 +121,7 @@ export default function AppealsScreen() {
 
       showAlert({
         type: 'success',
-        title: 'Appeal Received',
+        title: 'Appeal received',
         message: 'Your appeal has been received. You can trace its workflow state below.',
         buttons: [
           {
@@ -217,12 +217,12 @@ export default function AppealsScreen() {
             <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
             <FilterChips
               options={[
-                { value: 'Verification' as const, label: 'Residency Verification' },
-                { value: 'Content' as const, label: 'Content Removal' },
+                { value: 'Verification' as const, label: 'Residency verification' },
+                { value: 'Content' as const, label: 'Content removal' },
                 { value: 'Suspension' as const, label: 'Suspension' },
-                { value: 'Publishing' as const, label: 'Publishing Restrict' },
-                { value: 'RewardHold' as const, label: 'Points Hold' },
-                { value: 'Money' as const, label: 'Wallet Frozen' },
+                { value: 'Publishing' as const, label: 'Publishing restriction' },
+                { value: 'RewardHold' as const, label: 'Points hold' },
+                { value: 'Money' as const, label: 'Wallet frozen' },
               ]}
               value={appealType}
               onChange={setAppealType}

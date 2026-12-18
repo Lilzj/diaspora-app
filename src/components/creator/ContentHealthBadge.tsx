@@ -41,7 +41,7 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
       case 'needs_attention':
         return {
           dot: 'warning' as const,
-          label: 'Needs Attention',
+          label: 'Needs attention',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-warning-default',
           badgeText: 'text-warning-default bg-surface-muted',
@@ -49,7 +49,7 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
       case 'expiring_soon':
         return {
           dot: 'warning' as const,
-          label: 'Expiring Soon',
+          label: 'Expiring soon',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-warning-default',
           badgeText: 'text-warning-default bg-surface-muted',
@@ -57,7 +57,7 @@ export const ContentHealthBadge: React.FC<ContentHealthBadgeProps> = ({
       case 'action_required':
         return {
           dot: 'error' as const,
-          label: 'Action Required',
+          label: 'Action required',
           bg: 'bg-surface-muted border-subtle',
           text: 'text-error-default',
           badgeText: 'text-error-default bg-surface-muted',
