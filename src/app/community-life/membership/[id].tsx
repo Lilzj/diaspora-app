@@ -180,7 +180,7 @@ export default function MembershipProgrammeScreen() {
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold mt-0.5"
                 >
-                  {valueWords(programme.category)}
+                  {programme.categoryName ?? valueWords(programme.category)}
                   {programme.location ? ` · ${programme.location.areaName}, ${programme.location.cityName}` : ''}
                 </Text>
               </View>

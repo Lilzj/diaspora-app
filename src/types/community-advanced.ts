@@ -173,6 +173,12 @@ export interface MembershipProgramme {
   organizationName: string;
   organizationLogo?: string | null;
   category: OrgCategory;
+  /**
+   * The organization's type as the server names it ("Place of worship"). The
+   * server sends a type, not one of the client's categories, and churches and
+   * mosques share one, so a card draws this.
+   */
+  categoryName?: string;
   isVerified: boolean;
   visibility: MembershipVisibility;
   /** False when the organization has closed intake entirely. */

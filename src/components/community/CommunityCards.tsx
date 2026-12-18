@@ -90,7 +90,7 @@ export function MembershipProgrammeCard({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${programme.organizationName}. ${valueWords(programme.category)}. ${priceLabel}. ${programme.memberCount} members. Your status: ${state.label}.`}
+      accessibilityLabel={`${programme.organizationName}. ${programme.categoryName ?? valueWords(programme.category)}. ${priceLabel}. ${programme.memberCount} members. Your status: ${state.label}.`}
       accessibilityHint="Opens the membership details"
     >
       <View className="flex-row">
@@ -121,7 +121,7 @@ export function MembershipProgrammeCard({
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold mt-0.5"
           >
-            {valueWords(programme.category)} · {programme.memberCount.toLocaleString()} members
+            {programme.categoryName ?? valueWords(programme.category)} · {programme.memberCount.toLocaleString()} members
           </Text>
 
           <View className="flex-row items-center mt-2">

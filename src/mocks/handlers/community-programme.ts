@@ -96,6 +96,7 @@ import type {
   VolunteerOpportunity,
 } from '@/types/community-advanced';
 import { backed } from '@/types/community-advanced';
+import { toOrganizationTypeKey } from '@/lib/domain/community-life-catalogue';
 
 /** B18's prefix, as `apiClient` addresses it. */
 const ROOT = '/communities';
@@ -421,7 +422,7 @@ function programmeWire(programme: MembershipProgramme) {
     // A B5 asset identifier, never a URL — which is why the client shows a
     // placeholder rather than the fixture's image.
     organizationLogoMediaId: null,
-    category: programme.category,
+    category: toOrganizationTypeKey(programme.category),
     isVerified: programme.isVerified,
     visibility: programme.visibility,
     isOpen: programme.isOpen,
@@ -804,7 +805,7 @@ export function setupCommunityProgrammeMocks(mock: MockAdapter): () => void {
           row.summary.toLowerCase().includes(needle)
       );
     }
-    if (filters.category) rows = rows.filter((row) => row.category === filters.category);
+    if (filters.category) rows = rows.filter((row) => toOrganizationTypeKey(row.category) === filters.category);
     if (filters.countryCode) rows = rows.filter((row) => row.countryCode === filters.countryCode);
     if (filters.priceBand === 'free') {
       rows = rows.filter((row) => row.tiers.some((tier) => !tier.price));
