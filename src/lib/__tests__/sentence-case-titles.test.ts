@@ -12,6 +12,7 @@
  * a conditional).
  */
 import path from 'path';
+import { FEATURE_TOURS, getTourConfig } from '@/config/featureRegistry';
 import { filesUnder, sourceOf } from './support/screen-files';
 import {
   PROPER_NAMES,
@@ -100,6 +101,44 @@ describe('titles are in sentence case', () => {
     expect(
       declaredWordsIn("const STEPS = ['Basic Info', 'Location'] as const; const x = [{ label: 'Event Title', ok: true }];")
     ).toEqual(['Event Title', 'Basic Info', 'Location']);
+  });
+
+  it('has no guided-tour title in Title Case, and calls the Trust Centre by its name', () => {
+    // The tours are a list in `config/featureRegistry.ts`, not a screen, so the
+    // readers above never saw them: on 18 Dec 2026, 29 of 35 were in Title Case
+    // ("Platform Overview Tour", "Verification Statuses") and the Trust Centre's
+    // tour was "Trust & Safety Dashboard". The Explore hub lists the tours and each
+    // step's title heads its coach mark, so the data itself is read here.
+    const tourTitles = FEATURE_TOURS.flatMap((tour) => [
+      { at: tour.id, text: tour.title },
+      ...tour.steps.map((step, index) => ({ at: `${tour.id}, step ${index + 1}`, text: step.title })),
+    ]);
+    expect(tourTitles.length).toBeGreaterThan(30);
+    expect(
+      tourTitles.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.at}: "${entry.text}"`)
+    ).toEqual([]);
+
+    const OLD_NAMES = /Trust (?:&|and) Safety|Trust Center/;
+    const tourWords = FEATURE_TOURS.flatMap((tour) => [
+      tour.title,
+      tour.description,
+      ...tour.steps.flatMap((step) => [step.title, step.description]),
+    ]);
+    expect(tourWords.filter((text) => OLD_NAMES.test(text))).toEqual([]);
+    expect(getTourConfig('trust')?.title).toBe('Trust Centre');
+    expect([isTitleCase('Platform Overview Tour'), isTitleCase('Community Life finder')]).toEqual([true, false]);
+
+    // The tours' own code writes one title of its own: the dialog that stops an
+    // unverified member starting a tour, which said "Verification Required".
+    const codeTitles = sources
+      .filter(({ file }) => file.startsWith('components/explore/') || file.startsWith('app/explore/'))
+      .flatMap(({ file, source }) =>
+        [...withoutComments(source).matchAll(/\btitle:\s*'([^'\n]+)'/g)].map((match) => ({ at: file, text: match[1] }))
+      );
+    expect(codeTitles.length).toBeGreaterThan(0);
+    expect(
+      codeTitles.filter((entry) => isTitleCase(entry.text)).map((entry) => `${entry.at}: "${entry.text}"`)
+    ).toEqual([]);
   });
 
   it('would have caught the titles it replaced', () => {

@@ -145,7 +145,7 @@ describe('the overlay', () => {
   it('draws the Housing tour on the Housing tab, and hides the screen under it from a screen reader', () => {
     showTour({ pathname: '/discover', tab: 'Housing' });
 
-    expect(screen.getByText('Accommodation Listings')).toBeTruthy();
+    expect(screen.getByText('Accommodation listings')).toBeTruthy();
     expect(screen.queryByText('The screen underneath')).toBeNull();
     expect(screen.getByText('The screen underneath', { includeHiddenElements: true })).toBeTruthy();
   });
@@ -153,24 +153,24 @@ describe('the overlay', () => {
   it.each(['Marketplace', 'Guides'])('does not draw it over %s, and leaves that tab readable', (tab) => {
     showTour({ pathname: '/discover', tab });
 
-    expect(screen.queryByText('Accommodation Listings')).toBeNull();
+    expect(screen.queryByText('Accommodation listings')).toBeNull();
     expect(screen.getByText('The screen underneath')).toBeTruthy();
   });
 
   it('does not draw it on another screen, though its steps name no route', () => {
     showTour({ pathname: '/wallet', tab: 'Housing' });
 
-    expect(screen.queryByText('Accommodation Listings')).toBeNull();
+    expect(screen.queryByText('Accommodation listings')).toBeNull();
     expect(screen.getByText('The screen underneath')).toBeTruthy();
   });
 
   it('comes back when the member returns to the tab, at the step they left', () => {
     showTour({ pathname: '/discover', tab: 'Marketplace' });
-    expect(screen.queryByText('Accommodation Listings')).toBeNull();
+    expect(screen.queryByText('Accommodation listings')).toBeNull();
 
     act(() => {
       useExploreStore.setState({ screenTab: { path: '/discover', tab: 'Housing' } });
     });
-    expect(screen.getByText('Accommodation Listings')).toBeTruthy();
+    expect(screen.getByText('Accommodation listings')).toBeTruthy();
   });
 });

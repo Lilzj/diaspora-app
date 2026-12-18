@@ -341,7 +341,7 @@ export const CREATOR_GAPS: Record<string, CreatorGap> = {
     ],
     existingSeams: [
       '`src/app/explore/tutorial/[id].tsx` and `types/explore.ts` already model tutorial content and completion, which is the same shape one level down',
-      '`FEATURE_TOURS` in `config/featureRegistry.ts` includes a `creator` tour titled "Creator Studio Academy" — the entry point exists and leads nowhere',
+      '`FEATURE_TOURS` in `config/featureRegistry.ts` includes a `creator` tour titled "Creator Studio academy" — the entry point exists and leads nowhere',
       '`exploreStorage` already persists per-member content progress locally',
     ],
     whyNotImplementable:

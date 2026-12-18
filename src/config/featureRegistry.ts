@@ -10,7 +10,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'app',
     entryRoute: '/(tabs)',
-    title: 'Platform Overview Tour',
+    title: 'Platform overview tour',
     version: '1.0.0',
     description: 'Learn the primary navigation areas of Diaspora and discover how to build your new life abroad.',
     triggerRule: {
@@ -19,13 +19,13 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'home_tab',
-        title: 'Your Home Dashboard',
+        title: 'Your home dashboard',
         description: 'See hyperlocal announcements, community updates, and country statistics customized for your location.',
         placement: 'top',
       },
       {
         targetKey: 'discover_tab',
-        title: 'Local Directories & Marketplace',
+        title: 'Local directories & marketplace',
         description: 'Find local service providers, job listings, housing options, and a neighborhood buy-and-sell marketplace.',
         placement: 'top',
       },
@@ -43,19 +43,19 @@ export const FEATURE_TOURS: Tour[] = [
       },
       {
         targetKey: 'profile_tab',
-        title: 'My Profile & Status',
+        title: 'My profile & status',
         description: 'View your country verifications, contributor badges, safety history, and reputation scores.',
         placement: 'top',
       },
       {
         targetKey: 'search_button',
-        title: 'Universal Proximity Search',
+        title: 'Universal proximity search',
         description: 'Quickly find jobs, guides, housing, or services within a specific radius of your current location.',
         placement: 'bottom',
       },
       {
         targetKey: 'notification_icon',
-        title: 'Stay Notified',
+        title: 'Stay notified',
         description: 'Get real-time updates regarding your verifications, guide votes, and messages.',
         placement: 'bottom',
       },
@@ -64,7 +64,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'marketplace',
     entryRoute: '/(tabs)/discover?tab=Marketplace',
-    title: 'Marketplace Safety & Deals',
+    title: 'Marketplace safety & deals',
     version: '2.0.0', // Part of version 2.0 release
     description: 'Learn how to buy and sell safely within the hyperlocal Diaspora community.',
     triggerRule: {
@@ -74,19 +74,19 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'discover_results',
-        title: 'Hyperlocal Buy & Sell',
+        title: 'Hyperlocal buy & sell',
         description: 'Browse second-hand items, furniture, and local services listing near you. Sort by proximity.',
         placement: 'center',
       },
       {
         targetKey: 'discover_filters',
-        title: 'Verified Sellers Only',
+        title: 'Verified sellers only',
         description: 'Open the filters to show listings only from members with approved Residency Verification.',
         placement: 'bottom',
       },
       {
         targetKey: 'discover_results',
-        title: 'Item Condition & Intent',
+        title: 'Item condition & intent',
         description: 'Every listing shows whether it is New, Like New or Used, and whether it is for Sale, Rent or Free — so you can tell at a glance before you tap.',
         placement: 'bottom',
       },
@@ -101,7 +101,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'jobs',
     entryRoute: '/(tabs)/discover?tab=Jobs',
-    title: 'Jobs & Local Opportunities',
+    title: 'Jobs & local opportunities',
     version: '1.0.0',
     description: 'Discover relevant job boards, legal listings, and verified employer openings.',
     triggerRule: {
@@ -111,19 +111,19 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'discover_search',
-        title: 'Filter Openings',
+        title: 'Filter openings',
         description: 'Filter listings by full-time, part-time, visa sponsorship, or benefits flags like accommodation.',
         placement: 'bottom',
       },
       {
         targetKey: 'discover_results',
-        title: 'Verified Employers',
+        title: 'Verified employers',
         description: 'Roles from businesses whose identity Diaspora has checked carry a verification mark in the list.',
         placement: 'bottom',
       },
       {
         targetKey: 'discover_results',
-        title: 'Direct Application',
+        title: 'Direct application',
         description: 'Open any role from here to apply with your verified profile and attach a CV.',
         placement: 'top',
       },
@@ -132,7 +132,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'housing',
     entryRoute: '/(tabs)/discover?tab=Housing',
-    title: 'Housing Finder Onboarding',
+    title: 'Housing finder onboarding',
     version: '1.5.0',
     description: 'Browse local rooms, shared flats, and verified host listings.',
     triggerRule: {
@@ -142,19 +142,19 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'discover_results',
-        title: 'Accommodation Listings',
+        title: 'Accommodation listings',
         description: 'Find rooms, apartments, or house-shares. Proximity filters find options near your workplace or university.',
         placement: 'center',
       },
       {
         targetKey: 'discover_filters',
-        title: 'Verified Landlords',
+        title: 'Verified landlords',
         description: 'Use the filters to show only landlords who have submitted proof of address and identification.',
         placement: 'bottom',
       },
       {
         targetKey: 'discover_filters',
-        title: 'Lifestyle Preferences Matching',
+        title: 'Lifestyle preferences matching',
         description: 'The filters include lifestyle matching — habits, dietary preferences, working schedules and spoken languages.',
         placement: 'top',
       },
@@ -163,7 +163,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'creator',
     entryRoute: '/creator',
-    title: 'Creator Studio Academy',
+    title: 'Creator Studio academy',
     version: '1.8.0',
     description: 'Maximize your community impact, write helpful guides, and earn reputation points.',
     triggerRule: {
@@ -173,7 +173,7 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'creator_stats',
-        title: 'Impact Analytics',
+        title: 'Impact analytics',
         description: 'Monitor how many newcomers have viewed, bookmarked, or voted your guides as "Helpful".',
         placement: 'bottom',
       },
@@ -185,7 +185,7 @@ export const FEATURE_TOURS: Tour[] = [
       },
       {
         targetKey: 'creator_reputation_impact',
-        title: 'Earn Reputation Points',
+        title: 'Earn reputation points',
         description: 'Higher helpful votes increase your status score and unlock professional verification titles.',
         placement: 'top',
       },
@@ -194,7 +194,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'trust',
     entryRoute: '/profile/trust-center',
-    title: 'Trust & Safety Dashboard',
+    title: 'Trust Centre',
     version: '1.0.0',
     description: 'Manage your country verifications, device sessions, and privacy configuration.',
     triggerRule: {
@@ -204,7 +204,7 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'trust_status_card',
-        title: 'Verification Statuses',
+        title: 'Verification statuses',
         description: 'Upload required documents to verify your Phone, Identity, and Residency status.',
         placement: 'bottom',
       },
@@ -220,7 +220,7 @@ export const FEATURE_TOURS: Tour[] = [
         // for Settings. The step follows its subject rather than spotlighting
         // the space where it used to be.
         route: '/settings',
-        title: 'Detailed Privacy Settings',
+        title: 'Detailed privacy settings',
         description:
           'Choose who can see your verified documents, your phone number and how precisely your location is shown. Devices, security activity and appeals are here too.',
         placement: 'top',
@@ -230,7 +230,7 @@ export const FEATURE_TOURS: Tour[] = [
   {
     id: 'neighborhood',
     entryRoute: '/(tabs)/discover',
-    title: 'Neighborhood Proximity Circle',
+    title: 'Neighborhood proximity circle',
     version: '1.2.0',
     description: 'Learn how our Hyperlocal Discovery Engine keeps you connected to your immediate community.',
     triggerRule: {
@@ -246,7 +246,7 @@ export const FEATURE_TOURS: Tour[] = [
       },
       {
         targetKey: 'neighborhood_pin',
-        title: 'Switch Neighborhood context',
+        title: 'Switch neighborhood context',
         description: 'Change neighborhood focus to browse directories or listings in adjacent boroughs or towns.',
         placement: 'bottom',
       },
@@ -257,7 +257,7 @@ export const FEATURE_TOURS: Tour[] = [
     // The tour's targets are the events list and the organisations directory,
     // both on the events screen rather than the landing page.
     entryRoute: '/community-life/events',
-    title: 'Community Life Finder',
+    title: 'Community Life finder',
     version: '2.0.0',
     description: 'Explore local social groups, events calendars, and cultural organizations.',
     triggerRule: {
@@ -267,7 +267,7 @@ export const FEATURE_TOURS: Tour[] = [
     steps: [
       {
         targetKey: 'community_events_list',
-        title: 'Hyperlocal Events',
+        title: 'Hyperlocal events',
         description: 'Discover cultural gatherings, visa seminars, business mixers, and language swaps.',
         placement: 'bottom',
       },
@@ -275,7 +275,7 @@ export const FEATURE_TOURS: Tour[] = [
         targetKey: 'community_organizations_directory',
         // A different tab of the same screen. `?tab=` exists for exactly this.
         route: '/community-life/events?tab=directory',
-        title: 'Follow Community Organizations',
+        title: 'Follow community organizations',
         description: 'Follow non-profits, verified hubs, and clubs to receive updates directly in your Home tab.',
         placement: 'top',
       },
