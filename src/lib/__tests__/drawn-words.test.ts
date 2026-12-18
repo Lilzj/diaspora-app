@@ -14,11 +14,18 @@
  * - a Trust Centre row titled "Email verified" beside its own "Verify" button.
  *
  * `support/drawn-words.ts` reads the syntax tree, so each form is read here.
+ *
+ * What a screen reader says is read too. The device check of the fixes read the
+ * layout's spoken labels and found 23 in Title Case ("Show Expired Alerts" on a
+ * toggle drawn as "Show expired alerts", "Address Line", "What's New in
+ * Version …"). It also found counts spoken with only a plural ("1 replies", "1
+ * results") and, with one word between, drawn the same way ("1 upcoming events",
+ * "From 1 decided applications").
  */
 import fs from 'fs';
 import path from 'path';
 import { filesUnder, sourceOf } from './support/screen-files';
-import { drawnTextsIn, placeJoinsIn, pluralsWithoutSingular } from './support/drawn-words';
+import { drawnTextsIn, isSpoken, placeJoinsIn, pluralsWithoutSingular } from './support/drawn-words';
 import { isTitleCase, titlePhrasesIn } from './support/sentence-case';
 import { countNoun } from '@/lib/domain/value-words';
 import { eventCategoryName } from '@/lib/domain/community-life-catalogue';
@@ -34,6 +41,8 @@ const sources = ROOTS.flatMap((root) => filesUnder(path.join(SRC, root)))
   .map((file) => ({ file: name(file), source: sourceOf(file) }));
 const drawn = sources.flatMap(({ file, source }) => drawnTextsIn(source, file).map((entry) => ({ ...entry, file })));
 const at = (entry: { file: string; line: number }, text: string) => `${entry.file}:${entry.line}: "${text}"`;
+/** A reader that read no spoken label would pass every one. 1,448 were read on 18 Dec 2026. */
+const SPOKEN_FLOOR = 1200;
 const isShort = (text: string) => {
   const words = text.split(' ').filter(Boolean).length;
   return words >= 2 && words <= 7 && !text.endsWith('.');
@@ -45,6 +54,20 @@ describe('the words a member reads, in every form the code draws them', () => {
     expect(drawn.length).toBeGreaterThan(5000);
     const texts = drawn.flatMap((entry) => entry.texts);
     expect(texts).toEqual(expect.arrayContaining(['Map view', 'List view', 'Tap to add photo', 'Mark helpful']));
+  });
+
+  it('reads what a screen reader says', () => {
+    const spoken = drawn.filter((entry) => isSpoken(entry.where));
+    expect(spoken.length).toBeGreaterThan(SPOKEN_FLOOR);
+    expect(spoken.flatMap((entry) => entry.texts)).toEqual(
+      expect.arrayContaining(['Show expired alerts', 'Travel mode', 'Address line'])
+    );
+    expect(['View accessibilityLabel', 'accessibilityHint:', "'aria-label':", 'Text label'].map(isSpoken)).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
   });
 
   it('has no short words in Title Case', () => {
@@ -143,6 +166,15 @@ describe('the words a member reads, in every form the code draws them', () => {
     // A place joined by hand, and joined from its parts.
     expect(placeJoinsIn('const v = `${p.addressLine}, ${p.areaName}, ${p.cityName}`;')).toEqual([1]);
     expect(placeJoinsIn("const v = [p.addressLine, p.areaName].filter(Boolean).join(', ');")).toEqual([]);
+    // What a screen reader says, as a prop and as a key.
+    expect(textsOf('<Toggle accessibilityLabel="Show Expired Alerts" />').filter(isTitleCase)).toEqual(['Show Expired Alerts']);
+    expect(textsOf("const a = { accessibilityHint: 'Opens The Map' };").filter(isTitleCase)).toEqual(['Opens The Map']);
+    // A word between a count and its noun; a verb that agrees with the noun; a singular spelled out.
+    expect(pluralsWithoutSingular(textsOf('<Text>{n} upcoming events</Text>'))).toEqual(['upcoming events']);
+    expect(pluralsWithoutSingular(textsOf("<Text>{`${n} ${n === 1 ? 'place stays' : 'places stay'} open`}</Text>"))).toEqual([]);
+    expect(pluralsWithoutSingular(textsOf("<Text>{n === 1 ? 'One more automation' : `${n} more automations`}</Text>"))).toEqual(
+      []
+    );
     // What is not read: capitals drawn by `uppercase`, a placeholder, a wizard's example hint.
     expect(textsOf("<Text className=\"text-xs uppercase\">{on ? 'Active Sessions' : 'Old Sessions'}</Text>")).toEqual([]);
     expect(textsOf('<Input placeholder="e.g. Rose Hill, Peckham" />')).toEqual([]);

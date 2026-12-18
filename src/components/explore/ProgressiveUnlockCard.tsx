@@ -75,7 +75,7 @@ export const ProgressiveUnlockCard: React.FC<ProgressiveUnlockCardProps> = ({
       className="z-[99999]"
       accessible={true}
       accessibilityRole="alert"
-      accessibilityLabel={`Feature Unlocked! ${title}. ${description}`}
+      accessibilityLabel={`Feature unlocked! ${title}. ${description}`}
     >
       {/* Over the screen, so the raised card; the slide stays on the wrapper (Wave 2g). */}
       <Card variant="elevated" className="flex-row items-start justify-between">

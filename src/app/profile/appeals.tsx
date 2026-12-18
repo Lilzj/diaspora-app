@@ -277,7 +277,7 @@ export default function AppealsScreen() {
             {/* The server's floor, stated before the member hits it. */}
             <Text className="text-[11px] text-content-muted font-semibold mb-6">
               {reason.trim().length < APPEAL_REASON_MIN_LENGTH
-                ? `${APPEAL_REASON_MIN_LENGTH - reason.trim().length} more characters needed`
+                ? `${APPEAL_REASON_MIN_LENGTH - reason.trim().length} more ${countNoun(APPEAL_REASON_MIN_LENGTH - reason.trim().length, 'character')} needed`
                 : `${reason.trim().length} ${countNoun(reason.trim().length, 'character')}`}
             </Text>
 
@@ -331,7 +331,7 @@ export default function AppealsScreen() {
                 <Text className="text-[11px] text-content-muted font-bold mb-3">
                   Filed on {item.createdAt.slice(0, 10)}
                   {item.isCorrectionRequest ? ' · Correction request' : ''}
-                  {item.evidenceCount > 0 ? ` · ${item.evidenceCount} evidence items` : ''}
+                  {item.evidenceCount > 0 ? ` · ${item.evidenceCount} ${countNoun(item.evidenceCount, 'evidence item')}` : ''}
                 </Text>
                 <Text className="text-xs font-bold text-content-strong mb-1">Your justification:</Text>
                 <Text className="text-xs text-content-muted leading-relaxed mb-3 bg-surface-background/50 p-2.5 rounded-lg border border-faint">{item.reason}</Text>

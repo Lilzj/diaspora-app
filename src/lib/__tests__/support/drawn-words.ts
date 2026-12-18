@@ -19,6 +19,12 @@
  * of every element, and the word keys of every object (`{ title: … }`). A field's
  * `placeholder` is left out, and so is a wizard's `hint` key, which is passed as
  * one: an example value full of names ("The Adeyemi family").
+ *
+ * What a screen reader says is read as well: `accessibilityLabel`,
+ * `accessibilityHint` and `aria-label`, as props and as keys. They were left out
+ * until the device check of 18 Dec 2026 read them too. A toggle drawn as "Show
+ * expired alerts" was announced as "Show Expired Alerts", and 20 other labels
+ * were in Title Case.
  */
 import type { Expression, Node, SourceFile } from 'typescript';
 
@@ -107,6 +113,13 @@ const NOT_WORDS = /^(?:accessibility|aria|testID|placeholder|nativeID|textConten
 const NAMED = new Set(['WizardHeader']);
 /** Keys whose value is words. Not `hint`: the wizards pass it as a placeholder. */
 const WORD_KEY = /^(?:label|title|text|subtitle|heading|description|message|caption|eyebrow)$/;
+/** Props and keys a screen reader says. They are words a member hears, so the same rules hold. */
+const SPOKEN = /^(?:accessibilityLabel|accessibilityHint|aria-label)$/;
+
+/** True when `where`, as `drawnTextsIn` writes it, names what a screen reader says. */
+export function isSpoken(where: string): boolean {
+  return SPOKEN.test((where.split(' ').pop() ?? '').replace(/['":]/g, ''));
+}
 
 /** Every text a file draws, with the ways it can be drawn. */
 export function drawnTextsIn(source: string, fileName = 'file.tsx'): DrawnText[] {
@@ -150,7 +163,7 @@ export function drawnTextsIn(source: string, fileName = 'file.tsx'): DrawnText[]
     if (ts.isJsxAttribute(node) && node.initializer) {
       const prop = node.name.getText(sf);
       const tag = node.parent.parent.tagName.getText(sf);
-      const words = (WORD_PROP.test(prop) && !NOT_WORDS.test(prop)) || (prop === 'name' && NAMED.has(tag));
+      const words = (WORD_PROP.test(prop) && !NOT_WORDS.test(prop)) || SPOKEN.test(prop) || (prop === 'name' && NAMED.has(tag));
       if (words) {
         const init = node.initializer;
         const texts = ts.isStringLiteral(init)
@@ -161,7 +174,8 @@ export function drawnTextsIn(source: string, fileName = 'file.tsx'): DrawnText[]
         add(node, texts, `${tag} ${prop}`);
       }
     }
-    if (ts.isPropertyAssignment(node) && WORD_KEY.test(node.name.getText(sf).replace(/['"]/g, ''))) {
+    const key = ts.isPropertyAssignment(node) ? node.name.getText(sf).replace(/['"]/g, '') : '';
+    if (ts.isPropertyAssignment(node) && (WORD_KEY.test(key) || SPOKEN.test(key))) {
       add(node, variantsOf(node.initializer, sf), `${node.name.getText(sf)}:`);
     }
     ts.forEachChild(node, visit);
@@ -170,17 +184,33 @@ export function drawnTextsIn(source: string, fileName = 'file.tsx'): DrawnText[]
   return found;
 }
 
-/** "nnn days" drawn where "nnn day" never is: a count with a plural and no singular. */
+/**
+ * "nnn days" drawn where "nnn day" never is: a count with a plural and no singular.
+ *
+ * One word may stand between them: "nnn upcoming events" is "1 upcoming events".
+ * The singular may be spelled out ("One more automation is available"), and the
+ * word after a counted noun may be a verb that agrees with it: "nnn place stays"
+ * beside "nnn places stay" is a pair, not a plural.
+ */
 export function pluralsWithoutSingular(texts: string[]): string[] {
   const found: string[] = [];
+  const drawn = (words: string) => texts.some((other) => new RegExp(`\\b${words}\\b`).test(other));
+  const pluralsOf = (word: string) => (/y$/.test(word) ? [word.replace(/y$/, 'ies')] : [`${word}s`, `${word}es`]);
   for (const text of texts) {
-    for (const match of text.matchAll(/\bnnn ([a-z]{2,}s)\b/g)) {
-      const plural = match[1];
+    // Two flat patterns, not one with an optional word: the security lint reads a nested quantifier as unsafe.
+    const counted = [
+      ...[...text.matchAll(/\bnnn ([a-z]{2,}s)\b/g)].map((match) => ['', match[1]]),
+      ...[...text.matchAll(/\bnnn ([a-z]+) ([a-z]{2,}s)\b/g)].map((match) => [match[1], match[2]]),
+    ];
+    for (const [between, plural] of counted) {
       if (/(?:ss|us|is|ous)$/.test(plural) || ['this', 'has', 'was', 'its', 'yes', 'plus', 'less', 'news', 'status'].includes(plural)) {
         continue;
       }
       const singular = plural.replace(/ies$/, 'y').replace(/(ch|sh|x)es$/, '$1').replace(/s$/, '');
-      if (!texts.some((other) => new RegExp(`\\bnnn ${singular}\\b`).test(other))) found.push(plural);
+      const lead = between ? `${between} ` : '';
+      if (drawn(`(?:nnn|[Oo]ne) ${lead}${singular}`)) continue;
+      if (between && pluralsOf(between).some((form) => drawn(`nnn ${form}`))) continue;
+      found.push(lead + plural);
     }
   }
   return [...new Set(found)];

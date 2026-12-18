@@ -428,7 +428,7 @@ export function CanvasMapSurface({
       accessibilityLabel={
         accessibilityLabel ??
         `Schematic map showing ${markers.length} result${markers.length === 1 ? '' : 's'}` +
-          `${clusters.length > 0 ? ` and ${clusters.length} groups` : ''}. ` +
+          `${clusters.length > 0 ? ` and ${clusters.length} group${clusters.length === 1 ? '' : 's'}` : ''}. ` +
           'Switch to list view for a readable list of results.'
       }
       {...panResponder.panHandlers}

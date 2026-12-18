@@ -408,7 +408,7 @@ export default function AccessGatewayScreen() {
                       value={appealExplanation}
                       onChangeText={setAppealExplanation}
                       placeholder="Detail why you believe the decision was incorrect..."
-                      accessibilityLabel="Appeal Explanation"
+                      accessibilityLabel="Appeal explanation"
                       multiline
                       rows={2}
                       className="mb-4"

@@ -16,6 +16,7 @@ export const PROPER_NAMES: { name: string; why: string }[] = [
   { name: 'Creator Studio', why: 'a place in the app' },
   { name: 'Creator Academy', why: 'a place in the app' },
   { name: 'Discover', why: 'a tab' },
+  { name: 'Explore', why: 'a place in the app, the guided walkthroughs: "Open Explore"' },
   { name: 'Guides', why: 'a tab' },
   { name: 'Settings', why: "the phone's Settings app" },
   { name: 'Privacy Policy', why: 'a document' },

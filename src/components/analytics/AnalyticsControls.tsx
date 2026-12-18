@@ -63,6 +63,7 @@ import type {
 import { supportedComparisons, supportedRanges } from '@/lib/analytics/access';
 import { AnalyticsChipRow } from './AnalyticsPrimitives';
 import { BleedScrollView } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // RANGE — §6
@@ -542,7 +543,7 @@ export function ExportSheet({
             tone="success"
             title="Ready"
             accessibilityLabel={`Your export is ready${
-              job.sizeBytes ? `, ${Math.round(job.sizeBytes / 1024)} kilobytes` : ''
+              job.sizeBytes ? `, ${Math.round(job.sizeBytes / 1024)} ${countNoun(Math.round(job.sizeBytes / 1024), 'kilobyte')}` : ''
             }.`}
           >
             Your file is ready to download

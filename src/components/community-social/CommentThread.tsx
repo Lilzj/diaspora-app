@@ -93,6 +93,7 @@ import { relativeTime } from './labels';
 import { useAuthStore } from '@/store/auth';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** Pixels of indent per level of `renderedDepth`. Six levels, capped by the server. */
 const INDENT_STEP = 14;
@@ -695,8 +696,8 @@ function CommentNode({ comment, indentFrom, shared }: CommentNodeProps) {
           accessibilityRole="button"
           accessibilityLabel={
             isCollapsed
-              ? `Show ${comment.replyCount} replies`
-              : `Collapse ${comment.replyCount} replies`
+              ? `Show ${comment.replyCount} ${countNoun(comment.replyCount, 'reply', 'replies')}`
+              : `Collapse ${comment.replyCount} ${countNoun(comment.replyCount, 'reply', 'replies')}`
           }
           onPress={() => onToggleCollapse(comment.commentId)}
           className="mt-2"

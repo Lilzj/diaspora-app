@@ -60,6 +60,7 @@ import type {
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 /** What each decision is called on a button. The wire values are not display text. */
 const DECISION_LABELS: Record<EmployerDecisionStatus, string> = {
@@ -470,7 +471,7 @@ function Responsiveness({
         ))}
       </View>
       <Text className="text-[11px] text-content-muted mt-3">
-        From {responsiveness.decidedCount} decided applications. Candidates can see this.
+        From {responsiveness.decidedCount} decided {countNoun(responsiveness.decidedCount, 'application')}. Candidates can see this.
       </Text>
     </Card>
   );

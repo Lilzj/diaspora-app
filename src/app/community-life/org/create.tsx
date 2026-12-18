@@ -427,7 +427,7 @@ export default function CreateOrgScreen() {
                   placeholder="e.g. London African Sports Association"
                   value={formData.name}
                   onChangeText={(val) => updateField('name', val)}
-                  accessibilityLabel="Organization Name"
+                  accessibilityLabel="Organization name"
                 />
               </View>
 
@@ -437,7 +437,7 @@ export default function CreateOrgScreen() {
                   placeholder="e.g. Connecting communities through sports and cultural events..."
                   value={formData.mission}
                   onChangeText={(val) => updateField('mission', val)}
-                  accessibilityLabel="Mission Statement"
+                  accessibilityLabel="Mission statement"
                 />
               </View>
 
@@ -515,7 +515,7 @@ export default function CreateOrgScreen() {
                     placeholder="e.g. Rose Hill, Peckham, East Legon"
                     value={formData.areaName}
                     onChangeText={(val) => updateField('areaName', val)}
-                    accessibilityLabel="Area / Neighborhood"
+                    accessibilityLabel="Area / neighborhood"
                   />
                 </View>
               </View>
@@ -526,7 +526,7 @@ export default function CreateOrgScreen() {
                   placeholder="Street address, building number..."
                   value={formData.addressLine}
                   onChangeText={(val) => updateField('addressLine', val)}
-                  accessibilityLabel="Address Line"
+                  accessibilityLabel="Address line"
                 />
               </View>
             </View>
@@ -555,7 +555,7 @@ export default function CreateOrgScreen() {
                     placeholder="contact@mygroup.org"
                     value={formData.email}
                     onChangeText={(val) => updateField('email', val)}
-                    accessibilityLabel="Email Address"
+                    accessibilityLabel="Email address"
                   />
                 </View>
                 <View className="flex-1">
@@ -619,7 +619,7 @@ export default function CreateOrgScreen() {
                   placeholder="e.g. Charity Commission ID, corporate register number"
                   value={formData.verificationDocument}
                   onChangeText={(val) => updateField('verificationDocument', val)}
-                  accessibilityLabel="Charity or Corporate Registration ID"
+                  accessibilityLabel="Charity or corporate registration ID"
                 />
               </View>
 

@@ -249,7 +249,7 @@ export function RouteSummaryCard({
       accessibilityLabel={`${route.summary}. ${formatDuration(
         route.duration.seconds
       )}, ${formatMetres(route.distance.metres)}${
-        route.transferCount ? `, ${route.transferCount} changes` : ''
+        route.transferCount ? `, ${route.transferCount} ${countNoun(route.transferCount, 'change')}` : ''
       }${route.source === 'simulated' ? '. Estimated route.' : ''}`}
       style={{
         backgroundColor: isSelected ? tokens.color.neutral[100] : tokens.color.surface.card,

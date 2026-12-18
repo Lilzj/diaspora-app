@@ -100,7 +100,7 @@ export function BadgeShelf({ onViewAll, title = 'Achievements' }: BadgeShelfProp
           <Pressable
             onPress={onViewAll}
             accessibilityRole="button"
-            accessibilityLabel={`View all ${ordered.length} badges`}
+            accessibilityLabel={`View all badges (${ordered.length})`}
             hitSlop={8}
             className="flex-row items-center"
           >

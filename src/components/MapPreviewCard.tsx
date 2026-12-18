@@ -7,6 +7,7 @@ import { DRAWN_MAP } from '@/lib/maps/map-palette';
 import { DistanceBadge } from './DistanceBadge';
 import { Icon } from './Icon';
 import { Card } from './Card';
+import { countNoun } from '@/lib/domain/value-words';
 
 interface MapPin {
   id: string;
@@ -166,7 +167,7 @@ export function MapPreviewCard({ center, pins, radiusKm }: MapPreviewCardProps) 
         <View className="p-4 items-center justify-center border-t border-faint">
           <Text className="text-xs font-bold text-content-muted">
             {pins.length > 0
-              ? `Showing ${pins.length} active pins. Tap a pin to view details.`
+              ? `Showing ${pins.length} active ${countNoun(pins.length, 'pin')}. Tap a pin to view details.`
               : 'No search results found on this map range.'}
           </Text>
         </View>

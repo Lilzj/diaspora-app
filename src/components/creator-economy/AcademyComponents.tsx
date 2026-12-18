@@ -667,7 +667,7 @@ export function QuizView({
           accessibilityLabel={
             isComplete
               ? 'Submit your answers'
-              : `Answer all ${quiz.questions.length} questions before submitting. ${answered} answered so far.`
+              : `Answer every question before submitting. ${answered} of ${quiz.questions.length} answered so far.`
           }
           disabled={!isComplete}
           isLoading={isSubmitting}

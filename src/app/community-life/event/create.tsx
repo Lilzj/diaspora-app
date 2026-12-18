@@ -670,7 +670,7 @@ export default function CreateEventScreen() {
                   placeholder="e.g. Independence Celebration Barbecue"
                   value={formData.title}
                   onChangeText={(val) => updateField('title', val)}
-                  accessibilityLabel="Event Title"
+                  accessibilityLabel="Event title"
                 />
               </View>
 
@@ -749,7 +749,7 @@ export default function CreateEventScreen() {
                     placeholder="e.g. 13:00"
                     value={formData.time}
                     onChangeText={(val) => updateField('time', val)}
-                    accessibilityLabel="Start Time"
+                    accessibilityLabel="Start time"
                   />
                 </View>
                 <View className="flex-1">
@@ -758,7 +758,7 @@ export default function CreateEventScreen() {
                     placeholder="e.g. 17:00"
                     value={formData.endTime}
                     onChangeText={(val) => updateField('endTime', val)}
-                    accessibilityLabel="End Time"
+                    accessibilityLabel="End time"
                   />
                 </View>
               </View>
@@ -820,7 +820,7 @@ export default function CreateEventScreen() {
                   placeholder="e.g. Rose Hill, Peckham, East Legon"
                   value={formData.areaName}
                   onChangeText={(val) => updateField('areaName', val)}
-                  accessibilityLabel="Area / Neighborhood"
+                  accessibilityLabel="Area / neighborhood"
                 />
               </View>
 
@@ -936,7 +936,7 @@ export default function CreateEventScreen() {
                   placeholder="e.g. 12 Royal Road, Rose Hill"
                   value={formData.addressLine}
                   onChangeText={(val) => updateField('addressLine', val)}
-                  accessibilityLabel="Address Line"
+                  accessibilityLabel="Address line"
                 />
               </View>
 
@@ -946,7 +946,7 @@ export default function CreateEventScreen() {
                   placeholder="e.g. Opposite the bus station"
                   value={formData.landmark}
                   onChangeText={(val) => updateField('landmark', val)}
-                  accessibilityLabel="Nearby Landmark"
+                  accessibilityLabel="Nearby landmark"
                 />
               </View>
 
@@ -1015,7 +1015,7 @@ export default function CreateEventScreen() {
                   placeholder="contact@organizer.org"
                   value={formData.email}
                   onChangeText={(val) => updateField('email', val)}
-                  accessibilityLabel="Email Address"
+                  accessibilityLabel="Email address"
                 />
               </View>
             </View>

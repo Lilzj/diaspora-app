@@ -206,7 +206,7 @@ export function NativeMapSurface(props: MapSurfaceProps) {
       accessible
       accessibilityLabel={
         accessibilityLabel ??
-        `Map showing ${markers.length} results. Switch to list view for a readable list.`
+        `Map showing ${markers.length} result${markers.length === 1 ? '' : 's'}. Switch to list view for a readable list.`
       }
     >
       {/* Heat layers: the server's grid squares, withheld ones in grey. This

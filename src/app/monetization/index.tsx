@@ -40,6 +40,7 @@ import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { countNoun } from '@/lib/domain/value-words';
 
 export default function MonetizationHomeScreen() {
   const gutter = useScreenGutter();
@@ -179,7 +180,7 @@ export default function MonetizationHomeScreen() {
             accessibilityRole="button"
             accessibilityLabel={
               subscription
-                ? `You are on ${subscription.planCode}. ${subscriptionStatus?.description ?? ''} You have ${entitlements.entitlements.length} features included.`
+                ? `You are on ${subscription.planCode}. ${subscriptionStatus?.description ?? ''} You have ${entitlements.entitlements.length} ${countNoun(entitlements.entitlements.length, 'feature')} included.`
                 : 'You are on the free plan. Tap to see what a paid plan adds.'
             }
           >
@@ -285,7 +286,7 @@ export default function MonetizationHomeScreen() {
             <Card
               accessible
               accessibilityRole="text"
-              accessibilityLabel={`In the last period your promotions were shown ${performance.summary.totalImpressions.toLocaleString()} times, tapped ${performance.summary.totalClicks.toLocaleString()} times, and cost ${pricing.describe(performance.summary.totalSpend)}.`}
+              accessibilityLabel={`In the last period your promotions were shown ${performance.summary.totalImpressions.toLocaleString()} ${countNoun(performance.summary.totalImpressions, 'time')}, tapped ${performance.summary.totalClicks.toLocaleString()} ${countNoun(performance.summary.totalClicks, 'time')}, and cost ${pricing.describe(performance.summary.totalSpend)}.`}
             >
               <View className="flex-row justify-between mb-3">
                 {[
