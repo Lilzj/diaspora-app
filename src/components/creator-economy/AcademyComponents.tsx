@@ -39,6 +39,7 @@ import type {
 } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Course
@@ -686,7 +687,7 @@ export function QuizView({
 
 export function CertificateCard({ certificate }: { certificate: CreatorCertificate }) {
   const issued = useMemo(
-    () => new Date(certificate.issuedAt).toLocaleDateString(undefined, { dateStyle: 'long' }),
+    () => dateWords(certificate.issuedAt),
     [certificate.issuedAt]
   );
 

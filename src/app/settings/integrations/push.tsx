@@ -41,6 +41,7 @@ import { hasPushModule } from '@/lib/integrations/providers/push';
 import type { NotificationDevice } from '@/types/notification-preferences';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function PushIntegrationScreen() {
   const gutter = useScreenGutter();
@@ -210,9 +211,9 @@ function DeviceRow({
       </View>
 
       <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
-        Registered {new Date(device.registeredAt).toLocaleDateString()}
+        Registered {dateWords(device.registeredAt)}
         {device.lastDeliveredAt
-          ? ` · last delivery ${new Date(device.lastDeliveredAt).toLocaleDateString()}`
+          ? ` · last delivery ${dateWords(device.lastDeliveredAt)}`
           : ' · nothing delivered yet'}
       </Text>
 

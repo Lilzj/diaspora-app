@@ -15,6 +15,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 interface SavedTabProps {
   saved: SavedItems;
@@ -72,7 +73,7 @@ export function SavedTab({ saved, lists }: SavedTabProps) {
               <View className="flex-row items-center gap-1 mt-0.5">
                 <Icon name="calendar-outline" size="xs" tone="muted" />
                 <Text className="flex-1 text-xs text-content-muted font-bold">
-                  {evt.date} · {evt.location.areaName}
+                  {dateWords(evt.date, { weekday: true })} · {evt.location.areaName}
                 </Text>
               </View>
             </View>

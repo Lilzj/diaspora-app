@@ -53,6 +53,7 @@ import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 /**
  * The points a conversion leaves behind. The server takes the fewest points
@@ -69,7 +70,7 @@ function presentConversionStatus(status: string, availableAt?: string | null): S
   // D-7: converted, and the credit is in the wallet, but it is held before it
   // can be spent or withdrawn. The wallet shows it as "Still clearing".
   if (status === 'Holding') {
-    const when = availableAt ? new Date(availableAt).toLocaleDateString() : null;
+    const when = availableAt ? dateWords(availableAt) : null;
 
     return {
       label: 'Converted', tone: 'pending', icon: 'time-outline',

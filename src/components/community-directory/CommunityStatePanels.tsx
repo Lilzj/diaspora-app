@@ -31,7 +31,7 @@ import type { CommunityUnavailableReason } from '@/types/community-directory';
 import { MultiCommunityGapNotice } from './MultiCommunityGapNotice';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
-import { countNoun } from '@/lib/domain/value-words';
+import { dateWords, relativeWords } from '@/lib/domain/date-words';
 
 interface PanelCopy {
   icon: IconName;
@@ -336,12 +336,7 @@ export function CommunityOfflineBanner({ savedAt }: { savedAt?: string | null })
 }
 
 function formatSavedAt(iso: string): string | null {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const days = Math.floor((Date.now() - date.getTime()) / (24 * 60 * 60 * 1000));
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} ${countNoun(days, 'day')} ago`;
-  return `on ${date.toLocaleDateString()}`;
+  const words = relativeWords(iso, { inDays: true, inSentence: true });
+  // Past a week it is the date, which the sentence needs as "on 16 Dec".
+  return !words ? null : words === dateWords(iso) ? `on ${words}` : words;
 }

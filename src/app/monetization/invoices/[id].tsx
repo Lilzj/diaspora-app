@@ -43,6 +43,7 @@ import { describeInvoiceKind, presentInvoiceStatus } from '@/lib/domain/financia
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateRangeWords, dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export default function InvoiceScreen() {
   const gutter = useScreenGutter();
@@ -138,9 +139,7 @@ export default function InvoiceScreen() {
           accessibilityRole="summary"
           accessibilityLabel={`Invoice ${invoice.number}. ${status.label}. ${describeInvoiceKind(
             invoice.kind
-          )}. Covering ${new Date(invoice.periodStart).toLocaleDateString()} to ${new Date(
-            invoice.periodEnd
-          ).toLocaleDateString()}. Total ${pricing.describe(invoice.total)}.`}
+          )}. Covering ${spokenDate(invoice.periodStart)} to ${spokenDate(invoice.periodEnd)}. Total ${pricing.describe(invoice.total)}.`}
         >
           <View className="flex-row items-start justify-between mb-4">
             <View className="flex-1 mr-3">
@@ -159,11 +158,10 @@ export default function InvoiceScreen() {
           </View>
 
           <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold">
-            {new Date(invoice.periodStart).toLocaleDateString()} to{' '}
-            {new Date(invoice.periodEnd).toLocaleDateString()}
+            {dateRangeWords(invoice.periodStart, invoice.periodEnd)}
           </Text>
           <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-0.5">
-            Issued {new Date(invoice.issuedAt).toLocaleDateString()}
+            Issued {dateWords(invoice.issuedAt)}
           </Text>
 
           <View style={{ borderTopColor: tokens.color.border.default }} className="border-t mt-4 pt-4">
@@ -218,7 +216,7 @@ export default function InvoiceScreen() {
             <View className="flex-row items-center mt-4">
               <Icon name="checkmark-circle" size="xs" tone="success" />
               <Text style={{ color: tokens.color.success.default }} className="text-[11px] font-bold ml-1.5">
-                Paid on {new Date(invoice.paidAt).toLocaleDateString()}
+                Paid on {dateWords(invoice.paidAt)}
               </Text>
             </View>
           ) : null}

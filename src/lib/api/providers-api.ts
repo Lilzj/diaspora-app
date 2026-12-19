@@ -52,6 +52,7 @@
 import { apiClient } from '../transport/apiClient';
 import { toList } from '../transport/platform-envelope';
 import { toFinancialError } from '../transport/financial-errors';
+import { timeWords } from '@/lib/domain/date-words';
 
 /** The platform's `{ data, meta }` envelope, as `PlatformResults.Ok` writes it. */
 interface Envelope<T> {
@@ -159,12 +160,41 @@ export interface ProviderContactMethod {
   isPrimary: boolean;
 }
 
+/** One period a provider opens: `HH:mm` wall-clock times in `ProviderAvailability.timeZoneId`. */
+export interface ProviderOpeningWindow {
+  windowId: string;
+  opensAt: string;
+  closesAt: string;
+  /** What the provider calls the period: "Lunch". */
+  label?: string | null;
+  /** The period runs past midnight into the next day: 20:00 – 02:00. */
+  crossesMidnight: boolean;
+}
+
 export interface ProviderOperatingHours {
   dayOfWeek: string;
   isClosed: boolean;
   /** False when the provider never told us about this day. Not the same as closed. */
   isSpecified: boolean;
+  /** Each period open that day, earliest first. */
+  windows?: ProviderOpeningWindow[];
+  /** The server's rendering, "09:00 – 18:00": always the 24-hour clock. */
   displayText: string;
+}
+
+/**
+ * One day's hours on the phone's clock: "9:00 am – 6:00 pm, 7:00 pm – 11:00 pm",
+ * or "09:00 – 18:00" on a 24-hour phone. Drawn from `windows` because the
+ * server's `displayText` is always the 24-hour clock; that text stays the
+ * answer when the windows are missing or a time does not read.
+ */
+export function providerHoursWords(hours: ProviderOperatingHours): string {
+  if (hours.isClosed) return 'Closed';
+  const windows = (hours.windows ?? []).map((window) => {
+    const [opens, closes] = [timeWords(window.opensAt), timeWords(window.closesAt)];
+    return opens && closes ? `${opens} – ${closes}` : '';
+  });
+  return windows.length > 0 && windows.every(Boolean) ? windows.join(', ') : hours.displayText;
 }
 
 export interface ProviderAvailability {

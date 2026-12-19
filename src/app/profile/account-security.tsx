@@ -40,22 +40,14 @@ import { useAuthStore } from '@/store/auth';
 import type { AuthSession } from '@/types/auth';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
-import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
-/** "2 hours ago" from an ISO timestamp, without pulling in a date library. */
+/** "Active now", then the house words: "2 hours ago", "Yesterday", and the date after a week. */
 function lastSeenLabel(iso: string): string {
   const then = Date.parse(iso);
   if (!Number.isFinite(then)) return 'Unknown';
-
-  const minutes = Math.max(0, Math.round((Date.now() - then) / 60_000));
-  if (minutes < 2) return 'Active now';
-  if (minutes < 60) return `${minutes} ${countNoun(minutes, 'minute')} ago`;
-
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
-
-  const days = Math.round(hours / 24);
-  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  if (Date.now() - then < 120_000) return 'Active now';
+  return relativeWords(iso);
 }
 
 export default function AccountSecurityScreen() {

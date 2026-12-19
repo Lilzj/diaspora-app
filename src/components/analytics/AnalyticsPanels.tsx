@@ -54,6 +54,7 @@ import { AnalyticsEmptyState } from './AnalyticsPrimitives';
 import { fixedColours } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // BREAKDOWN — §8, §41
@@ -576,7 +577,7 @@ export function RetentionGrid({
 
           {retention.cohorts.map((cohort) => {
             const spoken = [
-              `Cohort starting ${cohort.cohortDate}, ${formatCount(cohort.cohortSize, { locale })} ${countNoun(cohort.cohortSize, 'member')}.`,
+              `Cohort starting ${spokenDate(cohort.cohortDate) || cohort.cohortDate}, ${formatCount(cohort.cohortSize, { locale })} ${countNoun(cohort.cohortSize, 'member')}.`,
               ...cohort.values.map((value, index) =>
                 value === null
                   ? `${retention.offsetLabels[index]}: not measured yet.`
@@ -598,7 +599,7 @@ export function RetentionGrid({
                     className="text-[11px] font-bold"
                     numberOfLines={1}
                   >
-                    {cohort.cohortDate}
+                    {dateWords(cohort.cohortDate) || cohort.cohortDate}
                   </Text>
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
@@ -651,11 +652,11 @@ export function RetentionGrid({
               key={cohort.cohortDate}
               accessible
               accessibilityRole="text"
-              accessibilityLabel={`Cohort starting ${cohort.cohortDate}: not counted. ${cohort.reason}`}
+              accessibilityLabel={`Cohort starting ${spokenDate(cohort.cohortDate) || cohort.cohortDate}: not counted. ${cohort.reason}`}
               className="mb-1.5"
             >
               <Text style={{ color: tokens.color.text.secondary }} className="text-[12px] font-semibold">
-                {cohort.cohortDate}
+                {dateWords(cohort.cohortDate) || cohort.cohortDate}
               </Text>
               <Text
                 style={{ color: tokens.color.text.muted }}

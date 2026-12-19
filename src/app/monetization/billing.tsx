@@ -67,6 +67,7 @@ import {
 } from '@/lib/domain/financial-status';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 /** Stable, so a list with no invoices to draw is the same empty list on every render. */
 const NO_INVOICES: InvoiceRow[] = [];
@@ -203,7 +204,7 @@ export default function BillingScreen() {
                       // when money is taken. Rendering it as a forthcoming payment
                       // would tell a member who has already cancelled that they are
                       // about to be charged again.
-                      const when = new Date(charge.chargeAt).toLocaleDateString();
+                      const when = dateWords(charge.chargeAt);
                       const headline = charge.willRenew
                         ? `Renews on ${when}`
                         : `Access ends on ${when}`;
@@ -259,11 +260,11 @@ export default function BillingScreen() {
                     accessibilityRole="text"
                     accessibilityLabel={`Your plan ${
                       subscription.cancelAtPeriodEnd ? 'ends' : 'renews'
-                    } on ${new Date(subscription.currentPeriodEnd).toLocaleDateString()}. Diaspora cannot show the amount in advance yet.`}
+                    } on ${spokenDate(subscription.currentPeriodEnd)}. Diaspora cannot show the amount in advance yet.`}
                   >
                     <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold leading-relaxed">
                       Your plan {subscription.cancelAtPeriodEnd ? 'ends' : 'renews'} on{' '}
-                      {new Date(subscription.currentPeriodEnd).toLocaleDateString()}.
+                      {dateWords(subscription.currentPeriodEnd)}.
                     </Text>
                     <Text
                       style={{ color: tokens.color.text.placeholder }}
@@ -319,7 +320,7 @@ export default function BillingScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={`${charge.description}. ${pricing.describe(charge.amount)}. ${
                           status.description
-                        } ${new Date(charge.occurredAt).toLocaleDateString()}.`}
+                        } ${spokenDate(charge.occurredAt)}.`}
                         style={{
                           borderTopColor: tokens.color.border.default,
                           borderTopWidth: index === 0 ? 0 : 1,
@@ -355,7 +356,7 @@ export default function BillingScreen() {
                             style={{ color: tokens.color.text.placeholder }}
                             className="text-[11px] font-medium mt-0.5"
                           >
-                            {new Date(charge.occurredAt).toLocaleDateString()}
+                            {dateWords(charge.occurredAt)}
                           </Text>
                         </View>
 
@@ -386,9 +387,7 @@ export default function BillingScreen() {
                       onPress={() => router.push(`/wallet/payments/${entry.paymentIntentId}`)}
                       activeOpacity={0.7}
                       accessibilityRole="button"
-                      accessibilityLabel={`Refund of ${pricing.describe(entry.refund.amount)} on ${new Date(
-                        entry.refund.issuedAt
-                      ).toLocaleDateString()}.`}
+                      accessibilityLabel={`Refund of ${pricing.describe(entry.refund.amount)} on ${spokenDate(entry.refund.issuedAt)}.`}
                       style={{
                         borderTopColor: tokens.color.border.default,
                         borderTopWidth: index === 0 ? 0 : 1,
@@ -401,7 +400,7 @@ export default function BillingScreen() {
                           Refunded
                         </Text>
                         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-0.5">
-                          {new Date(entry.refund.issuedAt).toLocaleDateString()}
+                          {dateWords(entry.refund.issuedAt)}
                         </Text>
                       </View>
                       <Text style={{ color: tokens.color.success.default }} className="text-sm font-bold">

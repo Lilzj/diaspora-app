@@ -83,6 +83,7 @@
 
 import { apiClient } from '../transport/apiClient';
 import { toList } from '../transport/platform-envelope';
+import { dateTimeWords } from '@/lib/domain/date-words';
 
 interface Envelope<T> {
   data: T;
@@ -414,17 +415,9 @@ export function viewingMoves(
   return [];
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "Sat 20 Sep, 10:00" on the phone's clock. Empty for no time. */
+/** "Sat 20 Sep · 10:00" in the phone's zone, on its 12- or 24-hour clock. Empty for no time. */
 export function formatViewingTime(value: string | null | undefined): string {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}, ${hours}:${minutes}`;
+  return dateTimeWords(value, { weekday: true });
 }
 
 /**

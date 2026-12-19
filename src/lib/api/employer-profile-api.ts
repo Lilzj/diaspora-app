@@ -30,6 +30,7 @@ import type {
   HiringRegionResponse,
   JobCardResponse,
 } from '@/types/jobs-hiring';
+import { monthYearWords } from '@/lib/domain/date-words';
 
 interface Envelope<T> {
   data: T;
@@ -121,14 +122,10 @@ export function employerStatusNotice(employer: Pick<EmployerResponse, 'status'>)
   }
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 /** "On Diaspora since Aug 2026". Empty for an unreadable date. */
 export function onDiasporaSince(registeredAt: string | null | undefined): string {
-  if (!registeredAt) return '';
-  const date = new Date(registeredAt);
-  if (Number.isNaN(date.getTime())) return '';
-  return `On Diaspora since ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  const since = monthYearWords(registeredAt);
+  return since ? `On Diaspora since ${since}` : '';
 }
 
 /** "United Kingdom — sponsors visas", in the order the employer gave them. */

@@ -43,6 +43,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateTimeWords } from '@/lib/domain/date-words';
 
 /**
  * What the screen says while React Query holds the read because the app
@@ -232,7 +233,7 @@ export default function PaymentDetailScreen() {
                   subtitle: payment.description,
                   status: status.label,
                   reference: payment.paymentIntentId,
-                  issuedAt: new Date().toLocaleString(),
+                  issuedAt: dateTimeWords(new Date()),
                   lines: [
                     { label: 'Amount', value: formatMoney(payment.amount) },
                     ...(!isZero(payment.captured)
@@ -246,7 +247,7 @@ export default function PaymentDetailScreen() {
                       ? [{ label: 'For', value: describeSubjectType(payment.subjectType) }]
                       : []),
                     ...(payment.capturedAt
-                      ? [{ label: 'Paid', value: new Date(payment.capturedAt).toLocaleString() }]
+                      ? [{ label: 'Paid', value: dateTimeWords(payment.capturedAt) }]
                       : []),
                   ],
                 });

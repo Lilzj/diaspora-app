@@ -37,6 +37,7 @@ import { allCountries } from '@/lib/reference/countries';
 import { clearSightings, dismissSuggestion, suggestRelocation } from '@/lib/location/relocation-hint';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 type Mode = 'idle' | 'moving' | 'adding' | 'leaving';
 
@@ -121,7 +122,7 @@ export default function ResidenceScreen() {
       showAlert({
         type: 'error',
         title: 'Check the date',
-        message: `You arrived in ${leaving.countryName} on ${leaving.arrivedOn}, so you cannot have left before then.`,
+        message: `You arrived in ${leaving.countryName} on ${dateWords(leaving.arrivedOn) || leaving.arrivedOn}, so you cannot have left before then.`,
       });
       return;
     }
@@ -182,7 +183,7 @@ export default function ResidenceScreen() {
       showAlert({
         type: 'error',
         title: 'Check the date',
-        message: `You arrived in ${leaving.countryName} on ${leaving.arrivedOn}, so you cannot have left before then.`,
+        message: `You arrived in ${leaving.countryName} on ${dateWords(leaving.arrivedOn) || leaving.arrivedOn}, so you cannot have left before then.`,
       });
       return;
     }

@@ -64,6 +64,7 @@ import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** A wire entry as display text: a plain string, or the named field of an object. */
 function labelOf(entry: unknown, field: 'name' | 'text'): string {
@@ -809,9 +810,7 @@ export default function HousingDetailScreen() {
                     stated start date, which rendered a blank value under a
                     heading. Available now is what null means here. */}
                 <Text className="text-xs font-bold text-content-strong">
-                  {listing.availabilityDate
-                    ? new Date(listing.availabilityDate).toLocaleDateString()
-                    : 'Available now'}
+                  {dateWords(listing.availabilityDate, { timeZone: 'UTC' }) || 'Available now'}
                 </Text>
               </View>
             </View>

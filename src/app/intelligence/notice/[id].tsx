@@ -28,13 +28,14 @@ import { useNotification } from '@/providers/notification-provider';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 function day(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? null
-    : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    : dateWords(date);
 }
 
 export default function NoticeScreen() {

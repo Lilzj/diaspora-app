@@ -44,6 +44,7 @@
 
 import { apiClient } from '../transport/apiClient';
 import type { CreatorTimelineEvent, ContentType, TimelineEventType } from '@/types/creator';
+import { dateWords } from '@/lib/domain/date-words';
 
 /**
  * The same day/month/year the workspace cards use, so one screen does not show
@@ -57,9 +58,7 @@ function toDisplayDate(value: string | null | undefined): string {
 
   return Number.isNaN(parsed.getTime())
     ? ''
-    : parsed.toLocaleDateString(undefined, {
-      day: 'numeric', month: 'short', year: 'numeric',
-    });
+    : dateWords(parsed);
 }
 
 export interface CreatorActivityPage {

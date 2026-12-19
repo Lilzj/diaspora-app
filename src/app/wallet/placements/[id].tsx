@@ -34,6 +34,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function PlacementDetailScreen() {
   const gutter = useScreenGutter();
@@ -151,7 +152,7 @@ export default function PlacementDetailScreen() {
             placement.status === 'Scheduled'
               ? 'This starts once the payment for it has been confirmed.'
               : placement.isActive && placement.endsAt
-                ? `Running until ${new Date(placement.endsAt).toLocaleDateString()}.`
+                ? `Running until ${dateWords(placement.endsAt)}.`
                 : null
           }
         />

@@ -133,7 +133,6 @@ export default function WalletAnalyticsScreen() {
           access={access.access}
           onChangePreset={controls.setPreset}
           onChangeCustom={controls.setCustomRange}
-          locale={pricing.locale}
         />
       }
     >

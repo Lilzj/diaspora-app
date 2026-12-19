@@ -496,7 +496,7 @@ export function ChartCard({
       series.map((entry) =>
         describeSeries(entry.label, entry.points, entry.format, {
           locale,
-          bucketLabel: (at) => describeBucket(at, entry.granularity, locale),
+          bucketLabel: (at) => describeBucket(at, entry.granularity),
         })
       ),
     [series, locale]
@@ -581,11 +581,7 @@ export function ChartCard({
             .filter((item) => item.point)
             .map(
               (item) =>
-                `${item.entry.label} on ${describeBucket(
-                  item.point!.at,
-                  item.entry.granularity,
-                  locale
-                )}: ${formatValue(item.point!.value, item.entry.format, { locale })}`
+                `${item.entry.label} on ${describeBucket(item.point!.at, item.entry.granularity)}: ${formatValue(item.point!.value, item.entry.format, { locale })}`
             )
             .join('. ')}
         >
@@ -594,7 +590,7 @@ export function ChartCard({
             className="text-[11px] font-bold uppercase tracking-widest"
           >
             {selected[0]?.point
-              ? describeBucket(selected[0].point.at, selected[0].entry.granularity, locale)
+              ? describeBucket(selected[0].point.at, selected[0].entry.granularity)
               : ''}
           </Text>
           <View className="flex-row flex-wrap mt-0.5">
@@ -754,7 +750,7 @@ export function SeriesTable({
         {primary.points.map((point, index) => {
           const cells = series.map((entry) => entry.points[index]);
           const spoken = [
-            describeBucket(point.at, primary.granularity, locale),
+            describeBucket(point.at, primary.granularity),
             ...series.map((entry, seriesIndex) => {
               const cell = cells[seriesIndex];
               return cell
@@ -783,7 +779,7 @@ export function SeriesTable({
                 className="text-[11px] font-semibold flex-1"
                 numberOfLines={1}
               >
-                {describeBucket(point.at, primary.granularity, locale)}
+                {describeBucket(point.at, primary.granularity)}
                 {point.isPartialBucket ? ' *' : ''}
               </Text>
               {series.map((entry, seriesIndex) => {

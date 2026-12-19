@@ -75,14 +75,12 @@ export function RangePicker({
   access,
   onChangePreset,
   onChangeCustom,
-  locale,
 }: {
   range: AnalyticsTimeRange;
   preset: AnalyticsRangePreset;
   access: AnalyticsAccess | null | undefined;
   onChangePreset: (preset: AnalyticsRangePreset) => void;
   onChangeCustom: (from: string, to: string) => void;
-  locale?: string;
 }) {
   const { tokens } = useTheme();
   const [isCustomOpen, setCustomOpen] = useState(false);
@@ -112,11 +110,11 @@ export function RangePicker({
         <Text
           accessible
           accessibilityRole="text"
-          accessibilityLabel={`Showing ${describeRange(range, locale)}. ${describeTimezone(range)}`}
+          accessibilityLabel={`Showing ${describeRange(range)}. ${describeTimezone(range)}`}
           style={{ color: tokens.color.text.placeholder }}
           className="text-[11px] font-bold"
         >
-          {describeRange(range, locale)}
+          {describeRange(range)}
         </Text>
 
         {/* §58's marker. Rendered beside the range rather than in settings — a

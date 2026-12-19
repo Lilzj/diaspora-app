@@ -33,6 +33,7 @@ import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords, timeWords } from '@/lib/domain/date-words';
 
 /**
  * Where the platform serves a media item's bytes.
@@ -84,10 +85,7 @@ export function mediaUri(mediaId?: string | null): string | undefined {
  * which is the only thing worse than a blank where a date should be.
  */
 export function eventWhen(date?: string | null): string {
-  if (!date) return '';
-  const when = new Date(date);
-  if (Number.isNaN(when.getTime())) return '';
-  return when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return dateWords(date);
 }
 
 export function openingHoursLabel(row: {
@@ -98,7 +96,7 @@ export function openingHoursLabel(row: {
 }): string {
   if (row.note?.trim()) return row.note.trim();
   if (row.isClosed) return 'Closed';
-  if (row.opensAt && row.closesAt) return `${row.opensAt} – ${row.closesAt}`;
+  if (row.opensAt && row.closesAt) return `${timeWords(row.opensAt) || row.opensAt} – ${timeWords(row.closesAt) || row.closesAt}`;
   // A half-open range is not a range. Saying so beats rendering "09:00 – ".
   return 'Hours not published';
 }

@@ -49,6 +49,7 @@ import {
 } from '@/types/automation';
 import { RunStatusBadge, SimulationMarker } from './AutomationNotices';
 import { Icon, type IconName, type IconTone } from '@/components/Icon';
+import { dateTimeWords } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // RUN ROW — §36
@@ -128,27 +129,14 @@ export const RunRow = memo(function RunRow({
 });
 
 /**
- * A timestamp, as a member would read it.
- *
- * Uses the device's locale and zone via `Intl`, so §63's "do not hardcode
- * English, UTC or one country" holds for the most frequently rendered value in
- * the phase. Falls back to the raw ISO string when `Intl` cannot help, which is
- * ugly and honest rather than wrong and pretty.
+ * A timestamp, as a member would read it: "16 Dec · 18:00" in the house words
+ * (`lib/domain/date-words.ts`), in the phone's zone and on its clock, so §63's
+ * "do not hardcode UTC or one country" still holds; the words are English
+ * because the app is. Falls back to the raw ISO string when the value cannot be
+ * read, which is ugly and honest rather than wrong and pretty.
  */
 function formatWhen(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-
-  try {
-    return new Intl.DateTimeFormat(undefined, {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  } catch {
-    return iso;
-  }
+  return dateTimeWords(iso) || iso;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

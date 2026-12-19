@@ -32,6 +32,7 @@ import { fromMinorUnits } from '@/lib/domain/money';
 import { toPromotion } from '@/lib/domain/monetization-catalog';
 import { PROMOTION_TARGETS, type EntitlementDecision, type UsageLimit } from '@/types/monetization';
 import type { Placement, SubscriptionPlan } from '@/types/financial';
+import { dateWords } from '@/lib/domain/date-words';
 
 const gbp = (minor: number) => fromMinorUnits(minor, 'GBP', 2, '£');
 
@@ -610,7 +611,7 @@ describe('the promotion preview', () => {
     );
 
     expect(
-      screen.getByLabelText(new RegExp(`Starts ${new Date(startsAt).toLocaleDateString()}`))
+      screen.getByLabelText(new RegExp(`Starts ${dateWords(startsAt)}`))
     ).toBeTruthy();
   });
 

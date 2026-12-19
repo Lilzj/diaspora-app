@@ -151,8 +151,8 @@ export default function ModerationQueueScreen() {
                 </View>
 
                 <Text className="text-[11px] font-semibold text-content-muted mb-3">
-                  First reported {relativeTime(item.createdAt)} · last{' '}
-                  {relativeTime(queueRowLastReportedAt(item))}
+                  First reported {relativeTime(item.createdAt, { inSentence: true })} · last{' '}
+                  {relativeTime(queueRowLastReportedAt(item), { inSentence: true })}
                 </Text>
 
                 {/* Decisions are made on the content's case in the staff console

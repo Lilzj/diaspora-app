@@ -70,8 +70,8 @@ describe('a home card', () => {
   });
 
   it('gives a later date rather than "Available Now" for a home not yet free', () => {
-    expect(toHousingCardListing(roseHill({ availability: { availableFrom: '2026-10-01T00:00:00Z' } }), NOW).availabilityDate).toBe(
-      '2026-10-01'
+    expect(toHousingCardListing(roseHill({ availability: { availableFrom: '2026-10-01T00:00:00Z' } }), NOW).availabilityDate).toMatch(
+      /^1 Oct(?: 2026)?$/
     );
   });
 

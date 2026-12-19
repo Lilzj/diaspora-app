@@ -52,6 +52,7 @@ import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { timeWords } from '@/lib/domain/date-words';
 
 export default function OccurrenceScreen() {
   const { showAlert } = useNotification();
@@ -214,7 +215,7 @@ export default function OccurrenceScreen() {
                 <DetailRow
                   label="Time"
                   icon="time-outline"
-                  value={`${occurrence.time} – ${occurrence.endTime} (${occurrence.timezone})`}
+                  value={`${timeWords(occurrence.time)} – ${timeWords(occurrence.endTime)} (${occurrence.timezone})`}
                 />
                 <DetailRow
                   label="Where"

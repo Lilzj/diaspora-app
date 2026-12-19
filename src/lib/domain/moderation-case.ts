@@ -2,6 +2,7 @@
 // Kept out of the route file: Expo Router treats a route file's exports as the route.
 
 import type { MyModerationCase } from '@/lib/api/trust-api';
+import { dateWords } from '@/lib/domain/date-words';
 
 const CONTENT_WORDS: Record<string, string> = {
   job: 'job advert',
@@ -21,7 +22,7 @@ export function longDate(value: string | null): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return dateWords(date);
 }
 
 /** What happened, in one sentence. */

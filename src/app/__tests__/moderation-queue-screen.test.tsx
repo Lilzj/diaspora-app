@@ -108,7 +108,7 @@ it('reads the first report from the row and the last from its reports', () => {
   renderQueue();
 
   // The last report is the latest, not the last in the list.
-  expect(screen.getByText(/First reported 3h ago · last 1h ago/)).toBeTruthy();
+  expect(screen.getByText(/First reported 3 hours ago · last 1 hour ago/)).toBeTruthy();
 });
 
 it('offers no decision, and says where decisions are made', () => {

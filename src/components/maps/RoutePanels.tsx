@@ -34,6 +34,7 @@ import { navigationPhaseLabel } from '@/lib/maps/navigation-machine';
 import { EstimateQualifier } from './MapsGapNotice';
 import { PrimaryButton, SecondaryButton } from './MapPrimitives';
 import { countNoun } from '@/lib/domain/value-words';
+import { timeWords } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // FORMATTING
@@ -58,7 +59,7 @@ export function formatClock(iso?: string): string {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return timeWords(date);
 }
 
 const MODE_META: Record<

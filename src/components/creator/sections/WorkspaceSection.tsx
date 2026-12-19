@@ -63,6 +63,7 @@ import { useCreatorTimelineStore } from '@/store/creator-timeline';
 import { useCreatorWorkspaceStore } from '@/store/creator-workspace';
 import type { CreatorTimelineEvent, UnifiedContentItem } from '@/types/creator';
 import { Card } from '@/components/Card';
+import { dateTimeWords } from '@/lib/domain/date-words';
 
 type WorkspaceView = 'grid' | 'timeline';
 
@@ -537,7 +538,7 @@ function WorkspaceSectionHeader({
               <Text className="text-base font-bold text-content-primary mt-1">{draft.title}</Text>
               {draft.savedAt ? (
                 <Text className="text-xs text-content-muted mt-0.5">
-                  Saved {new Date(draft.savedAt).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  Saved {dateTimeWords(draft.savedAt)}
                 </Text>
               ) : null}
               {/* Outline: one per draft, beside "New guide", the section's one primary (OD-2, VI-060). */}

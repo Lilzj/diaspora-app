@@ -292,7 +292,6 @@ export default function ReportBuilderScreen() {
             access={access.access}
             onChangePreset={controls.setPreset}
             onChangeCustom={controls.setCustomRange}
-            locale={pricing.locale}
           />
         </AnalyticsSection>
 
@@ -317,7 +316,7 @@ export default function ReportBuilderScreen() {
         {selectedMetrics.length > 0 && preview.dataset ? (
           <AnalyticsSection
             title="Preview"
-            subtitle={`${describeRange(controls.range, pricing.locale)} · live figures`}
+            subtitle={`${describeRange(controls.range)} · live figures`}
           >
             {visualization === 'metricCards' || preview.dataset.series.length === 0 ? (
               <MetricGrid metrics={preview.dataset.metrics} locale={pricing.locale} compact />

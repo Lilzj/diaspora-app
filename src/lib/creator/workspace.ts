@@ -72,6 +72,7 @@ import type {
   ContentType,
   UnifiedContentItem,
 } from '@/types/creator';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** Which vertical a row came from. */
 export type WorkspaceSourceKey = 'guides' | 'marketplace' | 'housing' | 'events' | 'providers';
@@ -283,7 +284,7 @@ function toDisplayDate(value: string | null | undefined): string {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime())
     ? ''
-    : parsed.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    : dateWords(parsed);
 }
 
 /**

@@ -51,6 +51,7 @@ import { PermissionRecovery } from './IntegrationConsent';
 import type { Event } from '@/types/community-life';
 import type { CalendarRef, IntegrationProviderId } from '@/types/integrations';
 import { Icon } from '@/components/Icon';
+import { timeWords } from '@/lib/domain/date-words';
 
 export interface AddToCalendarSheetProps {
   visible: boolean;
@@ -227,7 +228,7 @@ export function AddToCalendarSheet({ visible, event, onClose }: AddToCalendarShe
         <>
           {!isTimeZoneExact ? (
             <Notice tone="warning" className="mb-4">
-              This event is at {event.time} in {event.timezone}, and this device cannot work
+              This event is at {timeWords(event.time) || event.time} in {event.timezone}, and this device cannot work
               out what that is in your time zone. The time added may be wrong — check it
               against the event before you rely on it.
             </Notice>

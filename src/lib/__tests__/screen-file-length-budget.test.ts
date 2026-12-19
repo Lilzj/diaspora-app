@@ -31,16 +31,16 @@ const BUDGET = 600;
  */
 const OVER_BUDGET: Record<string, number> = {
   'marketplace/create.tsx': 1256,
-  'community-life/org/[id].tsx': 1352,
-  'community-life/event/[id].tsx': 1231,
+  'community-life/org/[id].tsx': 1350,
+  'community-life/event/[id].tsx': 1230,
   'post.tsx': 1220,
-  'community-life/event/create.tsx': 1123,
-  'housing/[id].tsx': 1157,
-  'guide/[id].tsx': 969,
+  'community-life/event/create.tsx': 1122,
+  'housing/[id].tsx': 1156,
+  'guide/[id].tsx': 968,
   'marketplace/[id].tsx': 943,
   'guide/create.tsx': 875,
   'automation/create.tsx': 854,
-  'verification/diaspora.tsx': 798,
+  'verification/diaspora.tsx': 796,
   'job/[id].tsx': 813,
   'creator/index.tsx': 791,
   'community/[slug]/index.tsx': 671,
@@ -51,7 +51,7 @@ const OVER_BUDGET: Record<string, number> = {
   'search.tsx': 708,
   'creator/profile.tsx': 639,
   'job/create.tsx': 676,
-  'monetization/promotions/[id].tsx': 617,
+  'monetization/promotions/[id].tsx': 612,
 };
 
 /** The routes that compose their screen from `src/components/screens`. */

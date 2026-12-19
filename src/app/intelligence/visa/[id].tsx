@@ -29,6 +29,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function VisaAdvisoryScreen() {
   const bottomInset = useBottomInset();
@@ -151,16 +152,16 @@ export default function VisaAdvisoryScreen() {
             {advisory.effectiveFrom ? (
               <Row
                 label="In force from"
-                value={new Date(advisory.effectiveFrom).toLocaleDateString()}
+                value={dateWords(advisory.effectiveFrom)}
               />
             ) : null}
             {advisory.expiresAt ? (
-              <Row label="Until" value={new Date(advisory.expiresAt).toLocaleDateString()} />
+              <Row label="Until" value={dateWords(advisory.expiresAt)} />
             ) : null}
             {advisory.lastReviewedAt ? (
               <Row
                 label="Last checked against the source"
-                value={new Date(advisory.lastReviewedAt).toLocaleDateString()}
+                value={dateWords(advisory.lastReviewedAt)}
               />
             ) : (
               // The ageing signal, and its absence is worth saying: a rule

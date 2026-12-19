@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { dateWords } from '@/lib/domain/date-words';
 
 interface AnnouncementCardProps {
   announcement: ReleaseAnnouncement;
@@ -52,7 +53,7 @@ export const AnnouncementCard: React.FC<AnnouncementCardProps> = ({
             V{announcement.version}
           </Text>
           <Text className="text-[11px] text-content-muted font-bold">
-            Released {announcement.releaseDate}
+            Released {dateWords(announcement.releaseDate) || announcement.releaseDate}
           </Text>
         </View>
         

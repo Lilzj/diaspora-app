@@ -18,6 +18,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function AccessGatewayScreen() {
   const gutter = useScreenGutter();
@@ -336,7 +337,7 @@ export default function AccessGatewayScreen() {
                   <View className="flex-row justify-between py-1.5">
                     <Text className="text-xs text-content-muted">Submitted</Text>
                     <Text className="text-xs font-semibold text-content-strong">
-                      {diasporaVerification.submittedAt.slice(0, 10)}
+                      {dateWords(diasporaVerification.submittedAt)}
                       {/*
                         `documentCount`, not the document metadata. The server's
                         list projection does not carry per-document details —
@@ -524,11 +525,7 @@ export default function AccessGatewayScreen() {
               ) : null}
               <Text className="text-xs text-content-secondary leading-relaxed mt-2">
                 {access?.restrictedUntil
-                  ? `It ends on ${new Date(access.restrictedUntil).toLocaleDateString('en-GB', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}.`
+                  ? `It ends on ${dateWords(access.restrictedUntil)}.`
                   : 'It has no end date.'}{' '}
                 If you think it is a mistake, appeal below and a person on the Diaspora team will review it.
               </Text>

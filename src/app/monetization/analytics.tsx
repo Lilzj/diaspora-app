@@ -51,6 +51,7 @@ import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateRangeWords } from '@/lib/domain/date-words';
 
 const PREMIUM_KEY = 'analytics.advanced';
 
@@ -169,9 +170,7 @@ export default function AnalyticsScreen() {
               <View className="mt-6">
                 <MonetizationSection
                   title="Headline"
-                  subtitle={`${new Date(premium.analytics.periodStart).toLocaleDateString()} to ${new Date(
-                    premium.analytics.periodEnd
-                  ).toLocaleDateString()}`}
+                  subtitle={dateRangeWords(premium.analytics.periodStart, premium.analytics.periodEnd)}
                 >
                   <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                     {premium.analytics.headline.map((metric) => (

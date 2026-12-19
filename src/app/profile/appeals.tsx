@@ -39,6 +39,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 // The tracker the screen draws. Not a sequence — three of these are terminal
 // outcomes — which is why `appealTrackerIndex` in `lib/trust-api.ts` owns the
@@ -329,7 +330,7 @@ export default function AppealsScreen() {
                 </View>
 
                 <Text className="text-[11px] text-content-muted font-bold mb-3">
-                  Filed on {item.createdAt.slice(0, 10)}
+                  Filed on {dateWords(item.createdAt)}
                   {item.isCorrectionRequest ? ' · Correction request' : ''}
                   {item.evidenceCount > 0 ? ` · ${item.evidenceCount} ${countNoun(item.evidenceCount, 'evidence item')}` : ''}
                 </Text>

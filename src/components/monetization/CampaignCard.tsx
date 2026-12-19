@@ -24,6 +24,7 @@ import { presentCampaignStatus } from '@/lib/domain/monetization-catalog';
 import { describeObjective, describePlacements } from './CampaignBuilder';
 import type { Campaign } from '@/types/monetization-gaps';
 import { Card } from '@/components/Card';
+import { dateRangeWords, dateWords } from '@/lib/domain/date-words';
 
 export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress: () => void }) {
   const { tokens } = useTheme();
@@ -42,7 +43,7 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
     status.description,
     `Objective: ${objective.label}`,
     `${pricing.describe(campaign.spend)} spent of ${pricing.describe(campaign.budget)}`,
-    `Runs from ${new Date(campaign.startsAt).toLocaleDateString()} to ${new Date(campaign.endsAt).toLocaleDateString()}`,
+    `Runs ${dateRangeWords(campaign.startsAt, campaign.endsAt)}`,
     campaign.rejectionReason ? `Rejected: ${campaign.rejectionReason}` : null,
   ]
     .filter(Boolean)
@@ -91,7 +92,7 @@ export function CampaignRow({ campaign, onPress }: { campaign: Campaign; onPress
         <View className="flex-row items-center">
           <Icon name="calendar-outline" size="xs" tone="muted" />
           <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1">
-            {new Date(campaign.endsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+            {dateWords(campaign.endsAt)}
           </Text>
         </View>
       </View>

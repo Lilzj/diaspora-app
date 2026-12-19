@@ -39,7 +39,7 @@ import { useTheme } from '@/design-system';
 import { MAPS_GAPS, areMapsGapsEnabled } from '@/config/maps-gaps';
 import { MAP_PROVIDER_GAPS } from '@/config/map-provider-gaps';
 import type { DataFreshness, DataSource, Sourced } from '@/types/maps';
-import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
 export interface MapsGapNoticeProps {
   /** A key from `MAPS_GAPS`. An unknown key renders nothing. */
@@ -204,7 +204,7 @@ export function FreshnessNote({
   compact?: boolean;
 }) {
   const { tokens } = useTheme();
-  const computed = formatWhen(freshness.computedAt);
+  const computed = relativeWords(freshness.computedAt, { inDays: true, inSentence: true });
   const expired =
     Boolean(freshness.validUntil) && new Date(freshness.validUntil!).getTime() < Date.now();
 
@@ -353,16 +353,4 @@ export function SourceBadge({ source }: { source: DataSource }) {
       accessibilityLabel="Development data, not a real measurement"
     />
   );
-}
-
-function formatWhen(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-
-  const days = Math.floor((Date.now() - date.getTime()) / (24 * 60 * 60 * 1000));
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} ${countNoun(days, 'day')} ago`;
-  if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} ${countNoun(Math.floor(days / 365), 'year')} ago`;
 }

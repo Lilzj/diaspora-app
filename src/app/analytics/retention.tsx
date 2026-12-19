@@ -113,7 +113,6 @@ export default function RetentionAnalyticsScreen() {
             access={access.access}
             onChangePreset={controls.setPreset}
             onChangeCustom={controls.setCustomRange}
-            locale={pricing.locale}
           />
           <View className="h-2" />
           <AnalyticsChipRow

@@ -27,6 +27,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateRangeWords, dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export interface PerformancePanelProps {
   report: PerformanceReport | null;
@@ -111,9 +112,7 @@ export function PerformancePanel({
               one, and the panel rendered "Figures update about every 0 hours" —
               a promise about freshness that means nothing, on the one surface
               where an advertiser is deciding whether to trust the numbers. */}
-          {`${new Date(report.periodStart).toLocaleDateString()} to ${new Date(
-            report.periodEnd
-          ).toLocaleDateString()}.${
+          {`${dateRangeWords(report.periodStart, report.periodEnd)}.${
             report.reportingLagHours
               ? ` Figures update about every ${report.reportingLagHours} ${countNoun(report.reportingLagHours, 'hour')}.`
               : ''
@@ -222,7 +221,7 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
     <Card
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`Trend over ${series.length} ${countNoun(series.length, 'day')}. ${total.toLocaleString()} ${countNoun(total, 'impression')} in total, with the busiest day on ${new Date(best.date).toLocaleDateString()}.`}
+      accessibilityLabel={`Trend over ${series.length} ${countNoun(series.length, 'day')}. ${total.toLocaleString()} ${countNoun(total, 'impression')} in total, with the busiest day on ${spokenDate(best.date)}.`}
     >
       <Text
         style={{ color: tokens.color.text.placeholder }}
@@ -260,13 +259,10 @@ function TrendChart({ series }: { series: { date: string; impressions: number; c
         className="flex-row justify-between mt-2"
       >
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold">
-          {new Date(series[0].date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+          {dateWords(series[0].date)}
         </Text>
         <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold">
-          {new Date(series[series.length - 1].date).toLocaleDateString(undefined, {
-            day: 'numeric',
-            month: 'short',
-          })}
+          {dateWords(series[series.length - 1].date)}
         </Text>
       </View>
     </Card>

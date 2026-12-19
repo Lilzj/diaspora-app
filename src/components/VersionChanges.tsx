@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
+import { dateWords } from '@/lib/domain/date-words';
 
 interface VersionChangesProps {
   versionNumber: number;
@@ -18,11 +19,7 @@ export function VersionChanges({
   authorName,
   onViewAllVersions,
 }: VersionChangesProps) {
-  const date = new Date(updatedAt).toLocaleDateString('en-GB', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const date = dateWords(updatedAt);
 
   if (changeSummary.length === 0) return null;
 

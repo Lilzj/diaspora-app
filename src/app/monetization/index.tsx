@@ -41,6 +41,7 @@ import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export default function MonetizationHomeScreen() {
   const gutter = useScreenGutter();
@@ -224,7 +225,7 @@ export default function MonetizationHomeScreen() {
                 <Icon name="refresh-outline" size="xs" tone="muted" />
                 <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold ml-1.5">
                   {subscription.cancelAtPeriodEnd ? 'Ends' : 'Renews'}{' '}
-                  {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
+                  {dateWords(subscription.currentPeriodEnd)}
                 </Text>
               </View>
             ) : null}
@@ -415,9 +416,7 @@ export default function MonetizationHomeScreen() {
                   onPress={() => router.push(`/wallet/transactions/${charge.transactionId}`)}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={`${charge.description}. ${pricing.describe(charge.amount)}. ${new Date(
-                    charge.occurredAt
-                  ).toLocaleDateString()}.`}
+                  accessibilityLabel={`${charge.description}. ${pricing.describe(charge.amount)}. ${spokenDate(charge.occurredAt)}.`}
                   style={{
                     borderTopColor: tokens.color.border.default,
                     borderTopWidth: index === 0 ? 0 : 1,
@@ -433,7 +432,7 @@ export default function MonetizationHomeScreen() {
                       {charge.description}
                     </Text>
                     <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-0.5">
-                      {new Date(charge.occurredAt).toLocaleDateString()}
+                      {dateWords(charge.occurredAt)}
                     </Text>
                   </View>
 

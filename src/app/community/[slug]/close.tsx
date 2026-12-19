@@ -59,6 +59,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** The platform's own bounds, echoed so the field can say so before the server does. */
 const MIN_REASON = 10;
@@ -67,7 +68,7 @@ const MAX_REASON = 1000;
 function formatDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  return dateWords(date);
 }
 
 

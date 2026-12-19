@@ -24,6 +24,7 @@ import type {
   CommunityReactionKey,
 } from '@/types/community-social';
 import type { IconName } from '@/components/Icon';
+import { relativeWords } from '@/lib/domain/date-words';
 
 /**
  * A camelCase wire value as a sentence-cased phrase.
@@ -128,21 +129,12 @@ export function reactionIcon(key: CommunityReactionKey, mine = false): IconName 
   return mine ? icons.mine : icons.icon;
 }
 
-/** "just now", "4h ago". The same shape the rest of the application uses. */
-export function relativeTime(iso: string | null): string {
-  if (!iso) return '';
-  const then = Date.parse(iso);
-  if (!Number.isFinite(then)) return '';
-
-  const minutes = Math.floor((Date.now() - then) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-
-  return new Date(then).toLocaleDateString();
+/**
+ * "Just now", "4 hours ago", "Yesterday", and the date after a week: the house
+ * words of `lib/domain/date-words.ts`. Until 18 Dec 2026 this said "4h ago",
+ * counted to "29d ago" and then gave a numeric date. `inSentence` is for a time
+ * written into a sentence: "last reported just now".
+ */
+export function relativeTime(iso: string | null, options: { inSentence?: boolean } = {}): string {
+  return relativeWords(iso, options);
 }

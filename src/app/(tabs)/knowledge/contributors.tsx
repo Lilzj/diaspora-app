@@ -19,6 +19,7 @@ import {
 import type { PublicCreator } from '@/types/creator-economy';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Diaspora Platform — Knowledge Hub, "Contributors" tab
@@ -198,7 +199,7 @@ export default function KnowledgeContributorsScreen() {
                 */}
                 <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
                   {statistics.data.lastPublishedAt
-                    ? `Last published ${new Date(statistics.data.lastPublishedAt).toLocaleDateString()}`
+                    ? `Last published ${dateWords(statistics.data.lastPublishedAt)}`
                     : 'Nothing published for this country yet'}
                 </Text>
               </View>

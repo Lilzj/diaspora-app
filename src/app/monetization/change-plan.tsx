@@ -60,6 +60,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function ChangePlanScreen() {
   const gutter = useScreenGutter();
@@ -113,7 +114,7 @@ export default function ChangePlanScreen() {
         detail.proratedCredit.minorUnits > 0
           ? `${pricing.format(detail.proratedCredit)} of your current plan is credited against it.`
           : null,
-        `From ${new Date(detail.effectiveAt).toLocaleDateString()} you are on ${selected.plan.name}.`,
+        `From ${dateWords(detail.effectiveAt)} you are on ${selected.plan.name}.`,
         detail.lostEntitlementKeys.length > 0
           ? `You would lose: ${detail.lostEntitlementKeys
               .map((key) => describeEntitlement(key).label)
@@ -148,9 +149,7 @@ export default function ChangePlanScreen() {
                 type: 'success',
                 title: takesEffectLater ? 'Plan change scheduled' : 'Plan changed',
                 message: takesEffectLater
-                  ? `You stay on your current plan until ${new Date(
-                      detail.effectiveAt
-                    ).toLocaleDateString()}, then move to ${selected.plan.name}.`
+                  ? `You stay on your current plan until ${dateWords(detail.effectiveAt)}, then move to ${selected.plan.name}.`
                   : `You are on ${selected.plan.name}.`,
               });
               router.replace('/monetization/subscription');
@@ -289,7 +288,7 @@ export default function ChangePlanScreen() {
                   >
                     <Fact
                       icon="calendar-outline"
-                      text={`New plan starts ${new Date(detail.effectiveAt).toLocaleDateString()}.`}
+                      text={`New plan starts ${dateWords(detail.effectiveAt)}.`}
                     />
                     {/* `nextChargeAt` is nullable on the certified contract and
                         was not on the adapter's. A null is not "unknown date" —
@@ -301,9 +300,7 @@ export default function ChangePlanScreen() {
                       icon="refresh-outline"
                       text={
                         detail.nextChargeAt
-                          ? `Then ${pricing.format(detail.nextChargeAmount)} from ${new Date(
-                              detail.nextChargeAt
-                            ).toLocaleDateString()}.`
+                          ? `Then ${pricing.format(detail.nextChargeAmount)} from ${dateWords(detail.nextChargeAt)}.`
                           : detail.nextChargeAmount.minorUnits > 0
                             ? `Then ${pricing.format(detail.nextChargeAmount)} each period.`
                             : 'There is nothing further to pay on this plan.'

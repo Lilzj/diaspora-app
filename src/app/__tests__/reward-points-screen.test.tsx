@@ -9,6 +9,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
+import { dateWords } from '@/lib/domain/date-words';
 import { useAuthStore } from '@/store/auth';
 import type { RewardBalance } from '@/types/financial-gaps';
 
@@ -78,7 +79,7 @@ describe('points still vesting', () => {
 
     renderScreen();
 
-    const when = new Date('2026-11-01T10:00:00Z').toLocaleDateString();
+    const when = dateWords('2026-11-01T10:00:00Z');
     expect(screen.getByText(`250 more still vesting, the first ready on ${when}`)).toBeTruthy();
     expect(screen.getByText('100')).toBeTruthy();
   });

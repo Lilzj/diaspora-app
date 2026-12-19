@@ -42,6 +42,7 @@ import {
   mutationOptions,
   readOptions,
 } from './shared';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** Whether this build can reach the community development adapter at all. */
 export function useCommunityGapsEnabled(): boolean {
@@ -419,7 +420,7 @@ export function useCommunitySearch(params: CommunitySearchParams, isActive = tru
         entityType: 'event',
         entityId: event.id,
         title: event.title,
-        subtitle: `${event.date} · ${event.location.areaName}`,
+        subtitle: `${dateWords(event.date, { weekday: true })} · ${event.location.areaName}`,
         imageUrl: event.coverImage,
         locationLabel: event.location.cityName,
         distanceKm: event.location.distanceKm ?? null,

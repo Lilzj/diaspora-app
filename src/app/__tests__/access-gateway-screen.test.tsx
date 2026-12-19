@@ -91,7 +91,7 @@ describe('a suspended member', () => {
 
     expect(screen.getByText('Diaspora staff found your account was involved in a fraud or scam.')).toBeTruthy();
     expect(screen.getByText('Their note: Three fake landlord adverts asking for deposits.')).toBeTruthy();
-    expect(screen.getByText(/It ends on 7 December 2026\./)).toBeTruthy();
+    expect(screen.getByText(/It ends on 7 Dec(?: 2026)?\./)).toBeTruthy();
   });
 
   it('appeals the suspension itself, under their own account', async () => {

@@ -35,18 +35,11 @@ import { REPUTATION_LEVEL_LABELS, type ReputationLevel } from '@/types/reputatio
 import type { WireReputationDimension, WireReputationProfile } from '@/types/trust';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
-import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
-/** A relative date for the ledger, without dragging in a formatting library. */
+/** When a ledger row was earned, in the house words. Until 18 Dec 2026 a row over a month old showed an ISO date. */
 function relativeDay(iso: string): string {
-  const then = Date.parse(iso);
-  if (!Number.isFinite(then)) return '';
-  const days = Math.floor((Date.now() - then) / 86_400_000);
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < 7) return `${days} ${countNoun(days, 'day')} ago`;
-  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
-  return new Date(then).toISOString().slice(0, 10);
+  return relativeWords(iso);
 }
 
 /**

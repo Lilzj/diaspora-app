@@ -50,6 +50,7 @@ import type {
   AnalyticsTimeRange,
 } from '@/types/analytics';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateRangeWords, dateWords, monthYearWords, timeWords } from '@/lib/domain/date-words';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -494,26 +495,21 @@ export const GRANULARITY_LABELS: Record<AnalyticsGranularity, string> = {
 };
 
 /**
- * A range in words, for a subtitle and for a screen reader.
+ * A range in words, for a subtitle and for a screen reader: "3–9 Dec",
+ * "28 Nov – 4 Dec", "30 Dec 2026 – 5 Jan 2027".
  *
- * Locale-aware through `toLocaleDateString`, which §56 requires: `08/09` is
- * September in one country and August in another, and analytics is precisely
- * where that ambiguity costs something.
+ * §56 asked for `toLocaleDateString` because `08/09` is September in one
+ * country and August in another, and analytics is precisely where that
+ * ambiguity costs something. The house words (`lib/domain/date-words.ts`, 18 Dec
+ * 2026) answer it better: a month in words cannot be read two ways, and the
+ * days are calendar days, so no time zone moves them.
  */
-export function describeRange(range: AnalyticsTimeRange, locale?: string): string {
+export function describeRange(range: AnalyticsTimeRange): string {
   if (range.preset !== 'custom' && range.preset !== 'allTime') {
     return RANGE_LABELS[range.preset];
   }
 
-  const format = (civil: string) =>
-    fromCivil(civil).toLocaleDateString(locale, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    });
-
-  return range.from === range.to ? format(range.from) : `${format(range.from)} – ${format(range.to)}`;
+  return dateRangeWords(range.from, range.to);
 }
 
 /**
@@ -529,18 +525,16 @@ export function describeTimezone(range: AnalyticsTimeRange): string {
     : `Days are counted in ${range.timezone}, the platform’s reporting timezone.`;
 }
 
-/** A bucket label for a chart axis and for the accessible table. */
-export function describeBucket(
-  at: string,
-  granularity: AnalyticsGranularity,
-  locale?: string
-): string {
+/**
+ * A bucket label for a chart axis and for the accessible table: "18:00",
+ * "16 Dec", "w/c 16 Dec", "Dec 2026". A day leaves its year to the range above
+ * the chart, which says it.
+ */
+export function describeBucket(at: string, granularity: AnalyticsGranularity): string {
   // An hourly point carries an instant rather than a civil date.
   if (granularity === 'hour') {
-    const parsed = new Date(at);
-    if (!Number.isNaN(parsed.getTime())) {
-      return parsed.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
-    }
+    const time = timeWords(at);
+    if (time) return time;
   }
 
   if (!isCivilDate(at)) return at;
@@ -548,11 +542,11 @@ export function describeBucket(
 
   switch (granularity) {
     case 'day':
-      return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      return dateWords(at, { year: false });
     case 'week':
-      return `w/c ${date.toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })}`;
+      return `w/c ${dateWords(at, { year: false })}`;
     case 'month':
-      return date.toLocaleDateString(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+      return monthYearWords(at);
     case 'quarter': {
       const quarter = Math.floor(date.getUTCMonth() / 3) + 1;
       return `Q${quarter} ${date.getUTCFullYear()}`;

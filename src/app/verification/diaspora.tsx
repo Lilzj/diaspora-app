@@ -26,6 +26,7 @@ import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 // ── Where this wizard's data goes, after Wave D-4 ────────────────────────────
 //
@@ -614,7 +615,7 @@ export default function DiasporaVerificationWizard() {
                 </View>
                 <View className="flex-row justify-between py-1.5 border-b border-faint">
                   <Text className="text-xs text-content-muted">Issue / expiry dates</Text>
-                  <Text className="text-xs font-bold text-content-strong">{issueDate} / {expiryDate}</Text>
+                  <Text className="text-xs font-bold text-content-strong">{dateWords(issueDate) || issueDate} / {dateWords(expiryDate) || expiryDate}</Text>
                 </View>
                 <View className="flex-row justify-between py-1.5">
                   <Text className="text-xs text-content-muted">Evidence</Text>
@@ -740,10 +741,7 @@ const SETTLED_OR_WAITING: ReadonlySet<VerificationStatus> = new Set([
 function ExistingSubmission({ status, submittedAt }: { status: VerificationStatus; submittedAt: string }) {
   const approved = status === 'Approved' || status === 'PartiallyApproved';
   const [isContinuing, setIsContinuing] = useState(false);
-  const submitted = new Date(submittedAt);
-  const when = Number.isNaN(submitted.getTime())
-    ? null
-    : submitted.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  const when = dateWords(submittedAt) || null;
 
   const onContinue = async () => {
     setIsContinuing(true);

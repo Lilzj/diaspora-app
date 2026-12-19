@@ -49,6 +49,7 @@ import { CommunityAvatar, CommunityRoleBadge } from './CommunityIdentity';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
+import { dateWords, relativeWords } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // STATISTICS — §29
@@ -570,16 +571,9 @@ export function CommunityRoleHolderCard({
   );
 }
 
-/** "31 December 2026" from a calendar date, without a time zone moving the day. */
+/** "31 Dec" from a calendar date, without a time zone moving the day. Unreadable is drawn as it came. */
 export function formatInitiativeDate(date: string): string {
-  const [year, month, day] = date.slice(0, 10).split('-').map(Number);
-  if (!year || !month || !day) return date;
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  return dateWords(date.slice(0, 10)) || date;
 }
 
 /**
@@ -719,7 +713,7 @@ export function CommunityReportCard({
   const statusTone: StatusTone =
     report.status === 'Open' ? 'warning' : report.status === 'Escalated' ? 'pending' : 'neutral';
 
-  const age = formatAge(report.createdAt);
+  const age = relativeWords(report.createdAt);
 
   return (
     <Card
@@ -731,7 +725,7 @@ export function CommunityReportCard({
         `${report.reason} report about a ${report.contentType}`,
         report.status,
         `${report.reporterCount} ${report.reporterCount === 1 ? 'person' : 'people'} reported it`,
-        age ? `reported ${age}` : null,
+        age ? `reported ${relativeWords(report.createdAt, { inSentence: true })}` : null,
         report.contentExcerpt ? `Content: ${report.contentExcerpt}` : null,
         report.note ? `Note: ${report.note}` : null,
       ]
@@ -800,17 +794,4 @@ export function CommunityReportCard({
       {actions ? <View className="mt-2.5">{actions}</View> : null}
     </Card>
   );
-}
-
-function formatAge(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-
-  const hours = Math.floor((Date.now() - date.getTime()) / (60 * 60 * 1000));
-  if (hours < 1) return 'just now';
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return date.toLocaleDateString();
 }

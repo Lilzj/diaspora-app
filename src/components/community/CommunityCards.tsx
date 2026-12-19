@@ -51,15 +51,13 @@ import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
 import { formatMoney } from '@/lib/domain/money';
 import { countNoun, valueWords } from '@/lib/domain/value-words';
+import { dateWords, monthWords, spokenDate, timeWords } from '@/lib/domain/date-words';
 
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=300';
 
-/** A date a member can read. Never a raw ISO string on a card. */
+/** A date a member can read: "16 Dec", "16 Dec 2025". Never a raw ISO string on a card; unreadable is drawn as it came. */
 export function readableDate(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const date = new Date(iso.length <= 10 ? `${iso}T00:00:00` : iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return dateWords(iso) || (iso ?? '');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -339,7 +337,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
     <Card
       onPress={onPress}
       accessibilityLabel={`${series.title}. ${series.recurrence.description ?? 'Recurring event'}. ${
-        next ? `Next on ${readableDate(next.date)} at ${next.time}.` : 'No upcoming date.'
+        next ? `Next on ${spokenDate(next.date, { weekday: true })} at ${timeWords(next.time)}.` : 'No upcoming date.'
       } Hosted by ${series.organizerName}. ${state.label}.`}
       accessibilityHint="Opens the event series"
     >
@@ -386,7 +384,7 @@ export function SeriesCard({ series, onPress }: { series: EventSeries; onPress: 
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-bold mt-1"
             >
-              Next: {readableDate(next.date)} at {next.time}
+              Next: {dateWords(next.date, { weekday: true })} at {timeWords(next.time)}
             </Text>
           ) : null}
         </View>
@@ -414,8 +412,8 @@ export function OccurrenceRow({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${readableDate(occurrence.date)}, ${occurrence.time} to ${occurrence.endTime}. ${state.label}. ${capacityLabel}.${
-        occurrence.originalDate ? ` Moved from ${readableDate(occurrence.originalDate)}.` : ''
+      accessibilityLabel={`${spokenDate(occurrence.date, { weekday: true })}, ${timeWords(occurrence.time)} to ${timeWords(occurrence.endTime)}. ${state.label}. ${capacityLabel}.${
+        occurrence.originalDate ? ` Moved from ${spokenDate(occurrence.originalDate)}.` : ''
       }`}
       accessibilityHint="Opens this occurrence"
       style={{ opacity: occurrence.status === 'Cancelled' ? 0.6 : 1 }}
@@ -432,7 +430,7 @@ export function OccurrenceRow({
             style={{ color: tokens.color.text.placeholder }}
             className="text-[11px] font-bold uppercase tracking-widest"
           >
-            {new Date(`${occurrence.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })}
+            {monthWords(occurrence.date)}
           </Text>
         </Card>
 
@@ -441,7 +439,7 @@ export function OccurrenceRow({
             style={{ color: tokens.color.text.primary }}
             className={`text-xs font-bold ${occurrence.status === 'Cancelled' ? 'line-through' : ''}`}
           >
-            {occurrence.time} – {occurrence.endTime}
+            {timeWords(occurrence.time)} – {timeWords(occurrence.endTime)}
           </Text>
           <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-0.5">
             {capacityLabel}

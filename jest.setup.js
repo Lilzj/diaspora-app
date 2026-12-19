@@ -241,6 +241,18 @@ jest.mock('expo-calendar/legacy', () => {
   throw new Error('expo-calendar is unavailable under Jest');
 });
 
+// ── expo-localization, for the same reason (installed 18 Dec 2026) ─────────
+//
+// `lib/platform/clock.ts` reads the phone's 12/24-hour setting from it with a
+// guarded require, and reads the 24-hour clock when it cannot. Throwing here
+// makes every test read "18:00" on every machine. Left to node_modules, the web
+// build would answer from the machine's own locale, 12-hour on one laptop and
+// 24-hour on the next. A test that wants a phone set either way mocks the module
+// itself — see `lib/__tests__/date-words.test.ts`.
+jest.mock('expo-localization', () => {
+  throw new Error('expo-localization is unavailable under Jest');
+});
+
 jest.mock('expo-network', () => ({
   getNetworkStateAsync: jest.fn(() =>
     Promise.resolve({ isConnected: true, isInternetReachable: true })

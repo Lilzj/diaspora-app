@@ -129,12 +129,12 @@ describe('an event row shows when it starts', () => {
   // `eventWhen` as a formatter, so they passed whichever field was handed to
   // it; the third is the one that would have failed.
   it('formats the instant the route sends', () => {
-    expect(eventWhen('2026-09-05T11:29:35.666+00:00')).toMatch(/2026/);
+    expect(eventWhen('2026-09-05T11:29:35.666+00:00')).toMatch(/^5 Sep(?: 2026)?$/);
   });
 
   it('formats the date-only form a mapped Event carries', () => {
     // `Event.date` is `YYYY-MM-DD`, which is what the card now passes.
-    expect(eventWhen('2026-09-05')).toMatch(/2026/);
+    expect(eventWhen('2026-09-05')).toMatch(/^5 Sep(?: 2026)?$/);
   });
 
   it('reads the mapped Event, not the wire row', () => {

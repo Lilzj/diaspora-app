@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
+import { dateWords } from '@/lib/domain/date-words';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { useAuthStore } from '@/store/auth';
 import type { Money } from '@/types/financial';
@@ -151,7 +152,7 @@ describe('the receipt', () => {
   it('says when held credit can be spent or withdrawn', async () => {
     await convertAndConfirm({ status: 'Holding', availableAt: '2026-11-05T10:00:00Z' });
 
-    const when = new Date('2026-11-05T10:00:00Z').toLocaleDateString();
+    const when = dateWords('2026-11-05T10:00:00Z');
     expect(
       screen.getByLabelText(`Converted. The credit is in your wallet and can be spent or withdrawn from ${when}.`)
     ).toBeTruthy();

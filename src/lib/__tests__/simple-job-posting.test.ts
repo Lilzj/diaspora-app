@@ -160,9 +160,13 @@ describe('posting a simple job', () => {
 
 describe('what a simple job says', () => {
   it('says when the work is, from the date’s own digits', () => {
+    // Today is fixed: the year is said only when it is not this one.
+    jest.spyOn(Date, 'now').mockReturnValue(new Date(2026, 10, 1, 9).getTime());
     expect(describeSchedule({ startsOn: '2026-11-12', lengthAmount: 1, lengthUnit: 'Days' })).toBe('12 Nov · 1 day');
     expect(describeSchedule({ startsOn: '2026-12-05', lengthAmount: 4, lengthUnit: 'Hours' })).toBe('5 Dec · 4 hours');
+    expect(describeSchedule({ startsOn: '2027-01-08', lengthAmount: 1, lengthUnit: 'Days' })).toBe('8 Jan 2027 · 1 day');
     expect(describeSchedule({ startsOn: null, lengthAmount: null, lengthUnit: null })).toBeNull();
+    jest.restoreAllMocks();
   });
 
   it('says how many places are left', () => {

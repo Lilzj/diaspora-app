@@ -44,6 +44,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** The update form's required fields, named for the member. */
 function missingUpdateFields(title: string, body: string): string[] {
@@ -57,7 +58,7 @@ function formatMoment(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? iso
-    : date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    : dateWords(date);
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {

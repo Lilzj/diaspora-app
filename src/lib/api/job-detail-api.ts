@@ -45,6 +45,7 @@ import type {
   WorkplaceType,
 } from '@/types/jobs-hiring';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 interface Envelope<T> {
   data: T;
@@ -533,8 +534,6 @@ export function categoryLabel(
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 /** `Domain/Enums/EducationLevel.cs`. `None` asks for nothing, so it prints nothing. */
 const EDUCATION_LABELS: Record<EducationLevel, string | null> = {
   None: null,
@@ -608,12 +607,9 @@ export function openingsLabel(job: Pick<JobResponse, 'vacancyCount' | 'remaining
   return `${left} of ${total} openings left`;
 }
 
-/** "14 Sep 2026", on the phone's own calendar day. Empty for a missing or unreadable date. */
+/** "14 Sep", or "14 Sep 2025" in another year, on the phone's own calendar day. Empty for a missing or unreadable date. */
 export function formatJobDate(value: string | null | undefined): string {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return dateWords(value);
 }
 
 /**
@@ -638,12 +634,12 @@ export function lastOpenDay(value: string | null | undefined): Date | null {
   return new Date(closing.getFullYear(), closing.getMonth(), closing.getDate() - (atMidnight ? 1 : 0));
 }
 
-/** "Closes 7 Nov 2026" while it is open, "Closed 7 Nov 2026" after. Empty without a closing time. */
+/** "Closes 7 Nov" while it is open, "Closed 7 Nov" after, with the year when it is not this one. Empty without a closing time. */
 export function closingLabel(value: string | null | undefined, now: Date = new Date()): string {
   const last = lastOpenDay(value);
   if (!last || !value) return '';
   const word = new Date(value).getTime() > now.getTime() ? 'Closes' : 'Closed';
-  return `${word} ${last.getDate()} ${MONTHS[last.getMonth()]} ${last.getFullYear()}`;
+  return `${word} ${dateWords(last, { now })}`;
 }
 
 /** "No applications yet", "1 person has applied", "12 people have applied". */
@@ -881,8 +877,6 @@ export function employerResponsiveness(
   return lines;
 }
 
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 /**
  * When a simple job's work is: "12 Nov · 1 day", "5 Dec · 4 hours". Null for a
  * job with no schedule. Read from the date's own digits, so a time zone cannot
@@ -900,15 +894,13 @@ export function describeSchedule(
 }
 
 /**
- * A YYYY-MM-DD work day as "6 Nov". Null for anything else. Read from the
- * date's own digits, so a time zone cannot move the day.
+ * A YYYY-MM-DD work day as "6 Nov", with the year when it is not this one. Null
+ * for anything else. Read from the date's own digits, so a time zone cannot move
+ * the day.
  */
 export function formatWorkDay(value: string | null | undefined): string | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
-  if (!match) return null;
-
-  const month = SHORT_MONTHS[Number(match[2]) - 1];
-  return month ? `${Number(match[3])} ${month}` : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? '')) return null;
+  return dateWords(value) || null;
 }
 
 /** "2 of 3 places left", "1 place", "All places filled"; null when the server sent no counts. */

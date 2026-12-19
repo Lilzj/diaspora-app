@@ -13,6 +13,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { timeWords } from '@/lib/domain/date-words';
 
 /**
  * Changes the email address a member signs in with (`PUT /auth/email`, served
@@ -41,21 +42,20 @@ import { countNoun } from '@/lib/domain/value-words';
 
 const ADDRESS_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** "in 40 seconds", "at about 14:05", "tomorrow at about 09:30". */
+/** "in 40 seconds", "at about 14:05", "tomorrow at about 09:30", on the phone's clock. */
 function describeWait(seconds: number, now: Date = new Date()): string {
   if (seconds < 90) return `in ${Math.max(1, Math.round(seconds))} seconds`;
   if (seconds < 60 * 60) return `in ${Math.ceil(seconds / 60)} ${countNoun(Math.ceil(seconds / 60), 'minute')}`;
 
   const at = new Date(now.getTime() + seconds * 1000);
-  const clock = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  const clock = timeWords(at);
   const sameDay = at.toDateString() === now.toDateString();
 
   return sameDay ? `at about ${clock}` : `tomorrow at about ${clock}`;
 }
 
 function clockOf(milliseconds: number): string {
-  const at = new Date(milliseconds);
-  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return timeWords(milliseconds);
 }
 
 interface Failure {

@@ -48,6 +48,7 @@ import type { EventOccurrence } from '@/types/community-advanced';
 import { Icon } from '@/components/Icon';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter } from '@/components/layout/gutter';
+import { dateWords, timeWords } from '@/lib/domain/date-words';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
@@ -351,7 +352,7 @@ export default function SeriesDetailScreen() {
                   <DetailRow
                     label="Next"
                     icon="calendar-outline"
-                    value={`${readableDate(series.nextOccurrence.date)} at ${series.nextOccurrence.time}`}
+                    value={`${dateWords(series.nextOccurrence.date, { weekday: true })} at ${timeWords(series.nextOccurrence.time)}`}
                   />
                 ) : null}
                 <DetailRow

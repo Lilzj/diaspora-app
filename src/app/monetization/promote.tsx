@@ -72,6 +72,7 @@ import type { PaymentIntent, PaymentMethodKind, PromotionQuote } from '@/types/f
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export default function PromoteScreen() {
   const gutter = useScreenGutter();
@@ -290,7 +291,7 @@ export default function PromoteScreen() {
             className="mb-5"
             accessibilityLabel={`A ${existing.active.kind} promotion is already running on this${
               existing.active.endsAt
-                ? ` until ${new Date(existing.active.endsAt).toLocaleDateString()}`
+                ? ` until ${spokenDate(existing.active.endsAt)}`
                 : ''
             }. Anything you buy now starts when that one ends.`}
             actions={[
@@ -303,7 +304,7 @@ export default function PromoteScreen() {
           >
             A {existing.active.kind} promotion is running on this
             {existing.active.endsAt
-              ? ` until ${new Date(existing.active.endsAt).toLocaleDateString()}`
+              ? ` until ${dateWords(existing.active.endsAt)}`
               : ''}
             . Diaspora does not run two at once, so anything you buy now is scheduled to start when that
             one ends.

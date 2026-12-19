@@ -16,6 +16,7 @@ import { ReadReceipt } from './ReadReceipt';
 import type { Conversation } from '@/types/conversation';
 import { conversationInitials, conversationTitle } from '@/lib/platform/conversation-title';
 import { currentUserIdIn, isOwnMessage } from '@/lib/domain/conversation-identity';
+import { dateWords, weekdayWords } from '@/lib/domain/date-words';
 
 interface Props {
   conversation: Conversation;
@@ -53,9 +54,9 @@ function formatTime(isoDate: string): string {
   if (hrs < 24) return `${hrs}h`;
   if (days === 1) return 'Yesterday';
   if (days < 7) {
-    return date.toLocaleDateString('en-GB', { weekday: 'short' });
+    return weekdayWords(date);
   }
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return dateWords(date);
 }
 
 export function ConversationCard({ conversation, onLongPress }: Props) {

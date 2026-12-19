@@ -47,7 +47,7 @@ import type {
   DataSource,
 } from '@/types/community-directory';
 import type { ScopeProjection } from '@/lib/community/scope';
-import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
 export interface MultiCommunityGapNoticeProps {
   /** A key from `MULTI_COMMUNITY_GAPS`. An unknown key renders nothing. */
@@ -364,7 +364,7 @@ export function CommunityFreshnessNote({
   compact?: boolean;
 }) {
   const { tokens } = useTheme();
-  const computed = formatWhen(freshness.computedAt);
+  const computed = relativeWords(freshness.computedAt, { inSentence: true });
   const expired =
     Boolean(freshness.validUntil) && new Date(freshness.validUntil!).getTime() < Date.now();
 
@@ -522,20 +522,4 @@ export function CommunitySourceBadge({ source }: { source: DataSource }) {
       accessibilityLabel="Development data, not a real community"
     />
   );
-}
-
-function formatWhen(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-
-  const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
-  if (minutes < 2) return 'just now';
-  if (minutes < 60) return `${minutes} ${countNoun(minutes, 'minute')} ago`;
-
-  const days = Math.floor(minutes / (60 * 24));
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} ${countNoun(days, 'day')} ago`;
-  if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} ${countNoun(Math.floor(days / 365), 'year')} ago`;
 }
