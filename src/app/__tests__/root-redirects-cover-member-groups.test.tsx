@@ -11,8 +11,10 @@
  * kind of session, and holds where it sends the member to the group's decision.
  */
 import React from 'react';
+import { AppState } from 'react-native';
 import { render } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { syncNotificationTimeZone } from '@/lib/integrations/notification-time-zone';
 import { memberRouteDecision, type MemberSession } from '@/lib/platform/member-route';
 import { useAuthStore } from '@/store/auth';
 import type { AccountState } from '@/types/trust';
@@ -37,6 +39,9 @@ jest.mock('@/components/RealtimeAlerts', () => ({ RealtimeAlerts: () => null }))
 jest.mock('@/hooks/presence', () => ({ PresenceReporter: () => null }));
 jest.mock('@/lib/location/relocation-hint', () => ({ recordSighting: jest.fn() }));
 jest.mock('@/lib/integrations/push-lifecycle', () => ({ registerPushToken: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/lib/integrations/notification-time-zone', () => ({
+  syncNotificationTimeZone: jest.fn(() => Promise.resolve('unchanged')),
+}));
 jest.mock('@/lib/api/telemetry-api', () => ({ startTelemetryDelivery: jest.fn(() => () => undefined) }));
 jest.mock('@/store/location', () => ({
   useLocationStore: { getState: () => ({ syncPermissionStatus: jest.fn() }) },
@@ -127,4 +132,49 @@ it.each(SESSIONS)('moves %s on exactly when a member-only group withholds itself
     // to sign in before it knows they are not one: that was the cold-start bug.
     expect(sent).not.toContain(DESTINATION['sign-in']);
   }
+});
+
+// The same real layout sends the phone's time zone for notification times (19 Dec
+// 2026). Pinned here because a sync nothing calls looks exactly like one that works.
+describe('the phone’s time zone', () => {
+  const signIn = (session: MemberSession) =>
+    useAuthStore.setState({
+      status: session.status,
+      isAuthenticated: session.isAuthenticated,
+      isExploringLimited: session.isExploringLimited,
+      user: session.isAuthenticated
+        ? { userId: 'member-tz', fullName: 'Ama Owusu', role: 'Member', accountState: session.accountState }
+        : null,
+      restore: jest.fn(() => Promise.resolve()),
+      syncAccess: jest.fn(() => Promise.resolve()),
+    } as never);
+
+  it('is sent on a signed-in start and on every return to the foreground', () => {
+    signIn(MEMBER);
+
+    const view = render(<RootLayout />);
+    expect(syncNotificationTimeZone).toHaveBeenCalledWith('member-tz');
+    const atStart = (syncNotificationTimeZone as jest.Mock).mock.calls.length;
+
+    // React Native's Jest preset records every listener the layout adds.
+    const listeners = (AppState.addEventListener as unknown as jest.Mock).mock.calls
+      .filter(([event]) => event === 'change')
+      .map(([, listener]) => listener as (state: string) => void);
+
+    listeners.forEach((listener) => listener('background'));
+    expect(syncNotificationTimeZone).toHaveBeenCalledTimes(atStart);
+
+    listeners.forEach((listener) => listener('active'));
+    expect(syncNotificationTimeZone).toHaveBeenCalledTimes(atStart + 1);
+    expect(syncNotificationTimeZone).toHaveBeenLastCalledWith('member-tz');
+    view.unmount();
+  });
+
+  it('is not sent without a member', () => {
+    signIn(NO_SESSION);
+
+    render(<RootLayout />).unmount();
+
+    expect(syncNotificationTimeZone).not.toHaveBeenCalled();
+  });
 });

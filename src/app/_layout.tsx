@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { recordSighting } from '@/lib/location/relocation-hint';
 import { AppState } from 'react-native';
 import { registerPushToken } from '@/lib/integrations/push-lifecycle';
+import { syncNotificationTimeZone } from '@/lib/integrations/notification-time-zone';
 import { View } from 'react-native';
 import { Stack, router, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -156,6 +157,25 @@ export default function RootLayout() {
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') register();
+    });
+    return () => subscription.remove();
+  }, [isAuthenticated, memberId]);
+
+  // The phone's time zone, for the times the server writes into notifications
+  // (19 Dec 2026). Nothing ever set the member's notification zone, so every
+  // notice gave UTC times, four hours behind a phone in Mauritius. Sent on the
+  // same starts and returns as push registration; `syncNotificationTimeZone`
+  // calls nothing when the zone is unchanged, and never throws.
+  useEffect(() => {
+    if (!isAuthenticated || !memberId) return undefined;
+
+    const sync = () => {
+      void syncNotificationTimeZone(memberId);
+    };
+    sync();
+
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') sync();
     });
     return () => subscription.remove();
   }, [isAuthenticated, memberId]);
