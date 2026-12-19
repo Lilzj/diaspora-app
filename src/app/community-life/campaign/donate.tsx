@@ -57,6 +57,7 @@ import { parseNextAction } from '@/lib/integrations/payments';
 import type { Donation } from '@/types/financial';
 import { backOr } from '@/lib/platform/navigation';
 import { Gutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** Preset amounts in major units. §12 asks for presets plus a custom amount. */
 const PRESETS = [5, 10, 25, 50, 100];
@@ -249,7 +250,7 @@ export default function DonateScreen() {
                   label="Repeating monthly"
                   value={
                     standingGift.nextChargeAt
-                      ? `Next on ${new Date(standingGift.nextChargeAt).toLocaleDateString()}`
+                      ? `Next on ${dateWords(standingGift.nextChargeAt)}`
                       : 'Scheduled'
                   }
                 />

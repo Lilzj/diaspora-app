@@ -21,6 +21,7 @@ import { Gutter } from '@/components/layout/gutter';
 import { useTheme } from '@/design-system';
 import { useCommunityEvents } from '@/hooks/community-life';
 import type { Event } from '@/types/community-life';
+import { spokenDate } from '@/lib/domain/date-words';
 
 export interface CommunityEventsSectionProps {
   communityId: string | null | undefined;
@@ -103,7 +104,7 @@ function CommunityEventRow({ event }: { event: Event }) {
       icon="calendar-outline"
       title={event.title}
       subtitle={`${[event.date, event.time].filter(Boolean).join(' · ')}${where ? ` · ${where}` : ''}`}
-      accessibilityLabel={`${event.title}, ${event.date}`}
+      accessibilityLabel={`${event.title}, ${spokenDate(event.date, { weekday: true }) || event.date}`}
       onPress={() => event.id && router.push(`/community-life/event/${event.id}` as never)}
     />
   );

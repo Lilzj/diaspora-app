@@ -55,6 +55,7 @@ import type {
 } from '@/types/automation';
 import { isLimitedSupport, SupportBadge } from './AutomationNotices';
 import { Card } from '@/components/Card';
+import { WEEKDAY_NAMES } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SHARED — the option row every picker is built from
@@ -669,8 +670,8 @@ const FREQUENCIES: { value: AutomationFrequency; label: string }[] = [
   { value: 'monthly', label: 'Every month' },
 ];
 
-const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_SHORT = WEEKDAY_NAMES.map((day) => day.slice(0, 3));
+const DAY_FULL = WEEKDAY_NAMES;
 
 export interface ScheduleEditorProps {
   schedule: AutomationSchedule;

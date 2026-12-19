@@ -55,6 +55,7 @@ import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -206,7 +207,7 @@ export default function CountryVerificationScreen() {
         <Text className="text-sm text-content-muted text-center mt-2 leading-relaxed max-w-[300px]">
           {approved
             ? 'Nothing more to do here.'
-            : `You sent it on ${new Date(current.submittedAt).toLocaleDateString()}. We will tell you as soon as it is decided.`}
+            : `You sent it on ${dateWords(current.submittedAt)}. We will tell you as soon as it is decided.`}
         </Text>
         <Button
           label="Back"

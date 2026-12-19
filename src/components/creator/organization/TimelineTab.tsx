@@ -38,6 +38,7 @@ import { useTheme } from '@/design-system';
 import { useAnnouncements, useOrganizationMembers, useSeriesList } from '@/hooks/community-life';
 
 import { TabError, TabHeading, TabLoading, TabUnavailable } from './OrganizationTabShared';
+import { dateWords, timeWords } from '@/lib/domain/date-words';
 
 type ActivityKind = 'post' | 'event' | 'member';
 
@@ -100,7 +101,7 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
         icon: 'calendar-outline',
         title: series.title,
         detail: next
-          ? `Next on ${readableDate(next.date)} at ${next.time} · ${series.occurrenceCount} in the series`
+          ? `Next on ${dateWords(next.date, { weekday: true })} at ${timeWords(next.time)} · ${series.occurrenceCount} in the series`
           : `${series.occurrenceCount} in the series · nothing scheduled`,
         at: next?.date ?? '',
         route: `/community-life/series/${series.seriesId}`,

@@ -41,6 +41,7 @@ import type { RewardHistoryEntry } from '@/types/financial-gaps';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 /**
  * Points earned but not vested yet, and when the first of them are ready. Only
@@ -49,7 +50,7 @@ import { countNoun } from '@/lib/domain/value-words';
 function vestingSentence(pending: number, nextVestsAt?: string | null): string {
   const count = `${pending.toLocaleString()} more still vesting`;
 
-  return nextVestsAt ? `${count}, the first ready on ${new Date(nextVestsAt).toLocaleDateString()}` : count;
+  return nextVestsAt ? `${count}, the first ready on ${dateWords(nextVestsAt)}` : count;
 }
 
 /** How many entries the default view shows before a range is chosen. */

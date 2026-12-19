@@ -19,6 +19,7 @@ import { palettes } from '@/design-system/tokens';
 import { ownBubbleInk } from './own-bubble-ink';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { timeWords } from '@/lib/domain/date-words';
 
 interface Props {
   message: Message;
@@ -35,7 +36,7 @@ interface Props {
 }
 
 function formatMessageTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return timeWords(iso);
 }
 
 function formatVoiceDuration(secs: number): string {

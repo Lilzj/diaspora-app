@@ -45,6 +45,7 @@ import {
 } from '@/lib/community/event-posting';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateRangeWords, timeWords } from '@/lib/domain/date-words';
 
 /** The six steps, by the name each one is headed with. */
 const STEPS = ['Category', 'Details', 'Date & time', 'Location', 'Contact & pricing', 'Preview & publish'] as const;
@@ -1074,11 +1075,9 @@ export default function CreateEventScreen() {
                       optional area is blank (it was a bare 📍 for an event with a city only). */}
                   <View className="flex-row flex-wrap items-center gap-1 mt-1">
                     <Icon name="calendar-outline" size="xs" tone="muted" />
-                    <Text className="text-xs text-content-muted font-bold">
-                      {formData.endDate.trim() && formData.endDate.trim() !== formData.date.trim() ? `${formData.date} – ${formData.endDate}` : formData.date} ·
-                    </Text>
+                    <Text className="text-xs text-content-muted font-bold">{dateRangeWords(formData.date, formData.endDate, { weekday: true }) || formData.date} ·</Text>
                     <Icon name="time-outline" size="xs" tone="muted" />
-                    <Text className="text-xs text-content-muted font-bold">{formData.time}–{formData.endTime} ·</Text>
+                    <Text className="text-xs text-content-muted font-bold">{timeWords(formData.time) || formData.time} – {timeWords(formData.endTime) || formData.endTime} ·</Text>
                     <Icon name="location-outline" size="xs" tone="muted" />
                     <Text className="text-xs text-content-muted font-bold">
                       {[formData.areaName, formData.cityName, formData.countryCode].map((part) => part.trim()).filter(Boolean).join(', ') || 'No place yet'}

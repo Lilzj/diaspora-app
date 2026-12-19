@@ -56,6 +56,7 @@ import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateRangeWords, dateWords, timeWords } from '@/lib/domain/date-words';
 
 export default function EventDetailScreen() {
   const { tokens } = useTheme();
@@ -223,7 +224,7 @@ export default function EventDetailScreen() {
     if (!event) return;
 
     const priceText = describeEventPrice(event);
-    const when = event.endDate ? `${event.date} to ${event.endDate}` : `on ${event.date}`;
+    const when = `on ${dateRangeWords(event.date, event.endDate, { weekday: true })}`;
     const msg = `Check out this event on Diaspora: "${event.title}" - ${priceText} in ${event.location.areaName} ${when}!`;
     
     if (Platform.OS === 'web') {
@@ -273,7 +274,7 @@ export default function EventDetailScreen() {
       contextType: 'CommunityEvent',
       entityId: id,
       entityTitle: event.title,
-      entitySubtitle: `Event · ${event.date} · ${event.location?.areaName || ''}`,
+      entitySubtitle: `Event · ${dateWords(event.date, { weekday: true })} · ${event.location?.areaName || ''}`,
       entityImageUrl: event.coverImage,
       entityStatus: 'Active',
       deepLink: `/community-life/event/${id}`,
@@ -613,14 +614,12 @@ export default function EventDetailScreen() {
                 <Icon name="calendar-outline" size="xs" tone="strong" />
               </View>
               <View>
-                <Text className="text-xs font-bold text-content-strong">
-                  {event.endDate ? `${event.date} – ${event.endDate}` : event.date}
-                </Text>
+                <Text className="text-xs font-bold text-content-strong">{dateRangeWords(event.date, event.endDate, { weekday: true })}</Text>
                 <Text className="text-[11px] text-content-muted font-bold mt-0.5">
                   {/* With an end date, each time belongs to its own day, so say which. */}
                   {event.endDate
-                    ? `${event.time} on ${event.date} – ${event.endTime} on ${event.endDate}`
-                    : `${event.time} - ${event.endTime}`}
+                    ? `${timeWords(event.time)} on ${dateWords(event.date, { weekday: true })} – ${timeWords(event.endTime)} on ${dateWords(event.endDate, { weekday: true })}`
+                    : `${timeWords(event.time)} – ${timeWords(event.endTime)}`}
                 </Text>
               </View>
             </View>
@@ -922,7 +921,7 @@ export default function EventDetailScreen() {
                   { label: 'Event', value: event.title },
                   {
                     label: 'Date',
-                    value: event.endDate ? `${event.date} – ${event.endDate}` : String(event.date),
+                    value: dateRangeWords(event.date, event.endDate, { weekday: true }),
                   },
                   ...(event.location?.areaName
                     ? [{ label: 'Where', value: event.location.areaName }]
@@ -955,7 +954,7 @@ export default function EventDetailScreen() {
               {event.agenda.map((item, idx) => (
                 <View key={item.id || idx} className="relative">
                   <View className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-content-muted border-2 border-surface-card" />
-                  <Text className="text-[11px] font-bold text-content-secondary">{item.time}</Text>
+                  <Text className="text-[11px] font-bold text-content-secondary">{timeWords(item.time) || item.time}</Text>
                   <Text className="text-xs font-bold text-content-strong mt-0.5">{item.title}</Text>
                   {item.description && (
                     <Text className="text-[11px] text-content-muted mt-0.5 font-medium leading-relaxed">

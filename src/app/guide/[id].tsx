@@ -78,6 +78,7 @@ import { useAuthStore } from '@/store/auth';
 import { palettes, schemeColours } from '@/design-system';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** Read to here and the guide counts as finished: no resume offer next time. */
 const READ_TO_END = 0.95;
@@ -568,7 +569,7 @@ export default function GuideReaderScreen() {
                     rather than as an unverified guide. */}
                 <Text className="text-xs text-content-muted font-bold">
                   {guide.trustMark.verifiedAt
-                    ? `Verified ${new Date(guide.trustMark.verifiedAt).toLocaleDateString()}`
+                    ? `Verified ${dateWords(guide.trustMark.verifiedAt)}`
                     : 'Not verified'}
                 </Text>
               </View>
@@ -667,8 +668,8 @@ export default function GuideReaderScreen() {
                   </View>
                   <Text className="text-[11px] text-content-muted">
                     {guide.updatedAt
-                      ? `Updated: ${new Date(guide.updatedAt).toLocaleDateString()}`
-                      : `Created: ${new Date(guide.createdAt).toLocaleDateString()}`}
+                      ? `Updated: ${dateWords(guide.updatedAt)}`
+                      : `Created: ${dateWords(guide.createdAt)}`}
                   </Text>
                 </View>
                 {/* The `GuideQualityBadge` that stood here rendered a
@@ -893,9 +894,7 @@ export default function GuideReaderScreen() {
                       v{ver.versionNumber}
                       {ver.versionNumber === guide.currentVersion ? ' (current)' : ''}
                     </Text>
-                    <Text className="text-[11px] text-content-muted font-bold">
-                      {new Date(ver.publishedAt).toLocaleDateString()}
-                    </Text>
+                    <Text className="text-[11px] text-content-muted font-bold">{dateWords(ver.publishedAt)}</Text>
                   </View>
                   <Text className="text-xs font-bold text-content-secondary mb-1">
                     {ver.title}

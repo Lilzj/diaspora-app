@@ -59,13 +59,14 @@ import {
 } from '@/hooks/communities';
 import { backOr } from '@/lib/platform/navigation';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 const MAX_MESSAGE = 500;
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  return dateWords(date);
 }
 
 /**

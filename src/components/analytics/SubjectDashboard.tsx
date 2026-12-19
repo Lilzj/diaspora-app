@@ -257,11 +257,8 @@ export function SubjectDashboard({
 
   const exportSummary = useMemo(
     () =>
-      `${dataset?.metrics.length ?? 0} ${countNoun(dataset?.metrics.length ?? 0, 'figure')} for ${title}, covering ${describeRange(
-        controls.range,
-        locale
-      )}. The file will contain exactly what is on this screen — nothing you cannot already see here.`,
-    [dataset?.metrics.length, title, controls.range, locale]
+      `${dataset?.metrics.length ?? 0} ${countNoun(dataset?.metrics.length ?? 0, 'figure')} for ${title}, covering ${describeRange(controls.range)}. The file will contain exactly what is on this screen — nothing you cannot already see here.`,
+    [dataset?.metrics.length, title, controls.range]
   );
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -324,7 +321,6 @@ export function SubjectDashboard({
             access={access.access}
             onChangePreset={handlePreset}
             onChangeCustom={controls.setCustomRange}
-            locale={locale}
           />
           <View className="h-2" />
           <ComparisonPicker
@@ -336,7 +332,7 @@ export function SubjectDashboard({
       }
     >
       {isFetching && !isLoading ? (
-        <AnalyticsFetchingIndicator label={describeRange(controls.range, locale).toLowerCase()} />
+        <AnalyticsFetchingIndicator label={describeRange(controls.range).toLowerCase()} />
       ) : null}
 
       {dataset?.availableFilters && dataset.availableFilters.length > 0 ? (
@@ -367,7 +363,7 @@ export function SubjectDashboard({
       {dataset && dataset.metrics.length > 0 ? (
         <>
           <AnalyticsSection
-            title={describeRange(controls.range, locale)}
+            title={describeRange(controls.range)}
             subtitle="Tap a figure to see exactly what it counts"
           >
             <MetricGrid
@@ -383,7 +379,7 @@ export function SubjectDashboard({
             <AnalyticsSection title="Over time">
               <ChartCard
                 title={dataset.series.map((entry) => entry.label).join(' · ')}
-                subtitle={describeRange(controls.range, locale)}
+                subtitle={describeRange(controls.range)}
                 series={dataset.series}
                 kind={dataset.series.length === 1 ? 'bar' : 'line'}
                 locale={locale}

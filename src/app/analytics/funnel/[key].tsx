@@ -114,7 +114,6 @@ export default function FunnelDetailScreen() {
             access={access.access}
             onChangePreset={controls.setPreset}
             onChangeCustom={controls.setCustomRange}
-            locale={pricing.locale}
           />
           <View className="h-2" />
           <ComparisonPicker

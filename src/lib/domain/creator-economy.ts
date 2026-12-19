@@ -40,6 +40,7 @@ import type {
 } from '@/types/creator-economy';
 import { formatRelativeTime } from '@/utils/format';
 import type { StatusTone } from '@/lib/domain/status-tone';
+import { dateWords } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // STATUS PRESENTATION
@@ -638,15 +639,10 @@ export function grantWindowLabel(
 
   if (grant.state === 'Upcoming') {
     if (!grant.opensAt) return { text: 'Not open yet', tone: 'upcoming' };
-    const opens = new Date(grant.opensAt);
-    if (Number.isNaN(opens.getTime())) return { text: 'Not open yet', tone: 'upcoming' };
-    const sameYear = opens.getFullYear() === now.getFullYear();
+    const opens = dateWords(grant.opensAt, { now });
+    if (!opens) return { text: 'Not open yet', tone: 'upcoming' };
     return {
-      text: `Opens ${opens.toLocaleDateString(undefined, {
-        day: 'numeric',
-        month: 'short',
-        ...(sameYear ? {} : { year: 'numeric' }),
-      })}`,
+      text: `Opens ${opens}`,
       tone: 'upcoming',
     };
   }

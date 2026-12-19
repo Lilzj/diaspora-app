@@ -4,6 +4,7 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Dialog } from '@/components/overlays/AppModal';
 import { Card } from '@/components/Card';
+import { MONTH_NAMES } from '@/lib/domain/date-words';
 
 interface DatePickerInputProps {
   label: string;
@@ -16,10 +17,7 @@ interface DatePickerInputProps {
   maxDate?: string;
 }
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
-];
+const MONTHS = MONTH_NAMES;
 
 export function DatePickerInput({ label, value, onChangeDate, placeholder = 'Select date...', minDate, maxDate }: DatePickerInputProps) {
   const [modalVisible, setModalVisible] = useState(false);

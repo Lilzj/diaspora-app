@@ -36,6 +36,7 @@ import { describeVolunteerApplication, describeVolunteerAssignment } from '@/lib
 import { Icon } from '@/components/Icon';
 import { Gutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { monthWords, spokenDate, timeWords } from '@/lib/domain/date-words';
 
 type Tab = 'applications' | 'assignments' | 'impact';
 
@@ -232,7 +233,7 @@ export default function VolunteerDashboardScreen() {
                   {grouped.upcoming.map((assignment) => (
                     <View key={assignment.assignmentId} className="mb-2.5">
                       <Card
-                        accessibilityLabel={`${assignment.opportunityTitle}, ${assignment.shiftLabel ?? 'shift'}, ${readableDate(assignment.date)}, ${assignment.startTime} to ${assignment.endTime}. ${describeVolunteerAssignment(assignment.status).label}.`}
+                        accessibilityLabel={`${assignment.opportunityTitle}, ${assignment.shiftLabel ?? 'shift'}, ${spokenDate(assignment.date, { weekday: true })}, ${timeWords(assignment.startTime)} to ${timeWords(assignment.endTime)}. ${describeVolunteerAssignment(assignment.status).label}.`}
                       >
                         <View className="flex-row items-start">
                           <Card
@@ -250,9 +251,7 @@ export default function VolunteerDashboardScreen() {
                               style={{ color: tokens.color.text.placeholder }}
                               className="text-[11px] font-bold uppercase tracking-widest"
                             >
-                              {new Date(`${assignment.date}T00:00:00`).toLocaleDateString(undefined, {
-                                month: 'short',
-                              })}
+                              {monthWords(assignment.date)}
                             </Text>
                           </Card>
 
@@ -268,8 +267,8 @@ export default function VolunteerDashboardScreen() {
                               style={{ color: tokens.color.text.placeholder }}
                               className="text-[11px] font-bold mt-0.5"
                             >
-                              {assignment.shiftLabel ?? 'Shift'} · {assignment.startTime}–
-                              {assignment.endTime}
+                              {assignment.shiftLabel ?? 'Shift'} · {timeWords(assignment.startTime)} –{' '}
+                              {timeWords(assignment.endTime)}
                             </Text>
                             <View className="flex-row items-center mt-1">
                               <Icon name="location-outline" size="xs" tone="muted" />

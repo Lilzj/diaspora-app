@@ -12,6 +12,7 @@ import { Image } from 'expo-image';
 import { useSavedStore } from '@/store/saved';
 import { fixedColours } from '@/design-system/tokens';
 import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
 interface GuideCardProps {
   guide: GuideSummary;
@@ -57,9 +58,9 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
     }).catch(() => {});
   };
 
-  const timeAgo = getRelativeTime(guide.lastUpdatedAt);
+  const timeAgo = relativeWords(guide.lastUpdatedAt, { inSentence: true });
   const lastVerifiedStr = guide.lastVerifiedAt
-    ? `Verified ${getRelativeTime(guide.lastVerifiedAt)}`
+    ? `Verified ${relativeWords(guide.lastVerifiedAt, { inSentence: true })}`
     : 'Not verified';
 
   if (variant === 'featured') {
@@ -261,17 +262,4 @@ export function GuideCard({ guide, author, variant = 'list' }: GuideCardProps) {
       </Animated.View>
     </Pressable>
   );
-}
-
-function getRelativeTime(dateStr: string): string {
-  const now = new Date();
-  const date = new Date(dateStr);
-  const diffMs = now.getTime() - date.getTime();
-  const diffHrs = Math.floor(diffMs / 3600000);
-  if (diffHrs < 1) return 'just now';
-  if (diffHrs < 24) return `${diffHrs}h ago`;
-  const diffDays = Math.floor(diffHrs / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
-  return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
 }

@@ -269,8 +269,12 @@ describe('what the page prints', () => {
     expect(applicantCountLabel(1200)).toBe('1,200 people have applied');
   });
 
-  it('writes a date on the phone’s calendar day, and nothing for no date', () => {
-    expect(formatJobDate('2026-09-14T12:00:00.000Z')).toBe('14 Sep 2026');
+  it('writes a date on the phone’s calendar day, with the year only when it is not this one, and nothing for no date', () => {
+    // Today is fixed, so the year rule cannot change when the calendar does.
+    jest.spyOn(Date, 'now').mockReturnValue(new Date(2026, 8, 15, 9).getTime());
+    expect(formatJobDate('2026-09-14T12:00:00.000Z')).toBe('14 Sep');
+    expect(formatJobDate('2025-09-14T12:00:00.000Z')).toBe('14 Sep 2025');
+    jest.restoreAllMocks();
     expect(formatJobDate(null)).toBe('');
     expect(formatJobDate('not a date')).toBe('');
   });
@@ -283,8 +287,10 @@ describe('what the page prints', () => {
     const evening6Nov = new Date(2026, 10, 6, 22, 44);
 
     expect(lastOpenDay(endOf7Nov)).toEqual(new Date(2026, 10, 7));
-    expect(closingLabel(endOf7Nov, evening6Nov)).toBe('Closes 7 Nov 2026');
-    expect(closingLabel(endOf7Nov, new Date(2026, 10, 8, 9))).toBe('Closed 7 Nov 2026');
+    expect(closingLabel(endOf7Nov, evening6Nov)).toBe('Closes 7 Nov');
+    expect(closingLabel(endOf7Nov, new Date(2026, 10, 8, 9))).toBe('Closed 7 Nov');
+    // Read from the year after, the year is said.
+    expect(closingLabel(endOf7Nov, new Date(2027, 0, 4, 9))).toBe('Closed 7 Nov 2026');
   });
 
   it('keeps the day of any other closing time, and says nothing without one', () => {

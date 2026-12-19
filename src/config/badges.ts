@@ -29,6 +29,7 @@
 import type { IconName } from '@/components/Icon';
 import { isFlagEmoji, servedIconName, splitLeadingEmoji } from '@/lib/platform/served-icon';
 import type { CreatorReputationBadge } from '@/types/creator-economy';
+import { dateWords } from '@/lib/domain/date-words';
 
 export interface BadgeItem {
   id: string;
@@ -110,7 +111,7 @@ function formatEarnedAt(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return dateWords(date);
 }
 
 /** One served badge, as the shelf and the sheet show it. */

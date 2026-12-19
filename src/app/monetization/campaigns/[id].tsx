@@ -47,6 +47,7 @@ import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { Notice, NoticeText } from '@/components/Notice';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export default function CampaignDetailScreen() {
   const gutter = useScreenGutter();
@@ -211,14 +212,14 @@ export default function CampaignDetailScreen() {
               title="Not approved"
               accessibilityLabel={`This campaign was not approved. ${campaign.rejectionReason ?? ''} ${
                 campaign.appealableUntil
-                  ? `You can ask us to look again until ${new Date(campaign.appealableUntil).toLocaleDateString()}.`
+                  ? `You can ask us to look again until ${spokenDate(campaign.appealableUntil)}.`
                   : ''
               }`}
             >
               <NoticeText>{campaign.rejectionReason ?? 'This campaign was not approved to run.'}</NoticeText>
               {campaign.appealableUntil ? (
                 <NoticeText className="mt-2">
-                  You can ask us to look again until {new Date(campaign.appealableUntil).toLocaleDateString()}. You
+                  You can ask us to look again until {dateWords(campaign.appealableUntil)}. You
                   have not been charged.
                 </NoticeText>
               ) : null}
@@ -301,8 +302,8 @@ export default function CampaignDetailScreen() {
             <Row label="Goal" value={objective.label} />
             <Row label="Judged by" value={objective.leadMetric} />
             <Row label="Shown in" value={describePlacements(campaign.placements)} />
-            <Row label="Starts" value={new Date(campaign.startsAt).toLocaleDateString()} />
-            <Row label="Ends" value={new Date(campaign.endsAt).toLocaleDateString()} />
+            <Row label="Starts" value={dateWords(campaign.startsAt)} />
+            <Row label="Ends" value={dateWords(campaign.endsAt)} />
             <Row label="Budget type" value={campaign.budgetKind === 'Total' ? 'Total' : 'Per day'} />
           </Card>
         </MonetizationSection>

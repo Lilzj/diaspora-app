@@ -62,7 +62,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { PromoteEntry } from '@/components/monetization';
 import { useMediaAsset } from '@/hooks/media';
 import { useProvider, useProviderReviews } from '@/hooks/providers';
-import { setProviderBookmark, type Provider, type ProviderMedia } from '@/lib/api/providers-api';
+import { providerHoursWords, setProviderBookmark, type Provider, type ProviderMedia } from '@/lib/api/providers-api';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
 import { photoUriOf } from '@/lib/platform/media-url';
@@ -70,6 +70,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { archiveProvider } from '@/lib/api/provider-registration-api';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 /**
  * One image, resolved from a Media reference.
@@ -456,7 +457,7 @@ export default function ProviderDetailScreen() {
                 <View key={hours.dayOfWeek} className="flex-row items-center justify-between py-2">
                   <Text className="text-sm text-content-secondary w-24">{hours.dayOfWeek}</Text>
                   <Text className="text-sm text-content-muted">
-                    {hours.isClosed ? 'Closed' : hours.displayText}
+                    {providerHoursWords(hours)}
                   </Text>
                 </View>
               ))}
@@ -484,7 +485,7 @@ export default function ProviderDetailScreen() {
                     reviewerName={review.reviewerName ?? 'A member'}
                     rating={review.rating}
                     body={review.body ?? undefined}
-                    date={new Date(review.createdAt).toLocaleDateString()}
+                    date={dateWords(review.createdAt)}
                   />
                 ))
               ) : (

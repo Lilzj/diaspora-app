@@ -54,6 +54,7 @@ import { CommunityBadge } from './CommunityIdentity';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** What a member calls each section. Used in headings and in the §74 copy. */
 export const DOMAIN_LABELS: Record<CommunityContentDomain, { title: string; subject: string }> = {
@@ -510,7 +511,7 @@ function CommunityLifeRow({
   const title = String(item.title ?? item.name ?? 'Untitled');
   const secondary =
     domain === 'event'
-      ? [item.startsAt ? new Date(String(item.startsAt)).toLocaleDateString() : null, item.category]
+      ? [item.startsAt ? dateWords(String(item.startsAt)) : null, item.category]
           .filter(Boolean)
           .join(' · ')
       : String(item.category ?? '');

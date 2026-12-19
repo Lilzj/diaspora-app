@@ -14,6 +14,7 @@ import { MessageBubble } from '@/components/conversation/MessageBubble';
 import { Gutter } from '@/components/layout/gutter';
 import { isOwnMessage, withAuthors } from '@/lib/domain/conversation-identity';
 import type { Conversation, Message } from '@/types/conversation';
+import { dateWords, weekdayWords } from '@/lib/domain/date-words';
 
 /**
  * "Today", "Yesterday", a weekday, or a date — by calendar day on the phone.
@@ -29,8 +30,8 @@ export function formatDateSeparator(iso: string, now: Date = new Date()): string
 
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
-  if (days < 7) return date.toLocaleDateString('en-GB', { weekday: 'long' });
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: days > 365 ? 'numeric' : undefined });
+  if (days < 7) return weekdayWords(date, { long: true });
+  return dateWords(date);
 }
 
 function shouldShowDateSeparator(current: Message, previous?: Message): boolean {

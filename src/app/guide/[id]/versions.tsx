@@ -45,6 +45,7 @@ import { useGuide, useGuideVersionDiff, useGuideVersions } from '@/hooks/guides'
 import { guideKeys } from '@/lib/api/guides-api';
 import { Card } from '@/components/Card';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function GuideVersionsScreen() {
   // The guard rail: the phone's gesture area plus breathing room.
@@ -94,11 +95,7 @@ export default function GuideVersionsScreen() {
           {versions.versions.map((version, index) => {
             const isLatest = index === 0;
             const older = versions.versions[index + 1];
-            const date = new Date(version.publishedAt).toLocaleDateString('en-GB', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            });
+            const date = dateWords(version.publishedAt);
 
             const isComparing =
               comparing?.to === version.versionNumber && comparing?.from === older?.versionNumber;

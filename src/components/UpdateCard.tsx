@@ -41,6 +41,7 @@ import { StatusPill, type StatusTone } from './StatusPill';
 import { useCommunityCapabilities, useReact } from '@/hooks/community-social';
 import { corroboratingReactionFor, toReactionTally } from '@/lib/api/community-social-api';
 import { Card } from '@/components/Card';
+import { relativeWords } from '@/lib/domain/date-words';
 
 interface UpdateCardProps {
   update: UpdateSummary;
@@ -155,8 +156,8 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
     }
   };
 
-  const timeAgo = getRelativeTime(update.publishedAt);
-  const expiresIn = getTimeUntil(update.expiresAt);
+  const timeAgo = relativeWords(update.publishedAt);
+  const expiry = expiryWords(update.expiresAt);
   // A category this build has not met is a pin, not a glyph Ionicons lacks.
   const categoryIcon = UPDATE_CATEGORY_ICON_NAMES[update.category] ?? UPDATE_CATEGORY_ICON_NAMES.Other;
 
@@ -180,7 +181,7 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
           <View className="flex-row items-center justify-between mb-3">
             <StatusPill tone={urgency.tone} label={urgency.label} icon={urgency.icon} />
             <Text className="text-xs text-content-muted font-bold">
-              Expires {expiresIn}
+              {expiry}
             </Text>
           </View>
 
@@ -293,27 +294,9 @@ export function UpdateCard({ update, author }: UpdateCardProps) {
   );
 }
 
-function getRelativeTime(dateStr: string): string {
-  const now = new Date();
-  const date = new Date(dateStr);
-  const diffMs = now.getTime() - date.getTime();
-  const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return 'just now';
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHrs = Math.floor(diffMin / 60);
-  if (diffHrs < 24) return `${diffHrs}h ago`;
-  const diffDays = Math.floor(diffHrs / 24);
-  return `${diffDays}d ago`;
-}
-
-function getTimeUntil(dateStr: string): string {
-  const now = new Date();
-  const date = new Date(dateStr);
-  const diffMs = date.getTime() - now.getTime();
-  if (diffMs <= 0) return 'expired';
-  const diffHrs = Math.floor(diffMs / 3600000);
-  if (diffHrs < 1) return `in ${Math.floor(diffMs / 60000)}m`;
-  if (diffHrs < 24) return `in ${diffHrs}h`;
-  const diffDays = Math.floor(diffHrs / 24);
-  return `in ${diffDays}d`;
+/** "Expires in 3 hours", "Expires tomorrow", "Expires on 16 Jan"; "Expired 2 days ago" once it has. */
+function expiryWords(iso: string): string {
+  const words = relativeWords(iso, { inSentence: true });
+  if (!words) return '';
+  return Date.parse(iso) > Date.now() ? `Expires ${words}` : `Expired ${words}`;
 }

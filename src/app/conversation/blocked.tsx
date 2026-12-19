@@ -41,6 +41,7 @@ import type { BlockedUser } from '@/types/conversation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 const BLOCKED_QUERY_KEY = ['conversations', 'blocked'] as const;
 
@@ -152,7 +153,7 @@ export default function BlockedUsersScreen() {
                   <Text className="text-[11px] text-content-muted mt-0.5">Reason: {item.reason}</Text>
                 )}
                 <Text className="text-[11px] text-content-muted mt-0.5">
-                  Blocked {new Date(item.blockedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  Blocked {dateWords(item.blockedAt)}
                 </Text>
               </View>
               <Card

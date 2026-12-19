@@ -761,7 +761,7 @@ describe('RetentionGrid', () => {
     renderWithProviders(<RetentionGrid retention={RETENTION} locale="en-GB" />);
 
     expect(
-      screen.getByLabelText(/Cohort starting 2026-07-20, 300 members.*Week 1: 42%/s)
+      screen.getByLabelText(/Cohort starting 20 July 2026, 300 members.*Week 1: 42%/s)
     ).toBeTruthy();
   });
 
@@ -769,7 +769,7 @@ describe('RetentionGrid', () => {
   it('announces an unelapsed offset as "not measured yet", never as zero', () => {
     renderWithProviders(<RetentionGrid retention={RETENTION} locale="en-GB" />);
 
-    const incomplete = screen.getByLabelText(/Cohort starting 2026-07-27/s);
+    const incomplete = screen.getByLabelText(/Cohort starting 27 July 2026/s);
     expect(incomplete.props.accessibilityLabel).toMatch(/Week 2: not measured yet/);
     expect(incomplete.props.accessibilityLabel).not.toMatch(/Week 2: 0%/);
   });

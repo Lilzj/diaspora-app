@@ -23,6 +23,7 @@ import type { EventSearch } from '@/components/screens/community-life-events/use
 import type {
   CommunityLifeLists,
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
+import { dateWords } from '@/lib/domain/date-words';
 
 interface EventMapProps {
   eventSearch: EventSearch;
@@ -96,7 +97,7 @@ export function EventMap({ eventSearch, lists }: EventMapProps) {
               <View className="flex-row items-center gap-1 mt-0.5">
                 <Icon name="location-outline" size="xs" tone="muted" />
                 <Text className="flex-1 text-[11px] text-content-muted font-bold">
-                  {selectedMapEvent.location.areaName} · {selectedMapEvent.date}
+                  {selectedMapEvent.location.areaName} · {dateWords(selectedMapEvent.date, { weekday: true })}
                 </Text>
               </View>
             </View>

@@ -50,6 +50,7 @@ import { Card } from '@/components/Card';
 import { StatusPill } from '@/components/StatusPill';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { monthYearWords } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // HEAT MAPS — §21, §22
@@ -988,16 +989,9 @@ function formatCount(value: number): string {
   }
 }
 
-/** "Jun 2026" in the member's locale, or the ISO month where Intl is unavailable. */
+/** "Jun 2026", read in UTC, where the server's months begin. Null for nothing readable. */
 function formatMonth(iso: string | null): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  try {
-    return new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
-  } catch {
-    return iso.slice(0, 7);
-  }
+  return monthYearWords(iso, { timeZone: 'UTC' }) || null;
 }
 
 /**

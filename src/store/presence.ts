@@ -4,7 +4,7 @@
 
 import { create } from 'zustand';
 import type { PresenceStatus } from '@/types/conversation';
-import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
 interface PresenceEntry {
   status: PresenceStatus;
@@ -53,15 +53,7 @@ export const usePresenceStore = create<PresenceState>((set, get) => ({
     if (entry.status === 'away') return 'Away';
     if (!entry.lastSeenAt) return 'Offline';
 
-    const diff = Date.now() - new Date(entry.lastSeenAt).getTime();
-    const mins = Math.floor(diff / 60000);
-    const hrs = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (mins < 1) return 'Last seen just now';
-    if (mins < 60) return `Last seen ${mins}m ago`;
-    if (hrs < 24) return `Last seen ${hrs}h ago`;
-    if (days === 1) return 'Last seen yesterday';
-    return `Last seen ${days} ${countNoun(days, 'day')} ago`;
+    const seen = relativeWords(entry.lastSeenAt, { inSentence: true });
+    return seen ? `Last seen ${seen}` : 'Offline';
   },
 }));

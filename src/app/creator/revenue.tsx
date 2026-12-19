@@ -60,6 +60,7 @@ import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { timeWords } from '@/lib/domain/date-words';
 
 /** Stable, so an empty list is the same empty list on every render. */
 const NO_EARNINGS: CreatorEarning[] = [];
@@ -306,7 +307,7 @@ export default function CreatorRevenueScreen() {
                 style={{ color: tokens.color.text.muted }}
                 className="text-[11px] font-semibold text-center mb-4 leading-relaxed"
               >
-                Totalled {new Date(summary.generatedAt).toLocaleTimeString()}. Your wallet balance is
+                Totalled {timeWords(summary.generatedAt)}. Your wallet balance is
                 live.
               </Text>
             ) : null}

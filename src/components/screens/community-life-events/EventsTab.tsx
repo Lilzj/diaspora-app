@@ -26,6 +26,7 @@ import type { EventsPlace } from '@/components/screens/community-life-events/use
 import type { SavedItems } from '@/components/screens/community-life-events/useSavedItems';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { dateWords, timeWords } from '@/lib/domain/date-words';
 
 /**
  * The member's RSVP as a tone (Wave 2i). Going, checked in and attended went well;
@@ -119,7 +120,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
     try {
       const priceText = describeEventPrice(eventItem);
       await Share.share({
-        message: `Join me at "${eventItem.title}" on ${eventItem.date} (${priceText}) in ${eventItem.location.areaName}! Shared via Diaspora.`,
+        message: `Join me at "${eventItem.title}" on ${dateWords(eventItem.date, { weekday: true })} (${priceText}) in ${eventItem.location.areaName}! Shared via Diaspora.`,
       });
     } catch (error) {
       console.log('Share failed', error);
@@ -247,7 +248,7 @@ export function EventsTab({ eventSearch, lists, place, saved }: EventsTabProps) 
                 <View className="flex-row items-center gap-1">
                   <Icon name="time-outline" size="xs" tone="faint" />
                   <Text className="text-[11px] font-bold text-content-muted">
-                    {item.date} · {item.time}
+                    {dateWords(item.date, { weekday: true })} · {timeWords(item.time)}
                   </Text>
                 </View>
               </View>

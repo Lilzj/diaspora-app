@@ -26,6 +26,7 @@ import { usePricing } from '@/providers/pricing-provider';
 import { presentPlacementStatus, describeSubjectType } from '@/lib/domain/financial-status';
 import { describePlacementKind } from '@/lib/domain/monetization-catalog';
 import type { Promotion } from '@/types/monetization';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export interface PromotionRowProps {
   promotion: Promotion;
@@ -140,19 +141,19 @@ export function describeTiming(promotion: Promotion): {
   icon: string;
 } {
   if (promotion.status === 'Scheduled') {
-    const date = new Date(promotion.startsAt).toLocaleDateString();
+    const date = dateWords(promotion.startsAt);
     return {
       label: `Starts ${date}`,
-      spoken: `It has not started yet. It begins on ${date}`,
+      spoken: `It has not started yet. It begins on ${spokenDate(promotion.startsAt)}`,
       icon: 'calendar-outline',
     };
   }
 
   if (!promotion.isActive) {
-    const date = promotion.endsAt ? new Date(promotion.endsAt).toLocaleDateString() : null;
+    const date = promotion.endsAt ? dateWords(promotion.endsAt) : null;
     return {
       label: date ? `Ended ${date}` : 'Finished',
-      spoken: date ? `It finished on ${date}` : 'It has finished',
+      spoken: date ? `It finished on ${spokenDate(promotion.endsAt)}` : 'It has finished',
       icon: 'flag-outline',
     };
   }

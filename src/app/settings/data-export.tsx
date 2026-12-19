@@ -9,6 +9,7 @@ import { exportMyData, type PersonalDataExport } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
 import { moduleLabel } from '@/lib/privacy/module-labels';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateTimeWords } from '@/lib/domain/date-words';
 
 /**
  * Download My Data.
@@ -154,7 +155,7 @@ export default function DataExportScreen() {
             )}
 
             <Text className="text-content-muted text-xs text-center mt-4 leading-5">
-              Generated {new Date(data.generatedAt).toLocaleString()}. An export is a snapshot —
+              Generated {dateTimeWords(data.generatedAt)}. An export is a snapshot —
               anything you do after this moment is not in it.
             </Text>
           </>

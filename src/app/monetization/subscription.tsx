@@ -41,6 +41,7 @@ import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { Card } from '@/components/Card';
 import { Notice } from '@/components/Notice';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords, spokenDate } from '@/lib/domain/date-words';
 
 export default function SubscriptionScreen() {
   const gutter = useScreenGutter();
@@ -74,7 +75,7 @@ export default function SubscriptionScreen() {
     if (!subscription) return;
 
     const endsOn = subscription.currentPeriodEnd
-      ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
+      ? dateWords(subscription.currentPeriodEnd)
       : null;
 
     showAlert({
@@ -171,9 +172,7 @@ export default function SubscriptionScreen() {
               <View className="mb-5">
                 <StatusBanner
                   status={status!}
-                  detail={`We could not take the last payment. You keep everything on the plan until ${new Date(
-                    subscription.graceEndsAt
-                  ).toLocaleDateString()} while we try again. Check the card or wallet you pay with.`}
+                  detail={`We could not take the last payment. You keep everything on the plan until ${dateWords(subscription.graceEndsAt)} while we try again. Check the card or wallet you pay with.`}
                 />
                 <TouchableOpacity
                   onPress={() => router.push('/wallet/payments')}
@@ -195,12 +194,10 @@ export default function SubscriptionScreen() {
                 tone="warning"
                 title="Ending"
                 className="mb-5"
-                accessibilityLabel={`This plan is set to end on ${new Date(
-                  subscription.currentPeriodEnd
-                ).toLocaleDateString()}. You keep everything until then.`}
+                accessibilityLabel={`This plan is set to end on ${spokenDate(subscription.currentPeriodEnd)}. You keep everything until then.`}
               >
                 This plan will not renew. You keep everything on it until{' '}
-                {new Date(subscription.currentPeriodEnd).toLocaleDateString()}.
+                {dateWords(subscription.currentPeriodEnd)}.
               </Notice>
             ) : null}
 
@@ -214,9 +211,7 @@ export default function SubscriptionScreen() {
                 status?.description,
                 plan && !plan.isFree ? `${pricing.describe(plan.price)} ${cycle?.phrase}.` : null,
                 subscription.currentPeriodEnd
-                  ? `${subscription.cancelAtPeriodEnd ? 'Ends' : 'Renews'} on ${new Date(
-                      subscription.currentPeriodEnd
-                    ).toLocaleDateString()}.`
+                  ? `${subscription.cancelAtPeriodEnd ? 'Ends' : 'Renews'} on ${spokenDate(subscription.currentPeriodEnd)}.`
                   : null,
               ]
                 .filter(Boolean)
@@ -242,20 +237,20 @@ export default function SubscriptionScreen() {
                 <Row label="Status" value={status?.label ?? subscription.status} />
                 <Row
                   label="Started"
-                  value={new Date(subscription.currentPeriodStart).toLocaleDateString()}
+                  value={dateWords(subscription.currentPeriodStart)}
                 />
                 <Row
                   label={subscription.cancelAtPeriodEnd ? 'Ends' : 'Renews'}
                   value={
                     subscription.currentPeriodEnd
-                      ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
+                      ? dateWords(subscription.currentPeriodEnd)
                       : 'Never — this is a one-off'
                   }
                 />
                 {subscription.trialEndsAt ? (
                   <Row
                     label="Trial ends"
-                    value={new Date(subscription.trialEndsAt).toLocaleDateString()}
+                    value={dateWords(subscription.trialEndsAt)}
                   />
                 ) : null}
                 {subscription.renewalCount > 0 ? (

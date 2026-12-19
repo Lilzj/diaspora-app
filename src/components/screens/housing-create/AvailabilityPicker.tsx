@@ -10,6 +10,7 @@ import type {
 import type { HousingPricing } from '@/components/screens/housing-create/useHousingPricing';
 
 import { Icon } from '@/components/Icon';
+import { MONTH_NAMES } from '@/lib/domain/date-words';
 interface AvailabilityPickerProps {
   calendar: AvailabilityCalendar;
   pricing: HousingPricing;
@@ -22,10 +23,7 @@ export function AvailabilityPicker({ calendar, pricing }: AvailabilityPickerProp
   } = calendar;
   const { availabilityDate, setAvailabilityDate } = pricing;
 
-  const monthsList = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  const monthsList = MONTH_NAMES;
 
   const handleDaySelect = (day: number) => {
     const formattedMonth = String(calendarMonth + 1).padStart(2, '0');

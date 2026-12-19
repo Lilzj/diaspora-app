@@ -73,6 +73,6 @@ it('says the day where it changes, and only there', () => {
     message('4', AISHA, '2025-01-06', 2),
   ]);
 
-  expect(screen.getAllByText('5 January 2025')).toHaveLength(1);
-  expect(screen.getAllByText('6 January 2025')).toHaveLength(1);
+  expect(screen.getAllByText('5 Jan 2025')).toHaveLength(1);
+  expect(screen.getAllByText('6 Jan 2025')).toHaveLength(1);
 });

@@ -59,6 +59,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
 
 export default function PromotionDetailScreen() {
   const gutter = useScreenGutter();
@@ -349,14 +350,8 @@ export default function PromotionDetailScreen() {
             className="border-t mt-4 pt-3.5"
           >
             <DetailRow label="Status" value={status.label} />
-            <DetailRow
-              label="Starts"
-              value={new Date(promotion.startsAt).toLocaleDateString()}
-            />
-            <DetailRow
-              label="Ends"
-              value={promotion.endsAt ? new Date(promotion.endsAt).toLocaleDateString() : 'No end date'}
-            />
+            <DetailRow label="Starts" value={dateWords(promotion.startsAt)} />
+            <DetailRow label="Ends" value={dateWords(promotion.endsAt) || 'No end date'} />
             <DetailRow label={timing.label.includes('left') ? 'Time left' : 'Timing'} value={timing.label} />
             <DetailRow label="Visibility" value={`${promotion.priorityWeight}× normal`} />
             {promotion.paid ? (
@@ -396,7 +391,7 @@ export default function PromotionDetailScreen() {
                   <View className="flex-1 mr-3">
                     {purchaseStatus ? <StatusBadge status={purchaseStatus} size="sm" /> : null}
                     <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-medium mt-2">
-                      {new Date(promotion.purchase.createdAt).toLocaleDateString()}
+                      {dateWords(promotion.purchase.createdAt)}
                     </Text>
                   </View>
 

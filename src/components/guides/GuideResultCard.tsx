@@ -43,7 +43,7 @@ import { Icon } from '@/components/Icon';
 import type { GuideCardResponse } from '@/types/guides';
 import { readableKey } from '@/lib/platform/readable-key';
 import { Card } from '@/components/Card';
-import { countNoun } from '@/lib/domain/value-words';
+import { relativeWords } from '@/lib/domain/date-words';
 
 interface GuideResultCardProps {
   guide: GuideCardResponse;
@@ -163,20 +163,12 @@ export const GuideResultCard = memo(function GuideResultCard({ guide, categoryNa
 });
 
 /**
- * A short relative date.
+ * A short relative date: "today", "yesterday", "3 days ago", then the date.
  *
- * Deliberately coarse: the freshness of a guide matters in weeks and months, and
- * "3h ago" on advice about a visa fee implies a precision the platform does not
- * have about when the fee actually changed.
+ * Deliberately coarse: the freshness of a guide matters in days, and "3h ago"
+ * on advice about a visa fee implies a precision the platform does not have
+ * about when the fee actually changed.
  */
 function relativeDate(iso: string): string {
-  const then = Date.parse(iso);
-  if (Number.isNaN(then)) return 'recently';
-
-  const days = Math.floor((Date.now() - then) / 86_400_000);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} ${countNoun(days, 'day')} ago`;
-  if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} ${countNoun(Math.floor(days / 365), 'year')} ago`;
+  return relativeWords(iso, { inDays: true, inSentence: true }) || 'recently';
 }

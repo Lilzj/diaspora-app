@@ -331,3 +331,20 @@ describe('the urgency pill', () => {
     expect(String(screen.getByText('Normal').props.className)).toContain(STATUS_TEXT.neutral);
   });
 });
+
+describe('when, in the house words', () => {
+  // It said "1m ago" and "Expires in 2h"; past its expiry it said "Expires expired".
+  it('says how long ago it was posted and how long it has left in words', () => {
+    renderCard(anUpdate({ expiresAt: new Date(Date.now() + 2.5 * 3_600_000).toISOString() }));
+
+    expect(screen.getByText('1 min ago')).toBeTruthy();
+    expect(screen.getByText('Expires in 2 hours')).toBeTruthy();
+  });
+
+  it('says it expired, and when, once the time has passed', () => {
+    renderCard(anUpdate({ expiresAt: new Date(Date.now() - 2.5 * 3_600_000).toISOString() }));
+
+    expect(screen.getByText('Expired 2 hours ago')).toBeTruthy();
+    expect(screen.queryByText(/Expires/)).toBeNull();
+  });
+});

@@ -419,15 +419,15 @@ describe('a simple job', () => {
     givenJob(simpleJob({ startsOn: '2026-11-07', closingAt: new Date(2026, 10, 8).toISOString() }));
     renderPage();
 
-    expect(screen.getByText(/Clos(es|ed) 7 Nov 2026/)).toBeTruthy();
-    expect(screen.queryByText(/8 Nov 2026/)).toBeNull();
+    expect(screen.getByText(/Clos(es|ed) 7 Nov\b/)).toBeTruthy();
+    expect(screen.queryByText(/\b8 Nov\b/)).toBeNull();
   });
 
   it(`says when the work is and how many places are left, and offers "I'm interested", not Apply`, () => {
     givenJob(simpleJob());
     renderPage();
 
-    expect(screen.getByText('12 Nov · 1 day')).toBeTruthy();
+    expect(screen.getByText(/^12 Nov(?: 2026)? · 1 day$/)).toBeTruthy();
     expect(screen.getAllByText('2 of 2 places left').length).toBeGreaterThan(0);
     expect(screen.getByText("I'm interested")).toBeTruthy();
     expect(screen.queryByText('Apply now')).toBeNull();

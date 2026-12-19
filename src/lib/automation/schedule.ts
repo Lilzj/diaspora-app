@@ -58,6 +58,7 @@ import type {
   AutomationTimezoneMode,
   AutomationValidationIssue,
 } from '@/types/automation';
+import { WEEKDAY_NAMES, dateTimeWords, timeWords } from '@/lib/domain/date-words';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // TIMEZONE RESOLUTION — §42
@@ -407,18 +408,10 @@ function readZoneCalendar(instant: Date, zoneId: string): WallClockParts | null 
   }
 }
 
-/** 0 = Sunday, matching `AutomationSchedule.daysOfWeek`. */
+/** 0 = Sunday, matching `AutomationSchedule.daysOfWeek`: the weekday of the zone's calendar date. */
 function zoneWeekday(instant: Date, zoneId: string): number | null {
-  try {
-    const name = new Intl.DateTimeFormat('en-US', {
-      timeZone: zoneId,
-      weekday: 'short',
-    }).format(instant);
-    const index = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name.slice(0, 3));
-    return index >= 0 ? index : null;
-  } catch {
-    return null;
-  }
+  const date = readZoneCalendar(instant, zoneId);
+  return date ? new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() : null;
 }
 
 function daysInMonth(year: number, month: number): number {
@@ -444,35 +437,20 @@ function addDays(parts: WallClockParts, days: number): WallClockParts {
   };
 }
 
-/** "Mon 3 Nov at 09:00 (Lagos time)". */
+/** "Mon 3 Nov · 09:00 · Lagos time": the day and hour in the schedule's own zone, on the phone's clock. */
 export function formatInZone(instant: Date, zoneId: string, zoneLabel: string): string {
-  try {
-    const formatted = new Intl.DateTimeFormat(undefined, {
-      timeZone: zoneId,
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(instant);
-    return `${formatted} · ${zoneLabel}`;
-  } catch {
-    return instant.toISOString();
-  }
+  return `${dateTimeWords(instant, { weekday: true, timeZone: zoneId })} · ${zoneLabel}`;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
 // DESCRIPTION — one wording, used by the builder, the preview and the list
 // ═════════════════════════════════════════════════════════════════════════════
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
 /** A schedule in a sentence. Never contains an identifier or an ISO timestamp. */
 export function describeSchedule(schedule: AutomationSchedule): string {
   const time =
     schedule.hour !== null && schedule.minute !== null
-      ? ` at ${String(schedule.hour).padStart(2, '0')}:${String(schedule.minute).padStart(2, '0')}`
+      ? ` at ${timeWords(`${schedule.hour}:${String(schedule.minute).padStart(2, '0')}`)}`
       : '';
 
   switch (schedule.frequency) {
@@ -484,7 +462,7 @@ export function describeSchedule(schedule: AutomationSchedule): string {
       if (schedule.daysOfWeek.length === 0) return `Every week${time}`;
       const days = [...schedule.daysOfWeek]
         .sort((a, b) => a - b)
-        .map((day) => DAY_NAMES[day] ?? '')
+        .map((day) => WEEKDAY_NAMES[day] ?? '')
         .filter(Boolean);
       const list =
         days.length === 1

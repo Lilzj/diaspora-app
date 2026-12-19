@@ -37,6 +37,7 @@ import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { Event } from '@/types/community-life';
 import { Gutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { monthWords, spokenDate, timeWords } from '@/lib/domain/date-words';
 
 const RADII_KM = [1, 2, 5, 10] as const;
 type Radius = (typeof RADII_KM)[number];
@@ -180,7 +181,7 @@ function AreaEventCard({ event }: { event: Event }) {
           trackCommunityEvent('community.neighborhood_event.viewed', { eventId: event.id });
           router.push(`/community-life/event/${event.id}` as never);
         }}
-        accessibilityLabel={`${event.title}. ${event.date} at ${event.time}. ${event.location.areaName}.${
+        accessibilityLabel={`${event.title}. ${spokenDate(event.date, { weekday: true })} at ${timeWords(event.time)}. ${event.location.areaName}.${
           event.location.distanceKm ? ` ${event.location.distanceKm.toFixed(1)} kilometres away.` : ''
         }`}
         accessibilityHint="Opens the event"
@@ -194,7 +195,7 @@ function AreaEventCard({ event }: { event: Event }) {
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-bold uppercase tracking-widest"
             >
-              {new Date(`${event.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short' })}
+              {monthWords(event.date)}
             </Text>
           </Card>
 
@@ -203,7 +204,7 @@ function AreaEventCard({ event }: { event: Event }) {
               {event.title}
             </Text>
             <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-bold mt-0.5" numberOfLines={1}>
-              {event.time} · {event.location.areaName}
+              {timeWords(event.time)} · {event.location.areaName}
               {event.location.distanceKm ? ` · ${event.location.distanceKm.toFixed(1)} km` : ''}
             </Text>
             {/* A label, neutral (VI-061). */}

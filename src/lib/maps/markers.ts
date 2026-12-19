@@ -51,6 +51,7 @@ import { formatDistance } from '@/utils/geo';
 import { currencySymbol } from '@/lib/domain/money';
 import { distanceBetween, isValidCoordinate, toKm } from './geo';
 import { markerCoordinate } from './privacy';
+import { dateWords, timeWords } from '@/lib/domain/date-words';
 
 /** Anything with a possibly-missing coordinate pair. */
 interface LooseLocation {
@@ -338,7 +339,7 @@ export function eventMarker(
     accessibilityLabel: [
       event.title,
       when ? `on ${when}` : '',
-      event.time ? `at ${event.time}` : '',
+      event.time ? `at ${timeWords(event.time) || event.time}` : '',
       event.location.landmark ? `at ${event.location.landmark}` : '',
       event.location.areaName ? `in ${event.location.areaName}` : '',
     ]
@@ -354,7 +355,7 @@ export function eventMarker(
 function formatEventDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return dateWords(date);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

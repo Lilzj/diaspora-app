@@ -48,6 +48,7 @@ import { useAuthStore } from '@/store/auth';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { Gutter } from '@/components/layout/gutter';
 import { valueWords } from '@/lib/domain/value-words';
+import { dateWords, spokenDate, timeWords } from '@/lib/domain/date-words';
 
 export default function OpportunityScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -290,7 +291,7 @@ export default function OpportunityScreen() {
                           className="flex-row items-center"
                           accessible
                           accessibilityRole="text"
-                          accessibilityLabel={`${shift.label}, ${readableDate(shift.date)}, ${shift.startTime} to ${shift.endTime}. ${
+                          accessibilityLabel={`${shift.label}, ${spokenDate(shift.date, { weekday: true })}, ${timeWords(shift.startTime)} to ${timeWords(shift.endTime)}. ${
                             shift.isFull
                               ? 'Full.'
                               : `${shift.capacity - shift.filledCount} of ${shift.capacity} places left.`
@@ -312,7 +313,7 @@ export default function OpportunityScreen() {
                               style={{ color: tokens.color.text.placeholder }}
                               className="text-[11px] font-semibold mt-0.5"
                             >
-                              {readableDate(shift.date)} · {shift.startTime} – {shift.endTime}
+                              {dateWords(shift.date, { weekday: true })} · {timeWords(shift.startTime)} – {timeWords(shift.endTime)}
                             </Text>
                           </View>
                           <Text
@@ -428,11 +429,11 @@ export default function OpportunityScreen() {
                       <ChoiceCard
                         key={shift.shiftId}
                         title={shift.label}
-                        description={`${shift.startTime}–${shift.endTime}${shift.isFull ? ' · Full' : ''}`}
+                        description={`${timeWords(shift.startTime)} – ${timeWords(shift.endTime)}${shift.isFull ? ' · Full' : ''}`}
                         selected={shiftId === shift.shiftId}
                         disabled={shift.isFull}
                         onPress={() => setShiftId(shift.shiftId)}
-                        accessibilityLabel={`${shift.label}, ${shift.startTime} to ${shift.endTime}${shift.isFull ? ', full' : ''}`}
+                        accessibilityLabel={`${shift.label}, ${timeWords(shift.startTime)} to ${timeWords(shift.endTime)}${shift.isFull ? ', full' : ''}`}
                         className="mb-2"
                       />
                     ))}

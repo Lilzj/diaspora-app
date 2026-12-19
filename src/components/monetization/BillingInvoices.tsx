@@ -32,6 +32,7 @@ import { describeInvoiceKind, presentInvoiceStatus } from '@/lib/domain/financia
 import { usePricing } from '@/providers/pricing-provider';
 import type { Invoice } from '@/types/financial';
 import { Card } from '@/components/Card';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** One invoice, and the edges of the card it draws. */
 export interface InvoiceRow {
@@ -77,9 +78,7 @@ function InvoiceCardRow({ row }: { row: InvoiceRow }) {
       <MonetizationRow
         icon="document-text-outline"
         label={`Invoice ${invoice.number}`}
-        hint={`${describeInvoiceKind(invoice.kind)} · ${new Date(
-          invoice.issuedAt
-        ).toLocaleDateString()} · ${pricing.format(invoice.total)}`}
+        hint={`${describeInvoiceKind(invoice.kind)} · ${dateWords(invoice.issuedAt)} · ${pricing.format(invoice.total)}`}
         marker={invoice.status === 'Paid' ? undefined : status.label}
         markerTone={status.tone}
         onPress={() => router.push(`/monetization/invoices/${invoice.invoiceId}`)}

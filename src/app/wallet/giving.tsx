@@ -44,6 +44,7 @@ import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** The four non-monetary kinds, in the words the donation screen already uses. */
 function describeContributionKind(kind: string): string {
@@ -238,7 +239,7 @@ export default function GivingScreen() {
                           style={{ color: tokens.color.text.placeholder }}
                           className="text-[11px] font-bold mt-2"
                         >
-                          Next on {new Date(schedule.nextChargeAt).toLocaleDateString()}
+                          Next on {dateWords(schedule.nextChargeAt)}
                         </Text>
                       ) : null}
 
@@ -249,7 +250,7 @@ export default function GivingScreen() {
                         >
                           You stopped this
                           {schedule.cancelledAt
-                            ? ` on ${new Date(schedule.cancelledAt).toLocaleDateString()}`
+                            ? ` on ${dateWords(schedule.cancelledAt)}`
                             : ''}
                           . Nothing further will be taken.
                         </Text>

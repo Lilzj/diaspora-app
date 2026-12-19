@@ -15,6 +15,7 @@ import type {
 } from '@/components/screens/community-life-events/useCommunityLifeLists';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+import { monthYearWords, timeWords } from '@/lib/domain/date-words';
 
 interface CalendarTabProps {
   calendar: EventsCalendar;
@@ -58,7 +59,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
       year,
       month,
       cells,
-      label: now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
+      label: monthYearWords(now, { long: true }),
       dateStringFor: (day: number) =>
         `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     };
@@ -198,7 +199,7 @@ export function CalendarTab({ calendar, lists }: CalendarTabProps) {
               />
               <View className="flex-1">
                 <Text className="text-[11px] font-bold uppercase text-content-muted">
-                  {item.type} {item.time ? `· ${item.time}` : ''}
+                  {item.type} {item.time ? `· ${timeWords(item.time) || item.time}` : ''}
                 </Text>
                 <Text className="text-sm font-bold text-content-strong">{item.title}</Text>
               </View>

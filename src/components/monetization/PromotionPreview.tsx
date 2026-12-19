@@ -25,6 +25,7 @@ import type { PromotionOption, PromotionTarget } from '@/types/monetization';
 import { Icon, type IconName } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { countNoun } from '@/lib/domain/value-words';
+import { dateWords } from '@/lib/domain/date-words';
 
 export interface PromotionPreviewProps {
   target: PromotionTarget;
@@ -44,7 +45,7 @@ export function PromotionPreview({ target, option, subjectTitle, startsAt }: Pro
     : 'Runs until you stop it';
 
   const startPhrase = startsAt
-    ? `Starts ${new Date(startsAt).toLocaleDateString()}`
+    ? `Starts ${dateWords(startsAt)}`
     : 'Starts as soon as the payment clears';
 
   return (
@@ -166,7 +167,7 @@ export function promotionReviewDetails(
     ...(option.durationDays ? [{ label: 'Runs for', value: `${option.durationDays} ${countNoun(option.durationDays, 'day')}` }] : []),
     {
       label: 'Starts',
-      value: startsAt ? new Date(startsAt).toLocaleDateString() : 'When the payment clears',
+      value: startsAt ? dateWords(startsAt) : 'When the payment clears',
     },
     { label: 'Visibility', value: `${option.priorityWeight}× normal` },
   ];

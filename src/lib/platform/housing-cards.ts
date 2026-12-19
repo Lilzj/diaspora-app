@@ -19,6 +19,7 @@
 import { hostFromLandlord, type LandlordSummaryWire } from '../api/housing-host';
 import { currencySymbol } from '../domain/money';
 import type { HousingListing, HousingMediaRef } from '@/types/housing';
+import { dateWords } from '@/lib/domain/date-words';
 
 /** `HousingListingCardResponse`, loosely — every member optional but the id. */
 export interface HousingCardWire {
@@ -103,7 +104,8 @@ function availabilityLabel(availableFrom: string | null | undefined, now: Date):
   const from = new Date(availableFrom);
   if (Number.isNaN(from.getTime())) return '';
   if (from.getTime() <= now.getTime()) return 'Available Now';
-  return from.toISOString().slice(0, 10);
+  // A day sent as midnight UTC: read in UTC, so a phone west of it does not show the day before.
+  return dateWords(availableFrom, { timeZone: 'UTC' });
 }
 
 /** "month", "week", "night" — from the platform's period, month when it said none. */
