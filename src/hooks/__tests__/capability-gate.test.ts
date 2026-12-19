@@ -41,14 +41,14 @@ jest.mock('@/lib/domain/trustEngine', () => ({
     getFeatureUnlockRequirements: () => [
       {
         featureId: 'housing',
-        name: 'Housing Listing',
+        name: 'Housing listing',
         isUnlocked: false,
         requirements: [
-          { description: 'Verified Phone Number', isMet: false, currentProgress: 'Pending binding' },
+          { description: 'Verified phone number', isMet: false, currentProgress: 'Pending binding' },
           // The client said Unverified here. The server says Verified.
-          { description: 'Verified Residency in GB', isMet: false, currentProgress: 'Unverified' },
-          { description: 'Country Reputation Points (Requires 100)', isMet: true, currentProgress: '400 / 100 pts' },
-          { description: 'Residence Duration (Requires 1 year)', isMet: true, currentProgress: '3 / 1 yrs' },
+          { description: 'Verified residency in GB', isMet: false, currentProgress: 'Unverified' },
+          { description: 'Country reputation points (requires 100)', isMet: true, currentProgress: '400 / 100 pts' },
+          { description: 'Residence duration (requires 1 year)', isMet: true, currentProgress: '3 / 1 yrs' },
         ],
       },
     ],
@@ -58,14 +58,14 @@ jest.mock('@/lib/domain/trustEngine', () => ({
 /** What the server actually returned for the same account. Note: five rows. */
 const SERVER_ANSWER = {
   featureId: 'housing' as const,
-  name: 'Housing Listing',
+  name: 'Housing listing',
   isUnlocked: false,
   requirements: [
-    { description: 'Verified Phone Number', isMet: false, currentProgress: 'Pending binding' },
-    { description: 'Government ID Verification', isMet: false, currentProgress: 'Unverified' },
-    { description: 'Verified Residency in GB', isMet: true, currentProgress: 'Verified' },
-    { description: 'Country Reputation Points (Requires 100)', isMet: true, currentProgress: '400 / 100 pts' },
-    { description: 'Residence Duration (Requires 1 year)', isMet: true, currentProgress: '3 / 1 yr' },
+    { description: 'Verified phone number', isMet: false, currentProgress: 'Pending binding' },
+    { description: 'Government ID verification', isMet: false, currentProgress: 'Unverified' },
+    { description: 'Verified residency in GB', isMet: true, currentProgress: 'Verified' },
+    { description: 'Country reputation points (requires 100)', isMet: true, currentProgress: '400 / 100 pts' },
+    { description: 'Residence duration (requires 1 year)', isMet: true, currentProgress: '3 / 1 yr' },
   ],
 };
 
@@ -81,7 +81,7 @@ describe("DEFECT-014 — the server's answer wins", () => {
     const { result } = renderHook(() => useCapabilityGate('housing', 'GB'));
 
     const residency = result.current.requirements.find((r) =>
-      r.description.startsWith('Verified Residency')
+      r.description.startsWith('Verified residency')
     );
 
     // The exact disagreement that was observed on a device.
@@ -101,7 +101,7 @@ describe("DEFECT-014 — the server's answer wins", () => {
 
     expect(result.current.requirements).toHaveLength(5);
     expect(result.current.requirements.map((r) => r.description)).toContain(
-      'Government ID Verification'
+      'Government ID verification'
     );
   });
 
@@ -113,7 +113,7 @@ describe("DEFECT-014 — the server's answer wins", () => {
     // A union would contain the client's Unverified row *and* the server's
     // Verified one — neither answer, and two rows for one requirement.
     const residencyRows = result.current.requirements.filter((r) =>
-      r.description.startsWith('Verified Residency')
+      r.description.startsWith('Verified residency')
     );
     expect(residencyRows).toHaveLength(1);
   });
