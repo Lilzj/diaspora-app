@@ -2,7 +2,7 @@ import { useTrustStore } from '@/store/trust';
 import { useAuthStore } from '@/store/auth';
 import { useReputationStore } from '@/store/reputation';
 import { grantsCommunityAccess } from '@/lib/domain/access-state';
-import type { FeatureUnlockRequirement } from '@/types/trust';
+import type { FeatureRequirementItem, FeatureUnlockRequirement } from '@/types/trust';
 import { countNoun } from '@/lib/domain/value-words';
 
 /**
@@ -139,8 +139,8 @@ export const TrustEngine = {
       return {
         allowed: false,
         code: 'DENIED',
-        reason: 'Community access is restricted. Please complete Diaspora Verification to unlock this action.',
-        unmetRequirements: ['Diaspora Verification'],
+        reason: 'Community access is restricted. Please complete Diaspora verification to unlock this action.',
+        unmetRequirements: ['Diaspora verification'],
       };
     }
 
@@ -253,9 +253,10 @@ export const TrustEngine = {
 
     if (action === 'PublishGuide') {
       const cfg = GOVERNANCE_CONFIG.GUIDE_PUBLISHING;
-      if (cfg.REQUIRE_PHONE && !isPhoneVerified) unmet.push('Phone Verification');
-      if (cfg.REQUIRE_IDENTITY && !isIdVerified) unmet.push('Diaspora Verification');
-      if (cfg.REQUIRE_COUNTRY && !isCountryVerified) unmet.push('Country Residency Verification');
+      // The server's words for each (`EligibilityEvaluator`), in sentence case since backend #131.
+      if (cfg.REQUIRE_PHONE && !isPhoneVerified) unmet.push('Phone verification');
+      if (cfg.REQUIRE_IDENTITY && !isIdVerified) unmet.push('Diaspora verification');
+      if (cfg.REQUIRE_COUNTRY && !isCountryVerified) unmet.push('Country residency verification');
       if (countryPoints < cfg.MIN_REPUTATION) {
         unmet.push(`Requires ${cfg.MIN_REPUTATION} reputation in target country (you have ${countryPoints})`);
       }
@@ -275,9 +276,9 @@ export const TrustEngine = {
 
     if (action === 'CreateJob') {
       const cfg = GOVERNANCE_CONFIG.JOB_POSTING;
-      if (cfg.REQUIRE_PHONE && !isPhoneVerified) unmet.push('Phone Verification');
-      if (cfg.REQUIRE_IDENTITY && !isIdVerified) unmet.push('Diaspora Verification');
-      if (cfg.REQUIRE_COUNTRY && !isCountryVerified) unmet.push('Country Residency Verification');
+      if (cfg.REQUIRE_PHONE && !isPhoneVerified) unmet.push('Phone verification');
+      if (cfg.REQUIRE_IDENTITY && !isIdVerified) unmet.push('Diaspora verification');
+      if (cfg.REQUIRE_COUNTRY && !isCountryVerified) unmet.push('Country residency verification');
       if (countryPoints < cfg.MIN_REPUTATION) {
         unmet.push(`Requires ${cfg.MIN_REPUTATION} reputation (you have ${countryPoints})`);
       }
@@ -294,8 +295,9 @@ export const TrustEngine = {
 
     if (action === 'PostHousing') {
       const cfg = GOVERNANCE_CONFIG.HOUSING_POSTING;
-      if (cfg.REQUIRE_PHONE && !isPhoneVerified) unmet.push('Phone Verification');
-      if (cfg.REQUIRE_COUNTRY && !isCountryVerified) unmet.push('Country Verification');
+      if (cfg.REQUIRE_PHONE && !isPhoneVerified) unmet.push('Phone verification');
+      // The server's words, as for guides and jobs; this one alone said "Country verification".
+      if (cfg.REQUIRE_COUNTRY && !isCountryVerified) unmet.push('Country residency verification');
       if (countryPoints < cfg.MIN_REPUTATION) {
         unmet.push(`Requires ${cfg.MIN_REPUTATION} reputation (you have ${countryPoints})`);
       }
@@ -323,10 +325,7 @@ export const TrustEngine = {
     const repStore = useReputationStore.getState();
 
     const isPhoneVerified = trustStore.verifications.Phone === 'Approved';
-    // See the note in `canPublishGuide` — Diaspora Verification now carries
-    // what the biometric check used to.
     const isCountryVerified = trustStore.verifications.Country === 'Approved';
-    const isIdVerified = isCountryVerified;
 
     const countryRep = trustStore.countryReputations.find(
       (c) => c.countryCode.toUpperCase() === country
@@ -338,54 +337,62 @@ export const TrustEngine = {
     );
     const residencyYears = currentCountryInterval ? (currentCountryInterval.endYear ? (currentCountryInterval.endYear - currentCountryInterval.startYear) : (2026 - currentCountryInterval.startYear)) : 0;
 
-    // Helper to evaluate unlocks
+    // A row for each requirement the feature has and none for one it has not,
+    // in the server's order and words (`EligibilityEvaluator`). The rows were a
+    // fixed list filtered by their own words: the phone row was never filtered,
+    // and once #200 (18 Dec 2026) put the words in sentence case the filters
+    // looking for "Residency in", "Reputation" and "Duration" matched nothing,
+    // so every feature listed residency, 0 points and 0 years it never asked
+    // for. What a row says no longer decides whether it is there.
+    //
+    // No identity row, as before: the biometric check it showed is gone, and
+    // `evaluateAction` reads `REQUIRE_IDENTITY` against Diaspora verification.
     const evaluate = (
       reqPhone: boolean,
-      reqId: boolean,
       reqCountry: boolean,
       minRep: number,
       minResidence: number
     ) => {
-      const requirements = [
-        {
+      const requirements: FeatureRequirementItem[] = [];
+
+      if (reqPhone) {
+        requirements.push({
           description: 'Verified phone number',
           isMet: isPhoneVerified,
           currentProgress: isPhoneVerified ? 'Verified' : 'Pending binding',
-        },
-        {
+        });
+      }
+
+      if (reqCountry) {
+        requirements.push({
           description: `Verified residency in ${country || 'your country'}`,
           isMet: isCountryVerified,
           currentProgress: isCountryVerified ? 'Verified' : 'Unverified',
-        },
-        {
+        });
+      }
+
+      if (minRep > 0) {
+        requirements.push({
           description: `Country reputation points (requires ${minRep})`,
           isMet: countryPoints >= minRep,
           currentProgress: `${countryPoints} / ${minRep} ${countNoun(minRep, 'pt')}`,
-        },
-        {
-          description: `Residence duration (requires ${minResidence} year${minResidence > 1 ? 's' : ''})`,
+        });
+      }
+
+      if (minResidence > 0) {
+        requirements.push({
+          description: `Residence duration (requires ${minResidence} ${countNoun(minResidence, 'year')})`,
           isMet: residencyYears >= minResidence,
-          currentProgress: `${residencyYears} / ${minResidence} yr${residencyYears > 1 ? 's' : ''}`,
-        },
-      ];
+          // Counted against the requirement, as the points are: "0 / 2 yrs", not "0 / 2 yr".
+          currentProgress: `${residencyYears} / ${minResidence} ${countNoun(minResidence, 'yr')}`,
+        });
+      }
 
-      // Remove requirements that are set to 0 or false for cleaner view
-      const activeReqs = requirements.filter((r) => {
-        if (r.description.includes('Stripe') && !reqId) return false;
-        if (r.description.includes('Residency in') && !reqCountry) return false;
-        if (r.description.includes('Reputation') && minRep === 0) return false;
-        if (r.description.includes('Duration') && minResidence === 0) return false;
-        return true;
-      });
-
-      const isUnlocked = activeReqs.every((r) => r.isMet);
-
-      return { isUnlocked, requirements: activeReqs };
+      return { isUnlocked: requirements.every((r) => r.isMet), requirements };
     };
 
     const gPub = evaluate(
       GOVERNANCE_CONFIG.GUIDE_PUBLISHING.REQUIRE_PHONE,
-      GOVERNANCE_CONFIG.GUIDE_PUBLISHING.REQUIRE_IDENTITY,
       GOVERNANCE_CONFIG.GUIDE_PUBLISHING.REQUIRE_COUNTRY,
       GOVERNANCE_CONFIG.GUIDE_PUBLISHING.MIN_REPUTATION,
       GOVERNANCE_CONFIG.GUIDE_PUBLISHING.MIN_RESIDENCE_YEARS
@@ -393,7 +400,6 @@ export const TrustEngine = {
 
     const jPub = evaluate(
       GOVERNANCE_CONFIG.JOB_POSTING.REQUIRE_PHONE,
-      GOVERNANCE_CONFIG.JOB_POSTING.REQUIRE_IDENTITY,
       GOVERNANCE_CONFIG.JOB_POSTING.REQUIRE_COUNTRY,
       GOVERNANCE_CONFIG.JOB_POSTING.MIN_REPUTATION,
       GOVERNANCE_CONFIG.JOB_POSTING.MIN_RESIDENCE_YEARS
@@ -401,7 +407,6 @@ export const TrustEngine = {
 
     const hPub = evaluate(
       GOVERNANCE_CONFIG.HOUSING_POSTING.REQUIRE_PHONE,
-      GOVERNANCE_CONFIG.HOUSING_POSTING.REQUIRE_IDENTITY,
       GOVERNANCE_CONFIG.HOUSING_POSTING.REQUIRE_COUNTRY,
       GOVERNANCE_CONFIG.HOUSING_POSTING.MIN_REPUTATION,
       GOVERNANCE_CONFIG.HOUSING_POSTING.MIN_RESIDENCE_YEARS
@@ -409,34 +414,34 @@ export const TrustEngine = {
 
     const mPub = evaluate(
       GOVERNANCE_CONFIG.MARKETPLACE_SELLING.REQUIRE_PHONE,
-      GOVERNANCE_CONFIG.MARKETPLACE_SELLING.REQUIRE_IDENTITY,
       GOVERNANCE_CONFIG.MARKETPLACE_SELLING.REQUIRE_COUNTRY,
       GOVERNANCE_CONFIG.MARKETPLACE_SELLING.MIN_REPUTATION,
       GOVERNANCE_CONFIG.MARKETPLACE_SELLING.MIN_RESIDENCE_YEARS
     );
 
+    // The server's names (`TrustRequirement`), in sentence case since backend #131.
     return [
       {
         featureId: 'guides',
-        name: 'Guide Publishing',
+        name: 'Guide publishing',
         isUnlocked: gPub.isUnlocked,
         requirements: gPub.requirements,
       },
       {
         featureId: 'jobs',
-        name: 'Job Posting',
+        name: 'Job posting',
         isUnlocked: jPub.isUnlocked,
         requirements: jPub.requirements,
       },
       {
         featureId: 'housing',
-        name: 'Housing Listing',
+        name: 'Housing listing',
         isUnlocked: hPub.isUnlocked,
         requirements: hPub.requirements,
       },
       {
         featureId: 'marketplace',
-        name: 'Marketplace Directory Selling',
+        name: 'Marketplace directory selling',
         isUnlocked: mPub.isUnlocked,
         requirements: mPub.requirements,
       },

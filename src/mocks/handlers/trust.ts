@@ -952,7 +952,7 @@ function featureRequirements(targetCountry: string | null): unknown[] {
   ) => {
     const requirements: { description: string; isMet: boolean; currentProgress: string }[] = [
       {
-        description: 'Verified Phone Number',
+        description: 'Verified phone number',
         isMet: true,
         currentProgress: 'Verified',
       },
@@ -960,21 +960,21 @@ function featureRequirements(targetCountry: string | null): unknown[] {
 
     if (requiresIdentity) {
       requirements.push({
-        description: 'Government ID Verification',
+        description: 'Government ID verification',
         isMet: false,
         currentProgress: 'Unverified',
       });
     }
 
     requirements.push({
-      description: targetCountry ? `Verified Residency in ${targetCountry}` : 'Verified Residency',
+      description: targetCountry ? `Verified residency in ${targetCountry}` : 'Verified residency',
       isMet: verified,
       currentProgress: verified ? 'Verified' : 'Unverified',
     });
 
     if (minReputation > 0) {
       requirements.push({
-        description: `Country Reputation Points (Requires ${minReputation})`,
+        description: `Country reputation points (requires ${minReputation})`,
         isMet: points >= minReputation,
         currentProgress: `${points} / ${minReputation} pts`,
       });
@@ -983,7 +983,7 @@ function featureRequirements(targetCountry: string | null): unknown[] {
     if (minYears > 0) {
       const plural = minYears > 1 ? 's' : '';
       requirements.push({
-        description: `Residence Duration (Requires ${minYears} year${plural})`,
+        description: `Residence duration (requires ${minYears} year${plural})`,
         isMet: years >= minYears,
         currentProgress: `${years} / ${minYears} yr${plural}`,
       });
@@ -998,16 +998,17 @@ function featureRequirements(targetCountry: string | null): unknown[] {
   };
 
   return [
-    build('updates', 'Community Updates', 10, 0, false),
-    build('guide-programme', 'Community Guide Programme', 1000, 3, true),
+    // Names and rows in the server's words, sentence case since backend #131.
+    build('updates', 'Community updates', 10, 0, false),
+    build('guide-programme', 'Community guide programme', 1000, 3, true),
     build('comment', 'Commenting', 10, 0, false),
     // 14–15 Sep 2026: no Trust thresholds for posting a job, a guide, a home or
     // an item — a verified account is enough, and the service that takes the
     // post checks that. Mirrors `DefaultTrustRequirements`.
-    { featureId: 'guides', name: 'Guide Publishing', isUnlocked: true, requirements: [] },
-    { featureId: 'housing', name: 'Housing Listing', isUnlocked: true, requirements: [] },
-    { featureId: 'jobs', name: 'Job Posting', isUnlocked: true, requirements: [] },
-    { featureId: 'marketplace', name: 'Marketplace Directory Selling', isUnlocked: true, requirements: [] },
+    { featureId: 'guides', name: 'Guide publishing', isUnlocked: true, requirements: [] },
+    { featureId: 'housing', name: 'Housing listing', isUnlocked: true, requirements: [] },
+    { featureId: 'jobs', name: 'Job posting', isUnlocked: true, requirements: [] },
+    { featureId: 'marketplace', name: 'Marketplace directory selling', isUnlocked: true, requirements: [] },
   ];
 }
 
