@@ -258,7 +258,8 @@ describe('what production code may reach inside src/mocks', () => {
   // `countries`, `data` and `explore-data` were here with reasons that argued
   // against their own presence — "reference data that thirteen screens need,
   // misfiled under src/mocks by history rather than by nature". They are now
-  // filed by nature: `@/lib/reference/countries`, `@/lib/reference/languages`,
+  // filed by nature: `@/lib/reference/countries`, `@/lib/reference/languages`
+  // (deleted 20 Dec 2026 with the language setting it served),
   // `@/lib/reference/provider-categories` and `@/lib/content/tutorials`.
   //
   // What that bought is below. **Every remaining entry is on the dev-only
