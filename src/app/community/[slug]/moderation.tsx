@@ -64,6 +64,7 @@ import {
 } from '@/hooks/communities';
 import { canPerform } from '@/lib/community/access';
 import { trackCommunityEvent } from '@/lib/community/analytics';
+import { capabilityCheck } from '@/lib/community/capability-check';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import {
   CommunityReportCard,
@@ -193,19 +194,41 @@ export default function CommunityModerationScreen() {
   // The rows, once the queue has been read and holds some.
   const reportRows = reports.isLoading || reports.isError ? NO_REPORTS : (reports.data ?? NO_REPORTS);
 
+  // Capability unknown yet: a spinner, not a refusal and not an empty queue
+  // (held-reads audit, 20 Dec 2026). The capability read waits for the
+  // community's id, and `reports.unavailable` counted that wait, and a read that
+  // failed, as forbidden, so a moderator read "Not available to you" on every
+  // visit until the community had been read. A queue switched off for the
+  // deployment waits on no read, and says so below.
+  const check = capabilityCheck(community, capabilities);
+  const panel =
+    reports.unavailable === 'feature-disabled'
+      ? null
+      : check !== 'answered'
+        ? check
+        : reports.unavailable === 'forbidden'
+          ? 'forbidden'
+          : null;
+
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <ScreenHeader title="Reports" subtitle={community.data?.name} />
 
-      {/* Capability unknown yet — a spinner, not an empty queue. */}
-      {capabilities.isLoading ? (
+      {panel ? (
+        // §34, when refused: nothing at all. Not a locked queue.
         <Gutter>
-          <CommunityUnavailablePanel reason="loading" subject="this queue" />
-        </Gutter>
-      ) : reports.unavailable === 'forbidden' ? (
-        // §34: nothing at all. Not a locked queue.
-        <Gutter>
-          <CommunityUnavailablePanel reason="forbidden" subject="reports" />
+          <CommunityUnavailablePanel
+            reason={panel}
+            subject={panel === 'loading' ? 'this queue' : 'reports'}
+            detail={panel === 'error' ? 'We could not check whether you can see this community’s reports.' : null}
+            onAction={
+              panel === 'error'
+                ? () => void (community.isError ? community.refetch() : capabilities.refetch())
+                : panel === 'not-found'
+                  ? () => router.replace('/community')
+                  : undefined
+            }
+          />
         </Gutter>
       ) : reports.unavailable === 'feature-disabled' ? (
         // Switched off for this deployment. Never fall through to "empty": that

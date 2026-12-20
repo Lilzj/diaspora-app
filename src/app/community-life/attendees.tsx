@@ -31,6 +31,7 @@ import {
 import { ListState } from '@/components/ListState';
 import { useCheckIn, useEventAttendees } from '@/hooks/community-life';
 import { describeRegistration } from '@/lib/domain/community-state';
+import { FinancialError } from '@/lib/transport/financial-errors';
 import type { RegistrationStatus } from '@/types/community-advanced';
 import { useNotification } from '@/providers/notification-provider';
 import type { EventAttendee } from '@/types/community-advanced';
@@ -38,6 +39,30 @@ import { formatRelativeTime } from '@/utils/format';
 import { Gutter } from '@/components/layout/gutter';
 
 type Filter = '' | 'Registered' | 'Waitlisted' | 'CheckedIn';
+
+/** The list read, held while the app believes it is offline: no answer yet, and no failure. */
+const HELD_READ = new FinancialError({
+  kind: 'offline',
+  message: 'You are offline.',
+  hint: 'Who is coming will load by itself when you are back online.',
+  isRetryable: false,
+  isTerminal: false,
+  isIndeterminate: false,
+});
+
+/**
+ * A refusal in this list's words. The platform keeps a guest list from anyone the organisers have
+ * not shown it to; the wallet's words for a refusal offered verification, which opens nothing here.
+ */
+const REFUSED = new FinancialError({
+  kind: 'refused',
+  httpStatus: 403,
+  message: 'You can’t see this guest list',
+  hint: 'Its organisers have not shared it with you.',
+  isRetryable: false,
+  isTerminal: true,
+  isIndeterminate: false,
+});
 
 export default function AttendeesScreen() {
   const { occurrenceId, eventId } = useLocalSearchParams<{
@@ -68,6 +93,7 @@ export default function AttendeesScreen() {
     acceptsCheckIn,
     checkInOpensAt,
     isLoading,
+    isHeld,
     isError,
     error,
     fetchNextPage,
@@ -75,6 +101,13 @@ export default function AttendeesScreen() {
     isFetchingNextPage,
     refetch,
   } = useEventAttendees(subjectId);
+
+  // Why there is no list to show, when no read gave one (20 Dec 2026). A held read drew "Nobody
+  // has registered for this yet", and a failed one drew nothing at all, under a header saying
+  // "0 people · 0 going". Only a list that was read says who is coming, or that nobody is.
+  const problem =
+    isError && error ? (error.kind === 'forbidden' ? REFUSED : error) : isHeld ? HELD_READ : null;
+  const isRead = Boolean(subjectId) && !isLoading && !problem;
 
   const { mutateAsync: checkInAsync, isPending: isCheckingIn } = useCheckIn(subjectId);
 
@@ -219,8 +252,8 @@ export default function AttendeesScreen() {
   return (
     <CommunityScreen
       title="Attendees"
-      subtitle={subtitle}
-      load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
+      subtitle={isRead ? subtitle : undefined}
+      load={{ isLoading, error: problem, onRetry: refetch, onRefresh: refetch }}
       list={{
         data: filtered,
         keyExtractor: (attendee) => attendee.userId,

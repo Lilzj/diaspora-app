@@ -7,7 +7,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useEffectRefresh } from '@/hooks/usePullToRefresh';
 import { fetchEvents, fetchOrganizations, fetchCalendar } from '@/lib/api/community-life-api';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
-import { toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
+import { FinancialError, toFinancialError } from '@/lib/transport/financial-errors';
 import type { Event, OrganizationSearchCard, CalendarEvent } from '@/types/community-life';
 import type { EventsTabs } from '@/components/screens/community-life-events/useEventsTabs';
 import type { EventsPlace } from '@/components/screens/community-life-events/useEventsPlace';
@@ -65,6 +65,21 @@ function timingWindow(
   };
 }
 
+/**
+ * A list read this screen held because the app believes it is offline: nothing was asked, so
+ * nothing was answered. Each tab draws it as its list's error, "… could not be loaded", where it
+ * drew its empty message: "No events in United Kingdom" on a cold start with no connection
+ * (20 Dec 2026, the held-read audit).
+ */
+const HELD_READ = new FinancialError({
+  kind: 'offline',
+  message: 'You are offline.',
+  hint: 'Nothing has been loaded yet.',
+  isRetryable: true,
+  isTerminal: false,
+  isIndeterminate: false,
+});
+
 export function useCommunityLifeLists(
   tabs: EventsTabs,
   place: EventsPlace,
@@ -114,6 +129,20 @@ export function useCommunityLifeLists(
   const [orgsList, setOrgsList] = useState<OrganizationSearchCard[]>([]);
   const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([]);
 
+  // What each list was last answered for, and what the filters on screen ask, as keys. While
+  // the reads below are held, a list read for the filters on screen is still an answer; one read
+  // for other filters, or none, is not, and the tab says so (20 Dec 2026). Set from each read's
+  // answer, never in an effect's body.
+  const [eventsAnsweredFor, setEventsAnsweredFor] = useState<string | null>(null);
+  const [orgsAnsweredFor, setOrgsAnsweredFor] = useState<string | null>(null);
+  const [calendarAnsweredFor, setCalendarAnsweredFor] = useState<string | null>(null);
+  const eventsAsk = JSON.stringify([
+    selectedLocation, nearbyPoint, eventScope, eventRadiusKm, selectedEventCat, eventQuery, eventFree,
+    eventTimeFilter, eventSortBy,
+  ]);
+  const orgsAsk = JSON.stringify([selectedLocation.city, selectedDirCat, dirQuery]);
+  const calendarAsk = JSON.stringify([selectedLocation.countryCode]);
+
   // Pull to refresh. This screen loads through `useEffect` + `apiClient` rather
   // than TanStack, so there is no `refetch()` to hand over — `useEffectRefresh`
   // is the equivalent, and carries the reasoning for why resolving on
@@ -161,6 +190,7 @@ export function useCommunityLifeLists(
       // Nearest needs a point to measure from.
       sortBy: eventSortBy === 'nearest' && !isNearby ? 'date' : eventSortBy,
     }).then(page => {
+      setEventsAnsweredFor(eventsAsk);
       setEventsList(page.items);
       setEventsError(null);
     }).catch(err => {
@@ -169,7 +199,7 @@ export function useCommunityLifeLists(
     }).finally(() => {
       setEventsLoading(false);
     });
-  }, [selectedLocation, selectedEventCat, eventQuery, eventFree, eventTimeFilter, eventSortBy, eventScope, eventRadiusKm, nearbyPoint, isOffline, refreshNonce]);
+  }, [selectedLocation, selectedEventCat, eventQuery, eventFree, eventTimeFilter, eventSortBy, eventScope, eventRadiusKm, nearbyPoint, isOffline, refreshNonce, eventsAsk]);
 
   // Fetch Directory Orgs
   useEffect(() => {
@@ -186,6 +216,7 @@ export function useCommunityLifeLists(
       category: selectedDirCat,
       query: dirQuery || undefined,
     }).then(page => {
+      setOrgsAnsweredFor(orgsAsk);
       setOrgsList(page.items);
       setOrgsError(null);
     }).catch(err => {
@@ -194,7 +225,7 @@ export function useCommunityLifeLists(
     }).finally(() => {
       setOrgsLoading(false);
     });
-  }, [selectedLocation, selectedDirCat, dirQuery, isOffline, refreshNonce]);
+  }, [selectedLocation, selectedDirCat, dirQuery, isOffline, refreshNonce, orgsAsk]);
 
   // Fetch Calendar events
   useEffect(() => {
@@ -212,6 +243,7 @@ export function useCommunityLifeLists(
       // filter and is what the route can actually be asked for; the banner below
       // the tab says which of the two the member is looking at.
       fetchCalendar({ countryCode: selectedLocation.countryCode || undefined }).then(apiData => {
+        setCalendarAnsweredFor(calendarAsk);
         const mappedReminders = customReminders.map(r => ({
           id: r.id,
           title: r.title,
@@ -228,7 +260,7 @@ export function useCommunityLifeLists(
         setCalendarLoading(false);
       });
     }
-  }, [activeTab, selectedLocation, customReminders, isOffline, refreshNonce]);
+  }, [activeTab, selectedLocation, customReminders, isOffline, refreshNonce, calendarAsk]);
 
   /**
    * Retry: ask the API a real question and report what it answered.
@@ -278,9 +310,17 @@ export function useCommunityLifeLists(
 
   return {
     isOffline, isRetrying, eventsList, orgsList, calendarEvents, refreshControl,
-    eventsLoading, orgsLoading, calendarLoading, eventsError, orgsError, calendarError,
+    eventsLoading, orgsLoading, calendarLoading,
+    // A held read is not an empty list: with nothing read for the filters on screen, each tab
+    // says its list could not be loaded, and why.
+    eventsError: eventsError ?? (isOffline && eventsAnsweredFor !== eventsAsk ? HELD_READ : null),
+    orgsError: orgsError ?? (isOffline && orgsAnsweredFor !== orgsAsk ? HELD_READ : null),
+    calendarError: calendarError ?? (isOffline && calendarAnsweredFor !== calendarAsk ? HELD_READ : null),
     // "Try again" on a tab's error: the same re-run a pull starts, from a button.
-    refresh,
+    // Offline, a re-run asks nothing, because the reads above are held, so the
+    // button asks the network as the banner's Retry does, and the reads go out
+    // once it answers (20 Dec 2026). It was a button that did nothing.
+    refresh: isOffline ? () => void handleRetryConnection() : refresh,
     handleRetryConnection,
   };
 }

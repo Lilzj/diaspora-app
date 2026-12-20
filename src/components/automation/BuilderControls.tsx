@@ -32,11 +32,16 @@
 
 import React, { memo, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTheme } from '@/design-system';
 import { Chip, FilterChips } from '@/components/Chip';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { ListError, ListLoading } from '@/components/ListState';
+import { useAutomationAccess } from '@/hooks/automation';
+import { automationKeys, scopeTokenFor } from '@/lib/automation/query-keys';
+import { useAuthStore } from '@/store/auth';
 import { allCountries } from '@/lib/reference/countries';
 import {
   resolvePartSupport,
@@ -51,6 +56,7 @@ import type {
   AutomationConditionDefinition,
   AutomationFrequency,
   AutomationSchedule,
+  AutomationScope,
   AutomationTriggerDefinition,
 } from '@/types/automation';
 import { isLimitedSupport, SupportBadge } from './AutomationNotices';
@@ -142,6 +148,13 @@ export interface TriggerPickerProps {
    * the way, and one that cannot answer at all must not empty the builder.
    */
   servedSupport?: ServedSupportLookup;
+  /**
+   * The scope `triggers` were filtered for, by the member's capability set in it.
+   *
+   * Given, an empty list is called empty only once that set has answered: see
+   * `UnlistedTriggers`. Absent, the list is taken as it comes.
+   */
+  scope?: AutomationScope;
 }
 
 export function TriggerPicker({
@@ -149,19 +162,9 @@ export function TriggerPicker({
   selectedKey,
   onSelect,
   servedSupport,
+  scope,
 }: TriggerPickerProps) {
-  const { tokens } = useTheme();
-
-  if (triggers.length === 0) {
-    return (
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-xs font-semibold leading-relaxed"
-      >
-        There are no triggers available for this kind of automation.
-      </Text>
-    );
-  }
+  if (triggers.length === 0) return scope ? <UnlistedTriggers scope={scope} /> : <NoTriggers />;
 
   return (
     <View
@@ -196,6 +199,46 @@ export function TriggerPicker({
         );
       })}
     </View>
+  );
+}
+
+/** The capability set answered, and grants no trigger for this kind of automation. */
+function NoTriggers() {
+  const { tokens } = useTheme();
+
+  return (
+    <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold leading-relaxed">
+      There are no triggers available for this kind of automation.
+    </Text>
+  );
+}
+
+/**
+ * An empty trigger list, called empty only once the capability set has answered
+ * (held-reads audit, 20 Dec 2026).
+ *
+ * Every trigger needs the member's capability set, so the list is empty until
+ * the set arrives: `noAutomationAccess()` stands in for it, and grants nothing.
+ * The builder said "There are no triggers available" on every visit while the
+ * set was read, and for as long as the read was held or had failed. This reads
+ * the screen's own query, so it asks the server nothing more.
+ */
+function UnlistedTriggers({ scope }: { scope: AutomationScope }) {
+  const { access, isLoading } = useAutomationAccess(scope);
+  const queryClient = useQueryClient();
+  const memberId = useAuthStore((state) => state.user?.userId ?? null);
+
+  if (access.provenance === 'server') return <NoTriggers />;
+  if (isLoading) return <ListLoading label="Loading triggers" />;
+
+  return (
+    <ListError
+      title="We could not check which triggers you can use"
+      message="Check your connection and try again."
+      onRetry={() =>
+        void queryClient.refetchQueries({ queryKey: automationKeys.capabilities(memberId, scopeTokenFor(scope)) })
+      }
+    />
   );
 }
 

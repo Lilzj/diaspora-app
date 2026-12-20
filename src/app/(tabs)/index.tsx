@@ -80,7 +80,7 @@ import {
   CommunitySelectorSheet,
   communityOriginLabel,
 } from '@/components/community-directory';
-import { useCommunityContext } from '@/hooks/communities';
+import { CommunitiesNotLoaded, useAnsweredCommunityContext } from '@/components/community-directory/AnsweredCommunityContext';
 import { getCommunityFeatureFlags } from '@/config/multi-community-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Card } from '@/components/Card';
@@ -99,7 +99,7 @@ export default function HomeScreen() {
 
   // Frontend Phase 13, §16.
   const communityFlags = getCommunityFeatureFlags();
-  const communityContext = useCommunityContext();
+  const communityContext = useAnsweredCommunityContext();
   const [isCommunitySelectorOpen, setIsCommunitySelectorOpen] = useState(false);
 
   // ── Searching in a sentence (owner, 5 Nov 2026) ───────────────────────────
@@ -440,7 +440,7 @@ export default function HomeScreen() {
                   </TouchableOpacity>
                 </View>
               </Card>
-            ) : null}
+            ) : communityContext.isMembershipFailed ? <CommunitiesNotLoaded onRetry={communityContext.retryMembership} /> : null}
           </Gutter>
         ) : null}
 

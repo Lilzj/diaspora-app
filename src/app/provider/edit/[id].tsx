@@ -27,6 +27,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { CurrencyNote } from '@/components/CurrencyNote';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
@@ -93,7 +94,7 @@ function toServiceRequest(row: ServiceRow, currency: string): ProviderServiceReq
 
 export default function EditProviderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { provider, isLoading } = useProvider(id ?? null);
+  const { provider, isLoading, isError, isNotFound, refetch } = useProvider(id ?? null);
   const { showAlert, showToast } = useNotification();
   // Camera or gallery, asked (Android UAT, 3 Nov 2026).
   const photoSource = usePhotoSource();
@@ -170,7 +171,40 @@ export default function EditProviderScreen() {
     );
   }
 
-  if (!provider || provider.viewerState?.canManage !== true) {
+  if (!provider) {
+    // Unanswered is not "not yours" (held-reads audit, 20 Dec 2026). Every read
+    // that brought no business back said "You can only edit your own business."
+    // to its owner. Only a 404 says it is gone; a read still waiting for a
+    // connection is sent when one comes back.
+    return (
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
+        <ScreenHeader title="Edit business" showBack />
+        {isNotFound || !id ? (
+          <EmptyState
+            layout="screen"
+            icon="search"
+            title="We could not find this business"
+            message="It may have been removed, or the link may be out of date. Nothing has been changed."
+          />
+        ) : isError ? (
+          <EmptyState
+            layout="screen"
+            alert
+            icon="cloud-offline-outline"
+            title="Could not load this business"
+            message="Nothing has been changed. Check your connection and try again."
+            actions={[{ label: 'Try again', onPress: refetch }]}
+          />
+        ) : (
+          <View className="flex-1 items-center justify-center" accessible accessibilityRole="progressbar" accessibilityLabel="Loading your business">
+            <ActivityIndicator color={palettes.primary[500]} />
+          </View>
+        )}
+      </SafeAreaView>
+    );
+  }
+
+  if (provider.viewerState?.canManage !== true) {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
         <ScreenHeader title="Edit business" showBack />

@@ -43,7 +43,8 @@ import {
 } from '@/components/monetization';
 import { useEntitlement, usePromotions } from '@/hooks/monetization';
 import { usePremiumAnalytics } from '@/hooks/monetization-gaps';
-import { useMySubscription } from '@/hooks/financial';
+import { useFinancialAccess, useMyPlacements, useMySubscription, useSubscriptionPlans } from '@/hooks/financial';
+import { ListError, ListLoading } from '@/components/ListState';
 import { usePricing } from '@/providers/pricing-provider';
 import { GATED_FEATURES } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
@@ -63,10 +64,40 @@ export default function AnalyticsScreen() {
 
   const decision = useEntitlement(PREMIUM_KEY);
   const subscriptionQuery = useMySubscription();
+  const plansQuery = useSubscriptionPlans();
+  const access = useFinancialAccess();
   const promotions = usePromotions('all');
+  // The same read `usePromotions` counts from, asked for its state.
+  const placements = useMyPlacements();
 
   // Fired only when the entitlement resolves true. See the header.
   const premium = usePremiumAnalytics(decision.isAvailable);
+
+  // The gate is drawn from answers only (held-reads audit, 20 Dec 2026). With
+  // the subscription or the plans unread, `decision` has nothing to go on, and
+  // the locked card said "Advanced analytics is not available on any plan at the
+  // moment." and "You are on the free plan" on every visit until they arrived,
+  // and for as long as either read was held or had failed. The plans matter
+  // only to a member who could subscribe: the others' reason is their account.
+  const subscriptionFailed = subscriptionQuery.isError && subscriptionQuery.data === undefined;
+  const plansFailed = access.canManageSubscription && plansQuery.isError && plansQuery.data === undefined;
+  const gate = decision.isAvailable
+    ? 'open'
+    : subscriptionFailed || plansFailed
+      ? 'unchecked'
+      : (subscriptionQuery.data === undefined && subscriptionQuery.fetchStatus !== 'idle') ||
+          (access.canManageSubscription && plansQuery.data === undefined)
+        ? 'checking'
+        : 'locked';
+  const checkPlanAgain = () => {
+    if (subscriptionQuery.isError) void subscriptionQuery.refetch();
+    if (plansQuery.isError) void plansQuery.refetch();
+  };
+
+  // Counted only once the promotions have answered, or were never asked for
+  // because this member cannot hold any: three zeros were drawn while they loaded.
+  const counted =
+    placements.data !== undefined || (placements.fetchStatus === 'idle' && !placements.isError);
 
   const handleUpgrade = useCallback(() => {
     router.push({
@@ -97,33 +128,45 @@ export default function AnalyticsScreen() {
           title="What you have running"
           subtitle="Free for everybody."
         >
-          <Card
-            className="flex-row"
-            accessible
-            accessibilityRole="text"
-            accessibilityLabel={`You have ${promotions.counts.active} ${countNoun(promotions.counts.active, 'promotion')} running, ${promotions.counts.scheduled} scheduled and ${promotions.counts.ended} finished.`}
-          >
-            {[
-              { label: 'Running', value: promotions.counts.active },
-              { label: 'Scheduled', value: promotions.counts.scheduled },
-              { label: 'Finished', value: promotions.counts.ended },
-            ].map((metric) => (
-              <View key={metric.label} className="flex-1">
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-bold uppercase tracking-widest"
-                >
-                  {metric.label}
-                </Text>
-                <Text
-                  style={{ color: tokens.color.text.primary }}
-                  className="text-2xl font-bold tracking-tight mt-0.5"
-                >
-                  {metric.value}
-                </Text>
-              </View>
-            ))}
-          </Card>
+          {!counted ? (
+            placements.isError ? (
+              <ListError
+                title="We could not load your promotions"
+                message="Check your connection and try again."
+                onRetry={promotions.refetch}
+              />
+            ) : (
+              <ListLoading label="Loading your promotions" />
+            )
+          ) : (
+            <Card
+              className="flex-row"
+              accessible
+              accessibilityRole="text"
+              accessibilityLabel={`You have ${promotions.counts.active} ${countNoun(promotions.counts.active, 'promotion')} running, ${promotions.counts.scheduled} scheduled and ${promotions.counts.ended} finished.`}
+            >
+              {[
+                { label: 'Running', value: promotions.counts.active },
+                { label: 'Scheduled', value: promotions.counts.scheduled },
+                { label: 'Finished', value: promotions.counts.ended },
+              ].map((metric) => (
+                <View key={metric.label} className="flex-1">
+                  <Text
+                    style={{ color: tokens.color.text.placeholder }}
+                    className="text-[11px] font-bold uppercase tracking-widest"
+                  >
+                    {metric.label}
+                  </Text>
+                  <Text
+                    style={{ color: tokens.color.text.primary }}
+                    className="text-2xl font-bold tracking-tight mt-0.5"
+                  >
+                    {metric.value}
+                  </Text>
+                </View>
+              ))}
+            </Card>
+          )}
         </MonetizationSection>
 
         {/* The member's paid promotions: shown, tapped, actions and spend,
@@ -142,17 +185,29 @@ export default function AnalyticsScreen() {
         </MonetizationSection>
 
         {/* The gate. The server's refusal counts as much as the device's
-            reading of the subscription: either one draws the upgrade state. */}
-        {!decision.isAvailable || premium.notEntitled ? (
+            reading of the subscription: either one draws the upgrade state.
+            Neither is read from a subscription or a plan list that has not
+            answered, which is checking, or could not be checked. */}
+        {gate !== 'open' || premium.notEntitled ? (
           <MonetizationSection title="Go deeper">
-            <LockedFeature
-              decision={decision}
-              feature={GATED_FEATURES[PREMIUM_KEY]}
-              subscription={subscriptionQuery.data ?? null}
-              onUpgrade={handleUpgrade}
-              onLearnMore={() => router.push('/monetization/plans')}
-              preview={<LockedPerformancePreview />}
-            />
+            {gate === 'checking' ? (
+              <ListLoading label="Checking your plan" />
+            ) : gate === 'unchecked' ? (
+              <ListError
+                title="We could not check your plan"
+                message="Check your connection and try again."
+                onRetry={checkPlanAgain}
+              />
+            ) : (
+              <LockedFeature
+                decision={decision}
+                feature={GATED_FEATURES[PREMIUM_KEY]}
+                subscription={subscriptionQuery.data ?? null}
+                onUpgrade={handleUpgrade}
+                onLearnMore={() => router.push('/monetization/plans')}
+                preview={<LockedPerformancePreview />}
+              />
+            )}
           </MonetizationSection>
         ) : (
           <>

@@ -47,6 +47,7 @@ import { CommunityUnavailablePanel } from '@/components/community-directory';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import { canPerform } from '@/lib/community/access';
+import { capabilityCheck } from '@/lib/community/capability-check';
 import { daysLeftLabel, daysUntil } from '@/lib/community/closure';
 import {
   useCommunity,
@@ -167,25 +168,31 @@ export default function CommunityCloseScreen() {
       ],
     });
 
-  if (community.isLoading || capabilities.isLoading) {
-    return (
-      <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
-        <ScreenHeader onBack={() => backOr()} title="Close this community" />
-        <Gutter>
-          <CommunityUnavailablePanel reason="loading" subject="this community" />
-        </Gutter>
-      </SafeAreaView>
-    );
-  }
+  // Refused only on an answer (held-reads audit, 20 Dec 2026). A capability read
+  // that failed, or one still waiting for the community, read as "no", so a
+  // dropped connection told an owner they could not close their own community.
+  const check = capabilityCheck(community, capabilities);
+  const panel = check === 'answered' ? (mayAsk ? null : 'forbidden') : check;
 
-  if (!mayAsk) {
+  if (panel) {
     // Hidden rather than disabled, as everywhere else: only the owner may ask,
     // and a greyed-out button teaches everyone else who the owner is.
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Close this community" />
         <Gutter>
-          <CommunityUnavailablePanel reason="forbidden" subject="closing this community" />
+          <CommunityUnavailablePanel
+            reason={panel}
+            subject={panel === 'loading' ? 'this community' : 'closing this community'}
+            detail={panel === 'error' ? 'We could not check whether you can close this community.' : null}
+            onAction={
+              panel === 'error'
+                ? () => void (community.isError ? community.refetch() : capabilities.refetch())
+                : panel === 'not-found'
+                  ? () => router.replace('/community')
+                  : undefined
+            }
+          />
         </Gutter>
       </SafeAreaView>
     );

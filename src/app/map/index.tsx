@@ -55,7 +55,7 @@ import { useMapSessionStore } from '@/store/map-session';
 import { getActiveLocation, useLocationStore } from '@/store/location';
 import { useAuthStore } from '@/store/auth';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
-import { classifyError } from '@/lib/maps/errors';
+import { classifyError, classifyRead } from '@/lib/maps/errors';
 import { heatLayerNeedsCountry, heatLayerProblem } from '@/lib/maps/geo-client';
 import { trackMapsEvent } from '@/lib/maps/analytics';
 import { boundsToViewport, openingViewport, viewportToBounds, viewportToZoom } from '@/lib/maps/geo';
@@ -67,6 +67,7 @@ import {
   type HeatMapTimeRange,
   type HeatSafetySource,
   type MapCluster,
+  type MapErrorKind,
   type MapSearchResult,
 } from '@/types/maps';
 import { Gutter } from '@/components/layout/gutter';
@@ -77,6 +78,29 @@ import { Gutter } from '@/components/layout/gutter';
  * "here" looks like.
  */
 const MAP_OPENING_RADIUS_KM = { point: 2, place: 8, country: 250 } as const;
+
+/**
+ * Why the search has nothing to show, when no answer said so (20 Dec 2026): it failed, or it is
+ * held while the app believes it is offline (`classifyRead`). "Nothing here yet" was drawn for
+ * both. A held refetch over results already on screen leaves them there.
+ *
+ * The search settles every layer, so what fails it is a layer left unanswered with nothing found
+ * (`useMapSearch`), which carries no status to classify: "could not load". While the app believes
+ * it is offline, that is a request that got no response, so "No connection".
+ */
+function searchProblem(
+  search: { isError: boolean; error: unknown; isPaused: boolean; data: unknown },
+  isOffline: boolean
+): MapErrorKind | null {
+  // Field by field: spreading a query's result would subscribe the screen to every one of them.
+  const kind = classifyRead({
+    isError: search.isError,
+    error: search.error,
+    isPaused: search.isPaused && search.data === undefined,
+  });
+  if (kind === null || kind === 'network-unavailable') return kind;
+  return isOffline ? 'network-unavailable' : 'unknown';
+}
 
 export default function MapDiscoveryScreen() {
   const { tokens } = useTheme();
@@ -293,7 +317,7 @@ export default function MapDiscoveryScreen() {
     markViewportSearched(viewport);
   }, [markViewportSearched, search, viewport]);
 
-  const searchError = search.isError ? classifyError(search.error) : null;
+  const searchError = searchProblem(search, isOffline);
   const showMap = displayMode === 'map' || displayMode === 'split';
   const showList = displayMode === 'list' || displayMode === 'split';
 
@@ -473,11 +497,9 @@ export default function MapDiscoveryScreen() {
             <MapLoadingState label="Finding what is near you…" />
           ) : searchError ? (
             <Gutter className="pt-3">
-              <MapErrorState
-                kind={isOffline ? 'offline' : searchError}
-                onRetry={() => void search.refetch()}
-                onWiden={handleWiden}
-              />
+              {/* Not 'offline' while the app believes it is: that kind says it is showing what was
+                  saved, and a failed search shows nothing. */}
+              <MapErrorState kind={searchError} onRetry={() => void search.refetch()} onWiden={handleWiden} />
             </Gutter>
           ) : (
             <MapResultList
@@ -509,13 +531,20 @@ export default function MapDiscoveryScreen() {
 
           A layer's note sits at the foot of the map too, so the card waits while
           one is drawn and comes back once it is closed. Drawn over the note, it
-          covered what the layer's figures cannot tell you (7 Dec 2026). */}
-      {displayMode === 'map' && !search.isLoading && isMapEmpty(results.length, totalsCount) && !searchError && !layerNoteCard ? (
+          covered what the layer's figures cannot tell you (7 Dec 2026).
+
+          A search that failed, or is held, says so in the same place: with no list on screen, the
+          map said nothing at all about it (20 Dec 2026). */}
+      {displayMode === 'map' && !search.isLoading && !layerNoteCard && (searchError || isMapEmpty(results.length, totalsCount)) ? (
         <View className="absolute left-4 right-4 bottom-24">
-          <MapEmptyState
-            hasFilters={categories.length < DISCOVERY_CATEGORIES.length || Boolean(query)}
-            onWiden={handleWiden}
-          />
+          {searchError ? (
+            <MapErrorState kind={searchError} onRetry={() => void search.refetch()} onWiden={handleWiden} />
+          ) : (
+            <MapEmptyState
+              hasFilters={categories.length < DISCOVERY_CATEGORIES.length || Boolean(query)}
+              onWiden={handleWiden}
+            />
+          )}
         </View>
       ) : null}
     </View>

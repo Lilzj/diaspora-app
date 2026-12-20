@@ -148,6 +148,7 @@ function shouldRetryIntegration(failureCount: number, cause: unknown): boolean {
 export function useIntegrations(): {
   items: IntegrationListItem[];
   isLoading: boolean;
+  isAnswered: boolean;
   error: IntegrationError | null;
   refetch: () => void;
 } {
@@ -192,6 +193,7 @@ export function useIntegrations(): {
   return {
     items,
     isLoading: connections.isLoading || certified.isLoading,
+    isAnswered: connections.data !== undefined && certified.data !== undefined,
     error: error ? toIntegrationError(error) : null,
     refetch: () => {
       void connections.refetch();
@@ -233,7 +235,7 @@ function resolveConnectionFor(
     return {
       provider: descriptor.provider,
       domain: 'push',
-      status: registered ? 'CONNECTED' : status.mode === 'NOT_CONFIGURED' ? 'UNAVAILABLE' : 'NOT_CONNECTED',
+      status: registered ? 'CONNECTED' : support?.failures.includes('push') ? 'ERROR' : status.mode === 'NOT_CONFIGURED' ? 'UNAVAILABLE' : 'NOT_CONNECTED',
       // A registered device against B13's real registry is genuinely backend
       // connected, whatever the local transport is. That is the honest reading:
       // the notification will actually arrive.
@@ -292,7 +294,7 @@ function resolveConnectionFor(
     return {
       provider: descriptor.provider,
       domain: 'email',
-      status: preferences ? 'PARTIALLY_CONNECTED' : 'UNAVAILABLE',
+      status: preferences ? 'PARTIALLY_CONNECTED' : support?.failures.includes('preferences') ? 'ERROR' : 'UNAVAILABLE',
       // B13's preference contract is real; the verification state is not.
       mode: preferences ? 'BACKEND_CONNECTED' : 'BACKEND_GAP',
       account: null,
@@ -626,6 +628,10 @@ export function useCalendarSettings() {
   return {
     settings: query.data ?? DEFAULT_CALENDAR_SETTINGS,
     isLoading: query.isLoading,
+    /** Until the read answers, `settings` are the defaults and not the member's. */
+    isAnswered: query.data !== undefined,
+    isError: query.isError,
+    refetch: () => void query.refetch(),
     /**
      * Now always true.
      *
@@ -784,6 +790,10 @@ export function usePushNotifications() {
     registration,
     devices: devices.data ?? [],
     isLoadingDevices: devices.isLoading,
+    /** Until the read answers, an empty `devices` says nothing about what is registered. */
+    areDevicesAnswered: devices.data !== undefined,
+    isDevicesError: devices.isError,
+    refetchDevices: () => void devices.refetch(),
     /** Set when a token was minted but deliberately not registered — see push-lifecycle. */
     skippedReason,
     enable,

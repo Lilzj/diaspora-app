@@ -25,6 +25,7 @@ import {
   Section,
 } from '@/components/community';
 import { FinancialErrorInline } from '@/components/financial';
+import { ListError } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
 import { useCreatePoll, useMyOrganizations } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
@@ -49,7 +50,12 @@ const AUDIENCES: { value: PollAudience; label: string }[] = [
 
 export default function CreatePollScreen() {
   const { tokens } = useTheme();
-  const { data: organizations, isLoading: isLoadingOrgs } = useMyOrganizations();
+  const {
+    data: organizations,
+    isLoading: isLoadingOrgs,
+    isError: orgsFailed,
+    refetch: refetchOrgs,
+  } = useMyOrganizations();
   const create = useCreatePoll();
 
   const [organizationId, setOrganizationId] = useState('');
@@ -146,7 +152,15 @@ export default function CreatePollScreen() {
         ) : null
       }
     >
-      {organizations.length === 0 && !isLoadingOrgs ? (
+      {orgsFailed && organizations.length === 0 ? (
+        // Unanswered is not "you have none" (held-reads audit, 20 Dec 2026): a
+        // failed read told somebody who runs an organisation to register one.
+        <ListError
+          title="We could not check whether you can create a poll"
+          message="Your organisations could not be loaded. Check your connection and try again."
+          onRetry={refetchOrgs}
+        />
+      ) : organizations.length === 0 && !isLoadingOrgs ? (
         <EmptyState
           icon="business-outline"
           title="You need an organisation"

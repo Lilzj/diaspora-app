@@ -36,6 +36,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/Button';
 import { Chip, FilterChips } from '@/components/Chip';
@@ -60,6 +61,8 @@ import {
 import { AutomationErrorNotice, AutomationRow, ScopePicker } from '@/components/automation';
 import { can, evaluateQuota } from '@/lib/automation/access';
 import { trackAutomationEvent } from '@/lib/automation/events';
+import { automationKeys } from '@/lib/automation/query-keys';
+import { useAuthStore } from '@/store/auth';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import {
   DEFAULT_AUTOMATION_FILTERS,
@@ -128,6 +131,22 @@ export default function AutomationCenterScreen() {
   const quota = evaluateQuota(activeCount, access);
   const canCreate = can('create-personal', access);
 
+  // Whether automations run is the deployment's to say, and only its answer says
+  // it (held-reads audit, 20 Dec 2026). `support` is null until it is read, and
+  // the read settles its four parts together and never fails, so a capability set
+  // that did not answer arrives as "no engine". The line under the counts said
+  // the deployment was not running automations on every visit, and whenever the
+  // connection dropped. `hasExecutionHistory` is true exactly when the capability
+  // set answered (`fetchCertifiedAutomationSupport`).
+  const queryClient = useQueryClient();
+  const memberId = useAuthStore((state) => state.user?.userId ?? null);
+  const running = !support ? null : support.hasExecutionHistory ? support.hasExecutionEngine : 'unchecked';
+  const checkRunningAgain = () =>
+    void queryClient.refetchQueries({ queryKey: automationKeys.platformSupport(memberId) });
+
+  // Counted once the list has answered: "0 active · 0 in total" is a count.
+  const isCounted = !isLoading && !(error && automations.length === 0);
+
   const openAutomation = useCallback((automation: AutomationDefinition) => {
     router.push(`/automation/${automation.id}` as never);
   }, []);
@@ -170,11 +189,20 @@ export default function AutomationCenterScreen() {
             written for a body its author did not choose. */}
         {ownerKind === 'organization' ? <OrganizationScopeRow selectedId={scope.ownerId} /> : null}
 
-        <Summary
-          activeCount={activeCount}
-          totalCount={automations.length}
-          canExecute={support ? support.hasExecutionEngine : false}
-        />
+        {isCounted ? (
+          <Summary activeCount={activeCount} totalCount={automations.length} canExecute={running !== false} />
+        ) : null}
+
+        {running === 'unchecked' ? (
+          <Notice
+            tone="warning"
+            compact
+            className="mb-3"
+            actions={[{ label: 'Try again', onPress: checkRunningAgain }]}
+          >
+            We could not check whether automations are running at the moment.
+          </Notice>
+        ) : null}
 
         <TabBar tab={tab} onChange={setTab} />
       </Gutter>

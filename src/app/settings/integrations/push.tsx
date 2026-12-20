@@ -20,10 +20,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
+import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { useTheme } from '@/design-system';
@@ -49,8 +50,17 @@ export default function PushIntegrationScreen() {
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
-  const { registration, devices, isLoadingDevices, skippedReason, enable, disable, openSettings } =
-    usePushNotifications();
+  const {
+    registration,
+    devices,
+    areDevicesAnswered,
+    isDevicesError,
+    refetchDevices,
+    skippedReason,
+    enable,
+    disable,
+    openSettings,
+  } = usePushNotifications();
   const [consentVisible, setConsentVisible] = useState(false);
 
   const descriptor = descriptorFor('push.expo');
@@ -141,20 +151,32 @@ export default function PushIntegrationScreen() {
           subtitle="Everywhere you are signed in and able to receive notifications."
         />
 
-        {isLoadingDevices ? (
-          <ActivityIndicator color={tokens.color.primary[500]} />
-        ) : devices.length === 0 ? (
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-semibold leading-relaxed"
-          >
-            No devices are registered for notifications yet.
-          </Text>
-        ) : (
-          devices.map(({ device, isCurrentDevice }) => (
-            <DeviceRow key={device.id} device={device} isCurrentDevice={isCurrentDevice} />
-          ))
-        )}
+        {/* "None yet" only once the list has been read. A read that failed, or
+            was held offline, is not a list with nothing in it, and it used to be
+            drawn as one (held-reads audit, 7 Dec 2026). */}
+        <ListState
+          loading={!areDevicesAnswered && !isDevicesError}
+          loadingLabel="Loading your devices"
+          error={
+            !areDevicesAnswered && isDevicesError
+              ? { title: 'Your devices could not be loaded', message: 'Check your connection and try again.' }
+              : null
+          }
+          onRetry={refetchDevices}
+        >
+          {devices.length === 0 ? (
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="text-xs font-semibold leading-relaxed"
+            >
+              No devices are registered for notifications yet.
+            </Text>
+          ) : (
+            devices.map(({ device, isCurrentDevice }) => (
+              <DeviceRow key={device.id} device={device} isCurrentDevice={isCurrentDevice} />
+            ))
+          )}
+        </ListState>
       </ScrollEndScrollView>
 
       {descriptor ? (

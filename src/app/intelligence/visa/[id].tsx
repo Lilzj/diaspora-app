@@ -20,6 +20,7 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -36,7 +37,7 @@ export default function VisaAdvisoryScreen() {
   const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { advisory, isLoading, error } = useVisaAdvisory(id);
+  const { advisory, isLoading, isNotFound, isHeld, error, refresh } = useVisaAdvisory(id);
 
   if (isLoading) {
     return (
@@ -48,6 +49,27 @@ export default function VisaAdvisoryScreen() {
         accessibilityLabel="Loading entry rules"
       >
         <ActivityIndicator color={palettes.primary[500]} />
+      </SafeAreaView>
+    );
+  }
+
+  // Nothing answered, or nothing yet: no signal, a timeout, a 500, or a read held while the app
+  // believes it is offline. The advisory may be fine, so this says so. "Not available" below is
+  // reserved for the server's 404 or 410; it used to cover these too (20 Dec 2026).
+  if (!advisory && !isNotFound && (error || isHeld)) {
+    return (
+      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+        <EmptyState
+          layout="screen"
+          alert={Boolean(error)}
+          icon="cloud-offline-outline"
+          title={error ? 'We could not load this advisory' : 'You are offline'}
+          message={error ?? 'This advisory will open by itself when you are back online.'}
+          actions={[
+            error ? { label: 'Try again', onPress: refresh } : null,
+            { label: 'Go back', onPress: () => backOr() },
+          ]}
+        />
       </SafeAreaView>
     );
   }

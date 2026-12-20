@@ -27,10 +27,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useMemo } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router } from 'expo-router';
+import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import { useIntegrations } from '@/hooks/integrations';
@@ -48,7 +49,7 @@ export default function IntegrationsScreen() {
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
-  const { items, isLoading, error, refetch } = useIntegrations();
+  const { items, isAnswered, error, refetch } = useIntegrations();
 
   useEffect(() => {
     trackIntegrationEvent('integration.hub.viewed', {
@@ -87,11 +88,21 @@ export default function IntegrationsScreen() {
       <ScreenHeader title="Integrations" showBack />
 
       <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
-        {isLoading ? (
-          <View className="py-12 items-center">
-            <ActivityIndicator color={tokens.color.primary[500]} />
-          </View>
-        ) : (
+        {/* Every row's status is worked out from the two reads, so a row drawn
+            before both have answered is a status nobody read. "Not connected"
+            and the counts above the rows were drawn that way after a read that
+            failed or was held offline (held-reads audit, 7 Dec 2026). A refresh
+            that fails keeps the rows it has, with the reason above them. */}
+        <ListState
+          loading={!isAnswered && !error}
+          loadingLabel="Loading your integrations"
+          error={
+            !isAnswered && error
+              ? { title: 'Your integrations could not be loaded', message: 'Check your connection and try again.' }
+              : null
+          }
+          onRetry={refetch}
+        >
           <>
             {error ? (
               <View className="mb-4">
@@ -138,7 +149,7 @@ export default function IntegrationsScreen() {
               {providerStatus.simulationEnabled ? 'simulation on' : 'simulation off'}
             </Text>
           </>
-        )}
+        </ListState>
       </ScrollEndScrollView>
     </SafeAreaView>
   );

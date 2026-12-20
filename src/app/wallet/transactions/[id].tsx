@@ -26,18 +26,22 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import {
+  AccessGate,
   AmountDisplay,
+  FinancialErrorInline,
   FinancialErrorView,
   LedgerEntryRow,
   StatusBanner,
 } from '@/components/financial';
 import { useLedger, usePrimaryWallet, useTransactions } from '@/hooks/financial';
+import { checkAccess, FinancialPermissions } from '@/lib/domain/financial-access';
 import {
   describeSubjectType,
   describeTransactionType,
   presentTransactionStatus,
 } from '@/lib/domain/financial-status';
 import { FinancialError } from '@/lib/transport/financial-errors';
+import { useAuthStore } from '@/store/auth';
 import { formatRelativeTime } from '@/utils/format';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
@@ -48,15 +52,35 @@ import { countNoun } from '@/lib/domain/value-words';
 /** How many statement pages to walk looking for a transaction's entries. */
 const MAX_LEDGER_PAGES = 4;
 
+/** The list read, held while the app believes it is offline: no answer yet, and no failure. */
+const HELD_READ = new FinancialError({
+  kind: 'offline',
+  message: 'You are offline.',
+  hint: 'This transaction will open by itself when you are back online.',
+  isRetryable: false,
+  isTerminal: false,
+  isIndeterminate: false,
+});
+
 export default function TransactionDetailScreen() {
   const gutter = useScreenGutter();
   const { tokens } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const accountState = useAuthStore((state) => state.user?.accountState);
 
   const transactionsQuery = useTransactions(undefined, 50);
-  const { wallet } = usePrimaryWallet();
+  const primary = usePrimaryWallet();
+  const { wallet } = primary;
   const ledgerQuery = useLedger(wallet?.walletId);
+
+  // `useTransactions` sends nothing to an account below this, so the list it ends with is not an
+  // answer either: say why, as the transactions screen does.
+  const refusal = useMemo(
+    () => checkAccess(FinancialPermissions.WalletRead, accountState, isAuthenticated),
+    [accountState, isAuthenticated]
+  );
 
   const transaction = useMemo(
     () => transactionsQuery.data?.find((item) => item.transactionId === id),
@@ -85,11 +109,28 @@ export default function TransactionDetailScreen() {
     (ledgerQuery.data?.pages.length ?? 0) < MAX_LEDGER_PAGES &&
     ledgerQuery.hasNextPage === true;
 
+  // Not after a failure: a page that failed would be asked for again on every render.
   React.useEffect(() => {
-    if (needsMorePages && !ledgerQuery.isFetchingNextPage) {
+    if (needsMorePages && !ledgerQuery.isFetchingNextPage && !ledgerQuery.isError) {
       void ledgerQuery.fetchNextPage();
     }
   }, [needsMorePages, ledgerQuery]);
+
+  // Why the entries are not on screen, when a read says so. The statement walk is "further back
+  // than this screen loads" only once it was read to its end: a wallet or a statement that failed
+  // to load, or has not yet, said that too (20 Dec 2026).
+  const entriesProblem = primary.error ?? (ledgerQuery.isError ? (ledgerQuery.error as FinancialError) : null);
+  const entriesWalked = ledgerQuery.isSuccess && !needsMorePages && !ledgerQuery.isFetchingNextPage;
+  const retryEntries = () => (primary.error ? primary.refetch() : void ledgerQuery.refetch());
+
+  if (!refusal.allowed) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
+        <ScreenHeader title="Transaction" showBack />
+        <AccessGate refusal={refusal} />
+      </SafeAreaView>
+    );
+  }
 
   if (transactionsQuery.isLoading) {
     return (
@@ -100,6 +141,25 @@ export default function TransactionDetailScreen() {
             Loading…
           </Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  // There is no transaction to show. That the member's list was read without it is the only thing
+  // that says it is not there; a list that failed, or is held while the app believes it is
+  // offline, says nothing about it either way. This said "We could not find that transaction"
+  // for all three (20 Dec 2026).
+  const unread = transactionsQuery.isError
+    ? (transactionsQuery.error as FinancialError)
+    : transactionsQuery.isSuccess
+      ? null
+      : HELD_READ;
+
+  if (!transaction && unread) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
+        <ScreenHeader title="Transaction" showBack />
+        <FinancialErrorView error={unread} onRetry={() => void transactionsQuery.refetch()} />
       </SafeAreaView>
     );
   }
@@ -207,7 +267,11 @@ export default function TransactionDetailScreen() {
               ))}
             </Card>
           </>
-        ) : transaction.entryCount > 0 ? (
+        ) : transaction.entryCount === 0 ? null : entriesProblem ? (
+          <View className="mt-6">
+            <FinancialErrorInline error={entriesProblem} onRetry={retryEntries} />
+          </View>
+        ) : entriesWalked ? (
           <Card className="mt-6">
             <Text style={{ color: tokens.color.text.secondary }} className="text-xs font-semibold leading-relaxed">
               The statement entries for this transaction are further back than this screen loads.

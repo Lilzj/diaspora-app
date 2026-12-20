@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, FlatList, KeyboardAvoidingView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform, FlatList, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -18,12 +18,13 @@ import { mediaDocumentReference, SUPPORTING_NOTES_MAX_LENGTH } from '@/lib/api/t
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
 import { formatDocumentType } from '@/utils/format';
-import { fixedColours, useThemeTokens } from '@/design-system';
+import { fixedColours } from '@/design-system';
 import { backOr } from '@/lib/platform/navigation';
 import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
+import { SentVerificationCheck } from '@/components/verification/SentVerificationCheck';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { dateWords } from '@/lib/domain/date-words';
@@ -102,14 +103,13 @@ interface VerificationDraftData {
 export default function DiasporaVerificationWizard() {
   useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.diasporaVerification); // ID documents (FSEC-008)
   const gutter = useScreenGutter();
-  const tokens = useThemeTokens();
   const authStore = useAuthStore();
   const { submitDiaspora, error: submitError } = useSubmitVerification();
   // What the member already sent. Before 7 Oct 2026 this screen never asked, so a
   // member with a submission waiting (or already approved) who tapped "Start
   // verification" was handed an empty form to fill in again.
-  const { latestOfType, isLoading: isLoadingExisting } = useMyVerifications({ type: 'Diaspora' });
-  const existing = latestOfType('Diaspora');
+  const sent = useMyVerifications({ type: 'Diaspora' });
+  const existing = sent.latestOfType('Diaspora');
   const { showToast, showAlert } = useNotification();
 
   const [step, setStep] = useState(0);
@@ -353,16 +353,16 @@ export default function DiasporaVerificationWizard() {
     }
   };
 
-  if (isLoadingExisting) {
-    return (
-      <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-surface-card items-center justify-center">
-        <ActivityIndicator color={tokens.color.primary[500]} />
-      </SafeAreaView>
-    );
-  }
-
   if (existing && SETTLED_OR_WAITING.has(existing.status)) {
     return <ExistingSubmission status={existing.status} submittedAt={existing.submittedAt} />;
+  }
+
+  // The form opens only on an answer (held-reads audit, 7 Dec 2026). A read that
+  // failed or was held offline has no verifications in it, which is not "nothing
+  // sent": it opened "Step 1 of 5" for members whose documents may have been with
+  // a reviewer, or already approved.
+  if (!sent.isEmpty && sent.verifications.length === 0) {
+    return <SentVerificationCheck failed={Boolean(sent.error)} onRetry={sent.refresh} />;
   }
 
   return (

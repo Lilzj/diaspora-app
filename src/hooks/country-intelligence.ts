@@ -64,6 +64,7 @@ import type {
   VisaAdvisoryQuery,
   VisaAdvisoryResponse,
 } from '@/types/country-intelligence';
+import { readOutcome } from '@/lib/transport/read-outcome';
 
 function shouldRetry(failureCount: number, cause: unknown): boolean {
   const status = (cause as { response?: { status?: number } })?.response?.status;
@@ -73,6 +74,44 @@ function shouldRetry(failureCount: number, cause: unknown): boolean {
 
 function messageFor(query: { isError: boolean; error: unknown }): string | null {
   return query.isError ? intelligenceErrorMessage(query.error) : null;
+}
+
+/**
+ * What a read of one mission, advisory or notice established, beside the item (20 Dec 2026).
+ *
+ * The three pages said the item was "not available" whenever they had none to show, so a dropped
+ * connection read as a mission gone from the directory. Only a 404 or a 410 says the item is not
+ * there (`readOutcome`); a held read has had no answer at all; any other failure is unknown, and
+ * the page offers to ask again.
+ */
+export interface IntelligenceDetailRead {
+  isLoading: boolean;
+  /** The server answered 404 or 410: the item is not there. */
+  isNotFound: boolean;
+  /**
+   * The read is held: the app believes it is offline, so React Query keeps the read and sends it
+   * by itself once the app is online again. Not loading, not failed, and no answer.
+   */
+  isHeld: boolean;
+  /** A sentence for the member when the read failed, for any reason. */
+  error: string | null;
+  refresh: () => void;
+}
+
+function detailRead(query: {
+  isLoading: boolean;
+  isError: boolean;
+  isPaused: boolean;
+  error: unknown;
+  refetch: () => unknown;
+}): IntelligenceDetailRead {
+  return {
+    isLoading: query.isLoading,
+    isNotFound: query.isError && readOutcome(query.error) === 'gone',
+    isHeld: query.isPaused,
+    error: messageFor(query),
+    refresh: () => void query.refetch(),
+  };
 }
 
 // ── The country dashboard ────────────────────────────────────────────────────
@@ -197,11 +236,9 @@ export function useEmbassies(
 }
 
 /** One mission in full. */
-export function useEmbassy(embassyId: string | null | undefined): {
-  embassy: EmbassyResponse | null;
-  isLoading: boolean;
-  error: string | null;
-} {
+export function useEmbassy(
+  embassyId: string | null | undefined
+): IntelligenceDetailRead & { embassy: EmbassyResponse | null } {
   const query = useQuery({
     queryKey: countryIntelligenceKeys.embassy(embassyId ?? ''),
     queryFn: () => fetchEmbassy(embassyId as string),
@@ -210,11 +247,7 @@ export function useEmbassy(embassyId: string | null | undefined): {
     retry: shouldRetry,
   });
 
-  return {
-    embassy: query.data ?? null,
-    isLoading: query.isLoading,
-    error: messageFor(query),
-  };
+  return { embassy: query.data ?? null, ...detailRead(query) };
 }
 
 // ── Visa advisories ──────────────────────────────────────────────────────────
@@ -287,11 +320,9 @@ export function useVisaAdvisories(
 }
 
 /** One advisory in full. */
-export function useVisaAdvisory(advisoryId: string | null | undefined): {
-  advisory: VisaAdvisoryResponse | null;
-  isLoading: boolean;
-  error: string | null;
-} {
+export function useVisaAdvisory(
+  advisoryId: string | null | undefined
+): IntelligenceDetailRead & { advisory: VisaAdvisoryResponse | null } {
   const query = useQuery({
     queryKey: countryIntelligenceKeys.visa(advisoryId ?? ''),
     queryFn: () => fetchVisaAdvisory(advisoryId as string),
@@ -300,11 +331,7 @@ export function useVisaAdvisory(advisoryId: string | null | undefined): {
     retry: shouldRetry,
   });
 
-  return {
-    advisory: query.data ?? null,
-    isLoading: query.isLoading,
-    error: messageFor(query),
-  };
+  return { advisory: query.data ?? null, ...detailRead(query) };
 }
 
 // ── Emergency ────────────────────────────────────────────────────────────────
@@ -404,12 +431,9 @@ export interface UseOfficialNoticesResult {
  * `GET /intelligence/notices/{id}`: one notice with its full text and source.
  * Anonymous, like every read here.
  */
-export function useOfficialNotice(noticeId: string | null): {
-  notice: OfficialNoticeDetail | null;
-  isLoading: boolean;
-  error: string | null;
-  refresh: () => void;
-} {
+export function useOfficialNotice(
+  noticeId: string | null
+): IntelligenceDetailRead & { notice: OfficialNoticeDetail | null } {
   const query = useQuery({
     queryKey: countryIntelligenceKeys.notice(noticeId ?? 'none'),
     queryFn: () => fetchOfficialNotice(noticeId as string),
@@ -418,12 +442,9 @@ export function useOfficialNotice(noticeId: string | null): {
     retry: shouldRetry,
   });
 
-  return {
-    notice: query.data ?? null,
-    isLoading: query.isLoading,
-    error: query.error ? 'This notice could not be loaded.' : null,
-    refresh: () => void query.refetch(),
-  };
+  // The message is the module's own now, as the mission's and the advisory's are: it was "This
+  // notice could not be loaded." for every failure, a 404's included, under "not available".
+  return { notice: query.data ?? null, ...detailRead(query) };
 }
 
 /** `GET /intelligence/notices` — `CursorPagedResult`, so `readPage` absorbs it. */
