@@ -16,7 +16,12 @@ module.exports = {
     // in node_modules" turns that into a syntax error on the first import. It
     // is reached transitively — `lib/realtime.ts` imports it, `conversation-hub`
     // imports that, and a dozen screens import the hub.
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|nativewind|react-native-css-interop|@shopify/flash-list|@gorhom/.*|react-native-reanimated|@tanstack/.*|@microsoft/signalr)',
+    //
+    // `standard-navigation` is Expo Router 59's own navigation core, untranspiled
+    // ESM like the rest. It is reached when a test renders real routes through
+    // `expo-router/testing-library` (`renderRouter`), first done for the error
+    // boundaries on 20 Dec 2026.
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|nativewind|react-native-css-interop|@shopify/flash-list|@gorhom/.*|react-native-reanimated|@tanstack/.*|@microsoft/signalr|standard-navigation)',
   ],
   // ── Never run tests out of a nested worktree (UAT-028) ────────────────────
   //

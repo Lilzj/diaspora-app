@@ -18,6 +18,7 @@ import { initMocks } from '@/mocks';
 
 import { TourProvider } from '@/components/explore/TourProvider';
 import { OfflineFrame } from '@/components/layout/OfflineFrame';
+import { AppErrorFallback, ScreenErrorFallback } from '@/components/layout/ErrorFallback';
 import { StartupLocationPrompt } from '@/components/StartupLocationPrompt';
 import { VerificationDecisionNotice } from '@/components/VerificationDecisionNotice';
 import { StartupNotificationPrompt } from '@/components/StartupNotificationPrompt';
@@ -43,6 +44,17 @@ import { useLocationStore } from '@/store/location';
 // itself, and this call is a no-op that says so in the log. See that file's
 // header for what each kind of build does.
 initMocks();
+
+// A screen that fails to draw is replaced by its own fallback, and everything
+// around it stays: the navigator, the tab bar, the offline bar. Expo Router reads
+// this from a layout and wraps every route beneath it; a nested layout inherits
+// it unless it sets its own. Layouts themselves are not wrapped, and fall to
+// `ErrorBoundary` below. See components/layout/ErrorFallback.tsx.
+export const unstable_settings = { screenErrorBoundary: ScreenErrorFallback };
+
+// Anything else that fails to draw (a provider, a startup prompt, a nested
+// layout) replaces the app with one fallback that needs no provider.
+export const ErrorBoundary = AppErrorFallback;
 
 export default function RootLayout() {
 
