@@ -276,10 +276,12 @@ const CONVERTED: {
     name: 'phone verification',
     file: ['verification', 'phone.tsx'],
     // The rule existed inside `handleRequestOtp`, so the only way to learn it
-    // was to press a live button. Both controls here send a code, so both
-    // read the declaration.
-    advancesVia: /handleRequestOtp/,
-    fields: ['New phone number'],
+    // was to press a live button. Since the number change (backend #134, 20 Dec
+    // 2026) sending a code needs the password too, and confirming the code is
+    // the second control that moves the member on. Both read the declaration,
+    // and so does "Send a new code", which needs what the first code did.
+    advancesVia: /handleRequestCode|handleConfirm/,
+    fields: ['New phone number', 'Current password', 'Code'],
   },
   {
     name: 'event',

@@ -77,6 +77,8 @@ export const SERVED_ROUTES: readonly (readonly ['get' | 'post' | 'put' | 'patch'
   ['post', '/auth/logout'],
   ['get', '/auth/me'],
   ['post', '/auth/password-check'],
+  ['post', '/auth/phone/change'],
+  ['post', '/auth/phone/change/confirm'],
   ['put', '/auth/profile'],
   ['delete', '/auth/profile/avatar'],
   ['put', '/auth/profile/avatar'],
