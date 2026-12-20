@@ -111,18 +111,18 @@ const LOCAL_OTP_DEFAULTS = {
  */
 export async function sendOtp(input: {
   phoneNumber: string;
-  purpose: 'changePhone' | 'verify';
+  purpose: 'verify';
 }): Promise<OtpChallengeState> {
   const now = new Date();
 
   const challenge = await resendOtp({
     phoneNumber: input.phoneNumber,
     // In the server's words (16 Dec 2026). `IdentityValueParser.TryParseOtpPurpose`
-    // knows PhoneVerification, PasswordReset, AccountRecovery and step-up, and
-    // refuses anything else: 'verify' was a 400, so the code screen's Resend had
-    // never sent a registration code. 'changePhone' is refused the same way and
-    // is left to its own fix: a new number has no account for this route to find.
-    purpose: input.purpose === 'verify' ? 'PhoneVerification' : input.purpose,
+    // refuses anything it does not know: 'verify' was a 400, so the code
+    // screen's Resend had never sent a registration code. Changing a number is
+    // not this route's: it has its own two (`requestPhoneChange` and
+    // `confirmPhoneChange` in auth-api.ts, backend #134, 20 Dec 2026).
+    purpose: 'PhoneVerification',
   });
 
   return {

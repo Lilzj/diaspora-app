@@ -15,6 +15,8 @@
 //   POST /auth/refresh         RefreshTokenRequest  -> AuthenticationResponse
 //   POST /auth/logout          LogoutRequest        -> OperationAcknowledgedResponse
 //   GET  /auth/me                                   -> UserProfileResponse
+//   POST /auth/phone/change    ChangePhoneNumberRequest -> OtpChallengeResponse
+//   POST /auth/phone/change/confirm ConfirmPhoneNumberChangeRequest -> PhoneIdentityResponse
 //
 // ── The two routes this file exists to correct ───────────────────────────────
 //
@@ -748,6 +750,178 @@ function toEmailChangeError(cause: unknown): EmailChangeError {
   }
 
   return new EmailChangeError('other', base);
+}
+
+// ── Changing the phone number (backend #134, 20 Dec 2026) ────────────────────
+//
+// Two signed-in steps, in the email change's shape:
+//
+//   `POST /auth/phone/change { phoneNumber, currentPassword }` checks the
+//   password, texts a code to the NEW number and emails the account. Nothing
+//   changes yet. Asking again, with the password, replaces the last code: this
+//   purpose has no separate resend.
+//
+//   `POST /auth/phone/change/confirm { phoneNumber, code }` changes the number,
+//   marks it verified, retires every outstanding code and signs every OTHER
+//   session out. The account is emailed.
+//
+// A number another account already holds gets the same answer as a free one
+// and no code. The server says no more than that, so neither does the app.
+
+/** Why a phone change did not go through, in the terms the screen speaks. */
+export type PhoneChangeRefusal =
+  /** 400 `Identity.User.IncorrectCurrentPassword`. */
+  | 'wrongPassword'
+  /** 400 `Identity.User.PhoneChangeSameNumber`. */
+  | 'sameNumber'
+  /** 400 `Identity.Otp.IncorrectCode`. One attempt is spent. */
+  | 'wrongCode'
+  /** 400 `Identity.Otp.Expired`. */
+  | 'expiredCode'
+  /** 404 `Identity.Otp.NotFound`: no code was sent to that number for this member. */
+  | 'noCode'
+  /** 409 `Identity.User.PhoneAlreadyRegistered`: another account took it after the code was sent. */
+  | 'numberTaken'
+  /** 409 `Identity.Otp.AlreadyUsed`. */
+  | 'codeUsed'
+  /** Any other 400: a malformed number or code, an empty field. */
+  | 'invalid'
+  /** 429: password attempts, codes per hour, or code attempts. */
+  | 'rateLimited'
+  /** 503 `Identity.Otp.DeliveryFailed`: the text was not sent. Nothing changed. */
+  | 'smsUnavailable'
+  /** No answer arrived. The code may have been sent, or the number changed. */
+  | 'unanswered'
+  /** Anything else: 401, a 5xx other than 503. */
+  | 'other';
+
+/** An `IntegrationError` that also says which refusal it is. */
+export class PhoneChangeError extends IntegrationError {
+  readonly refusal: PhoneChangeRefusal;
+
+  constructor(refusal: PhoneChangeRefusal, base: IntegrationError) {
+    super(base);
+    this.name = 'PhoneChangeError';
+    this.refusal = refusal;
+  }
+}
+
+export function isPhoneChangeError(error: unknown): error is PhoneChangeError {
+  return error instanceof PhoneChangeError;
+}
+
+/** `PhoneIdentityResponse`: the number on the account, masked, and whether it is verified. */
+export interface PhoneIdentityState {
+  phoneNumber: string;
+  isVerified: boolean;
+  verifiedAt?: string | null;
+}
+
+/** Checks the password and texts a code to the new number. Resolves with the code's limits. */
+export async function requestPhoneChange(body: { phoneNumber: string; currentPassword: string }): Promise<OtpChallenge> {
+  try {
+    const response = await apiClient.post<PlatformEnvelope<OtpChallenge>>(`${ROOT}/phone/change`, body);
+    return unwrap(response.data, 'Changing your phone number');
+  } catch (cause) {
+    throw toPhoneChangeError(cause);
+  }
+}
+
+/** Confirms the code: the number on the account becomes the new one. */
+export async function confirmPhoneChange(body: { phoneNumber: string; code: string }): Promise<PhoneIdentityState> {
+  try {
+    const response = await apiClient.post<PlatformEnvelope<PhoneIdentityState>>(`${ROOT}/phone/change/confirm`, body);
+    return unwrap(response.data, 'Confirming your new phone number');
+  } catch (cause) {
+    throw toPhoneChangeError(cause);
+  }
+}
+
+function toPhoneChangeError(cause: unknown): PhoneChangeError {
+  const context = { provider: 'sms.platform' as const, capability: 'sms.verification' as const };
+  const refuse = (
+    refusal: PhoneChangeRefusal,
+    kind: 'InvalidRequest' | 'Conflict',
+    message: string,
+    hint?: string
+  ) => new PhoneChangeError(refusal, integrationError(kind, { ...context, message, hint }));
+
+  if (axios.isAxiosError(cause) && cause.response) {
+    const { status, data, headers } = cause.response;
+    const detail = problemDetail(data);
+    const code = problemCode(data) ?? '';
+
+    if (code.endsWith('IncorrectCurrentPassword')) {
+      return refuse('wrongPassword', 'InvalidRequest', 'That is not your current password.', 'Nothing was changed and no code was sent.');
+    }
+    if (code.endsWith('PhoneChangeSameNumber')) {
+      return refuse('sameNumber', 'InvalidRequest', 'That is already the phone number on your account.');
+    }
+    if (code.endsWith('Otp.IncorrectCode')) {
+      return refuse('wrongCode', 'InvalidRequest', 'That code is not right.', 'Check the code in the text and try again.');
+    }
+    if (code.endsWith('Otp.Expired')) {
+      return refuse('expiredCode', 'InvalidRequest', 'That code has expired.', 'Send a new code and use the latest one.');
+    }
+    if (code.endsWith('Otp.NotFound')) {
+      return refuse('noCode', 'InvalidRequest', 'No code was sent to that number.', 'Send a code to the new number first.');
+    }
+    if (code.endsWith('PhoneAlreadyRegistered')) {
+      return refuse('numberTaken', 'Conflict', 'That number is now on another Diaspora account.', 'Your number was not changed.');
+    }
+    if (code.endsWith('Otp.AlreadyUsed')) {
+      return refuse('codeUsed', 'Conflict', 'That code has already been used.', 'Send a new code if your number has not changed.');
+    }
+
+    if (status === 429) {
+      const fromHeader = parseRetryAfter(headers?.['retry-after']);
+      const fromBody =
+        data && typeof data === 'object' && typeof (data as { retryAfter?: unknown }).retryAfter === 'number'
+          ? ((data as { retryAfter: number }).retryAfter)
+          : null;
+
+      return new PhoneChangeError(
+        'rateLimited',
+        integrationError('RateLimited', {
+          ...context,
+          message: detail ?? 'Too many attempts.',
+          retryAfterSeconds: fromHeader ?? fromBody,
+        })
+      );
+    }
+
+    if (status === 503) {
+      // A definite answer: the text was not sent. Not indeterminate.
+      return new PhoneChangeError(
+        'smsUnavailable',
+        integrationError('ProviderUnavailable', {
+          ...context,
+          message: 'We could not send the text just now.',
+          hint: 'Nothing was changed. Try again later.',
+          isIndeterminate: false,
+        })
+      );
+    }
+
+    if (status === 400 || status === 422) {
+      return refuse(
+        'invalid',
+        'InvalidRequest',
+        // "Validation failed" is a title, not a sentence for a member.
+        detail && detail !== 'Validation failed' ? detail : 'That was not accepted.',
+        'Check the number and the code, and try again.'
+      );
+    }
+  }
+
+  const base = toIntegrationError(cause, { ...context, mutating: true });
+
+  if (axios.isAxiosError(cause) && !cause.response) {
+    // Unanswered is not no: the code may be on its way, or the number changed.
+    return new PhoneChangeError('unanswered', base);
+  }
+
+  return new PhoneChangeError('other', base);
 }
 
 // ── Session lifecycle ────────────────────────────────────────────────────────
