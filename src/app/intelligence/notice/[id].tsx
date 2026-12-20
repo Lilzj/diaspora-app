@@ -9,6 +9,7 @@ import { View, Text, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 
+import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndFlashList } from '@/components/ScrollEndNavigationMenu';
@@ -42,7 +43,7 @@ export default function NoticeScreen() {
   const bottomInset = useBottomInset();
   const gutter = useScreenGutter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { notice, isLoading, error } = useOfficialNotice(id ?? null);
+  const { notice, isLoading, isNotFound, isHeld, error, refresh } = useOfficialNotice(id ?? null);
 
   // React, comment and discuss, like any update (13 Oct 2026). No Report on the
   // notice itself — Diaspora published it, and the server refuses one — but
@@ -72,6 +73,27 @@ export default function NoticeScreen() {
         accessibilityLabel="Loading notice"
       >
         <ActivityIndicator color={palettes.primary[500]} />
+      </SafeAreaView>
+    );
+  }
+
+  // Nothing answered, or nothing yet: no signal, a timeout, a 500, or a read held while the app
+  // believes it is offline. The notice may be fine, so this says so. "Not available" below is
+  // reserved for the server's 404 or 410; it used to cover these too (20 Dec 2026).
+  if (!notice && !isNotFound && (error || isHeld)) {
+    return (
+      <SafeAreaView edges={['top']} className="flex-1 bg-surface-background">
+        <EmptyState
+          layout="screen"
+          alert={Boolean(error)}
+          icon="cloud-offline-outline"
+          title={error ? 'We could not load this notice' : 'You are offline'}
+          message={error ?? 'This notice will open by itself when you are back online.'}
+          actions={[
+            error ? { label: 'Try again', onPress: refresh } : null,
+            { label: 'Go back', onPress: () => backOr() },
+          ]}
+        />
       </SafeAreaView>
     );
   }

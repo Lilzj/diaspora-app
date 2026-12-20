@@ -41,6 +41,7 @@ import {
   AccessGate,
   AmountInput,
   FinancialErrorInline,
+  FinancialErrorView,
   PaymentConfirmButton,
   ReviewDetailRow,
   ReviewRow,
@@ -52,6 +53,7 @@ import {
   useCanTransact,
   useCreateWithdrawal,
   useCurrencies,
+  useFinancialCapabilities,
   usePayoutAvailability,
   usePayoutDestinations,
   usePrimaryWallet,
@@ -139,6 +141,9 @@ export default function WithdrawScreen() {
   const { showAlert } = useNotification();
 
   const payouts = usePayoutAvailability();
+  // The report `usePayoutAvailability` reads, through the same cache entry, so
+  // the screen can tell its answer from its absence.
+  const capabilities = useFinancialCapabilities();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const accountState = useAuthStore((state) => state.user?.accountState);
 
@@ -268,11 +273,28 @@ export default function WithdrawScreen() {
     });
   }, [amount, destination, netAmount, fee, createWithdrawal, showAlert]);
 
+  // A capability report that did not arrive says nothing about withdrawals. A
+  // failed one, or one held offline, used to read as `payoutsEnabled: false`, and
+  // the screen told a member whose payouts were working that withdrawals were
+  // not available yet (held-reads audit, 7 Dec 2026). A failure is said, with a
+  // way to ask again; a held read shows the form, as a loading one does.
+  if (capabilities.isError && capabilities.data === undefined) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
+        <ScreenHeader title="Withdraw" showBack />
+        <FinancialErrorView
+          error={toFinancialError(capabilities.error)}
+          onRetry={() => void capabilities.refetch()}
+        />
+      </SafeAreaView>
+    );
+  }
+
   // Registration is not coverage: a deployment with a settlement adapter and an
   // empty capability matrix can pay nobody, and `payoutsEnabled` is the
   // intersection of the two. Offering the form on anything less produces a
   // screen that refuses every amount.
-  if (!payouts.isLoading && !payouts.isAvailable) {
+  if (capabilities.data !== undefined && !payouts.isAvailable) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
         <ScreenHeader title="Withdraw" showBack />
@@ -440,7 +462,8 @@ export default function WithdrawScreen() {
             not "no account yet": it used to be drawn as one.
           */}
           <ListState
-            loading={destinationsQuery.isLoading}
+            // In flight or held offline: either way there is no answer yet.
+            loading={destinationsQuery.isPending && destinationsQuery.fetchStatus !== 'idle'}
             loadingLabel="Loading your accounts…"
             error={
               destinationsQuery.isError && destinations.length === 0 ? (

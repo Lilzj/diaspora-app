@@ -17,9 +17,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
+import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
@@ -44,7 +45,7 @@ export default function CalendarIntegrationScreen() {
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
-  const { settings, update, isPersisted, isLoading } = useCalendarSettings();
+  const { settings, update, isPersisted, isAnswered, isError, refetch } = useCalendarSettings();
   const calendars = useWritableCalendars();
   const providers = resolveCalendarProviders();
 
@@ -101,53 +102,67 @@ export default function CalendarIntegrationScreen() {
           subtitle="Diaspora writes an event into the calendar you choose. It never reads what is already there."
         />
 
-        {isLoading ? (
-          <ActivityIndicator color={tokens.color.primary[500]} />
-        ) : (
-          <>
-            <Row
-              title="Add events I say I am going to"
-              subtitle="When you RSVP, the event goes into your default calendar automatically."
-              value={settings.autoExportRsvps}
-              onChange={(autoExportRsvps) => update({ autoExportRsvps })}
-            />
-
-            <ChoiceRow
-              title="Default calendar"
-              value={
-                // `?.` guards the response, not the array inside it.
-                (calendars.data?.calendars ?? []).find(
-                  (calendar) => calendar.id === settings.defaultCalendarId
-                )?.title ?? 'Ask me every time'
-              }
-            />
-
-            <ChoiceRow
-              title="Reminder"
-              value={describeReminders(settings.defaultReminderMinutes)}
-            />
-
-            <ChoiceRow
-              title="If the event is already there"
-              value={describeConflict(settings.conflictBehaviour)}
-            />
-          </>
-        )}
-
-        {/* ── Timezone — §62 ────────────────────────────────────────────── */}
-        <Heading
-          title="Time zones"
-          subtitle="An event in Lagos happens at Lagos time, whether or not you are there."
-        />
-
-        <Row
-          title="Use each event’s own time zone"
-          subtitle="Off means events are converted to this device’s time zone, which changes what the entry says when you travel."
-          value={settings.timeZoneBehaviour === 'eventTimeZone'}
-          onChange={(useEventZone) =>
-            update({ timeZoneBehaviour: useEventZone ? 'eventTimeZone' : 'deviceTimeZone' })
+        {/* The member's settings once they are read, and nothing in their place
+            until then. Without an answer the hook holds the defaults, and they
+            were drawn as the member's own: "Ask me every time" and the switches
+            as they come, after a read that failed or was held offline (held-reads
+            audit, 7 Dec 2026). A change from there was sent as a patch of one
+            setting, over settings nobody had read. */}
+        <ListState
+          loading={!isAnswered && !isError}
+          loadingLabel="Loading your calendar settings"
+          error={
+            !isAnswered && isError
+              ? {
+                  title: 'Your calendar settings could not be loaded',
+                  message: 'They are saved to your account, so they are safe. Check your connection and try again.',
+                }
+              : null
           }
-        />
+          onRetry={refetch}
+        >
+          <Row
+            title="Add events I say I am going to"
+            subtitle="When you RSVP, the event goes into your default calendar automatically."
+            value={settings.autoExportRsvps}
+            onChange={(autoExportRsvps) => update({ autoExportRsvps })}
+          />
+
+          <ChoiceRow
+            title="Default calendar"
+            value={
+              // `?.` guards the response, not the array inside it.
+              (calendars.data?.calendars ?? []).find(
+                (calendar) => calendar.id === settings.defaultCalendarId
+              )?.title ?? 'Ask me every time'
+            }
+          />
+
+          <ChoiceRow
+            title="Reminder"
+            value={describeReminders(settings.defaultReminderMinutes)}
+          />
+
+          <ChoiceRow
+            title="If the event is already there"
+            value={describeConflict(settings.conflictBehaviour)}
+          />
+
+          {/* ── Timezone — §62 ────────────────────────────────────────────── */}
+          <Heading
+            title="Time zones"
+            subtitle="An event in Lagos happens at Lagos time, whether or not you are there."
+          />
+
+          <Row
+            title="Use each event’s own time zone"
+            subtitle="Off means events are converted to this device’s time zone, which changes what the entry says when you travel."
+            value={settings.timeZoneBehaviour === 'eventTimeZone'}
+            onChange={(useEventZone) =>
+              update({ timeZoneBehaviour: useEventZone ? 'eventTimeZone' : 'deviceTimeZone' })
+            }
+          />
+        </ListState>
 
         {/* ── Two-way sync — §8 ─────────────────────────────────────────── */}
         <Heading

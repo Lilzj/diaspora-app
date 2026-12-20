@@ -7,7 +7,7 @@ import * as gapApi from '@/lib/api/community-gap-api';
 import { communityGapKeys } from '@/lib/api/community-gap-api';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
-import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
+import { shouldRetryQuery, toFinancialError, type FinancialError } from '@/lib/transport/financial-errors';
 import {
   acquireIdempotencyKey,
   releaseIdempotencyKey,
@@ -215,8 +215,18 @@ export function useEventAttendees(eventId: string | undefined) {
     acceptsCheckIn: pages[0]?.acceptsCheckIn ?? false,
     checkInOpensAt: pages[0]?.checkInOpensAt ?? null,
     isLoading: query.isLoading,
+    /**
+     * The first read is held: the app believes it is offline, so React Query keeps it and sends it
+     * by itself once the app is online. Not loading, not failed, and no answer: no attendees above
+     * means nobody was asked about, not nobody is coming. A held refetch of a list already read is
+     * not this; that list stands.
+     */
+    isHeld: query.isPaused && query.data === undefined,
     isError: query.isError,
-    error: (query.error as FinancialError) ?? null,
+    // Classified, as its type always said: `fetchEventAttendees` throws the transport's own error,
+    // which the screen's error view could not read, so a failed read drew no words at all and no
+    // way to try again (20 Dec 2026).
+    error: query.error ? toFinancialError(query.error, 'read') : null,
     refetch: query.refetch,
     fetchNextPage: query.fetchNextPage,
     hasNextPage: query.hasNextPage,

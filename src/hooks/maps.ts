@@ -79,8 +79,8 @@ import {
   fetchNearby,
   mapKeys,
   neighborhoodIdFor,
-  searchMap,
 } from '@/lib/api/maps-api';
+import { searchMapAnswered } from '@/lib/maps/answered-search';
 import {
   compareNeighborhoods,
   fetchCostOfLiving,
@@ -436,7 +436,7 @@ export function useMapSearch(input: {
   const result = useQuery({
     queryKey: mapKeys.search(categories, bounds, fingerprint),
     queryFn: ({ signal }) =>
-      searchMap(
+      searchMapAnswered(
         {
           categories,
           query,

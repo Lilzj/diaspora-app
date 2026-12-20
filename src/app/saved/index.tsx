@@ -21,6 +21,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -70,6 +71,19 @@ export default function SavedScreen() {
   const kinds = [...CORE_KINDS, ...OTHER_KINDS.filter((kind) => getCountByType(kind) > 0)];
   const isBusy = (!isLoaded && isLoading) || guides.isLoading;
 
+  // A count is drawn only from an answer (held-reads audit, 20 Dec 2026). Every
+  // row said "0 saved" while the lists were being read, and under "We could not
+  // load your saved items." when they could not be.
+  const guidesRead = guides.guides.length > 0 || guides.isEmpty;
+  const isCounted = (kind: SavedContentType) => (kind === 'Guide' ? guidesRead : isLoaded);
+  const bookmarksFailed = !isLoaded && !isLoading && error !== null;
+  const guidesFailed = !guidesRead && guides.error !== null;
+  // Reads again whatever has not answered, the guides' second attempt included.
+  const retry = () => {
+    if (bookmarksFailed) void load();
+    if (!guidesRead) guides.refresh();
+  };
+
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader title="Saved" />
@@ -90,7 +104,16 @@ export default function SavedScreen() {
           </View>
         ) : null}
 
-        {error ? (
+        {bookmarksFailed || guidesFailed ? (
+          <Notice
+            tone="error"
+            actions={[{ label: 'Try again', onPress: retry }]}
+            accessibilityLiveRegion="polite"
+            className="mb-3"
+          >
+            {bookmarksFailed ? error : 'We could not load your saved guides.'}
+          </Notice>
+        ) : error ? (
           <Text className="text-xs text-error-default mb-3" accessibilityRole="alert">
             {error}
           </Text>
@@ -99,8 +122,8 @@ export default function SavedScreen() {
         <ListGroup className="mb-3">
           {kinds.map((kind) => {
             const config = SAVED_COLLECTION_CONFIG[kind];
-            const count = countOf(kind);
-            const label = countLabel(count, kind === 'Guide' && guidesMore);
+            // No count until its list has answered: "0 saved" is a count.
+            const label = isCounted(kind) ? countLabel(countOf(kind), kind === 'Guide' && guidesMore) : undefined;
             return (
               <ListRow
                 key={kind}
@@ -109,7 +132,7 @@ export default function SavedScreen() {
                 value={label}
                 testID={`saved-kind-${kind}`}
                 onPress={() => router.push(`/saved/${kind}` as never)}
-                accessibilityLabel={`${config.label}, ${label}`}
+                accessibilityLabel={label ? `${config.label}, ${label}` : config.label}
               />
             );
           })}

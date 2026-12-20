@@ -36,6 +36,7 @@ import {
   AccessGate,
   AmountInput,
   FinancialErrorInline,
+  FinancialErrorView,
   MethodPicker,
   PaymentConfirmButton,
   ReviewDetailRow,
@@ -184,6 +185,14 @@ export default function AddMoneyScreen() {
   );
   const depositsEnabled = limits?.isEnabled ?? false;
   const canDeposit = supportedMethods.length > 0 && depositsEnabled;
+
+  // Both facts are the deployment's answers, and an answer that did not arrive
+  // is neither. A failed or held read used to come out as "Adding money is
+  // switched off here" and "No payment provider is set up" (held-reads audit,
+  // 7 Dec 2026). The deployment's state is said only once both have answered;
+  // a failure is said as one, with a way to ask again.
+  const isAnswered = capabilities.data !== undefined && limits !== undefined;
+  const unread = [capabilities, limitsQuery].find((query) => query.isError && query.data === undefined);
 
   const payRefusal = useMemo(
     () => checkAccess(FinancialPermissions.PaymentsManage, accountState, isAuthenticated),
@@ -354,6 +363,21 @@ export default function AddMoneyScreen() {
     );
   }
 
+  if (unread) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: tokens.color.surface.background }} edges={['left', 'right']}>
+        <ScreenHeader title="Add money" showBack />
+        <FinancialErrorView
+          error={toFinancialError(unread.error)}
+          onRetry={() => {
+            void capabilities.refetch();
+            void limitsQuery.refetch();
+          }}
+        />
+      </SafeAreaView>
+    );
+  }
+
   // ── Form ────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView
@@ -368,7 +392,7 @@ export default function AddMoneyScreen() {
           is nothing for the default to react to. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-        {!canDeposit && !capabilities.isLoading && !limitsQuery.isLoading ? (
+        {!canDeposit && isAnswered ? (
           <Card className="mb-2">
             <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
               {depositsEnabled ? 'No way to take a payment yet' : 'Adding money is switched off here'}
@@ -417,7 +441,8 @@ export default function AddMoneyScreen() {
             methods={supportedMethods}
             selected={method}
             onSelect={setMethod}
-            isLoading={capabilities.isLoading}
+            // Held offline is not "no provider": until the report answers, it is checking.
+            isLoading={capabilities.data === undefined}
           />
         </View>
 
@@ -444,11 +469,13 @@ export default function AddMoneyScreen() {
           disabled={!canSubmit}
           disabledReason={
             blockedBy?.hint
-            ?? (!depositsEnabled
-              ? 'Adding money is switched off on this deployment.'
-              : !canDeposit
-                ? 'No payment method is connected to this deployment.'
-                : undefined)
+            ?? (!isAnswered
+              ? undefined
+              : !depositsEnabled
+                ? 'Adding money is switched off on this deployment.'
+                : !canDeposit
+                  ? 'No payment method is connected to this deployment.'
+                  : undefined)
             ?? (!method ? 'Choose how you would like to pay.' : amountError)
           }
         />

@@ -30,8 +30,10 @@ import {
   UpgradeNudge,
   UsageMeter,
 } from '@/components/monetization';
-import { useEntitlements } from '@/hooks/monetization';
-import { useMySubscription } from '@/hooks/financial';
+import { FinancialErrorView } from '@/components/financial';
+import { useCertifiedEntitlementSnapshot, useEntitlements } from '@/hooks/monetization';
+import { useMySubscription, useSubscriptionPlans } from '@/hooks/financial';
+import { toFinancialError } from '@/lib/transport/financial-errors';
 import { GATED_FEATURES } from '@/types/monetization';
 import { useRefreshControl } from '@/hooks/usePullToRefresh';
 import { useScreenGutter } from '@/components/layout/gutter';
@@ -46,6 +48,16 @@ export default function EntitlementsScreen() {
 
   const entitlements = useEntitlements();
   const subscriptionQuery = useMySubscription();
+  // The two reads `useEntitlements` composes, through the same cache entries, so
+  // the screen can tell an answer from a failure. Without the subscription it
+  // said "On the free plan.", and without the plans it listed every feature as
+  // on no plan at all, after a read that failed or was held offline (held-reads
+  // audit, 7 Dec 2026). Only an answer is drawn as one.
+  const plansQuery = useSubscriptionPlans();
+  const snapshot = useCertifiedEntitlementSnapshot();
+  const reads = [subscriptionQuery, plansQuery];
+  const isWaiting = reads.some((query) => query.isPending && query.fetchStatus !== 'idle');
+  const failed = reads.find((query) => query.isError && query.data === undefined);
 
   /**
    * Every gated feature the member does not have.
@@ -74,8 +86,9 @@ export default function EntitlementsScreen() {
   const unmeasured = entitlements.limits.filter((limit) => !limit.isMeasured);
 
   // The spinner used to be given a literal `false`, so the refetch ran but
-  // the control snapped straight back and the pull read as inert.
-  const refreshControl = useRefreshControl(subscriptionQuery.refetch);
+  // the control snapped straight back and the pull read as inert. It asks
+  // again for every read the screen draws from.
+  const refreshControl = useRefreshControl([subscriptionQuery.refetch, plansQuery.refetch, snapshot.refetch]);
 
   return (
     <SafeAreaView
@@ -88,7 +101,7 @@ export default function EntitlementsScreen() {
         contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: gutter, paddingBottom: insets.bottom + 32 }}
         refreshControl={refreshControl}
       >
-        {entitlements.isLoading ? (
+        {isWaiting ? (
           <View accessible accessibilityLabel="Loading what your plan includes." style={{ gap: 10 }}>
             {[0, 1].map((index) => (
               <View
@@ -98,6 +111,14 @@ export default function EntitlementsScreen() {
               />
             ))}
           </View>
+        ) : failed ? (
+          <FinancialErrorView
+            error={toFinancialError(failed.error)}
+            onRetry={() => {
+              void subscriptionQuery.refetch();
+              void plansQuery.refetch();
+            }}
+          />
         ) : (
           <>
             <MonetizationSection
@@ -140,8 +161,19 @@ export default function EntitlementsScreen() {
                     not report usage counts. It does. What replaces it is the one
                     thing the meters cannot say for themselves: which of them the
                     platform has a figure for at all, and that an absent figure is
-                    silence rather than a zero. */}
-                {unmeasured.length > 0 ? (
+                    silence rather than a zero. A snapshot that did not load is
+                    neither: nobody was asked, so the note says that instead. */}
+                {snapshot.isError && snapshot.data === undefined ? (
+                  <View className="mt-3">
+                    <Text
+                      style={{ color: tokens.color.text.placeholder }}
+                      className="text-[11px] font-semibold leading-relaxed"
+                    >
+                      How much of each you have used could not be loaded, so no number is shown. That is not
+                      the same as none used. Pull down to try again.
+                    </Text>
+                  </View>
+                ) : unmeasured.length > 0 ? (
                   <View className="mt-3">
                     <Text
                       style={{ color: tokens.color.text.placeholder }}

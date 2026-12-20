@@ -44,6 +44,7 @@ import {
   useCommunityMembers,
 } from '@/hooks/communities';
 import { canPerform } from '@/lib/community/access';
+import { capabilityCheck } from '@/lib/community/capability-check';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
 import {
@@ -216,18 +217,31 @@ export default function CommunityMembersScreen() {
   // The rows, unless the list is still being read or could not be.
   const membersShown = !members.isLoading && !members.isError;
 
+  // Refused only on an answer (held-reads audit, 20 Dec 2026): a capability read
+  // that failed read as "members only", to members.
+  const check = capabilityCheck(community, capabilities);
+  const panel = check === 'answered' ? (canView ? null : 'forbidden') : check;
+
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
       <ScreenHeader title="Members" subtitle={record?.name} />
 
-      {community.isLoading || capabilities.isLoading ? (
+      {panel ? (
+        // Members only, when refused. Not an empty list, which would read as an
+        // empty community.
         <Gutter>
-          <CommunityUnavailablePanel reason="loading" subject="the members" />
-        </Gutter>
-      ) : !canView ? (
-        // Members only. Not an empty list, which would read as an empty community.
-        <Gutter>
-          <CommunityUnavailablePanel reason="forbidden" subject="the member list" />
+          <CommunityUnavailablePanel
+            reason={panel}
+            subject={panel === 'loading' ? 'the members' : 'the member list'}
+            detail={panel === 'error' ? 'We could not check whether you can see the member list.' : null}
+            onAction={
+              panel === 'error'
+                ? () => void (community.isError ? community.refetch() : capabilities.refetch())
+                : panel === 'not-found'
+                  ? () => router.replace('/community')
+                  : undefined
+            }
+          />
         </Gutter>
       ) : (
         <ScrollEndFlashList
@@ -249,7 +263,11 @@ export default function CommunityMembersScreen() {
             <ListState
               loading={members.isLoading}
               skeleton={<ActivityIndicator color={tokens.color.primary[500]} style={{ marginTop: 24 }} />}
-              error={members.isError ? <CommunityUnavailablePanel reason="error" subject="the members" /> : null}
+              error={
+                members.isError ? (
+                  <CommunityUnavailablePanel reason="error" subject="the members" onAction={() => void members.refetch()} />
+                ) : null
+              }
             />
           }
           ListFooterComponent={

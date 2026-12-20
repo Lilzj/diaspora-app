@@ -29,6 +29,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { router, useLocalSearchParams } from 'expo-router';
 import { confirmEmailLink, type EmailConfirmOutcome } from '@/lib/api/auth-api';
+import { ListState } from '@/components/ListState';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Toggle } from '@/components/Toggle';
@@ -54,7 +55,7 @@ export default function EmailIntegrationScreen() {
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
-  const { email, isLoading, isVerificationStateKnown, resend, isResending, refetch, pendingChange } =
+  const { email, error, isVerificationStateKnown, resend, isResending, refetch, pendingChange } =
     useEmailIdentity();
 
   // ── A verification link this app opened (App Link, 5 Oct 2026) ─────────────
@@ -96,6 +97,29 @@ export default function EmailIntegrationScreen() {
     }
   };
 
+  // What confirming the link answered. Its own answer, so it is said under the
+  // address when there is one, and on its own when the address read has not
+  // answered.
+  const linkNote = linkOutcome ? (
+    <Text
+      testID="email-link-outcome"
+      style={{
+        color:
+          linkOutcome === 'Verified' || linkOutcome === 'AlreadyVerified'
+            ? tokens.color.success.default
+            : tokens.color.warning.default,
+      }}
+      className="text-xs font-bold leading-relaxed mt-2"
+    >
+      {/* A stale link is harmless once the address is confirmed, so it is not
+          told to send another (seen on the device: "Send a new one below" with no
+          button below, because confirmed addresses have none). */}
+      {email?.isVerified && (linkOutcome === 'Invalid' || linkOutcome === 'AddressChanged')
+        ? 'That link is no longer valid, but your address is already confirmed. Nothing else is needed.'
+        : LINK_OUTCOME_TEXT[linkOutcome]}
+    </Text>
+  ) : null;
+
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title="Email" showBack />
@@ -103,9 +127,20 @@ export default function EmailIntegrationScreen() {
       <ScrollEndScrollView className="flex-1 pt-4" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <Heading title="Your address" />
 
-        {isLoading ? (
-          <ActivityIndicator color={tokens.color.primary[500]} />
-        ) : (
+        {/* The address card only once `GET /auth/email` has answered. Without an
+            answer the hook holds no state, and the card read that as "No email
+            address on your account" after a read that failed or was held offline
+            (held-reads audit, 7 Dec 2026). */}
+        <ListState
+          loading={!email && !error}
+          loadingLabel="Loading your email address"
+          error={
+            !email && error
+              ? { title: 'Your email address could not be loaded', message: 'Check your connection and try again.' }
+              : null
+          }
+          onRetry={() => void refetch()}
+        >
           <View
             style={{ borderColor: tokens.color.border.default }}
             className="border rounded-2xl p-4 mb-3"
@@ -114,13 +149,15 @@ export default function EmailIntegrationScreen() {
               {email?.address || 'No email address on your account'}
             </Text>
 
-            {/* Not knowable is a third state, not a variant of "not verified". */}
+            {/* Not knowable is a third state, not a variant of "not verified".
+                With an address on screen it is a refresh that failed, and that
+                says nothing about the build. */}
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-xs font-semibold leading-relaxed"
             >
               {!isVerificationStateKnown
-                ? 'Diaspora cannot check whether this address is confirmed in this build.'
+                ? 'We could not check whether this address is confirmed just now.'
                 : email?.isVerified
                   ? 'Confirmed.'
                   : 'Not confirmed yet. Confirming it proves this inbox is yours.'}
@@ -150,25 +187,7 @@ export default function EmailIntegrationScreen() {
               </Text>
             ) : null}
 
-            {linkOutcome ? (
-              <Text
-                testID="email-link-outcome"
-                style={{
-                  color:
-                    linkOutcome === 'Verified' || linkOutcome === 'AlreadyVerified'
-                      ? tokens.color.success.default
-                      : tokens.color.warning.default,
-                }}
-                className="text-xs font-bold leading-relaxed mt-2"
-              >
-                {/* A stale link is harmless once the address is confirmed, so it is not
-                    told to send another (seen on the device: "Send a new one below" with no
-                    button below, because confirmed addresses have none). */}
-                {email?.isVerified && (linkOutcome === 'Invalid' || linkOutcome === 'AddressChanged')
-                  ? 'That link is no longer valid, but your address is already confirmed. Nothing else is needed.'
-                  : LINK_OUTCOME_TEXT[linkOutcome]}
-              </Text>
-            ) : null}
+            {linkNote}
 
             {/* What happens next, said once the server has accepted the send. */}
             {email?.verificationSentAt && !email.isVerified ? (
@@ -210,7 +229,9 @@ export default function EmailIntegrationScreen() {
               </View>
             ) : null}
           </View>
-        )}
+        </ListState>
+
+        {email ? null : linkNote}
 
         {resendError ? (
           <View className="mb-3">

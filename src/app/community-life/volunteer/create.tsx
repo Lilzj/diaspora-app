@@ -23,6 +23,7 @@ import {
   Section,
 } from '@/components/community';
 import { FinancialErrorInline } from '@/components/financial';
+import { ListError } from '@/components/ListState';
 import { useCreateOpportunity, useMyOrganizations } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useLocationStore } from '@/store/location';
@@ -52,7 +53,12 @@ export default function CreateOpportunityScreen() {
   const { tokens } = useTheme();
   const locatedCity = useLocationStore((state) => state.currentLocation?.cityName);
 
-  const { data: organizations, isLoading: isLoadingOrgs } = useMyOrganizations();
+  const {
+    data: organizations,
+    isLoading: isLoadingOrgs,
+    isError: orgsFailed,
+    refetch: refetchOrgs,
+  } = useMyOrganizations();
   const create = useCreateOpportunity();
 
   const [organizationId, setOrganizationId] = useState('');
@@ -209,7 +215,15 @@ export default function CreateOpportunityScreen() {
         ) : null
       }
     >
-      {organizations.length === 0 && !isLoadingOrgs ? (
+      {orgsFailed && organizations.length === 0 ? (
+        // Unanswered is not "you have none" (held-reads audit, 20 Dec 2026): a
+        // failed read told somebody who runs an organisation to register one.
+        <ListError
+          title="We could not check whether you can post an opportunity"
+          message="Your organisations could not be loaded. Check your connection and try again."
+          onRetry={refetchOrgs}
+        />
+      ) : organizations.length === 0 && !isLoadingOrgs ? (
         <EmptyState
           icon="business-outline"
           title="You need an organisation"

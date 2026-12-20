@@ -44,11 +44,7 @@ import type {
   CommunityPreferences,
 } from '@/types/community-directory';
 import { defaultCommunityPreferences } from '@/types/community-directory';
-import {
-  useCommunityContext,
-  useCommunityPreferences,
-  useSaveCommunityPreferences,
-} from '@/hooks/communities';
+import { useCommunityPreferences, useSaveCommunityPreferences } from '@/hooks/communities';
 import { trackCommunityEvent } from '@/lib/community/analytics';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import {
@@ -57,6 +53,7 @@ import {
   MembershipStatePill,
   MultiCommunityGapNotice,
 } from '@/components/community-directory';
+import { CommunitiesNotLoaded, useAnsweredCommunityContext } from '@/components/community-directory/AnsweredCommunityContext';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Toggle } from '@/components/Toggle';
@@ -112,9 +109,11 @@ export default function CommunitySettingsScreen() {
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
-  const context = useCommunityContext();
+  const context = useAnsweredCommunityContext();
   const preferences = useCommunityPreferences();
   const save = useSaveCommunityPreferences();
+  // The placeholder is the safe defaults, not the member's settings.
+  const preferencesRead = preferences.data !== undefined && !preferences.isPlaceholderData;
 
   const [draft, setDraft] = useState<CommunityPreferences>(
     () => preferences.data ?? defaultCommunityPreferences()
@@ -160,8 +159,12 @@ export default function CommunitySettingsScreen() {
           title="My communities"
           hint="What you belong to, follow and are interested in."
         >
-          {context.isLoading ? (
+          {/* "You have not chosen any" is the membership read's answer, and is
+              said only once it has given one. */}
+          {context.isLoading || context.isMembershipWaiting ? (
             <ActivityIndicator color={tokens.color.primary[500]} />
+          ) : context.isMembershipFailed ? (
+            <CommunitiesNotLoaded onRetry={context.retryMembership} />
           ) : context.hasNoCommunities ? (
             <View>
               <Text
@@ -232,177 +235,198 @@ export default function CommunitySettingsScreen() {
           )}
         </SectionCard>
 
-        {/* §41 privacy */}
-        <SectionCard
-          title="What others can see"
-          hint="Your communities can imply a lot about you. Everything here is off unless you turn it on."
-        >
-          {/* GAP-021 is partial: saved for real, but only the membership default
-              is acted on. The register's own sentence says which. */}
-          <View className="mb-3">
-            <MultiCommunityGapNotice gapKey="communityPreferencesPersistence" compact />
-          </View>
-          <PrivacySwitch
-            label="Show my main community on my profile"
-            hint="Other members would see which community you belong to."
-            value={draft.showPrimaryCommunityOnProfile}
-            onChange={(next) => setFlag('showPrimaryCommunityOnProfile', next)}
-          />
-          <PrivacySwitch
-            label="Show communities I follow"
-            hint="Other members would see which communities you are interested in."
-            value={draft.showInterestedCommunitiesOnProfile}
-            onChange={(next) => setFlag('showInterestedCommunitiesOnProfile', next)}
-          />
-          <Card padding="sm" className="mb-2">
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-              Who sees communities I join from now on
-            </Text>
-            <Text
-              style={{ color: tokens.color.text.placeholder }}
-              className="text-[11px] font-semibold leading-relaxed mt-0.5 mb-2"
+        {/* Privacy, discovery and the notification overlay, drawn from the stored
+            settings once they are read. Until then the switches held the safe
+            defaults, and drew them as the member's own: a read that failed or
+            was held offline showed every setting off, with the reason at the
+            foot of the screen (held-reads audit, 7 Dec 2026). Unanswered is not
+            "nothing saved", and saving the defaults would overwrite whatever is
+            stored, so nothing is offered until the stored settings arrive. */}
+        {preferencesRead ? (
+          <>
+            {/* §41 privacy */}
+            <SectionCard
+              title="What others can see"
+              hint="Your communities can imply a lot about you. Everything here is off unless you turn it on."
             >
-              Applies to new memberships. Each community you already belong to keeps its own setting.
-            </Text>
-            <View
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Who sees communities I join from now on"
-              className="flex-row flex-wrap"
-            >
-              {MEMBERSHIP_VISIBILITIES.map((option) => (
-                <Chip
-                  key={option.value}
-                  label={option.label}
-                  selected={draft.defaultMembershipVisibility === option.value}
-                  onPress={() => {
-                    setDirty(true);
-                    setDraft((prev) => ({ ...prev, defaultMembershipVisibility: option.value }));
-                  }}
-                  size="sm"
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${option.label}. ${option.hint}.`}
-                  className="mr-1.5 mb-1.5"
-                />
-              ))}
-            </View>
-          </Card>
-
-          <PrivacySwitch
-            label="Show my moderator or ambassador roles"
-            hint="Only applies where you hold a role. Your name would appear in that community’s directory."
-            value={draft.showCommunityRolesOnProfile}
-            onChange={(next) => setFlag('showCommunityRolesOnProfile', next)}
-          />
-
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="Open your full privacy settings"
-            onPress={() => router.push('/profile/privacy-settings')}
-            activeOpacity={0.8}
-            className="flex-row items-center justify-center py-2.5 mt-1"
-          >
-            <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
-              All privacy settings
-            </Text>
-            <Icon name="chevron-forward" size="xs" tone="primary" />
-          </TouchableOpacity>
-        </SectionCard>
-
-        {/* Discovery */}
-        <SectionCard title="Discovery" hint="How far Diaspora looks when it shows you things.">
-          <PrivacySwitch
-            label="Look across several communities by default"
-            hint="Discovery can reach beyond the community you are currently in."
-            value={draft.crossCommunityDiscoveryEnabled}
-            onChange={(next) => setFlag('crossCommunityDiscoveryEnabled', next)}
-          />
-        </SectionCard>
-
-        {/* §40 notification overlay */}
-        <SectionCard
-          title="Notifications by community"
-          hint="Which communities each kind of notification covers. Your channels, quiet hours and digest are set separately."
-        >
-
-          {CATEGORIES.map((category) => {
-            const current = scopeFor(category.key);
-
-            return (
-              <View
-                key={category.key}
-                style={{ borderColor: tokens.color.border.default }}
-                className="border-b py-3"
-              >
+              {/* GAP-021 is partial: saved for real, but only the membership default
+                  is acted on. The register's own sentence says which. */}
+              <View className="mb-3">
+                <MultiCommunityGapNotice gapKey="communityPreferencesPersistence" compact />
+              </View>
+              <PrivacySwitch
+                label="Show my main community on my profile"
+                hint="Other members would see which community you belong to."
+                value={draft.showPrimaryCommunityOnProfile}
+                onChange={(next) => setFlag('showPrimaryCommunityOnProfile', next)}
+              />
+              <PrivacySwitch
+                label="Show communities I follow"
+                hint="Other members would see which communities you are interested in."
+                value={draft.showInterestedCommunitiesOnProfile}
+                onChange={(next) => setFlag('showInterestedCommunitiesOnProfile', next)}
+              />
+              <Card padding="sm" className="mb-2">
                 <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
-                  {category.label}
+                  Who sees communities I join from now on
                 </Text>
                 <Text
                   style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-semibold mt-0.5 mb-2"
+                  className="text-[11px] font-semibold leading-relaxed mt-0.5 mb-2"
                 >
-                  {category.hint}
+                  Applies to new memberships. Each community you already belong to keeps its own setting.
                 </Text>
-
                 <View
                   accessibilityRole="radiogroup"
-                  accessibilityLabel={`Which communities ${category.label} notifications cover`}
+                  accessibilityLabel="Who sees communities I join from now on"
                   className="flex-row flex-wrap"
                 >
-                  {SCOPES.map((scope) => (
+                  {MEMBERSHIP_VISIBILITIES.map((option) => (
                     <Chip
-                      key={scope.value}
-                      label={scope.label}
-                      selected={current === scope.value}
-                      onPress={() => setScope(category.key, scope.value)}
+                      key={option.value}
+                      label={option.label}
+                      selected={draft.defaultMembershipVisibility === option.value}
+                      onPress={() => {
+                        setDirty(true);
+                        setDraft((prev) => ({ ...prev, defaultMembershipVisibility: option.value }));
+                      }}
                       size="sm"
                       accessibilityRole="radio"
-                      accessibilityLabel={`${category.label}: ${scope.label}. ${scope.hint}.`}
+                      accessibilityLabel={`${option.label}. ${option.hint}.`}
                       className="mr-1.5 mb-1.5"
                     />
                   ))}
                 </View>
+              </Card>
 
-                {/* §40's "primary only" with no primary would mean "nothing", and
-                    saying so is better than silently delivering none. */}
-                {current === 'primary-only' && !context.primaryMembership ? (
-                  <Text
-                    style={{ color: tokens.color.warning.default }}
-                    className="text-[11px] font-bold mt-1"
+              <PrivacySwitch
+                label="Show my moderator or ambassador roles"
+                hint="Only applies where you hold a role. Your name would appear in that community’s directory."
+                value={draft.showCommunityRolesOnProfile}
+                onChange={(next) => setFlag('showCommunityRolesOnProfile', next)}
+              />
+
+              <TouchableOpacity
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel="Open your full privacy settings"
+                onPress={() => router.push('/profile/privacy-settings')}
+                activeOpacity={0.8}
+                className="flex-row items-center justify-center py-2.5 mt-1"
+              >
+                <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
+                  All privacy settings
+                </Text>
+                <Icon name="chevron-forward" size="xs" tone="primary" />
+              </TouchableOpacity>
+            </SectionCard>
+
+            {/* Discovery */}
+            <SectionCard title="Discovery" hint="How far Diaspora looks when it shows you things.">
+              <PrivacySwitch
+                label="Look across several communities by default"
+                hint="Discovery can reach beyond the community you are currently in."
+                value={draft.crossCommunityDiscoveryEnabled}
+                onChange={(next) => setFlag('crossCommunityDiscoveryEnabled', next)}
+              />
+            </SectionCard>
+
+            {/* §40 notification overlay */}
+            <SectionCard
+              title="Notifications by community"
+              hint="Which communities each kind of notification covers. Your channels, quiet hours and digest are set separately."
+            >
+
+              {CATEGORIES.map((category) => {
+                const current = scopeFor(category.key);
+
+                return (
+                  <View
+                    key={category.key}
+                    style={{ borderColor: tokens.color.border.default }}
+                    className="border-b py-3"
                   >
-                    You have no main community set, so this currently means no notifications.
-                  </Text>
-                ) : null}
-              </View>
-            );
-          })}
+                    <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold">
+                      {category.label}
+                    </Text>
+                    <Text
+                      style={{ color: tokens.color.text.placeholder }}
+                      className="text-[11px] font-semibold mt-0.5 mb-2"
+                    >
+                      {category.hint}
+                    </Text>
 
-          <TouchableOpacity
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="Open your notification channels, quiet hours and digest settings"
-            onPress={() => router.push('/settings/notifications')}
-            activeOpacity={0.8}
-            className="flex-row items-center justify-center py-3 mt-1"
-          >
-            <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
-              Channels, quiet hours and digest
-            </Text>
-            <Icon name="chevron-forward" size="xs" tone="primary" />
-          </TouchableOpacity>
-        </SectionCard>
+                    <View
+                      accessibilityRole="radiogroup"
+                      accessibilityLabel={`Which communities ${category.label} notifications cover`}
+                      className="flex-row flex-wrap"
+                    >
+                      {SCOPES.map((scope) => (
+                        <Chip
+                          key={scope.value}
+                          label={scope.label}
+                          selected={current === scope.value}
+                          onPress={() => setScope(category.key, scope.value)}
+                          size="sm"
+                          accessibilityRole="radio"
+                          accessibilityLabel={`${category.label}: ${scope.label}. ${scope.hint}.`}
+                          className="mr-1.5 mb-1.5"
+                        />
+                      ))}
+                    </View>
 
-        {preferences.isError ? (
-          // Unanswered is not "nothing saved". The switches above show the safe
-          // defaults, and saving them would overwrite whatever is stored, so the
-          // save button waits until the stored settings have been read.
+                    {/* §40's "primary only" with no primary would mean "nothing", and
+                        saying so is better than silently delivering none. */}
+                    {current === 'primary-only' &&
+                    !context.primaryMembership &&
+                    !context.isMembershipWaiting &&
+                    !context.isMembershipFailed ? (
+                      <Text
+                        style={{ color: tokens.color.warning.default }}
+                        className="text-[11px] font-bold mt-1"
+                      >
+                        You have no main community set, so this currently means no notifications.
+                      </Text>
+                    ) : null}
+                  </View>
+                );
+              })}
+
+              <TouchableOpacity
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel="Open your notification channels, quiet hours and digest settings"
+                onPress={() => router.push('/settings/notifications')}
+                activeOpacity={0.8}
+                className="flex-row items-center justify-center py-3 mt-1"
+              >
+                <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
+                  Channels, quiet hours and digest
+                </Text>
+                <Icon name="chevron-forward" size="xs" tone="primary" />
+              </TouchableOpacity>
+            </SectionCard>
+
+            {preferences.isError ? (
+              // A refresh that failed. The switches are the ones last read, and
+              // the save button waits until the stored settings are read again.
+              <CommunityUnavailablePanel
+                reason="error"
+                subject="your saved community settings"
+                compact
+                onAction={() => void preferences.refetch()}
+              />
+            ) : null}
+          </>
+        ) : preferences.isError ? (
           <CommunityUnavailablePanel
             reason="error"
             subject="your saved community settings"
-            compact
             onAction={() => void preferences.refetch()}
           />
-        ) : null}
+        ) : (
+          <CommunityUnavailablePanel reason="loading" subject="your saved community settings" compact />
+        )}
       </ScrollEndScrollView>
 
       {/* Save */}
