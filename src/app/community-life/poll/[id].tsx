@@ -134,7 +134,10 @@ export default function PollScreen() {
         gapDetail: "Polls, voting and results are simulated. Diaspora's backend has no poll aggregate, so one-member-one-vote cannot be enforced for real yet — which is exactly why the tally is never worked out on your device.",
         isEnabled,
       }}
-      load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
+      // A poll on screen stays when a refresh fails. An open poll refreshes its
+      // progress on a timer, and reads are sent while offline (query-defaults.ts),
+      // so offline every refresh fails: the error is for a poll never read.
+      load={{ isLoading, error: isError && !poll ? error : null, onRetry: refetch, onRefresh: refetch }}
       footer={
         poll && !showResults ? (
           <View>

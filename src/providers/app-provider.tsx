@@ -5,25 +5,14 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 import { ThemeProvider } from '@/design-system';
 import { NotificationProvider } from './notification-provider';
 import { PricingProvider } from './pricing-provider';
-import { bindQueryOnlineManager, startConnectivityWatch } from '@/lib/platform/connectivity';
-import { shouldRetryQuery } from '@/lib/transport/financial-errors';
+import { bindQueryOnlineManager, startConnectivityWatch, startReachabilityProbe } from '@/lib/platform/connectivity';
+import { askTheApi } from '@/lib/transport/reachability';
+import { queryDefaults } from './query-defaults';
 
 /**
- * The app's query client.
- *
- * Defaults chosen for the financial surfaces, because they are the ones with a
- * cost to getting it wrong:
- *
- *   * **Mutations never retry.** Automatically re-sending a payment is the
- *     client deciding to charge twice. Idempotency keys make a *member's* retry
- *     safe; they are not a licence for the app to retry on its own.
- *   * **Reads retry only when the failure says they should.** A 403 or a
- *     `financial.wallet.frozen` is not going to succeed on the second attempt,
- *     and retrying it just delays the explanation the member needs.
- *   * **Refetch on reconnect, not on every focus.** A wallet screen that
- *     refetched every time the app came forward would refetch when the member
- *     returns from the payment sheet, which is the one moment the screen is
- *     already reconciling.
+ * The app's query client. Its defaults, and why each is what it is, are in
+ * `query-defaults.ts`: reads are sent even while the app believes it is offline
+ * (held reads, 7 Dec 2026), and the financial surfaces chose the rest.
  */
 import { useAuthStore } from '@/store/auth';
 import { useConversationStore } from '@/store/conversation';
@@ -44,19 +33,7 @@ const EMPTY_CONVERSATIONS = {
   newMessageConversationId: null,
 };
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: shouldRetryQuery,
-      refetchOnReconnect: true,
-      refetchOnWindowFocus: false,
-      staleTime: 30_000,
-    },
-    mutations: {
-      retry: 0,
-    },
-  },
-});
+const queryClient = new QueryClient({ defaultOptions: queryDefaults });
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [, setReady] = useState(false);
@@ -86,11 +63,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // screen that could offer one has mounted.
     const stopWatching = startConnectivityWatch();
     const unbind = bindQueryOnlineManager();
+    // Offline, ask the API every 15 s: a false "offline" otherwise lasts until a
+    // screen with nothing cached happens to read (see the probe's comment).
+    const stopProbing = startReachabilityProbe(askTheApi);
     setReady(true);
 
     return () => {
       stopWatching();
       unbind();
+      stopProbing();
     };
   }, []);
 

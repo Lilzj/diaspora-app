@@ -129,7 +129,7 @@ export default function CampaignScreen() {
       title={campaign?.title ?? 'Campaign'}
       subtitle={campaign?.organizerName}
       availability={{ isEnabled }}
-      load={{ isLoading, error: isError ? error : null, onRetry: refetch, onRefresh: refetch }}
+      load={{ isLoading, error: isError && !campaign ? error : null, onRetry: refetch, onRefresh: refetch }}
       footer={
         campaign ? (
           campaign.canDonate && campaign.causeCode ? (

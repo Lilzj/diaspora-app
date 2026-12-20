@@ -124,6 +124,48 @@ export function startConnectivityWatch(): () => void {
 }
 
 /**
+ * While the app believes it is offline, asks every `intervalMs` whether the API
+ * can be reached, until something answers.
+ *
+ * Two things leave the app offline with the network back: one request with no
+ * response (`recordNetworkFailure`), and a device report of a network not yet
+ * validated, with nothing after it. Only an answered request ends that, and a
+ * screen with something cached does not read while offline
+ * (`providers/query-defaults.ts`). On the emulator on 20 Dec 2026 the offline bar
+ * stayed for three minutes on validated Wi-Fi, until a screen with nothing cached
+ * was opened.
+ *
+ * `probe` sends one small request and records its answer (or the silence) the
+ * way the API client records any request (`lib/transport/reachability.ts`);
+ * React Query then reads again on reconnect. Nothing is sent while online.
+ *
+ * Returns a teardown function.
+ */
+export function startReachabilityProbe(probe: () => Promise<unknown>, intervalMs = 15_000): () => void {
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  const follow = (isOnline: boolean) => {
+    if (!isOnline && timer === null) {
+      timer = setInterval(() => {
+        probe().catch(() => undefined);
+      }, intervalMs);
+    } else if (isOnline && timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+
+  follow(useConnectivityStore.getState().isOnline);
+  const unsubscribe = useConnectivityStore.subscribe((state) => follow(state.isOnline));
+
+  return () => {
+    unsubscribe();
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+  };
+}
+
+/**
  * Keeps TanStack Query's own online manager in step.
  *
  * Without this, React Query on native assumes it is always online and retries
