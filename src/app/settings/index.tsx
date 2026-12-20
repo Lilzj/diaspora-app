@@ -9,9 +9,14 @@
 // from whichever screen happened to link to one of them.
 //
 // This is that list, and the home for Appearance.
+//
+// Language is not on it (20 Dec 2026, the owner's decision). It offered nine
+// languages, but the app has no translations and kept the choice only on this
+// screen, so picking French changed nothing. It comes back with translations;
+// `/settings/language` sends an old link here meanwhile.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -21,19 +26,12 @@ import { ScreenScrollView } from '@/components/layout/bottom-inset';
 import { SettingsItem, SettingsGroup } from '@/components/SettingsItem';
 import { useTheme } from '@/design-system';
 import { TourSpotlight } from '@/components/explore/TourProvider';
-import { LanguageSheet } from '@/components/settings/LanguageSheet';
-import { supportedLanguages } from '@/lib/reference/languages';
 import { useAuthStore } from '@/store/auth';
 import { useScreenGutter } from '@/components/layout/gutter';
 
 export default function SettingsScreen() {
   const gutter = useScreenGutter();
   const { tokens, preference, colorScheme } = useTheme();
-
-  // The language picker is a sheet rather than a route. See `LanguageSheet`.
-  const [isLanguageOpen, setLanguageOpen] = useState(false);
-  const [language, setLanguage] = useState('en');
-  const languageName = supportedLanguages.find((l) => l.code === language)?.name ?? 'English';
 
   // The platform's own grants are posted by its administrators (UAT, 3 Nov
   // 2026, item 7). Shown only where the server granted the permission; the
@@ -71,12 +69,6 @@ export default function SettingsScreen() {
             title="Appearance"
             subtitle={appearanceSummary}
             onPress={() => router.push('/settings/appearance')}
-          />
-          <SettingsItem
-            icon="earth-outline"
-            title="Language"
-            subtitle={languageName}
-            onPress={() => setLanguageOpen(true)}
           />
           <SettingsItem
             icon="notifications-outline"
@@ -194,13 +186,6 @@ export default function SettingsScreen() {
           </Text>
         </View>
       </ScreenScrollView>
-
-      <LanguageSheet
-        visible={isLanguageOpen}
-        onClose={() => setLanguageOpen(false)}
-        selected={language}
-        onSelect={setLanguage}
-      />
     </SafeAreaView>
   );
 }
