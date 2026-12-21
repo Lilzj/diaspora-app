@@ -13,8 +13,12 @@ import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { ThemeProvider } from '@/design-system';
 import { authTransport } from '@/lib/api/auth-api';
+import { buildAuthenticationResult } from '@/mocks/auth-session';
+import { NotificationProvider } from '@/providers/notification-provider';
+import { __setSessionForTests, useAuthStore } from '@/store/auth';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) },
@@ -50,7 +54,9 @@ function renderScreen() {
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <ThemeProvider>
-        <LoginScreen />
+        <NotificationProvider>
+          <LoginScreen />
+        </NotificationProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -165,5 +171,61 @@ describe('a pause counts down on the button', () => {
     await waitFor(() => expect(screen.getByText('Too many requests.')).toBeTruthy());
     expect(screen.queryByTestId('sign-in-paused')).toBeNull();
     expect(signInButton().props.accessibilityLabel).toBe('Sign in');
+  });
+});
+
+/**
+ * Signing in during the wait keeps an account its member asked to delete
+ * (backend #136, 21 Dec 2026). The sign-in that did so carries
+ * `deletionCancelled`, and the member is told once, in the server's words.
+ */
+describe('a sign-in that cancels a waiting deletion', () => {
+  const WELCOME_BACK = 'Welcome back. Your account will not be deleted.';
+  const envelope = <T,>(data: T) => ({ data, meta: { requestId: 'r', correlationId: 'c', timestamp: 'now' } });
+
+  /** The toast is put up 50 ms after it is asked for: this waits past that. */
+  async function settle() {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    });
+  }
+
+  beforeEach(() => {
+    (router.replace as jest.Mock).mockClear();
+  });
+
+  afterEach(() => {
+    useAuthStore.setState({ status: 'unknown', isAuthenticated: false, user: null, access: null, sessionId: null });
+    __setSessionForTests(null);
+  });
+
+  it('says so once, in the server’s words, as the member goes on into the app', async () => {
+    auth.onPost('/auth/login').reply(
+      200,
+      envelope({
+        ...buildAuthenticationResult(),
+        deletionCancelled: { wasScheduledFor: '2027-01-20T10:00:00Z', message: WELCOME_BACK },
+      })
+    );
+    renderScreen();
+
+    await signIn();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/(tabs)'));
+    await settle();
+
+    expect(screen.getByText('Account deletion cancelled')).toBeTruthy();
+    expect(screen.getByText(WELCOME_BACK)).toBeTruthy();
+  });
+
+  it('says nothing of the kind on any other sign-in', async () => {
+    auth.onPost('/auth/login').reply(200, envelope({ ...buildAuthenticationResult(), deletionCancelled: null }));
+    renderScreen();
+
+    await signIn();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/(tabs)'));
+    await settle();
+
+    expect(screen.queryByText('Account deletion cancelled')).toBeNull();
+    expect(screen.queryByText(WELCOME_BACK)).toBeNull();
   });
 });

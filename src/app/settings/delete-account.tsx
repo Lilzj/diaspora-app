@@ -6,33 +6,61 @@ import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { Notice, NoticeText } from '@/components/Notice';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useAuthStore } from '@/store/auth';
 import {
   DELETION_CONFIRMATION,
   deleteMyAccount,
   describeErasureResult,
+  isAccountDeletionError,
   previewAccountDeletion,
-  type AccountErasureReceipt,
+  type AccountDeletionBlocker,
+  type AccountDeletionPreview,
+  type AccountDeletionSchedule,
 } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
 import { moduleLabel } from '@/lib/privacy/module-labels';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { dateWords } from '@/lib/domain/date-words';
+import { countNoun } from '@/lib/domain/value-words';
+
+/** What the second field still needs, as "Still needed:" names it. */
+const CONFIRMATION_NEEDED = `the word ${DELETION_CONFIRMATION}`;
 
 /**
- * Delete Account.
+ * Delete account.
  *
  * ── The shape of this screen is the point ────────────────────────────────────
  *
- * Three states, and the member passes through all of them in order: what *would*
- * happen, then the two credentials that prove they mean it, then the receipt for
- * what *did* happen.
+ * Three states, and the member passes through them in order: what *would*
+ * happen, then the two credentials that prove they mean it, then the date it
+ * will happen on.
  *
  * The preview is not a courtesy. "Delete my account" means something specific here
  * and not what most people assume: the account row survives — anonymised, because
  * two hundred and sixteen foreign keys point at it — while sessions, devices and
  * codes are removed outright and the security trail is deliberately kept. A member
  * is entitled to know that before choosing it, not after.
+ *
+ * ── Asking is not erasing (backend #136, 21 Dec 2026) ────────────────────────
+ *
+ * The account is hidden and signed out everywhere the moment the request is
+ * accepted, and erased when the wait ends — thirty days, the server says how
+ * many. Signing in before then keeps it. So nothing here says the account is
+ * gone: before the request it says when it would be erased, and afterwards when
+ * it will be. This screen said "This cannot be undone" and then "Your account is
+ * gone" until the wait existed, and with the wait both became untrue.
+ *
+ * Reward points and promotional credit are given up, which the server does not
+ * list (the owner's decision), so the screen says it.
+ *
+ * ── Some accounts cannot ask yet ─────────────────────────────────────────────
+ *
+ * Money the member could still take out, or a group other members belong to,
+ * has to be settled first. The preview lists each one in the server's words, and
+ * the button stays off with the reason said beside it, not merely greyed. A
+ * request made anyway is refused with the same list, drawn the same way.
  *
  * ── Why it asks for the password as well as a word ───────────────────────────
  *
@@ -41,103 +69,128 @@ import { useScreenGutter } from '@/components/layout/gutter';
  * only a password says the person pressing the button owns the account. Typing
  * DELETE is the cheaper guard against a mis-tap.
  *
- * ── Why the receipt is shown before signing out ──────────────────────────────
+ * ── Why the date is shown before signing out ─────────────────────────────────
  *
- * It is the last thing this account will ever see. Signing out first and showing a
- * toast would throw away the only record the member gets of what was kept and why.
+ * Every session ended when the request was accepted, this one included, so the
+ * date on this screen is the last thing this device can show the member before
+ * signing in would cancel it. Done clears the device; it is never part of the
+ * request.
  */
 export default function DeleteAccountScreen() {
   const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const signOut = useAuthStore((state) => state.signOut);
 
-  const [preview, setPreview] = useState<AccountErasureReceipt | null>(null);
-  const [receipt, setReceipt] = useState<AccountErasureReceipt | null>(null);
+  const [preview, setPreview] = useState<AccountDeletionPreview | null>(null);
+  const [blockers, setBlockers] = useState<AccountDeletionBlocker[]>([]);
+  const [schedule, setSchedule] = useState<AccountDeletionSchedule | null>(null);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /** Reads the preview, and with it what must be settled first. False when it could not be read. */
+  const readPreview = useCallback(async () => {
+    try {
+      const next = await previewAccountDeletion();
+      setPreview(next);
+      setBlockers(next.blockers ?? []);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   useEffect(() => {
     void (async () => {
-      try {
-        setPreview(await previewAccountDeletion());
-      } catch {
+      if (!(await readPreview())) {
         setError('We could not work out what deleting your account would do. Nothing was changed.');
       }
     })();
-  }, []);
+  }, [readPreview]);
 
-  const canSubmit =
-    password.length > 0 &&
-    confirmation.trim().toUpperCase() === DELETION_CONFIRMATION &&
-    !busy;
+  // A blocker settled elsewhere, or a check that could not be made just now ("Try again in a
+  // few minutes"), is read again here rather than by leaving the screen and coming back.
+  const onCheckAgain = useCallback(async () => {
+    setChecking(true);
+    setError(null);
+    if (!(await readPreview())) setError('We could not check again just now. Nothing was changed.');
+    setChecking(false);
+  }, [readPreview]);
+
+  const confirmed = confirmation.trim().toUpperCase() === DELETION_CONFIRMATION;
+  const blocked = blockers.length > 0 || preview?.canRequest === false;
+
+  const stillNeeded: string[] = [];
+  if (password.length === 0) stillNeeded.push('your password');
+  if (!confirmed) stillNeeded.push(CONFIRMATION_NEEDED);
+
+  const canSubmit = !blocked && stillNeeded.length === 0 && !busy;
 
   const onDelete = useCallback(async () => {
+    // The button is off whenever this is false. Checked here too: the server reads
+    // the password before what must be settled, so even a blocked request spends
+    // one of the member's five password attempts.
+    if (!canSubmit) return;
+
     setBusy(true);
     setError(null);
 
     try {
-      setReceipt(await deleteMyAccount(password, confirmation.trim().toUpperCase()));
+      setSchedule(await deleteMyAccount(password, confirmation.trim().toUpperCase()));
     } catch (caught: unknown) {
-      const status = (caught as { response?: { status?: number } })?.response?.status;
+      // Refused for something to settle: listed where the preview lists it, and the
+      // button goes off with the reason beside it.
+      if (isAccountDeletionError(caught) && caught.refusal === 'blocked' && caught.blockers.length > 0) {
+        setBlockers(caught.blockers);
+        return;
+      }
 
-      setError(
-        status === 401
-          ? 'That password is not right. Your account has not been changed.'
-          : 'We could not complete the deletion. Your account has not been changed.',
-      );
+      setError(refusalWords(caught));
     } finally {
       setBusy(false);
     }
-  }, [password, confirmation]);
+  }, [canSubmit, password, confirmation]);
 
   const onFinish = useCallback(async () => {
-    // The session is already dead server-side — the security stamp was rotated as part of
-    // the erasure — so this is about clearing the device, not about telling the server.
+    // The session is already dead server-side — every session ended when the request
+    // was accepted — so this is about clearing the device, not about telling the server.
     await signOut();
     router.replace('/');
   }, [signOut]);
 
   // ── After ──────────────────────────────────────────────────────────────────
-  if (receipt) {
+  if (schedule) {
+    const deletesOn = dateWords(schedule.scheduledFor);
+
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
-        <ScreenHeader title="Account deleted" />
+        <ScreenHeader title="Deletion requested" />
         <ScrollEndScrollView
           className="flex-1 pt-4"
           contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
         >
           <Card className="mb-4">
-            <Text className="text-content-primary font-semibold mb-1">Your account is gone</Text>
-            <Text className="text-content-muted text-sm leading-5">
-              Everything that named you has been removed. This is what happened, and it is the
-              last time this account will be shown it.
-            </Text>
+            {deletesOn ? (
+              <>
+                <Text className="text-content-primary font-semibold mb-1">
+                  Your account will be deleted on {deletesOn}.
+                </Text>
+                <Text className="text-content-muted text-sm leading-5">
+                  Sign in before then if you change your mind.
+                </Text>
+              </>
+            ) : (
+              // A date this phone could not read: the server's own sentence says the same.
+              <Text className="text-content-primary font-semibold">{schedule.message}</Text>
+            )}
           </Card>
 
-          {receipt.results.map((result, index) => (
-            <Card
-              padding="none"
-              className="px-4 py-3 mb-2"
-              key={`${result.module}-${result.dataSet}-${index}`}
-            >
-              <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
-              <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(result.module)}</Text>
-            </Card>
-          ))}
-
-          {receipt.failures.length > 0 && (
-            <Card className="mt-2">
-              <Text className="text-error-default font-medium mb-1">
-                Some parts could not be completed
-              </Text>
-              <Text className="text-content-muted text-sm leading-5">
-                {receipt.failures.join(' · ')}. Contact support quoting this account so the rest can
-                be finished.
-              </Text>
-            </Card>
-          )}
+          <Text className="text-content-muted text-sm leading-5 px-1">
+            Until then your account is hidden from other members, and your other devices are signed
+            out of it. Done signs you out here too.
+          </Text>
 
           <Button label="Done" size="lg" className="mt-6" onPress={onFinish} />
         </ScrollEndScrollView>
@@ -146,6 +199,12 @@ export default function DeleteAccountScreen() {
   }
 
   // ── Before ─────────────────────────────────────────────────────────────────
+  const waitDays = preview?.waitDays ?? 0;
+  const deletesOn = preview ? dateWords(preview.wouldBeDeletedOn) : '';
+  // A date this phone could not read still has a wait to say.
+  const deletedWhen = deletesOn ? `on ${deletesOn}` : `after ${waitDays} ${countNoun(waitDays, 'day')}`;
+  const unreached = preview?.modulesWithoutErasureProvider ?? [];
+
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
       <ScreenHeader title="Delete account" />
@@ -153,14 +212,6 @@ export default function DeleteAccountScreen() {
         className="flex-1 pt-4"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}
       >
-        <Card className="mb-4">
-          <Text className="text-error-default font-semibold mb-1">This cannot be undone</Text>
-          <Text className="text-content-muted text-sm leading-5">
-            You will be signed out everywhere and you will not be able to sign in again with this
-            number.
-          </Text>
-        </Card>
-
         {!preview && !error && (
           <View className="items-center py-8">
             <ActivityIndicator />
@@ -170,6 +221,40 @@ export default function DeleteAccountScreen() {
 
         {preview && (
           <>
+            {blocked && (
+              <Notice
+                tone="warning"
+                title="Settle these first"
+                className="mb-4"
+                actions={[
+                  { label: 'Check again', onPress: () => void onCheckAgain(), isLoading: checking },
+                ]}
+              >
+                <NoticeText>Your account cannot be deleted until each of these is settled.</NoticeText>
+                {blockers.map((blocker, index) => (
+                  <View key={`${blocker.module}-${blocker.kind}-${blocker.subjectId ?? index}`} className="mt-3">
+                    <NoticeText>{blocker.description}</NoticeText>
+                    {blocker.module ? (
+                      <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(blocker.module)}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </Notice>
+            )}
+
+            <Card className="mb-4">
+              <Text className="text-content-primary font-semibold mb-1">
+                You have {waitDays} {countNoun(waitDays, 'day')} to change your mind
+              </Text>
+              <Text className="text-content-muted text-sm leading-5">
+                Your account is hidden straight away, and every device is signed out of it. It is
+                deleted for good {deletedWhen}. Sign in before then and your account is kept.
+              </Text>
+              <Text className="text-content-muted text-sm leading-5 mt-2">
+                Any reward points and promotional credit you have are given up.
+              </Text>
+            </Card>
+
             <Text className="text-content-muted text-xs uppercase tracking-wider px-1 mb-2">
               What will happen
             </Text>
@@ -191,13 +276,12 @@ export default function DeleteAccountScreen() {
                   What this does not reach yet
                 </Text>
                 <Text className="text-content-muted text-sm leading-5">
-                  {preview.modulesWithoutErasureProvider.length} part
-                  {preview.modulesWithoutErasureProvider.length === 1 ? '' : 's'} of Diaspora cannot
-                  erase their data automatically yet. Your account will be closed and anonymised, so
+                  {unreached.length} {countNoun(unreached.length, 'part')} of Diaspora cannot erase
+                  their data automatically yet. Your account will be closed and anonymised, so
                   nothing there will name you — but ask support if you need it removed outright.
                 </Text>
                 <Text className="text-content-muted text-xs mt-2 leading-5">
-                  {preview.modulesWithoutErasureProvider.join(' · ')}
+                  {unreached.map(moduleLabel).join(' · ')}
                 </Text>
               </Card>
             )}
@@ -225,7 +309,23 @@ export default function DeleteAccountScreen() {
               accessibilityLabel={`Type ${DELETION_CONFIRMATION} to confirm`}
             />
 
-            {error && <Text className="text-error-default text-sm mt-3">{error}</Text>}
+            {error && (
+              <Text accessibilityRole="alert" className="text-error-default text-sm mt-3">
+                {error}
+              </Text>
+            )}
+
+            {/* Why the button is off, said beside it (the form names what it still
+                needs). Something to settle comes first: typing does not change it. */}
+            {blocked ? (
+              <Text className="text-xs font-semibold text-content-muted mt-4">
+                You can delete your account once the things listed above are settled.
+              </Text>
+            ) : stillNeeded.length > 0 ? (
+              <Text className="text-xs font-semibold text-content-muted mt-4">
+                Still needed: {stillNeeded.join(' and ')}.
+              </Text>
+            ) : null}
 
             <Button
               label="Delete my account"
@@ -235,7 +335,6 @@ export default function DeleteAccountScreen() {
               onPress={onDelete}
               disabled={!canSubmit}
               isLoading={busy}
-              accessibilityLabel="Delete my account permanently"
             />
           </>
         )}
@@ -244,4 +343,36 @@ export default function DeleteAccountScreen() {
       </ScrollEndScrollView>
     </SafeAreaView>
   );
+}
+
+/** What a refused or unanswered request tells the member. A blocked one is listed instead. */
+function refusalWords(caught: unknown): string {
+  if (isAccountDeletionError(caught)) {
+    switch (caught.refusal) {
+      case 'wrongPassword':
+        return 'That password is not right. Your account has not been changed.';
+      case 'rateLimited':
+        return caught.retryAfterSeconds != null && caught.retryAfterSeconds > 0
+          ? `Too many attempts. Try again in ${waitWords(caught.retryAfterSeconds)}. Your account has not been changed.`
+          : 'Too many attempts. Wait a few minutes, then try again. Your account has not been changed.';
+      case 'unanswered':
+        // Not "has not been changed": the request may have arrived, and then it was accepted.
+        return 'We could not tell whether your request reached Diaspora. Check your connection and try again.';
+      case 'blocked':
+        // Refused for something to settle, with no list to draw: the server's sentence says so.
+        return caught.message;
+      default:
+        break;
+    }
+  }
+
+  return 'We could not complete the deletion. Your account has not been changed.';
+}
+
+/** "1 minute", "12 minutes", "2 hours". Rounded up, so under a minute left still reads 1. */
+function waitWords(seconds: number): string {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  if (minutes < 60) return `${minutes} ${countNoun(minutes, 'minute')}`;
+  const hours = Math.ceil(minutes / 60);
+  return `${hours} ${countNoun(hours, 'hour')}`;
 }
