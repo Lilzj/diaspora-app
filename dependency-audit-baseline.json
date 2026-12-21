@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14",
+  "generated": "2026-12-21",
   "accepted": [
     {
       "id": "GHSA-2883-xcg3-v3hh",
@@ -98,15 +98,6 @@
       "title": "minimatch has potential denial of service via globparts amplification",
       "reachedVia": "expo, expo-sharing, jest, @react-native/jest-preset",
       "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-pqg4-j6r4-53mv",
-      "package": "shell-quote",
-      "severity": "critical",
-      "title": "shell-quote: `quote()` command injection via a line terminator in a token after a `{ comment }` token",
-      "reachedVia": "react-native > react-devtools-core",
-      "accepted": "Build and development tooling: react-native > react-devtools-core, the DevTools shell the Metro dev server starts. Not imported by app code, so not in the bundle. The exposure is the build machine, which is where the signing key lives. Still carried after React Native 0.88.1, which arrived with the Expo SDK 58 upgrade of 16 November 2026: that upgrade cleared 38 advisories, not this one.",
       "tracked": "FSEC-001"
     },
     {
