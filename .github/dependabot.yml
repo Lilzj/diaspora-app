@@ -156,33 +156,47 @@ updates:
         update-types:
           - version-update:semver-major
 
-      # typescript is deliberately NOT in this list, and was for one day.
-      # #56 (6.0.3 -> 7.0.2) was closed on 16 Nov 2026 because it could not
-      # pass; the entry is gone because that reason is.
+      # typescript majors are deferred again, from 21 Dec 2026.
       #
-      # 7.x is the Go rewrite (`microsoft/typescript-go`). #56 failed on two
-      # configuration errors - TS5102 for `baseUrl`, which 7 removes, and
-      # TS5090 for the non-relative `paths` entry that only `baseUrl` made
-      # legal - and because 7 stops at a fatal configuration error, nothing
-      # else was visible behind them. Removing `baseUrl` exposed 93 errors
-      # that were all one error: TS2304, "Cannot find name 'global'", across
-      # 14 test files. The sweep to `globalThis` that cleared them landed
-      # with this comment. Measured 16 Nov 2026: 7.0.2 reports 0 errors.
+      # This entry existed for one day before. #56 (6.0.3 -> 7.0.2) was
+      # closed on 16 Nov 2026 because it could not pass, and the entry was
+      # removed once that reason was gone. 7.x is the Go rewrite
+      # (`microsoft/typescript-go`). #56 failed on two configuration errors -
+      # TS5102 for `baseUrl`, which 7 removes, and TS5090 for the non-relative
+      # `paths` entry that only `baseUrl` made legal - and because 7 stops at
+      # a fatal configuration error, nothing else was visible behind them.
+      # Removing `baseUrl` exposed 93 errors that were all one error: TS2304,
+      # "Cannot find name 'global'", across 14 test files. The sweep to
+      # `globalThis` cleared them. Measured 16 Nov 2026: 7.0.2 reported 0
+      # errors.
       #
-      # Two things worth knowing before the bump is merged.
+      # #213 (6.0.3 -> 7.1.2) cannot pass, and the reason is not
+      # configuration. In 7.1.2 the `typescript` package resolves to
+      # `lib/version`, which carries none of the JavaScript compiler API
+      # (`createSourceFile`, `ScriptTarget`, `isJsxElement`, `Extension` and
+      # the rest). Three things in this repository load that API:
       #
-      # `tsc` runs in exactly one place here - the `typecheck` script. Babel
-      # transpiles for both Metro and Jest, so TypeScript is never in a build
-      # or a test, and a 7.x difference can only make the typecheck job wrong
-      # in one direction or the other. That is a narrow blast radius.
+      #   - 22 guard tests and their support files parse source with it.
+      #     `tsc` reports 931 errors, all of them in those 22 files.
+      #   - typescript-eslint's parser reads `ts.Extension.Cjs` as it loads,
+      #     so `npm run lint` throws before it lints anything.
+      #   - madge goes through the same parser, so `npm run lint:cycles`
+      #     throws too.
       #
-      # 7.0.2 ships no `tsserver`. 6.0.3 ships `tsc` and `tsserver`; 7.0.2
-      # ships `tsc` alone. Nothing in this repository pins
-      # `typescript.tsdk`, so no editor opts into the workspace version by
-      # default, but anyone who has chosen "Use Workspace Version" in their
-      # own editor loses language-server support the day it merges. It is a
-      # developer-machine cost, invisible to CI, and the one thing a green
-      # typecheck does not cover.
+      # The note this replaces said TypeScript "is never in a build or a
+      # test" here, so a 7.x difference could only make the typecheck job
+      # wrong. That is no longer so: the guard tests parse source with it,
+      # and lint and the cycle check load it.
+      #
+      # 7.0.2 also shipped `tsc` alone, with no `tsserver`. Nothing here pins
+      # `typescript.tsdk`, but anyone who chose "Use Workspace Version" in
+      # their editor loses language-server support the day a 7.x bump merges.
+      #
+      # Minors and patches still flow. Delete this block when typescript-eslint
+      # supports 7.x and the guard tests have a parser to use with it.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
       # @testing-library/react-native majors are deferred, and this one is
       # deferred on its size rather than on a principle. 14.0.0 made the core
