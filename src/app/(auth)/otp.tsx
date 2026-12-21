@@ -45,7 +45,9 @@ import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { sendOtp, type OtpChallengeState } from '@/lib/api/integrations-api';
 import { verifyPhone } from '@/lib/api/auth-api';
+import { deletionCancelledToast } from '@/lib/api/privacy-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
+import { useNotification } from '@/providers/notification-provider';
 import { registerPushToken } from '@/lib/integrations/push-lifecycle';
 import { trackIntegrationEvent } from '@/lib/integrations/events';
 import { useThemeTokens } from '@/design-system';
@@ -121,6 +123,7 @@ export default function OtpScreen() {
 
   const inputs = useRef<(React.ComponentRef<typeof TextInput> | null)[]>([]);
   const adoptSession = useAuthStore((s) => s.adoptSession);
+  const { showToast } = useNotification();
 
   const successScale = useRef(new Animated.Value(0.3)).current;
   const successOpacity = useRef(new Animated.Value(0)).current;
@@ -161,6 +164,11 @@ export default function OtpScreen() {
         // before this resolves, so the session survives the restart that used to
         // end it.
         await adoptSession(result);
+
+        // Confirming the phone signs the member in, so it can cancel a deletion
+        // they had asked for, as the password sign-in can. Said once, the same way.
+        const kept = deletionCancelledToast(result);
+        if (kept) showToast(kept);
 
         // §44: the push token is registered for *this* member, immediately after
         // the session exists. Fire-and-forget — a notification registration that
@@ -203,7 +211,7 @@ export default function OtpScreen() {
     // every render. It closes over animated values and `router`, none of which
     // vary per render, so the omission costs nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [otp, number, adoptSession]
+    [otp, number, adoptSession, showToast]
   );
 
   // Auto-submit when all six boxes are filled. Safe now that nothing fills them

@@ -7,7 +7,9 @@ import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScroll
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { loginWithPassword, PhoneNotConfirmedError } from '@/lib/api/auth-api';
+import { deletionCancelledToast } from '@/lib/api/privacy-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
+import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { Icon } from '@/components/Icon';
@@ -44,10 +46,18 @@ import { Gutter } from '@/components/layout/gutter';
  * counts down, disabled, until the pause is over. Each wrong password after a
  * pause pauses it again, for longer — the server decides how long; this screen
  * only shows it.
+ *
+ * ── Signing in can keep an account (21 Dec 2026) ────────────────────────────
+ *
+ * A member who asked for their account to be deleted has a wait before it is
+ * erased, and signing in during it cancels the deletion. The sign-in that did
+ * so carries `deletionCancelled`, and the member is told once, in the server's
+ * words, by a toast that stays over the screen they land on.
  */
 export default function LoginScreen() {
   const adoptSession = useAuthStore((state) => state.adoptSession);
   const signOutReason = useAuthStore((state) => state.signOutReason);
+  const { showToast } = useNotification();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -115,6 +125,11 @@ export default function LoginScreen() {
       });
 
       await adoptSession(session);
+
+      // This sign-in cancelled a deletion the member had asked for. Set on this
+      // one response only, so it is said once.
+      const kept = deletionCancelledToast(session);
+      if (kept) showToast(kept);
 
       // Where a member lands depends on what their account may do — an
       // unverified one goes to the gateway, not to a gated tab. `routeForAccess`

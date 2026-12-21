@@ -1112,10 +1112,11 @@ describe('privacy and provider alerts say what the platform cannot do', () => {
     expect(screen).toContain('secureTextEntry');
     expect(screen).toContain('DELETION_CONFIRMATION');
 
-    // The receipt is rendered, and the session cleared only when the member taps Done — never as
-    // part of the deletion call. Signing out inside `onDelete` would throw away the only record
-    // the member gets of what was kept and why.
-    expect(screen).toContain('receipt.results.map');
+    // The date the account will be erased is rendered, and the session cleared only when the
+    // member taps Done — never as part of the deletion call. Since backend #136 (21 Dec 2026) the
+    // call erases nothing, so there is no receipt to show: it schedules the erasure, and the date
+    // is the one thing the member needs before signing in again would cancel it.
+    expect(screen).toContain('dateWords(schedule.scheduledFor)');
     expect(screen).toContain('onPress={onFinish}');
 
     const onDelete = screen.slice(screen.indexOf('const onDelete'), screen.indexOf('const onFinish'));
