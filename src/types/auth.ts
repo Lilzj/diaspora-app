@@ -207,12 +207,29 @@ export interface AccessDecision {
   note?: string | null;
 }
 
+/**
+ * `AccountDeletionCancelledResponse`: a deletion the member had asked for, which this
+ * sign-in cancelled (backend #136, 21 Dec 2026).
+ */
+export interface AccountDeletionCancelled {
+  /** When the account would have been erased. */
+  wasScheduledFor: string;
+  /** What to tell the member: "Welcome back. Your account will not be deleted." */
+  message: string;
+}
+
 /** `AuthenticationResponse`. Returned by verify-phone, otp/sign-in, login and refresh. */
 export interface AuthenticationResult {
   tokens: TokenPair;
   user: UserProfile;
   access: AccessDecision;
   sessionId: string;
+  /**
+   * Set only by the sign-in that cancelled a waiting deletion, and null on every other.
+   * Signing in during the wait is how an account is kept, so the sign-in screens say so,
+   * once, in the server's words. Login and verify-phone send it.
+   */
+  deletionCancelled?: AccountDeletionCancelled | null;
 }
 
 /**
