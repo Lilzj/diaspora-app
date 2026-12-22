@@ -208,9 +208,11 @@ export const SavedSearchRow = memo(function SavedSearchRow({
 }: SavedSearchRowProps) {
   const { tokens } = useTheme();
 
+  // The first match rings at once, and more within the hour wait for the daily
+  // push. Each of them is in the inbox straight away.
   const alertText = alertsEnabled
     ? alertFrequency === 'instant'
-      ? 'Alerts on — as they happen'
+      ? 'Alerts on — at most one an hour'
       : `Alerts on — ${alertFrequency}`
     : 'Alerts off';
 

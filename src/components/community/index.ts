@@ -61,6 +61,7 @@ export { PollBallot, PollOptionControl, PollResults } from './PollControls';
 export { RecurrenceEditor, describeDraft, EMPTY_RECURRENCE } from './RecurrenceEditor';
 export { OperatingHoursEditor, toDrafts, toRequest } from './OperatingHoursEditor';
 
+export { EventOrganiserUnchecked } from './EventOrganiserUnchecked';
 export { OrganizationMembershipCard } from './OrganizationMembershipCard';
 export type { ViewerStanding } from './OrganizationMembershipCard';
 export { OrganizationManagerRows } from './OrganizationManagerRows';

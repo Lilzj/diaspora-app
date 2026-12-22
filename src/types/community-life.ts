@@ -585,6 +585,8 @@ export interface OrganizationMembershipWire {
   requestMessage?: string | null;
   requestedAt: string;
   joinedAt?: string | null;
+  /** When they left or were removed. Null for anybody who belongs. */
+  endedAt?: string | null;
 }
 
 /**

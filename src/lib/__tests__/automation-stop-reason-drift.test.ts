@@ -12,9 +12,14 @@
  * reads the sentences from its source, and fails when it switches an automation
  * off for a reason the app does not know: a reworded one, or a new one. Either
  * way somebody has to decide what the app says.
+ *
+ * A refusal does come with a code, and the app words one of them by it. That
+ * code is read from the source as well.
  */
+import axios from 'axios';
 import { noAutomationAccess, type AutomationDefinition, type AutomationOwnerKind } from '@/types/automation';
 import { describeStop } from '../automation/authority';
+import { toAutomationError } from '../automation/errors';
 import { backendSourceRoot } from './support/backend-checkout';
 
 // Required locally with narrow signatures, as the sibling drift checks do.
@@ -84,5 +89,21 @@ describeAgainstBackend('why the server stops an automation', () => {
       expect(reason).toMatch(/^[A-Z].+ .+\.$/);
       expect(stop('community', 'EXPIRED', reason)).toEqual({ title: reason, detail: null, tone: 'info' });
     }
+  });
+});
+
+describeAgainstBackend('why the server will not turn one on', () => {
+  it('gives the code the app knows the limit by', () => {
+    const file = join(BACKEND_SOURCE_ROOT as string, 'Diaspora.Modules.Automation', 'AutomationErrorCodes.cs');
+    const code = /const\s+string\s+TooManyActive\s*=\s*"([^"]+)"/.exec(readFileSync(file, 'utf8'))?.[1];
+
+    const refusal = new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+      status: 400,
+      data: { code },
+      statusText: '',
+      headers: {},
+      config: {} as never,
+    });
+    expect(toAutomationError(refusal).recoveryHint).toBe('Pause one to turn this on.');
   });
 });

@@ -60,6 +60,7 @@
 
 export * from './hub';
 export * from './events';
+export * from './event-organiser';
 export * from './attendance';
 export * from './organizations';
 export * from './organization-invitations';
