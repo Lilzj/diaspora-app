@@ -274,12 +274,37 @@ const INTEGRATION_KIND_MAP: Record<string, AutomationFailureKind> = {
 };
 
 /**
+ * The refusals Phase 16's normaliser has no words for — 22 Dec 2026.
+ *
+ * It is about phones and providers, and knows none of this API's codes. So a
+ * role the platform would not accept read "You can change this in your device
+ * settings", and the limit on how many may be on at once read "That request
+ * could not be completed."
+ *
+ * The words are the app's. The platform's own name the capability that is
+ * missing, which a member has never heard of (§66).
+ */
+function fromRefusal(cause: unknown): AutomationError | null {
+  if (!axios.isAxiosError(cause) || !cause.response) return null;
+  if (cause.response.status === 403) return permissionDeniedError();
+
+  const { code } = (cause.response.data ?? {}) as { code?: unknown };
+  if (code !== 'automation.too_many_active') return null;
+
+  return invalidConfigurationError(
+    'You have as many automations on as you can have at once.',
+    'Pause one to turn this on.'
+  );
+}
+
+/**
  * Anything thrown, as an `AutomationError`.
  *
  * The order matters: an `AutomationError` passes through untouched, an
- * `IntegrationError` is mapped, and everything else goes through Phase 16's
- * normaliser first so an axios failure gets that module's status-code handling
- * rather than a second, divergent copy of it.
+ * `IntegrationError` is mapped, a refusal this API gives is worded above, and
+ * everything else goes through Phase 16's normaliser first so an axios failure
+ * gets that module's status-code handling rather than a second, divergent copy
+ * of it.
  */
 export function toAutomationError(
   cause: unknown,
@@ -287,6 +312,9 @@ export function toAutomationError(
 ): AutomationError {
   if (isAutomationError(cause)) return cause;
   if (isIntegrationError(cause)) return fromIntegrationError(cause);
+
+  const refusal = fromRefusal(cause);
+  if (refusal) return refusal;
 
   if (axios.isAxiosError(cause) || cause instanceof Error) {
     return fromIntegrationError(toIntegrationError(cause, { mutating: options.mutating ?? false }));

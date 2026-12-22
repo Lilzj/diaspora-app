@@ -286,14 +286,33 @@ describe('a button the platform would refuse', () => {
     expect(button(TEST)).toBeTruthy();
   });
 
-  it('says why a test was refused, when the button was still there', async () => {
-    const detail = 'You may not act for that community.';
+  it('says it was refused, for want of a role, when it was still there', async () => {
+    const refusal = {
+      code: 'automation.scope_forbidden',
+      detail: 'You do not have a role that lets you create automations for this community.',
+    };
     await open(saved('community', { status: 'PAUSED', attentionReason: null }), null);
-    mock.onPost('/automations/simulate').reply(403, { code: 'automation.scope_forbidden', title: 'Forbidden', detail });
+    mock.onPost('/automations/simulate').reply(403, refusal);
+    mock.onPatch(`${DETAIL_URL}/status`).reply(403, refusal);
 
-    fireEvent.press(screen.getByRole('button', { name: TEST }));
+    // "Test" said nothing at all, and "Turn on" sent them to their phone's settings.
+    for (const name of [TEST, TURN_ON]) {
+      fireEvent.press(screen.getByRole('button', { name }));
 
-    expect(await screen.findByText(detail)).toBeTruthy();
+      expect(await screen.findByText('You do not have permission to do this.')).toBeTruthy();
+      expect(screen.queryByText(/device settings/)).toBeNull();
+    }
+    expect([...mock.history.post, ...mock.history.patch]).toHaveLength(2);
+  });
+
+  it('stays at the limit of automations that can be on, and says what to do', async () => {
+    await open(saved('user', { status: 'PAUSED', attentionReason: null }), MEMBER);
+    mock.onPatch(`${DETAIL_URL}/status`).reply(400, { code: 'automation.too_many_active' });
+
+    fireEvent.press(turnOn());
+
+    expect(await screen.findByText('Pause one to turn this on.')).toBeTruthy();
+    expect(button(TURN_ON)).toBeTruthy();
   });
 });
 
