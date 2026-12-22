@@ -7,6 +7,7 @@ import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
 import {
   createOrganization,
+  refusalReason,
   type CreateOrganizationRequest,
 } from '@/lib/api/community-life-api';
 import { FinancialError } from '@/lib/transport/financial-errors';
@@ -358,12 +359,11 @@ export default function CreateOrgScreen() {
         buttons: [openCreatedButton(organizationId ? `/community-life/org/${organizationId}` : null, '/community-life')],
       });
     } catch (err) {
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       showAlert({
         type: 'error',
         title: 'Not created',
         message:
-          detail?.trim() || 'The organisation could not be created. Your details are still here.',
+          refusalReason(err) ?? 'The organisation could not be created. Your details are still here.',
       });
     } finally {
       setIsSubmitting(false);

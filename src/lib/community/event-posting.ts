@@ -11,6 +11,7 @@
 // the `community.eventCreated` automation trigger.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { FinancialError } from '@/lib/transport/financial-errors';
 import type { CommunityId, CommunityMembership, CommunityRef } from '@/types/community-directory';
 
 export const EVENT_COMMUNITY_FORBIDDEN = 'community-life.event.community-forbidden';
@@ -43,13 +44,14 @@ export function postableCommunities(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Whether a create was refused because of the chosen community. */
+/**
+ * Whether a create was refused because of the chosen community.
+ *
+ * It read the raw response, which `createEvent` had already turned into a `FinancialError`, so
+ * nobody was ever told which community would not take their event (22 Dec 2026).
+ */
 export function isEventCommunityForbidden(cause: unknown): boolean {
-  const response = (cause as { response?: { status?: number; data?: unknown } })?.response;
-  if (response?.status !== 403) return false;
-  const data = response.data as { code?: unknown } | string | undefined;
-  if (typeof data === 'string') return data.includes(EVENT_COMMUNITY_FORBIDDEN);
-  return data?.code === EVENT_COMMUNITY_FORBIDDEN;
+  return cause instanceof FinancialError && cause.code === EVENT_COMMUNITY_FORBIDDEN;
 }
 
 /** What the member is told when that happens — with the way forward. */

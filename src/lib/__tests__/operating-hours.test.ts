@@ -210,29 +210,45 @@ describe('membership, which the profile called future', () => {
   // called. And priced membership *programmes* are real too — tiers, renewals,
   // payments, under `/communities` — with four client screens already built for
   // them. The card promised the second and offered neither.
+  //
+  // Since 22 Dec 2026 the card is a component of its own, and its hook makes
+  // the requests. So these read the page, the card and the hook.
   const orgScreen = source('app', 'community-life', 'org', '[id].tsx');
+  const card = source('components', 'community', 'OrganizationMembershipCard.tsx');
+  const requests = source('hooks', 'community-life', 'organization-roster.ts');
   const createScreen = source('app', 'community-life', 'org', 'create.tsx');
 
+  it('is drawn on the organisation’s page', () => {
+    // Most of what follows reads the card, and would pass for one nobody draws.
+    expect(orgScreen).toMatch(/<OrganizationMembershipCard\b/);
+  });
+
   it('no longer calls membership a future feature', () => {
-    expect(orgScreen).not.toContain('Hub Membership (Future)');
-    expect(orgScreen).not.toContain('Coming Soon');
+    for (const drawn of [orgScreen, card]) {
+      expect(drawn).not.toContain('Hub Membership (Future)');
+      expect(drawn).not.toContain('Coming Soon');
+    }
     expect(createScreen).not.toContain('Hub Membership Programs (Future)');
   });
 
   it('no longer promises partner discounts', () => {
     // Diaspora has membership tiers; it has never had partner discounts, and
     // the card invented a benefit to go with a capability it denied.
-    expect(orgScreen).not.toMatch(/discounts at partner businesses/);
+    for (const drawn of [orgScreen, card]) {
+      expect(drawn).not.toMatch(/discounts at partner businesses/);
+    }
   });
 
   it('calls the route that admits a member', () => {
     expect(api).toMatch(/\/organizations\/\$\{encodeURIComponent\(organizationId\)\}\/members/);
-    expect(orgScreen).toMatch(/joinOrganization\(id\)/);
+    expect(requests).toMatch(/joinOrganization\(organizationId\)/);
+    expect(card).toMatch(/\{ act: 'join' \}/);
   });
 
   it('lets a member leave again', () => {
     expect(api).toMatch(/members\/me/);
-    expect(orgScreen).toMatch(/leaveOrganization\(id\)/);
+    expect(requests).toMatch(/leaveOrganization\(organizationId\)/);
+    expect(card).toMatch(/\{ act: 'leave' \}/);
   });
 
   it('reads the policy rather than assuming one', () => {
@@ -240,26 +256,27 @@ describe('membership, which the profile called future', () => {
     // every organisation, and offering a Join button on a `Closed` body is a
     // control that is refused on every press.
     for (const policy of ['Open', 'RequestToJoin', 'InviteOnly', 'Closed']) {
-      expect(orgScreen).toContain(`'${policy}'`);
+      expect(card).toContain(`'${policy}'`);
     }
-    expect(orgScreen).toMatch(/org\.acceptsMembership === false/);
+    expect(card).toMatch(/org\.acceptsMembership === false/);
   });
 
   it('claims nothing for a policy this build does not know', () => {
     // An unknown answer is not a yes. Inventing an affordance here is how the
     // card being replaced came to exist.
-    expect(orgScreen).toMatch(/return hidden;\s*\}, \[\s*org\?\.viewerMembershipStatus/);
+    expect(card).toMatch(/default:\s*return null;/);
+    expect(card).toMatch(/if \(!policy\) return null;/);
   });
 
   it('says where the reader already stands', () => {
     for (const status of ['Active', 'Requested', 'Invited']) {
-      expect(orgScreen).toContain(`status === '${status}'`);
+      expect(card).toContain(`status === '${status}'`);
     }
   });
 
   it('keeps the priced programme separate from belonging', () => {
     // Two different things, and the old card conflated them.
-    expect(orgScreen).toMatch(/community-life\/membership\/\$\{id\}/);
+    expect(card).toMatch(/community-life\/membership\/\$\{org\.organizationId\}/);
   });
 
   it('asks the register form the question the route actually accepts', () => {
@@ -269,23 +286,24 @@ describe('membership, which the profile called future', () => {
 });
 
 describe('the control an owner is never offered', () => {
-  const orgScreen = source('app', 'community-life', 'org', '[id].tsx');
+  const card = source('components', 'community', 'OrganizationMembershipCard.tsx');
 
   it('does not offer Leave to an owner', () => {
     // `OrganizationMembership.Leave` refuses `MembershipRole.Owner` with
     // `OwnerCannotLeave`. A Leave button there is refused on every press —
     // the same shape as the Message button an organisation's owner used to be
     // offered for messaging themselves.
-    expect(orgScreen).toMatch(
+    expect(card).toMatch(
       /heading: 'You run this organisation'[\s\S]{0,200}An owner cannot leave/
     );
-    // And the branch is reached from the Active case, not from `canManage`.
-    expect(orgScreen).toMatch(
-      /status === 'Active'[\s\S]{0,300}viewerMembershipRole === 'Owner'/
+    // And an owner is answered first, so the one Leave button is for the members after them.
+    expect(card).toMatch(
+      /if \(isMember && role === 'Owner'\)[\s\S]{0,600}if \(isMember\)[\s\S]{0,400}label="Leave"/
     );
+    expect(card.match(/label="Leave"/g)).toHaveLength(1);
   });
 
   it('says what to do instead', () => {
-    expect(orgScreen).toMatch(/Hand ownership to another administrator first/);
+    expect(card).toMatch(/Hand the organisation over first/);
   });
 });

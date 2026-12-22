@@ -10,7 +10,7 @@ import {
   isEventCommunityForbidden,
   postableCommunities,
 } from '../community/event-posting';
-import { fetchEvents, toEventBrowseQuery } from '../api/community-life-api';
+import { createEvent, fetchEvents, toEventBrowseQuery } from '../api/community-life-api';
 import { toEvent } from '../api/event-wire';
 import { apiClient } from '../transport/apiClient';
 import type { CommunityMembership } from '@/types/community-directory';
@@ -63,14 +63,25 @@ describe('the communities a member may post an event in', () => {
 });
 
 describe('the 403 when the community is refused', () => {
-  it('is recognised by its code', () => {
-    expect(
-      isEventCommunityForbidden({
-        response: { status: 403, data: { code: 'community-life.event.community-forbidden' } },
+  // Through `createEvent`, because that is what the screen catches. This read a raw response made
+  // here, which `createEvent` never throws: the check passed and the screen never showed it.
+  const refusedWith = async (status: number, code?: string) => {
+    (apiClient.post as jest.Mock).mockRejectedValueOnce(
+      Object.assign(new Error('refused'), {
+        isAxiosError: true,
+        response: { status, data: { code, detail: 'The server’s own sentence.' } },
       })
-    ).toBe(true);
-    expect(isEventCommunityForbidden({ response: { status: 403, data: { code: 'other' } } })).toBe(false);
-    expect(isEventCommunityForbidden({ response: { status: 400 } })).toBe(false);
+    );
+    return createEvent({} as never).then(
+      () => null,
+      (cause: unknown) => cause
+    );
+  };
+
+  it('is recognised by its code', async () => {
+    expect(isEventCommunityForbidden(await refusedWith(403, 'community-life.event.community-forbidden'))).toBe(true);
+    expect(isEventCommunityForbidden(await refusedWith(403, 'other'))).toBe(false);
+    expect(isEventCommunityForbidden(await refusedWith(400))).toBe(false);
   });
 
   it('is told plainly, with the way forward', () => {

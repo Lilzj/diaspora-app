@@ -123,12 +123,14 @@ describe('the organisation profile (VI-074)', () => {
     ]);
   });
 
-  it('draws Join and Message hub outline', () => {
-    const join = PROFILE.match(/<Button\s+label=\{membership\.action\}[\s\S]*?\/>/)?.[0];
+  it('draws Message hub outline, and everything the membership card offers', () => {
     const message = PROFILE.match(/<Button\s+label="Message hub"[\s\S]*?\/>/)?.[0];
+    const card = code('components/community/OrganizationMembershipCard.tsx');
 
-    expect(join).toMatch(/variant="outline"/);
     expect(message).toMatch(/variant="outline"/);
+    // Join and the invitation's two answers moved there with the rest of the card (22 Dec 2026).
+    for (const label of ['{policy.join}', '"Accept"', '"Decline"']) expect(card).toContain(`label=${label}`);
+    expect(amberButtons(card)).toEqual([]);
   });
 
   it('gives a draft one primary action too: Follow hub is outline while Publish is offered', () => {

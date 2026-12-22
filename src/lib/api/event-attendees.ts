@@ -25,6 +25,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';
+import { toWriteError } from './community-life-api';
 import type { EventAttendee, RegistrationStatus } from '@/types/community-advanced';
 
 const ROOT = '/community-life';
@@ -161,8 +162,13 @@ export async function checkInAttendee(params: {
   eventId: string;
   rsvpId: string;
 }): Promise<void> {
-  await apiClient.post(`${ROOT}/events/${params.eventId}/check-ins`, {
-    rsvpId: params.rsvpId,
-    method: 'Manual',
-  });
+  try {
+    await apiClient.post(`${ROOT}/events/${params.eventId}/check-ins`, {
+      rsvpId: params.rsvpId,
+      method: 'Manual',
+    });
+  } catch (cause) {
+    // As this module's other writes do, so the screen can say why (`refusalReason`).
+    throw toWriteError(cause);
+  }
 }

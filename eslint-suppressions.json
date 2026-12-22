@@ -77,9 +77,6 @@
     }
   },
   "src/app/community-life/org/[id].tsx": {
-    "react-hooks/preserve-manual-memoization": {
-      "count": 2
-    },
     "react-hooks/refs": {
       "count": 2
     },

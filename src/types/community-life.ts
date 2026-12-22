@@ -521,7 +521,10 @@ export interface OrganizationWire {
    * server states rather than one the client infers from an id.
    */
   viewerMembershipRole?: string | null;
-  /** `Requested`, `Invited`, `Active`, or absent when the viewer has no membership. */
+  /**
+   * `Active`, or absent. A request or an invitation still waiting is absent too: the server fills
+   * this for current members only, so `fetchMyOrganizationMembership` is what knows about those.
+   */
   viewerMembershipStatus?: string | null;
 
   /**
@@ -542,6 +545,46 @@ export interface OrganizationWire {
   acceptsMembership?: boolean;
 
   createdAt?: string;
+}
+
+/** What somebody may do in an organisation, least to most. */
+export type OrganizationMembershipRole =
+  | 'Member'
+  | 'Volunteer'
+  | 'Moderator'
+  | 'Organizer'
+  | 'Administrator'
+  | 'Owner';
+
+/** Where somebody stands with an organisation. `Requested` and `Invited` wait on an answer. */
+export type OrganizationMembershipStatus =
+  | 'Requested'
+  | 'Invited'
+  | 'Active'
+  | 'Rejected'
+  | 'Left'
+  | 'Removed'
+  | 'Lapsed';
+
+/**
+ * One person's membership of one organisation, as the platform sends it.
+ *
+ * Not `OrganizationMember` in `community-advanced.ts`, which is somebody in an organisation's paid
+ * programme. The two are separate records on the server.
+ */
+export interface OrganizationMembershipWire {
+  membershipId: string;
+  organizationId: string;
+  memberUserId: string;
+  /** On the member list, for whoever runs it. Not for an account waiting to be deleted. */
+  displayName?: string | null;
+  status: OrganizationMembershipStatus;
+  /** On an invitation, the role being offered. */
+  role: OrganizationMembershipRole;
+  /** What the person asking wrote. On an invitation, what the inviter wrote. */
+  requestMessage?: string | null;
+  requestedAt: string;
+  joinedAt?: string | null;
 }
 
 /**
