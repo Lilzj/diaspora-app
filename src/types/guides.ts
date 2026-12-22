@@ -183,8 +183,9 @@ export interface GuideProviderReferenceResponse {
 /**
  * `GuideTrustMarkResponse`.
  *
- * `reason` is populated for the author and never for readers, so a reader-facing
- * screen must not treat its absence as "no reason exists".
+ * `state` and `reason` are the author's and staff's. Any other reader is told of a
+ * check that stands, or `None`, so a reader-facing screen must not take `None` for
+ * "nobody asked", nor a missing reason for "no reason exists".
  */
 export interface GuideTrustMarkResponse {
   state: GuideVerificationState;
