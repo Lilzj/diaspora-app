@@ -175,9 +175,10 @@ describe('assignableRoles', () => {
     expect(assignableRoles(caps({ role: 'Owner' }))).toEqual([]);
   });
 
-  it('lets an owner assign every role including Owner', () => {
-    expect(assignableRoles(owner)).toContain('Owner');
-    expect(assignableRoles(owner)).toHaveLength(ROLE_CATALOGUE.length);
+  it('makes nobody the owner, not even for an owner', () => {
+    // The server refuses it: whoever is asked says yes first.
+    expect(assignableRoles(owner)).not.toContain('Owner');
+    expect(assignableRoles(owner)).toHaveLength(ROLE_CATALOGUE.length - 1);
   });
 
   it('withholds Owner from anyone who is not one', () => {

@@ -215,7 +215,7 @@ export function canChangeRole(
     return {
       allowed: false,
       reason:
-        'This is the only owner. Add a second owner before changing this one, so the organisation is never left without one.',
+        'This is the only owner. Somebody else has to take the organisation over first, so that it is never left without one.',
     };
   }
 
@@ -252,15 +252,16 @@ export function canRemoveMember(
   return { allowed: true };
 }
 
-/** The roles this caller may assign, given what they hold themselves. */
+/**
+ * The roles this caller may assign, given what they hold themselves.
+ *
+ * Never Owner, not even for one. The server refuses it since 22 Dec 2026: an owner offers the
+ * organisation to a member, who says yes first (`community-life/org/ownership/[id].tsx`).
+ */
 export function assignableRoles(capabilities: OrganizationCapabilities): OrganizationRole[] {
   if (!capabilities.canManageMembers) return [];
 
-  // Only an Owner may make another Owner. Everyone else who can manage members
-  // can assign the roles below their own ceiling.
-  return capabilities.role === 'Owner'
-    ? ROLE_CATALOGUE.map((entry) => entry.role)
-    : ROLE_CATALOGUE.filter((entry) => entry.role !== 'Owner').map((entry) => entry.role);
+  return ROLE_CATALOGUE.filter((entry) => entry.role !== 'Owner').map((entry) => entry.role);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
