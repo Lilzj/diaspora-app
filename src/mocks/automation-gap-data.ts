@@ -164,10 +164,17 @@ function deriveSupport(
 //
 // Five automations covering the states a member would actually be in, chosen so
 // every branch of the Automation Center has something to render: an active one,
-// a paused one, one that needs attention, a draft, and one that has run and
+// a paused one, one whose last run failed, a draft, and one that has run and
 // partly failed. A seed of five identical active automations would leave four
-// of the five list states untested.
+// of the five list states untested. The ones the platform switched off are in
+// the other scopes below.
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Why the server switches an automation off, in its own words. It has no other
+ * reason: a run that fails, over a connection or anything else, stops nothing.
+ */
+const SWITCHED_OFF = 'Whoever turned this on no longer has permission to run it.';
 
 const MEMBER_SCOPE: AutomationScope = {
   ownerKind: 'user',
@@ -340,12 +347,11 @@ function seed(): void {
       index: 4,
       name: 'Add events to my calendar',
       description: 'Whenever I register for something.',
-      status: 'NEEDS_ATTENTION',
+      status: 'ACTIVE',
       triggerKey: 'event.rsvpConfirmed',
       conditions: [],
       actionKeys: ['calendar.addEvent'],
       lastRunStatus: 'FAILED',
-      attentionReason: 'Your calendar connection needs setting up again.',
       createdOffset: -7200,
     }),
     makeAutomation({
@@ -391,11 +397,13 @@ function seed(): void {
       index: 8,
       name: 'Tell me when a reward is ready',
       description: 'So a claimable reward does not sit unnoticed.',
-      status: 'ACTIVE',
+      status: 'DISABLED',
       triggerKey: 'creator.rewardAvailable',
       conditions: [],
       actionKeys: ['notify.self'],
       scope: CREATOR_SCOPE,
+      lastRunStatus: 'FAILED',
+      attentionReason: SWITCHED_OFF,
       createdOffset: -9000,
     }),
     makeAutomation({
@@ -409,6 +417,19 @@ function seed(): void {
       scope: SELLER_SCOPE,
       lastRunStatus: 'SKIPPED',
       createdOffset: -6000,
+    }),
+    makeAutomation({
+      index: 10,
+      name: 'Tell me when somebody joins',
+      description: 'So nobody goes without a hello.',
+      status: 'DISABLED',
+      triggerKey: 'community.memberJoined',
+      conditions: [],
+      actionKeys: ['notify.self'],
+      scope: COMMUNITY_SCOPE,
+      lastRunStatus: 'FAILED',
+      attentionReason: SWITCHED_OFF,
+      createdOffset: -5000,
     }),
   ];
 
@@ -829,9 +850,8 @@ export function setStatusSimulated(
     ...existing,
     status,
     updatedAt: at(1),
-    // Clearing the reason on any transition away from NEEDS_ATTENTION: a
-    // member who has dealt with a problem should not keep reading about it.
-    attentionReason: status === 'NEEDS_ATTENTION' ? existing.attentionReason : null,
+    // Cleared by turning it on and by nothing else, as the server clears it.
+    attentionReason: status === 'ACTIVE' ? null : existing.attentionReason,
     audit: [
       ...existing.audit,
       {

@@ -22,10 +22,12 @@
 import React, { memo, useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
+import { spoken } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
 import { useTheme } from '@/design-system';
 import { triggerDefinition } from '@/lib/automation/triggers';
+import { whyItStopped } from '@/lib/automation/authority';
 import { describeSchedule } from '@/lib/automation/schedule';
 import {
   AUTOMATION_RUN_PRESENTATION,
@@ -76,17 +78,20 @@ export const AutomationRow = memo(function AutomationRow({
     return AUTOMATION_RUN_PRESENTATION[automation.lastRunStatus].label;
   }, [automation.lastRunStatus]);
 
+  const whyStopped = whyItStopped(automation);
+
   const accessibilityLabel = useMemo(() => {
     const parts = [
       automation.name,
       AUTOMATION_STATUS_PRESENTATION[automation.status].accessibilityLabel,
       subtitle,
     ];
-    if (automation.attentionReason) parts.push(automation.attentionReason);
+    if (whyStopped) parts.push(whyStopped);
     if (lastRun) parts.push(`Last run: ${lastRun}`);
     if (automation.isSimulated) parts.push('Simulated');
-    return parts.filter(Boolean).join('. ');
-  }, [automation, subtitle, lastRun]);
+    // Not `join('. ')`: the reason is a sentence and brings its own full stop.
+    return parts.filter(Boolean).reduce((said, part) => spoken(said, part));
+  }, [automation, subtitle, whyStopped, lastRun]);
 
   return (
     <Card
@@ -153,9 +158,15 @@ export const AutomationRow = memo(function AutomationRow({
         ) : null}
       </View>
 
-      {automation.attentionReason ? (
-        <Notice tone="error" compact className="mt-2" importantForAccessibility="no-hide-descendants">
-          {automation.attentionReason}
+      {whyStopped ? (
+        <Notice
+          // Finished is what its owner asked for, not a fault.
+          tone={automation.status === 'EXPIRED' ? 'info' : 'error'}
+          compact
+          className="mt-2"
+          importantForAccessibility="no-hide-descendants"
+        >
+          {whyStopped}
         </Notice>
       ) : null}
     </Card>

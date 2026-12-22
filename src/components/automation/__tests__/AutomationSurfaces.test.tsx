@@ -23,6 +23,7 @@ import { ThemeProvider } from '@/design-system';
 import {
   AutomationErrorNotice,
   AutomationGapNotice,
+  AutomationRow,
   AutomationStatusBadge,
   DependencyList,
   isLimitedSupport,
@@ -36,7 +37,9 @@ import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
 import {
   AUTOMATION_RUN_PRESENTATION,
   AUTOMATION_STATUS_PRESENTATION,
+  type AutomationDefinition,
   type AutomationDependency,
+  type AutomationOwnerKind,
   type AutomationRunStatus,
   type AutomationStatus,
 } from '@/types/automation';
@@ -319,6 +322,67 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
     renderWithTheme(<DependencyList dependencies={[]} />);
 
     expect(screen.queryByTestId('automation-dependency-list')).toBeNull();
+  });
+});
+
+describe('§6 · a row in the list says why the platform stopped an automation', () => {
+  const LOST = 'Whoever turned this on no longer has permission to run it.';
+  const FINISHED = 'This automation reached the end date you set.';
+  // The row is one element with one label, so what is drawn inside it is hidden from a reader.
+  const drawn = { includeHiddenElements: true };
+
+  const row = (ownerKind: AutomationOwnerKind, over: Partial<AutomationDefinition> = {}) => {
+    const automation = {
+      id: 'a1',
+      name: 'Welcome new members',
+      status: 'DISABLED',
+      scope: { ownerKind },
+      trigger: { key: 'community.memberJoined', parameters: {} },
+      conditions: [],
+      schedule: null,
+      support: 'CONNECTED',
+      lastRunStatus: 'FAILED',
+      attentionReason: LOST,
+      isSimulated: false,
+      ...over,
+    } as unknown as AutomationDefinition;
+
+    renderWithTheme(<AutomationRow automation={automation} onPress={jest.fn()} />);
+    return screen.getByTestId('automation-row-a1').props.accessibilityLabel;
+  };
+
+  it('in the server’s words on a group’s, heard with one full stop after them', () => {
+    expect(row('community')).toBe(
+      `Welcome new members. Switched off. Someone joins the community. ${LOST} Last run: Failed`
+    );
+    expect(screen.getByText(LOST, drawn)).toBeTruthy();
+  });
+
+  it('in words about the reader on their own, seen and heard', () => {
+    const yours = 'You do not have permission to run it at the moment.';
+
+    expect(row('user', { isSimulated: true })).toBe(
+      `Welcome new members. Switched off. Someone joins the community. ${yours} Last run: Failed. Simulated`
+    );
+    expect(screen.getByText(yours, drawn)).toBeTruthy();
+    expect(screen.queryByText(LOST, drawn)).toBeNull();
+  });
+
+  it.each([
+    ['DISABLED', LOST, 'bg-error-default/10'],
+    ['EXPIRED', FINISHED, 'bg-info-default/10'],
+  ] as const)('draws %s in the colour of what happened: finishing is not a fault', (status, reason, fill) => {
+    row('community', { status, attentionReason: reason });
+
+    let node = screen.getByText(reason, drawn);
+    while (!/rounded-md/.test(String(node.props.className ?? ''))) node = node.parent!;
+    expect(String(node.props.className)).toContain(fill);
+  });
+
+  it('says nothing more of one that was not stopped', () => {
+    expect(row('community', { status: 'ACTIVE', attentionReason: null, lastRunStatus: null })).toBe(
+      'Welcome new members. Active. Someone joins the community'
+    );
   });
 });
 

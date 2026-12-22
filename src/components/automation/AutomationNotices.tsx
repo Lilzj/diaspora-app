@@ -293,8 +293,6 @@ export interface AutomationErrorNoticeProps {
    */
   tone?: NoticeTone;
   onRetry?: () => void;
-  onAction?: () => void;
-  actionLabel?: string | null;
 }
 
 /**
@@ -325,11 +323,8 @@ export function AutomationErrorNotice({
   blame = 'transient',
   tone,
   onRetry,
-  onAction,
-  actionLabel,
 }: AutomationErrorNoticeProps) {
   const actions: NoticeAction[] = [];
-  if (onAction && actionLabel) actions.push({ label: actionLabel, onPress: onAction });
   if (onRetry && blame !== 'platform') actions.push({ label: 'Try again', onPress: onRetry });
 
   return (
