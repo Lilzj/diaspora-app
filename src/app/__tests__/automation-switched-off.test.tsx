@@ -65,6 +65,7 @@ const OTHER_COMMUNITY = '01a05770-33f2-7600-8000-0000000000c2';
 const LOST = 'Whoever turned this on no longer has permission to run it.';
 const FINISHED = 'This automation reached the end date you set.';
 const SWITCHED_OFF = 'This automation was switched off';
+const WILL_RUN = 'This will run whenever its trigger happens.';
 const UNDER_YOU = 'If you turn this on, it will run under you. Your role is checked each time it runs.';
 const UNDER_YOU_AND_TOLD =
   'If you turn this on, it will run under you. Your role is checked each time it runs, and its “Tell me” messages come to you.';
@@ -237,6 +238,23 @@ describe('an automation the platform switched off', () => {
     expect(await screen.findByText(FINISHED)).toBeTruthy();
     expect(screen.queryByText(SWITCHED_OFF)).toBeNull();
     expectNoConnectionAdvice();
+  });
+
+  it('says what it will do while it can be turned on, and not once it is finished', async () => {
+    const served = (key: string) => ({ key, isAvailable: true });
+    const catalog = { triggers: [served('event.startingSoon')], conditions: [], actions: [served('notify.self')] };
+    mock.onGet('/automations/catalog').reply(200, { data: catalog });
+
+    await open(saved('user'), MEMBER);
+    expect(await screen.findByText(WILL_RUN)).toBeTruthy();
+    expect(screen.getByText('Works now')).toBeTruthy();
+
+    screen.unmount();
+    client.clear();
+    await open(saved('user', { status: 'EXPIRED', attentionReason: FINISHED }), MEMBER);
+    expect(await screen.findByRole('button', { name: 'Set up a new one' })).toBeTruthy();
+    expect(screen.queryByText(WILL_RUN)).toBeNull();
+    expect(screen.queryByText('Works now')).toBeNull();
   });
 });
 

@@ -246,7 +246,7 @@ export default function AutomationDetailScreen() {
           </View>
         ) : null}
 
-        <PreviewSection draft={draft} scope={scope} />
+        <PreviewSection draft={draft} scope={scope} finished={automation.status === 'EXPIRED'} />
 
         {simulation ? (
           <View className="mb-6">
@@ -500,7 +500,15 @@ function StopSection({ automation }: { automation: AutomationDefinition }) {
  * loading guard would fire an audience request for an automation that has not
  * loaded.
  */
-function PreviewSection({ draft, scope }: { draft: AutomationDraft; scope: AutomationScope }) {
+function PreviewSection({
+  draft,
+  scope,
+  finished,
+}: {
+  draft: AutomationDraft;
+  scope: AutomationScope;
+  finished: boolean;
+}) {
   const preview = useAutomationPreview(draft, scope);
   const switchPresenceOn = useSwitchPresenceOn();
   const reachesOthers = anyReachesOtherPeople(draft.actions.map((action) => action.key));
@@ -514,6 +522,7 @@ function PreviewSection({ draft, scope }: { draft: AutomationDraft; scope: Autom
           if (key === 'presence.switchOn') void switchPresenceOn();
         }}
         showAudience={reachesOthers}
+        showOutlook={!finished}
       />
     </View>
   );

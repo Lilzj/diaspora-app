@@ -306,7 +306,7 @@ export async function listAutomations(
         ownerKind: scope.ownerKind,
         ownerId: bindableOwnerId(scope.ownerId),
         // The tab's own word is sent, and that is deliberate: the server was
-        // written to accept them. `attention` is not one of its states. It asks
+        // written to accept it. `attention` is not one of its states. It asks
         // for the ones the platform stopped that nobody has turned on since,
         // which it leaves DISABLED. Asking for NEEDS_ATTENTION instead would
         // empty the tab, because nothing is ever in that state.
