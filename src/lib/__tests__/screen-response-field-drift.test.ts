@@ -113,6 +113,13 @@ const PAIRINGS: Pairing[] = [
     },
   },
   {
+    // Everything the page says about joining, which left it for a card of its
+    // own on 22 Dec 2026 and is still read off the organisation.
+    screen: ['components', 'community', 'OrganizationMembershipCard.tsx'],
+    schema: 'OrganizationResponse',
+    variable: 'org',
+  },
+  {
     // **The seam this check was written for, arrived at the long way round.**
     // The events path had no pairing, and every field below was drifting: the
     // screen read `event.host.type` against an object the wire does not send

@@ -86,6 +86,9 @@ import type {
   OrgCategory,
   RSVPStatus,
   MyRsvpPage,
+  OrganizationMembershipRole,
+  OrganizationMembershipStatus,
+  OrganizationMembershipWire,
   OrganizationSearchCard,
   RsvpRecord,
 } from '@/types/community-life';
@@ -138,6 +141,25 @@ export const communityLifeKeys = {
   organizations: (params?: OrganizationQueryParams, communityScope?: string) =>
     ['community-life', 'organizations', params ?? {}, communityScope ?? 'all'] as const,
   organization: (id: string) => ['community-life', 'organizations', id] as const,
+
+  /** Everybody's standing with one organisation, the caller's own included. */
+  organizationMemberships: (organizationId: string) =>
+    ['community-life', 'organizations', organizationId, 'memberships'] as const,
+  myOrganizationMembership: (organizationId: string) =>
+    ['community-life', 'organizations', organizationId, 'memberships', 'mine'] as const,
+  organizationMembershipList: (
+    organizationId: string,
+    status: OrganizationMembershipStatus,
+    minimumRole?: OrganizationMembershipRole
+  ) =>
+    [
+      'community-life',
+      'organizations',
+      organizationId,
+      'memberships',
+      status,
+      minimumRole ?? 'any role',
+    ] as const,
 
   calendar: (cityName?: string, communityScope?: string) =>
     ['community-life', 'calendar', cityName ?? 'all', communityScope ?? 'all'] as const,
@@ -276,8 +298,13 @@ async function write<T>(
             : await apiClient.post<CommunityEnvelope<T>>(url, body, { params });
     return response.data.data;
   } catch (cause) {
-    throw withOwnReason(cause, toFinancialError(cause, 'mutating'));
+    throw toWriteError(cause);
   }
+}
+
+/** What a failed write throws. Exported for `event-attendees.ts`, which makes its own request. */
+export function toWriteError(cause: unknown): FinancialError {
+  return withOwnReason(cause, toFinancialError(cause, 'mutating'));
 }
 
 /** Every refusal this module writes starts here. Any other code is the platform's. */
@@ -1056,12 +1083,16 @@ export async function setOperatingHours(
  *
  * Whether this joins or merely asks is the *organisation's* decision, carried
  * on `membershipPolicy`, and the answer comes back on `status`.
+ *
+ * **It does not accept an invitation.** A request or an invitation already
+ * waiting comes back as it was, so read `status` rather than taking an answer
+ * for a yes. `decideOrganizationMembership` is what accepts one.
  */
 export async function joinOrganization(
   organizationId: string,
   message?: string
-): Promise<{ status?: string }> {
-  return write<{ status?: string }>(
+): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
     'post',
     `/organizations/${encodeURIComponent(organizationId)}/members`,
     { message: message?.trim() || undefined }
@@ -1073,6 +1104,105 @@ export async function leaveOrganization(organizationId: string): Promise<void> {
   await write<unknown>(
     'delete',
     `/organizations/${encodeURIComponent(organizationId)}/members/me`
+  );
+}
+
+export interface OrganizationMembershipPage {
+  items: OrganizationMembershipWire[];
+  nextCursor?: string | null;
+  hasMore: boolean;
+}
+
+/**
+ * The caller's own membership of one organisation, a request or an invitation included. Null when
+ * there is none.
+ *
+ * The organisation's own answer mentions current members only (`viewerMembershipStatus`), so
+ * nothing else tells its page about an invitation. No route answers for one organisation either:
+ * this reads the caller's list until it turns up, which is one request for almost everybody.
+ */
+export async function fetchMyOrganizationMembership(
+  organizationId: string
+): Promise<OrganizationMembershipWire | null> {
+  let cursor: string | undefined;
+
+  do {
+    const page: OrganizationMembershipPage = await read<OrganizationMembershipPage>(
+      '/memberships/mine',
+      { cursor, limit: 100 }
+    );
+    const own = page.items.find((membership) => membership.organizationId === organizationId);
+    if (own) return own;
+    cursor = page.hasMore ? (page.nextCursor ?? undefined) : undefined;
+  } while (cursor);
+
+  return null;
+}
+
+/**
+ * One page of an organisation's people in one status, newest first. Only its administrators may ask
+ * for anybody but the active members.
+ *
+ * One status at a time, because the server puts requests ahead of everybody else but pages by date
+ * alone: the second page of a mixed list could skip somebody or repeat them.
+ */
+export async function fetchOrganizationMemberships(params: {
+  organizationId: string;
+  status: OrganizationMembershipStatus;
+  minimumRole?: OrganizationMembershipRole;
+  cursor?: string;
+}): Promise<OrganizationMembershipPage> {
+  const page = await read<OrganizationMembershipPage>(
+    `/organizations/${encodeURIComponent(params.organizationId)}/members`,
+    { status: params.status, minimumRole: params.minimumRole, cursor: params.cursor }
+  );
+
+  // The server does not always refuse a member who asks who is waiting. Where the member list is
+  // open to members it answers with the active ones instead, and they would be drawn as people
+  // waiting to be let in.
+  if (page.items.some((membership) => membership.status !== params.status)) {
+    throw new FinancialError({
+      kind: 'forbidden',
+      message: 'Only this organisation’s administrators can see that.',
+      isRetryable: false,
+      isTerminal: true,
+      isIndeterminate: false,
+    });
+  }
+
+  return page;
+}
+
+/**
+ * Answers a request to join, or an invitation. One route for both, and the server decides who may:
+ * a request is for the organisation to answer, an invitation only for the person invited.
+ */
+export async function decideOrganizationMembership(params: {
+  organizationId: string;
+  membershipId: string;
+  approve: boolean;
+  reason?: string;
+}): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
+    'post',
+    `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/decision`,
+    { approve: params.approve, reason: params.reason?.trim() || undefined }
+  );
+}
+
+/**
+ * Gives a member another role. Nobody can grant a role above their own or change somebody who
+ * outranks them, and an organisation always keeps one owner.
+ */
+export async function changeOrganizationMembershipRole(params: {
+  organizationId: string;
+  membershipId: string;
+  role: OrganizationMembershipRole;
+}): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
+    'put',
+    `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/role`,
+    { role: params.role }
   );
 }
 
