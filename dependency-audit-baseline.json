@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21",
+  "generated": "2026-12-22",
   "accepted": [
     {
       "id": "GHSA-2883-xcg3-v3hh",
@@ -65,15 +65,6 @@
       "tracked": "FSEC-001"
     },
     {
-      "id": "GHSA-c6wh-w8c3-cv3g",
-      "package": "glob",
-      "severity": "moderate",
-      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
-      "reachedVia": "jest (@jest/reporters, jest-config, jest-runtime) and its coverage instrumentation (babel-plugin-istanbul > test-exclude)",
-      "accepted": "Test tooling: every copy is a devDependency, reached through jest and its coverage instrumentation. Not imported by app code, so not in the bundle. The patched release is glob 14.0.6, outside the ^7 and ^10 ranges these packages declare.",
-      "tracked": "FSEC-001"
-    },
-    {
       "id": "GHSA-c83g-rgw3-j3cx",
       "package": "browserslist",
       "severity": "high",
@@ -128,12 +119,30 @@
       "tracked": "FSEC-001"
     },
     {
+      "id": "GHSA-rwwr-mcmf-whxp",
+      "package": "plist",
+      "severity": "high",
+      "title": "plist has uncontrolled recursion in its binary property-list parser",
+      "reachedVia": "expo, expo-sharing and expo-splash-screen (@expo/config-plugins > xcode > simple-plist)",
+      "accepted": "Prebuild and config-plugin tooling: it reads and writes this project's own Xcode files when the native app is generated. Not imported by app code, so not in the bundle. The advisory is about parseBinary, and plist 3.1.1 has no binary parser: simple-plist gives binary files to bplist-parser. The first patched release is plist 5.0.1, outside the ^3.0.5 range simple-plist declares.",
+      "tracked": "FSEC-001"
+    },
+    {
       "id": "GHSA-w5vr-8v7q-w6rv",
       "package": "baseline-browser-mapping",
       "severity": "moderate",
       "title": "baseline-browser-mapping process termination on invalid input causes denial of service",
       "reachedVia": "expo",
       "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-wp8c-jm64-5g84",
+      "package": "parse5",
+      "severity": "high",
+      "title": "parse5: denial of service through incorrect low-surrogate pairing",
+      "reachedVia": "jest-expo (jest-environment-jsdom > jsdom)",
+      "accepted": "Test tooling: the only copy is a devDependency, reached through the browser environment that jest-expo brings. Not imported by app code, so not in the bundle. The first patched release is parse5 8.1.1, outside the ^7.2.1 range jsdom 26 declares.",
       "tracked": "FSEC-001"
     }
   ]
