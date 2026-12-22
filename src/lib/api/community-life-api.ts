@@ -1264,6 +1264,34 @@ export async function changeOrganizationMembershipRole(params: {
 }
 
 /**
+ * Takes a member out. The server tells them nothing, and from then on refuses to let them join
+ * again or be invited: `restoreOrganizationMember` is the only way back.
+ */
+export async function removeOrganizationMember(params: {
+  organizationId: string;
+  membershipId: string;
+}): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
+    'delete',
+    `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}`
+  );
+}
+
+/**
+ * Undoes a removal. They return in the role they held, and are told. For administrators only, and
+ * refused for somebody who left by themselves.
+ */
+export async function restoreOrganizationMember(params: {
+  organizationId: string;
+  membershipId: string;
+}): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
+    'post',
+    `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/restore`
+  );
+}
+
+/**
  * `9:00` → `09:00`, and anything that is not a time at all → null.
  *
  * The platform parses exactly `HH:mm` and answers null otherwise *without
