@@ -100,6 +100,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { apiClient, registerAuthBridge } from '@/lib/transport/apiClient';
 import { authTransport } from '@/lib/api/auth-api';
 import * as auth from '@/lib/api/auth-api';
+import * as communityLife from '@/lib/api/community-life-api';
 import * as discoverFilters from '@/lib/platform/discover-filters';
 import * as housingLandlord from '@/lib/domain/housing-landlord';
 import * as housingListings from '@/lib/api/housing-listings-api';
@@ -1273,6 +1274,14 @@ const LEDGER: LedgerEntry[] = [
     label: 'publishing a provider',
     invoke: () =>
       providerRegistration.publishProvider('9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001'),
+  },
+
+  // A server that does not know `visibility` ignores it, answers 200, and opens the
+  // organisation to everybody.
+  {
+    label: 'publishing an organisation as private',
+    invoke: () =>
+      communityLife.publishOrganization('9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001', 'Private'),
   },
 ];
 

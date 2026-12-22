@@ -329,35 +329,33 @@ export default function OrgProfileScreen() {
   const handlePublish = () => {
     if (!org?.organizationId) return;
 
+    const publishAs = async (visibility: 'Public' | 'Private') => {
+      try {
+        const done = await publish.mutateAsync({ organizationId: org.organizationId, visibility });
+        setOrg(done);
+        const message = done.visibility === 'Private' ? 'You can invite people to it now.' : 'People can find it now.';
+        showAlert({ type: 'success', title: 'Published', message });
+      } catch (err) {
+        console.error('Failed to publish organisation', err);
+        showAlert({
+          type: 'error',
+          title: 'Not published',
+          message:
+            refusalReason(err) ??
+            'The organisation could not be published. It is still saved as a draft, so nothing is lost.',
+        });
+      }
+    };
+
     showAlert({
       type: 'question',
       title: 'Publish this organisation?',
       message:
-        'It becomes discoverable and people can find and follow it. You cannot put it back to a draft afterwards.',
+        'Public: anybody can find it and follow it. Private: only its members and people you invite can open it. You can change this later, but you cannot put it back to a draft.',
       buttons: [
+        { text: 'Make it public', onPress: () => void publishAs('Public') },
+        { text: 'Make it private', onPress: () => void publishAs('Private') },
         { text: 'Not yet', style: 'cancel' },
-        {
-          text: 'Publish',
-          onPress: async () => {
-            try {
-              setOrg(await publish.mutateAsync({ organizationId: org.organizationId }));
-              showAlert({
-                type: 'success',
-                title: 'Published',
-                message: 'People can find it now.',
-              });
-            } catch (err) {
-              console.error('Failed to publish organisation', err);
-              showAlert({
-                type: 'error',
-                title: 'Not published',
-                message:
-                  refusalReason(err) ??
-                  'The organisation could not be published. It is still saved as a draft, so nothing is lost.',
-              });
-            }
-          },
-        },
       ],
     });
   };
@@ -615,7 +613,7 @@ export default function OrgProfileScreen() {
             </View>
 
             <Text className="text-[11px] text-content-secondary font-semibold leading-relaxed">
-              Only you can see this. Publish it and people can find and follow it.
+              Only you can see this. When you publish it, you choose who can find it.
             </Text>
 
             <Button

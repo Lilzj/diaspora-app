@@ -74,7 +74,7 @@ function policyWords(org: OrganizationWire): (Words & { join?: string }) | null 
 
   switch (org.membershipPolicy) {
     case 'InviteOnly':
-      return { heading: 'By invitation', body: 'An administrator adds members to this organisation.' };
+      return { heading: 'By invitation', body: 'Administrators invite people to this organisation.' };
     case 'RequestToJoin':
       return {
         heading: 'Ask to join',

@@ -255,7 +255,7 @@ describe('the page’s other actions give the server’s reason too', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Publish this organisation' }));
     await screen.findByText('Publish this organisation?');
-    fireEvent.press(screen.getByRole('button', { name: 'Publish' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Make it public' }));
 
     expect(await screen.findByText('Not published')).toBeTruthy();
     expect(screen.getByText('Add a description, a type and a place before publishing.')).toBeTruthy();

@@ -52,8 +52,8 @@ export function usePublishOrganization() {
 
   return useMutation({
     ...mutationOptions,
-    mutationFn: ({ organizationId }: { organizationId: string }) =>
-      b12.publishOrganization(organizationId),
+    mutationFn: ({ organizationId, visibility }: { organizationId: string; visibility: 'Public' | 'Private' }) =>
+      b12.publishOrganization(organizationId, visibility),
     onSuccess: (organization) => {
       void queryClient.invalidateQueries({
         queryKey: communityLifeKeys.organization(organization.organizationId),

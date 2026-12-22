@@ -28,6 +28,7 @@ import { WizardFooter } from '@/components/forms/WizardFooter';
 import { backOr, openCreatedButton } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
+import { MEMBERSHIP_POLICIES } from '@/lib/domain/organization-access';
 
 /** The six steps, by the name each one is headed with. */
 const STEPS = ['Category', 'Basic info', 'Location', 'Contact & socials', 'Verification', 'Preview & publish'] as const;
@@ -35,35 +36,6 @@ const STEPS = ['Category', 'Basic info', 'Location', 'Contact & socials', 'Verif
 // Organisation types are the server's since 13 Oct 2026 (`useCommunityLifeCatalogue`).
 // The form offered "Doctors", "Lawyers", "Restaurants", "Embassies" and more that are
 // not organisation types at all; each was saved as "other".
-
-/**
- * The four answers `MembershipPolicyKind` allows, in the platform's own words.
- *
- * Not a client invention: `Open`, `RequestToJoin`, `InviteOnly` and `Closed`
- * are the enum, and the organisation profile renders whichever one comes back.
- */
-const MEMBERSHIP_POLICIES = [
-  {
-    value: 'Open',
-    label: 'Anyone, straight away',
-    hint: 'People join without waiting for anybody to approve them.',
-  },
-  {
-    value: 'RequestToJoin',
-    label: 'Anyone may ask',
-    hint: 'People ask to join and an administrator decides.',
-  },
-  {
-    value: 'InviteOnly',
-    label: 'Only people you invite',
-    hint: 'Nobody can ask. Administrators add members.',
-  },
-  {
-    value: 'Closed',
-    label: 'Nobody, for now',
-    hint: 'Your page stays up and the door is shut. You can reopen it later.',
-  },
-] as const;
 
 export default function CreateOrgScreen() {
   const { showAlert } = useNotification();
