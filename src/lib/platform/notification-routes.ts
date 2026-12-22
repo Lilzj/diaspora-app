@@ -14,12 +14,17 @@
 // PSR-1.1 called them "the names the backend already emits" — and the route
 // tree was built to match, so they resolve without translation.
 //
-// What this module adds is the **refusal**. A route the app does not have must
-// not be pushed: expo-router throws on an unknown path, and a notification is
-// exactly the place a stale or future route arrives, because a deployment can
-// be ahead of the app in the store. PSR-1.1 states the required behaviour:
-// *"A notification whose route the client cannot resolve falls back to the
-// inbox, which is the correct degradation."*
+// What this module adds is the **refusal**, and it goes by an address's first
+// words (`KNOWN_PREFIXES`). One whose first words the app does not know is never
+// pushed, and the member stays in the inbox, as PSR-1.1 asked: *"A notification
+// whose route the client cannot resolve falls back to the inbox, which is the
+// correct degradation."*
+//
+// That does not cover every address the app cannot open. One that begins like
+// the app's own and has no screen is pushed: one retired since the notice was
+// written, or one a newer server sends, because a deployment can be ahead of the
+// app in the store. expo-router does not throw on it. It opens the app's own
+// page for that, `src/app/+not-found.tsx`, and going back returns to the inbox.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { router } from 'expo-router';
@@ -165,10 +170,10 @@ export function followNotificationRoute(route: string | undefined | null): boole
     router.push(route as never);
     return true;
   } catch {
-    // A route that passed the prefix check and still failed to resolve is a
-    // route this build genuinely cannot render. Swallowing it is correct: a
-    // crash from tapping a notification is far worse than a tap that does
-    // nothing.
+    // Not an address with no screen: that opens `+not-found`. The router throws
+    // when it is asked before the app's first render has finished. Swallowing it
+    // is correct: a crash from tapping a notification is far worse than a tap
+    // that does nothing.
     return false;
   }
 }

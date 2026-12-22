@@ -107,7 +107,11 @@ export default function RootLayout() {
     if (status === 'unknown' || status === 'restoring' || status === 'refreshing') return;
 
     const inAuthGroup = segments[0] === '(auth)' || !segments[0];
-    if (!isAuthenticated && !isExploringLimited && !inAuthGroup) {
+    // An address with no screen has a page of its own (`+not-found`), which says
+    // so to anyone. It holds nothing of a member's, and signing in would not make
+    // the address open.
+    const onNotFoundPage = segments[0] === '+not-found';
+    if (!isAuthenticated && !isExploringLimited && !inAuthGroup && !onNotFoundPage) {
       router.replace('/(auth)/login');
       return;
     }
