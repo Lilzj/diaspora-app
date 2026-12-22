@@ -45,6 +45,24 @@ export const listOf = (items: OrganizationMembershipWire[]) => ({
   data: { items, nextCursor: null, hasMore: false },
 });
 
+/** What the server answers about a role at `ORG_ID`. An Organizer is the least that runs events. */
+export const role = (name: 'Organizer' | 'Moderator' | 'Volunteer' | null) => ({
+  data: {
+    organizationId: ORG_ID,
+    role: name,
+    canManageMembers: false,
+    canApproveMembers: false,
+    canManageTiers: false,
+    canManageEvents: name === 'Organizer',
+    canManageCampaigns: false,
+    canManageVolunteers: name === 'Organizer',
+    canManagePolls: name === 'Organizer' || name === 'Moderator',
+    canPublishAnnouncements: name === 'Organizer' || name === 'Moderator',
+    canViewAnalytics: name === 'Organizer',
+    canViewFinancials: false,
+  },
+});
+
 /** The body of a refusal, as the platform writes one: `code` for the app, `detail` for the person. */
 export const refusal = (code: string, detail: string) => ({ title: 'Refused', code, detail });
 
@@ -92,23 +110,32 @@ export function resetSession() {
   client?.clear();
 }
 
-export function renderScreen(element: React.ReactElement) {
+/** What every screen stands in, with nothing left out but the network. */
+export function Surroundings({ children }: { children: React.ReactNode }) {
   // The app's own defaults, without the waiting: no retries, and nothing kept once the screen is
   // gone, or Jest waits five minutes for a finished mutation to expire.
-  client = new QueryClient({
-    defaultOptions: {
-      queries: { ...queryDefaults.queries, retry: false, retryDelay: 0, gcTime: 0 },
-      mutations: { ...queryDefaults.mutations, gcTime: 0 },
-    },
-  });
+  const [queries] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { ...queryDefaults.queries, retry: false, retryDelay: 0, gcTime: 0 },
+          mutations: { ...queryDefaults.mutations, gcTime: 0 },
+        },
+      })
+  );
+  client = queries;
 
-  return render(
-    <QueryClientProvider client={client}>
+  return (
+    <QueryClientProvider client={queries}>
       <SafeAreaProvider initialMetrics={METRICS}>
         <ThemeProvider>
-          <NotificationProvider>{element}</NotificationProvider>
+          <NotificationProvider>{children}</NotificationProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </QueryClientProvider>
   );
+}
+
+export function renderScreen(element: React.ReactElement) {
+  return render(<Surroundings>{element}</Surroundings>);
 }

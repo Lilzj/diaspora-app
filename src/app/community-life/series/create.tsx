@@ -48,10 +48,7 @@ export default function CreateSeriesScreen() {
   // tab. The picker below is still shown and still changeable; this only sets
   // its initial value, and an id the member holds no role in is ignored
   // because the picker's options come from `useMyOrganizations`.
-  const { seriesId, organizationId: initialOrganizationId } = useLocalSearchParams<{
-    seriesId?: string;
-    organizationId?: string;
-  }>();
+  const { organizationId: initialOrganizationId } = useLocalSearchParams<{ organizationId?: string }>();
   const { tokens } = useTheme();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const accountState = useAuthStore((state) => state.user?.accountState);
@@ -192,7 +189,7 @@ export default function CreateSeriesScreen() {
 
   return (
     <CommunityScreen
-      title={seriesId ? 'Edit series' : 'New recurring event'}
+      title="New recurring event"
       subtitle="Set it up once, and it repeats"
       availability={{ refusal }}
       footer={

@@ -1806,7 +1806,7 @@ type Loose = Record<string, unknown> | null | undefined;
 
 const textOf = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-function readContact(contact: unknown) {
+export function readContact(contact: unknown) {
   const c = (contact ?? {}) as Loose;
   return {
     phone: textOf(c?.phone),
@@ -1877,7 +1877,7 @@ export const MIN_TITLE = 3;
 
 /** `CommunityLifeLimits.MaxSummary`. Drift-checked with {@link MIN_TITLE}. */
 export const MAX_SUMMARY = 400;
-const HTTP_URL = /^https?:\/\/\S+$/i;
+export const HTTP_URL = /^https?:\/\/\S+$/i;
 
 /** The required fields still empty, named as the form labels them. */
 export function eventEditMissing(form: EventEditForm): string[] {
@@ -1933,7 +1933,7 @@ export function organizationEditProblem(form: OrganizationEditForm): string | nu
 }
 
 /** Whole positive number, or null for anything else. Empty is handled by the caller. */
-function parseCapacityText(value: string): number | null {
+export function parseCapacityText(value: string): number | null {
   const trimmed = value.trim();
   if (!/^\d+$/.test(trimmed)) return null;
   const parsed = Number(trimmed);
@@ -1946,7 +1946,7 @@ function changed(before: string, after: string): boolean {
   return before.trim() !== after.trim();
 }
 
-function contactFrom(
+export function contactFrom(
   form: Pick<EventEditForm, 'phone' | 'whatsApp' | 'email' | 'website'>,
   contactName: string
 ): ContactDetailsWire {
@@ -1960,7 +1960,7 @@ function contactFrom(
   };
 }
 
-const CONTACT_KEYS = ['phone', 'whatsApp', 'email', 'website'] as const;
+export const CONTACT_KEYS = ['phone', 'whatsApp', 'email', 'website'] as const;
 const SOCIAL_KEYS = Object.keys(SOCIAL_LABELS) as (keyof SocialLinksWire)[];
 
 /**

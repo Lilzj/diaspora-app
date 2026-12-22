@@ -101,6 +101,7 @@ import { apiClient, registerAuthBridge } from '@/lib/transport/apiClient';
 import { authTransport } from '@/lib/api/auth-api';
 import * as auth from '@/lib/api/auth-api';
 import * as communityLife from '@/lib/api/community-life-api';
+import * as communityProgramme from '@/lib/api/community-programme-api';
 import * as discoverFilters from '@/lib/platform/discover-filters';
 import * as housingLandlord from '@/lib/domain/housing-landlord';
 import * as housingListings from '@/lib/api/housing-listings-api';
@@ -1282,6 +1283,27 @@ const LEDGER: LedgerEntry[] = [
     label: 'publishing an organisation as private',
     invoke: () =>
       communityLife.publishOrganization('9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001', 'Private'),
+  },
+
+  {
+    // Everything the form that edits a repeating event can send (22 Dec 2026).
+    label: 'changing a repeating event',
+    invoke: () =>
+      communityProgramme.updateEventSeries('88888888-8888-8888-8888-888888888888', {
+        scope: 'EntireSeries',
+        baseRevision: 7,
+        title: 'Wednesday drop-in',
+        summary: 'Tea, and help with forms.',
+        description: 'Everybody is welcome.',
+        startTime: '19:30',
+        durationMinutes: 90,
+        countryCode: 'GB',
+        regionName: 'Holbeck',
+        cityName: 'Leeds',
+        venue: { addressLine1: '1 High Street', latitude: 53.8, longitude: -1.55 },
+        capacity: 25,
+        contact: { phone: null, whatsApp: null, email: 'host@example.org', website: null, contactName: null },
+      }),
   },
 ];
 

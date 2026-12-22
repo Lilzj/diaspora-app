@@ -109,6 +109,7 @@ import { toFinancialError } from '../transport/financial-errors';
 import { readPage, unwrapEnvelope } from '../transport/platform-envelope';
 import { partsInZone } from './event-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
+import { toWriteError, type ContactDetailsWire } from './community-life-api';
 import { organizationTypeName, toOrgCategory, toOrganizationTypeKey } from '../domain/community-life-catalogue';
 import type { Money } from '@/types/financial';
 import type { EventCategory, EventLocation } from '@/types/community-life';
@@ -149,6 +150,7 @@ import type {
   RecurringDonation,
   RecurringDonationStatus,
   SaveMembershipProgrammeRequest,
+  SeriesEditScope,
   TimeSeriesPoint,
   VolunteerApplicant,
   VolunteerApplication,
@@ -279,6 +281,8 @@ export const communityProgrammeKeys = {
   // and a cache dump should show them together with the rest of that phase.
   seriesList: (fingerprint: string) => ['community-programme', 'series', 'list', fingerprint] as const,
   series: (id: string) => ['community-programme', 'series', id] as const,
+  /** The series untranslated, for the form that edits it. Never the entry its page reads. */
+  editSeries: (id: string) => ['community-programme', 'series', id, 'edit'] as const,
   occurrences: (seriesId: string, from?: string, to?: string) =>
     ['community-programme', 'series', seriesId, 'occurrences', from ?? 'any', to ?? 'any'] as const,
   occurrence: (id: string) => ['community-programme', 'occurrences', id] as const,
@@ -429,7 +433,8 @@ async function write<T>(
           : await apiClient.post<unknown>(path, body, config);
     return unwrapEnvelope<T>(response.data) as T;
   } catch (cause) {
-    throw toFinancialError(cause, 'mutating');
+    // The event series are Community Life's, and its own reason for a refusal is kept.
+    throw toWriteError(cause);
   }
 }
 
@@ -2224,8 +2229,8 @@ interface CommunityLifeLocationWire {
   displayName: string;
 }
 
-/** `EventVenueResponse`. */
-interface VenueWire {
+/** `EventVenueResponse`, and `EventVenueRequest`, which has the same members. */
+export interface VenueWire {
   name?: string | null;
   addressLine1?: string | null;
   addressLine2?: string | null;
@@ -2271,7 +2276,7 @@ interface OccurrenceWire {
 }
 
 /** `EventSeriesResponse`. */
-interface SeriesWire {
+export interface SeriesWire {
   seriesId: string;
   title: string;
   slug: string;
@@ -2292,6 +2297,7 @@ interface SeriesWire {
   attendanceMode: string;
   location: CommunityLifeLocationWire;
   venue: VenueWire;
+  contact: ContactDetailsWire;
   capacity?: number | null;
   status: string;
   visibility: string;
@@ -2527,12 +2533,18 @@ export function fetchSeriesList(params: SeriesQueryParams = {}) {
   }));
 }
 
-/** `GET /community-life/events/series/{idOrSlug}` — B12 EventSeriesEndpoints.cs:52. */
+/**
+ * `GET /community-life/events/series/{idOrSlug}` — B12 EventSeriesEndpoints.cs:52.
+ *
+ * As the server sends it, for the form that edits it. `toSeries` folds the summary into the
+ * description and drops the venue, the length and the revision, and an edit needs all of them.
+ */
+export function fetchSeriesWire(seriesId: string) {
+  return read<SeriesWire>(`${COMMUNITY_LIFE_ROOT}/events/series/${encodeURIComponent(seriesId)}`);
+}
+
 export async function fetchSeries(seriesId: string) {
-  const wire = await read<SeriesWire>(
-    `${COMMUNITY_LIFE_ROOT}/events/series/${encodeURIComponent(seriesId)}`
-  );
-  return toSeries(wire);
+  return toSeries(await fetchSeriesWire(seriesId));
 }
 
 /** `GET /community-life/events/series/{seriesId}/occurrences` — B12 :68. */
@@ -2648,6 +2660,30 @@ function minutesBetween(start: string, end: string): number {
 }
 
 /**
+ * `UpdateEventSeriesRequest`, less what this app has no way to change. A field left out or null
+ * stays as it is. `venue` and `contact` are replaced whole.
+ */
+export interface UpdateEventSeriesRequest {
+  scope: SeriesEditScope;
+  /** Which date the first two scopes are measured from. */
+  occurrenceId?: string;
+  /** The version the change was written against. The server refuses it once the series has another. */
+  baseRevision?: number;
+  title?: string;
+  summary?: string;
+  description?: string;
+  /** Clock time in the series' own zone, `HH:mm`. */
+  startTime?: string;
+  durationMinutes?: number;
+  countryCode?: string;
+  regionName?: string;
+  cityName?: string;
+  venue?: VenueWire;
+  capacity?: number;
+  contact?: ContactDetailsWire;
+}
+
+/**
  * `PUT /community-life/events/series/{seriesId}` — B12 EventSeriesEndpoints.cs:110.
  *
  * `scope` is required and is the server's to resolve: `ThisOccurrence`,
@@ -2655,10 +2691,7 @@ function minutesBetween(start: string, end: string): number {
  * `ThisOccurrence`, because changing the pattern is not something one date can
  * do — the client sends the scope and does not resolve it.
  */
-export async function updateEventSeries(
-  seriesId: string,
-  request: { scope: string; occurrenceId?: string; [field: string]: unknown }
-) {
+export async function updateEventSeries(seriesId: string, request: UpdateEventSeriesRequest) {
   const wire = await write<SeriesWire>(
     'put',
     `${COMMUNITY_LIFE_ROOT}/events/series/${encodeURIComponent(seriesId)}`,

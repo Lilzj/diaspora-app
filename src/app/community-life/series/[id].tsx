@@ -246,7 +246,7 @@ export default function SeriesDetailScreen() {
                   label="Edit this series"
                   icon="create-outline"
                   onPress={() =>
-                    router.push(`/community-life/series/create?seriesId=${series.seriesId}` as never)
+                    router.push(`/community-life/series/edit/${series.seriesId}` as never)
                   }
                 />
                 <View className="mt-3">
