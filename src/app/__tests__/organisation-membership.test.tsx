@@ -11,7 +11,7 @@ import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { apiClient } from '@/lib/transport/apiClient';
-import type { OrganizationWire } from '@/types/community-life';
+import type { OrganizationWire, OwnershipOfferWire } from '@/types/community-life';
 import {
   ME,
   MEMBERS,
@@ -195,6 +195,49 @@ describe('a request to join', () => {
     expect(await screen.findByText('An administrator will decide.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ask to join' })).toBeNull();
     expect(screen.getByText('An administrator is deciding. You will get a notice either way.')).toBeTruthy();
+  });
+});
+
+describe('a member who was asked to take it over', () => {
+  const LATEST = `${ORGANISATION}/ownership-offers/latest`;
+  const asked = {
+    offerId: 'offer-1',
+    organizationId: ORG_ID,
+    organizationName: NAME,
+    status: 'Offered',
+    isForYou: true,
+    offeredByName: 'Olive Owner',
+    offeredAt: '2024-12-22T12:00:00+00:00',
+    expiresAt: '2025-01-05T12:00:00+00:00',
+  } satisfies OwnershipOfferWire;
+
+  beforeEach(() => {
+    mock
+      .onGet(ORGANISATION)
+      .reply(200, organisation({ viewerMembershipStatus: 'Active', viewerMembershipRole: 'Member' }));
+  });
+
+  it('finds the offer on the page, and can still leave', async () => {
+    mock.onGet(LATEST).reply(200, { data: asked });
+    await openPage();
+
+    expect(await screen.findByText('You are asked to take it over')).toBeTruthy();
+    expect(
+      screen.getByText('Olive Owner would like you to own this organisation. You can answer until 5 Jan 2025.')
+    ).toBeTruthy();
+    expect(button('Leave')).toBeTruthy();
+    fireEvent.press(button('See the offer'));
+
+    expect(router.push).toHaveBeenCalledWith(`/community-life/org/ownership/${ORG_ID}`);
+  });
+
+  it('sees the page as before when that cannot be read', async () => {
+    mock.onGet(LATEST).reply(500, {});
+    await openPage();
+
+    await waitFor(() => expect(mock.history.get.some((request) => request.url === LATEST)).toBe(true));
+    expect(screen.queryByText('You are asked to take it over')).toBeNull();
+    expect(button('Leave')).toBeTruthy();
   });
 });
 

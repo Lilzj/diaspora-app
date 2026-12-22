@@ -8,7 +8,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
-import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import { useAuthStore } from '@/store/auth';
 import type {
@@ -16,15 +15,7 @@ import type {
   OrganizationMembershipStatus,
   OrganizationMembershipWire,
 } from '@/types/community-life';
-import { LIVE_STALE_MS, mutationOptions, readOptions } from './shared';
-
-/**
- * A decision about a person is made now or not at all.
- *
- * The default holds a write made with no connection and sends it when there is one. By then
- * somebody else may have answered, and whoever pressed the button has moved on.
- */
-const decideNow = { ...mutationOptions, networkMode: 'always' } as const;
+import { LIVE_STALE_MS, decideNow, readOptions, readRolesAgain } from './shared';
 
 /**
  * The caller's own membership of an organisation, a request or an invitation included. Null when
@@ -169,8 +160,7 @@ export function useRemoveOrRestoreMember(organizationId: string | undefined) {
 /**
  * Gives a member another role, the caller included.
  *
- * Done when the server has answered, without waiting for the lists: handing an organisation over is
- * two of these, and nothing should come between them.
+ * Never the owner's: a member is asked to take the organisation over (./organization-ownership.ts).
  */
 export function useChangeOrganizationMembershipRole(organizationId: string | undefined) {
   const queryClient = useQueryClient();
@@ -179,15 +169,6 @@ export function useChangeOrganizationMembershipRole(organizationId: string | und
     ...decideNow,
     mutationFn: (change: { membershipId: string; role: OrganizationMembershipRole }) =>
       b12.changeOrganizationMembershipRole({ organizationId: organizationId as string, ...change }),
-    onSettled: () => {
-      void queryClient.invalidateQueries({
-        queryKey: communityLifeKeys.organizationMemberships(organizationId ?? ''),
-      });
-      // The programme's screens ask the server what the caller may do, and it answers from this role.
-      void queryClient.invalidateQueries({
-        queryKey: communityProgrammeKeys.capabilities(organizationId ?? ''),
-      });
-      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myOrganizations() });
-    },
+    onSettled: () => readRolesAgain(queryClient, organizationId),
   });
 }
