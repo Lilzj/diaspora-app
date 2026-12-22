@@ -67,3 +67,5 @@ export type { ViewerStanding } from './OrganizationMembershipCard';
 export { OrganizationManagerRows } from './OrganizationManagerRows';
 export { OrganizationPeopleRow } from './OrganizationPeopleRow';
 export { DeclineRequestSheet } from './DeclineRequestSheet';
+export { NoteSheet } from './NoteSheet';
+export { OwnershipOfferForYou } from './OwnershipOfferForYou';
