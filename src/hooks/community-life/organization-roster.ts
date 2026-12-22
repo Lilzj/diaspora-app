@@ -145,6 +145,28 @@ export function useDecideJoinRequest(organizationId: string | undefined) {
 }
 
 /**
+ * Removes a member, or brings back somebody who was removed.
+ *
+ * Pending until the lists have been read again, for the reason above: the person moves from one to
+ * the other.
+ */
+export function useRemoveOrRestoreMember(organizationId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...decideNow,
+    mutationFn: ({ act, membershipId }: { act: 'remove' | 'restore'; membershipId: string }) => {
+      const change = act === 'remove' ? b12.removeOrganizationMember : b12.restoreOrganizationMember;
+      return change({ organizationId: organizationId as string, membershipId });
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: communityLifeKeys.organizationMemberships(organizationId ?? ''),
+      }),
+  });
+}
+
+/**
  * Gives a member another role, the caller included.
  *
  * Done when the server has answered, without waiting for the lists: handing an organisation over is
