@@ -88,7 +88,21 @@ async function pressShare() {
   });
 }
 
+/** Those of the words given that are on the screen, from top to bottom. */
+const inOrder = (words: string[]) =>
+  screen
+    .getAllByText(/./)
+    .map((node) => node.props.children)
+    .filter((text) => words.includes(text));
+
 describe('what is in the file', () => {
+  it('puts the button before the lists, which run to several screens', async () => {
+    await openWith(download());
+
+    const order = ['Share my data', 'In your file', 'Not in your file'];
+    expect(inOrder(order)).toEqual(order);
+  });
+
   it('lists what the member has by part, and none of what they do not have', async () => {
     await openWith(download());
 
@@ -114,6 +128,9 @@ describe('what is in the file', () => {
 
     expect(screen.getByText(/What you have in Jobs is not in this file, because we could not read it just now/)).toBeTruthy();
     expect(screen.queryByText('(unavailable)')).toBeNull();
+    // Said before the button, or an incomplete file is shared by somebody who has not been told.
+    const order = ['What we could not read', 'Share my data'];
+    expect(inOrder(order)).toEqual(order);
 
     api.resetHandlers();
     api.onGet('/privacy/export').reply(200, envelope(download()));

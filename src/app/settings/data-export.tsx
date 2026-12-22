@@ -114,16 +114,6 @@ export default function DataExportScreen() {
 
         {state === 'ready' && data && summary && (
           <>
-            <Card className="mb-6">
-              <Text className="text-content-primary font-semibold mb-1">
-                {summary.records.toLocaleString()} record{summary.records === 1 ? '' : 's'} in your file
-              </Text>
-              <Text className="text-content-muted text-sm leading-5">
-                What you added to Diaspora, and what it keeps about you. Anything left out is listed
-                below, with the reason.
-              </Text>
-            </Card>
-
             {summary.unread.length > 0 && (
               <Card className="mb-6">
                 <Text className="text-content-primary font-medium mb-1">What we could not read</Text>
@@ -134,6 +124,29 @@ export default function DataExportScreen() {
                 <Button label="Try again" variant="outline" onPress={load} />
               </Card>
             )}
+
+            {/* The button comes before the lists: with real data they run to several screens. */}
+            <Card className="mb-6">
+              <Text className="text-content-primary font-semibold mb-1">
+                {summary.records.toLocaleString()} record{summary.records === 1 ? '' : 's'} in your file
+              </Text>
+              <Text className="text-content-muted text-sm leading-5">
+                What you added to Diaspora, and what it keeps about you. Anything left out is listed
+                below, with the reason.
+              </Text>
+              <Button
+                label="Share my data"
+                size="lg"
+                className="mt-4"
+                onPress={onShare}
+                isLoading={isSharing}
+                accessibilityLabel="Share your data as a file"
+              />
+              <Text className="text-content-muted text-xs mt-3 leading-5">
+                It can include private messages. Send it only to somewhere that is yours, such as your
+                own email or cloud drive.
+              </Text>
+            </Card>
 
             <DataGroups title="In your file" groups={summary.held} />
 
@@ -155,20 +168,6 @@ export default function DataExportScreen() {
                 </Text>
               </Card>
             )}
-
-            <Button
-              label="Share my data"
-              size="lg"
-              className="mt-6"
-              onPress={onShare}
-              isLoading={isSharing}
-              accessibilityLabel="Share your data as a file"
-            />
-
-            <Text className="text-content-muted text-xs text-center mt-3 leading-5">
-              The file holds everything you wrote here. Send it only to somewhere that is yours, such as
-              your own email or cloud drive.
-            </Text>
 
             <Text className="text-content-muted text-xs text-center mt-4 leading-5">
               Generated {dateTimeWords(data.generatedAt)}. An export is a snapshot —
