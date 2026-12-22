@@ -959,6 +959,10 @@ export interface AutomationAccess {
   canViewAutomations: boolean;
   canCreatePersonal: boolean;
   canCreateForCommunity: boolean;
+  /**
+   * Whether they may look after its automations, whatever the name says. Its
+   * organisers may, and may not create one: `whyNotCreate` answers that.
+   */
   canCreateForOrganization: boolean;
   canCreateForCreator: boolean;
   canCreateForBusiness: boolean;

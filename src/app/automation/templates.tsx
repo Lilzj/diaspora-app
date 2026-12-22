@@ -49,6 +49,7 @@ import { router } from 'expo-router';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { Notice } from '@/components/Notice';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
@@ -66,6 +67,7 @@ import {
   TEMPLATE_CATALOG,
   templatesFor,
 } from '@/lib/automation/templates';
+import { whyNotCreate } from '@/lib/automation/authority';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { isLimitedSupport, ScopePicker, SCOPE_PRESENTATION, SupportBadge } from '@/components/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -107,6 +109,9 @@ export default function AutomationTemplatesScreen() {
   // ready-made automations. `provenance` is how the two are told apart: only
   // `'server'` means the platform actually answered.
   const accessIsKnown = access.provenance === 'server';
+  // Being offered a group here is not being allowed to create for it: an
+  // organisation's organiser may only look after the automations it has.
+  const notYourRole = whyNotCreate(scope, access);
   const { kinds } = useAvailableScopes();
 
   const templates = useMemo(() => templatesFor(ownerKind, access), [ownerKind, access]);
@@ -220,7 +225,9 @@ export default function AutomationTemplatesScreen() {
           </View>
         ) : null}
 
-        {templates.length === 0 && accessIsKnown ? (
+        {notYourRole ? <Notice icon="lock-closed-outline">{notYourRole}</Notice> : null}
+
+        {templates.length === 0 && accessIsKnown && !notYourRole ? (
           <View className="items-center py-12">
             <Text
               style={{ color: tokens.color.text.primary }}
@@ -243,15 +250,17 @@ export default function AutomationTemplatesScreen() {
 
         {/* The escape hatch, at the bottom rather than at the top. See the
             file header: most people should never need it. */}
-        <ListGroup>
-          <ListRow
-            icon="construct-outline"
-            title="Build one from scratch"
-            subtitle="Choose your own trigger, conditions and actions"
-            accessibilityHint="Opens the automation builder"
-            onPress={() => router.push(`/automation/create?scope=${ownerKind}` as never)}
-          />
-        </ListGroup>
+        {notYourRole ? null : (
+          <ListGroup>
+            <ListRow
+              icon="construct-outline"
+              title="Build one from scratch"
+              subtitle="Choose your own trigger, conditions and actions"
+              accessibilityHint="Opens the automation builder"
+              onPress={() => router.push(`/automation/create?scope=${ownerKind}` as never)}
+            />
+          </ListGroup>
+        )}
       </ScrollEndScrollView>
     </SafeAreaView>
   );

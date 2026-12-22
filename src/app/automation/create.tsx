@@ -35,6 +35,7 @@ import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScroll
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -64,11 +65,11 @@ import { triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
 import { conditionDefinition, conditionsForTrigger } from '@/lib/automation/conditions';
 import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/lib/automation/actions';
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
-import { runsUnderYouNote } from '@/lib/automation/authority';
+import { runsUnderYouNote, whyNotCreate } from '@/lib/automation/authority';
 import { usePresence, useSwitchPresenceOn } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
-import { applyTemplateField, draftFromTemplate, templateById } from '@/lib/automation/templates';
+import { applyTemplateField, draftFromTemplate, readFieldValue, templateById } from '@/lib/automation/templates';
 import {
   nameForDraft,
   withActionToggled,
@@ -121,10 +122,7 @@ export default function AutomationBuilderScreen() {
   // owner, and the builder is not the place to guess one — defaulting to
   // `user` when the parameter is absent is the safe reading, because a
   // personal automation reaches nobody but its owner.
-  const ownerKind = useMemo<AutomationOwnerKind>(
-    () => (isOwnerKind(params.scope) ? params.scope : 'user'),
-    [params.scope]
-  );
+  const ownerKind: AutomationOwnerKind = isOwnerKind(params.scope) ? params.scope : 'user';
 
   const scope = useScopeFor(ownerKind, params.group);
   const { access } = useAutomationAccess(scope);
@@ -362,6 +360,19 @@ export default function AutomationBuilderScreen() {
   );
 
   const reachesOthers = anyReachesOtherPeople(draft.actions.map((action) => action.key));
+
+  // In place of the whole form: the server would refuse to save even a draft of it.
+  const notYourRole = whyNotCreate(scope, access);
+  if (notYourRole) {
+    return (
+      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
+        <ScreenHeader title={template ? template.name : 'New automation'} showBack />
+        <Gutter className="pt-4">
+          <Notice icon="lock-closed-outline">{notYourRole}</Notice>
+        </Gutter>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
@@ -823,17 +834,6 @@ function TemplateFields({
       })}
     </View>
   );
-}
-
-function readFieldValue(
-  draft: AutomationDraft,
-  field: AutomationTemplate['fields'][number]
-): unknown {
-  if (field.target === 'trigger') return draft.trigger?.parameters[field.key];
-  if (field.target === 'condition') {
-    return draft.conditions.find((condition) => condition.id === field.targetId)?.value;
-  }
-  return draft.actions.find((action) => action.id === field.targetId)?.parameters[field.key];
 }
 
 /**
