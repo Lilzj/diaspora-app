@@ -302,7 +302,9 @@ describe('a button the platform would refuse', () => {
       expect(await screen.findByText('You do not have permission to do this.')).toBeTruthy();
       expect(screen.queryByText(/device settings/)).toBeNull();
     }
-    expect([...mock.history.post, ...mock.history.patch]).toHaveLength(2);
+    // Both by the platform, and not by this screen.
+    expect(mock.history.post.map(({ url }) => url)).toContain('/automations/simulate');
+    expect(mock.history.patch).toHaveLength(1);
   });
 
   it('stays at the limit of automations that can be on, and says what to do', async () => {
