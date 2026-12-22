@@ -29,12 +29,30 @@
       "tracked": "FSEC-001"
     },
     {
+      "id": "GHSA-42h4-gpjh-8xhf",
+      "package": "domutils",
+      "severity": "high",
+      "title": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
       "id": "GHSA-4x64-245j-54h4",
       "package": "css-what",
       "severity": "moderate",
       "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
       "reachedVia": "react-native-svg",
       "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and css-what are not in the bundle and no selector is ever parsed. The first patched release is css-what 8.1.0, which is ESM-only and two majors past css-select 5's ^6.1.0, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 10 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-5pwf-qwq7-cwxj",
+      "package": "domutils",
+      "severity": "moderate",
+      "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
       "tracked": "FSEC-001"
     },
     {
@@ -83,12 +101,30 @@
       "tracked": "FSEC-001"
     },
     {
+      "id": "GHSA-f3vc-4w2g-4762",
+      "package": "domutils",
+      "severity": "moderate",
+      "title": "domutils: Deeply nested documents overflow the call stack during text extraction",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
       "id": "GHSA-g3hv-75wg-m249",
       "package": "minimatch",
       "severity": "moderate",
       "title": "minimatch has potential denial of service via globparts amplification",
       "reachedVia": "expo, expo-sharing, jest, @react-native/jest-preset",
       "accepted": "Prebuild and config-plugin tooling (expo, @expo/config-plugins, expo-sharing, the React Native jest preset). Not imported by app code, so not in the bundle. Still carried after the Expo SDK 58 upgrade of 16 November 2026, which cleared 38 advisories but not this one.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-pvqx-4ghw-x6gp",
+      "package": "domutils",
+      "severity": "moderate",
+      "title": "domutils: Comparing the positions of deeply nested nodes takes quadratic time",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
       "tracked": "FSEC-001"
     },
     {
@@ -110,12 +146,12 @@
       "tracked": "FSEC-001"
     },
     {
-      "id": "GHSA-rj75-hqrm-r3gf",
-      "package": "postcss-selector-parser",
+      "id": "GHSA-qx47-vpjg-465w",
+      "package": "domutils",
       "severity": "moderate",
-      "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion",
-      "reachedVia": "tailwindcss",
-      "accepted": "Tailwind build chain (tailwindcss > postcss). NativeWind compiles styles at build time; not imported by app code and not in the bundle.",
+      "title": "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
       "tracked": "FSEC-001"
     },
     {
