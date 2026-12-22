@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// An organisation's people: who is waiting to be let in, and who belongs
+// An organisation's people: who is waiting to be let in, who belongs, and who was removed
 //
 // Added 22 Dec 2026. An organisation that people have to ask to join told them
 // "An administrator is deciding", and no screen listed the request, so nobody
@@ -13,6 +13,11 @@
 //
 // It shows the requests to administrators alone, and decides by the caller's
 // role on every read and every answer. Nothing here works that role out.
+//
+// ── Why there is a list of the people who were removed ──────────────────────
+//
+// Somebody removed cannot join again, and an invitation is refused as well. That
+// list is the only way back, so without it one mistaken tap would be final.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useRef, useState } from 'react';
@@ -32,7 +37,11 @@ import {
 } from '@/components/community';
 import { Gutter } from '@/components/layout/gutter';
 import { useSchemeColours } from '@/design-system';
-import { useDecideJoinRequest, useOrganizationRoster } from '@/hooks/community-life';
+import {
+  useDecideJoinRequest,
+  useOrganizationRoster,
+  useRemoveOrRestoreMember,
+} from '@/hooks/community-life';
 import { refusalReason } from '@/lib/api/community-life-api';
 import { nameOrNeutral } from '@/lib/api/community-programme-api';
 import { relativeWords } from '@/lib/domain/date-words';
@@ -42,7 +51,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import type { OrganizationMembershipWire } from '@/types/community-life';
 
-type Shown = 'Requested' | 'Active';
+type Shown = 'Requested' | 'Active' | 'Removed';
 
 /**
  * A refusal in this screen's words. The shared ones are about a wallet, and `forbidden` offers
@@ -63,7 +72,25 @@ const refused = (message: string) =>
 const REFUSED: Record<Shown, FinancialError> = {
   Requested: refused('You can’t see who has asked to join'),
   Active: refused('You can’t see this organisation’s members'),
+  Removed: refused('You can’t see who was removed'),
 };
+
+const NOBODY: Record<Shown, { title: string; message: string }> = {
+  Requested: {
+    title: 'Nobody is waiting',
+    message: 'People who ask to join wait here for your answer. Diaspora does not send you a notice.',
+  },
+  Active: { title: 'Nobody here yet', message: 'People appear here once they join.' },
+  Removed: {
+    title: 'Nobody has been removed',
+    message: 'Anybody removed from the organisation is listed here, so that you can bring them back.',
+  },
+};
+
+const CHANGED = {
+  remove: { done: 'Removed', failed: 'Not removed', outcome: 'is not a member any more' },
+  restore: { done: 'Brought back', failed: 'Not brought back', outcome: 'is a member again, and will be told' },
+} as const;
 
 /** Nobody answered, so what happened is not known. The list is read again either way. */
 const UNANSWERED = 'That could not be sent just now. If they are still in this list, try again.';
@@ -84,8 +111,10 @@ export default function OrganizationPeopleScreen() {
   }, []);
 
   const roster = useOrganizationRoster(id, { status: shown });
-  const { mutateAsync: decide, isPending, variables } = useDecideJoinRequest(id);
-  const decidingId = isPending ? variables.membershipId : null;
+  const { mutateAsync: decide, isPending: isDeciding, variables: decision } = useDecideJoinRequest(id);
+  const { mutateAsync: removeOrRestore, isPending: isChanging, variables: changed } = useRemoveOrRestoreMember(id);
+  // One person at a time, whatever is being done to them: the lists are read again after each.
+  const busyId = isDeciding ? decision.membershipId : isChanging ? changed.membershipId : null;
 
   // A list already read stays on the screen when reading it again fails.
   const problem = roster.isRead ? null : roster.error?.kind === 'forbidden' ? REFUSED[shown] : roster.error;
@@ -106,6 +135,38 @@ export default function OrganizationPeopleScreen() {
     [decide, showAlert, showToast]
   );
 
+  const change = useCallback(
+    async (person: OrganizationMembershipWire, act: 'remove' | 'restore') => {
+      const words = CHANGED[act];
+      try {
+        await removeOrRestore({ act, membershipId: person.membershipId });
+        showToast({
+          type: 'success',
+          title: words.done,
+          message: person.displayName ? `${person.displayName} ${words.outcome}.` : undefined,
+        });
+      } catch (cause) {
+        showAlert({ type: 'error', title: words.failed, message: refusalReason(cause) ?? UNANSWERED });
+      }
+    },
+    [removeOrRestore, showAlert, showToast]
+  );
+
+  const askToRemove = useCallback(
+    (member: OrganizationMembershipWire) =>
+      showAlert({
+        type: 'warning',
+        title: `Remove ${member.displayName ?? 'this member'}?`,
+        message:
+          'They stop being a member now. Diaspora does not tell them, and they cannot join again by themselves. An administrator can bring them back from the Removed list.',
+        buttons: [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Remove', style: 'destructive', onPress: () => void change(member, 'remove') },
+        ],
+      }),
+    [change, showAlert]
+  );
+
   const decline = async (request: OrganizationMembershipWire, reason: string) => {
     try {
       await decide({ membershipId: request.membershipId, approve: false, reason });
@@ -124,7 +185,14 @@ export default function OrganizationPeopleScreen() {
     ({ item: person }: ListRenderItemInfo<OrganizationMembershipWire>) => {
       const name = nameOrNeutral(person.displayName);
       const isWaiting = person.status === 'Requested';
+      const isRemoved = person.status === 'Removed';
+      const isViewer = person.memberUserId === viewerId;
       const message = isWaiting ? person.requestMessage?.trim() : null;
+      // Leaving is on the organisation's page, and the server lets nobody remove an owner.
+      const canBeRemoved = person.status === 'Active' && !isViewer && person.role !== 'Owner';
+      const since = isRemoved
+        ? person.endedAt && `removed ${relativeWords(person.endedAt, { inSentence: true })}`
+        : person.joinedAt && `joined ${readableDate(person.joinedAt)}`;
 
       return (
         <Gutter className="mb-3">
@@ -135,19 +203,27 @@ export default function OrganizationPeopleScreen() {
               </View>
               <View className="flex-1 ml-3">
                 <Text className="text-sm font-bold text-content-primary">
-                  {person.memberUserId === viewerId ? `${name} (you)` : name}
+                  {isViewer ? `${name} (you)` : name}
                 </Text>
                 <Text className="text-xs font-semibold text-content-muted mt-0.5">
                   {isWaiting
                     ? `Asked ${relativeWords(person.requestedAt, { inSentence: true })}`
-                    : [
-                        organizationRoleWords(person.role),
-                        person.joinedAt ? `joined ${readableDate(person.joinedAt)}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                    : [organizationRoleWords(person.role), since].filter(Boolean).join(' · ')}
                 </Text>
               </View>
+              {canBeRemoved || isRemoved ? (
+                <Button
+                  label={isRemoved ? 'Bring back' : 'Remove'}
+                  accessibilityLabel={`${isRemoved ? 'Bring back' : 'Remove'} ${name}`}
+                  variant="outline"
+                  size="sm"
+                  fullWidth={false}
+                  className="ml-3"
+                  isLoading={busyId === person.membershipId}
+                  disabled={busyId !== null}
+                  onPress={() => (isRemoved ? void change(person, 'restore') : askToRemove(person))}
+                />
+              ) : null}
             </View>
 
             {message ? (
@@ -164,8 +240,8 @@ export default function OrganizationPeopleScreen() {
                   size="sm"
                   fullWidth={false}
                   className="flex-1"
-                  isLoading={decidingId === person.membershipId}
-                  disabled={decidingId !== null}
+                  isLoading={busyId === person.membershipId}
+                  disabled={busyId !== null}
                   onPress={() => void approve(person)}
                 />
                 <Button
@@ -175,7 +251,7 @@ export default function OrganizationPeopleScreen() {
                   size="sm"
                   fullWidth={false}
                   className="flex-1"
-                  disabled={decidingId !== null}
+                  disabled={busyId !== null}
                   onPress={() => showSheetFor(person)}
                 />
               </View>
@@ -184,7 +260,7 @@ export default function OrganizationPeopleScreen() {
         </Gutter>
       );
     },
-    [viewerId, decidingId, approve, showSheetFor]
+    [viewerId, busyId, approve, showSheetFor, askToRemove, change]
   );
 
   return (
@@ -206,6 +282,7 @@ export default function OrganizationPeopleScreen() {
               options={[
                 { value: 'Requested' as const, label: 'Waiting' },
                 { value: 'Active' as const, label: 'Members' },
+                { value: 'Removed' as const, label: 'Removed' },
               ]}
               value={shown}
               onChange={setShown}
@@ -218,17 +295,7 @@ export default function OrganizationPeopleScreen() {
           renderItem: renderPerson,
           ListEmptyComponent: (
             <Gutter>
-              <ListState
-                isEmpty
-                empty={{
-                  icon: 'people-outline',
-                  title: shown === 'Requested' ? 'Nobody is waiting' : 'Nobody here yet',
-                  message:
-                    shown === 'Requested'
-                      ? 'People who ask to join wait here for your answer. Diaspora does not send you a notice.'
-                      : 'People appear here once they join.',
-                }}
-              />
+              <ListState isEmpty empty={{ icon: 'people-outline', ...NOBODY[shown] }} />
             </Gutter>
           ),
           ListFooterComponent: roster.hasNextPage ? (
