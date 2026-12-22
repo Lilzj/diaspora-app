@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { InvitationWaiting } from '@/components/KeptInvitationOpener';
 import { Dialog } from '@/components/overlays/AppModal';
 import { setRegistrationDraft } from '@/lib/platform/registration-draft';
 import { checkPassword } from '@/lib/api/auth-api';
@@ -113,6 +114,7 @@ export default function RegisterScreen() {
         className="flex-1"
       >
         <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter }} keyboardShouldPersistTaps="handled">
+          <InvitationWaiting className="mb-6" />
           <Text className="text-base text-content-muted mb-8 leading-relaxed">
             Welcome to Diaspora! Let's get your profile set up so you can find verified local services, read trusted guides, and connect with other residents.
           </Text>

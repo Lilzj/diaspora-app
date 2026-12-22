@@ -260,6 +260,15 @@ const NOT_A_FORM: { name: string; file: string[]; why: string; proof: RegExp }[]
       'search is a legitimate search.',
     proof: /state === 'failed' \? `Try again/,
   },
+  {
+    name: 'invite people into an organisation',
+    file: ['community-life', 'org', 'invitations', '[id].tsx'],
+    why:
+      'Its one field is a note of who the link is for. The server requires ' +
+      'none, so there is nothing to miss, and the label says so.',
+    // One field and no more: a second one has to be looked at here again.
+    proof: /^(?!(?:[\s\S]*<Input\b){2})[\s\S]*label="Who is it for\? \(optional\)"/,
+  },
 ];
 
 /**

@@ -64,6 +64,7 @@ export { OperatingHoursEditor, toDrafts, toRequest } from './OperatingHoursEdito
 export { EventOrganiserUnchecked } from './EventOrganiserUnchecked';
 export { OrganizationMembershipCard } from './OrganizationMembershipCard';
 export type { ViewerStanding } from './OrganizationMembershipCard';
+export { OrganizationManagerRows } from './OrganizationManagerRows';
 export { OrganizationPeopleRow } from './OrganizationPeopleRow';
 export { DeclineRequestSheet } from './DeclineRequestSheet';
 export { NoteSheet } from './NoteSheet';
