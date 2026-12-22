@@ -20,8 +20,7 @@ import { describeEventPrice } from '@/lib/api/event-wire';
 import { formatPrice } from '@/lib/domain/money';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { parseCapacity } from '@/lib/platform/event-capacity-prompt';
-import { usePublishEvent, useSetEventCapacity, useSetRsvp } from '@/hooks/community-life';
-import { useAuthStore } from '@/store/auth';
+import { useEventOrganiser, usePublishEvent, useSetEventCapacity, useSetRsvp } from '@/hooks/community-life';
 import { useSavedStore } from '@/store/saved';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ReportModal } from '@/components/ReportModal';
@@ -47,6 +46,7 @@ import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { deleteEvent, fetchEvent } from '@/lib/api/community-life-api';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import { EventCommunityLink } from '@/components/EventCommunityLink';
+import { EventOrganiserUnchecked } from '@/components/community';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
@@ -142,7 +142,6 @@ export default function EventDetailScreen() {
     }, [refresh])
   );
 
-  const viewerId = useAuthStore((state) => state.user?.userId ?? null);
   // An entry fee with no currency on it is in the member's own, never GBP.
   const memberCurrency = useMemberCurrency();
   const setCapacity = useSetEventCapacity();
@@ -323,12 +322,10 @@ export default function EventDetailScreen() {
   // Read from the event rather than derived here. `isFull` is the server's
   // answer and the RSVP route enforces it; a client that computed its own would
   // eventually offer a place the server then refused.
-  // **Shown on an id comparison because the server publishes no capability
-  // flag for an event.** The route still enforces it, so the worst this can do
-  // is offer a control that answers 403 — and it under-shows for an
-  // organisation's admins, which is the safe direction to be wrong in.
-  const isOrganiser =
-    viewerId != null && event?.organizerUserId != null && event.organizerUserId === viewerId;
+
+  // A colleague may run it too (`canManage`), and still writes to the organiser and pays to come.
+  const organiser = useEventOrganiser(event);
+  const isOrganiser = organiser.isOrganiser;
 
   // Read through the presenter, because the nested `host` this screen reached
   // into does not exist on the wire.
@@ -699,7 +696,12 @@ export default function EventDetailScreen() {
           had nowhere to go: no list of who was coming, and no way to mark
           somebody as arrived at the door.
         */}
-        {isOrganiser ? (
+        {organiser.isUnanswered ? (
+          <Gutter className="bg-surface-card py-4 border-b border-faint mb-3">
+            <EventOrganiserUnchecked onRetry={organiser.checkAgain} />
+          </Gutter>
+        ) : null}
+        {organiser.canManage ? (
           <Gutter className="bg-surface-card py-4 border-b border-faint mb-3">
             <ListGroup>
               <ListRow
@@ -722,10 +724,8 @@ export default function EventDetailScreen() {
           events" — pointing at a place that did not exist. So every event any
           organiser ever made stayed invisible to everybody, which is why the
           deployment had no published events: the platform had never had one.
-
-          Shown only to the organiser, and only while it is still a draft.
         */}
-        {isOrganiser && event.status === 'Draft' ? (
+        {organiser.canManage && event.status === 'Draft' ? (
           <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
             <View className="flex-row items-center mb-2">
               <Icon name="eye-off-outline" size="xs" tone="strong" />
@@ -735,8 +735,8 @@ export default function EventDetailScreen() {
             </View>
 
             <Text className="text-[11px] text-content-secondary font-semibold leading-relaxed">
-              Only you can see this. Publish it and it becomes discoverable, and people can say
-              they are coming.
+              {event.organizationId ? 'Only your organisation’s organisers can see this.' : 'Only you can see this.'}{' '}
+              Publish it and it becomes discoverable, and people can say they are coming.
             </Text>
 
             <Button
@@ -787,7 +787,7 @@ export default function EventDetailScreen() {
             null and zero are different answers, and a blank box would have to
             guess which one somebody meant.
           */}
-          {isOrganiser && capacityDraft === null ? (
+          {organiser.canManage && capacityDraft === null ? (
             <View className="flex-row items-center gap-2 mb-3">
               <Text className="text-[11px] font-bold text-content-muted flex-1">
                 {event.capacity?.maximum == null
@@ -814,7 +814,7 @@ export default function EventDetailScreen() {
             </View>
           ) : null}
 
-          {isOrganiser && capacityDraft !== null ? (
+          {organiser.canManage && capacityDraft !== null ? (
             <View className="mb-3">
               <Text className="text-[11px] font-bold text-content-muted mb-2">
                 How many places? People who arrive after it is full join the waitlist.
@@ -1133,7 +1133,7 @@ export default function EventDetailScreen() {
             confirmed. */}
         {/* The organiser removes their event; nobody reports their own (13 Oct 2026). */}
         {/* Edit beside Remove, for the same organiser (14 Oct 2026): outline, as "Edit listing" is. */}
-        {isOrganiser ? (
+        {organiser.canManage ? (
           <Gutter className="pt-4">
             <Button
               label="Edit event"
@@ -1147,7 +1147,7 @@ export default function EventDetailScreen() {
             />
           </Gutter>
         ) : null}
-        {isOrganiser ? (
+        {organiser.canManage ? (
           <OwnerRemoveButton
             noun="event"
             onRemove={async () => {
