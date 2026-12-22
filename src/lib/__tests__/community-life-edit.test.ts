@@ -26,6 +26,7 @@ import {
   organizationEditFormFrom,
   organizationEditProblem,
   planPhotoChanges,
+  refusalReason,
   saveEventEdits,
   saveOrganizationEdits,
 } from '../api/community-life-api';
@@ -186,6 +187,39 @@ describe('community life owner edits', () => {
       expect(editErrorMessage(failure)).toBe('The title is too long.');
       // Photos wait for the fields: nothing attached after a refused PATCH.
       expect(mock.history.post).toHaveLength(0);
+    });
+
+    it.each([
+      [
+        'the module’s own reason, and no general hint after it',
+        {
+          code: 'community-life.revision.conflict',
+          detail: 'Somebody else changed this while you were editing. Reload and try again.',
+        },
+        'Somebody else changed this while you were editing. Reload and try again.',
+        'Somebody else changed this while you were editing. Reload and try again.',
+      ],
+      [
+        'the app’s own words for a refusal the platform wrote',
+        { code: 'Platform.Resource.ConcurrencyConflict', detail: 'The record was modified by another request.' },
+        'This has already been handled. Refresh to see where it stands.',
+        null,
+      ],
+    ])('gives %s', async (_case, problem, sentence, reason) => {
+      mock.onPatch(/.*/).reply(409, problem);
+      const wire = eventWire();
+
+      const failure = await saveEventEdits(
+        EVENT_ID,
+        wire,
+        { ...eventEditFormFrom(wire), title: 'Changed' },
+        noPhotos
+      ).catch((cause: unknown) => cause);
+
+      expect(editErrorMessage(failure)).toBe(sentence);
+      expect(refusalReason(failure)).toBe(reason);
+      // The words are all that changed: what callers decide on is still there.
+      expect(failure).toMatchObject({ kind: 'conflict', httpStatus: 409, code: problem.code, isTerminal: true });
     });
 
     it('names the missing required fields and refuses a bad capacity before saving', () => {

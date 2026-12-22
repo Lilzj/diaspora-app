@@ -20,6 +20,7 @@ import { useMembershipProgramme, usePublishOrganization } from '@/hooks/communit
 import {
   joinOrganization,
   leaveOrganization,
+  refusalReason,
   setOperatingHours,
   type OperatingHourWire,
 } from '@/lib/api/community-life-api';
@@ -216,10 +217,8 @@ export default function OrgProfileScreen() {
   const [isSavingHours, setIsSavingHours] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
 
-  /** Re-read the organisation, so what is rendered is what was stored. */
-  const reloadOrg = async () => {
-    setOrg(await fetchOrganizationWire(String(id)));
-  };
+  /** Re-read the organisation after a change. Never throws: a page that cannot be read again does not undo it. */
+  const reloadOrg = () => fetchOrganizationWire(String(id)).then(setOrg, () => undefined);
 
   // Set when a manager opens the edit screen, so coming back re-reads what they
   // just changed (14 Oct 2026). This page loads through an effect, not the query
@@ -255,13 +254,12 @@ export default function OrgProfileScreen() {
       });
     } catch (err) {
       console.error('Failed to join organisation', err);
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       showAlert({
         type: 'error',
         title: 'Not sent',
         // Unanswered is not a refusal. Reopening is the check, not a retry.
         message:
-          detail?.trim() ||
+          refusalReason(err) ??
           'That could not be sent just now. Open the page again in a moment to check.',
       });
     } finally {
@@ -282,6 +280,8 @@ export default function OrgProfileScreen() {
             setIsJoining(true);
             try {
               await leaveOrganization(id);
+              // Before the re-read, which may be refused: whoever leaves a private organisation cannot open it.
+              setOrg((left) => left && { ...left, viewerMembershipStatus: null, viewerMembershipRole: null });
               await reloadOrg();
               showAlert({ type: 'success', title: 'You have left', message: '' });
             } catch (err) {
@@ -290,6 +290,7 @@ export default function OrgProfileScreen() {
                 type: 'error',
                 title: 'Not done',
                 message:
+                  refusalReason(err) ??
                   'That could not be completed just now. Open the page again in a moment to check.',
               });
             } finally {
@@ -451,12 +452,11 @@ export default function OrgProfileScreen() {
       // Unanswered is not a no. The write may well have landed; what failed is
       // knowing, and saying "not saved" would be a guess.
       console.error('Failed to save operating hours', err);
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       showAlert({
         type: 'error',
         title: 'Not saved',
         message:
-          detail?.trim() ||
+          refusalReason(err) ??
           'The hours could not be saved just now. Open the profile again in a moment to check.',
       });
     } finally {
@@ -527,13 +527,11 @@ export default function OrgProfileScreen() {
               });
             } catch (err) {
               console.error('Failed to publish organisation', err);
-              const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
-                ?.detail;
               showAlert({
                 type: 'error',
                 title: 'Not published',
                 message:
-                  detail?.trim() ||
+                  refusalReason(err) ??
                   'The organisation could not be published. It is still saved as a draft, so nothing is lost.',
               });
             }

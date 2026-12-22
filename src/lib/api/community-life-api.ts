@@ -76,7 +76,7 @@
 
 import { apiClient } from '../transport/apiClient';
 import { toEventCategoryKey, toOrganizationTypeKey } from '../domain/community-life-catalogue';
-import { toFinancialError } from '../transport/financial-errors';
+import { FinancialError, toFinancialError } from '../transport/financial-errors';
 import type {
   CalendarEntryWire,
   CalendarEvent,
@@ -276,8 +276,35 @@ async function write<T>(
             : await apiClient.post<CommunityEnvelope<T>>(url, body, { params });
     return response.data.data;
   } catch (cause) {
-    throw toFinancialError(cause, 'mutating');
+    throw withOwnReason(cause, toFinancialError(cause, 'mutating'));
   }
+}
+
+/** Every refusal this module writes starts here. Any other code is the platform's. */
+const OWN_CODES = 'community-life.';
+
+/**
+ * Keeps the module's own sentence when it refuses.
+ *
+ * `toFinancialError` shows a server's `detail` only for a validation error. Every other refusal
+ * lost its reason: "Hand the organization to somebody else before leaving it." became "This has
+ * already been handled." (22 Dec 2026). The general hint goes too, because it was written to
+ * follow the general message. `community-entity-api.ts` keeps the Community module's sentences
+ * the same way.
+ */
+function withOwnReason(cause: unknown, error: FinancialError): FinancialError {
+  const detail = (cause as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+  if (!error.code?.startsWith(OWN_CODES) || typeof detail !== 'string' || !detail.trim()) return error;
+
+  return new FinancialError({ ...error, message: detail.trim(), hint: undefined });
+}
+
+/**
+ * Why the server refused a write, in its own words. Null when it gave no reason a person can act
+ * on: nobody answered, or the answer was the platform's and not this module's.
+ */
+export function refusalReason(cause: unknown): string | null {
+  return cause instanceof FinancialError && cause.code?.startsWith(OWN_CODES) ? cause.message : null;
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
