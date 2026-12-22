@@ -958,11 +958,14 @@ export async function createEventSeries(
  * `CreateOrganizationRequest`, and until the create request itself was fixed
  * nobody could produce even a draft, so the gap had never been reached.
  *
- * `visibility` is left to the server's default rather than guessed at here.
- * Picking one would decide who can see somebody's organisation on their behalf.
+ * `visibility` is asked of whoever publishes it, every time: a draft cannot
+ * hold the answer, and without one the server opens it to everybody.
  */
-export async function publishOrganization(organizationId: string): Promise<OrganizationWire> {
-  return write<OrganizationWire>('post', `/organizations/${organizationId}/publish`, {});
+export async function publishOrganization(
+  organizationId: string,
+  visibility: 'Public' | 'Private'
+): Promise<OrganizationWire> {
+  return write<OrganizationWire>('post', `/organizations/${organizationId}/publish`, { visibility });
 }
 
 /**
@@ -1597,6 +1600,8 @@ export interface UpdateOrganizationFields {
   description?: string;
   mission?: string;
   organizationTypeKey?: string;
+  visibility?: string;
+  membershipPolicy?: string;
   contact?: ContactDetailsWire;
   socialLinks?: SocialLinksWire;
 }
@@ -1695,6 +1700,8 @@ export interface OrganizationEditForm {
   description: string;
   mission: string;
   organizationTypeKey: string;
+  visibility: string;
+  membershipPolicy: string;
   phone: string;
   whatsApp: string;
   email: string;
@@ -1754,6 +1761,8 @@ export function organizationEditFormFrom(wire: OrganizationWire): OrganizationEd
     description: textOf(wire.description),
     mission: textOf(wire.mission),
     organizationTypeKey: textOf(wire.organizationTypeKey),
+    visibility: textOf(wire.visibility),
+    membershipPolicy: textOf(wire.membershipPolicy),
     phone: contact.phone,
     whatsApp: contact.whatsApp,
     email: contact.email,
@@ -1908,6 +1917,8 @@ export function toOrganizationPatch(
   if (initial.organizationTypeKey !== form.organizationTypeKey) {
     patch.organizationTypeKey = form.organizationTypeKey;
   }
+  if (initial.visibility !== form.visibility) patch.visibility = form.visibility;
+  if (initial.membershipPolicy !== form.membershipPolicy) patch.membershipPolicy = form.membershipPolicy;
 
   if (CONTACT_KEYS.some((key) => changed(initial[key], form[key]))) {
     patch.contact = contactFrom(form, readContact(wire.contact).contactName);

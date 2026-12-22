@@ -10,8 +10,8 @@
 // links are replaced whole on the server, so a change to one channel sends all.
 //
 // Not editable here: the place (re-filing a town needs the create flow's
-// picker), opening hours (edited on the page itself), leaders, services and the
-// membership policy, which have their own controls or routes.
+// picker), opening hours (edited on the page itself), leaders and services. Who
+// can find a draft is asked when it is published, because a draft cannot hold it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
@@ -29,6 +29,7 @@ import { Image } from 'expo-image';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
 
 import { Button } from '@/components/Button';
+import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { EmptyState } from '@/components/EmptyState';
@@ -48,6 +49,7 @@ import {
   type OrganizationEditForm,
 } from '@/lib/api/community-life-api';
 import { uploadDirect } from '@/lib/api/media-api';
+import { membershipChoices, ORGANIZATION_VISIBILITIES } from '@/lib/domain/organization-access';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
@@ -189,6 +191,8 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
 
   const isChanged =
     JSON.stringify(form) !== JSON.stringify(initial) || removed.length > 0 || added.length > 0;
+  const isLive = wire.status === 'Published' || wire.status === 'Active';
+  const isPrivate = isLive && form.visibility === 'Private';
   const stillNeeded = organizationEditMissing(form);
   const valueProblem = stillNeeded.length > 0 ? null : organizationEditProblem(form);
 
@@ -282,6 +286,41 @@ function EditOrganizationForm({ wire }: { wire: OrganizationWire }) {
                 testID="org-edit-category"
               />
             )}
+
+            {isLive ? (
+              <>
+                <SectionLabel className="mt-6">Who can find it</SectionLabel>
+                <View accessibilityRole="radiogroup" className="gap-3">
+                  {ORGANIZATION_VISIBILITIES.map(({ value, label, hint }) => (
+                    <ChoiceCard
+                      key={value}
+                      title={label}
+                      description={hint}
+                      selected={form.visibility === value}
+                      onPress={() => update('visibility', value)}
+                    />
+                  ))}
+                </View>
+                {isPrivate && initial.visibility !== 'Private' ? (
+                  <Text className="text-xs text-content-muted mt-3">
+                    Events you have made public stay public, and they name this organisation.
+                  </Text>
+                ) : null}
+              </>
+            ) : null}
+
+            <SectionLabel className="mt-6">Who can join</SectionLabel>
+            <View accessibilityRole="radiogroup" className="gap-3">
+              {membershipChoices(form.membershipPolicy, isPrivate).map(({ value, label, hint, selected }) => (
+                <ChoiceCard
+                  key={value}
+                  title={label}
+                  description={hint}
+                  selected={selected}
+                  onPress={() => !selected && update('membershipPolicy', value)}
+                />
+              ))}
+            </View>
 
             <SectionLabel className="mt-6">How to reach you</SectionLabel>
             <Input label="Phone (optional)" value={form.phone} onChangeText={(value) => update('phone', value)} keyboardType="phone-pad" className="mb-4" />

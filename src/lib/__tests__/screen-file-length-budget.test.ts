@@ -31,7 +31,7 @@ const BUDGET = 600;
  */
 const OVER_BUDGET: Record<string, number> = {
   'marketplace/create.tsx': 1256,
-  'community-life/org/[id].tsx': 1111,
+  'community-life/org/[id].tsx': 1109,
   'community-life/event/[id].tsx': 1230,
   'post.tsx': 1220,
   'community-life/event/create.tsx': 1120,
@@ -46,7 +46,7 @@ const OVER_BUDGET: Record<string, number> = {
   'community/[slug]/index.tsx': 671,
   'community-life/campaign/[id].tsx': 770,
   'conversation/[id].tsx': 720,
-  'community-life/org/create.tsx': 718,
+  'community-life/org/create.tsx': 690,
   '(tabs)/index.tsx': 664,
   'search.tsx': 708,
   'creator/profile.tsx': 639,
