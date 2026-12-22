@@ -2476,6 +2476,7 @@ function toSeries(wire: SeriesWire) {
     organizerName: wire.organizationName ?? wire.hostName ?? '',
     organizerType: wire.organizationId ? ('Organization' as const) : ('User' as const),
     organizerIsVerified: wire.isOrganizerVerified,
+    organizerUserId: wire.organizerUserId,
     organizationId: wire.organizationId ?? null,
     nextOccurrence: wire.nextOccurrence ? toOccurrence(wire.nextOccurrence) : null,
     occurrenceCount: wire.occurrenceCount,

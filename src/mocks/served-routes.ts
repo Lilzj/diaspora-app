@@ -298,6 +298,7 @@ export const SERVED_ROUTES: readonly (readonly ['get' | 'post' | 'put' | 'patch'
   ['post', '/community-life/organizations/{organizationId}/members'],
   ['delete', '/community-life/organizations/{organizationId}/members/{membershipId}'],
   ['post', '/community-life/organizations/{organizationId}/members/{membershipId}/decision'],
+  ['post', '/community-life/organizations/{organizationId}/members/{membershipId}/restore'],
   ['put', '/community-life/organizations/{organizationId}/members/{membershipId}/role'],
   ['post', '/community-life/organizations/{organizationId}/members/invitations'],
   ['delete', '/community-life/organizations/{organizationId}/members/me'],

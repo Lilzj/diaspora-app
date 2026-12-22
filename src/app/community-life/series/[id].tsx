@@ -31,6 +31,7 @@ import {
   CommunityStatusBadge,
   DetailRow,
   EmptyState,
+  EventOrganiserUnchecked,
   InlineRefusal,
   OccurrenceRow,
   PrimaryButton,
@@ -40,7 +41,7 @@ import {
 } from '@/components/community';
 import { AmountDisplay } from '@/components/financial';
 import { ListState } from '@/components/ListState';
-import { useCancelSeries, useOccurrences, useSeries } from '@/hooks/community-life';
+import { useCancelSeries, useEventOrganiser, useOccurrences, useSeries } from '@/hooks/community-life';
 import { describeSeries } from '@/lib/domain/community-state';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { publishEventSeries } from '@/lib/api/community-life-api';
@@ -108,7 +109,8 @@ export default function SeriesDetailScreen() {
 
   const state = describeSeries(series?.status ?? 'Draft');
   const dates = tab === 'upcoming' ? upcoming : tab === 'past' ? past : cancelled;
-  const canManage = Boolean(series && series.status !== 'Cancelled' && series.status !== 'Completed');
+  const organiser = useEventOrganiser(series);
+  const isRunning = Boolean(series && series.status !== 'Cancelled' && series.status !== 'Completed');
 
   const [isPublishing, setIsPublishing] = useState(false);
 
@@ -233,7 +235,12 @@ export default function SeriesDetailScreen() {
             ) : null}
 
             {/* Organizer controls */}
-            {canManage ? (
+            {isRunning && organiser.isUnanswered ? (
+              <Gutter className="mt-6">
+                <EventOrganiserUnchecked onRetry={organiser.checkAgain} />
+              </Gutter>
+            ) : null}
+            {isRunning && organiser.canManage ? (
               <Gutter className="mt-6">
                 <SecondaryButton
                   label="Edit this series"
@@ -298,10 +305,10 @@ export default function SeriesDetailScreen() {
               {series.title}
             </Text>
 
-            {series.status === 'Draft' ? (
+            {series.status === 'Draft' && organiser.canManage ? (
               <Card variant="inset" className="mt-4">
                 <Text className="text-xs font-bold text-content-strong">
-                  Only you can see this
+                  {series.organizationId ? 'Only your organisation’s organisers can see this' : 'Only you can see this'}
                 </Text>
                 <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
                   Every date is generated and saved, and none of them are discoverable yet.

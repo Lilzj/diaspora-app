@@ -122,6 +122,15 @@ it('does not ask about a community when the member is in none', async () => {
   );
 });
 
+it('acts for the community it is asked for, over the one the member is in', () => {
+  // "Set up a new one", on an automation of another community they run.
+  inCommunity(BELONGS);
+
+  const { result } = renderHook(() => useScopeFor('community', RUNS), { wrapper });
+
+  expect(result.current).toMatchObject({ ownerId: RUNS, communityIds: [RUNS] });
+});
+
 // ── The organisation scope — 12 Sep 2026 ────────────────────────────────────
 //
 // The same defect one layer down, and worse: `useScopeFor('organization')`
@@ -180,6 +189,28 @@ describe('acting for an organisation', () => {
     const { result } = renderHook(() => useScopeFor('organization'), { wrapper });
 
     expect(result.current.ownerId).toBe(ORGANISES);
+  });
+
+  it('is the one it is asked for, over the one the member chose', () => {
+    mockOrganizations = [
+      { organizationId: OTHER_ORGANISATION, name: 'Somebody else’s' },
+      { organizationId: ORGANISES, name: 'Lagos Alumni' },
+    ];
+    useAutomationScopeStore.setState({ organizationId: OTHER_ORGANISATION });
+
+    const { result } = renderHook(() => useScopeFor('organization', ORGANISES), { wrapper });
+
+    expect(result.current).toMatchObject({ ownerId: ORGANISES, ownerLabel: 'Lagos Alumni' });
+  });
+
+  it('never swaps the one it is asked for for another', () => {
+    // Not among the member's own, or not loaded yet. An automation set up from
+    // here would have gone to the first organisation in the list.
+    mockOrganizations = [{ organizationId: OTHER_ORGANISATION, name: 'Somebody else’s' }];
+
+    const { result } = renderHook(() => useScopeFor('organization', ORGANISES), { wrapper });
+
+    expect(result.current).toMatchObject({ ownerId: ORGANISES, ownerLabel: 'Your organization' });
   });
 
   it('leaves the owner empty rather than inventing one', () => {

@@ -176,11 +176,10 @@ describe('list paging', () => {
 
     await automation.listAutomations(guidScope, { tab: 'attention' } as never, null);
 
-    // `ParseStatus` strips underscores, compares case-insensitively and maps
-    // `attention` onto NEEDS_ATTENTION by hand — the server was written to
-    // accept the client's filter words. Translating to a guessed enum name
-    // here would silently empty the tab: a filter that matches nothing looks
-    // exactly like a member with nothing needing attention.
+    // `attention` is the tab's name and not a state. The server answers it with
+    // the ones the platform stopped. Sending the state of that name instead
+    // would silently empty the tab: a filter that matches nothing looks exactly
+    // like a member with nothing needing attention.
     expect(api.history.get[0].params.status).toBe('attention');
   });
 

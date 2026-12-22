@@ -6,6 +6,7 @@ import * as b18 from '@/lib/api/community-programme-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
+import { isUnanswered } from '@/lib/community/capability-check';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import {
   combineOrganizationCapabilities,
@@ -94,6 +95,8 @@ export function useMyOrganizations() {
 export function useOrganizationCapabilities(organizationId: string | undefined): {
   capabilities: OrganizationCapabilities;
   isLoading: boolean;
+  /** The read failed and settled nothing. Every flag is false then, and none of them is a no. */
+  isUnanswered: boolean;
   isSimulated: boolean;
   isEnabled: boolean;
   refetch: () => void;
@@ -115,6 +118,7 @@ export function useOrganizationCapabilities(organizationId: string | undefined):
   return {
     capabilities,
     isLoading: query.isLoading,
+    isUnanswered: isUnanswered(query),
     isSimulated: false,
     isEnabled: true,
     refetch: () => void query.refetch(),

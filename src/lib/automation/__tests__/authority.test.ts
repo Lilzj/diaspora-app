@@ -18,7 +18,7 @@ import {
   type AutomationOwnerKind,
 } from '@/types/automation';
 import { ACTION_CATALOG, actionDefinition } from '../actions';
-import { belongsToAGroup, describeStop, runsUnderYouNote, whyItStopped } from '../authority';
+import { belongsToAGroup, describeStop, nextStep, runsUnderYouNote, whyItStopped } from '../authority';
 
 const GROUPS: AutomationOwnerKind[] = ['community', 'organization', 'platform'];
 const OWN: AutomationOwnerKind[] = ['user', 'creator', 'provider', 'employer', 'landlord', 'seller'];
@@ -203,6 +203,105 @@ describe('beside the button that turns one on', () => {
       );
       expect(sentToOnePerson.map((action) => action.key)).toEqual(['notify.self']);
     }
+  });
+});
+
+describe('the buttons that can work', () => {
+  const NOT_RUNNING = ['DRAFT', 'PAUSED', 'DISABLED', 'NEEDS_ATTENTION'] as const;
+  const MEMBER = answered({ canCreatePersonal: true });
+
+  it.each(NOT_RUNNING)('turns one on when it is %s, and says a group’s will run under them', (status) => {
+    const group = automation('community', null, { status });
+    expect(nextStep(group, COMMUNITY_ADMIN)).toEqual({
+      button: 'turnOn',
+      canTest: true,
+      note: runsUnderYouNote('community', group.actions),
+    });
+    expect(nextStep(automation('user', null, { status }), MEMBER)).toEqual({
+      button: 'turnOn',
+      canTest: true,
+      note: null,
+    });
+  });
+
+  it.each([...GROUPS, ...OWN])('never turns a finished one on, as a %s’s, whoever is reading', (ownerKind) => {
+    for (const access of [COMMUNITY_ADMIN, MEMBER, answered(), noAutomationAccess()]) {
+      for (const reason of [...FINISHED, null]) {
+        const step = nextStep(automation(ownerKind, reason, { status: 'EXPIRED' }), access);
+
+        expect(step.button).not.toBe('turnOn');
+        expect(step.note).toMatch(/^A finished automation cannot be turned on again\. ./);
+      }
+    }
+  });
+
+  it('sets up a new one instead, for whoever may', () => {
+    const instead = {
+      button: 'setUpNew',
+      canTest: true,
+      note: 'A finished automation cannot be turned on again. You can set up a new one.',
+    };
+
+    expect(nextStep(automation('user', FINISHED[0], { status: 'EXPIRED' }), MEMBER)).toEqual(instead);
+    expect(nextStep(automation('community', FINISHED[0], { status: 'EXPIRED' }), COMMUNITY_ADMIN)).toEqual(instead);
+  });
+
+  it('says who can, or that they cannot, to somebody who may not', () => {
+    expect(nextStep(automation('community', FINISHED[0], { status: 'EXPIRED' }), answered())).toEqual({
+      button: null,
+      canTest: false,
+      note: 'A finished automation cannot be turned on again. Somebody with the right role can set up a new one.',
+    });
+    expect(nextStep(automation('creator', FINISHED[0], { status: 'EXPIRED' }), MEMBER)).toEqual({
+      button: null,
+      canTest: false,
+      note: 'A finished automation cannot be turned on again. You do not have permission to set up a new one at the moment.',
+    });
+  });
+
+  it.each(['DRAFT', 'PAUSED'] as const)('says why there is none, to somebody who may not turn on a %s one', (status) => {
+    expect(nextStep(automation('organization', null, { status }), answered({ canCreateForOrganization: true }))).toEqual({
+      button: null,
+      canTest: false,
+      note: 'Your role does not let you turn this on. Somebody with the right role can.',
+    });
+    expect(nextStep(automation('creator', null, { status }), MEMBER)).toEqual({
+      button: null,
+      canTest: false,
+      note: 'You do not have permission to turn this on at the moment.',
+    });
+  });
+
+  it('leaves that to the notice when it was switched off for it, and to nobody for any other reason', () => {
+    const nothing = { button: null, canTest: false, note: null };
+    const newer = 'The person who set this up has left Diaspora.';
+
+    for (const status of ['DISABLED', 'PAUSED'] as const) {
+      expect(nextStep(automation('community', LOST, { status }), answered())).toEqual(nothing);
+      expect(nextStep(automation('creator', LOST, { status }), MEMBER)).toEqual(nothing);
+      expect(nextStep(automation('community', newer, { status }), answered()).note).toMatch(/^Your role /);
+    }
+  });
+
+  it('pauses a running one for whoever can open it, and tests it for whoever may', () => {
+    const running = automation('community', null, { status: 'ACTIVE' });
+
+    expect(nextStep(running, COMMUNITY_ADMIN)).toEqual({ button: 'pause', canTest: true, note: null });
+    expect(nextStep(running, answered())).toEqual({ button: 'pause', canTest: false, note: null });
+  });
+
+  it('keeps every one of them until the server has answered: not knowing is not a no', () => {
+    const unanswered = noAutomationAccess();
+
+    expect(nextStep(automation('community', LOST), unanswered)).toMatchObject({ button: 'turnOn', canTest: true });
+    expect(nextStep(automation('creator', null, { status: 'PAUSED' }), unanswered)).toMatchObject({
+      button: 'turnOn',
+      canTest: true,
+    });
+    expect(nextStep(automation('community', null, { status: 'EXPIRED' }), unanswered)).toMatchObject({
+      button: 'setUpNew',
+      canTest: true,
+    });
   });
 });
 
