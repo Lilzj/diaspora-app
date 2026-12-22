@@ -690,8 +690,7 @@ export function listAutomationsFor(
   );
 
   if (status && status !== 'all') {
-    const wanted = STATUS_TABS[status];
-    if (wanted) items = items.filter((automation) => wanted.includes(automation.status));
+    items = items.filter((automation) => isInTab(automation, status));
   }
 
   if (domain) {
@@ -712,13 +711,19 @@ export function listAutomationsFor(
   );
 }
 
-/** Which definition statuses each Automation Center tab covers. */
-const STATUS_TABS: Record<string, AutomationDefinition['status'][]> = {
-  active: ['ACTIVE'],
-  paused: ['PAUSED', 'DISABLED'],
-  attention: ['NEEDS_ATTENTION', 'EXPIRED'],
-  draft: ['DRAFT'],
-};
+/**
+ * Whether an Automation Center tab holds it, as the server answers it.
+ *
+ * Every tab is one state except "Needs attention", which asks whether the
+ * platform stopped it and nobody has turned it on since. The state cannot say:
+ * the platform leaves the ones it stops DISABLED. The reason can. A finished one
+ * has a reason too, and nothing to put right.
+ */
+function isInTab(automation: AutomationDefinition, tab: string): boolean {
+  return tab === 'attention'
+    ? automation.attentionReason !== null && automation.status !== 'EXPIRED'
+    : automation.status === tab.toUpperCase();
+}
 
 export function findAutomation(id: string): AutomationDefinition | undefined {
   return store.automations.get(id);

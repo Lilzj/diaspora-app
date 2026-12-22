@@ -343,6 +343,53 @@ describe('the error layer wraps rather than replaces', () => {
 
 // ═════════════════════════════════════════════════════════════════════════════
 
+describe('what the platform refuses', () => {
+  /** As the platform answers: its code and its own sentence. */
+  const refused = (status: number, code: string, detail: string) =>
+    toAutomationError(
+      new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+        status,
+        data: { code, detail },
+        statusText: '',
+        headers: {},
+        config: {} as never,
+      }),
+      { mutating: true }
+    );
+
+  it.each([
+    ['automation.scope_forbidden', 'You do not have a role that lets you create automations for this community.'],
+    [
+      'automation.capability_required',
+      "This automation needs the 'automations.community' capability, which you do not currently hold.",
+    ],
+  ])('is about a role and not about the phone, for %s', (code, detail) => {
+    const error = refused(403, code, detail);
+
+    expect(error.kind).toBe('permissionDenied');
+    expect(error.message).toBe('You do not have permission to do this.');
+    expect(error.recoveryHint).not.toMatch(/device|settings/);
+    expect(`${error.message} ${error.recoveryHint}`).not.toMatch(/capability|automations\.[a-z]+/);
+    // The member's to know, so the phone's own test never stands in for it.
+    expect(error.blame).toBe('member');
+  });
+
+  it('says what to do when as many are on as can be', () => {
+    const error = refused(
+      400,
+      'automation.too_many_active',
+      'You already have 20 active automations, which is the most this platform allows. Pause one to switch another on.'
+    );
+
+    expect(error.message).toBe('You have as many automations on as you can have at once.');
+    expect(error.recoveryHint).toBe('Pause one to turn this on.');
+    // Worth pressing again, once one is paused.
+    expect(error.isTerminal).toBe(false);
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+
 describe('§36 · no error carries anything internal', () => {
   it('a constructed error has no correlation id unless one was supplied', () => {
     expect(backendGapError('savedSearches').correlationId).toBeNull();
