@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// The reader's own state on a guide
+// The reader's own state on a guide, and what they are told of the check on it
 //
 // The guide read carries `viewer` (since 4 Nov 2026): whether the signed-in
 // reader saved the guide and how they voted. The save button used to send
@@ -9,7 +9,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { IconName } from '@/components/Icon';
-import type { GuideResponse, GuideViewerResponse } from '@/types/guides';
+import type {
+  GuideResponse,
+  GuideTrustMarkResponse,
+  GuideVerificationState,
+  GuideViewerResponse,
+} from '@/types/guides';
 
 export interface GuideViewerState {
   isSaved: boolean;
@@ -35,4 +40,26 @@ export function saveControlFor(state: GuideViewerState, isPending: boolean): Sav
     return { label: isPending ? 'Removing…' : 'Saved', iconName: 'bookmark', nextSaved: false };
   }
   return { label: isPending ? 'Saving…' : 'Save guide', iconName: 'bookmark-outline', nextSaved: true };
+}
+
+/** `Revoked` is a check that was taken back and one that ran out alike. */
+const TOLD_TO_THE_AUTHOR: Partial<Record<GuideVerificationState, string>> = {
+  Pending: 'Under review',
+  Revoked: 'No longer verified',
+};
+
+/**
+ * How the check on a guide stands, in words, or null when there is nothing to say.
+ *
+ * Every reader is told of a check that stands, by its badge when Trust named one. One that is
+ * open, or was granted and no longer stands, is between the author and the safety team, so only
+ * the author is told. The page drew the server's own word to everybody, "NONE" on a guide nobody
+ * had checked (22 Dec 2026).
+ */
+export function checkWordsFor(
+  mark: Pick<GuideTrustMarkResponse, 'state' | 'badge'>,
+  isAuthor: boolean
+): string | null {
+  if (mark.state === 'Verified') return mark.badge ?? 'Verified';
+  return (isAuthor && TOLD_TO_THE_AUTHOR[mark.state]) || null;
 }

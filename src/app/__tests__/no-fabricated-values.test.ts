@@ -125,16 +125,7 @@ function fabrications(source: string): { line: number; text: string }[] {
  * pattern until it stops matching: the next reader needs to see that this was
  * judged, not that the check quietly got weaker.
  */
-const ALLOWED: { file: string; fragment: string; because: string }[] = [
-  {
-    file: 'guide/[id].tsx',
-    fragment: "guide.trustMark.badge ?? 'Verified'",
-    because:
-      'Only reached inside `guide.trustMark.state === "Verified"`. The server has already ' +
-      'asserted the state; this names the badge for a verification that exists, rather than ' +
-      'inventing one.',
-  },
-];
+const ALLOWED: { file: string; fragment: string; because: string }[] = [];
 
 describe('no screen invents a rating, a score, a coordinate or a trust label', () => {
   const NEWLINE = String.fromCharCode(10);

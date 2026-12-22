@@ -62,7 +62,7 @@ import {
   useSetGuideBookmark,
 } from '@/hooks/guides';
 import { GUIDE_WORDS_PER_MINUTE, guideErrorMessage } from '@/lib/api/guides-api';
-import { saveControlFor, viewerStateOf } from '@/lib/domain/guide-viewer';
+import { checkWordsFor, saveControlFor, viewerStateOf } from '@/lib/domain/guide-viewer';
 import { trustBadgeLabel } from '@/config/badges';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
@@ -373,6 +373,7 @@ export default function GuideReaderScreen() {
 
   /** The signed-in member wrote this guide: they edit and remove it, never vote on or report it. */
   const isAuthor = viewerId !== null && guide.authorId === viewerId;
+  const checkWords = checkWordsFor(guide.trustMark, isAuthor);
 
   const categoryName =
     categories.find((category) => category.key === guide.categoryKey)?.name ?? readableKey(guide.categoryKey);
@@ -672,15 +673,13 @@ export default function GuideReaderScreen() {
                       : `Created: ${dateWords(guide.createdAt)}`}
                   </Text>
                 </View>
-                {/* The `GuideQualityBadge` that stood here rendered a
-                    `qualityLabel` the platform does not have. What it does have is a
-                    verification state, and that is Trust's, not a score. */}
-                <Card padding="none" className="px-2.5 py-1 flex-row items-center gap-1">
-                  {guide.trustMark.state === 'Verified' ? <Icon name="shield-checkmark-outline" size="xs" {...readerTone('success')} /> : null}
-                  <Text className={`text-[11px] font-bold uppercase ${guide.trustMark.state === 'Verified' ? 'text-success-default' : 'text-content-muted'}`}>
-                    {guide.trustMark.state === 'Verified' ? (guide.trustMark.badge ?? 'Verified') : guide.trustMark.state}
-                  </Text>
-                </Card>
+                {/* Trust's verification, not a score: the platform has no quality label for a guide. */}
+                {checkWords ? (
+                  <Card padding="none" className="px-2.5 py-1 flex-row items-center gap-1">
+                    {guide.trustMark.state === 'Verified' ? <Icon name="shield-checkmark-outline" size="xs" {...readerTone('success')} /> : null}
+                    <Text className={`text-[11px] font-bold uppercase ${guide.trustMark.state === 'Verified' ? 'text-success-default' : 'text-content-muted'}`}>{checkWords}</Text>
+                  </Card>
+                ) : null}
               </Card>
 
               {/* Content body — the platform's sections and blocks, each rendered
