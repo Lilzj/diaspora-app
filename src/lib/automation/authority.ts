@@ -6,12 +6,14 @@
 // organisation's runs as whoever last turned it on: their role is checked, and
 // its "Tell me" messages go to them (Lilzj/diaspora-backend#143).
 //
-// Two things follow for the screens, and both are words:
+// Three things follow for the screens:
 //
 //   - turning a group's automation on is taking it on, so whoever is about to
 //     is told first (`runsUnderYouNote`);
 //   - when that person loses the role the server switches it off, and it starts
-//     again when somebody with the role turns it on (`describeStop`).
+//     again when somebody with the role turns it on (`describeStop`);
+//   - whoever does not have the role is not offered a button the server would
+//     refuse them (`nextStep`).
 //
 // Who it runs as *now* is not said anywhere, because the API does not send it.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -64,9 +66,10 @@ export function whyItStopped(
  * who lost the role, or they help run the organisation without managing it.
  *
  * The two questions the server asks when somebody tries: may they own it here,
- * and do they hold every capability its trigger and its actions name. False
- * until the server has answered, because not knowing is no reason to tell an
- * administrator that they cannot.
+ * and do they hold every capability its trigger and its actions name. It asks
+ * the same two before it tests one or saves a new one. False until the server
+ * has answered, because not knowing is no reason to tell an administrator that
+ * they cannot.
  */
 function mayNotTurnOn(
   { scope, trigger, actions }: Pick<AutomationDefinition, 'scope' | 'trigger' | 'actions'>,
@@ -132,4 +135,54 @@ export function runsUnderYouNote(
   return `If you turn this on, it will run under you. Your role is checked each time it runs${
     tellsYou ? ', and its “Tell me” messages come to you' : ''
   }.`;
+}
+
+/** What the bar at the bottom of an automation's screen offers this reader. */
+export interface NextStep {
+  /** Its main button. Null where the server would refuse every one of them. */
+  button: 'pause' | 'turnOn' | 'setUpNew' | null;
+  /** Whether "Test" is there beside it. */
+  canTest: boolean;
+  /** The line above them. Null where the buttons, or `describeStop`, say all there is. */
+  note: string | null;
+}
+
+/**
+ * The buttons that can work, for this automation and this reader.
+ *
+ * "Turn on" was there for everything that was not running (22 Dec 2026). The
+ * server refuses it for a finished one whoever asks. It cannot copy one, and no
+ * screen here changes one, so what is left is to set up a new one. It refuses
+ * "Turn on" and "Test" to somebody without the role.
+ *
+ * Anybody who can open the screen may pause it: the server asks no more of them.
+ */
+export function nextStep(automation: AutomationDefinition, access: AutomationAccess): NextStep {
+  const { ownerKind } = automation.scope;
+  const mayNot = mayNotTurnOn(automation, access);
+
+  if (automation.status === 'ACTIVE') return { button: 'pause', canTest: !mayNot, note: null };
+
+  if (automation.status === 'EXPIRED') {
+    const instead = !mayNot
+      ? 'You can set up a new one.'
+      : belongsToAGroup(ownerKind)
+        ? 'Somebody with the right role can set up a new one.'
+        : 'You do not have permission to set up a new one at the moment.';
+
+    return {
+      button: mayNot ? null : 'setUpNew',
+      canTest: !mayNot,
+      note: `A finished automation cannot be turned on again. ${instead}`,
+    };
+  }
+
+  if (!mayNot) return { button: 'turnOn', canTest: true, note: runsUnderYouNote(ownerKind, automation.actions) };
+
+  const why = belongsToAGroup(ownerKind)
+    ? 'Your role does not let you turn this on. Somebody with the right role can.'
+    : 'You do not have permission to turn this on at the moment.';
+
+  // Switched off for this very reason: the notice has already said who can turn it on, and when.
+  return { button: null, canTest: false, note: lostPermission(automation) ? null : why };
 }

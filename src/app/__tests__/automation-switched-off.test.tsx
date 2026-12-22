@@ -9,6 +9,9 @@
  * what it does to a group's automation: from then on it runs under whoever
  * pressed it (Lilzj/diaspora-backend#143).
  *
+ * It also offered "Turn on" where the platform refuses it every time: on a
+ * finished automation, and to somebody whose role does not allow it.
+ *
  * The words are pinned in `lib/automation/__tests__/authority.test.ts`. This is
  * where they are drawn: the real screens and hooks, on the real API client.
  */
@@ -33,9 +36,15 @@ import AutomationDetailScreen from '../automation/[id]';
 import AutomationBuilderScreen from '../automation/create';
 
 let mockParams: Record<string, string> = {};
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
   useLocalSearchParams: () => mockParams,
+  router: {
+    push: (...args: unknown[]) => mockPush(...args),
+    replace: (...args: unknown[]) => mockReplace(...args),
+  },
 }));
 
 const METRICS = {
@@ -51,6 +60,7 @@ const MEMBER_ID = '01a05770-33f2-7600-8000-0000000000f1';
 const AUTOMATION_ID = '01a05770-33f2-7600-8000-0000000000a1';
 const DETAIL_URL = `/automations/${AUTOMATION_ID}`;
 const CAPABILITIES_URL = '/automations/capabilities';
+const OTHER_COMMUNITY = '01a05770-33f2-7600-8000-0000000000c2';
 
 const LOST = 'Whoever turned this on no longer has permission to run it.';
 const FINISHED = 'This automation reached the end date you set.';
@@ -58,6 +68,10 @@ const SWITCHED_OFF = 'This automation was switched off';
 const UNDER_YOU = 'If you turn this on, it will run under you. Your role is checked each time it runs.';
 const UNDER_YOU_AND_TOLD =
   'If you turn this on, it will run under you. Your role is checked each time it runs, and its “Tell me” messages come to you.';
+
+const TURN_ON = 'Turn this automation on';
+const TEST = 'Test this automation';
+const NOT_YOUR_ROLE = 'Your role does not let you turn this on. Somebody with the right role can.';
 
 const answered = (granted: Partial<AutomationAccess>): AutomationAccess => ({
   ...noAutomationAccess(),
@@ -111,6 +125,8 @@ let mock: MockAdapter;
 let client: QueryClient;
 
 beforeEach(() => {
+  mockPush.mockClear();
+  mockReplace.mockClear();
   mock = new MockAdapter(apiClient);
   client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: 0 } } });
   mock.onGet('/automations/runs').reply(200, { data: { items: [], nextCursor: null, totalCount: 0 } });
@@ -147,14 +163,17 @@ function renderScreen(node: React.ReactElement) {
   );
 }
 
-async function open(automation: AutomationDefinition, access: AutomationAccess) {
+/** `access` is null where the server does not say. */
+async function open(automation: AutomationDefinition, access: AutomationAccess | null) {
   mock.onGet(DETAIL_URL).reply(200, { data: automation });
-  mock.onGet(CAPABILITIES_URL).reply(200, { data: access });
+  if (access) mock.onGet(CAPABILITIES_URL).reply(200, { data: access });
+  else mock.onGet(CAPABILITIES_URL).reply(503);
   renderScreen(<AutomationDetailScreen />);
-  await screen.findByRole('button', { name: /^(Turn this automation on|Pause this automation)$/ });
+  await screen.findByRole('button', { name: 'Delete this automation' });
 }
 
-const turnOn = () => screen.getByRole('button', { name: 'Turn this automation on' });
+const button = (name: string) => screen.queryByRole('button', { name });
+const turnOn = () => screen.getByRole('button', { name: TURN_ON });
 
 /** What this screen said for every reason, and nothing it says now. */
 function expectNoConnectionAdvice() {
@@ -221,6 +240,63 @@ describe('an automation the platform switched off', () => {
   });
 });
 
+describe('a button the platform would refuse', () => {
+  it('is not there on a finished one, which opens the builder on the same template instead', async () => {
+    const finished = { status: 'EXPIRED', attentionReason: FINISHED, templateId: 'event-reminder' } as const;
+    await open(saved('user', finished), MEMBER);
+
+    expect(button(TURN_ON)).toBeNull();
+    expect(screen.getByText('A finished automation cannot be turned on again. You can set up a new one.')).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Set up a new one' }));
+    expect(mockPush).toHaveBeenCalledWith('/automation/create?scope=user&template=event-reminder');
+  });
+
+  it('names the group a finished one belongs to, which need not be the one the app is showing', async () => {
+    const other = saved('community', { status: 'EXPIRED', attentionReason: FINISHED });
+    await open({ ...other, scope: { ...other.scope, ownerId: OTHER_COMMUNITY } }, COMMUNITY_ADMIN);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Set up a new one' }));
+    expect(mockPush).toHaveBeenCalledWith(`/automation/create?scope=community&group=${OTHER_COMMUNITY}`);
+  });
+
+  it('is not there for somebody whose role does not let them, and says who can', async () => {
+    await open(saved('community', { status: 'PAUSED', attentionReason: null }), answered({}));
+
+    expect(await screen.findByText(NOT_YOUR_ROLE)).toBeTruthy();
+    expect(button(TURN_ON)).toBeNull();
+    expect(button(TEST)).toBeNull();
+    expect(screen.queryByText(/run under you/)).toBeNull();
+  });
+
+  it('is not explained twice when that is why it was switched off', async () => {
+    await open(saved('community'), answered({}));
+
+    await waitFor(() => expect(button(TURN_ON)).toBeNull());
+    expect(screen.getByText(/Somebody with the right role can turn it on again/)).toBeTruthy();
+    expect(screen.queryByText(NOT_YOUR_ROLE)).toBeNull();
+  });
+
+  it('is still there while the platform has not said', async () => {
+    await open(saved('community', { status: 'PAUSED', attentionReason: null }), null);
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+
+    expect(mock.history.get.some((request) => request.url === CAPABILITIES_URL)).toBe(true);
+    expect(button(TURN_ON)).toBeTruthy();
+    expect(button(TEST)).toBeTruthy();
+  });
+
+  it('says why a test was refused, when the button was still there', async () => {
+    const detail = 'You may not act for that community.';
+    await open(saved('community', { status: 'PAUSED', attentionReason: null }), null);
+    mock.onPost('/automations/simulate').reply(403, { code: 'automation.scope_forbidden', title: 'Forbidden', detail });
+
+    fireEvent.press(screen.getByRole('button', { name: TEST }));
+
+    expect(await screen.findByText(detail)).toBeTruthy();
+  });
+});
+
 describe('the button that turns a group’s automation on', () => {
   it.each(['PAUSED', 'DRAFT', 'DISABLED'] as const)('says it will run under you, when it is %s', async (status) => {
     await open(saved('community', { status, attentionReason: status === 'DISABLED' ? LOST : null }), COMMUNITY_ADMIN);
@@ -274,6 +350,19 @@ describe('the builder, which turns one on as it saves', () => {
     await waitFor(() => expect(mock.history.get.some((request) => request.url === CAPABILITIES_URL)).toBe(true));
     expect(await screen.findByRole('button', { name: 'Save as a draft' })).toBeTruthy();
     expect(screen.queryByText(/run under you/)).toBeNull();
+  });
+
+  it('saves it for the community the way in names, not the one the app is showing', async () => {
+    const made = saved('community', { id: 'made', status: 'ACTIVE', attentionReason: null });
+    mock.onPost('/automations').reply(200, { data: made });
+    mock.onPatch('/automations/made/status').reply(200, { data: { automation: made, cancelledRuns: 0 } });
+    build({ template: 'welcome-new-members', scope: 'community', group: OTHER_COMMUNITY }, COMMUNITY_ADMIN);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Save and turn on' }));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/automation/made'));
+    const sent = mock.history.post.find((request) => request.url === '/automations');
+    expect(JSON.parse(sent?.data).scope).toMatchObject({ ownerKind: 'community', ownerId: OTHER_COMMUNITY });
   });
 
   it('says nothing for a member’s own', async () => {

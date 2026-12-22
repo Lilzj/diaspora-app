@@ -52,7 +52,7 @@ import {
   SimulationResult,
 } from '@/components/automation';
 import { anyReachesOtherPeople } from '@/lib/automation/actions';
-import { describeStop, runsUnderYouNote } from '@/lib/automation/authority';
+import { belongsToAGroup, describeStop, nextStep } from '@/lib/automation/authority';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { AutomationError } from '@/lib/automation/errors';
@@ -169,8 +169,16 @@ export default function AutomationDetailScreen() {
 
   const handleTest = useCallback(async () => {
     if (!draft) return;
-    const result = await simulator.mutateAsync(draft);
-    setSimulation(result);
+    setActionError(null);
+
+    try {
+      setSimulation(await simulator.mutateAsync(draft));
+    } catch (cause) {
+      // Refused, as the builder shows it. It was thrown away here, and the
+      // button did nothing.
+      setSimulation(null);
+      setActionError(cause instanceof AutomationError ? cause : null);
+    }
   }, [draft, simulator]);
 
   if (isLoading) {
@@ -212,10 +220,6 @@ export default function AutomationDetailScreen() {
       </SafeAreaView>
     );
   }
-
-  // Said beside "Turn on", before it is pressed.
-  const underYou =
-    automation.status === 'ACTIVE' ? null : runsUnderYouNote(automation.scope.ownerKind, automation.actions);
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
@@ -370,48 +374,103 @@ export default function AutomationDetailScreen() {
         </View>
       </ScrollEndScrollView>
 
-      <Gutter
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderTopColor: tokens.color.surface.border,
-        }}
-        className="border-t pt-3 pb-6"
-      >
-        {underYou ? <Text className="text-xs text-content-secondary leading-relaxed mb-3">{underYou}</Text> : null}
+      <ActionBar
+        automation={automation}
+        isTesting={simulator.isPending}
+        isChanging={mutations.setStatus.isPending}
+        onTest={handleTest}
+        onPause={handlePause}
+        onTurnOn={handleResume}
+      />
+    </SafeAreaView>
+  );
+}
 
-        <View className="flex-row">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Test this automation"
-            accessibilityHint="Shows what would happen. Nothing is actually sent."
-            onPress={handleTest}
-            disabled={simulator.isPending}
-            style={{ borderColor: tokens.color.surface.border }}
-            className="rounded-2xl border px-4 py-3.5 mr-2 flex-row items-center"
-          >
-            {simulator.isPending ? (
-              <ActivityIndicator size="small" color={tokens.color.text.primary} />
-            ) : (
-              <Icon name="flask-outline" size="xs" tone="primary" />
-            )}
-            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
-              Test
-            </Text>
-          </Pressable>
+/** The builder, for the same owner, and with the same template where it came from one. */
+function openBuilder({ scope, templateId }: AutomationDefinition) {
+  const group = belongsToAGroup(scope.ownerKind) ? `&group=${encodeURIComponent(scope.ownerId)}` : '';
+  const template = templateId ? `&template=${encodeURIComponent(templateId)}` : '';
+  router.push(`/automation/create?scope=${scope.ownerKind}${group}${template}` as never);
+}
+
+const MAIN_BUTTONS = {
+  pause: { label: 'Pause', accessibilityLabel: 'Pause this automation', variant: 'outline' },
+  turnOn: { label: 'Turn on', accessibilityLabel: 'Turn this automation on', variant: 'primary' },
+  setUpNew: { label: 'Set up a new one', variant: 'primary' },
+} as const;
+
+/**
+ * The bar at the bottom: "Test", and the one thing there is to do next.
+ *
+ * Its own component for the same reason as the notice below: what the reader
+ * may do is asked for the automation's own scope, which has to load first.
+ */
+function ActionBar({
+  automation,
+  isTesting,
+  isChanging,
+  onTest,
+  onPause,
+  onTurnOn,
+}: {
+  automation: AutomationDefinition;
+  isTesting: boolean;
+  isChanging: boolean;
+  onTest: () => void;
+  onPause: () => void;
+  onTurnOn: () => void;
+}) {
+  const { tokens } = useTheme();
+  const { access } = useAutomationAccess(automation.scope);
+  const { button, canTest, note } = nextStep(automation, access);
+  if (!button && !note) return null;
+
+  const press = { pause: onPause, turnOn: onTurnOn, setUpNew: () => openBuilder(automation) };
+
+  return (
+    <Gutter
+      style={{
+        backgroundColor: tokens.color.surface.card,
+        borderTopColor: tokens.color.surface.border,
+      }}
+      className="border-t pt-3 pb-6"
+    >
+      {note ? <Text className="text-xs text-content-secondary leading-relaxed">{note}</Text> : null}
+
+      {button ? (
+        <View className={`flex-row ${note ? 'mt-3' : ''}`}>
+          {canTest ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Test this automation"
+              accessibilityHint="Shows what would happen. Nothing is actually sent."
+              onPress={onTest}
+              disabled={isTesting}
+              style={{ borderColor: tokens.color.surface.border }}
+              className="rounded-2xl border px-4 py-3.5 mr-2 flex-row items-center"
+            >
+              {isTesting ? (
+                <ActivityIndicator size="small" color={tokens.color.text.primary} />
+              ) : (
+                <Icon name="flask-outline" size="xs" tone="primary" />
+              )}
+              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
+                Test
+              </Text>
+            </Pressable>
+          ) : null}
 
           <Button
-            label={automation.status === 'ACTIVE' ? 'Pause' : 'Turn on'}
-            accessibilityLabel={automation.status === 'ACTIVE' ? 'Pause this automation' : 'Turn this automation on'}
-            accessibilityHint={underYou ?? undefined}
-            variant={automation.status === 'ACTIVE' ? 'outline' : 'primary'}
-            isLoading={mutations.setStatus.isPending}
-            onPress={automation.status === 'ACTIVE' ? handlePause : handleResume}
+            {...MAIN_BUTTONS[button]}
+            accessibilityHint={note ?? undefined}
+            isLoading={isChanging}
+            onPress={press[button]}
             fullWidth={false}
             className="flex-1"
           />
         </View>
-      </Gutter>
-    </SafeAreaView>
+      ) : null}
+    </Gutter>
   );
 }
 

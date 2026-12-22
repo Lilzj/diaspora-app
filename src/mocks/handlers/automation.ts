@@ -82,7 +82,7 @@ function ok(data: unknown): Reply {
  *
  * Not `{ data: [...], meta: { nextCursor } }`. See property 4 in the header.
  */
-function okPage(items: unknown[], nextCursor: string | null, totalCount: number): Reply {
+function okPage(items: unknown[], nextCursor: string | null, totalCount: number | null): Reply {
   return ok({ items, nextCursor, hasMore: nextCursor !== null, totalCount });
 }
 
@@ -517,6 +517,15 @@ export function setupAutomationMocks(mock: MockAdapter): void {
       );
     }
 
+    // And nobody can turn a finished one on again.
+    if (automationId && findAutomation(automationId)?.status === 'EXPIRED' && status !== 'DISABLED') {
+      return problem(
+        409,
+        'automation.invalid_status_transition',
+        `An automation that is expired cannot be moved to ${(status ?? '').toLowerCase()}.`
+      );
+    }
+
     const result = automationId
       ? setStatusSimulated(automationId, status as never)
       : undefined;
@@ -545,9 +554,8 @@ export function setupAutomationMocks(mock: MockAdapter): void {
 
     const items = listAutomationsFor(
       query.ownerKind ?? 'user',
-      // The tab vocabulary, normalised the way `ParseStatus` normalises it:
-      // underscores stripped, case-insensitive, `attention` → NEEDS_ATTENTION.
-      normaliseStatus(query.status ?? null),
+      // The tab, by the name the client gives it.
+      query.status ?? null,
       query.domain ?? null,
       query.search ?? null
     );
@@ -557,7 +565,8 @@ export function setupAutomationMocks(mock: MockAdapter): void {
     const page = items.slice(offset, offset + limit);
     const nextCursor = offset + limit < items.length ? String(offset + limit) : null;
 
-    return okPage(page, nextCursor, items.length);
+    // The server does not count them.
+    return okPage(page, nextCursor, null);
   });
 
   mock.onPost(new RegExp(`${ROOT}$`)).reply((config) => {
@@ -646,12 +655,4 @@ function safeParse(value: string): Record<string, unknown> {
   } catch {
     return {};
   }
-}
-
-/** `ParseStatus`, reproduced: underscores stripped, `attention` mapped by hand. */
-function normaliseStatus(value: string | null): string | null {
-  if (!value || value.toLowerCase() === 'all') return null;
-
-  const normalised = value.replace(/_/g, '').toLowerCase();
-  return normalised === 'attention' ? 'NEEDS_ATTENTION' : value.toUpperCase();
 }

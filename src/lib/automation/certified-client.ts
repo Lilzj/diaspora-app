@@ -305,12 +305,11 @@ export async function listAutomations(
       params: {
         ownerKind: scope.ownerKind,
         ownerId: bindableOwnerId(scope.ownerId),
-        // The tab vocabulary is sent unchanged and that is deliberate.
-        // `ListAutomationsQueryHandler.ParseStatus` strips underscores and
-        // compares case-insensitively, and maps the client's `attention` tab
-        // onto `NEEDS_ATTENTION` by name — the server was written to accept the
-        // client's filter words. Upper-casing here would still work; mapping
-        // `attention` to a guessed enum name would silently empty the tab.
+        // The tab's own word is sent, and that is deliberate: the server was
+        // written to accept them. `attention` is not one of its states. It asks
+        // for the ones the platform stopped that nobody has turned on since,
+        // which it leaves DISABLED. Asking for NEEDS_ATTENTION instead would
+        // empty the tab, because nothing is ever in that state.
         status: filters.tab === 'all' ? undefined : filters.tab,
         domain: filters.domain ?? undefined,
         communityId: filters.communityId ?? undefined,
