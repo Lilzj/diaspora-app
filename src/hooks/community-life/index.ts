@@ -63,6 +63,7 @@ export * from './events';
 export * from './attendance';
 export * from './organizations';
 export * from './organization-roster';
+export * from './organization-ownership';
 export * from './memberships';
 export * from './series';
 export * from './campaigns';

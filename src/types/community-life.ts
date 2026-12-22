@@ -588,6 +588,31 @@ export interface OrganizationMembershipWire {
 }
 
 /**
+ * An owner's offer to hand an organisation to one of its members, as the platform sends it to the
+ * owners and to the member who was asked. Everybody else is told that there is none.
+ */
+export interface OwnershipOfferWire {
+  offerId: string;
+  organizationId: string;
+  /** Whoever was asked may not be able to open the organisation's page, so its name comes with it. */
+  organizationName: string;
+  /** `Offered` while it can be answered. One that was accepted or taken back is not sent. */
+  status: 'Offered' | 'Declined' | 'Expired';
+  /** Whether the reader is the member who was asked. */
+  isForYou: boolean;
+  offeredByName?: string | null;
+  offeredToName?: string | null;
+  /** What the owner wrote to them. */
+  message?: string | null;
+  /** Why they said no, if they said. */
+  declineReason?: string | null;
+  offeredAt: string;
+  expiresAt: string;
+  /** When they said no. */
+  answeredAt?: string | null;
+}
+
+/**
  * The development fixtures' organisation, and nothing the server sends: no
  * organisation route has an `id`, a `category`, a `logo` address or a follower
  * count. The browse mock turns each fixture into the row the route does send

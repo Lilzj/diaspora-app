@@ -1,6 +1,9 @@
 // Community Life hooks: what more than one file in this directory needs. ./index.ts does not
 // re-export it, so nothing here is part of the module's public surface unless index.ts names it.
 
+import type { QueryClient } from '@tanstack/react-query';
+import { communityLifeKeys } from '@/lib/api/community-life-api';
+import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import type { CommunityPage } from '@/types/community-advanced';
 
@@ -23,6 +26,23 @@ export const LIVE_STALE_MS = 0;
 export const readOptions = { retry: shouldRetryQuery, staleTime: 30_000 } as const;
 
 export const mutationOptions = { retry: 0 } as const;
+
+/**
+ * A decision about a person is made now or not at all.
+ *
+ * The default holds a write made with no connection and sends it when there is one. By then
+ * somebody else may have answered, and whoever pressed the button has moved on.
+ */
+export const decideNow = { ...mutationOptions, networkMode: 'always' } as const;
+
+/** Reads again whatever says who may do what in an organisation, after somebody's role has changed. */
+export function readRolesAgain(queryClient: QueryClient, organizationId = '') {
+  void queryClient.invalidateQueries({ queryKey: communityLifeKeys.organizationMemberships(organizationId) });
+  void queryClient.invalidateQueries({ queryKey: communityLifeKeys.myOrganizationMembership(organizationId) });
+  // The programme's screens ask the server what the caller may do, and it answers from this role.
+  void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.capabilities(organizationId) });
+  void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myOrganizations() });
+}
 
 /**
  * How often a live figure is re-read where no realtime channel exists.

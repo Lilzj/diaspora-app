@@ -90,6 +90,7 @@ import type {
   OrganizationMembershipStatus,
   OrganizationMembershipWire,
   OrganizationSearchCard,
+  OwnershipOfferWire,
   RsvpRecord,
 } from '@/types/community-life';
 import { readPage } from '@/lib/transport/platform-envelope';
@@ -160,6 +161,8 @@ export const communityLifeKeys = {
       status,
       minimumRole ?? 'any role',
     ] as const,
+  ownershipOffer: (organizationId: string) =>
+    ['community-life', 'organizations', organizationId, 'ownership-offer'] as const,
 
   calendar: (cityName?: string, communityScope?: string) =>
     ['community-life', 'calendar', cityName ?? 'all', communityScope ?? 'all'] as const,
@@ -1193,8 +1196,60 @@ export async function decideOrganizationMembership(params: {
 }
 
 /**
+ * The last offer to hand an organisation over, for its owners and the member who was asked. Null
+ * for everybody else, and once there is nothing left to say about one.
+ */
+export async function fetchOwnershipOffer(organizationId: string): Promise<OwnershipOfferWire | null> {
+  const offer = await read<OwnershipOfferWire | null | undefined>(
+    `/organizations/${encodeURIComponent(organizationId)}/ownership-offers/latest`
+  );
+  return offer ?? null;
+}
+
+/** An owner asks a member to take the organisation over. Refused while somebody else is being asked. */
+export async function offerOwnership(params: {
+  organizationId: string;
+  membershipId: string;
+  message?: string;
+}): Promise<OwnershipOfferWire> {
+  return write<OwnershipOfferWire>(
+    'post',
+    `/organizations/${encodeURIComponent(params.organizationId)}/ownership-offers`,
+    { membershipId: params.membershipId, message: params.message?.trim() || undefined }
+  );
+}
+
+/** An owner takes an offer back before it is answered. Nobody is told. */
+export async function withdrawOwnershipOffer(params: {
+  organizationId: string;
+  offerId: string;
+}): Promise<void> {
+  await write<null>(
+    'delete',
+    `/organizations/${encodeURIComponent(params.organizationId)}/ownership-offers/${encodeURIComponent(params.offerId)}`
+  );
+}
+
+/**
+ * Whoever was asked says yes or no. With a yes they own the organisation, and whoever asked them is
+ * an administrator. With a no nothing changes, and the owners can read the reason.
+ */
+export async function answerOwnershipOffer(params: {
+  organizationId: string;
+  offerId: string;
+  accept: boolean;
+  reason?: string;
+}): Promise<void> {
+  const offer = `/organizations/${encodeURIComponent(params.organizationId)}/ownership-offers/${encodeURIComponent(params.offerId)}`;
+
+  if (params.accept) await write<null>('post', `${offer}/accept`);
+  else await write<null>('post', `${offer}/decline`, { reason: params.reason?.trim() || undefined });
+}
+
+/**
  * Gives a member another role. Nobody can grant a role above their own or change somebody who
- * outranks them, and an organisation always keeps one owner.
+ * outranks them, and an organisation always keeps one owner. Nor can anybody be made an owner:
+ * `offerOwnership` asks them.
  */
 export async function changeOrganizationMembershipRole(params: {
   organizationId: string;

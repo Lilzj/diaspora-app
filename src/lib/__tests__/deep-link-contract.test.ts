@@ -27,6 +27,12 @@
 
 import { KNOWN_PREFIXES, isResolvableRoute, openRouteTarget } from '../platform/notification-routes';
 
+// `require`, typed by hand: this project has no @types/node.
+/* eslint-disable @typescript-eslint/no-require-imports */
+const fs = require('fs') as { existsSync(path: string): boolean };
+const path = require('path') as { join(...segments: string[]): string };
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 /**
  * The agreed contract, as a literal.
  *
@@ -88,6 +94,18 @@ describe('the prefixes that used to be unopenable', () => {
     ['/search', 'saved-search results'],
   ])('resolves %s (%s)', (route) => {
     expect(isResolvableRoute(route)).toBe(true);
+  });
+});
+
+// Since 22 Dec 2026. The prefix lets either through whether or not there is a screen, so that is
+// checked as well.
+describe('what an organisation’s notices open', () => {
+  it.each([
+    ['/community-life/org/members/1', 'members/[id].tsx', 'somebody asks to join'],
+    ['/community-life/org/ownership/1', 'ownership/[id].tsx', 'a member is asked to take it over, or declines'],
+  ])('opens a screen at %s (%s: %s)', (route, screen) => {
+    expect(isResolvableRoute(route)).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), 'src/app/community-life/org', screen))).toBe(true);
   });
 });
 

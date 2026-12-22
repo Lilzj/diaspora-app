@@ -33,12 +33,14 @@ import {
   useChangeMyOrganizationMembership,
   useMembershipProgramme,
   useMyOrganizationMembership,
+  useOwnershipOffer,
   type OwnMembershipAct,
 } from '@/hooks/community-life';
 import { refusalReason } from '@/lib/api/community-life-api';
 import { asOrganizationRole } from '@/lib/domain/organization-roles';
 import { useNotification } from '@/providers/notification-provider';
 import type { OrganizationMembershipWire, OrganizationWire } from '@/types/community-life';
+import { readableDate } from './CommunityCards';
 
 /** What the organisation's own answer says of the reader. */
 export type ViewerStanding = Pick<OrganizationWire, 'viewerMembershipStatus' | 'viewerMembershipRole'>;
@@ -47,7 +49,7 @@ interface OrganizationMembershipCardProps {
   org: OrganizationWire;
   /** The reader joined, left or answered. Resolves once the page has read the organisation again. */
   onChanged: (standing: ViewerStanding) => Promise<void>;
-  /** Opens the screen an owner hands the organisation over on. */
+  /** Opens the screen an owner hands the organisation over on, and whoever they asked answers on. */
   onHandOver: () => void;
 }
 
@@ -103,6 +105,9 @@ export function OrganizationMembershipCard({ org, onChanged, onHandOver }: Organ
   // Somebody approved since the organisation was read is a member too, and only their own list says so.
   const isMember = isListedMember || own.membership?.status === 'Active';
   const role = isListedMember ? org.viewerMembershipRole : own.membership?.role;
+  // The notice about an offer can be missed, and the offer runs out. An owner reads theirs on its own
+  // screen, so nothing is asked here for them.
+  const { offer } = useOwnershipOffer(org.organizationId, isMember && role !== 'Owner');
   const change = useChangeMyOrganizationMembership(org.organizationId);
   const isBusy = (act: OwnMembershipAct['act']) => change.isPending && change.variables.act === act;
 
@@ -236,12 +241,29 @@ export function OrganizationMembershipCard({ org, onChanged, onHandOver }: Organ
   }
 
   if (isMember) {
+    const leaveButton = (
+      <Button label="Leave" variant="outline" isLoading={isBusy('leave')} onPress={leave} className="mt-4" />
+    );
+
+    if (offer?.isForYou) {
+      return frame(
+        {
+          heading: 'You are asked to take it over',
+          body: `${offer.offeredByName?.trim() || 'The owner'} would like you to own this organisation. You can answer until ${readableDate(offer.expiresAt)}.`,
+        },
+        <>
+          <Button label="See the offer" variant="outline" onPress={onHandOver} className="mt-4" />
+          {leaveButton}
+        </>
+      );
+    }
+
     return frame(
       {
         heading: 'You are a member',
         body: 'You see this organisation’s announcements and members-only events.',
       },
-      <Button label="Leave" variant="outline" isLoading={isBusy('leave')} onPress={leave} className="mt-4" />
+      leaveButton
     );
   }
 
