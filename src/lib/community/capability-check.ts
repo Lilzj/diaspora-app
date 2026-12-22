@@ -44,6 +44,11 @@ function failureOf(error: unknown): CapabilityCheck {
   return 'error';
 }
 
+/** Whether a read failed and settled nothing. A refusal is an answer, and so is "not there". */
+export function isUnanswered(read: Pick<CapabilityRead, 'data' | 'isError' | 'error'>): boolean {
+  return read.data === undefined && read.isError && failureOf(read.error) === 'error';
+}
+
 /**
  * Whether the member's capabilities in a community are known yet.
  *

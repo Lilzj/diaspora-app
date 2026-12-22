@@ -39,6 +39,7 @@ import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Gutter } from '@/components/layout/gutter';
+import { useEventOrganiser } from '@/hooks/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { toLocalFile } from '@/hooks/media';
 import {
@@ -55,7 +56,6 @@ import { uploadDirect } from '@/lib/api/media-api';
 import { photoUriOf } from '@/lib/platform/media-url';
 import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
-import { useAuthStore } from '@/store/auth';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { fixedColours, palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
@@ -69,7 +69,6 @@ const LOCKED_STATUSES: Record<string, string> = {
 
 export default function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const viewerId = useAuthStore((state) => state.user?.userId ?? null);
 
   // Its own key, never shared with a list: an edit must start from what the
   // server holds now, not from a card fetched minutes ago.
@@ -80,8 +79,9 @@ export default function EditEventScreen() {
     staleTime: 0,
     gcTime: 0,
   });
+  const organiser = useEventOrganiser(query.data);
 
-  if (query.isLoading) {
+  if (query.isLoading || organiser.isLoading) {
     return (
       <Frame>
         <View className="flex-1 items-center justify-center">
@@ -109,10 +109,24 @@ export default function EditEventScreen() {
     );
   }
 
-  // The same comparison the event page uses for `isOrganiser`. The route checks
-  // again on save, so this only decides whether to offer the form.
-  const isOrganiser = viewerId != null && wire.organizerUserId != null && wire.organizerUserId === viewerId;
-  if (!isOrganiser) {
+  if (organiser.isUnanswered) {
+    return (
+      <Frame>
+        <EmptyState
+          layout="screen"
+          alert
+          icon="cloud-offline-outline"
+          title="We could not check whether you can edit this event"
+          message="Check your connection and try again."
+          actions={[{ label: 'Try again', onPress: organiser.checkAgain }]}
+        />
+      </Frame>
+    );
+  }
+
+  // The rule the event page draws its controls by. The route checks again on
+  // save, so this only decides whether to offer the form.
+  if (!organiser.canManage) {
     return (
       <Frame>
         <EmptyState

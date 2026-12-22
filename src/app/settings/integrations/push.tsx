@@ -136,7 +136,7 @@ export default function PushIntegrationScreen() {
         {/* ── What you hear about — B13, not duplicated here ─────────────── */}
         <Heading
           title="What you hear about"
-          subtitle="Categories, quiet hours and digests are managed in one place for every channel."
+          subtitle="Categories and quiet hours are managed in one place for every channel."
         />
 
         <Button

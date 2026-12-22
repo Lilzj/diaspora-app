@@ -194,7 +194,7 @@ describe('a request to join', () => {
 
     expect(await screen.findByText('An administrator will decide.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ask to join' })).toBeNull();
-    expect(screen.getByText('An administrator is deciding. You will hear if they let you in.')).toBeTruthy();
+    expect(screen.getByText('An administrator is deciding. You will get a notice either way.')).toBeTruthy();
   });
 });
 

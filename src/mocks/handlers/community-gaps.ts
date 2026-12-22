@@ -727,6 +727,7 @@ export function setupCommunityGapMocks(mock: MockAdapter): () => void {
         : 'You',
       organizerType: organizationId ? 'Organization' : 'User',
       organizerIsVerified: Boolean(organizationId),
+      organizerUserId: ME,
       organizationId: organizationId ?? null,
       nextOccurrence: null,
       occurrenceCount: 0,

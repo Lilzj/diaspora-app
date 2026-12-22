@@ -1182,11 +1182,13 @@ export async function decideOrganizationMembership(params: {
   membershipId: string;
   approve: boolean;
   reason?: string;
+  /** Sends the reason to the person who asked. Only where whoever wrote it was told that it would be. */
+  shareReason?: boolean;
 }): Promise<OrganizationMembershipWire> {
   return write<OrganizationMembershipWire>(
     'post',
     `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/decision`,
-    { approve: params.approve, reason: params.reason?.trim() || undefined }
+    { approve: params.approve, reason: params.reason?.trim() || undefined, shareReason: params.shareReason }
   );
 }
 
