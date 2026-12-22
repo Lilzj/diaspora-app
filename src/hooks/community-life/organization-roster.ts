@@ -135,7 +135,7 @@ export function useDecideJoinRequest(organizationId: string | undefined) {
 
   return useMutation({
     ...decideNow,
-    mutationFn: (decision: { membershipId: string; approve: boolean; reason?: string }) =>
+    mutationFn: (decision: { membershipId: string; approve: boolean; reason?: string; shareReason?: boolean }) =>
       b12.decideOrganizationMembership({ organizationId: organizationId as string, ...decision }),
     onSettled: () =>
       queryClient.invalidateQueries({

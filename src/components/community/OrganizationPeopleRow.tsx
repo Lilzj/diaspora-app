@@ -7,8 +7,8 @@ import { countNoun } from '@/lib/domain/value-words';
 /**
  * Opens an organisation's people, for whoever runs it, and says how many are waiting to be let in.
  *
- * The count is on the organisation's own page because nobody is sent a notice of a request: an
- * administrator who is not told here never finds out. It is counted from the requests themselves.
+ * The count is on the organisation's own page as well as in the notices, because those come once a
+ * day at most while anybody still waits. It is counted from the requests themselves.
  * The organisation's `pendingRequestCount` includes people who were invited, and those are not for
  * an administrator to answer.
  */

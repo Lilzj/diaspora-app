@@ -108,7 +108,8 @@ export default function OrganizationPeopleScreen() {
 
   const decline = async (request: OrganizationMembershipWire, reason: string) => {
     try {
-      await decide({ membershipId: request.membershipId, approve: false, reason });
+      // The sheet has said that they will read it. Without this the server keeps it to itself.
+      await decide({ membershipId: request.membershipId, approve: false, reason, shareReason: true });
       showToast({ type: 'success', title: 'Declined' });
       return null;
     } catch (cause) {
@@ -225,7 +226,7 @@ export default function OrganizationPeopleScreen() {
                   title: shown === 'Requested' ? 'Nobody is waiting' : 'Nobody here yet',
                   message:
                     shown === 'Requested'
-                      ? 'People who ask to join wait here for your answer. Diaspora does not send you a notice.'
+                      ? 'People who ask to join wait here for your answer. You get a notice when somebody does.'
                       : 'People appear here once they join.',
                 }}
               />

@@ -76,7 +76,10 @@ it('makes them the owner first, then steps down, and goes back', async () => {
   renderScreen(<OrganizationOwnershipScreen />);
 
   await chooseAda();
-  // Nothing happens before the reader agrees to it.
+  // They are told, but not asked, so the reader learns that before anything happens.
+  expect(
+    screen.getByText(/becomes its owner at once, and gets a notice\. Diaspora does not ask them first/)
+  ).toBeTruthy();
   expect(changes()).toEqual([]);
   answer('Hand it over');
 

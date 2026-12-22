@@ -12,12 +12,12 @@
 // owner in it, all that remains is to step down, whether that owner was made a
 // second ago, by an attempt that stopped halfway, or by somebody else.
 //
-// ── Nobody is asked, and nobody is told ─────────────────────────────────────
+// ── Nobody is asked first ───────────────────────────────────────────────────
 //
 // A community is offered and its new owner accepts
 // (`community/[slug]/ownership.tsx`). An organisation has no such offer: the role
-// changes at once and the server sends no notice, so this says both before it
-// happens.
+// changes at once, and a notice is how its new owner finds out. So this says both
+// before it happens.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useCallback, useState } from 'react';
@@ -121,7 +121,7 @@ export default function OrganizationOwnershipScreen() {
     showAlert({
       type: 'question',
       title: `Hand this organisation to ${name}?`,
-      message: `${name} becomes its owner at once. Diaspora does not ask them first or tell them, so speak to them before you do this. You stay on as an administrator, and only an owner can change it back.`,
+      message: `${name} becomes its owner at once, and gets a notice. Diaspora does not ask them first, so speak to them before you do this. You stay on as an administrator, and only an owner can change it back.`,
       buttons: [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Hand it over', onPress: () => void handOver(person) },
