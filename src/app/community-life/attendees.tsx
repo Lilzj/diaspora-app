@@ -30,6 +30,7 @@ import {
 } from '@/components/community';
 import { ListState } from '@/components/ListState';
 import { useCheckIn, useEventAttendees } from '@/hooks/community-life';
+import { refusalReason } from '@/lib/api/community-life-api';
 import { describeRegistration } from '@/lib/domain/community-state';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import type { RegistrationStatus } from '@/types/community-advanced';
@@ -154,11 +155,10 @@ export default function AttendeesScreen() {
         message: `${attendee.displayName || 'They'} are marked as arrived.`,
       });
     } catch (err) {
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       showAlert({
         type: 'error',
         title: 'Not checked in',
-        message: detail?.trim() || 'That could not be recorded. Try again in a moment.',
+        message: refusalReason(err) ?? 'That could not be recorded. Try again in a moment.',
       });
     }
   }, [checkInAsync, showAlert]);

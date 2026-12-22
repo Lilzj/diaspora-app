@@ -20,6 +20,7 @@ import { defaultScheduleDate } from '@/utils/calendar-date';
 import {
   createEvent,
   createEventSeries,
+  refusalReason,
   type CreateEventRequest,
   type CreateEventSeriesRequest,
 } from '@/lib/api/community-life-api';
@@ -521,13 +522,12 @@ export default function CreateEventScreen() {
       // The server's own sentence where it gave one. "Failed to save draft" was
       // what this screen said for a 400 it caused itself, and it reads as a
       // network problem the member should retry — which never worked.
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       showAlert({
         type: 'error',
         title: 'Not saved',
         message: isEventCommunityForbidden(err)
           ? eventCommunityRefusal(postCommunity?.name ?? null)
-          : detail?.trim() || 'The draft could not be saved. Your details are still here.',
+          : (refusalReason(err) ?? 'The draft could not be saved. Your details are still here.'),
       });
     } finally {
       setIsDraftSaving(false);
@@ -599,15 +599,13 @@ export default function CreateEventScreen() {
         buttons: [openCreatedButton(createdEvent.id ? `/community-life/event/${createdEvent.id}` : null, '/community-life/events')],
       });
     } catch (err) {
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       const noun = formData.isRecurring ? 'series' : 'event';
       showAlert({
         type: 'error',
         title: 'Not created',
         message: isEventCommunityForbidden(err)
           ? eventCommunityRefusal(postCommunity?.name ?? null)
-          : detail?.trim() ||
-            `The ${noun} could not be created. Your details are still here.`,
+          : (refusalReason(err) ?? `The ${noun} could not be created. Your details are still here.`),
       });
     } finally {
       setIsSubmitting(false);

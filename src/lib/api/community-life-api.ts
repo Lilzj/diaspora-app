@@ -298,8 +298,13 @@ async function write<T>(
             : await apiClient.post<CommunityEnvelope<T>>(url, body, { params });
     return response.data.data;
   } catch (cause) {
-    throw withOwnReason(cause, toFinancialError(cause, 'mutating'));
+    throw toWriteError(cause);
   }
+}
+
+/** What a failed write throws. Exported for `event-attendees.ts`, which makes its own request. */
+export function toWriteError(cause: unknown): FinancialError {
+  return withOwnReason(cause, toFinancialError(cause, 'mutating'));
 }
 
 /** Every refusal this module writes starts here. Any other code is the platform's. */
