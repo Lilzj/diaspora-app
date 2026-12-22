@@ -373,7 +373,7 @@ export function SaveSearchButton({
         className="px-4 py-3"
         accessible
         accessibilityRole="text"
-        accessibilityLabel="Search saved. Diaspora cannot watch it automatically yet."
+        accessibilityLabel="Search saved. We will let you know about new matches, at most once an hour."
       >
         <View className="flex-row items-center">
           <Icon name="bookmark" size="xs" tone="secondary" />
@@ -384,6 +384,12 @@ export function SaveSearchButton({
             Search saved
           </Text>
         </View>
+        <Text
+          style={{ color: tokens.color.text.secondary }}
+          className="text-[11px] font-semibold mt-1 leading-relaxed"
+        >
+          We will let you know about new matches, at most once an hour.
+        </Text>
 
         {/* Neutral with the faint chevron, as "Manage automations" above (Wave 3f). */}
         <Pressable
