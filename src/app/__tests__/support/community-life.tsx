@@ -110,21 +110,22 @@ export function resetSession() {
   client?.clear();
 }
 
-/** What every screen stands in, with nothing left out but the network. */
-export function Surroundings({ children }: { children: React.ReactNode }) {
-  // The app's own defaults, without the waiting: no retries, and nothing kept once the screen is
-  // gone, or Jest waits five minutes for a finished mutation to expire.
-  const [queries] = React.useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: { ...queryDefaults.queries, retry: false, retryDelay: 0, gcTime: 0 },
-          mutations: { ...queryDefaults.mutations, gcTime: 0 },
-        },
-      })
-  );
-  client = queries;
+/**
+ * The app's own defaults, without the waiting: no retries, and nothing kept once the screen is
+ * gone, or Jest waits five minutes for a finished mutation to expire.
+ */
+export function newClient() {
+  client = new QueryClient({
+    defaultOptions: {
+      queries: { ...queryDefaults.queries, retry: false, retryDelay: 0, gcTime: 0 },
+      mutations: { ...queryDefaults.mutations, gcTime: 0 },
+    },
+  });
+  return client;
+}
 
+/** What every screen stands in, with nothing left out but the network. */
+export function Surroundings({ queries, children }: { queries: QueryClient; children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queries}>
       <SafeAreaProvider initialMetrics={METRICS}>
@@ -137,5 +138,5 @@ export function Surroundings({ children }: { children: React.ReactNode }) {
 }
 
 export function renderScreen(element: React.ReactElement) {
-  return render(<Surroundings>{element}</Surroundings>);
+  return render(<Surroundings queries={newClient()}>{element}</Surroundings>);
 }

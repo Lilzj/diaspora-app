@@ -28,7 +28,6 @@ import {
   MIN_TITLE,
   parseCapacityText,
   readContact,
-  type ContactDetailsWire,
 } from './community-life-api';
 import type { SeriesWire, UpdateEventSeriesRequest } from './community-programme-api';
 import { partsInZone } from './event-wire';

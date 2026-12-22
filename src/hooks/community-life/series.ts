@@ -16,6 +16,7 @@ import type { CreateEventSeriesRequest } from '@/types/community-advanced';
 import {
   DISCOVERY_STALE_MS,
   LIVE_STALE_MS,
+  decideNow,
   fingerprint,
   mutationOptions,
   readOptions,
@@ -179,10 +180,8 @@ export function useUpdateSeries() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    ...mutationOptions,
-    // Saved now or not at all. By default a write made with no connection waits for one, and the
-    // people going would be told about it hours after the organiser gave up on it.
-    networkMode: 'always',
+    // Sent later, it would tell the people going hours after the organiser gave up on it.
+    ...decideNow,
     mutationFn: ({ seriesId, request }: { seriesId: string; request: b18.UpdateEventSeriesRequest }) =>
       b18.updateEventSeries(seriesId, request),
     onSuccess: (series) => {

@@ -10,13 +10,23 @@
 // First, to keep the stand-in `jest.setup.js` has for it. The router's test helper would put an
 // empty module there, and no toast can be drawn with that.
 import 'react-native-reanimated';
+import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import React from 'react';
-import { Stack } from 'expo-router';
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { router, Stack } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { apiClient } from '@/lib/transport/apiClient';
 import type { SeriesWire } from '@/lib/api/community-programme-api';
-import { ME, ORG_ID, refusal, resetSession, role, signIn, Surroundings } from './support/community-life';
+import {
+  ME,
+  newClient,
+  ORG_ID,
+  refusal,
+  resetSession,
+  role,
+  signIn,
+  Surroundings,
+} from './support/community-life';
 import CreateSeriesScreen from '../community-life/series/create';
 import EditSeriesScreen from '../community-life/series/edit/[id]';
 import SeriesDetailScreen from '../community-life/series/[id]';
@@ -91,9 +101,11 @@ const asCreated: SeriesWire = {
   createdAt: '2026-10-20T09:00:00+00:00',
 };
 
+let queries: QueryClient;
+
 const routes = {
   _layout: () => (
-    <Surroundings>
+    <Surroundings queries={queries}>
       <Stack screenOptions={{ headerShown: false }} />
     </Surroundings>
   ),
@@ -111,6 +123,7 @@ beforeEach(() => {
   held = asCreated;
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   signIn({ residenceCountry: 'GB' });
+  queries = newClient();
 
   mock = new MockAdapter(apiClient);
   mock.onGet(SERIES).reply(() => [200, { data: held }]);
@@ -123,6 +136,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  onlineManager.setOnline(true);
   mock.restore();
   consoleError.mockRestore();
   resetSession();
@@ -247,16 +261,81 @@ describe('the form that edits a series', () => {
     );
   });
 
-  it('shows the parts of an address that another form gave it, and no address for one online', async () => {
+  it('leaves the old area and the old pin behind when the town changes', async () => {
+    await openForm();
+    await press('Town: Leeds. Change');
+    fireEvent.changeText(screen.getByPlaceholderText('Search for your town'), 'York');
+    fireEvent.press(await screen.findByText('Use “York”'));
+
+    expect(await screen.findByRole('button', { name: 'Town: York. Change' })).toBeTruthy();
+    expect(screen.getByLabelText('Area (optional)').props.value).toBe('');
+    await press('Save changes');
+    await press('Change them');
+
+    await waitFor(() => expect(saves()).toHaveLength(1));
+    expect(saves()[0].body).toEqual({
+      scope: 'EntireSeries',
+      baseRevision: 7,
+      countryCode: 'GB',
+      cityName: 'York',
+      regionName: '',
+      venue: { ...asCreated.venue, latitude: null, longitude: null },
+    });
+  });
+
+  it('keeps what is being typed when the series is read again behind it', async () => {
+    await openForm();
+    fireEvent.changeText(screen.getByLabelText('Title'), 'Wednesday drop-in');
+
+    held = { ...asCreated, title: 'Tuesday lunch', capacity: 60, revision: 9 };
+    // What a phone does when its connection comes back.
+    act(() => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    // Long enough for the answer to have been drawn.
+    const isReplaced = () => expect(screen.getByLabelText('Title').props.value).toBe('Tuesday lunch');
+    await expect(waitFor(isReplaced, { timeout: 500 })).rejects.toThrow();
+    expect(mock.history.get.filter((request) => request.url === SERIES)).toHaveLength(2);
+
+    await press('Save changes');
+    await press('Change them');
+    await waitFor(() => expect(saves()).toHaveLength(1));
+    // Still against the version it was filled in from: the server can tell that it has changed, and
+    // the 60 places somebody else gave it are not put back to 40.
+    expect(saves()[0].body).toEqual({ scope: 'EntireSeries', baseRevision: 7, title: 'Wednesday drop-in' });
+  });
+
+  it('takes nobody off the next screen when the save takes longer than they do', async () => {
+    let answer = () => {};
+    mock.onPut(SERIES).reply(() => new Promise((resolve) => (answer = () => resolve([200, { data: held }]))));
+    await open(PAGE);
+    await press('Edit this series');
+    await filledIn();
+    await save('Wednesday drop-in');
+    await waitFor(() => expect(saves()).toHaveLength(1));
+
+    await press('Go back');
+    act(() => router.push('/community-life/series/create'));
+    answer();
+
+    expect(await screen.findByText('Series updated')).toBeTruthy();
+    expect(screen).toHavePathname('/community-life/series/create');
+  });
+
+  it('shows the parts of an address that another form gave it', async () => {
     held = { ...asCreated, venue: { ...asCreated.venue, name: 'Civic Hall', postalCode: 'LS1 1AA' } };
     await openForm();
+
     expect(screen.getByLabelText('Venue name').props.value).toBe('Civic Hall');
     expect(screen.getByLabelText('Postcode').props.value).toBe('LS1 1AA');
     expect(screen.queryByLabelText('Address line 2')).toBeNull();
-    screen.unmount();
+  });
 
+  it('has no address for a series that is online', async () => {
     held = { ...asCreated, attendanceMode: 'Online', venue: { onlineUrl: 'https://meet.example.org/a' } };
     await openForm();
+
     expect(screen.queryByLabelText('Address')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Town/ })).toBeNull();
   });
@@ -326,6 +405,8 @@ describe('a save that did not go through', () => {
   it('says that one nobody answered may have been saved', async () => {
     mock.onPut(SERIES).networkError();
     await openForm();
+    // The phone knows it has no connection. A save is otherwise held then, and sent when there is one.
+    onlineManager.setOnline(false);
     await save('Wednesday drop-in');
 
     expect(await screen.findByText('We cannot tell whether it was saved')).toBeTruthy();

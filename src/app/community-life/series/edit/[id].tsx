@@ -367,7 +367,7 @@ function EditSeriesForm({ latest, onOpenAgain }: { latest: SeriesWire; onOpenAga
           />
           <Hint>
             {wire.capacity ? 'A limit can be changed here, but not removed.' : 'Leave it empty for no limit.'} A date
-            with more people already going keeps the limit it has.
+            with more people already going stays as it is.
           </Hint>
 
           <SectionLabel>How to reach you</SectionLabel>
