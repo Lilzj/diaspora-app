@@ -144,7 +144,7 @@ export default function OrganizationOwnershipScreen() {
       ],
     });
 
-  const stepDown = async (me: OrganizationMembershipWire, remaining: string) => {
+  const stepDown = async (me: OrganizationMembershipWire, otherOwnerName: string) => {
     try {
       await changeRole({ membershipId: me.membershipId, role: 'Administrator' });
     } catch (cause) {
@@ -159,19 +159,19 @@ export default function OrganizationOwnershipScreen() {
     showToast({
       type: 'success',
       title: 'You stepped down',
-      message: `${remaining} owns this organisation now. You are an administrator.`,
+      message: `${otherOwnerName} owns this organisation now. You are an administrator.`,
     });
     backOr(`/community-life/org/${id}`);
   };
 
-  const confirmStepDown = (me: OrganizationMembershipWire, remaining: string) =>
+  const confirmStepDown = (me: OrganizationMembershipWire, otherOwnerName: string) =>
     showAlert({
       type: 'question',
       title: 'Step down as an owner?',
       message: 'You stay on as an administrator, and only an owner can change it back.',
       buttons: [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Step down', onPress: () => void stepDown(me, remaining) },
+        { text: 'Step down', onPress: () => void stepDown(me, otherOwnerName) },
       ],
     });
 
