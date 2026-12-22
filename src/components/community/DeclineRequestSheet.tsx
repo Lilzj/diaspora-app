@@ -10,9 +10,10 @@ const MAX_REASON = 1000;
 /**
  * Asks before a request to join is declined, and for a reason if there is one.
  *
- * **It says that the reason goes nowhere.** The server keeps it in the membership's history, which
- * no screen and no notice shows. An administrator who believes it was sent writes to the person
- * asking, and never learns that nobody read it.
+ * **It says where the reason goes before one is written.** Whoever asked is told that they were
+ * declined, and reads the reason word for word, as the organisation's and not as this
+ * administrator's. Until 22 Dec 2026 this sheet said that the reason was not sent, which was true
+ * then. So the server sends only a reason that comes with `shareReason`.
  *
  * A refusal is drawn here rather than in an alert, because iOS will not open one over a sheet.
  *
@@ -47,8 +48,8 @@ export function DeclineRequestSheet({
     <Sheet visible onClose={onClose} title="Decline this request?">
       <View className="pb-2">
         <Text className="text-sm text-content-secondary leading-relaxed mb-4">
-          {name} will not join, and can ask again. Diaspora does not tell them, and your reason is kept with
-          the request but not sent.
+          {name} will not join, and can ask again. Diaspora tells them, and sends them your reason word for
+          word, in the organisation’s name.
         </Text>
 
         <Input

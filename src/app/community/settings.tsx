@@ -334,7 +334,7 @@ export default function CommunitySettingsScreen() {
             {/* §40 notification overlay */}
             <SectionCard
               title="Notifications by community"
-              hint="Which communities each kind of notification covers. Your channels, quiet hours and digest are set separately."
+              hint="Which communities each kind of notification covers. Your channels and quiet hours are set separately."
             >
 
               {CATEGORIES.map((category) => {
@@ -395,13 +395,13 @@ export default function CommunitySettingsScreen() {
               <TouchableOpacity
                 accessible
                 accessibilityRole="button"
-                accessibilityLabel="Open your notification channels, quiet hours and digest settings"
+                accessibilityLabel="Open your notification channels and quiet hours"
                 onPress={() => router.push('/settings/notifications')}
                 activeOpacity={0.8}
                 className="flex-row items-center justify-center py-3 mt-1"
               >
                 <Text style={{ color: tokens.color.text.link }} className="text-[11px] font-bold">
-                  Channels, quiet hours and digest
+                  Channels and quiet hours
                 </Text>
                 <Icon name="chevron-forward" size="xs" tone="primary" />
               </TouchableOpacity>

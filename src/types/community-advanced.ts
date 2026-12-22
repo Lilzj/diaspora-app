@@ -436,6 +436,8 @@ export interface EventSeries {
   organizerName: string;
   organizerType: 'Organization' | 'User';
   organizerIsVerified: boolean;
+  /** The person who organises it, for an organisation or not. `organizerId` is the organisation's when there is one. */
+  organizerUserId: string;
   organizationId?: string | null;
   /** The next scheduled occurrence, so a card renders without a second call. */
   nextOccurrence?: EventOccurrence | null;

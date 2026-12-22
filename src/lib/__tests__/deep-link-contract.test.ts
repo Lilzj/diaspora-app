@@ -25,6 +25,9 @@
 // `jobs.interview.scheduled`, `events.reminder` and `provider.review.received`.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import fs from 'fs';
+import path from 'path';
+
 import { KNOWN_PREFIXES, isResolvableRoute, openRouteTarget } from '../platform/notification-routes';
 
 /**
@@ -74,11 +77,95 @@ describe('the deep-link prefix contract', () => {
   });
 });
 
+/**
+ * Every screen a notice may open (22 Dec 2026), as `NotificationLinkTests` in the backend lists them.
+ *
+ * The prefixes above are not enough. `/community-life/volunteer/hours` has a known prefix and no
+ * screen, so the tap was let through and landed on expo-router's "Unmatched Route" page. The backend
+ * checks its templates against this list and cannot see this repository, so whether each screen
+ * exists is checked here. Moving one of these files breaks a notice: change the template first.
+ */
+const NOTICE_SCREENS = [
+  '/automation/[id]',
+  '/automation/searches',
+  '/community/[slug]',
+  '/community/[slug]/ownership',
+  '/community-life/event/[id]',
+  '/community-life/membership/[id]',
+  '/community-life/org/[id]',
+  '/community-life/org/members/[id]',
+  '/community-life/org/ownership/[id]',
+  '/community-life/poll/[id]',
+  '/community-life/volunteer/[id]',
+  '/community-life/volunteer/dashboard',
+  '/conversation/[id]',
+  '/creator/verification',
+  '/guide/[id]',
+  '/housing/[id]',
+  '/intelligence/notice/[id]',
+  '/job/[id]',
+  '/job/applications',
+  '/job/hiring',
+  '/marketplace/[id]',
+  '/notifications',
+  '/profile',
+  '/profile/account-security',
+  '/profile/appeals',
+  '/profile/community-guidelines',
+  '/profile/moderation/[caseId]',
+  '/profile/trust-center',
+  '/provider/[id]',
+  '/settings/integrations',
+  '/settings/integrations/calendar',
+  '/update/[id]',
+  '/verification/country',
+  '/wallet',
+  '/wallet/payments/[id]',
+  '/wallet/payout-accounts',
+  '/wallet/placements/[id]',
+  '/wallet/receipts/[reference]',
+  '/wallet/subscription',
+] as const;
+
+/** The address of every screen under `src/app`. A `(group)` and an `index` add nothing to one. */
+function screensInTheApp(): Set<string> {
+  const root = path.resolve(__dirname, '../../app');
+
+  return new Set(
+    fs
+      .readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.tsx') && !file.includes('__tests__') && !file.endsWith('_layout.tsx'))
+      .map((file) =>
+        file
+          .replace(/\.tsx$/, '')
+          .split(path.sep)
+          .filter((segment) => segment !== 'index' && !/^\(.+\)$/.test(segment))
+          .join('/')
+      )
+      .map((address) => `/${address}`)
+  );
+}
+
+describe('the screens a notice may open', () => {
+  const screens = screensInTheApp();
+
+  it.each(NOTICE_SCREENS)('%s is in the app, and a tap is let through to it', (screen) => {
+    expect(screens.has(screen)).toBe(true);
+    expect(isResolvableRoute(screen)).toBe(true);
+  });
+
+  it('tells a screen from an address that only begins like one', () => {
+    expect(screens.has('/community-life/volunteer/hours')).toBe(false);
+    expect(screens.has('/knowledge/[countrycode]')).toBe(false);
+  });
+});
+
 describe('the prefixes that used to be unopenable', () => {
   // Each of these is a route the backend emitted and this client refused. The
   // singular forms are the ones backed by real screens.
   it.each([
-    ['/job/8f2c', 'jobs.application.new · jobs.interview.scheduled'],
+    ['/job/hiring', 'jobs.application.new'],
+    ['/job/applications', 'jobs.application.received · jobs.interview.scheduled'],
     ['/guide/abc', 'guides.featured · learning.guide.featured'],
     ['/provider/xyz', 'provider.review.received · provider.recommendation.received'],
     ['/community-life/event/1', 'events.reminder · events.rsvp.received'],

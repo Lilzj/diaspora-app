@@ -115,7 +115,7 @@ export default function AutomationBuilderScreen() {
   const { showAlert } = useNotification();
   const { tokens } = useTheme();
   const gutter = useScreenGutter();
-  const params = useLocalSearchParams<{ template?: string; scope?: string }>();
+  const params = useLocalSearchParams<{ template?: string; scope?: string; group?: string }>();
 
   // The scope the member chose on the way in. §45: an automation names its
   // owner, and the builder is not the place to guess one — defaulting to
@@ -126,7 +126,7 @@ export default function AutomationBuilderScreen() {
     [params.scope]
   );
 
-  const scope = useScopeFor(ownerKind);
+  const scope = useScopeFor(ownerKind, params.group);
   const { access } = useAutomationAccess(scope);
   const { support } = useAutomationSupport();
 

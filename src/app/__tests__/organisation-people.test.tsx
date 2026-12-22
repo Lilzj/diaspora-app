@@ -101,14 +101,14 @@ it('approves somebody, who then belongs', async () => {
   expect(screen.queryByRole('button', { name: 'Approve Ben Asker' })).toBeNull();
 });
 
-it('declines somebody with a reason, and says the reason is not sent', async () => {
+it('declines somebody with a reason, and says first that they will read it', async () => {
   const people = serveMembers(mock, everybody());
   takeDecisions(people);
   renderScreen(<OrganizationPeopleScreen />);
   await screen.findByText('Ben Asker');
 
   press('Decline Ben Asker');
-  expect(await screen.findByText(/your reason is kept with the request but not sent/)).toBeTruthy();
+  expect(await screen.findByText(/Diaspora tells them, and sends them your reason word for word/)).toBeTruthy();
   expect(decisions()).toEqual([]);
   fireEvent.changeText(screen.getByLabelText('Reason (optional)'), ' We only take people who live in Leeds. ');
   confirmDecline();
@@ -116,7 +116,10 @@ it('declines somebody with a reason, and says the reason is not sent', async () 
   expect(await screen.findByText('Declined')).toBeTruthy();
   expect(screen.queryByText('Ben Asker')).toBeNull();
   expect(screen.queryByText('Decline this request?')).toBeNull();
-  expect(decisions()).toEqual([{ approve: false, reason: 'We only take people who live in Leeds.' }]);
+  // Without `shareReason` the server keeps the reason to itself.
+  expect(decisions()).toEqual([
+    { approve: false, reason: 'We only take people who live in Leeds.', shareReason: true },
+  ]);
 });
 
 it('needs no reason, as the server needs none', async () => {
@@ -130,7 +133,7 @@ it('needs no reason, as the server needs none', async () => {
   confirmDecline();
 
   expect(await screen.findByText('Declined')).toBeTruthy();
-  expect(decisions()).toEqual([{ approve: false }]);
+  expect(decisions()).toEqual([{ approve: false, shareReason: true }]);
 });
 
 describe('another administrator answered first', () => {
@@ -195,6 +198,7 @@ it('says nobody is waiting only once that was read', async () => {
   mock.onGet(MEMBERS).reply(200, listOf([]));
   fireEvent.press(screen.getByText('Try again'));
   expect(await screen.findByText(NOBODY)).toBeTruthy();
+  expect(screen.getByText(/You get a notice when somebody does\./)).toBeTruthy();
 });
 
 describe('somebody who does not run it', () => {

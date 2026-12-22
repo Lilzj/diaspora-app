@@ -73,10 +73,15 @@ describe('the publish route is reachable from the application', () => {
     expect(SCREEN).toMatch(/Publish event/);
   });
 
-  it('shows that control only to the organiser, and only for a draft', () => {
+  it('shows that control only to whoever runs the event, and only for a draft', () => {
     // Offering it to a member who cannot use it is an affordance that answers
     // 403, and offering it on a published event is a button with nothing to do.
-    expect(SCREEN).toMatch(/isOrganiser && event\.status === 'Draft'/);
+    //
+    // Who runs an event is one shared rule, the server's own: its organiser, or a
+    // colleague whose role covers events. `event-organiser-controls.test.tsx`
+    // draws the screen for each of them.
+    expect(SCREEN).toMatch(/const organiser = useEventOrganiser\(event\)/);
+    expect(SCREEN).toMatch(/organiser\.canManage && event\.status === 'Draft'/);
   });
 
   it('keeps the create screen honest about what it just did', () => {

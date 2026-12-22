@@ -135,8 +135,30 @@ export function useDecideJoinRequest(organizationId: string | undefined) {
 
   return useMutation({
     ...decideNow,
-    mutationFn: (decision: { membershipId: string; approve: boolean; reason?: string }) =>
+    mutationFn: (decision: { membershipId: string; approve: boolean; reason?: string; shareReason?: boolean }) =>
       b12.decideOrganizationMembership({ organizationId: organizationId as string, ...decision }),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: communityLifeKeys.organizationMemberships(organizationId ?? ''),
+      }),
+  });
+}
+
+/**
+ * Removes a member, or brings back somebody who was removed.
+ *
+ * Pending until the lists have been read again, for the reason above: the person moves from one to
+ * the other.
+ */
+export function useRemoveOrRestoreMember(organizationId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...decideNow,
+    mutationFn: ({ act, membershipId }: { act: 'remove' | 'restore'; membershipId: string }) => {
+      const change = act === 'remove' ? b12.removeOrganizationMember : b12.restoreOrganizationMember;
+      return change({ organizationId: organizationId as string, membershipId });
+    },
     onSettled: () =>
       queryClient.invalidateQueries({
         queryKey: communityLifeKeys.organizationMemberships(organizationId ?? ''),

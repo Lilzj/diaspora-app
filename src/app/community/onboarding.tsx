@@ -429,8 +429,8 @@ export default function CommunityOnboardingScreen() {
               style={{ color: tokens.color.text.placeholder }}
               className="text-[11px] font-semibold leading-relaxed mb-3"
             >
-              These sit on top of your existing notification settings — the channels, quiet hours and
-              digest you have already chosen still apply.
+              These sit on top of your existing notification settings — the channels and quiet hours
+              you have already chosen still apply.
             </Text>
 
             <ListGroup>

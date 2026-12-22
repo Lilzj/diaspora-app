@@ -1185,11 +1185,13 @@ export async function decideOrganizationMembership(params: {
   membershipId: string;
   approve: boolean;
   reason?: string;
+  /** Sends the reason to the person who asked. Only where whoever wrote it was told that it would be. */
+  shareReason?: boolean;
 }): Promise<OrganizationMembershipWire> {
   return write<OrganizationMembershipWire>(
     'post',
     `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/decision`,
-    { approve: params.approve, reason: params.reason?.trim() || undefined }
+    { approve: params.approve, reason: params.reason?.trim() || undefined, shareReason: params.shareReason }
   );
 }
 
@@ -1206,6 +1208,34 @@ export async function changeOrganizationMembershipRole(params: {
     'put',
     `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/role`,
     { role: params.role }
+  );
+}
+
+/**
+ * Takes a member out. The server tells them nothing, and from then on refuses to let them join
+ * again or be invited: `restoreOrganizationMember` is the only way back.
+ */
+export async function removeOrganizationMember(params: {
+  organizationId: string;
+  membershipId: string;
+}): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
+    'delete',
+    `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}`
+  );
+}
+
+/**
+ * Undoes a removal. They return in the role they held, and are told. For administrators only, and
+ * refused for somebody who left by themselves.
+ */
+export async function restoreOrganizationMember(params: {
+  organizationId: string;
+  membershipId: string;
+}): Promise<OrganizationMembershipWire> {
+  return write<OrganizationMembershipWire>(
+    'post',
+    `/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/restore`
   );
 }
 

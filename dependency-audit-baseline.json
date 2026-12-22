@@ -180,6 +180,15 @@
       "reachedVia": "jest-expo (jest-environment-jsdom > jsdom)",
       "accepted": "Test tooling: the only copy is a devDependency, reached through the browser environment that jest-expo brings. Not imported by app code, so not in the bundle. The first patched release is parse5 8.1.1, outside the ^7.2.1 range jsdom 26 declares.",
       "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils",
+      "severity": "high",
+      "title": "domutils: Nested feed items multiply media objects in getFeed()",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no feed is ever read. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
+      "tracked": "FSEC-001"
     }
   ]
 }

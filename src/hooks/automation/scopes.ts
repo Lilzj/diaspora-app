@@ -46,8 +46,13 @@ export function usePersonalScope(): AutomationScope {
  * which name the space rather than the person. That distinction is what makes
  * `scopeToken` produce different cache entries for "my creator automations" and
  * "Nigeria's automations" while keeping both under this member's key.
+ *
+ * `groupId` names the community or the organisation where the way in is about one
+ * in particular, such as one of its automations. Without it, it is the one the
+ * member is in or has chosen, which need not be the same. The server still
+ * decides whether they may act for it.
  */
-export function useScopeFor(ownerKind: AutomationOwnerKind): AutomationScope {
+export function useScopeFor(ownerKind: AutomationOwnerKind, groupId?: string): AutomationScope {
   const user = useAuthStore((state) => state.user);
   const activeCommunityId = useCommunityContextStore((state) => state.activeCommunityId);
   const selected = useCommunityContextStore((state) => state.selectedCommunityIds);
@@ -61,7 +66,7 @@ export function useScopeFor(ownerKind: AutomationOwnerKind): AutomationScope {
     const personalId = user?.userId ?? 'me';
 
     if (ownerKind === 'community') {
-      const communityId = activeCommunityId ?? selected[0] ?? '';
+      const communityId = groupId ?? activeCommunityId ?? selected[0] ?? '';
       return {
         ownerKind,
         ownerId: communityId,
@@ -84,13 +89,14 @@ export function useScopeFor(ownerKind: AutomationOwnerKind): AutomationScope {
       //
       // The one the member chose, or the first they help run. Empty when they
       // run none, which validation reports rather than this inventing one. §14.
+      // One that was named is never swapped for another.
       const organization =
-        organizations.find((entry) => entry.organizationId === chosenOrganizationId) ??
-        organizations[0];
+        organizations.find((entry) => entry.organizationId === (groupId ?? chosenOrganizationId)) ??
+        (groupId ? undefined : organizations[0]);
 
       return {
         ownerKind,
-        ownerId: organization?.organizationId ?? '',
+        ownerId: groupId ?? organization?.organizationId ?? '',
         ownerLabel: organization?.name ?? 'Your organization',
         communityIds: [],
         isCrossCommunity: false,
@@ -110,6 +116,7 @@ export function useScopeFor(ownerKind: AutomationOwnerKind): AutomationScope {
     };
   }, [
     ownerKind,
+    groupId,
     user?.userId,
     user?.fullName,
     activeCommunityId,

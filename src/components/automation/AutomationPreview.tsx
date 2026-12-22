@@ -239,6 +239,8 @@ export interface AutomationPreviewCardProps {
   onAction?: DependencyListProps['onAction'];
   /** Hides the audience block for a self-only automation. */
   showAudience?: boolean;
+  /** Hides what it will do once it is on, for a finished one, which can never be on again. */
+  showOutlook?: boolean;
 }
 
 export function AutomationPreviewCard({
@@ -246,6 +248,7 @@ export function AutomationPreviewCard({
   onNavigate,
   onAction,
   showAudience = true,
+  showOutlook = true,
 }: AutomationPreviewCardProps) {
   const { tokens } = useTheme();
 
@@ -259,7 +262,7 @@ export function AutomationPreviewCard({
           >
             What this does
           </Text>
-          <SupportBadge support={preview.support} compact />
+          {showOutlook ? <SupportBadge support={preview.support} compact /> : null}
         </View>
 
         <RuleSection keyword="When" lines={[preview.triggerSummary]} />
@@ -300,7 +303,7 @@ export function AutomationPreviewCard({
         ) : null}
       </Card>
 
-      <Notice className="mb-3">{preview.expectedBehaviour}</Notice>
+      {showOutlook ? <Notice className="mb-3">{preview.expectedBehaviour}</Notice> : null}
 
       {showAudience ? <AudienceCard audience={preview.audience} /> : null}
 

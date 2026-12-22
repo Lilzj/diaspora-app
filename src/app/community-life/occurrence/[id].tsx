@@ -21,6 +21,7 @@ import {
   CommunityStatusPanel,
   DetailRow,
   EmptyState,
+  EventOrganiserUnchecked,
   InlineRefusal,
   PrimaryButton,
   SecondaryButton,
@@ -32,6 +33,7 @@ import { FinancialErrorInline } from '@/components/financial';
 import {
   useCancelRegistration,
   useCommunityAccess,
+  useEventOrganiser,
   useMyRegistrations,
   useOccurrence,
   useRegisterForEvent,
@@ -62,7 +64,10 @@ export default function OccurrenceScreen() {
   const access = useCommunityAccess();
 
   const { occurrence, isLoading, isError, error, refetch } = useOccurrence(id);
-  const { series } = useSeries(occurrence?.seriesId);
+  const { series, isUnanswered: isSeriesUnanswered, refetch: refetchSeries } = useSeries(occurrence?.seriesId);
+  // A date names its series, and only the series says who organises it.
+  const organiser = useEventOrganiser(series);
+  const isOrganiserUnknown = organiser.isUnanswered || (isAuthenticated && isSeriesUnanswered);
   const { data: registrations } = useMyRegistrations();
   const register = useRegisterForEvent();
   const cancelRegistration = useCancelRegistration();
@@ -109,7 +114,6 @@ export default function OccurrenceScreen() {
   const isPast = occurrence?.status === 'Completed';
   const showRegister = !isCancelled && !isPast && canRegister(registrationStatus);
   const showCancelRegistration = !isCancelled && canCancelRegistration(registrationStatus);
-  const canOrganize = Boolean(series && series.organizerType === 'Organization');
 
   return (
     <CommunityScreen
@@ -269,7 +273,13 @@ export default function OccurrenceScreen() {
 
           <Gutter>
             {/* Attendees and organizer controls */}
-            {canOrganize ? (
+            {isOrganiserUnknown ? (
+              <EventOrganiserUnchecked
+                className="mt-6"
+                onRetry={() => (series ? organiser.checkAgain() : void refetchSeries())}
+              />
+            ) : null}
+            {organiser.canManage ? (
               <View className="mt-6">
                 <SecondaryButton
                   label="Manage attendees"
