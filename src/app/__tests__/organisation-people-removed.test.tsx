@@ -51,7 +51,11 @@ afterEach(() => {
 
 /** Removes and brings back as the server does: the role stays, and the date they left comes and goes. */
 function takeChanges(people: OrganizationMembershipWire[]) {
-  const settle = (route: RegExp, url: string | undefined, over: Partial<OrganizationMembershipWire>) => {
+  const settle = (
+    route: RegExp,
+    url: string | undefined,
+    over: Partial<OrganizationMembershipWire>
+  ): [number, { data: OrganizationMembershipWire }] => {
     const person = people.find((entry) => entry.membershipId === route.exec(url ?? '')?.[1])!;
     return [200, { data: Object.assign(person, over) }];
   };
