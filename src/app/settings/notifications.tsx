@@ -34,7 +34,9 @@
 //   ambiguous.
 //
 //   **Quiet hours, digests and the critical override.** All three are real
-//   fields on the contract and none was reachable from the app.
+//   fields on the contract and none was reachable from the app. The digest is
+//   stated here and not offered as a choice: since 22 Dec 2026 it is one push
+//   a day, for everybody.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
@@ -161,11 +163,8 @@ export default function NotificationSettingsScreen() {
                 ))}
             </ListState>
 
-            {/* ── Quiet hours and digests ───────────────────────────────── */}
-            <Heading
-              title="When"
-              subtitle="Quiet hours and digests are in your own time zone, not the server’s."
-            />
+            {/* ── Quiet hours and the daily push ────────────────────────── */}
+            <Heading title="When" subtitle="These times are in your own time zone." />
 
             <ToggleRow
               title="Quiet hours"
@@ -203,6 +202,23 @@ export default function NotificationSettingsScreen() {
                 A suspension, or a sign-in from a new country, will reach you whatever is set above.
               </Text>
             </Card>
+
+            {/* A statement too, and only while it is so. No screen of ours changes how often. */}
+            {preferences.push && preferences.communication.digestFrequency === 'Daily' ? (
+              <Card className="mb-2.5" accessible accessibilityRole="text">
+                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
+                  News that can wait comes once a day
+                </Text>
+                <Text
+                  style={{ color: tokens.color.text.secondary }}
+                  className="text-xs font-semibold leading-relaxed"
+                >
+                  {`Replies, reviews and badges, for example, arrive in one notification at ${formatHour(
+                    preferences.communication.digestHour
+                  )}. They are in your inbox straight away.`}
+                </Text>
+              </Card>
+            ) : null}
 
             {/* ── Marketing ─────────────────────────────────────────────── */}
             <Heading title="Marketing" />
