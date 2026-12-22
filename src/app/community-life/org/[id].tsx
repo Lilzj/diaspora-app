@@ -16,15 +16,18 @@ import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Tabs } from '@/components/Tabs';
 import type { OrganizationWire } from '@/types/community-life';
-import { useMembershipProgramme, usePublishOrganization } from '@/hooks/community-life';
+import { usePublishOrganization } from '@/hooks/community-life';
 import {
-  joinOrganization,
-  leaveOrganization,
   refusalReason,
   setOperatingHours,
   type OperatingHourWire,
 } from '@/lib/api/community-life-api';
-import { OperatingHoursEditor } from '@/components/community';
+import {
+  OperatingHoursEditor,
+  OrganizationMembershipCard,
+  OrganizationPeopleRow,
+  type ViewerStanding,
+} from '@/components/community';
 import { useAuthStore } from '@/store/auth';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
@@ -177,9 +180,12 @@ export default function OrgProfileScreen() {
   // missing either renders nothing rather than taking the application down.
   const operatingHours = Array.isArray(org?.operatingHours) ? org.operatingHours : [];
 
+  // Named first, here and for `associatedData`: the compiler keeps a memo only when what it reads
+  // is what it says it depends on.
+  const media = org?.media;
   const galleryUris: string[] = useMemo(
     () =>
-      (Array.isArray(org?.media) ? org.media : [])
+      (Array.isArray(media) ? media : [])
         .slice()
         .sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
         .map((m) => m?.mediaId)
@@ -188,14 +194,11 @@ export default function OrgProfileScreen() {
         // bearer token (404 rather than 401 for an unknown id), which is what
         // makes a plain `<Image source>` able to load it.
         .map((mediaId: string) => mediaUri(mediaId) as string),
-    [org?.media]
+    [media]
   );
 
   const viewerId = useAuthStore((state) => state.user?.userId ?? null);
   const publish = usePublishOrganization();
-  // 404 for an organisation with no programme, which is most of them. The
-  // error is deliberately not surfaced: absence is the common case, not a fault.
-  const { programme } = useMembershipProgramme(id);
 
   // **You cannot message yourself.** An organisation's messages go to whoever owns it, and the
   // platform refuses a conversation whose two sides are the same person — correctly. Offering the
@@ -215,19 +218,22 @@ export default function OrgProfileScreen() {
 
   const [isEditingHours, setIsEditingHours] = useState(false);
   const [isSavingHours, setIsSavingHours] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
 
   /** Re-read the organisation after a change. Never throws: a page that cannot be read again does not undo it. */
   const reloadOrg = () => fetchOrganizationWire(String(id)).then(setOrg, () => undefined);
 
-  // Set when a manager opens the edit screen, so coming back re-reads what they
-  // just changed (14 Oct 2026). This page loads through an effect, not the query
-  // cache the edit screen invalidates. Only after an edit, never on every focus.
-  const returningFromEdit = useRef(false);
+  // Set when a manager opens a screen that changes the organisation, so coming
+  // back re-reads it (14 Oct 2026). This page loads through an effect, not the
+  // query cache those screens invalidate. Only after one, never on every focus.
+  const returningFromChange = useRef(false);
+  const openToChange = (route: string) => {
+    returningFromChange.current = true;
+    router.push(route as never);
+  };
   useFocusEffect(
     useCallback(() => {
-      if (!returningFromEdit.current) return;
-      returningFromEdit.current = false;
+      if (!returningFromChange.current) return;
+      returningFromChange.current = false;
       fetchOrganizationWire(String(id))
         .then(setOrg)
         .catch(() => {
@@ -236,197 +242,12 @@ export default function OrgProfileScreen() {
     }, [id])
   );
 
-  const handleJoin = async () => {
-    setIsJoining(true);
-    try {
-      const result = await joinOrganization(id);
-      await reloadOrg();
-      showAlert({
-        type: 'success',
-        // **The platform decides, and it says which happened.** An `Open` body
-        // admits immediately and a `RequestToJoin` one records a request; both
-        // answer with a status, so neither outcome is guessed at here.
-        title: result.status === 'Active' ? 'You are a member' : 'Request sent',
-        message:
-          result.status === 'Active'
-            ? 'You will see this organisation in your memberships.'
-            : 'An administrator will decide. You will hear when they do.',
-      });
-    } catch (err) {
-      console.error('Failed to join organisation', err);
-      showAlert({
-        type: 'error',
-        title: 'Not sent',
-        // Unanswered is not a refusal. Reopening is the check, not a retry.
-        message:
-          refusalReason(err) ??
-          'That could not be sent just now. Open the page again in a moment to check.',
-      });
-    } finally {
-      setIsJoining(false);
-    }
+  /** The reader joined, left or answered an invitation. */
+  const handleStanding = (standing: ViewerStanding) => {
+    // Before the re-read, which may be refused: whoever leaves a private organisation cannot open it.
+    setOrg((current) => current && { ...current, ...standing });
+    return reloadOrg();
   };
-
-  const handleLeave = () => {
-    showAlert({
-      type: 'question',
-      title: 'Leave this organisation?',
-      message: 'You will stop seeing its members-only announcements. You can ask to rejoin.',
-      buttons: [
-        { text: 'Stay', style: 'cancel' },
-        {
-          text: 'Leave',
-          onPress: async () => {
-            setIsJoining(true);
-            try {
-              await leaveOrganization(id);
-              // Before the re-read, which may be refused: whoever leaves a private organisation cannot open it.
-              setOrg((left) => left && { ...left, viewerMembershipStatus: null, viewerMembershipRole: null });
-              await reloadOrg();
-              showAlert({ type: 'success', title: 'You have left', message: '' });
-            } catch (err) {
-              console.error('Failed to leave organisation', err);
-              showAlert({
-                type: 'error',
-                title: 'Not done',
-                message:
-                  refusalReason(err) ??
-                  'That could not be completed just now. Open the page again in a moment to check.',
-              });
-            } finally {
-              setIsJoining(false);
-            }
-          },
-        },
-      ],
-    });
-  };
-
-  /**
-   * What the membership card says, entirely from what the organisation stated.
-   *
-   * Nothing here infers a capability. `membershipPolicy` is one of `Open`,
-   * `RequestToJoin`, `InviteOnly` and `Closed`; `acceptsMembership` is the
-   * platform's own answer to "is the door open"; `viewerMembershipStatus` is
-   * `Requested`, `Invited`, `Active`, or absent.
-   */
-  const membership = useMemo(() => {
-    const hidden = {
-      isVisible: false,
-      heading: '',
-      body: '',
-      action: null as string | null,
-      isLeaving: false,
-      onPress: () => {},
-    };
-
-    if (!org) return hidden;
-
-    const status = org.viewerMembershipStatus;
-    const policy = org.membershipPolicy;
-
-    if (status === 'Active') {
-      // **An owner cannot leave, and the platform says so.**
-      // `OrganizationMembership.Leave` refuses `MembershipRole.Owner` with
-      // `OwnerCannotLeave`, so a Leave button here would be refused on every
-      // press — the shape of defect this card was replaced for.
-      if (org.viewerMembershipRole === 'Owner') {
-        return {
-          ...hidden,
-          isVisible: true,
-          heading: 'You run this organisation',
-          body: 'An owner cannot leave. Hand ownership to another administrator first.',
-        };
-      }
-
-      return {
-        isVisible: true,
-        heading: 'You are a member',
-        body: 'You see this organisation’s announcements and members-only events.',
-        action: 'Leave',
-        isLeaving: true,
-        onPress: handleLeave,
-      };
-    }
-
-    if (status === 'Requested') {
-      return {
-        ...hidden,
-        isVisible: true,
-        heading: 'Request sent',
-        body: 'An administrator is deciding. You will hear when they do.',
-      };
-    }
-
-    if (status === 'Invited') {
-      return {
-        isVisible: true,
-        heading: 'You have been invited',
-        body: 'An administrator asked you to join this organisation.',
-        action: 'Accept',
-        isLeaving: false,
-        onPress: handleJoin,
-      };
-    }
-
-    // The door is shut, or only opens from the inside. Saying so beats a Join
-    // button that is refused on every press.
-    if (org.acceptsMembership === false || policy === 'Closed') {
-      return {
-        ...hidden,
-        isVisible: true,
-        heading: 'Not taking members',
-        body: 'This organisation is not accepting new members at the moment.',
-      };
-    }
-
-    if (policy === 'InviteOnly') {
-      return {
-        ...hidden,
-        isVisible: true,
-        heading: 'By invitation',
-        body: 'An administrator adds members to this organisation.',
-      };
-    }
-
-    if (policy === 'RequestToJoin') {
-      return {
-        isVisible: true,
-        heading: 'Ask to join',
-        body: 'Anyone may ask. An administrator decides who joins.',
-        action: 'Ask to join',
-        isLeaving: false,
-        onPress: handleJoin,
-      };
-    }
-
-    if (policy === 'Open') {
-      return {
-        isVisible: true,
-        heading: 'Open to everyone',
-        body: 'Join to see this organisation’s announcements and members-only events.',
-        action: 'Join',
-        isLeaving: false,
-        onPress: handleJoin,
-      };
-    }
-
-    // A policy this build does not recognise. Nothing is claimed either way —
-    // an unknown answer is not a yes, and inventing a Join button here is how
-    // the card this replaced came to exist.
-    return hidden;
-    // Keyed on the four membership fields that decide which action is offered.
-    // `handleJoin` and `handleLeave` are plain functions, recreated on every
-    // render: naming them would make this recompute every render, which is the
-    // one thing the memo exists to avoid, and they are picked up fresh whenever
-    // any of these fields moves because the memo recomputes then.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    org?.viewerMembershipStatus,
-    org?.viewerMembershipRole,
-    org?.membershipPolicy,
-    org?.acceptsMembership,
-  ]);
 
   /**
    * Replace the organisation's opening hours.
@@ -605,21 +426,23 @@ export default function OrgProfileScreen() {
     };
   }, [id]);
 
+  const guides = org?.guides;
+  const services = org?.services;
   const associatedData = useMemo(
     () => ({
       events: orgEvents,
       // `OrganizationResponse.guides` and `.services` are the organisation's own
       // collections. Empty is now *empty*, not "we could not find a mock whose
       // title contains the first word of your name".
-      guides: Array.isArray(org?.guides) ? org.guides : [],
-      providers: (Array.isArray(org?.services) ? org.services : []) as OrgService[],
+      guides: Array.isArray(guides) ? guides : [],
+      providers: (Array.isArray(services) ? services : []) as OrgService[],
       // Community updates have no organisation link on the platform at all —
       // no route filters them by organisation and no field on this response
       // carries them. Rather than keyword-match mock content and call it this
       // organisation's, the tab shows its empty state and says so.
       updates: [],
     }),
-    [orgEvents, org?.guides, org?.services]
+    [orgEvents, guides, services]
   );
 
   if (isLoading) {
@@ -763,6 +586,13 @@ export default function OrgProfileScreen() {
             </View>
           ) : null}
         </Gutter>
+
+        {canManage ? (
+          <OrganizationPeopleRow
+            organizationId={org.organizationId}
+            onPress={() => openToChange(`/community-life/org/members/${org.organizationId}`)}
+          />
+        ) : null}
 
         {/*
           **A draft is invisible and nothing said so.**
@@ -986,75 +816,11 @@ export default function OrgProfileScreen() {
                 </View>
               )}
 
-              {/*
-                **Membership, which this platform has and this card denied.**
-
-                It used to read "👑 Hub Membership (Future)" over an offer of
-                "exclusive meetings, announcements, and discounts at partner
-                businesses", with a Join button that opened an alert saying
-                subscriptions would arrive in a later release.
-
-                Two things wrong with that. `POST /organizations/{id}/members`
-                has been served since the module shipped. And what the card
-                described is not what membership here *is*: belonging to a
-                community body under a policy that body sets, not a paid tier
-                with partner discounts — something Diaspora does not have and
-                has never been building.
-
-                Everything below is the organisation's own answer, arriving on
-                the response and never inferred: `membershipPolicy` decides the
-                wording, `acceptsMembership` decides whether the door is open at
-                all, and `viewerMembershipStatus` says where the reader stands.
-              */}
-              {membership.isVisible ? (
-                <Card variant="inset" padding="lg" className="mt-2">
-                  <Text className="text-xs font-bold text-content-strong uppercase tracking-widest">
-                    {membership.heading}
-                  </Text>
-                  <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
-                    {membership.body}
-                  </Text>
-
-                  {org.membershipRequirements?.trim() ? (
-                    <Text className="text-[11px] text-content-secondary font-semibold mt-2 leading-relaxed">
-                      {org.membershipRequirements.trim()}
-                    </Text>
-                  ) : null}
-
-                  {/*
-                    **The other membership, and the one the old card described.**
-
-                    A priced *programme* with tiers, benefits and renewals is a
-                    separate thing from belonging to the body, and this platform
-                    has both. The card conflated them: it promised the
-                    programme's benefits and offered neither.
-
-                    Shown only where an organisation actually has one — most do
-                    not, and `GET /communities/{id}/membership` answers 404 for
-                    those, which is why nothing is claimed on an error.
-                  */}
-                  {programme ? (
-                    <Button
-                      label="See membership plans"
-                      variant="outline"
-                      accessibilityLabel="See this organisation's membership plans"
-                      onPress={() => router.push(`/community-life/membership/${id}` as never)}
-                      className="mt-3"
-                    />
-                  ) : null}
-
-                  {membership.action ? (
-                    <Button
-                      label={membership.action}
-                      // Outline, to join or to leave: Follow hub is the profile's one primary (VI-074).
-                      variant="outline"
-                      isLoading={isJoining}
-                      onPress={membership.onPress}
-                      className="mt-4"
-                    />
-                  ) : null}
-                </Card>
-              ) : null}
+              <OrganizationMembershipCard
+                org={org}
+                onChanged={handleStanding}
+                onHandOver={() => openToChange(`/community-life/org/ownership/${org.organizationId}`)}
+              />
             </View>
           )}
 
@@ -1227,10 +993,7 @@ export default function OrgProfileScreen() {
               variant="outline"
               icon="create-outline"
               accessibilityLabel={`Edit ${org.name}`}
-              onPress={() => {
-                returningFromEdit.current = true;
-                router.push(`/community-life/org/edit/${org.organizationId}` as never);
-              }}
+              onPress={() => openToChange(`/community-life/org/edit/${org.organizationId}`)}
               className="mt-4"
             />
           ) : null}
