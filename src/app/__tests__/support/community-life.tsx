@@ -81,16 +81,21 @@ export function signIn(account: Partial<User> = {}) {
   });
 }
 
-/** Nobody signed in and the app online, for whichever test is next. */
+/** What the last screen read. */
+let client: QueryClient | undefined;
+
+/** Nobody signed in, nothing kept and the app online, for whichever test is next. */
 export function resetSession() {
   useAuthStore.setState({ status: 'unauthenticated', isAuthenticated: false, user: null });
   useConnectivityStore.setState({ isOnline: true, source: 'assumed', lastSuccessAt: null });
+  // A hook may ask to keep its answer for half an hour, and Jest would wait as long.
+  client?.clear();
 }
 
 export function renderScreen(element: React.ReactElement) {
   // The app's own defaults, without the waiting: no retries, and nothing kept once the screen is
   // gone, or Jest waits five minutes for a finished mutation to expire.
-  const client = new QueryClient({
+  client = new QueryClient({
     defaultOptions: {
       queries: { ...queryDefaults.queries, retry: false, retryDelay: 0, gcTime: 0 },
       mutations: { ...queryDefaults.mutations, gcTime: 0 },

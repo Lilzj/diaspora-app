@@ -5,6 +5,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { communityGapKeys } from '@/lib/api/community-gap-api';
 import * as b18 from '@/lib/api/community-programme-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
+import { isUnanswered } from '@/lib/community/capability-check';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import {
   acquireIdempotencyKey,
@@ -75,6 +76,8 @@ export function useSeries(seriesId: string | undefined) {
     series: query.data ?? null,
     isLoading: query.isLoading,
     isError: query.isError,
+    /** The read failed and settled nothing: there may well be a series. */
+    isUnanswered: isUnanswered(query),
     error: (query.error as FinancialError) ?? null,
     refetch: query.refetch,
     isSimulated: false,
