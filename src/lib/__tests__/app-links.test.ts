@@ -1,7 +1,7 @@
 // App Links rewrite, 5 Oct 2026. Every shape Expo Router may hand over (full URL,
 // host without scheme, bare path) lands on the same screen; foreign links pass through.
 
-import { rewriteAppLink } from '@/lib/platform/app-links';
+import { invitationCodeIn, invitationLink, rewriteAppLink } from '@/lib/platform/app-links';
 
 describe('rewriteAppLink', () => {
   it.each([
@@ -69,5 +69,42 @@ describe('rewriteAppLink', () => {
     '',
   ])('leaves anything else alone: %s', (incoming) => {
     expect(rewriteAppLink(incoming)).toBe(incoming);
+  });
+});
+
+/**
+ * A private link into an organisation (22 Dec 2026). Whoever taps it may have to register first, so
+ * the code is taken out of it and kept, rather than sent to a screen that a sign-in would close.
+ */
+describe('an invitation to an organisation', () => {
+  const CODE = '0123456789abcdef0123456789abcdef';
+
+  it.each([
+    `https://diaspora-api.fly.dev/open/community-life/invitation?code=${CODE}`,
+    // What Expo Router hands over for that link, and for the button on the page behind it.
+    `diaspora://open/community-life/invitation?code=${CODE}`,
+    `diaspora://community-life/invitation?code=${CODE}`,
+    `/open/community-life/invitation/?utm=x&code=${CODE}`,
+  ])('is recognised by its code: %s', (incoming) => {
+    expect(invitationCodeIn(incoming)).toBe(CODE);
+  });
+
+  it.each([
+    'https://diaspora-api.fly.dev/open/community-life/invitation',
+    'https://diaspora-api.fly.dev/open/community-life/invitation?code=',
+    `https://diaspora-api.fly.dev/open/community-life/org/7c1e?code=${CODE}`,
+    // The referral programme's, which opens sign-up.
+    'https://diaspora-api.fly.dev/join/AB12CD34',
+    `https://elsewhere.example/open/community-life/invitation?code=${CODE}`,
+    '',
+  ])('is not seen in any other link: "%s"', (incoming) => {
+    expect(invitationCodeIn(incoming)).toBeNull();
+  });
+
+  it('is sent as a link that the app reads back', () => {
+    expect(invitationLink(CODE)).toBe(
+      `https://diaspora-api.fly.dev/open/community-life/invitation?code=${CODE}`
+    );
+    expect(invitationCodeIn(invitationLink('a+b c/%'))).toBe('a+b c/%');
   });
 });

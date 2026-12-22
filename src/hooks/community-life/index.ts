@@ -62,6 +62,7 @@ export * from './hub';
 export * from './events';
 export * from './attendance';
 export * from './organizations';
+export * from './organization-invitations';
 export * from './organization-roster';
 export * from './memberships';
 export * from './series';

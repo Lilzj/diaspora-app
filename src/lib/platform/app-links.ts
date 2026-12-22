@@ -2,15 +2,19 @@
 // Diaspora Platform — Android App Links (Phase 9, 5 Oct 2026)
 //
 // The API's host vouches for this app (`/.well-known/assetlinks.json`), so
-// Android opens two kinds of its links here instead of in a browser:
+// Android opens these of its links here instead of in a browser:
 //
 //   https://diaspora-api.fly.dev/payments/checkout/complete   (Stripe return)
 //   https://diaspora-api.fly.dev/payments/checkout/cancelled
 //   https://diaspora-api.fly.dev/email/confirm?token=…        (verification email)
+//   https://diaspora-api.fly.dev/open/community-life/invitation?code=…
+//                                                             (into an organisation)
 //
 // Expo Router has no screens at those paths, so `app/+native-intent.tsx` hands
 // every incoming URL to `rewriteAppLink`, which maps these onto real routes and
-// passes everything else through untouched.
+// passes everything else through untouched. An invitation is the exception: whoever
+// taps one may have to register first, so its code is kept rather than navigated to
+// (`store/kept-invitation.ts`).
 //
 // ── Parsed by hand ───────────────────────────────────────────────────────────
 //
@@ -26,16 +30,32 @@ export const APP_LINK_HOST = 'diaspora-api.fly.dev';
 /** `scheme` in app.json. */
 const APP_SCHEME = 'diaspora';
 
+/** The screen that opens an invitation to an organisation. */
+const INVITATION_PATH = '/community-life/invitation';
+
+/**
+ * The link an administrator sends to the person they invite.
+ *
+ * The page on the API's host, not `diaspora://`: a chat makes an https address tappable, and a phone
+ * without the app is told what the link is instead of nothing at all.
+ */
+export function invitationLink(code: string): string {
+  return `https://${APP_LINK_HOST}/open${INVITATION_PATH}?code=${encodeURIComponent(code)}`;
+}
+
+/** The code in a link that invites somebody into an organisation. Null for any other link, and for one cut short. */
+export function invitationCodeIn(incoming: string): string | null {
+  const link = readLink(incoming);
+  if (link?.pathname !== INVITATION_PATH && link?.pathname !== `/open${INVITATION_PATH}`) return null;
+  return readParam(link.query, 'code');
+}
+
 /** Where an incoming link should land. Unknown links come back unchanged. */
 export function rewriteAppLink(incoming: string): string {
-  if (typeof incoming !== 'string' || incoming.length === 0) return incoming;
+  const link = readLink(incoming);
+  if (!link) return incoming;
 
-  const path = stripHost(incoming);
-  if (path === null) return incoming;
-
-  const queryStart = path.indexOf('?');
-  const pathname = (queryStart === -1 ? path : path.slice(0, queryStart)).replace(/\/+$/, '').toLowerCase();
-  const query = queryStart === -1 ? '' : path.slice(queryStart + 1);
+  const { path, pathname, query } = link;
 
   switch (pathname) {
     case '/payments/checkout/complete':
@@ -54,11 +74,27 @@ export function rewriteAppLink(incoming: string): string {
       // An invitation: `/join/CODE`, the path the referral programme shares,
       // opens sign-up with the code filled in (CS-C3).
       if (pathname === '/join' || pathname.startsWith('/join/')) {
-        const code = path.slice('/join/'.length, queryStart === -1 ? undefined : queryStart).split('/')[0];
+        const code = path.slice('/join/'.length).split('/')[0];
         return code ? `/register?ref=${encodeURIComponent(code)}` : '/register';
       }
       return incoming;
   }
+}
+
+/** A link on our host in parts: its path as written, the path as it is compared, and its query. */
+function readLink(incoming: string): { path: string; pathname: string; query: string } | null {
+  if (typeof incoming !== 'string' || incoming.length === 0) return null;
+
+  const link = stripHost(incoming);
+  if (link === null) return null;
+
+  const queryStart = link.indexOf('?');
+  const path = queryStart === -1 ? link : link.slice(0, queryStart);
+  return {
+    path,
+    pathname: path.replace(/\/+$/, '').toLowerCase(),
+    query: queryStart === -1 ? '' : link.slice(queryStart + 1),
+  };
 }
 
 /**

@@ -7,6 +7,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Button } from '@/components/Button';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
+import { InvitationWaiting } from '@/components/KeptInvitationOpener';
 import { useAuthStore } from '@/store/auth';
 import { palettes } from '@/design-system/tokens';
 import { Gutter } from '@/components/layout/gutter';
@@ -78,6 +79,7 @@ export default function WelcomeScreen() {
         <Gutter style={{ marginTop: -50, zIndex: 10 }} className="bg-surface-card rounded-t-[32px] pt-6 pb-6 relative flex-1 justify-between">
 
           {/* Upper Card Content */}
+          <InvitationWaiting className="mb-5" />
           <View className="w-full items-center">
             {/* The mark with a real alpha channel, on its white disc (VI-002). The
                 old 1536 × 1024 logo carried a painted-in checkerboard and was

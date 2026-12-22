@@ -116,6 +116,19 @@ describe('an invitation', () => {
     expect(posted()).toEqual([{ url: DECISION, body: { approve: true } }]);
   });
 
+  // Whoever opened a link came for this, and the card is otherwise at the foot of one tab.
+  it('is at the top of the page while it waits, whichever tab is open', async () => {
+    mock.onGet(ORGANISATION).reply(200, organisation());
+    mock.onGet(MINE).reply(200, listOf([INVITED]));
+    await openPage();
+
+    // Once: not at its usual place as well.
+    expect(await screen.findAllByText('You have been invited')).toHaveLength(1);
+    fireEvent.press(screen.getByText('Gallery'));
+
+    expect(button('Accept')).toBeTruthy();
+  });
+
   it('is declined once the reader is sure, and is no longer offered', async () => {
     mock.onGet(ORGANISATION).reply(200, organisation());
     mock.onGet(MINE).reply(200, listOf([INVITED]));
@@ -217,6 +230,30 @@ describe('whoever runs the organisation', () => {
     expect(router.push).toHaveBeenCalledWith(`/community-life/org/members/${ORG_ID}`);
   });
 
+  it('can go and invite people', async () => {
+    mock
+      .onGet(ORGANISATION)
+      .reply(200, organisation({ viewerMembershipStatus: 'Active', viewerMembershipRole: 'Administrator' }));
+    await openPage();
+
+    fireEvent.press(screen.getByText('Invite people'));
+
+    expect(router.push).toHaveBeenCalledWith(`/community-life/org/invitations/${ORG_ID}`);
+  });
+
+  it('is not sent to invite anybody to a draft, which the server refuses', async () => {
+    mock
+      .onGet(ORGANISATION)
+      .reply(
+        200,
+        organisation({ status: 'Draft', viewerMembershipStatus: 'Active', viewerMembershipRole: 'Owner' })
+      );
+    await openPage();
+
+    expect(screen.getByText('Members and requests')).toBeTruthy();
+    expect(screen.queryByText('Invite people')).toBeNull();
+  });
+
   it('is not told that nobody is waiting when the requests cannot be read', async () => {
     mock
       .onGet(ORGANISATION)
@@ -249,6 +286,7 @@ describe('whoever runs the organisation', () => {
 
     expect(button('Leave')).toBeTruthy();
     expect(screen.queryByText('Members and requests')).toBeNull();
+    expect(screen.queryByText('Invite people')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Hand it over' })).toBeNull();
   });
 });

@@ -6,11 +6,13 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
+import { InvitationWaiting } from '@/components/KeptInvitationOpener';
 import { loginWithPassword, PhoneNotConfirmedError } from '@/lib/api/auth-api';
 import { deletionCancelledToast } from '@/lib/api/privacy-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useNotification } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
+import { useKeptInvitation } from '@/store/kept-invitation';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
@@ -131,6 +133,10 @@ export default function LoginScreen() {
       const kept = deletionCancelledToast(session);
       if (kept) showToast(kept);
 
+      // An invitation is waiting to be opened. The root layout takes them out of these pages, and
+      // a second move from here would put another screen in the invitation's place.
+      if (useKeptInvitation.getState().invitation) return;
+
       // Where a member lands depends on what their account may do — an
       // unverified one goes to the gateway, not to a gated tab. `routeForAccess`
       // is shared with the one-time code screen so the two cannot drift.
@@ -207,6 +213,7 @@ export default function LoginScreen() {
               </Text>
             </Card>
           ) : null}
+          <InvitationWaiting className="mb-6" />
 
           <Text className="text-sm font-semibold text-content-secondary mb-2">Email address</Text>
 

@@ -17,7 +17,7 @@
 
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -191,6 +191,13 @@ export default function OrganizationPeopleScreen() {
     <>
       <CommunityScreen
         title="Members and requests"
+        headerActions={[
+          {
+            icon: 'person-add-outline',
+            label: 'Invite people',
+            onPress: () => router.push(`/community-life/org/invitations/${id}` as never),
+          },
+        ]}
         load={{
           isLoading: roster.isLoading,
           error: problem,

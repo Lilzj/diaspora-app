@@ -42,6 +42,7 @@ import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { useAuthStore } from '@/store/auth';
+import { useKeptInvitation } from '@/store/kept-invitation';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { sendOtp, type OtpChallengeState } from '@/lib/api/integrations-api';
 import { verifyPhone } from '@/lib/api/auth-api';
@@ -175,6 +176,10 @@ export default function OtpScreen() {
         // failed must never block signing in — and the lifecycle is idempotent,
         // so the next foreground retries it.
         void registerPushToken(result.user.id).catch(() => {});
+
+        // An invitation is waiting to be opened. The root layout takes them out of these pages,
+        // and the move below comes a second later: it would put another screen in its place.
+        if (useKeptInvitation.getState().invitation) return;
 
         // The destination is the server's, not a guess. `access.destination` is
         // computed for this sign-in and travels with the tokens precisely so a

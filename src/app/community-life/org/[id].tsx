@@ -16,7 +16,7 @@ import { Icon } from '@/components/Icon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Tabs } from '@/components/Tabs';
 import type { OrganizationWire } from '@/types/community-life';
-import { usePublishOrganization } from '@/hooks/community-life';
+import { useIsInvited, usePublishOrganization } from '@/hooks/community-life';
 import {
   refusalReason,
   setOperatingHours,
@@ -24,8 +24,8 @@ import {
 } from '@/lib/api/community-life-api';
 import {
   OperatingHoursEditor,
+  OrganizationManagerRows,
   OrganizationMembershipCard,
-  OrganizationPeopleRow,
   type ViewerStanding,
 } from '@/components/community';
 import { useAuthStore } from '@/store/auth';
@@ -212,6 +212,7 @@ export default function OrgProfileScreen() {
   // administrators, who can also publish it.
   const canManage =
     org?.viewerMembershipRole === 'Owner' || org?.viewerMembershipRole === 'Administrator';
+  const isInvited = useIsInvited(org);
 
   const { save, unsave, isSaved } = useSavedStore();
   const isFollowing = isSaved(id);
@@ -242,11 +243,14 @@ export default function OrgProfileScreen() {
     }, [id])
   );
 
-  /** The reader joined, left or answered an invitation. */
-  const handleStanding = (standing: ViewerStanding) => {
-    // Before the re-read, which may be refused: whoever leaves a private organisation cannot open it.
-    setOrg((current) => current && { ...current, ...standing });
-    return reloadOrg();
+  const membership = {
+    /** The reader joined, left or answered an invitation. */
+    onChanged: (standing: ViewerStanding) => {
+      // Before the re-read, which may be refused: whoever leaves a private organisation cannot open it.
+      setOrg((current) => current && { ...current, ...standing });
+      return reloadOrg();
+    },
+    onHandOver: () => openToChange(`/community-life/org/ownership/${org?.organizationId}`),
   };
 
   /**
@@ -587,12 +591,12 @@ export default function OrgProfileScreen() {
           ) : null}
         </Gutter>
 
-        {canManage ? (
-          <OrganizationPeopleRow
-            organizationId={org.organizationId}
-            onPress={() => openToChange(`/community-life/org/members/${org.organizationId}`)}
-          />
+        {isInvited ? (
+          <Gutter className="mb-3">
+            <OrganizationMembershipCard org={org} {...membership} />
+          </Gutter>
         ) : null}
+        {canManage ? <OrganizationManagerRows org={org} onOpen={openToChange} /> : null}
 
         {/*
           **A draft is invisible and nothing said so.**
@@ -816,11 +820,7 @@ export default function OrgProfileScreen() {
                 </View>
               )}
 
-              <OrganizationMembershipCard
-                org={org}
-                onChanged={handleStanding}
-                onHandOver={() => openToChange(`/community-life/org/ownership/${org.organizationId}`)}
-              />
+              {isInvited ? null : <OrganizationMembershipCard org={org} {...membership} />}
             </View>
           )}
 

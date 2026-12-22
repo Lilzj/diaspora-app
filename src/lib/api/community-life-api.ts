@@ -147,6 +147,9 @@ export const communityLifeKeys = {
     ['community-life', 'organizations', organizationId, 'memberships'] as const,
   myOrganizationMembership: (organizationId: string) =>
     ['community-life', 'organizations', organizationId, 'memberships', 'mine'] as const,
+  /** Under the memberships, so that whatever reads those again reads the links again too. */
+  invitationLinks: (organizationId: string) =>
+    ['community-life', 'organizations', organizationId, 'memberships', 'links'] as const,
   organizationMembershipList: (
     organizationId: string,
     status: OrganizationMembershipStatus,

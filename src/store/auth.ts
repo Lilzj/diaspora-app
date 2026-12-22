@@ -51,6 +51,7 @@ import type {
 import { clearIdempotencyKeys } from '@/lib/domain/idempotency';
 import { clearCommunityPersistence } from '@/lib/community/persistence';
 import { useCommunityContextStore } from '@/store/community-context';
+import { useKeptInvitation } from '@/store/kept-invitation';
 import { deactivatePushToken } from '@/lib/integrations/push-lifecycle';
 import { clearPendingFlows } from '@/lib/integrations/deep-links';
 import { areSimulatedFeaturesEnabled } from '@/config/gap-preview';
@@ -411,6 +412,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // selection can imply nationality, immigration situation or religion.
     void clearCommunityPersistence();
     useCommunityContextStore.getState().reset();
+
+    // An invitation they tapped and never got to open is not for whoever signs in next. Signed out
+    // for being idle, they are the one expected back.
+    if (options?.reason !== 'inactivity') useKeptInvitation.getState().forget();
 
     // Frontend Phase 18, §58/§59. A member's automation rules are personal — a
     // saved housing search states a budget and a neighbourhood. The TanStack

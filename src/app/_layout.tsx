@@ -19,6 +19,7 @@ import { initMocks } from '@/mocks';
 import { TourProvider } from '@/components/explore/TourProvider';
 import { OfflineFrame } from '@/components/layout/OfflineFrame';
 import { AppErrorFallback, ScreenErrorFallback } from '@/components/layout/ErrorFallback';
+import { KeptInvitationOpener } from '@/components/KeptInvitationOpener';
 import { StartupLocationPrompt } from '@/components/StartupLocationPrompt';
 import { VerificationDecisionNotice } from '@/components/VerificationDecisionNotice';
 import { StartupNotificationPrompt } from '@/components/StartupNotificationPrompt';
@@ -269,6 +270,7 @@ export default function RootLayout() {
       <VerificationDecisionNotice />
       <StartupNotificationPrompt />
       <RealtimeAlerts />
+      <KeptInvitationOpener />
       {/* "Location while the app is open": silent unless the member switched it
           on, and only ever in the foreground. See lib/location/presence-loop.ts. */}
       <PresenceReporter />

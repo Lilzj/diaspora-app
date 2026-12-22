@@ -4,10 +4,20 @@
 // It must never throw: a crash here happens before any screen exists to show an
 // error, so a link the rewrite cannot read goes through unchanged.
 
-import { rewriteAppLink } from '@/lib/platform/app-links';
+import { invitationCodeIn, rewriteAppLink } from '@/lib/platform/app-links';
+import { useKeptInvitation } from '@/store/kept-invitation';
 
-export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
+/** Null leaves a running app where it is. */
+export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string | null {
   try {
+    // Kept, not navigated to. Whoever tapped it may have to sign in or register first, and
+    // `KeptInvitationOpener` opens it once they are in.
+    const code = invitationCodeIn(path);
+    if (code) {
+      useKeptInvitation.getState().keep(code);
+      return initial ? '/' : null;
+    }
+
     return rewriteAppLink(path);
   } catch {
     return path;
