@@ -10,9 +10,6 @@ import type { OrganizationMembershipWire } from '@/types/community-life';
 
 const ROOT = '/community-life';
 
-const ofOrganization = (organizationId: string) =>
-  `${ROOT}/organizations/${encodeURIComponent(organizationId)}`;
-
 /** A link nobody has opened yet, as the organisation's administrators see it. */
 export interface InvitationLinkWire {
   linkId: string;
@@ -43,7 +40,7 @@ async function sent<T>(request: Promise<{ data?: { data: T } }>): Promise<T> {
 export async function fetchInvitationLinks(organizationId: string): Promise<InvitationLinkWire[]> {
   try {
     const response = await apiClient.get<{ data: { items: InvitationLinkWire[] } }>(
-      `${ofOrganization(organizationId)}/invitation-links`
+      `${ROOT}/organizations/${encodeURIComponent(organizationId)}/invitation-links`
     );
     return response.data.data.items;
   } catch (cause) {
@@ -56,16 +53,20 @@ export function makeInvitationLink(params: {
   label?: string;
 }): Promise<NewInvitationLinkWire> {
   return sent(
-    apiClient.post(`${ofOrganization(params.organizationId)}/invitation-links`, {
-      label: params.label?.trim() || undefined,
-    })
+    apiClient.post<{ data: NewInvitationLinkWire }>(
+      `${ROOT}/organizations/${encodeURIComponent(params.organizationId)}/invitation-links`,
+      { label: params.label?.trim() || undefined }
+    )
   );
 }
 
-export function cancelInvitationLink(params: { organizationId: string; linkId: string }): Promise<unknown> {
+export function cancelInvitationLink(params: {
+  organizationId: string;
+  linkId: string;
+}): Promise<InvitationLinkWire> {
   return sent(
-    apiClient.delete(
-      `${ofOrganization(params.organizationId)}/invitation-links/${encodeURIComponent(params.linkId)}`
+    apiClient.delete<{ data: InvitationLinkWire }>(
+      `${ROOT}/organizations/${encodeURIComponent(params.organizationId)}/invitation-links/${encodeURIComponent(params.linkId)}`
     )
   );
 }
@@ -78,17 +79,19 @@ export function cancelInvitationLink(params: { organizationId: string; linkId: s
  */
 export function openInvitationLink(code: string): Promise<OrganizationMembershipWire> {
   // In the body, not the address: addresses are written to logs.
-  return sent(apiClient.post(`${ROOT}/invitation-links/open`, { code }));
+  return sent(
+    apiClient.post<{ data: OrganizationMembershipWire }>(`${ROOT}/invitation-links/open`, { code })
+  );
 }
 
 /** Takes back an invitation that somebody opened and has not answered. */
 export function withdrawInvitation(params: {
   organizationId: string;
   membershipId: string;
-}): Promise<unknown> {
+}): Promise<OrganizationMembershipWire> {
   return sent(
-    apiClient.delete(
-      `${ofOrganization(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/invitation`
+    apiClient.delete<{ data: OrganizationMembershipWire }>(
+      `${ROOT}/organizations/${encodeURIComponent(params.organizationId)}/members/${encodeURIComponent(params.membershipId)}/invitation`
     )
   );
 }

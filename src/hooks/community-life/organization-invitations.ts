@@ -73,7 +73,7 @@ export function useTakeBackInvitation(organizationId: string) {
 
   return useMutation({
     ...sendNow,
-    mutationFn: ({ kind, id }: { kind: 'link' | 'person'; id: string }) =>
+    mutationFn: ({ kind, id }: { kind: 'link' | 'person'; id: string }): Promise<unknown> =>
       kind === 'link'
         ? cancelInvitationLink({ organizationId, linkId: id })
         : withdrawInvitation({ organizationId, membershipId: id }),
