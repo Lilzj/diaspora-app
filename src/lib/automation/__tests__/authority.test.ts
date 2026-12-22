@@ -7,8 +7,9 @@
  * whoever it runs as lost the permission, or it reached its end date or its
  * number of runs.
  *
- * The screens draw these words in `automation-switched-off.test.tsx`, and
- * `automation-stop-reason-drift.test.ts` holds them to the server's sentence.
+ * The screens draw these words in `automation-switched-off.test.tsx` and
+ * `automation-not-your-role.test.tsx`, and `automation-stop-reason-drift.test.ts`
+ * holds them to the server's sentence.
  */
 import { listAutomationsFor, resetAutomationState } from '@/mocks/automation-gap-data';
 import {
@@ -18,7 +19,15 @@ import {
   type AutomationOwnerKind,
 } from '@/types/automation';
 import { ACTION_CATALOG, actionDefinition } from '../actions';
-import { belongsToAGroup, describeStop, nextStep, runsUnderYouNote, whyItStopped } from '../authority';
+import {
+  belongsToAGroup,
+  describeStop,
+  nextStep,
+  runsUnderYouNote,
+  whyItStopped,
+  whyNotCreate,
+} from '../authority';
+import { triggerDefinition, triggersForOwner } from '../triggers';
 
 const GROUPS: AutomationOwnerKind[] = ['community', 'organization', 'platform'];
 const OWN: AutomationOwnerKind[] = ['user', 'creator', 'provider', 'employer', 'landlord', 'seller'];
@@ -302,6 +311,54 @@ describe('the buttons that can work', () => {
       button: 'setUpNew',
       canTest: true,
     });
+  });
+});
+
+describe('creating one for a group', () => {
+  const NOT_YOUR_ROLE =
+    'Your role does not let you create automations here. Somebody with the right role can set up a new one.';
+  /** May look after the ones it has, and holds nothing that its triggers ask for. */
+  const ORGANISER = answered({ canCreateForOrganization: true, canManageOthersAutomations: true });
+
+  const asked = (ownerKind: AutomationOwnerKind, access: AutomationAccess, ownerId = 'owner') =>
+    whyNotCreate({ ...automation(ownerKind, null).scope, ownerId }, access);
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('is for somebody else, when their role allows none of its triggers', () => {
+    expect(asked('organization', ORGANISER)).toBe(NOT_YOUR_ROLE);
+    expect(asked('community', answered())).toBe(NOT_YOUR_ROLE);
+  });
+
+  it('is for its administrators', () => {
+    expect(asked('organization', { ...ORGANISER, grantedCapabilities: ['automations.organization'] })).toBeNull();
+    expect(asked('community', COMMUNITY_ADMIN)).toBeNull();
+  });
+
+  it('goes by what its own triggers ask for, and not by a role held elsewhere', () => {
+    const elsewhere = ['automations.community', 'automations.creator', 'automations.seller'];
+    expect(asked('organization', { ...ORGANISER, grantedCapabilities: elsewhere })).toBe(NOT_YOUR_ROLE);
+
+    // One trigger that asked for nothing would be one an organiser could use.
+    const trigger = triggerDefinition('organization.memberJoined');
+    if (!trigger) throw new Error('The organisation has lost the trigger this test loosens.');
+    jest.replaceProperty(trigger, 'requiredCapability', null);
+    expect(asked('organization', ORGANISER)).toBeNull();
+  });
+
+  it('is not refused until the server has answered about this group', () => {
+    expect(asked('organization', noAutomationAccess())).toBeNull();
+    // It was asked about no organisation, so this is about the member alone.
+    expect(asked('organization', answered({ canCreatePersonal: true }), '')).toBeNull();
+  });
+
+  it('does not blame a role for a group this build has no trigger for', () => {
+    expect(triggersForOwner('platform')).toEqual([]);
+    expect(asked('platform', answered())).toBeNull();
+  });
+
+  it.each(OWN)('is never a matter of a role for their own, as a %s', (ownerKind) => {
+    expect(asked(ownerKind, answered())).toBeNull();
   });
 });
 

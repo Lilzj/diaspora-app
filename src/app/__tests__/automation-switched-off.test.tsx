@@ -384,10 +384,11 @@ describe('the builder, which turns one on as it saves', () => {
   });
 
   it('says nothing beside “Save as a draft”, which turns nothing on', async () => {
-    build({ template: 'welcome-new-members', scope: 'community' }, answered({}));
+    build({ scope: 'community' }, COMMUNITY_ADMIN);
 
-    await waitFor(() => expect(mock.history.get.some((request) => request.url === CAPABILITIES_URL)).toBe(true));
-    expect(await screen.findByRole('button', { name: 'Save as a draft' })).toBeTruthy();
+    // Nothing chosen yet, so there is nothing to turn on.
+    expect(await screen.findByTestId('automation-trigger-picker')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save as a draft' })).toBeTruthy();
     expect(screen.queryByText(/run under you/)).toBeNull();
   });
 

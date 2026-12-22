@@ -13,15 +13,20 @@
 //   - when that person loses the role the server switches it off, and it starts
 //     again when somebody with the role turns it on (`describeStop`);
 //   - whoever does not have the role is not offered a button the server would
-//     refuse them (`nextStep`).
+//     refuse them (`nextStep`), nor invited to create one (`whyNotCreate`).
 //
 // Who it runs as *now* is not said anywhere, because the API does not send it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { allowedOwnerKinds, hasCapability } from './access';
 import { actionDefinition } from './actions';
-import { triggerDefinition } from './triggers';
-import type { AutomationAccess, AutomationDefinition, AutomationOwnerKind } from '@/types/automation';
+import { triggerDefinition, triggersForOwner } from './triggers';
+import type {
+  AutomationAccess,
+  AutomationDefinition,
+  AutomationOwnerKind,
+  AutomationScope,
+} from '@/types/automation';
 
 /**
  * Whether a group owns it, rather than one member under any of their own roles.
@@ -82,6 +87,33 @@ function mayNotTurnOn(
     !allowedOwnerKinds(access).includes(scope.ownerKind) ||
     parts.some((part) => !hasCapability(part?.requiredCapability ?? null, access))
   );
+}
+
+/** Who can set one up for a group, said to somebody who cannot. */
+const SOMEBODY_ELSE_CAN = 'Somebody with the right role can set up a new one.';
+
+/**
+ * Why the reader cannot create an automation for this group, and who can. Null
+ * when they can, and for a member's own.
+ *
+ * `canCreateForOrganization` says they may look after the organisation's
+ * automations, which its organisers may. Creating one also takes what its trigger
+ * asks for, and the server refuses even a draft without it. So this asks about
+ * each trigger the group has, and speaks only when their role allows none.
+ *
+ * Null too until the server has answered about this group. A scope with no id
+ * names none, because the member's groups have not been read: the server then
+ * answers about the member alone, which is not a no from the group.
+ */
+export function whyNotCreate(scope: AutomationScope, access: AutomationAccess): string | null {
+  if (!belongsToAGroup(scope.ownerKind) || !scope.ownerId) return null;
+
+  const triggers = triggersForOwner(scope.ownerKind);
+  const allowsNone =
+    triggers.length > 0 &&
+    triggers.every(({ key }) => mayNotTurnOn({ scope, trigger: { key, parameters: {} }, actions: [] }, access));
+
+  return allowsNone ? `Your role does not let you create automations here. ${SOMEBODY_ELSE_CAN}` : null;
 }
 
 /** A stopped automation, as its screen says it. */
@@ -167,7 +199,7 @@ export function nextStep(automation: AutomationDefinition, access: AutomationAcc
     const instead = !mayNot
       ? 'You can set up a new one.'
       : belongsToAGroup(ownerKind)
-        ? 'Somebody with the right role can set up a new one.'
+        ? SOMEBODY_ELSE_CAN
         : 'You do not have permission to set up a new one at the moment.';
 
     return {

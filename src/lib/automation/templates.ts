@@ -852,3 +852,15 @@ export function applyTemplateField(
     ),
   };
 }
+
+/** The member's answer to a template field, as the draft holds it now. */
+export function readFieldValue(
+  draft: AutomationDraft,
+  field: AutomationTemplate['fields'][number]
+): unknown {
+  if (field.target === 'trigger') return draft.trigger?.parameters[field.key];
+  if (field.target === 'condition') {
+    return draft.conditions.find((condition) => condition.id === field.targetId)?.value;
+  }
+  return draft.actions.find((action) => action.id === field.targetId)?.parameters[field.key];
+}
