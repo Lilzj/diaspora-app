@@ -1,0 +1,88 @@
+/**
+ * The app knows the server's reason for switching an automation off — 22 Dec 2026.
+ *
+ * `attentionReason` arrives as a sentence with no code beside it, and
+ * `lib/automation/authority.ts` has to recognise one of them: that whoever the
+ * automation runs as lost the permission. It is the one with something to do
+ * about it, and on a member's own automation it is about the reader. A sentence
+ * the app does not recognise is drawn as the server wrote it, with no next step,
+ * so a reworded one would lose the step and nothing would look broken.
+ *
+ * The server has reworded it once already (Lilzj/diaspora-backend#143). This
+ * reads the sentences from its source, and fails when it switches an automation
+ * off for a reason the app does not know: a reworded one, or a new one. Either
+ * way somebody has to decide what the app says.
+ */
+import { noAutomationAccess, type AutomationDefinition, type AutomationOwnerKind } from '@/types/automation';
+import { describeStop } from '../automation/authority';
+import { backendSourceRoot } from './support/backend-checkout';
+
+// Required locally with narrow signatures, as the sibling drift checks do.
+const readFileSync: (path: string, encoding: string) => string = require('fs').readFileSync;
+const join: (...parts: string[]) => string = require('path').join;
+
+const BACKEND_SOURCE_ROOT = backendSourceRoot();
+const describeAgainstBackend = BACKEND_SOURCE_ROOT === null ? describe.skip : describe;
+
+/** Where a run that finds the role gone switches the automation off. */
+const SWITCHED_OFF = {
+  file: ['Application', 'Engine', 'AutomationEngine.cs'],
+  call: /await FlagAsync\(\s*\w+,\s*("[^"]*"|[^,]+?)\s*,/g,
+};
+
+/** Where an automation finishes: every call, and not the declaration. */
+const FINISHED = {
+  file: ['Domain', 'Automations', 'AutomationDefinition.cs'],
+  call: /(?<!void )\bExpire\(\s*("[^"]*"|[^,]+?)\s*,/g,
+};
+
+/**
+ * Every reason those calls give. C# passes a sentence, or the name of a constant
+ * that holds one. Anything else comes back as written, for the test to refuse: a
+ * reason this skipped would be one nobody checked.
+ */
+function reasonsGiven({ file, call }: typeof SWITCHED_OFF): string[] {
+  const source = readFileSync(join(BACKEND_SOURCE_ROOT as string, 'Diaspora.Modules.Automation', ...file), 'utf8');
+
+  const reasons = [...source.matchAll(call)].map(([, argument]) => {
+    if (argument.startsWith('"')) return argument.slice(1, -1);
+    if (!/^\w+$/.test(argument)) return argument;
+    return new RegExp(`const\\s+string\\s+${argument}\\s*=\\s*"([^"]*)"\\s*;`).exec(source)?.[1] ?? argument;
+  });
+  return [...new Set(reasons)];
+}
+
+const stop = (ownerKind: AutomationOwnerKind, status: AutomationDefinition['status'], attentionReason: string) =>
+  describeStop(
+    { status, attentionReason, scope: { ownerKind }, trigger: { key: '' }, actions: [] } as unknown as AutomationDefinition,
+    noAutomationAccess()
+  );
+
+describeAgainstBackend('why the server stops an automation', () => {
+  it('switches one off only for reasons the app knows what to do about', () => {
+    const reasons = reasonsGiven(SWITCHED_OFF);
+    expect(reasons.length).toBeGreaterThan(0);
+
+    for (const reason of reasons) {
+      expect(stop('community', 'DISABLED', reason)).toEqual({
+        title: 'This automation was switched off',
+        detail: `${reason} To start it again, turn it on. It will then run under you.`,
+        tone: 'warning',
+      });
+      expect(stop('user', 'DISABLED', reason)?.detail).toBe(
+        'You do not have permission to run it at the moment. Once you do, turn it on again.'
+      );
+    }
+  });
+
+  it('finishes one for reasons the app adds nothing to', () => {
+    const reasons = reasonsGiven(FINISHED);
+    expect(reasons.length).toBeGreaterThan(0);
+
+    for (const reason of reasons) {
+      // A sentence, and not the name of something this could not follow.
+      expect(reason).toMatch(/^[A-Z].+ .+\.$/);
+      expect(stop('community', 'EXPIRED', reason)).toEqual({ title: reason, detail: null, tone: 'info' });
+    }
+  });
+});

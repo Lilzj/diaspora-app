@@ -35,6 +35,7 @@ import { ListState } from '@/components/ListState';
 import { useTheme } from '@/design-system';
 import {
   useAutomation,
+  useAutomationAccess,
   useAutomationAudit,
   useAutomationMutations,
   useAutomationPreview,
@@ -51,6 +52,7 @@ import {
   SimulationResult,
 } from '@/components/automation';
 import { anyReachesOtherPeople } from '@/lib/automation/actions';
+import { describeStop, runsUnderYouNote } from '@/lib/automation/authority';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { AutomationError } from '@/lib/automation/errors';
@@ -211,6 +213,10 @@ export default function AutomationDetailScreen() {
     );
   }
 
+  // Said beside "Turn on", before it is pressed.
+  const underYou =
+    automation.status === 'ACTIVE' ? null : runsUnderYouNote(automation.scope.ownerKind, automation.actions);
+
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
       <ScreenHeader title={automation.name} showBack />
@@ -224,17 +230,7 @@ export default function AutomationDetailScreen() {
           />
         </View>
 
-        {automation.attentionReason ? (
-          <View className="mb-4">
-            <AutomationErrorNotice
-              message={automation.attentionReason}
-              hint="Fix this and the automation will start working again."
-              blame="member"
-              onAction={() => router.push('/settings/integrations' as never)}
-              actionLabel="Open connections"
-            />
-          </View>
-        ) : null}
+        <StopSection automation={automation} />
 
         {actionError ? (
           <View className="mb-4">
@@ -379,38 +375,61 @@ export default function AutomationDetailScreen() {
           backgroundColor: tokens.color.surface.card,
           borderTopColor: tokens.color.surface.border,
         }}
-        className="border-t pt-3 pb-6 flex-row"
+        className="border-t pt-3 pb-6"
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Test this automation"
-          accessibilityHint="Shows what would happen. Nothing is actually sent."
-          onPress={handleTest}
-          disabled={simulator.isPending}
-          style={{ borderColor: tokens.color.surface.border }}
-          className="rounded-2xl border px-4 py-3.5 mr-2 flex-row items-center"
-        >
-          {simulator.isPending ? (
-            <ActivityIndicator size="small" color={tokens.color.text.primary} />
-          ) : (
-            <Icon name="flask-outline" size="xs" tone="primary" />
-          )}
-          <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
-            Test
-          </Text>
-        </Pressable>
+        {underYou ? <Text className="text-xs text-content-secondary leading-relaxed mb-3">{underYou}</Text> : null}
 
-        <Button
-          label={automation.status === 'ACTIVE' ? 'Pause' : 'Turn on'}
-          accessibilityLabel={automation.status === 'ACTIVE' ? 'Pause this automation' : 'Turn this automation on'}
-          variant={automation.status === 'ACTIVE' ? 'outline' : 'primary'}
-          isLoading={mutations.setStatus.isPending}
-          onPress={automation.status === 'ACTIVE' ? handlePause : handleResume}
-          fullWidth={false}
-          className="flex-1"
-        />
+        <View className="flex-row">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Test this automation"
+            accessibilityHint="Shows what would happen. Nothing is actually sent."
+            onPress={handleTest}
+            disabled={simulator.isPending}
+            style={{ borderColor: tokens.color.surface.border }}
+            className="rounded-2xl border px-4 py-3.5 mr-2 flex-row items-center"
+          >
+            {simulator.isPending ? (
+              <ActivityIndicator size="small" color={tokens.color.text.primary} />
+            ) : (
+              <Icon name="flask-outline" size="xs" tone="primary" />
+            )}
+            <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
+              Test
+            </Text>
+          </Pressable>
+
+          <Button
+            label={automation.status === 'ACTIVE' ? 'Pause' : 'Turn on'}
+            accessibilityLabel={automation.status === 'ACTIVE' ? 'Pause this automation' : 'Turn this automation on'}
+            accessibilityHint={underYou ?? undefined}
+            variant={automation.status === 'ACTIVE' ? 'outline' : 'primary'}
+            isLoading={mutations.setStatus.isPending}
+            onPress={automation.status === 'ACTIVE' ? handlePause : handleResume}
+            fullWidth={false}
+            className="flex-1"
+          />
+        </View>
       </Gutter>
     </SafeAreaView>
+  );
+}
+
+/**
+ * Why the platform stopped it, and what the reader can do about it.
+ *
+ * Its own component for the same reason as the preview below: what the reader
+ * may do is asked for the automation's own scope, which has to load first.
+ */
+function StopSection({ automation }: { automation: AutomationDefinition }) {
+  const { access } = useAutomationAccess(automation.scope);
+  const stop = describeStop(automation, access);
+  if (!stop) return null;
+
+  return (
+    <View className="mb-4">
+      <AutomationErrorNotice message={stop.title} hint={stop.detail} tone={stop.tone} />
+    </View>
   );
 }
 

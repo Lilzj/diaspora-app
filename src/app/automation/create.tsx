@@ -64,6 +64,7 @@ import { triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
 import { conditionDefinition, conditionsForTrigger } from '@/lib/automation/conditions';
 import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/lib/automation/actions';
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
+import { runsUnderYouNote } from '@/lib/automation/authority';
 import { usePresence, useSwitchPresenceOn } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
@@ -211,6 +212,8 @@ export default function AutomationBuilderScreen() {
   const now = useMemo(() => new Date(), []);
   const issues = useMemo(() => validateDraft(draft, now), [draft, now]);
   const canSave = canSaveDraft(issues);
+  // Said beside "Save and turn on", before it is pressed. A draft turns nothing on.
+  const underYou = preview.canActivate ? runsUnderYouNote(draft.scope.ownerKind, draft.actions) : null;
 
   useEffect(() => {
     trackAutomationEvent('automation.builder.started', {
@@ -532,17 +535,13 @@ export default function AutomationBuilderScreen() {
       </KeyboardAwareScrollView>
 
       <Gutter
-        style={{
-          backgroundColor: tokens.color.surface.card,
-          borderTopColor: tokens.color.surface.border,
-        }}
+        style={{ backgroundColor: tokens.color.surface.card, borderTopColor: tokens.color.surface.border }}
         className="border-t pt-3 pb-6"
       >
+        {underYou ? <Text className="text-xs text-content-secondary leading-relaxed mb-3">{underYou}</Text> : null}
+
         {mutations.isOffline ? (
-          <Text
-            style={{ color: tokens.color.warning.default }}
-            className="text-[11px] font-bold text-center mb-2"
-          >
+          <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold text-center mb-2">
             {/* §61: never claim a server-side automation was activated offline. */}
             You are offline. Nothing can be saved to Diaspora right now.
           </Text>
@@ -575,6 +574,7 @@ export default function AutomationBuilderScreen() {
               said "Turn on" would be promising otherwise. */}
           <Button
             label={preview.canActivate ? 'Save and turn on' : 'Save as a draft'}
+            accessibilityHint={underYou ?? undefined}
             disabled={!canSave}
             isLoading={mutations.create.isPending}
             onPress={() => handleSave(preview.canActivate)}

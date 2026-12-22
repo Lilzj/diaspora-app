@@ -717,7 +717,11 @@ export interface AutomationDefinition {
   executionCount: number;
   lastRunStatus: AutomationRunStatus | null;
 
-  /** Why it is NEEDS_ATTENTION. Null otherwise. */
+  /**
+   * Why the platform stopped it, as a sentence of the server's: DISABLED when whoever it runs as
+   * lost the permission, EXPIRED when it reached its end date or its number of runs. Null once it
+   * is on again. Drawn through `lib/automation/authority.ts`.
+   */
   attentionReason: string | null;
   audit: AutomationAuditEntry[];
 
