@@ -179,7 +179,11 @@ const CEILING: Record<string, number> = {
   // sentence, where the compiler inferred two of its setters as dependencies.
   // It reports neither for the same callback in the hook that callback moved
   // to when the screen was split (FSOLID-001, 27 Nov 2026).
-  'react-hooks/preserve-manual-memoization': 4,
+  // Two fewer since 22 Dec 2026: the organisation page's photographs and its
+  // guides and services. Both memos read a list through `org?.` and named that
+  // read as the dependency, which the compiler does not keep. The page takes
+  // each list off the organisation first now.
+  'react-hooks/preserve-manual-memoization': 2,
   'react-hooks/static-components': 4,
   'react-hooks/globals': 2,
   'react-hooks/use-memo': 1,
