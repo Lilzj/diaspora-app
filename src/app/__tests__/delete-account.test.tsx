@@ -183,8 +183,9 @@ describe('before the request', () => {
     ).toBeTruthy();
     expect(screen.getByText(/hidden straight away, and every device is signed out of it/)).toBeTruthy();
     expect(screen.getByText('Any reward points and promotional credit you have are given up.')).toBeTruthy();
-    // The rows of what each part would do are still shown.
-    expect(screen.getByText('Sessions — 2 removed')).toBeTruthy();
+    // What each part would do is still shown.
+    expect(screen.getByText('What is deleted')).toBeTruthy();
+    expect(screen.getByLabelText('Sessions. 2')).toBeTruthy();
 
     expect(screen.queryByText(/cannot be undone/i)).toBeNull();
     expect(screen.queryByText('Settle these first')).toBeNull();
@@ -219,6 +220,50 @@ describe('before the request', () => {
   });
 });
 
+/**
+ * Nearly every part of the platform answers now (22 Dec 2026), each with a line for every set it
+ * knows. The screen drew a card for each, most of them "nothing held", and a reason only for what is
+ * kept whole. So a member read that their messages stay, and not that it is for the people they
+ * wrote to.
+ */
+describe('what would happen to each set of data', () => {
+  const MESSAGES = 'The people you wrote to keep the conversation; your messages show you as a deleted member.';
+  const SECURITY = 'Kept to answer whether the account was misused before it was closed.';
+
+  const results: AccountDeletionPreview['results'] = [
+    { module: 'Bookmarks', dataSet: 'saved items', outcome: 'NothingHeld', recordsAffected: 0, reason: null },
+    { module: 'Conversations', dataSet: 'messages', outcome: 'Anonymized', recordsAffected: 1200, reason: MESSAGES },
+    { module: 'Identity', dataSet: 'sessions', outcome: 'Deleted', recordsAffected: 2, reason: null },
+    { module: 'Identity', dataSet: 'security events', outcome: 'Retained', recordsAffected: 7, reason: SECURITY },
+  ];
+
+  it('says what stays before what goes, with the reason wherever the server gives one', async () => {
+    await openWith(preview({ results }));
+
+    const headings = screen.getAllByRole('header').map((heading) => heading.props.children);
+    const order = ['What is kept', 'Kept without your name', 'What is deleted'];
+    expect(headings.filter((heading) => order.includes(heading))).toEqual(order);
+
+    expect(screen.getByLabelText(`Security events. 7. ${SECURITY}`)).toBeTruthy();
+    expect(screen.getByLabelText(`Messages. 1,200. ${MESSAGES}`)).toBeTruthy();
+    expect(screen.getByLabelText('Sessions. 2')).toBeTruthy();
+  });
+
+  it('does not list what the member has none of', async () => {
+    await openWith(preview({ results }));
+
+    expect(screen.queryByText(/saved items/i)).toBeNull();
+    expect(screen.queryByText(/nothing held/i)).toBeNull();
+  });
+
+  it('names a part it could not check, so a short list is not taken for the whole of it', async () => {
+    await openWith(preview({ results, failures: ['Jobs'] }));
+
+    expect(screen.getByText('What we could not check')).toBeTruthy();
+    expect(screen.getByText(/What you have in Jobs is not listed here/)).toBeTruthy();
+  });
+});
+
 describe('after the request', () => {
   it('shows the date it will be deleted on, never that it is gone, and Done signs out', async () => {
     await openWith(preview());
@@ -238,7 +283,7 @@ describe('after the request', () => {
 
     expect(screen.queryByText(/is gone|has been deleted|account deleted/i)).toBeNull();
     // No receipt: nothing was erased.
-    expect(screen.queryByText('Sessions — 2 removed')).toBeNull();
+    expect(screen.queryByText('What is deleted')).toBeNull();
     // Signing out is Done's, never the request's.
     expect(signOut).not.toHaveBeenCalled();
 

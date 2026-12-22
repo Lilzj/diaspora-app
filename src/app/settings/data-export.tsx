@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Share, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -7,7 +7,11 @@ import { Button } from '@/components/Button';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { exportMyData, type PersonalDataExport } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
+import { DataGroups } from '@/components/privacy/DataGroups';
+import { shareDataFile } from '@/lib/platform/data-file';
+import { summariseExport } from '@/lib/privacy/data-summary';
 import { moduleLabel } from '@/lib/privacy/module-labels';
+import { useNotification } from '@/providers/notification-provider';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { dateTimeWords } from '@/lib/domain/date-words';
 
@@ -18,31 +22,32 @@ import { dateTimeWords } from '@/lib/domain/date-words';
  *
  * An export is a wall of JSON. Dropping it on somebody unannounced tells them
  * nothing about whether it is complete, which is the only question they actually
- * have. So the screen leads with what was found, module by module, and hands over
- * the document on a deliberate second tap.
+ * have. So the screen leads with what was found, part by part, and hands over the
+ * file on a deliberate second tap.
  *
- * ── Why the gaps are on screen ───────────────────────────────────────────────
+ * ── Why what is missing is on screen ─────────────────────────────────────────
  *
- * `modulesWithoutExportProvider` is the server saying "these modules hold data and
- * could not contribute". Twenty-one of twenty-two modules are in that list today.
- * Hiding it would let this screen read as "here is everything Diaspora holds about
- * you", which would be false — so it is rendered, in plain words, above the fold.
+ * Three things can be missing from the file: what is held back, each with the
+ * server's reason; a part that could not be read this time; and a part that cannot
+ * take part in a download yet. Each is said in its own words. Without them this
+ * screen would read as "here is everything Diaspora holds about you", which would
+ * be false.
  *
  * ── Why sharing rather than saving ───────────────────────────────────────────
  *
- * `expo-file-system` is not a dependency of this project, so there is nowhere to
- * write a file to. `Share.share` hands the document to whatever the member already
- * uses — mail, notes, a cloud drive — and keeps the platform out of the business of
- * hosting a document full of somebody's private messages at a URL. If a real file
- * is wanted later, that is a native dependency and a rebuild, not a redesign.
+ * The share sheet hands the file to whatever the member already uses — mail, notes,
+ * a cloud drive — and keeps the platform out of the business of hosting a document
+ * full of somebody's private messages at a URL. Nothing here says it was shared:
+ * the phone does not tell the app whether anything was chosen.
  */
 export default function DataExportScreen() {
   const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
+  const { showToast } = useNotification();
 
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [data, setData] = useState<PersonalDataExport | null>(null);
-  const [shared, setShared] = useState(false);
+  const [isSharing, setSharing] = useState(false);
 
   const load = useCallback(async () => {
     setState('loading');
@@ -61,16 +66,24 @@ export default function DataExportScreen() {
   const onShare = useCallback(async () => {
     if (!data) return;
 
-    await Share.share({
-      title: 'My Diaspora data',
-      message: JSON.stringify(data, null, 2),
-    });
+    setSharing(true);
+    const outcome = await shareDataFile(JSON.stringify(data, null, 2), data.generatedAt);
+    setSharing(false);
 
-    setShared(true);
-  }, [data]);
+    if (!outcome.ok) {
+      showToast({
+        type: 'error',
+        title: 'Your data was not shared',
+        message:
+          outcome.reason === 'unavailable'
+            ? 'This device has nothing to share files with.'
+            : 'The file could not be made. Try again. If it happens again, free some space on your phone.',
+      });
+    }
+  }, [data, showToast]);
 
-  const totalRecords =
-    data?.sections.reduce((sum, section) => sum + section.records.length, 0) ?? 0;
+  const summary = useMemo(() => (data ? summariseExport(data) : null), [data]);
+  const uncovered = data?.modulesWithoutExportProvider ?? [];
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
@@ -83,6 +96,7 @@ export default function DataExportScreen() {
           <View className="items-center py-12">
             <ActivityIndicator />
             <Text className="text-content-muted mt-3">Gathering your data…</Text>
+            <Text className="text-content-muted text-sm mt-1">This can take a minute or two.</Text>
           </View>
         )}
 
@@ -98,44 +112,46 @@ export default function DataExportScreen() {
           </Card>
         )}
 
-        {state === 'ready' && data && (
+        {state === 'ready' && data && summary && (
           <>
-            <Card className="mb-4">
+            <Card className="mb-6">
               <Text className="text-content-primary font-semibold mb-1">
-                {totalRecords} record{totalRecords === 1 ? '' : 's'} across{' '}
-                {data.sections.length} section{data.sections.length === 1 ? '' : 's'}
+                {summary.records.toLocaleString()} record{summary.records === 1 ? '' : 's'} in your file
               </Text>
-              <Text className="text-content-muted text-sm">
-                This is what you gave Diaspora — not what Diaspora worked out about you.
+              <Text className="text-content-muted text-sm leading-5">
+                What you added to Diaspora, and what it keeps about you. Anything left out is listed
+                below, with the reason.
               </Text>
             </Card>
 
-            {data.sections.map((section) => (
-              <Card
-                padding="none"
-                className="px-4 py-3 mb-2 flex-row items-center justify-between"
-                key={`${section.module}-${section.dataSet}`}
-              >
-                <View className="flex-1 pr-3">
-                  <Text className="text-content-primary font-medium">{section.dataSet}</Text>
-                  <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(section.module)}</Text>
-                </View>
-                <Text className="text-content-muted">{section.records.length}</Text>
+            {summary.unread.length > 0 && (
+              <Card className="mb-6">
+                <Text className="text-content-primary font-medium mb-1">What we could not read</Text>
+                <Text className="text-content-muted text-sm mb-3 leading-5">
+                  What you have in {summary.unread.join(', ')} is not in this file, because we could not
+                  read it just now. Try again for a complete one.
+                </Text>
+                <Button label="Try again" variant="outline" onPress={load} />
               </Card>
-            ))}
+            )}
 
-            {data.modulesWithoutExportProvider.length > 0 && (
-              <Card className="mt-4">
+            <DataGroups title="In your file" groups={summary.held} />
+
+            <DataGroups
+              title="Not in your file"
+              note="These are never part of a download, whether or not there are any about you. The reason is under each one."
+              groups={summary.withheld}
+            />
+
+            {uncovered.length > 0 && (
+              <Card>
                 <Text className="text-content-primary font-medium mb-1">
-                  What this export does not cover
+                  What this file does not cover yet
                 </Text>
                 <Text className="text-content-muted text-sm leading-5">
-                  {data.modulesWithoutExportProvider.length} part
-                  {data.modulesWithoutExportProvider.length === 1 ? '' : 's'} of Diaspora cannot
-                  contribute to an export yet, so anything you have there is not in this file.
-                </Text>
-                <Text className="text-content-muted text-xs mt-2 leading-5">
-                  {data.modulesWithoutExportProvider.join(' · ')}
+                  Anything you have in {uncovered.map(moduleLabel).join(', ')} is not in this file.
+                  Downloads do not include {uncovered.length === 1 ? 'that part' : 'those parts'} of
+                  Diaspora yet.
                 </Text>
               </Card>
             )}
@@ -145,14 +161,14 @@ export default function DataExportScreen() {
               size="lg"
               className="mt-6"
               onPress={onShare}
-              accessibilityLabel="Share your data export"
+              isLoading={isSharing}
+              accessibilityLabel="Share your data as a file"
             />
 
-            {shared && (
-              <Text className="text-content-muted text-xs text-center mt-3">
-                Shared. Diaspora did not keep a copy of where it went.
-              </Text>
-            )}
+            <Text className="text-content-muted text-xs text-center mt-3 leading-5">
+              The file holds everything you wrote here. Send it only to somewhere that is yours, such as
+              your own email or cloud drive.
+            </Text>
 
             <Text className="text-content-muted text-xs text-center mt-4 leading-5">
               Generated {dateTimeWords(data.generatedAt)}. An export is a snapshot —

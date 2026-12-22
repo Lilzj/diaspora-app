@@ -1089,13 +1089,13 @@ describe('privacy and provider alerts say what the platform cannot do', () => {
   });
 
   it('the data export screen tells the member what it does not cover', () => {
-    // `modulesWithoutExportProvider` is the server saying "these modules hold data and could not
-    // contribute", and twenty-one of twenty-two modules are in that list today. A screen that
-    // dropped it would read as "here is everything Diaspora holds about you", which is false.
+    // `modulesWithoutExportProvider` is the server saying "these modules could not contribute". A
+    // screen that dropped it would read as "here is everything Diaspora holds about you", which is
+    // false. What it shows for each kind of gap is in `data-export.test.tsx`.
     const screen = source('app', 'settings', 'data-export.tsx');
 
     expect(screen).toContain('modulesWithoutExportProvider');
-    expect(screen).toContain('What this export does not cover');
+    expect(screen).toContain('What this file does not cover yet');
   });
 
   it('the delete-account screen previews before it destroys, and asks for a password', () => {
