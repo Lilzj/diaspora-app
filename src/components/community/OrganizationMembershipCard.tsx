@@ -304,10 +304,10 @@ export function OrganizationMembershipCard({ org, onChanged, onHandOver }: Organ
   }
 
   if (own.membership?.status === 'Requested') {
-    // Whoever is approved gets a notice. Whoever is declined gets none, so none is promised.
+    // Whoever is approved gets a notice, and so does whoever is declined.
     return frame({
       heading: 'Request sent',
-      body: 'An administrator is deciding. You will hear if they let you in.',
+      body: 'An administrator is deciding. You will get a notice either way.',
     });
   }
 
