@@ -120,6 +120,21 @@ describe('a deletion preview', () => {
     expect(summary.deleted[1].lines[0].count).toBeUndefined();
   });
 
+  it('says what the server says about a set even when there is nothing in it today', () => {
+    // A calendar was connected, and no link to an entry is held any more. The entries may still be in it.
+    const reason = 'Entries added to your own calendar stay there.';
+    const { kept, unnamed, deleted } = summariseErasure([
+      result('Integrations', 'calendar entries added for you', 'NothingHeld', 0, reason),
+      result('Integrations', 'calendar settings', 'NothingHeld', 0),
+    ]);
+
+    expect([...kept, ...unnamed]).toEqual([]);
+    expect(deleted.flatMap((group) => group.lines)).toEqual([
+      expect.objectContaining({ name: 'Calendar entries added for you', reason }),
+    ]);
+    expect(deleted[0].lines[0].count).toBeUndefined();
+  });
+
   it('never shows an outcome it does not know as deleted', () => {
     const { kept, deleted } = summariseErasure([result('Media', 'files', 'Quarantined', 3)]);
 

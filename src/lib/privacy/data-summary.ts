@@ -90,21 +90,32 @@ export interface ErasureSummary {
   deleted: DataGroup[];
 }
 
+/** Where an outcome is listed. One this app does not know is never said to be deleted. */
+function listFor(outcome: string): keyof ErasureSummary {
+  switch (outcome) {
+    case 'Anonymized':
+      return 'unnamed';
+    case 'Deleted':
+    // There is nothing of it left either way, and it stays in one list whether or not there is any today.
+    case 'NothingHeld':
+      return 'deleted';
+    default:
+      return 'kept';
+  }
+}
+
 export function summariseErasure(results: ErasureResult[]): ErasureSummary {
-  // A set with nothing in it is left out, unless the server has something to say about it.
-  const held = results.filter(
-    (result) => result.outcome !== 'NothingHeld' && (result.recordsAffected > 0 || Boolean(result.reason))
-  );
+  // A set with nothing in it is left out, unless the server has something to say about it: that entries added to
+  // the member's own calendar stay there is said to whoever had one connected, with or without a number.
+  const listed = results.filter((result) => result.recordsAffected > 0 || Boolean(result.reason));
   const line = (result: ErasureResult) => ({
     name: lineName(result.dataSet),
     count: result.recordsAffected > 0 ? result.recordsAffected : undefined,
     reason: result.reason ?? undefined,
   });
 
-  return {
-    // Whatever is neither of the other two, so an outcome this app does not know is never drawn as deleted.
-    kept: groups(held.filter((result) => result.outcome !== 'Deleted' && result.outcome !== 'Anonymized'), line),
-    unnamed: groups(held.filter((result) => result.outcome === 'Anonymized'), line),
-    deleted: groups(held.filter((result) => result.outcome === 'Deleted'), line),
-  };
+  const list = (name: keyof ErasureSummary) =>
+    groups(listed.filter((result) => listFor(result.outcome) === name), line);
+
+  return { kept: list('kept'), unnamed: list('unnamed'), deleted: list('deleted') };
 }
