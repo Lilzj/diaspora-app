@@ -51,7 +51,7 @@ export interface ErasureResult {
   dataSet: string;
   outcome: ErasureOutcome;
   recordsAffected: number;
-  /** Populated when the outcome is `Retained`, and only then. */
+  /** A sentence for the member. Always there on `Retained`, and on any other outcome that needs one. */
   reason: string | null;
 }
 
@@ -84,6 +84,9 @@ export type AccountDeletionBlockerKind =
   | 'OwnsOrganizationWithMembers'
   | 'OwnsEmployerWithMembers'
   | 'ProgrammeHasMembers'
+  | 'OwnsProviderWithMembers'
+  /** Creator earnings that would clear only after the account is gone. */
+  | 'PendingEarnings'
   /** A part of the platform could not be asked, so the deletion waits rather than going ahead unchecked. */
   | 'CheckUnavailable';
 
@@ -142,6 +145,11 @@ export interface ExportSection {
   module: string;
   dataSet: string;
   records: Record<string, unknown>[];
+  /**
+   * Why this set is not in the file. Only on a set that is about the member and is not handed over,
+   * which then has no records whether or not there are any.
+   */
+  withheldReason?: string;
 }
 
 export interface PersonalDataExport {
@@ -152,15 +160,25 @@ export interface PersonalDataExport {
   modulesWithoutExportProvider: string[];
 }
 
-/** Everything the platform holds that the member gave it. */
+/**
+ * For the download and the deletion preview. Every part of the platform is read to answer either, so they are
+ * given longer than one screen's data.
+ */
+const WHOLE_PLATFORM_TIMEOUT_MS = 120_000;
+
+/** Everything the platform holds about the member and can hand over. */
 export async function exportMyData(): Promise<PersonalDataExport> {
-  const response = await apiClient.get<{ data: PersonalDataExport }>('/privacy/export');
+  const response = await apiClient.get<{ data: PersonalDataExport }>('/privacy/export', {
+    timeout: WHOLE_PLATFORM_TIMEOUT_MS,
+  });
   return response.data.data;
 }
 
 /** What deleting this account would do, and what must be settled first. Changes nothing. */
 export async function previewAccountDeletion(): Promise<AccountDeletionPreview> {
-  const response = await apiClient.get<{ data: AccountDeletionPreview }>('/privacy/deletion/preview');
+  const response = await apiClient.get<{ data: AccountDeletionPreview }>('/privacy/deletion/preview', {
+    timeout: WHOLE_PLATFORM_TIMEOUT_MS,
+  });
   return response.data.data;
 }
 
@@ -358,29 +376,4 @@ export function deletionCancelledToast(
     // As long as the app's other arrivals stay up: it is read across the move to the first screen.
     duration: 5000,
   };
-}
-
-/**
- * A human summary of one line of a receipt.
- *
- * The outcome names are the server's enum and are not phrasing anybody should read.
- * `Anonymized` in particular needs saying out loud: the record survives, the person
- * in it does not, and a member who is told only "erased" would be surprised to find
- * their old messages still in somebody else's thread.
- */
-export function describeErasureResult(result: ErasureResult): string {
-  switch (result.outcome) {
-    case 'Deleted':
-      return result.recordsAffected === 0
-        ? `${result.dataSet} — nothing to remove`
-        : `${result.dataSet} — ${result.recordsAffected} removed`;
-    case 'Anonymized':
-      return `${result.dataSet} — kept, with everything identifying you removed`;
-    case 'NothingHeld':
-      return `${result.dataSet} — nothing held`;
-    case 'Retained':
-      return `${result.dataSet} — kept${result.reason ? `: ${result.reason}` : ''}`;
-    default:
-      return result.dataSet;
-  }
 }
