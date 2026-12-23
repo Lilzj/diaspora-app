@@ -406,6 +406,7 @@ export const SERVED_ROUTES: readonly (readonly ['get' | 'post' | 'put' | 'patch'
   ['post', '/creators/me/verification/evidence'],
   ['post', '/creators/me/verification/submit'],
   ['post', '/creators/verification/{applicationId}/decide'],
+  ['get', '/creators/verification/review'],
   ['post', '/financial/campaigns'],
   ['get', '/financial/campaigns/{campaignId}'],
   ['put', '/financial/campaigns/{campaignId}'],
