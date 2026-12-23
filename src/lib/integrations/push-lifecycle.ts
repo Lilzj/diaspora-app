@@ -189,8 +189,8 @@ export async function requestPushPermission(): Promise<PushRegistration> {
     };
 
     if (permission.state === 'granted') {
-      // Android channels must exist before the first notification arrives or it
-      // is dropped silently — no error, no delivery. Configuring them at the
+      // Android channels must exist before the first notification arrives, or it
+      // comes under a switch that is not its own. Configuring them at the
       // moment permission is granted is the last point at which that is
       // guaranteed to have happened before anything can be sent.
       await provider.configureChannels().catch(() => {});
@@ -260,7 +260,8 @@ export async function registerPushToken(userId: string): Promise<RegisterResult>
   // Added 7 Oct 2026: they were made only when this app asked for permission, so
   // a member who allowed notifications another way (Android settings, an older
   // version) had none, and every push landed in Android's "Miscellaneous"
-  // channel instead of `default`. Creating an existing channel changes nothing.
+  // channel instead of `default`. It is also how a phone that has the channels
+  // gets a new one, or a new name for one it has.
   await provider.configureChannels().catch(() => {});
 
   const fingerprint = fingerprintToken(token.value);
