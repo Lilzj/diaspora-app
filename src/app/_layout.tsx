@@ -20,6 +20,7 @@ import { TourProvider } from '@/components/explore/TourProvider';
 import { OfflineFrame } from '@/components/layout/OfflineFrame';
 import { AppErrorFallback, ScreenErrorFallback } from '@/components/layout/ErrorFallback';
 import { KeptInvitationOpener } from '@/components/KeptInvitationOpener';
+import { AgreementGate } from '@/components/legal/AgreementGate';
 import { StartupLocationPrompt } from '@/components/StartupLocationPrompt';
 import { VerificationDecisionNotice } from '@/components/VerificationDecisionNotice';
 import { StartupNotificationPrompt } from '@/components/StartupNotificationPrompt';
@@ -330,7 +331,9 @@ function AppContainer({ children }: { children: React.ReactNode }) {
       }}
     >
       {/* Below every screen, a bar while the app is offline (VI-086). */}
-      <OfflineFrame>{children}</OfflineFrame>
+      <OfflineFrame>
+        <AgreementGate>{children}</AgreementGate>
+      </OfflineFrame>
     </View>
   );
 }

@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { router, useSegments } from 'expo-router';
 import { Notice } from '@/components/Notice';
-import { memberRouteDecision } from '@/lib/platform/member-route';
-import { useAuthStore } from '@/store/auth';
+import { useMemberRouteDecision } from '@/hooks/member-route';
 import { useKeptInvitation, type KeptInvitation } from '@/store/kept-invitation';
 
 /**
@@ -16,15 +15,7 @@ import { useKeptInvitation, type KeptInvitation } from '@/store/kept-invitation'
  */
 export function KeptInvitationOpener() {
   const invitation = useKeptInvitation((state) => state.invitation);
-  const isIn = useAuthStore(
-    (state) =>
-      memberRouteDecision({
-        status: state.status,
-        isAuthenticated: state.isAuthenticated,
-        isExploringLimited: state.isExploringLimited,
-        accountState: state.user?.accountState,
-      }) === 'enter'
-  );
+  const isIn = useMemberRouteDecision() === 'enter';
   const group = useSegments()[0] as string | undefined;
   const opened = useRef<KeptInvitation | null>(null);
 
