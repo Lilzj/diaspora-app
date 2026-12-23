@@ -182,10 +182,11 @@ export default function IdentityVerificationScreen() {
 
       <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: gutter }}>
         
+        {step === 'intro' && <ApprovedInPartNotice check={latestOfType('Identity')} />}
+
         {/* Step 1: Intro */}
         {step === 'intro' && (
           <View className="items-center">
-            <ApprovedInPartNotice check={latestOfType('Identity')} />
             <View className="w-20 h-20 bg-surface-muted rounded-full items-center justify-center mb-6 border border-subtle">
               <Icon name="id-card-outline" size="xl" tone="primary" />
             </View>

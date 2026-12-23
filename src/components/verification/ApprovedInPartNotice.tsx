@@ -14,7 +14,7 @@ export function ApprovedInPartNotice({ check }: { check: WireVerification | null
   if (check?.status !== 'PartiallyApproved') return null;
 
   return (
-    <Notice tone="warning" title="Part of your verification was approved" className="w-full mb-6">
+    <Notice tone="warning" title="Part of your verification was approved" className="mb-6">
       {check.rejectionReasonDetails ? <NoticeText className="mb-1">{check.rejectionReasonDetails}</NoticeText> : null}
       <NoticeText>
         Nothing changes until the rest is approved. Send your documents again, with what is missing.
