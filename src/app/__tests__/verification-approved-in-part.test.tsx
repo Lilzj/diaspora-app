@@ -99,11 +99,20 @@ it.each([
 it.each([
   ['Diaspora', DiasporaVerificationWizard, 'You are verified'],
   ['Country', CountryVerificationScreen, 'Your residency is verified'],
-] as const)('%s: a whole approval still says so', async (type, Screen, words) => {
+  ['Identity', IdentityVerificationScreen, 'Your identity is verified'],
+] as const)('%s: a whole approval says so', async (type, Screen, words) => {
   renderAfter(type, 'Approved', Screen);
 
   expect(await screen.findByText(words)).toBeTruthy();
   expect(screen.queryByText(IN_PART)).toBeNull();
+});
+
+/** The Trust Centre's row opens this form in every state. A second check is refused after the uploads. */
+it('Identity: a check that is being reviewed is shown, and not an empty form', async () => {
+  renderAfter('Identity', 'UnderReview', IdentityVerificationScreen);
+
+  expect(await screen.findByText('Your identity is being reviewed')).toBeTruthy();
+  expect(screen.queryByText('Start verification')).toBeNull();
 });
 
 it.each([
