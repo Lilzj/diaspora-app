@@ -19,6 +19,7 @@ import { communityDirectoryGapKeys } from '@/lib/api/community-gap-directory-api
 import {
   changeCommunityRole,
   fetchCommunityMembers,
+  fetchLatestCommunityOwnershipOffer,
   proposeCommunity,
   decideCommunityDeletion,
   decideCommunityOwnership,
@@ -34,10 +35,16 @@ import { useAuthStore } from '@/store/auth';
 import { invalidateForMembershipChange } from './membership';
 
 const communityAdminKeys = {
-  members: (idOrSlug: string) => ['communities', 'members', idOrSlug] as const,
+  /** Without a role this matches the list of every role too, which is what a changed role needs. */
+  members: (idOrSlug: string, role?: AssignableCommunityRole) =>
+    role
+      ? (['communities', 'members', idOrSlug, role] as const)
+      : (['communities', 'members', idOrSlug] as const),
   deletionRequest: (idOrSlug: string) => ['communities', 'deletion-request', idOrSlug] as const,
   deletionQueue: (status: string) => ['communities', 'deletion-requests', status] as const,
   ownershipOffers: () => ['communities', 'ownership-offers', 'mine'] as const,
+  latestOwnershipOffer: (idOrSlug: string) =>
+    ['communities', 'ownership-offers', 'latest', idOrSlug] as const,
 };
 
 /**
@@ -62,14 +69,21 @@ export function useProposeCommunity() {
  *
  * Members only, which the server enforces; a caller who is not one gets an
  * error back rather than an empty list that looks like an empty community.
+ *
+ * With a role, only those who hold it. The newest members come first, so looking
+ * for a moderator on a page of everybody finds none in a community that has grown.
  */
-export function useCommunityMembers(idOrSlug: string | undefined, enabled = true) {
+export function useCommunityMembers(
+  idOrSlug: string | undefined,
+  enabled = true,
+  role?: AssignableCommunityRole
+) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const query = useInfiniteQuery({
-    queryKey: communityAdminKeys.members(idOrSlug ?? 'none'),
+    queryKey: communityAdminKeys.members(idOrSlug ?? 'none', role),
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam, signal }) => fetchCommunityMembers(idOrSlug!, pageParam, signal),
+    queryFn: ({ pageParam, signal }) => fetchCommunityMembers(idOrSlug!, pageParam, signal, role),
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : null),
     enabled: Boolean(idOrSlug) && isAuthenticated && enabled,
     staleTime: 30_000,
@@ -223,13 +237,13 @@ export function useDecideCommunityDeletion() {
 }
 
 /** Communities somebody has asked this member to take over. */
-export function useMyCommunityOwnershipOffers() {
+export function useMyCommunityOwnershipOffers(enabled = true) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const query = useQuery({
     queryKey: communityAdminKeys.ownershipOffers(),
     queryFn: ({ signal }) => fetchMyCommunityOwnershipOffers(signal),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && enabled,
     staleTime: 60_000,
     retry: 1,
   });
@@ -242,31 +256,64 @@ export function useMyCommunityOwnershipOffers() {
   };
 }
 
-/** Offer the community to one of its moderators or administrators. */
+/**
+ * The last offer to hand this community over, and what came of it. Its owner's alone to read, so
+ * ask only for them.
+ */
+export function useLatestCommunityOwnershipOffer(idOrSlug: string | undefined, isOwner: boolean) {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const query = useQuery({
+    queryKey: communityAdminKeys.latestOwnershipOffer(idOrSlug ?? 'none'),
+    queryFn: ({ signal }) => fetchLatestCommunityOwnershipOffer(idOrSlug!, signal),
+    enabled: Boolean(idOrSlug) && isAuthenticated && isOwner,
+    // Whoever was asked may have answered since.
+    staleTime: 0,
+    retry: 1,
+  });
+
+  return {
+    offer: query.data ?? null,
+    /** That there is no offer is an answer too. Nobody can be asked before there is one. */
+    isRead: query.data !== undefined,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
+}
+
+/**
+ * Offer the community to one of its moderators or administrators.
+ *
+ * Pending until the last offer has been read again, so the screen goes straight to what it is now.
+ * Read again after a refusal too: somebody may have been asked from another phone.
+ */
 export function useOfferCommunityOwnership(idOrSlug: string | undefined) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (input: OfferCommunityOwnershipInput) =>
       offerCommunityOwnership(idOrSlug!, input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: communityAdminKeys.ownershipOffers() });
-      if (idOrSlug) {
-        void queryClient.invalidateQueries({ queryKey: communityAdminKeys.members(idOrSlug) });
-      }
+    onSettled: () => {
+      if (!idOrSlug) return undefined;
+      void queryClient.invalidateQueries({ queryKey: communityAdminKeys.members(idOrSlug) });
+      return queryClient.invalidateQueries({
+        queryKey: communityAdminKeys.latestOwnershipOffer(idOrSlug),
+      });
     },
   });
 }
 
-/** Take back an offer nobody has answered. */
+/** Take back an offer nobody has answered. Read again after a refusal too: they may just have. */
 export function useWithdrawCommunityOwnershipOffer(idOrSlug: string | undefined) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: () => withdrawCommunityOwnershipOffer(idOrSlug!),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: communityAdminKeys.ownershipOffers() });
-    },
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: communityAdminKeys.latestOwnershipOffer(idOrSlug ?? 'none'),
+      }),
   });
 }
 
@@ -283,9 +330,10 @@ export function useDecideCommunityOwnership() {
   return useMutation({
     mutationFn: (input: { transferId: string; accept: boolean; reason?: string }) =>
       decideCommunityOwnership(input.transferId, input.accept, input.reason),
-    onSuccess: () => {
+    onSuccess: () => invalidateForMembershipChange(queryClient),
+    // After a refusal too: the owner may have taken the offer back.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: communityAdminKeys.ownershipOffers() });
-      invalidateForMembershipChange(queryClient);
     },
   });
 }

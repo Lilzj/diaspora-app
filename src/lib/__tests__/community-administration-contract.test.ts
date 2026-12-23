@@ -133,6 +133,20 @@ describe('community administration routes', () => {
     expect(page.hasMore).toBe(false);
   });
 
+  it('asks for the holders of one role, and for everybody without one', async () => {
+    mock
+      .onGet(`/communities/${COMMUNITY_ID}/members`)
+      .reply(200, envelope({ items: [], nextCursor: null, hasMore: false }));
+
+    await fetchCommunityMembers(COMMUNITY_ID, 'c2', undefined, 'Moderator');
+    await fetchCommunityMembers(COMMUNITY_ID);
+
+    expect(mock.history.get.map((request) => request.params)).toEqual([
+      { cursor: 'c2', role: 'Moderator' },
+      { cursor: undefined, role: undefined },
+    ]);
+  });
+
   it('changes a role with PUT …/members/{userId}/roles', async () => {
     mock.onPut(`/communities/${COMMUNITY_ID}/members/${USER_ID}/roles`).reply((config) => {
       expect(JSON.parse(config.data)).toEqual({ role: 'Moderator', granted: true });
