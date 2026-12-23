@@ -85,6 +85,13 @@ export interface RegisterRequestBody {
   countryOfResidence: string;
   preferredLanguage?: string;
   preferredTimeZone?: string;
+  /**
+   * The versions of the Terms and the Privacy Policy that were on the screen. One that no longer
+   * applies is left out by the server, and the account is made.
+   */
+  agreedTo?: { document: string; version: string }[];
+  /** News by email. Sent only where the question was on the screen: left out, it is off and nobody chose it. */
+  allowsMarketing?: boolean;
 }
 
 /** `VerifyPhoneRequest`. Redeems the registration code and issues the first token pair. */

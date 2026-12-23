@@ -91,7 +91,7 @@ describe('the offline bar (VI-086)', () => {
 
   it('wraps every screen: the root layout mounts it around the navigator', () => {
     const layout = fs.readFileSync(path.join(process.cwd(), 'src', 'app', '_layout.tsx'), 'utf8');
-    expect(layout).toContain('<OfflineFrame>{children}</OfflineFrame>');
+    expect(layout).toMatch(/<OfflineFrame>\s*<AgreementGate>\{children\}<\/AgreementGate>\s*<\/OfflineFrame>/);
     // `children` there is the root Stack.
     expect(layout).toMatch(/<AppContainer>\s*<Stack\b/);
   });
