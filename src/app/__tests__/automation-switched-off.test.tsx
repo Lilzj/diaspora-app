@@ -72,6 +72,15 @@ const AUDIENCE_URL = '/automations/audience';
 const PREFERENCES_URL = '/notifications/preferences';
 const OTHER_COMMUNITY = '01a05770-33f2-7600-8000-0000000000c2';
 
+/** Below ten people the server gives its sentence and keeps the number to itself. */
+const SMALL = {
+  kind: 'community',
+  estimatedRecipients: null,
+  provenance: 'server',
+  description: 'Fewer than 10 people. Fewer than ten members.',
+  serverSideFilters: ['Notification preferences'],
+};
+
 const LOST = 'Whoever turned this on no longer has permission to run it.';
 const FINISHED = 'This automation reached the end date you set.';
 const SWITCHED_OFF = 'This automation was switched off';
@@ -302,6 +311,26 @@ describe('the card, which says what is true of the automation', () => {
       for (const words of NOT_ABOUT_IT) expect(screen.queryByText(words)).toBeNull();
     }
     expect(mock.history.post.map(({ url }) => url)).toContain(AUDIENCE_URL);
+  });
+
+  it('says that a small community is small, in the server’s words', async () => {
+    mock.onPost(AUDIENCE_URL).reply(200, { data: SMALL });
+    await open(running(), COMMUNITY_ADMIN);
+
+    expect(await screen.findByText(SMALL.description)).toBeTruthy();
+    expect(screen.getByLabelText(`This reaches ${SMALL.description}`)).toBeTruthy();
+    expect(screen.queryByText('Not known yet')).toBeNull();
+  });
+
+  it('does not say that a push to its creator goes to everybody who follows them', async () => {
+    const followers = { ...SMALL, kind: 'followers', estimatedRecipients: 340, description: 'About 340 people who follow you.' };
+    mock.onPost(AUDIENCE_URL).reply(200, { data: followers });
+    const actions = [{ id: 'a1', key: 'notify.push', parameters: {} }];
+    await open(saved('creator', { status: 'ACTIVE', attentionReason: null, actions }), answered({ canCreateForCreator: true }));
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+
+    expect(screen.getAllByText('Send me a push notification').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Who this reaches')).toBeNull();
   });
 
   it('does not say that a running one is not running, on a phone with no connection', async () => {
@@ -602,5 +631,31 @@ describe('the builder, which turns one on as it saves', () => {
 
     expect(await screen.findByRole('button', { name: 'Save and turn on' })).toBeTruthy();
     expect(screen.queryByText(/run under you/)).toBeNull();
+  });
+
+  describe('on who a community’s reaches', () => {
+    const welcome = { template: 'welcome-new-members', scope: 'community', group: OTHER_COMMUNITY };
+
+    it('says it is not known yet, before the server has answered and when it could not', async () => {
+      mock.onPost(AUDIENCE_URL).reply(503);
+      build(welcome, COMMUNITY_ADMIN);
+
+      for (const answers of ['before', 'after']) {
+        if (answers === 'after') await waitFor(() => expect(client.isFetching()).toBe(0));
+
+        expect(screen.getByText('Not known yet')).toBeTruthy();
+        expect(screen.queryByText('Only you')).toBeNull();
+      }
+      expect(mock.history.post.map(({ url }) => url)).toContain(AUDIENCE_URL);
+    });
+
+    it('says that a small one is small, in the server’s words', async () => {
+      mock.onPost(AUDIENCE_URL).reply(200, { data: SMALL });
+      build(welcome, COMMUNITY_ADMIN);
+
+      expect(await screen.findByText(SMALL.description)).toBeTruthy();
+      expect(screen.getByLabelText(`This reaches ${SMALL.description}`)).toBeTruthy();
+      expect(screen.queryByText(/not known/i)).toBeNull();
+    });
   });
 });

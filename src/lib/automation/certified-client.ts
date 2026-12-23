@@ -675,14 +675,12 @@ export function fetchTriggerContext(
 }
 
 /**
- * How many people an action would reach.
+ * How many people a scope could reach.
  *
- * **`actionKeys` is required, not decorative.** `AudienceRequest` carries both
- * `Scope` and `ActionKeys`, and the count is per-action: `notify.community`
- * reaches a community, `notify.followers` reaches followers, and an action that
- * reaches nobody but the owner answers `self`. Sending the scope alone asks
- * "how many people are in this scope", which is a different question and — on a
- * community automation — a larger and more alarming number than the true one.
+ * `AudienceRequest` carries both `Scope` and `ActionKeys`, and the server reads
+ * only the scope (its handler, 23 Dec 2026). So an action that tells nobody but
+ * the owner is still answered with everybody in the scope, and `buildPreview`
+ * does not take that for an answer about the automation.
  *
  * `estimatedRecipients` is null both when the count is unavailable **and** when
  * it is between 1 and 9 — the server suppresses small audiences rather than

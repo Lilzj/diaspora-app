@@ -324,7 +324,9 @@ export function checkDependencies(
         kind: 'condition',
         label: condition.label,
         state: 'gap',
-        detail: 'Diaspora cannot check this yet, so it will be ignored until it can.',
+        // The server never passes over one: it does nothing on a run with a condition it cannot
+        // answer. "If", because this is also shown before it has said whether it can.
+        detail: 'If Diaspora cannot check this, the automation does nothing.',
         actionLabel: null,
         actionRoute: null,
         gapId: gap?.id ?? null,
@@ -407,8 +409,7 @@ export function checkDependencies(
   // ── 8. Audience known — §34 ───────────────────────────────────────────────
   // A saved one runs whether or not anybody is told how many it reaches.
   if (!saved && anyReachesOtherPeople(draft.actions.map((action) => action.key))) {
-    const audience = context.audience;
-    if (!audience || audience.provenance !== 'server') {
+    if (audienceOf(draft, context.audience)?.provenance !== 'server') {
       dependencies.push({
         kind: 'scope',
         label: 'Who this reaches is not known yet',
@@ -737,7 +738,7 @@ export function buildPreview(
     actionSummaries: draft.actions.map(
       (action) => actionDefinition(action.key)?.label ?? action.key
     ),
-    audience: context.audience ?? selfAudience(),
+    audience: audienceOf(draft, context.audience),
     scheduleSummary: draft.schedule ? describeSchedule(draft.schedule) : null,
     timezoneSummary: draft.schedule ? draft.schedule.timezone.label : null,
     dependencies,
@@ -816,6 +817,21 @@ export function presentServerOutcomes(
       explanation: outcome.explanation.split(`'${key}'`).join(words.toLowerCase()),
     };
   });
+}
+
+/**
+ * Who it reaches. Null where it tells other people and the server has not said whom.
+ *
+ * The server counts everybody a scope could reach, whatever the automation does there. So its
+ * count says nothing of one that tells nobody else, and its "Just you.", for a member's own
+ * scope, says nothing of one that does.
+ */
+function audienceOf(
+  draft: AutomationDraft,
+  answer: AutomationAudience | null
+): AutomationAudience | null {
+  if (!anyReachesOtherPeople(draft.actions.map((action) => action.key))) return selfAudience();
+  return answer?.kind === 'self' ? null : answer;
 }
 
 function selfAudience(): AutomationAudience {

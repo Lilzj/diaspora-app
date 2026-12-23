@@ -533,10 +533,10 @@ function PreviewSection({ draft, automation }: { draft: AutomationDraft; automat
         onAction={(key) => {
           if (key === 'presence.switchOn') void switchPresenceOn();
         }}
-        // "Only you" is what a preview falls back on until the server has said who an
-        // automation reaches, and it never says so to somebody without the role. With this
-        // left out, "Tell the community" above still says that it reaches other people.
-        showAudience={preview.audience.kind !== 'self'}
+        // Null until the server has said who an automation reaches, and it never says so to
+        // somebody without the role. With this left out, "Tell the community" above still
+        // says that it reaches other people.
+        showAudience={preview.audience !== null && preview.audience.kind !== 'self'}
         saved
       />
     </View>

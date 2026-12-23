@@ -12,12 +12,14 @@
 import {
   noAutomationAccess,
   type AutomationAccess,
+  type AutomationAudience,
   type AutomationDefinition,
   type AutomationOwnerKind,
   type AutomationSchedule,
   type AutomationStatus,
 } from '@/types/automation';
 import { ACTION_CATALOG, actionDefinition } from '../actions';
+import { CONDITION_CATALOG } from '../conditions';
 import { buildPreview, type DependencyContext } from '../dependencies';
 import { TRIGGER_CATALOG, triggerDefinition } from '../triggers';
 
@@ -231,6 +233,78 @@ describe('an answer that has not come', () => {
     // module answers as missing on the automation, and as there in its catalogue.
     const servedSupport = () => 'CONNECTED' as const;
     expect(card(automation('community', 'ACTIVE', { gapIds }), NOT_ANSWERED, { servedSupport }).support).toBe('CONNECTED');
+  });
+});
+
+describe('who it reaches', () => {
+  /** As the server sends it. It counts whoever a scope could reach, whatever is done there. */
+  const FOLLOWERS: AutomationAudience = {
+    kind: 'followers',
+    estimatedRecipients: 340,
+    provenance: 'server',
+    description: 'About 340 people who follow you.',
+    serverSideFilters: [],
+  };
+  const JUST_YOU: AutomationAudience = { ...FOLLOWERS, kind: 'self', estimatedRecipients: 1, description: 'Just you.' };
+
+  const doing = (tellsOthers: boolean) =>
+    ACTION_CATALOG.filter((action) => action.reachesOtherPeople === tellsOthers).map(({ key }) => key);
+
+  /** Said alike on a saved one's page and in the builder. */
+  function reached(key: string, audience: AutomationAudience | null) {
+    const one = automation('creator', 'ACTIVE', { actions: [{ id: 'a1', key, parameters: {} }] });
+    const page = card(one, NOT_ANSWERED, { audience }).audience;
+    expect(card(one, NOT_ANSWERED, { audience, saved: undefined }).audience).toEqual(page);
+    return page;
+  }
+
+  it.each(doing(true))('is not known until the server has said, where it does %s', (key) => {
+    expect(reached(key, null)).toBeNull();
+    // What it says of a member's own, where nobody has chosen whose this is.
+    expect(reached(key, JUST_YOU)).toBeNull();
+    expect(reached(key, FOLLOWERS)).toEqual(FOLLOWERS);
+  });
+
+  it.each(doing(false))('is whoever it runs as and nobody else, however many the server counts, where it does %s', (key) => {
+    for (const audience of [null, JUST_YOU, FOLLOWERS]) expect(reached(key, audience)).toMatchObject({ kind: 'self' });
+  });
+
+  it('is said not to be known in the builder’s list whenever its card says so', () => {
+    const draft = automation('community', 'DRAFT');
+
+    for (const audience of [null, JUST_YOU]) {
+      const asked = card(draft, ADMINISTRATOR, { audience, saved: undefined });
+      expect(asked.audience).toBeNull();
+      expect(labels(asked)).toContain('Who this reaches is not known yet');
+    }
+  });
+});
+
+describe('a condition Diaspora cannot check', () => {
+  // The server does nothing at one it cannot answer, on every run (`AutomationEngine`,
+  // `CompleteAsSkipped`). This said that it would pass the condition over and go on.
+  it('stops the automation, whether the server says that it cannot or has not answered', () => {
+    const declared = CONDITION_CATALOG.filter(({ support }) => support === 'BACKEND_GAP');
+    expect(declared.length).toBeGreaterThan(5);
+
+    for (const { key, label } of declared) {
+      const one = automation('user', 'PAUSED', {
+        conditions: [{ id: 'c1', key, operator: 'equals', value: 'x' }],
+        gapIds: [key],
+      });
+      const said = [
+        card(one, NOT_ANSWERED, { saved: undefined }),
+        card(one, NOT_ANSWERED, { saved: undefined, servedSupport: () => 'BACKEND_GAP' }),
+        card(one),
+      ];
+
+      for (const { dependencies } of said) {
+        expect(dependencies.find((entry) => entry.label === label)).toMatchObject({
+          state: 'gap',
+          detail: 'If Diaspora cannot check this, the automation does nothing.',
+        });
+      }
+    }
   });
 });
 
