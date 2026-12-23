@@ -115,6 +115,12 @@ const ALLOWED: { file: string; label: string; when: string; reason: string }[] =
     reason: "a listing's Call, Message and Email, one of them the likely choice",
   },
   {
+    file: 'components/verification/ReviewerRequests.tsx',
+    label: '"Open the form"',
+    when: "index === 0 ? 'primary' : 'outline'",
+    reason: "the forms a member's reviewers wait for, the first of them primary",
+  },
+  {
     file: 'providers/notification-provider.tsx',
     label: '{btn.text}',
     when: 'idx === primaryIndex',

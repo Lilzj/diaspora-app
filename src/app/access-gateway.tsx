@@ -13,6 +13,8 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Notice } from '@/components/Notice';
+import { ReviewerRequests, reviewerRequests } from '@/components/verification/ReviewerRequests';
+import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useNotification } from '@/providers/notification-provider';
 import { fixedColours, palettes, statusColours, useThemeTokens } from '@/design-system';
@@ -30,8 +32,8 @@ export default function AccessGatewayScreen() {
 
   // ── Where this screen's verification comes from, after Wave D-4 ───────────
   //
-  // `GET /trust/verifications?type=Diaspora`, and the appeal goes to
-  // `POST /trust/appeals`.
+  // `GET /trust/verifications`, every kind, because whoever waits here may wait
+  // over any of them, and the appeal goes to `POST /trust/appeals`.
   //
   // It read `store/trust.ts`'s `diasporaVerification` — a record the wizard
   // wrote locally and nothing on the server had ever seen. The appeal it filed
@@ -39,7 +41,9 @@ export default function AccessGatewayScreen() {
   // appeal to a local array and then set the account state to `AppealPending`
   // itself. A member could reach "Appeal Under Review" without any request
   // leaving the device.
-  const { latestOfType } = useMyVerifications({ type: 'Diaspora' });
+  const { latestOfType, verifications } = useMyVerifications();
+  const requests = reviewerRequests(verifications);
+  const isAsked = requests.length > 0;
   const { submit: submitAppeal, isPending: isSubmittingAppeal } = useSubmitAppeal();
   const diasporaVerification = latestOfType('Diaspora');
 
@@ -302,23 +306,25 @@ export default function AccessGatewayScreen() {
         showsVerticalScrollIndicator={false}
       >
         
-        {/* State A: Verification Under Review / Pending */}
+        {/* State A: Verification Under Review / Pending, also while the reviewer waits for the member */}
         {(accountState === 'DiasporaVerificationPending' || accountState === 'VerificationUnderReview') && (
           <View>
             <View className="items-center mb-6">
               <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Icon name="shield-checkmark-outline" size="lg" tone="primary" />
+                <Icon name={isAsked ? 'document-attach-outline' : 'shield-checkmark-outline'} size="lg" tone="primary" />
               </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification under review</Text>
+              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">{isAsked ? REVIEWER_ASKS : 'Verification under review'}</Text>
               <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
-                Your Diaspora verification files have been sent for manual compliance check. We restrict community access until verified.
+                {isAsked
+                  ? 'A reviewer is waiting for you to send it. Community access opens once your verification is approved.'
+                  : 'Your Diaspora verification files have been sent for manual compliance check. We restrict community access until verified.'}
               </Text>
             </View>
 
-            {renderVerificationTimeline('UnderReview')}
+            {isAsked ? <ReviewerRequests requests={requests} /> : renderVerificationTimeline('UnderReview')}
 
             {/* Submitted Info Snapshot */}
-            {diasporaVerification && (
+            {!isAsked && diasporaVerification && (
               <Card padding="lg" className="mb-8">
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-3">Submitted Application details</Text>
                 <View className="space-y-2">

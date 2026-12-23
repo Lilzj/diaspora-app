@@ -439,6 +439,48 @@ describe('duplicates are conflicts, not silent second rows', () => {
     );
   });
 
+  // 23 Dec 2026: this was a 409 as well, and there was no other way to answer a reviewer.
+  it('takes a form that brings something new as the answer to a reviewer who asked for more', async () => {
+    const { verificationId } = await submitDiasporaVerification(diasporaBody());
+    setTrustMockStaff(true);
+    await reviewVerification(verificationId, { decision: 'NeedMoreInfo', details: 'The photo page, not the cover.' });
+    expect((await fetchVerification(verificationId)).verification).toMatchObject({
+      status: 'NeedMoreInfo',
+      rejectionReasonCode: 'ADDITIONAL_DOCS_NEEDED',
+      rejectionReasonDetails: 'The photo page, not the cover.',
+    });
+
+    // The same form again brings nothing that the reviewer has not had.
+    await expectRejection(() => submitDiasporaVerification(diasporaBody()), isDuplicateVerificationError);
+
+    const photoPage = mediaDocumentReference('22222222-2222-4333-8444-555555555555');
+    const answered = await submitDiasporaVerification(diasporaBody({ documentReference: photoPage }));
+
+    expect(answered).toMatchObject({ verificationId, status: 'Pending', rejectionReasonDetails: null });
+    const { documents } = await fetchVerification(verificationId);
+    expect(documents.map(({ version, status }) => [version, status])).toEqual([[2, 'Pending'], [1, 'Superseded']]);
+
+    // And from there it is any other check in the queue.
+    const again = diasporaBody({ documentReference: mediaDocumentReference('33333333-2222-4333-8444-555555555555') });
+    await expectRejection(() => submitDiasporaVerification(again), isDuplicateVerificationError);
+  });
+
+  it('does not take an answer that a rule refuses, and leaves the check waiting', async () => {
+    const { verificationId } = await submitDiasporaVerification(diasporaBody());
+    setTrustMockStaff(true);
+    await expect(reviewVerification(verificationId, { decision: 'NeedMoreInfo' })).rejects.toMatchObject({
+      response: { status: 400 },
+    });
+    await reviewVerification(verificationId, { decision: 'NeedMoreInfo', details: 'One that has not run out.' });
+
+    const expired = diasporaBody({
+      documentReference: mediaDocumentReference('22222222-2222-4333-8444-555555555555'),
+      expiryDate: '2020-01-01',
+    });
+    await expect(submitDiasporaVerification(expired)).rejects.toMatchObject({ response: { status: 400 } });
+    expect((await fetchVerification(verificationId)).verification.status).toBe('NeedMoreInfo');
+  });
+
   it('refuses a second open appeal against the same target', async () => {
     const first = {
       type: 'Verification' as const,
