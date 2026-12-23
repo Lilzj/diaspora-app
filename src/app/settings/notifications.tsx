@@ -35,8 +35,8 @@
 //
 //   **Quiet hours, digests and the critical override.** All three are real
 //   fields on the contract and none was reachable from the app. Since 23 Dec
-//   2026 a member sets the hours, and has the digest once a day or not at all
-//   (`components/settings/NotificationTiming.tsx`).
+//   2026 a member sets the hours, and has a digest once a day or each piece of
+//   news as it happens (`components/settings/NotificationTiming.tsx`).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
