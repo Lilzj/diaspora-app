@@ -293,6 +293,8 @@ export interface AutomationErrorNoticeProps {
    */
   tone?: NoticeTone;
   onRetry?: () => void;
+  /** Other ways on, after "Try again". */
+  actions?: NoticeAction[];
 }
 
 /**
@@ -323,12 +325,18 @@ export function AutomationErrorNotice({
   blame = 'transient',
   tone,
   onRetry,
+  actions = [],
 }: AutomationErrorNoticeProps) {
-  const actions: NoticeAction[] = [];
-  if (onRetry && blame !== 'platform') actions.push({ label: 'Try again', onPress: onRetry });
+  const retry = onRetry && blame !== 'platform' ? [{ label: 'Try again', onPress: onRetry }] : [];
 
   return (
-    <Notice tone={tone ?? BLAME_TONE[blame]} title={message} actions={actions} role="alert" testID="automation-error-notice">
+    <Notice
+      tone={tone ?? BLAME_TONE[blame]}
+      title={message}
+      actions={[...retry, ...actions]}
+      role="alert"
+      testID="automation-error-notice"
+    >
       {hint || null}
     </Notice>
   );

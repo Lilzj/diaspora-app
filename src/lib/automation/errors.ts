@@ -78,6 +78,8 @@ export interface AutomationErrorShape {
   correlationId: string | null;
   /** Where to send the member, when the hint has somewhere to go. */
   recoveryRoute: string | null;
+  /** The platform's name for its refusal, such as `automation.too_many_active`. Never shown. */
+  code?: string | null;
 }
 
 export class AutomationError extends Error implements AutomationErrorShape {
@@ -92,6 +94,7 @@ export class AutomationError extends Error implements AutomationErrorShape {
   readonly retryAfterSeconds: number | null;
   readonly correlationId: string | null;
   readonly recoveryRoute: string | null;
+  readonly code: string | null;
 
   constructor(shape: AutomationErrorShape) {
     super(shape.message);
@@ -107,6 +110,7 @@ export class AutomationError extends Error implements AutomationErrorShape {
     this.retryAfterSeconds = shape.retryAfterSeconds;
     this.correlationId = shape.correlationId;
     this.recoveryRoute = shape.recoveryRoute;
+    this.code = shape.code ?? null;
   }
 }
 
@@ -170,7 +174,8 @@ export function offlineError(what: string): AutomationError {
 export function invalidConfigurationError(
   message: string,
   recoveryHint: string,
-  recoveryRoute: string | null = null
+  recoveryRoute: string | null = null,
+  code: string | null = null
 ): AutomationError {
   return new AutomationError({
     kind: 'invalidConfiguration',
@@ -185,6 +190,7 @@ export function invalidConfigurationError(
     retryAfterSeconds: null,
     correlationId: null,
     recoveryRoute,
+    code,
   });
 }
 
@@ -196,7 +202,7 @@ export function invalidConfigurationError(
  * something an unauthorized member should be able to enumerate by trying
  * things and reading the errors.
  */
-export function permissionDeniedError(message?: string): AutomationError {
+export function permissionDeniedError(message?: string, code: string | null = null): AutomationError {
   return new AutomationError({
     kind: 'permissionDenied',
     message: message ?? 'You do not have permission to do this.',
@@ -210,6 +216,7 @@ export function permissionDeniedError(message?: string): AutomationError {
     retryAfterSeconds: null,
     correlationId: null,
     recoveryRoute: null,
+    code,
   });
 }
 
@@ -273,28 +280,57 @@ const INTEGRATION_KIND_MAP: Record<string, AutomationFailureKind> = {
   UnknownError: 'actionFailed',
 };
 
+/** What the platform refuses only to turn on. It keeps the same automation as a draft. */
+const TURNING_ON_REFUSED: Record<string, { message: string; hint: string } | undefined> = {
+  'automation.too_many_active': {
+    message: 'You have as many automations on as you can have at once.',
+    hint: 'Pause one to turn this on.',
+  },
+  'automation.trigger_unavailable': {
+    message: 'This cannot be turned on yet.',
+    hint: 'Diaspora cannot watch for this yet.',
+  },
+  'automation.action_unavailable': {
+    message: 'This cannot be turned on yet.',
+    hint: 'Diaspora cannot do this automatically yet.',
+  },
+};
+
+export function refusesOnlyTurningOn(error: AutomationError): boolean {
+  return TURNING_ON_REFUSED[error.code ?? ''] !== undefined;
+}
+
 /**
- * The refusals Phase 16's normaliser has no words for — 22 Dec 2026.
+ * The refusals Phase 16's normaliser has no words for — 22 and 23 Dec 2026.
  *
  * It is about phones and providers, and knows none of this API's codes. So a
  * role the platform would not accept read "You can change this in your device
  * settings", and the limit on how many may be on at once read "That request
  * could not be completed."
  *
+ * It said that last of every automation the platform would not accept, and
+ * called it nobody's fault. So the phone's own test was shown in place of the
+ * refusal (`localTestMayStandIn`).
+ *
  * The words are the app's. The platform's own name the capability that is
  * missing, which a member has never heard of (§66).
  */
 function fromRefusal(cause: unknown): AutomationError | null {
   if (!axios.isAxiosError(cause) || !cause.response) return null;
-  if (cause.response.status === 403) return permissionDeniedError();
 
-  const { code } = (cause.response.data ?? {}) as { code?: unknown };
-  if (code !== 'automation.too_many_active') return null;
+  const { status, data } = cause.response;
+  const given = (data as { code?: unknown } | null | undefined)?.code;
+  const code = typeof given === 'string' ? given : null;
 
-  return invalidConfigurationError(
-    'You have as many automations on as you can have at once.',
-    'Pause one to turn this on.'
-  );
+  if (status === 403) return permissionDeniedError(undefined, code);
+  // Too many requests, a fault of the platform's and the like are not refusals.
+  if (toIntegrationError(cause).kind !== 'InvalidRequest') return null;
+
+  const words = TURNING_ON_REFUSED[code ?? ''] ?? {
+    message: 'Diaspora did not accept this.',
+    hint: 'Check what you chose, then try again.',
+  };
+  return invalidConfigurationError(words.message, words.hint, null, code);
 }
 
 /**

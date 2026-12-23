@@ -45,10 +45,10 @@ import { useTheme } from '@/design-system';
 import {
   useAutomationAccess,
   useAutomationCatalog,
-  useAutomationMutations,
   useAutomationPreview,
   useAutomationSimulation,
   useAutomationSupport,
+  useBuilderSave,
   useScopeFor,
 } from '@/hooks/automation';
 import {
@@ -184,11 +184,10 @@ export default function AutomationBuilderScreen() {
   // ordinary case and the test still runs — it simply says which conditions it
   // could not check, rather than blaming the trigger for not carrying them.
   const [testSubjectId, setTestSubjectId] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<AutomationError | null>(null);
   const [testError, setTestError] = useState<AutomationError | null>(null);
 
   const preview = useAutomationPreview(draft, scope);
-  const mutations = useAutomationMutations(scope);
+  const { save, isSaving, problem: saveProblem, isOffline } = useBuilderSave();
   const simulator = useAutomationSimulation(scope);
 
   // Phase 5. What this deployment says it can actually observe and do, rather
@@ -307,37 +306,10 @@ export default function AutomationBuilderScreen() {
     });
   }, []);
 
-  const handleSave = useCallback(
-    async (activate: boolean) => {
-      setSaveError(null);
-      try {
-        // An arrival is noticed only while presence is on, and presence has no
-        // screen of its own any more: saving asks the phone and switches it on
-        // (UAT, 3 Nov 2026, item 5). Refused, the rule still saves, and its
-        // page says arrivals will not be noticed.
-        if (draft.trigger?.key === ARRIVAL_TRIGGER_KEY) {
-          await switchPresenceOn();
-        }
-
-        const created = await mutations.create.mutateAsync({
-          ...draft,
-          name: nameForDraft(draft, trigger?.label),
-        });
-
-        if (activate && preview.canActivate) {
-          await mutations.setStatus.mutateAsync({
-            automationId: created.id,
-            status: 'ACTIVE',
-          });
-        }
-
-        router.replace(`/automation/${created.id}` as never);
-      } catch (cause) {
-        setSaveError(cause instanceof AutomationError ? cause : null);
-      }
-    },
-    [draft, trigger, mutations, preview.canActivate, switchPresenceOn]
-  );
+  const handleSave = async (turnOn: boolean) => {
+    const saved = await save({ ...draft, name: nameForDraft(draft, trigger?.label) }, turnOn);
+    if (saved) router.replace(`/automation/${saved.id}` as never);
+  };
 
   const handleTest = useCallback(async () => {
     setTestError(null);
@@ -533,25 +505,31 @@ export default function AutomationBuilderScreen() {
             <SimulationResult simulation={simulation} />
           </Section>
         ) : null}
-
-        {saveError ? (
-          <View className="mb-4">
-            <AutomationErrorNotice
-              message={saveError.message}
-              hint={saveError.recoveryHint}
-              blame={saveError.blame}
-            />
-          </View>
-        ) : null}
       </KeyboardAwareScrollView>
 
       <Gutter
         style={{ backgroundColor: tokens.color.surface.card, borderTopColor: tokens.color.surface.border }}
         className="border-t pt-3 pb-6"
       >
+        {/* Beside the button, and not in the form: that can be scrolled to anywhere. */}
+        {saveProblem ? (
+          <View className="mb-3">
+            <AutomationErrorNotice
+              message={saveProblem.message}
+              hint={saveProblem.hint}
+              blame={saveProblem.blame}
+              actions={
+                saveProblem.draftWouldSave
+                  ? [{ label: 'Save as a draft', onPress: () => void handleSave(false) }]
+                  : undefined
+              }
+            />
+          </View>
+        ) : null}
+
         {underYou ? <Text className="text-xs text-content-secondary leading-relaxed mb-3">{underYou}</Text> : null}
 
-        {mutations.isOffline ? (
+        {isOffline ? (
           <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold text-center mb-2">
             {/* §61: never claim a server-side automation was activated offline. */}
             You are offline. Nothing can be saved to Diaspora right now.
@@ -587,7 +565,7 @@ export default function AutomationBuilderScreen() {
             label={preview.canActivate ? 'Save and turn on' : 'Save as a draft'}
             accessibilityHint={underYou ?? undefined}
             disabled={!canSave}
-            isLoading={mutations.create.isPending}
+            isLoading={isSaving}
             onPress={() => handleSave(preview.canActivate)}
             fullWidth={false}
             className="flex-1"
