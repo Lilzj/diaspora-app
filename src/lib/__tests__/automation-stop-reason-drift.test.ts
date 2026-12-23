@@ -13,13 +13,14 @@
  * off for a reason the app does not know: a reworded one, or a new one. Either
  * way somebody has to decide what the app says.
  *
- * A refusal does come with a code, and the app words one of them by it. That
- * code is read from the source as well.
+ * A refusal does come with a code, and the app knows three of them: those that
+ * leave the automation good enough to keep as a draft. They are read from the
+ * source as well, and so is the order in which the server answers a save.
  */
 import axios from 'axios';
 import { noAutomationAccess, type AutomationDefinition, type AutomationOwnerKind } from '@/types/automation';
 import { describeStop } from '../automation/authority';
-import { toAutomationError } from '../automation/errors';
+import { refusesOnlyTurningOn, toAutomationError } from '../automation/errors';
 import { backendSourceRoot } from './support/backend-checkout';
 
 // Required locally with narrow signatures, as the sibling drift checks do.
@@ -93,17 +94,58 @@ describeAgainstBackend('why the server stops an automation', () => {
 });
 
 describeAgainstBackend('why the server will not turn one on', () => {
-  it('gives the code the app knows the limit by', () => {
+  const refusedFor = (name: string) => {
     const file = join(BACKEND_SOURCE_ROOT as string, 'Diaspora.Modules.Automation', 'AutomationErrorCodes.cs');
-    const code = /const\s+string\s+TooManyActive\s*=\s*"([^"]+)"/.exec(readFileSync(file, 'utf8'))?.[1];
+    const code = new RegExp(`const\\s+string\\s+${name}\\s*=\\s*"([^"]+)"`).exec(readFileSync(file, 'utf8'))?.[1];
 
-    const refusal = new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
-      status: 400,
-      data: { code },
-      statusText: '',
-      headers: {},
-      config: {} as never,
-    });
-    expect(toAutomationError(refusal).recoveryHint).toBe('Pause one to turn this on.');
+    return toAutomationError(
+      new axios.AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+        status: 400,
+        data: { code },
+        statusText: '',
+        headers: {},
+        config: {} as never,
+      })
+    );
+  };
+
+  it('gives the code the app knows the limit by', () => {
+    expect(refusedFor('TooManyActive').recoveryHint).toBe('Pause one to turn this on.');
+  });
+
+  it.each(['TooManyActive', 'TriggerUnavailable', 'ActionUnavailable'])(
+    'gives the code by which the app offers a draft instead, for %s',
+    (name) => {
+      expect(refusesOnlyTurningOn(refusedFor(name))).toBe(true);
+    }
+  );
+});
+
+/** What `lib/automation/builder-save.ts` relies on to say "Nothing was saved" and "you will not get a second one". */
+describeAgainstBackend('what the server does with a save', () => {
+  const read = (...file: string[]) =>
+    readFileSync(join(BACKEND_SOURCE_ROOT as string, 'Diaspora.Modules.Automation', ...file), 'utf8');
+
+  it('looks for the earlier one first, and refuses before it keeps anything', () => {
+    const [, handler] = read('Application', 'Registry', 'AutomationRegistryHandlers.cs').split(
+      'class CreateAutomationCommandHandler'
+    );
+    const steps = [
+      'FindByIdempotencyKeyAsync',
+      'AuthorizeScopeAsync',
+      '_validator.Validate',
+      'AutomationErrors.TooManyActive',
+      '_automations.Add',
+    ].map((step) => handler.indexOf(step));
+
+    expect(steps).not.toContain(-1);
+    expect(steps).toEqual([...steps].sort((one, other) => one - other));
+  });
+
+  it('gives a refusal of its own a code that says so', () => {
+    const codes = [...read('AutomationErrorCodes.cs').matchAll(/const\s+string\s+\w+\s*=\s*"([^"]+)"/g)];
+
+    expect(codes.length).toBeGreaterThan(20);
+    for (const [, code] of codes) expect(code).toMatch(/^automation\./);
   });
 });

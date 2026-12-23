@@ -207,8 +207,7 @@ describe('Journey 2 · a saved job search with alerts', () => {
 
     const preview = buildPreview(draft, context());
     expect(preview.conditionSummaries).toContain('Country is Mauritius');
-    expect(preview.audience.kind).toBe('self');
-    expect(preview.audience.estimatedRecipients).toBe(1);
+    expect(preview.audience).toMatchObject({ kind: 'self', estimatedRecipients: 1 });
 
     const created = createAutomationSimulated({ ...draft, status: 'ACTIVE' });
     expect(created.status).toBe('ACTIVE');
@@ -344,9 +343,7 @@ describe('Journey 4 · a community moderator creating an event notification', ()
 
     const preview = buildPreview(draft, context({ access: MODERATOR, audience }));
 
-    expect(preview.audience.estimatedRecipients).toBe(1200);
-    expect(preview.audience.provenance).toBe('server');
-    expect(preview.audience.serverSideFilters.length).toBeGreaterThan(0);
+    expect(preview.audience).toEqual(audience);
     expect(preview.canActivate).toBe(true);
   });
 
@@ -355,6 +352,8 @@ describe('Journey 4 · a community moderator creating an event notification', ()
 
     const preview = buildPreview(draft, context({ access: MODERATOR, audience: null }));
 
+    // It was "Only you", above the line that says it is not known (23 Dec 2026).
+    expect(preview.audience).toBeNull();
     const unknown = preview.dependencies.find(
       (entry) => entry.label === 'Who this reaches is not known yet'
     );

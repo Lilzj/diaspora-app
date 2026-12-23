@@ -21,6 +21,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/design-system';
 import {
+  AudienceCard,
   AutomationErrorNotice,
   AutomationGapNotice,
   AutomationRow,
@@ -37,6 +38,7 @@ import { TRIGGER_CATALOG } from '@/lib/automation/triggers';
 import {
   AUTOMATION_RUN_PRESENTATION,
   AUTOMATION_STATUS_PRESENTATION,
+  type AutomationAudience,
   type AutomationDefinition,
   type AutomationDependency,
   type AutomationOwnerKind,
@@ -322,6 +324,41 @@ describe('§55 · §62 · the dependency list distinguishes its three states in 
     renderWithTheme(<DependencyList dependencies={[]} />);
 
     expect(screen.queryByTestId('automation-dependency-list')).toBeNull();
+  });
+});
+
+describe('§34 · who an automation reaches is said in the server’s words, or not at all', () => {
+  const answer = (over: Partial<AutomationAudience>): AutomationAudience => ({
+    kind: 'community',
+    estimatedRecipients: 1200,
+    provenance: 'server',
+    description: 'About 1,200 members.',
+    serverSideFilters: ['Notification preferences'],
+    ...over,
+  });
+
+  // Below ten people the server sends its sentence and keeps the number to itself.
+  it.each([
+    ['a large one', answer({})],
+    ['a small one', answer({ estimatedRecipients: null, description: 'Fewer than 10 people. Fewer than ten members.' })],
+  ])('gives %s as the server worded it, seen and heard', (_, audience) => {
+    renderWithTheme(<AudienceCard audience={audience} />);
+
+    expect(screen.getByText(audience.description)).toBeTruthy();
+    expect(screen.getByLabelText(`This reaches ${audience.description}`)).toBeTruthy();
+    expect(screen.getByText(/Notification preferences/)).toBeTruthy();
+    expect(screen.queryByText(/not known|cannot work out/i)).toBeNull();
+  });
+
+  it.each([
+    ['has not answered', null],
+    ['cannot say', answer({ estimatedRecipients: null, provenance: 'unavailable', description: 'This community could not be found.' })],
+  ])('says it is not known yet where the server %s, seen and heard', (_, audience) => {
+    renderWithTheme(<AudienceCard audience={audience} />);
+
+    expect(screen.getByText('Not known yet')).toBeTruthy();
+    expect(screen.getByLabelText(/^Who this reaches is not known yet\./)).toBeTruthy();
+    expect(screen.queryByText(/Only you|could not be found/)).toBeNull();
   });
 });
 

@@ -21,11 +21,7 @@ import {
   type DependencyContext,
 } from '@/lib/automation/dependencies';
 import { localTestMayStandIn, simulate, type SimulationContext } from '@/lib/automation/simulation';
-import {
-  trackAutomationCreated,
-  trackAutomationEvent,
-  trackGapEncountered,
-} from '@/lib/automation/events';
+import { trackAutomationEvent } from '@/lib/automation/events';
 import {
   type AutomationAudience,
   type AutomationConditionOutcome,
@@ -121,7 +117,7 @@ export function useAutomation(automationId: string | null): {
 // ═════════════════════════════════════════════════════════════════════════════
 
 /**
- * Create, update, pause, resume and delete.
+ * Update, pause, resume, delete and run. Creating one is `useBuilderSave`.
  *
  * One hook rather than five because every one of them invalidates the same
  * keys, and five hooks would be five chances to invalidate a different set —
@@ -142,60 +138,6 @@ export function useAutomationMutations(scope: AutomationScope) {
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: automationKeys.all(userId) });
   }, [queryClient, userId]);
-
-  const create = useMutation({
-    mutationFn: async (draft: AutomationDraft): Promise<AutomationDefinition> => {
-      // §61: never claim a server-side automation was activated while offline.
-      // Refused before anything is sent, and the message says nothing was sent.
-      if (isOffline) throw offlineError('Creating an automation');
-
-      // §39. Phase 5's key store, with an `automation` operation — the same
-      // module the wallet uses rather than a second one. The subject is the
-      // trigger and scope rather than a timestamp, so a retry after a timeout
-      // reuses the key and a member who genuinely wants two similar automations
-      // is not refused.
-      const operation = {
-        operation: 'automation',
-        subject: `${scope.ownerKind}:${scope.ownerId}:${draft.trigger?.key ?? 'none'}`,
-        discriminator: draft.name.trim().toLowerCase(),
-      };
-      const idempotencyKey = await acquireIdempotencyKey(operation);
-
-      try {
-        const created = await automationApi.createAutomation(draft, idempotencyKey);
-
-        trackAutomationCreated({
-          triggerKey: draft.trigger?.key ?? 'unknown',
-          ownerKind: scope.ownerKind,
-          domain: 'notifications',
-          conditionCount: draft.conditions.length,
-          actionCount: draft.actions.length,
-          support: created.support,
-          source: draft.source,
-          templateId: draft.templateId,
-        });
-
-        // Released only once the operation reached a terminal state, which for
-        // a creation is the moment the server answered with a record.
-        await releaseIdempotencyKey(operation);
-        return created;
-      } catch (cause) {
-        const error = toAutomationError(cause, { mutating: true });
-
-        // A terminal failure ends the operation, so the key is released and a
-        // fresh attempt is genuinely fresh. An *indeterminate* one is not
-        // released: the automation may exist, and the next attempt must carry
-        // the same key so the server can recognise it rather than create a
-        // second.
-        if (error.isTerminal && !error.isIndeterminate) {
-          await releaseIdempotencyKey(operation);
-        }
-        if (error.gapId) trackGapEncountered(error.gapId, draft.trigger?.key);
-        throw error;
-      }
-    },
-    onSuccess: invalidate,
-  });
 
   const update = useMutation({
     mutationFn: async (input: {
@@ -291,7 +233,6 @@ export function useAutomationMutations(scope: AutomationScope) {
   });
 
   return {
-    create,
     update,
     setStatus,
     remove,
@@ -443,6 +384,9 @@ export function useAutomationSimulation(scope: AutomationScope) {
   const context = useDependencyContext(scope);
 
   return useMutation({
+    // Otherwise React Query holds a test made with no connection until there is
+    // one, and the phone's own is never shown.
+    networkMode: 'always',
     mutationFn: async (
       input: AutomationDraft | { draft: AutomationDraft; sampleSubjectId?: string | null }
     ): Promise<AutomationSimulation> => {

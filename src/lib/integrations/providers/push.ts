@@ -214,6 +214,70 @@ const PUSH_CAPABILITIES: readonly IntegrationCapability[] = [
   'push.deepLink',
 ] as const;
 
+/**
+ * The switches a member finds under this app's notifications in Android's own
+ * settings, one for each kind.
+ *
+ * The server names one of them, by id, on every push: `AndroidNotificationChannels`
+ * in `diaspora-backend`. A push that names one this app has not made still
+ * arrives, under a switch that is not its own, so a new one goes out here first.
+ * The owner chose the kinds and their names on 23 Dec 2026.
+ *
+ * Android takes a new name or description for an id it knows, and ignores a new
+ * importance: once the channel is made, that is the member's to change. An id
+ * stays for good. `digest` was called "Digests", and under a new id it would be
+ * a second switch, turned on for a member who had turned the first one off.
+ */
+const ANDROID_CHANNELS: readonly {
+  id: string;
+  name: string;
+  description: string;
+  importance: 'HIGH' | 'DEFAULT' | 'LOW';
+}[] = [
+  {
+    id: 'messages',
+    name: 'Messages',
+    description: 'New messages, replies and conversation invitations',
+    importance: 'HIGH',
+  },
+  {
+    id: 'account',
+    name: 'Account and security',
+    description: 'Sign-ins, suspensions, withdrawals, verification and decisions about what you posted',
+    importance: 'HIGH',
+  },
+  {
+    id: 'billing',
+    name: 'Payments and wallet',
+    description: 'Payments, refunds, plans and your wallet',
+    importance: 'HIGH',
+  },
+  {
+    id: 'listings',
+    name: 'Jobs, homes and marketplace',
+    description: 'Interviews, viewings, offers and reservations',
+    importance: 'HIGH',
+  },
+  {
+    id: 'community',
+    name: 'Communities and events',
+    description: 'Mentions, replies, organisations and events',
+    importance: 'DEFAULT',
+  },
+  {
+    id: 'digest',
+    name: 'Daily notification',
+    description: 'News that can wait, once a day',
+    importance: 'LOW',
+  },
+  {
+    id: 'default',
+    name: 'General',
+    description: 'Official notices, guides, reviews, saved searches, reminders and anything else',
+    importance: 'DEFAULT',
+  },
+];
+
 function providerIdForTransport(): IntegrationProviderId {
   const { pushProvider } = getIntegrationConfig();
   if (pushProvider === 'fcm') return 'push.fcm';
@@ -381,9 +445,6 @@ export const devicePushProvider: PushProvider = {
     if (Platform.OS !== 'android') return;
     const module = requireModule();
 
-    // Android 8+ drops a notification with no channel silently — no error, no
-    // delivery. The channels mirror B13's own category priorities so a member's
-    // OS-level control matches the in-app one rather than cutting across it.
     // Read by *name* from the module's own enum, never by literal. The numbers
     // below are only reached if the native module somehow lacks the export, and
     // they are SDK 57's actual values — `UNKNOWN=0, UNSPECIFIED=1, NONE=2,
@@ -391,9 +452,7 @@ export const devicePushProvider: PushProvider = {
     //
     // They were previously `{ DEFAULT: 3, HIGH: 4, LOW: 2 }`, which are SDK 57's
     // `MIN`, `LOW` and `NONE`. A channel created at those importances shows no
-    // heads-up banner and, for `NONE`, nothing at all — the exact silent
-    // failure the comment above warns about, arriving through the fallback meant
-    // to prevent it.
+    // heads-up banner and, for `NONE`, nothing at all.
     //
     // Worth recording where the wrong numbers came from: the rendered SDK 57
     // documentation page tabulates this enum as `NONE=0 … MAX=5`. The shipped
@@ -401,26 +460,13 @@ export const devicePushProvider: PushProvider = {
     // which is why they are read by name.
     const importance = module.AndroidImportance ?? { DEFAULT: 5, HIGH: 6, LOW: 4 };
 
-    await module.setNotificationChannelAsync('default', {
-      name: 'General',
-      importance: importance.DEFAULT,
-    });
-    await module.setNotificationChannelAsync('messages', {
-      name: 'Messages',
-      importance: importance.HIGH,
-    });
-    await module.setNotificationChannelAsync('billing', {
-      name: 'Payments and wallet',
-      importance: importance.HIGH,
-    });
-    await module.setNotificationChannelAsync('community', {
-      name: 'Communities and events',
-      importance: importance.DEFAULT,
-    });
-    await module.setNotificationChannelAsync('digest', {
-      name: 'Digests',
-      importance: importance.LOW,
-    });
+    for (const channel of ANDROID_CHANNELS) {
+      await module.setNotificationChannelAsync(channel.id, {
+        name: channel.name,
+        description: channel.description,
+        importance: importance[channel.importance],
+      });
+    }
   },
 
   async setBadgeCount(count: number): Promise<void> {

@@ -52,9 +52,9 @@ import {
   MOCK_REWARD_CATALOGUE,
   MOCK_SIGNUP_BONUS,
   MOCK_CREATOR_PROFILE,
-  MOCK_CREATOR_VERIFICATION,
   mockLeaderboard,
 } from '../creator-economy-data';
+import { creatorVerificationDesk } from '../creator-verification';
 import type { Money } from '@/types/financial';
 import type {
   CommunityGrant,
@@ -228,8 +228,17 @@ function serverApplication(application: GrantApplication) {
  * implementation of the module, and the one thing worse than no fixture is one
  * that disagrees with the server about a state machine. The gap arm still holds
  * the stateful simulation, and `creator-journeys.test.ts` still drives it.
+ *
+ * **Verification is the exception** (23 Dec 2026). Answering every submission
+ * with success hid that no creator could apply. `creator-verification.ts` holds
+ * one application and refuses what the server refuses, and a drift test holds
+ * its copy of the server's moves to the server's own. A test passes the
+ * application it starts from.
  */
-export function setupCreatorCertifiedMocks(mock: MockAdapter): () => void {
+export function setupCreatorCertifiedMocks(
+  mock: MockAdapter,
+  verification = creatorVerificationDesk()
+): () => void {
   // ── CREATOR-GAP-001 · the projection ──────────────────────────────────────
   mock.onGet('/creators/me').reply(() =>
     envelope({
@@ -285,8 +294,8 @@ export function setupCreatorCertifiedMocks(mock: MockAdapter): () => void {
   );
 
   // ── CREATOR-GAP-002 · verification ────────────────────────────────────────
-  mock.onGet('/creators/me/verification').reply(() => envelope(MOCK_CREATOR_VERIFICATION));
-  mock.onPost('/creators/me/verification').reply(() => envelope(MOCK_CREATOR_VERIFICATION));
+  mock.onGet('/creators/me/verification').reply(() => verification.read());
+  mock.onPost('/creators/me/verification').reply(() => verification.open());
   mock.onPost('/creators/me/verification/evidence').reply((config) => {
     const body = JSON.parse(config.data || '{}');
     return envelope({
@@ -299,12 +308,8 @@ export function setupCreatorCertifiedMocks(mock: MockAdapter): () => void {
       uploadedAt: new Date().toISOString(),
     });
   });
-  mock.onPost('/creators/me/verification/submit').reply(() =>
-    envelope({ ...MOCK_CREATOR_VERIFICATION, state: 'Submitted', submittedAt: new Date().toISOString() })
-  );
-  mock.onPost('/creators/me/verification/appeal').reply(() =>
-    envelope({ ...MOCK_CREATOR_VERIFICATION, state: 'AppealPending' })
-  );
+  mock.onPost('/creators/me/verification/submit').reply((config) => verification.submit(config));
+  mock.onPost('/creators/me/verification/appeal').reply(() => verification.appeal());
 
   // ── CREATOR-GAP-003 · milestones ──────────────────────────────────────────
   mock.onGet('/creators/me/milestones').reply(() => envelope(MOCK_MILESTONES));

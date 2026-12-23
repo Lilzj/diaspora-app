@@ -298,6 +298,15 @@ describe.each(drafts())('%s', (_name, draft) => {
 });
 
 describe('what the platform is told', () => {
+  it.each([
+    ['on', true, 'ACTIVE'],
+    ['a draft', false, 'DRAFT'],
+  ])('says that a new one is to be %s', async (_what, turnOn, status) => {
+    await createAutomation(deviceDraft(), 'idem-1', turnOn);
+
+    expect(lastBody('post')).toMatchObject({ status });
+  });
+
   it('keeps the zone the member chose', async () => {
     const draft = deviceDraft();
     await createAutomation(draft, 'idem-1');

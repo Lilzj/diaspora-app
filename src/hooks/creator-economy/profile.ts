@@ -1,21 +1,17 @@
 // Creator economy hooks: profile. ./index.ts is the overview of the whole module.
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as gapApi from '@/lib/api/creator-gap-api';
 import * as certifiedApi from '@/lib/creator/certified-client';
 import { creatorGapKeys } from '@/lib/api/creator-gap-api';
 import { areCreatorGapsEnabled } from '@/config/creator-gaps';
+import { applyForCreatorVerification, type ApplicationOutcome } from '@/lib/creator/verification-application';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
-import {
-  acquireIdempotencyKey,
-  releaseIdempotencyKey,
-  type OperationScope,
-} from '@/lib/domain/idempotency';
 import { resolveCreatorAccess, type CreatorAccess } from '@/lib/domain/creator-access';
 import { useAuthStore } from '@/store/auth';
 import { useEntitlements } from '../monetization';
-import type { CreatorStatus } from '@/types/creator-economy';
+import type { CreatorStatus, CreatorVerification } from '@/types/creator-economy';
 import type {
   UpdateCreatorProfileRequest,
   CreatorDirectoryParams,
@@ -250,9 +246,11 @@ export function useCreatorVerification() {
   };
 }
 
-/** Start, submit and appeal. One hook because they share every cache concern. */
+/** Apply and appeal. One hook because they share every cache concern. */
 export function useCreatorVerificationActions() {
   const queryClient = useQueryClient();
+  /** The application on its way, so that two quick presses are one. */
+  const underWay = useRef<Promise<ApplicationOutcome> | null>(null);
 
   const settle = useCallback(
     (verification: unknown) => {
@@ -263,28 +261,20 @@ export function useCreatorVerificationActions() {
     [queryClient]
   );
 
-  const start = useMutation({
+  const apply = useMutation({
     ...mutationOptions,
-    mutationFn: () => certifiedApi.startCreatorVerification(),
-    onSuccess: settle,
-  });
-
-  const submit = useMutation({
-    ...mutationOptions,
-    mutationFn: async (request: {
-      acknowledgedRequirements: string[];
-      evidenceIds: string[];
-      note?: string;
-    }) => {
-      // A submitted application that the network lost must not become two
-      // applications when the member taps again. The key survives the retry.
-      const scope: OperationScope = { operation: 'creator-verification-submit', subject: 'me' };
-      const idempotencyKey = await acquireIdempotencyKey(scope);
-      const result = await certifiedApi.submitCreatorVerification({ ...request, idempotencyKey });
-      await releaseIdempotencyKey(scope);
-      return result;
+    // Sent now, whatever the app believes about the connection. One lost answer makes it believe it
+    // is offline, and the next press would then wait on "Submitting…" for as long as it does.
+    networkMode: 'always',
+    mutationFn: (from: { held: CreatorVerification; acknowledgedRequirements: string[] }) =>
+      (underWay.current ??= applyForCreatorVerification(from.held, from.acknowledgedRequirements).finally(() => {
+        underWay.current = null;
+      })),
+    onSuccess: ({ kind, verification }) => {
+      // Only the server can say where an unknown one is, so the page asks it again.
+      if (kind === 'unknown') void queryClient.invalidateQueries({ queryKey: creatorGapKeys.verification() });
+      else settle(verification);
     },
-    onSuccess: settle,
   });
 
   const appeal = useMutation({
@@ -293,7 +283,7 @@ export function useCreatorVerificationActions() {
     onSuccess: settle,
   });
 
-  return { start, submit, appeal };
+  return { apply, appeal };
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

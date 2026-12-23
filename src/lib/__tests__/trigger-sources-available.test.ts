@@ -146,8 +146,8 @@ describe('choosing "I arrive in an area I chose"', () => {
   });
 
   it('the builder says what saving does, and saving switches presence on', () => {
-    const source = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'automation', 'create.tsx'), 'utf8');
-    expect(source).toMatch(/draft\.trigger\?\.key === ARRIVAL_TRIGGER_KEY \? \(\s*<ArrivalPrivacyNote/);
-    expect(source).toContain('await switchPresenceOn()');
+    const source = (...file: string[]) => fs.readFileSync(path.join(process.cwd(), 'src', ...file), 'utf8');
+    expect(source('app', 'automation', 'create.tsx')).toMatch(/draft\.trigger\?\.key === ARRIVAL_TRIGGER_KEY \? \(\s*<ArrivalPrivacyNote/);
+    expect(source('hooks', 'automation', 'builder-save.ts')).toContain('await switchPresenceOn()');
   });
 });

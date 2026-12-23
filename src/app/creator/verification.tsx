@@ -43,8 +43,9 @@ import {
   useCreatorVerification,
   useCreatorVerificationActions,
 } from '@/hooks/creator-economy';
+import { canApply as canApplyFor, describeUnsent, mustOpen } from '@/lib/creator/verification-application';
 import { checkCreatorAccess, CreatorCapabilities } from '@/lib/domain/creator-access';
-import { presentVerificationState } from '@/lib/domain/creator-economy';
+import { presentVerificationState, verificationRound } from '@/lib/domain/creator-economy';
 import { trackCreatorEvent } from '@/lib/platform/creator-analytics';
 import { formatRelativeTime } from '@/utils/format';
 import type { FinancialError } from '@/lib/transport/financial-errors';
@@ -86,6 +87,8 @@ export default function CreatorVerificationScreen() {
 
   const verification = query.verification;
   const presentation = verification ? presentVerificationState(verification.state) : null;
+  const round = verification ? verificationRound(verification) : null;
+  const unsent = verification && actions.apply.data ? describeUnsent(actions.apply.data, verification) : null;
 
   const unmet = useMemo(
     () => (verification?.requirements ?? []).filter((requirement) => !requirement.isMet),
@@ -97,7 +100,7 @@ export default function CreatorVerificationScreen() {
     verification !== undefined &&
     verification.requirements.every((requirement) => acknowledged.has(requirement.key));
 
-  const canSubmit = unmet.length === 0 && allAcknowledged && !actions.submit.isPending;
+  const canSubmit = unmet.length === 0 && allAcknowledged && !actions.apply.isPending;
 
   const openRequirement = useCallback((requirement: CreatorRequirement) => {
     if (requirement.actionRoute) router.push(appRouteFor(requirement.actionRoute) as never);
@@ -105,23 +108,22 @@ export default function CreatorVerificationScreen() {
 
   const submit = useCallback(() => {
     if (!verification) return;
+    if (mustOpen(verification)) trackCreatorEvent('creator.verification.started');
 
-    actions.submit.mutate(
+    actions.apply.mutate(
+      { held: verification, acknowledgedRequirements: Array.from(acknowledged) },
       {
-        acknowledgedRequirements: Array.from(acknowledged),
-        evidenceIds: verification.evidence.map((item) => item.evidenceId),
-      },
-      {
-        onSuccess: () => {
+        onSuccess: ({ kind }) => {
+          if (kind !== 'sent') return;
           trackCreatorEvent(
-            verification.state === 'Rejected' || verification.state === 'MoreInformationRequired'
+            verification.state === 'MoreInformationRequired'
               ? 'creator.verification.resubmitted'
               : 'creator.verification.submitted'
           );
         },
       }
     );
-  }, [acknowledged, actions.submit, verification]);
+  }, [acknowledged, actions.apply, verification]);
 
   const appeal = useCallback(() => {
     actions.appeal.mutate(appealReason.trim(), {
@@ -133,23 +135,38 @@ export default function CreatorVerificationScreen() {
     });
   }, [actions.appeal, appealReason]);
 
-  const start = useCallback(() => {
-    actions.start.mutate(undefined, {
-      onSuccess: () => trackCreatorEvent('creator.verification.started'),
-    });
-  }, [actions.start]);
+  const checkAgain = async () => {
+    const { data, isError } = await query.refetch();
+
+    if (isError || !data) {
+      showAlert({
+        type: 'error',
+        title: 'We could not check',
+        message: 'No answer came back. Check your connection and try again.',
+      });
+      return;
+    }
+
+    const remaining = data.requirements.filter((requirement) => !requirement.isMet).length;
+    if (remaining > 0) {
+      // `info`, not `success`: the member asked whether they can apply and the answer is no.
+      // Styling that green tells them in colour the opposite of what it tells them in words.
+      // Found by capability-claims.test.ts, which rejects a success alert whose own copy says the
+      // thing has not happened.
+      showAlert({
+        type: 'info',
+        title: 'Not yet',
+        message: `You still have ${remaining} requirement${remaining === 1 ? '' : 's'} to complete.`,
+      });
+    }
+  };
 
   const isTerminalGood = verification?.state === 'Approved';
   const isInReview =
     verification?.state === 'Submitted' ||
     verification?.state === 'UnderReview' ||
     verification?.state === 'AppealPending';
-  const canApply =
-    verification?.state === 'Eligible' ||
-    verification?.state === 'Draft' ||
-    verification?.state === 'MoreInformationRequired' ||
-    verification?.state === 'Rejected' ||
-    verification?.state === 'Expired';
+  const canApply = verification !== null && canApplyFor(verification) && access.canApplyVerification;
 
   return (
     <CreatorScreen
@@ -161,40 +178,44 @@ export default function CreatorVerificationScreen() {
         isEnabled: query.isEnabled,
         refusal,
       }}
-      load={{ isLoading: query.isLoading, error: query.error, onRetry: query.refetch }}
+      // A read that fails later leaves the page as it was, with what became of the application on it.
+      load={{ isLoading: query.isLoading, error: verification ? null : query.error, onRetry: query.refetch }}
       footer={
-        canApply && access.canApplyVerification ? (
+        canApply || unsent ? (
           <>
-            <Button
-              label={
-                verification?.state === 'MoreInformationRequired' || verification?.state === 'Rejected'
-                  ? 'Resubmit'
-                  : 'Submit application'
-              }
-              accessibilityLabel={
-                canSubmit
-                  ? 'Submit your creator verification application'
-                  : unmet.length > 0
-                    ? `${unmet.length} requirement${unmet.length === 1 ? '' : 's'} still to complete before you can apply`
-                    : 'Acknowledge every requirement before submitting'
-              }
-              disabled={!canSubmit}
-              isLoading={actions.submit.isPending}
-              loadingLabel="Submitting…"
-              onPress={submit}
-              size="lg"
-            />
+            {canApply ? (
+              <Button
+                label={verification.state === 'MoreInformationRequired' ? 'Resubmit' : 'Submit application'}
+                accessibilityLabel={
+                  canSubmit
+                    ? 'Submit your creator verification application'
+                    : unmet.length > 0
+                      ? `${unmet.length} requirement${unmet.length === 1 ? '' : 's'} still to complete before you can apply`
+                      : 'Acknowledge every requirement before submitting'
+                }
+                disabled={!canSubmit}
+                isLoading={actions.apply.isPending}
+                loadingLabel="Submitting…"
+                onPress={submit}
+                size="lg"
+              />
+            ) : null}
 
-            {actions.submit.isError ? (
-              <View className="mt-2.5">
-                <FinancialErrorInline error={actions.submit.error as FinancialError} />
-              </View>
+            {unsent ? (
+              <Notice
+                tone={unsent.tone}
+                title={unsent.title}
+                accessibilityRole="alert"
+                className={canApply ? 'mt-2.5' : undefined}
+              >
+                {unsent.message}
+              </Notice>
             ) : null}
           </>
         ) : undefined
       }
     >
-      {verification && presentation ? (
+      {verification && presentation && round ? (
         <Gutter className="pt-5">
           {/* ── Where it is ──────────────────────────────────────────────── */}
           <CreatorCard style={{ marginBottom: 20 }}>
@@ -214,17 +235,18 @@ export default function CreatorVerificationScreen() {
               style={{ borderTopColor: tokens.color.border.default }}
               className="border-t mt-4 pt-3.5"
             >
-              {verification.submittedAt ? (
-                <TimelineLine label="Submitted" at={verification.submittedAt} />
+              {round.submittedAt ? (
+                <TimelineLine label="Submitted" at={round.submittedAt} />
               ) : null}
-              {verification.reviewStartedAt ? (
-                <TimelineLine label="Review started" at={verification.reviewStartedAt} />
+              {round.reviewStartedAt ? (
+                <TimelineLine label="Review started" at={round.reviewStartedAt} />
               ) : null}
-              {verification.decidedAt ? (
-                <TimelineLine label="Decided" at={verification.decidedAt} />
+              {round.decidedAt ? (
+                <TimelineLine label="Decided" at={round.decidedAt} />
               ) : null}
+              {/* Nothing renews by itself. After this date the creator has to apply again. */}
               {verification.expiresAt && isTerminalGood ? (
-                <TimelineLine label="Renews" at={verification.expiresAt} />
+                <TimelineLine label="Approval ends" at={verification.expiresAt} />
               ) : null}
               {verification.respondByAt ? (
                 <TimelineLine label="Respond by" at={verification.respondByAt} isUrgent />
@@ -233,25 +255,25 @@ export default function CreatorVerificationScreen() {
           </CreatorCard>
 
           {/* ── The reviewer said something ──────────────────────────────── */}
-          {verification.decisionReason ? (
+          {round.decisionReason ? (
             <Notice
               tone={verification.state === 'Approved' ? 'success' : 'error'}
               title="What the reviewer said"
               className="mb-5"
-              accessibilityLabel={`Decision: ${verification.decisionReason}`}
+              accessibilityLabel={`Decision: ${round.decisionReason}`}
             >
-              {verification.decisionReason}
+              {round.decisionReason}
             </Notice>
           ) : null}
 
-          {verification.informationRequested && verification.informationRequested.length > 0 ? (
+          {round.informationRequested.length > 0 ? (
             <Notice
               tone="warning"
               title="What the reviewer needs"
               className="mb-5"
-              accessibilityLabel={`The reviewer needs: ${verification.informationRequested.join('. ')}`}
+              accessibilityLabel={`The reviewer needs: ${round.informationRequested.join('. ')}`}
             >
-              {verification.informationRequested.map((item, index) => (
+              {round.informationRequested.map((item, index) => (
                 <NoticeText key={index}>• {item}</NoticeText>
               ))}
             </Notice>
@@ -271,7 +293,7 @@ export default function CreatorVerificationScreen() {
           </CreatorSection>
 
           {/* ── Acknowledgement ──────────────────────────────────────────── */}
-          {canApply && access.canApplyVerification ? (
+          {canApply ? (
             <CreatorSection
               title="Before you apply"
               subtitle="Confirm each of these is true. Diaspora checks them again."
@@ -421,23 +443,7 @@ export default function CreatorVerificationScreen() {
                 title="Check again"
                 chevron={false}
                 accessibilityLabel="Check whether you can apply now"
-                onPress={() => {
-                  if (unmet.length > 0) {
-                    // `info`, not `success`: the member asked whether they can
-                    // apply and the answer is no. Styling that green tells them
-                    // in colour the opposite of what it tells them in words.
-                    // Found by capability-claims.test.ts, which rejects a success
-                    // alert whose own copy says the thing has not happened.
-                    showAlert({
-                      type: 'info',
-                      title: 'Not yet',
-                      message:
-                        `You still have ${unmet.length} requirement${unmet.length === 1 ? '' : 's'} to complete.`,
-                    });
-                    return;
-                  }
-                  start();
-                }}
+                onPress={() => void checkAgain()}
               />
             </ListGroup>
           ) : null}

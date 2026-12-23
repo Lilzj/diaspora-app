@@ -85,20 +85,19 @@ describe('Journey 1 · become a verified creator', () => {
     expect(verification.requirements.every((r) => typeof r.isMet === 'boolean')).toBe(true);
   });
 
-  it('refuses a submission that has not acknowledged every requirement', async () => {
+  it('refuses an application from a creator who is already approved', async () => {
     const verification = await api.fetchCreatorVerification();
+    expect(verification.state).toBe('Approved');
 
     const refusal = await refusalOf(
       api.submitCreatorVerification({
-        acknowledgedRequirements: [verification.requirements[0].key],
+        acknowledgedRequirements: verification.requirements.map((requirement) => requirement.key),
         evidenceIds: [],
       })
     );
 
-    // Already approved in the fixture, so the conflict fires first — which is
-    // itself the right refusal and the one a screen has to render.
     expect(refusal).toBeInstanceOf(FinancialError);
-    expect(refusal.code).toBe('creator.verification.already_approved');
+    expect(refusal.code).toBe('creator.verification.invalid-transition');
   });
 
   it('refuses a bio over the limit rather than truncating it', async () => {
@@ -110,7 +109,7 @@ describe('Journey 1 · become a verified creator', () => {
   it('refuses an appeal on an application with nothing to appeal', async () => {
     const refusal = await refusalOf(api.appealCreatorVerification('A long enough reason here.'));
 
-    expect(refusal.code).toBe('creator.verification.not_appealable');
+    expect(refusal.code).toBe('creator.verification.cannot-appeal');
   });
 });
 

@@ -24,6 +24,7 @@ import {
   describeStop,
   isMissingItsGroup,
   nextStep,
+  pauseWarning,
   runsUnderYouNote,
   whyItStopped,
   whyNotCreate,
@@ -312,6 +313,65 @@ describe('the buttons that can work', () => {
       button: 'setUpNew',
       canTest: true,
     });
+  });
+});
+
+describe('before pausing a running one', () => {
+  const BY_ANOTHER =
+    'It will stop running, and your role does not let you turn it on again. Somebody with the right role will have to.';
+  const NOT_NOW = 'It will stop running, and you do not have permission to turn it on again at the moment.';
+
+  const ORGANISER = answered({ canCreateForOrganization: true, canManageOthersAutomations: true });
+  const ORGANISATION_ADMIN = { ...ORGANISER, grantedCapabilities: ['automations.organization'] };
+  /** Recognised, and not verified, or no longer. */
+  const CREATOR = answered({ canCreatePersonal: true, canCreateForBusiness: true, canCreateForCreator: true });
+  const VERIFIED_CREATOR = { ...CREATOR, grantedCapabilities: ['automations.creator'] };
+
+  const running = (ownerKind: AutomationOwnerKind, over: Partial<AutomationDefinition> = {}) =>
+    automation(ownerKind, null, { status: 'ACTIVE', ...over });
+  /** What the server leaves on when a creator's verification ends, and refuses one step of. */
+  const forFollowers = running('creator', { actions: [{ id: 'a1', key: 'notify.followers', parameters: {} }] });
+
+  it.each([
+    ['an organiser, who may look after them and turn none on', 'organization', ORGANISER],
+    ['whoever made it, and has lost the role since', 'community', answered()],
+  ] as const)('tells %s that somebody with the right role will have to turn it on again', (_who, ownerKind, access) => {
+    expect(pauseWarning(running(ownerKind), access)).toBe(BY_ANOTHER);
+  });
+
+  it('tells a creator that they cannot turn their own on again now, and points to nobody', () => {
+    expect(pauseWarning(forFollowers, CREATOR)).toBe(NOT_NOW);
+    // Suspended: for now they may own none.
+    expect(pauseWarning(running('creator'), answered({ canCreatePersonal: true }))).toBe(NOT_NOW);
+  });
+
+  it('says nothing to whoever can turn it on again', () => {
+    expect(pauseWarning(running('community'), COMMUNITY_ADMIN)).toBeNull();
+    expect(pauseWarning(running('organization'), ORGANISATION_ADMIN)).toBeNull();
+    expect(pauseWarning(forFollowers, VERIFIED_CREATOR)).toBeNull();
+    for (const ownerKind of OWN) expect(pauseWarning(running(ownerKind), CREATOR)).toBeNull();
+  });
+
+  it('says nothing until the server has answered: not knowing is not a no', () => {
+    for (const ownerKind of [...GROUPS, ...OWN]) {
+      expect(pauseWarning(running(ownerKind), noAutomationAccess())).toBeNull();
+    }
+  });
+
+  it('is for exactly those who would then find no way to turn it on', () => {
+    const readers = [noAutomationAccess(), answered(), COMMUNITY_ADMIN, ORGANISER, ORGANISATION_ADMIN, CREATOR, VERIFIED_CREATOR];
+    const one = [...GROUPS, ...OWN].map((ownerKind) => running(ownerKind)).concat(forFollowers);
+
+    const seen = one.flatMap((entry) =>
+      readers.map((access) => ({
+        isWarned: pauseWarning(entry, access) !== null,
+        canTurnOn: nextStep({ ...entry, status: 'PAUSED' }, access).button === 'turnOn',
+      }))
+    );
+
+    for (const { isWarned, canTurnOn } of seen) expect(isWarned).toBe(!canTurnOn);
+    // Both kinds of reader are among them.
+    expect(new Set(seen.map(({ isWarned }) => isWarned))).toEqual(new Set([true, false]));
   });
 });
 

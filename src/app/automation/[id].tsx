@@ -51,7 +51,7 @@ import {
   RunRow,
   SimulationResult,
 } from '@/components/automation';
-import { belongsToAGroup, describeStop, nextStep } from '@/lib/automation/authority';
+import { belongsToAGroup, describeStop, nextStep, pauseWarning } from '@/lib/automation/authority';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { AutomationError } from '@/lib/automation/errors';
@@ -418,12 +418,32 @@ function ActionBar({
   onPause: () => void;
   onTurnOn: () => void;
 }) {
+  const { showAlert } = useNotification();
   const { tokens } = useTheme();
   const { access } = useAutomationAccess(automation.scope);
   const { button, canTest, note } = nextStep(automation, access);
   if (!button && !note) return null;
 
-  const press = { pause: onPause, turnOn: onTurnOn, setUpNew: () => openBuilder(automation) };
+  // One tap, except for somebody who could not undo it.
+  const pause = () => {
+    const warning = pauseWarning(automation, access);
+    if (!warning) {
+      onPause();
+      return;
+    }
+
+    showAlert({
+      type: 'warning',
+      title: 'Pause this automation?',
+      message: warning,
+      buttons: [
+        { text: 'Keep it', style: 'cancel' },
+        { text: 'Pause', style: 'destructive', onPress: onPause },
+      ],
+    });
+  };
+
+  const press = { pause, turnOn: onTurnOn, setUpNew: () => openBuilder(automation) };
 
   return (
     <Gutter
@@ -513,10 +533,10 @@ function PreviewSection({ draft, automation }: { draft: AutomationDraft; automat
         onAction={(key) => {
           if (key === 'presence.switchOn') void switchPresenceOn();
         }}
-        // "Only you" is what a preview falls back on until the server has said who an
-        // automation reaches, and it never says so to somebody without the role. With this
-        // left out, "Tell the community" above still says that it reaches other people.
-        showAudience={preview.audience.kind !== 'self'}
+        // Null until the server has said who an automation reaches, and it never says so to
+        // somebody without the role. With this left out, "Tell the community" above still
+        // says that it reaches other people.
+        showAudience={preview.audience !== null && preview.audience.kind !== 'self'}
         saved
       />
     </View>

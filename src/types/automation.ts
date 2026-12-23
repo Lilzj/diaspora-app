@@ -330,7 +330,11 @@ export interface AutomationScope {
 export interface AutomationAudience {
   /** `self` needs no server evaluation and is the common case. */
   kind: 'self' | 'community' | 'organization' | 'followers' | 'segment';
-  /** The server's count. Null when the server has not been asked or cannot say. */
+  /**
+   * The server's count. Null when it cannot say, and also below ten people, where it
+   * keeps the number back and `description` says that there are few. `provenance` is
+   * what tells an answer from none.
+   */
   estimatedRecipients: number | null;
   /** Where the figure came from. Never presented as exact when it is not. */
   provenance: 'server' | 'unavailable';
@@ -907,7 +911,8 @@ export interface AutomationPreview {
   triggerSummary: string;
   conditionSummaries: string[];
   actionSummaries: string[];
-  audience: AutomationAudience;
+  /** Null where it tells other people and the server has not said whom. Never "only you". */
+  audience: AutomationAudience | null;
   scheduleSummary: string | null;
   timezoneSummary: string | null;
   dependencies: AutomationDependency[];
