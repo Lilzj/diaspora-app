@@ -110,13 +110,21 @@ export default function DeleteAccountScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    void (async () => {
-      if (!(await readPreview())) {
-        setError('We could not work out what deleting your account would do. Nothing was changed.');
-      }
-    })();
+  const load = useCallback(async () => {
+    if (!(await readPreview())) {
+      setError('We could not work out what deleting your account would do. Nothing was changed.');
+    }
   }, [readPreview]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Without the preview there is no form, so this is the only way on.
+  const onTryAgain = useCallback(() => {
+    setError(null);
+    void load();
+  }, [load]);
 
   // A blocker settled elsewhere, or a check that could not be made just now ("Try again in a
   // few minutes"), is read again here rather than by leaving the screen and coming back.
@@ -225,6 +233,7 @@ export default function DeleteAccountScreen() {
           <View className="items-center py-8">
             <ActivityIndicator />
             <Text className="text-content-muted mt-3">Working out what this would do…</Text>
+            <Text className="text-content-muted text-sm mt-1">This can take a minute or two.</Text>
           </View>
         )}
 
@@ -281,10 +290,16 @@ export default function DeleteAccountScreen() {
                 <Text className="text-content-primary font-medium mb-1">
                   What we could not check
                 </Text>
-                <Text className="text-content-muted text-sm leading-5">
+                <Text className="text-content-muted text-sm mb-3 leading-5">
                   What you have in {unchecked.map(moduleLabel).join(', ')} is not listed here, because
-                  we could not read it just now. Open this page again in a few minutes to see it.
+                  we could not read it just now.
                 </Text>
+                <Button
+                  label="Check again"
+                  variant="outline"
+                  onPress={() => void onCheckAgain()}
+                  isLoading={checking}
+                />
               </Card>
             )}
 
@@ -357,7 +372,14 @@ export default function DeleteAccountScreen() {
           </>
         )}
 
-        {error && !preview && <Text className="text-error-default text-sm mt-3">{error}</Text>}
+        {error && !preview && (
+          <Card>
+            <Text accessibilityRole="alert" className="text-content-primary mb-3 leading-5">
+              {error}
+            </Text>
+            <Button label="Try again" onPress={onTryAgain} />
+          </Card>
+        )}
       </ScrollEndScrollView>
     </SafeAreaView>
   );

@@ -160,20 +160,25 @@ export interface PersonalDataExport {
   modulesWithoutExportProvider: string[];
 }
 
-/** Every part of the platform is read to make a download, so it is given longer than one screen's data. */
-const EXPORT_TIMEOUT_MS = 120_000;
+/**
+ * For the download and the deletion preview. Every part of the platform is read to answer either, so they are
+ * given longer than one screen's data.
+ */
+const WHOLE_PLATFORM_TIMEOUT_MS = 120_000;
 
 /** Everything the platform holds about the member and can hand over. */
 export async function exportMyData(): Promise<PersonalDataExport> {
   const response = await apiClient.get<{ data: PersonalDataExport }>('/privacy/export', {
-    timeout: EXPORT_TIMEOUT_MS,
+    timeout: WHOLE_PLATFORM_TIMEOUT_MS,
   });
   return response.data.data;
 }
 
 /** What deleting this account would do, and what must be settled first. Changes nothing. */
 export async function previewAccountDeletion(): Promise<AccountDeletionPreview> {
-  const response = await apiClient.get<{ data: AccountDeletionPreview }>('/privacy/deletion/preview');
+  const response = await apiClient.get<{ data: AccountDeletionPreview }>('/privacy/deletion/preview', {
+    timeout: WHOLE_PLATFORM_TIMEOUT_MS,
+  });
   return response.data.data;
 }
 

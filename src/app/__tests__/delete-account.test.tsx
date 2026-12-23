@@ -153,6 +153,33 @@ async function pressDelete() {
   });
 }
 
+describe('reading what it would do', () => {
+  it('waits longer than for one screen’s data, because every part of the platform is read', async () => {
+    await openWith(preview());
+
+    const ordinary = apiClient.defaults.timeout ?? 0;
+    expect(ordinary).toBeGreaterThan(0);
+    expect(api.history.get[0].timeout).toBeGreaterThan(ordinary);
+  });
+
+  it('offers to try again when no answer came, because there is no form without one', async () => {
+    api.onGet('/privacy/deletion/preview').timeoutOnce();
+    renderScreen();
+
+    const tryAgain = await screen.findByRole('button', { name: 'Try again' });
+    expect(screen.getByText(/^We could not work out what deleting your account would do/)).toBeTruthy();
+    expect(screen.queryByLabelText('Your password')).toBeNull();
+
+    api.onGet('/privacy/deletion/preview').reply(200, envelope(preview()));
+    await act(async () => {
+      fireEvent.press(tryAgain);
+    });
+
+    expect(await screen.findByLabelText('Your password')).toBeTruthy();
+    expect(screen.queryByText(/^We could not work out/)).toBeNull();
+  });
+});
+
 describe('before the request', () => {
   it('lists what must be settled first, and keeps the button off with the reason beside it', async () => {
     await openWith(preview({ canRequest: false, blockers: [WALLET, COMMUNITY] }));
@@ -256,11 +283,19 @@ describe('what would happen to each set of data', () => {
     expect(screen.queryByText(/nothing held/i)).toBeNull();
   });
 
-  it('names a part it could not check, so a short list is not taken for the whole of it', async () => {
+  it('names a part it could not check, so a short list is not taken for the whole of it, and checks again', async () => {
     await openWith(preview({ results, failures: ['Jobs'] }));
 
     expect(screen.getByText('What we could not check')).toBeTruthy();
     expect(screen.getByText(/What you have in Jobs is not listed here/)).toBeTruthy();
+
+    api.resetHandlers();
+    api.onGet('/privacy/deletion/preview').reply(200, envelope(preview({ results })));
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Check again' }));
+    });
+
+    await waitFor(() => expect(screen.queryByText('What we could not check')).toBeNull());
   });
 });
 
