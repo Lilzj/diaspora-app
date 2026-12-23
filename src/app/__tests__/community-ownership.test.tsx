@@ -147,7 +147,8 @@ describe('the owner', () => {
 
     expect(await screen.findByText(BEING_ASKED)).toBeTruthy();
     expect(screen.getByText('“You know everybody here.”')).toBeTruthy();
-    expect(screen.getByText('Offer sent')).toBeTruthy();
+    // A toast is drawn a moment after the rest.
+    expect(await screen.findByText('Offer sent')).toBeTruthy();
     expect(mock.history.post.map((request) => JSON.parse(request.data))).toEqual([
       { userId: 'ada', message: 'You know everybody here.' },
     ]);
@@ -378,6 +379,7 @@ describe('at the top of the community’s own page', () => {
     visit({ canViewModerationQueue: true });
 
     await waitFor(() => expect(read(MINE)).toBe(1));
+    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByText('You are asked to take this community over')).toBeNull();
   });
 
