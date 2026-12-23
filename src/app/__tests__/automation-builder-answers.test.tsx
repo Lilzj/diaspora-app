@@ -306,10 +306,26 @@ describe('saving with no connection', () => {
     // The app now believes it is offline, and asks for a draft in its place.
     press(DRAFT);
 
-    expect(await screen.findByText(/^You are offline\. Save it again/)).toBeTruthy();
+    expect(await screen.findByText(/^Save it again when you are back online/)).toBeTruthy();
     expect(screen.getByText(MAY_BE_SAVED_AND_ON)).toBeTruthy();
     expect(screen.queryByText(/nothing was sent/)).toBeNull();
     expect(platform.saved).toMatchObject([{ status: 'ACTIVE' }]);
+  });
+
+  it('does not say they are offline once they are not', async () => {
+    platform.fates = ['unconfirmed'];
+    await openBuilder();
+    press(SAVE);
+    await screen.findByText(SAVE_AGAIN);
+    press(DRAFT);
+    await screen.findByText(/when you are back online/);
+    expect(screen.queryAllByText(/You are offline/)).not.toEqual([]);
+
+    backOnline();
+
+    await screen.findByRole('button', { name: SAVE });
+    expect(screen.getByText(MAY_BE_SAVED_AND_ON)).toBeTruthy();
+    expect(screen.queryByText(/You are offline/)).toBeNull();
   });
 });
 

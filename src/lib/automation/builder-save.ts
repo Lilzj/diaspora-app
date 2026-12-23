@@ -188,8 +188,9 @@ function unconfirmedProblem(error: AutomationError, turnedOn: boolean, hasChange
 
   return {
     message: `This may already be saved${turnedOn ? ' and turned on' : ''}${hasChanged ? ', without your changes' : ''}.`,
+    // Not that they are offline: this is still there to read when they no longer are.
     hint: wasNotSent(error)
-      ? 'You are offline. Save it again when you are back online: you will not get a second one.'
+      ? 'Save it again when you are back online: you will not get a second one.'
       : `${reason} Save it again to be sure: you will not get a second one.`,
     blame: 'transient',
     draftWouldSave: false,
