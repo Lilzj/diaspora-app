@@ -744,7 +744,7 @@ export const INTEGRATION_GAPS: Record<string, IntegrationGap> = {
     webhookRequirements: 'None on the client side.',
     syncBehaviour: 'None.',
     errorModel:
-      'An unroutable notification type falls back to the inbox rather than erroring — `followNotificationRoute` refuses a route this build cannot render, which is the correct degradation when a deployment is ahead of the app in the store.',
+      'Nothing errors when a deployment is ahead of the app in the store. A notification with no route, or with one whose first words this build does not know, leaves the member in the inbox: `followNotificationRoute` refuses it. A route under `/settings` with no screen is followed, and opens the app’s own page for that (`src/app/+not-found.tsx`), which goes back to the inbox.',
     retryBehaviour: 'None.',
     caching: '',
     securityRequirements:

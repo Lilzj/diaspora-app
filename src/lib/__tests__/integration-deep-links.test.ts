@@ -237,10 +237,10 @@ describe('§49 · integration notifications route without changing the routing r
     expect(INTEGRATION_NOTIFICATION_TYPES.some((type) => type.includes('payment'))).toBe(false);
   });
 
-  it('refuses a route this build cannot render', () => {
+  it('refuses a route whose first words this build does not know', () => {
     // The existing behaviour, unchanged. A deployment can be ahead of the app
-    // in the store, and a crash from tapping a notification is far worse than a
-    // tap that does nothing.
+    // in the store. A route under `/settings` with no screen is not refused: it
+    // opens `+not-found`.
     expect(followNotificationRoute('/some-future-surface/123')).toBe(false);
     expect(followNotificationRoute(null)).toBe(false);
     expect(followNotificationRoute('not-a-route')).toBe(false);

@@ -39,8 +39,8 @@
 // ── Routing is not reimplemented ─────────────────────────────────────────────
 //
 // Notification taps route through `lib/notification-routes.ts`, which Phase 5
-// wrote and Phases 12 and 13 extended, including its refusal behaviour for
-// routes this build cannot render. This file adds the integration callbacks and
+// wrote and Phases 12 and 13 extended, including its refusal of routes whose
+// first words it does not know. This file adds the integration callbacks and
 // nothing else. §49's requirement is met by the existing table plus the
 // `integrations.*` extension made there rather than by a second router here.
 // ─────────────────────────────────────────────────────────────────────────────

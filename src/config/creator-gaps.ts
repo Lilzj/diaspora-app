@@ -616,7 +616,7 @@ export const CREATOR_GAPS: Record<string, CreatorGap> = {
     ],
     existingSeams: [
       'B13 is real and complete: categories, preferences, delivery, digest and deep links all work',
-      '`notification-routes.ts` already refuses an unresolvable route and falls back to the inbox, so an unknown creator route degrades correctly today',
+      'An unknown creator route degrades correctly today: `notification-routes.ts` knows `/creator`, so it is followed, and opens the app’s own page for an address with no screen (`src/app/+not-found.tsx`), which goes back to the inbox',
       'B15’s `billing.*` templates prove the pattern — a module declares its templates and the client’s route tree matches',
     ],
     whyNotImplementable:

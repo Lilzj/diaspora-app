@@ -11,7 +11,7 @@ import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-
  * `/wallet/receipts/{reference}` — those routes were declared by the backend
  * before this surface existed, and PSR-1.1's readiness report names them as
  * "the names the backend already emits". Building against anything else would
- * mean every billing notification falling back to the inbox.
+ * leave every billing notification without a screen to open.
  */
 export default function WalletLayout() {
   // Balances, history and payout accounts stay out of screenshots, recordings

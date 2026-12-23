@@ -2,9 +2,10 @@
 // Diaspora Platform — Notification deep-link tests (Frontend Phase 5)
 //
 // The property under test is a refusal. A deployment can be ahead of the app in
-// the store and send a `targetRoute` this build has never heard of; pushing it
-// crashes expo-router. PSR-1.1 states the required behaviour: the notification
-// falls back to the inbox.
+// the store and send a `targetRoute` this build has never heard of. One whose
+// first words are unknown is refused, and the notification falls back to the
+// inbox, as PSR-1.1 asks. One that begins like the app's own and has no screen
+// is pushed, and opens `+not-found`: `unknown-address.test.tsx` covers that.
 //
 // Also asserted: the five routes B15's billing templates deep-link to all
 // resolve, because those names were declared by the backend before these
@@ -37,7 +38,7 @@ describe("the backend's declared billing deep links all resolve", () => {
 });
 
 describe('refusals', () => {
-  it('refuses a route this build has no screen for', () => {
+  it('refuses a route whose first words this build does not know', () => {
     expect(isResolvableRoute('/wallet-v2/statement')).toBe(false);
     expect(followNotificationRoute('/wallet-v2/statement')).toBe(false);
     expect(router.push).not.toHaveBeenCalled();
@@ -71,11 +72,12 @@ describe('refusals', () => {
   });
 
   it('swallows a router throw rather than crashing on a notification tap', () => {
+    // The router throws when it is asked too early, not over an address with no screen.
     (router.push as jest.Mock).mockImplementationOnce(() => {
-      throw new Error('No route named "/wallet/unknown-child"');
+      throw new Error('The imperative router is unavailable before the first render has finished.');
     });
 
-    expect(followNotificationRoute('/wallet/unknown-child')).toBe(false);
+    expect(followNotificationRoute('/wallet/subscription')).toBe(false);
   });
 });
 
