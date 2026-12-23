@@ -30,6 +30,7 @@ import {
   shouldRetryAutomation,
   toAutomationError,
 } from '@/lib/automation/errors';
+import { localTestMayStandIn } from '@/lib/automation/simulation';
 import { integrationError } from '@/lib/integrations/errors';
 import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import type { AutomationFailureKind } from '@/types/automation';
@@ -385,6 +386,28 @@ describe('what the platform refuses', () => {
     expect(error.recoveryHint).toBe('Pause one to turn this on.');
     // Worth pressing again, once one is paused.
     expect(error.isTerminal).toBe(false);
+  });
+
+  it.each([
+    [400, 'automation.unknown_condition'],
+    // A request it could not read, as on 11 Sep 2026.
+    [400, 'Platform.Validation.Failed'],
+    [422, 'Platform.Domain.RuleViolation'],
+  ])('is the member’s to know of, whatever it is about (%s %s)', (status, code) => {
+    const error = refused(status, code, 'What the platform says of it.');
+
+    expect(error.message).toBe('Diaspora did not accept this.');
+    expect(error.blame).toBe('member');
+    // It was "nobody's fault", so a test that was refused was shown as a good one.
+    expect(localTestMayStandIn(error, null)).toBe(false);
+  });
+
+  it.each([404, 429, 500, 503])('is not what a %s is', (status) => {
+    const error = refused(status, 'automation.any', 'What the platform says of it.');
+
+    expect(localTestMayStandIn(error, null)).toBe(true);
+    // The builder takes a code to mean that nothing was saved.
+    expect(error.code).toBeNull();
   });
 });
 
