@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -12,7 +12,6 @@ import { useAuthStore } from '@/store/auth';
 import {
   DELETION_CONFIRMATION,
   deleteMyAccount,
-  describeErasureResult,
   isAccountDeletionError,
   previewAccountDeletion,
   type AccountDeletionBlocker,
@@ -20,6 +19,8 @@ import {
   type AccountDeletionSchedule,
 } from '@/lib/api/privacy-api';
 import { Card } from '@/components/Card';
+import { DataGroups } from '@/components/privacy/DataGroups';
+import { summariseErasure } from '@/lib/privacy/data-summary';
 import { moduleLabel } from '@/lib/privacy/module-labels';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { dateWords } from '@/lib/domain/date-words';
@@ -27,6 +28,7 @@ import { countNoun } from '@/lib/domain/value-words';
 
 /** What the second field still needs, as "Still needed:" names it. */
 const CONFIRMATION_NEEDED = `the word ${DELETION_CONFIRMATION}`;
+const PREVIEW_NOT_READ = 'We could not work out what deleting your account would do. Nothing was changed.';
 
 /**
  * Delete account.
@@ -42,6 +44,11 @@ const CONFIRMATION_NEEDED = `the word ${DELETION_CONFIRMATION}`;
  * two hundred and sixteen foreign keys point at it — while sessions, devices and
  * codes are removed outright and the security trail is deliberately kept. A member
  * is entitled to know that before choosing it, not after.
+ *
+ * So what is kept comes first, each with the server's reason, and what is deleted
+ * comes last: that part is what they expect. Sets they have nothing in are not
+ * listed. Until 22 Dec 2026 each was a card of its own, and a reason was shown only
+ * for what is kept whole.
  *
  * ── Asking is not erasing (backend #136, 21 Dec 2026) ────────────────────────
  *
@@ -90,6 +97,8 @@ export default function DeleteAccountScreen() {
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const summary = useMemo(() => summariseErasure(preview?.results ?? []), [preview]);
+
   /** Reads the preview, and with it what must be settled first. False when it could not be read. */
   const readPreview = useCallback(async () => {
     try {
@@ -104,10 +113,14 @@ export default function DeleteAccountScreen() {
 
   useEffect(() => {
     void (async () => {
-      if (!(await readPreview())) {
-        setError('We could not work out what deleting your account would do. Nothing was changed.');
-      }
+      if (!(await readPreview())) setError(PREVIEW_NOT_READ);
     })();
+  }, [readPreview]);
+
+  // Without the preview there is no form, so this is the only way on.
+  const onTryAgain = useCallback(async () => {
+    setError(null);
+    if (!(await readPreview())) setError(PREVIEW_NOT_READ);
   }, [readPreview]);
 
   // A blocker settled elsewhere, or a check that could not be made just now ("Try again in a
@@ -204,6 +217,7 @@ export default function DeleteAccountScreen() {
   // A date this phone could not read still has a wait to say.
   const deletedWhen = deletesOn ? `on ${deletesOn}` : `after ${waitDays} ${countNoun(waitDays, 'day')}`;
   const unreached = preview?.modulesWithoutErasureProvider ?? [];
+  const unchecked = preview?.failures ?? [];
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-surface-background">
@@ -216,6 +230,7 @@ export default function DeleteAccountScreen() {
           <View className="items-center py-8">
             <ActivityIndicator />
             <Text className="text-content-muted mt-3">Working out what this would do…</Text>
+            <Text className="text-content-muted text-sm mt-1">This can take a minute or two.</Text>
           </View>
         )}
 
@@ -255,23 +270,38 @@ export default function DeleteAccountScreen() {
               </Text>
             </Card>
 
-            <Text className="text-content-muted text-xs uppercase tracking-wider px-1 mb-2">
-              What will happen
-            </Text>
+            <DataGroups
+              title="What is kept"
+              note="This stays after your account is deleted, for the reason under each one."
+              groups={summary.kept}
+            />
+            <DataGroups
+              title="Kept without your name"
+              note="This stays because other people or records depend on it. It no longer shows your name."
+              groups={summary.unnamed}
+            />
+            <DataGroups title="What is deleted" groups={summary.deleted} />
 
-            {preview.results.map((result, index) => (
-              <Card
-                padding="none"
-                className="px-4 py-3 mb-2"
-                key={`${result.module}-${result.dataSet}-${index}`}
-              >
-                <Text className="text-content-primary text-sm">{describeErasureResult(result)}</Text>
-                <Text className="text-content-muted text-xs mt-0.5">{moduleLabel(result.module)}</Text>
+            {unchecked.length > 0 && (
+              <Card className="mb-4">
+                <Text className="text-content-primary font-medium mb-1">
+                  What we could not check
+                </Text>
+                <Text className="text-content-muted text-sm mb-3 leading-5">
+                  What you have in {unchecked.map(moduleLabel).join(', ')} is not listed here, because
+                  we could not read it just now.
+                </Text>
+                <Button
+                  label="Check again"
+                  variant="outline"
+                  onPress={() => void onCheckAgain()}
+                  isLoading={checking}
+                />
               </Card>
-            ))}
+            )}
 
-            {preview.modulesWithoutErasureProvider.length > 0 && (
-              <Card className="mt-2 mb-4">
+            {unreached.length > 0 && (
+              <Card className="mb-4">
                 <Text className="text-content-primary font-medium mb-1">
                   What this does not reach yet
                 </Text>
@@ -339,7 +369,14 @@ export default function DeleteAccountScreen() {
           </>
         )}
 
-        {error && !preview && <Text className="text-error-default text-sm mt-3">{error}</Text>}
+        {error && !preview && (
+          <Card>
+            <Text accessibilityRole="alert" className="text-content-primary mb-3 leading-5">
+              {error}
+            </Text>
+            <Button label="Try again" onPress={() => void onTryAgain()} />
+          </Card>
+        )}
       </ScrollEndScrollView>
     </SafeAreaView>
   );

@@ -2,8 +2,8 @@ import { View } from 'react-native';
 import { router, useCanGoBack, type Href } from 'expo-router';
 import { EmptyState } from '@/components/EmptyState';
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
-import { memberRouteDecision, type MemberRouteDecision } from '@/lib/platform/member-route';
-import { useAuthStore } from '@/store/auth';
+import { useMemberRouteDecision } from '@/hooks/member-route';
+import type { MemberRouteDecision } from '@/lib/platform/member-route';
 
 const HOME = 'Go to the home screen';
 
@@ -32,17 +32,7 @@ export default function NotFoundScreen() {
   // The hook, not `router.canGoBack()`: opened from a link, this page is part of the app's first
   // render, and the imperative router throws until that has finished.
   const canGoBack = useCanGoBack();
-  const wayOut = useAuthStore(
-    (state) =>
-      WAY_OUT[
-        memberRouteDecision({
-          status: state.status,
-          isAuthenticated: state.isAuthenticated,
-          isExploringLimited: state.isExploringLimited,
-          accountState: state.user?.accountState,
-        })
-      ]
-  );
+  const wayOut = WAY_OUT[useMemberRouteDecision()];
 
   return (
     <View className="flex-1 bg-surface-background">

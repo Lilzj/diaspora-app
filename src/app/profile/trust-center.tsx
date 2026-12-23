@@ -292,11 +292,16 @@ export default function TrustCenterScreen() {
                   {/* One state per row, from the member's own cases (20 Oct 2026):
                       the row said "Verify" and opened an empty form while a
                       submitted residency case sat in review. Government ID is
-                      not offered: nothing on the platform depends on it. */}
+                      not offered: nothing on the platform depends on it. Whoever
+                      sent one, from the creator application, has a row for it,
+                      because every notice about a check opens this page. */}
                   {([
                     { id: 'Phone', label: 'Phone number', desc: 'Secure sign-in and account recovery', icon: 'phone-portrait-outline', route: '/verification/phone', status: statusOf('Phone') },
                     { id: 'Diaspora', label: 'Diaspora verification', desc: 'Your nationality and where you live — unlocks publishing jobs, homes, listings and guides', icon: 'shield-checkmark-outline', route: '/verification/diaspora', status: statusOf('Diaspora') },
                     { id: 'Country', label: 'Country residency', desc: 'Proof of where you live now — Verified resident badge, local posts for that country, and your confirmations count as a resident’s', icon: 'home-outline', route: '/verification/country', status: statusOf('Country') },
+                    ...(statusOf('Identity')
+                      ? [{ id: 'Identity', label: 'Identity verification', desc: 'Checked against your government document', icon: 'id-card-outline', route: '/verification/identity', status: statusOf('Identity') } as const]
+                      : []),
                     { id: 'Email', label: 'Email address', desc: 'The address you confirmed when you registered', icon: 'mail-outline', route: '/settings/integrations/email', status: (emailVerified ? 'Approved' : statusOf('Email')) as VerificationStatus | null },
                   ] as const).map((v) => {
                     const state = rowState(v.status);

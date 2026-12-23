@@ -372,6 +372,7 @@ export function useDependencyContext(scope: AutomationScope): DependencyContext 
       servedSupport,
       hasScheduler: support?.hasScheduler ?? false,
       presenceEnabled,
+      settingsRead: support?.hasNotificationPreferences ?? false,
     }),
     [access, support, isOffline, servedSupport, presenceEnabled]
   );
@@ -383,10 +384,13 @@ export function useDependencyContext(scope: AutomationScope): DependencyContext 
  * Pure and synchronous — `buildPreview` does no I/O — so the builder can render
  * it on every change without a request. The audience is the one asynchronous
  * part and is passed in.
+ *
+ * `saved` is the automation itself, on its own page: see `DependencyContext.saved`.
  */
 export function useAutomationPreview(
   draft: AutomationDraft,
-  scope: AutomationScope
+  scope: AutomationScope,
+  saved?: AutomationDefinition
 ): AutomationPreview {
   const context = useDependencyContext(scope);
   const actionKeys = useMemo(() => draft.actions.map((action) => action.key), [draft.actions]);
@@ -399,8 +403,8 @@ export function useAutomationPreview(
   const { audience } = useAutomationAudience(scope, actionKeys, reachesOthers);
 
   return useMemo(
-    () => buildPreview(draft, { ...context, audience }),
-    [draft, context, audience]
+    () => buildPreview(draft, { ...context, audience, saved }),
+    [draft, context, audience, saved]
   );
 }
 

@@ -1,14 +1,16 @@
 import { meetsPasswordRules } from '@/lib/domain/password-policy';
 import { PasswordRequirements } from '@/components/PasswordRequirements';
 import React, { useState } from 'react';
-import { View, Text, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { Text, KeyboardAvoidingView, Pressable, ScrollView, TouchableOpacity } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { InvitationWaiting } from '@/components/KeptInvitationOpener';
-import { Dialog } from '@/components/overlays/AppModal';
+import { LegalTextModal, type LegalReading } from '@/components/legal/LegalDocument';
+import { useLegalDocuments } from '@/hooks/legal';
 import { setRegistrationDraft } from '@/lib/platform/registration-draft';
 import { checkPassword } from '@/lib/api/auth-api';
 import { normaliseReferralCode, REFERRAL_CODE_MAX_LENGTH } from '@/lib/domain/referral-code';
@@ -25,6 +27,10 @@ import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 // Moved to `lib/password-policy.ts` — four screens take a password now, and
 // four copies of the rule is four chances for them to disagree.
 
+/** The two texts the line under the form names. */
+const TERMS = { document: 'terms', title: 'Terms of Service' };
+const PRIVACY = { document: 'privacy', title: 'Privacy Policy' };
+
 export default function RegisterScreen() {
   const gutter = useScreenGutter();
   // An invitation link lands here with `?ref=CODE` (`lib/app-links.ts` maps the
@@ -37,25 +43,16 @@ export default function RegisterScreen() {
   // The server's verdict on the password, asked before moving on (14 Oct 2026).
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isCheckingPassword, setIsCheckingPassword] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalTitle, setModalTitle] = useState('');
-  const [modalContent, setModalContent] = useState('');
+  // Off unless they say yes, and signing up does not depend on it.
+  const [allowsMarketing, setAllowsMarketing] = useState(false);
 
-  const openTerms = () => {
-    setModalTitle('Terms of Service');
-    setModalContent(
-      'Welcome to Diaspora. By using our platform, you agree to connect honestly, share authentic feedback, and help support fellow community members. We do not tolerate spam, hate speech, or fraudulent business practices. All reviews and contributions are verified by local residents.'
-    );
-    setIsModalOpen(true);
-  };
-
-  const openPrivacy = () => {
-    setModalTitle('Privacy Policy');
-    setModalContent(
-      'Your privacy is our priority. We collect phone verification details and profile settings solely to maintain trust and prevent fake reviews. We do not share your private contact information with third parties. Listings and guides published are public to help other diaspora members.'
-    );
-    setIsModalOpen(true);
-  };
+  // The versions that apply as this page opens: what the two links show, and what goes with the
+  // account. Without an answer, nothing is said to have been agreed to, and the member is asked
+  // once they are in.
+  const { data: documents } = useLegalDocuments();
+  const versionOf = (text: { document: string }) =>
+    documents?.find((entry) => entry.document === text.document)?.version;
+  const [reading, setReading] = useState<LegalReading | null>(null);
 
   /**
    * Remediation Wave A.
@@ -88,6 +85,11 @@ export default function RegisterScreen() {
       email: email || undefined,
       password,
       referralCode: referralCode || undefined,
+      agreedTo: [TERMS, PRIVACY].flatMap((text) => {
+        const version = versionOf(text);
+        return version ? [{ document: text.document, version }] : [];
+      }),
+      allowsMarketing,
     });
 
     // No `phone` here any more. This screen used to read one from its own route
@@ -174,20 +176,44 @@ export default function RegisterScreen() {
             className="mt-5 mb-4"
           />
 
-          {/* Interactive Terms & Privacy Links */}
-          <View className="mt-4">
-            <Text className="text-xs text-content-muted leading-relaxed">
-              By creating an account, you agree to our{' '}
-              <Text onPress={openTerms} className="text-content-link font-semibold underline">
-                Terms of Service
-              </Text>{' '}
-              and{' '}
-              <Text onPress={openPrivacy} className="text-content-link font-semibold underline">
-                Privacy Policy
-              </Text>
-              .
+          <Pressable
+            onPress={() => setAllowsMarketing((value) => !value)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: allowsMarketing }}
+            accessibilityLabel="Send me news about Diaspora by email"
+            accessibilityHint="Optional"
+            className="flex-row items-center min-h-[44px] active:opacity-75"
+          >
+            <Icon
+              name={allowsMarketing ? 'checkbox' : 'square-outline'}
+              size="sm"
+              tone={allowsMarketing ? 'selection-control' : 'muted'}
+            />
+            <Text className="flex-1 ml-3 text-sm text-content-primary">Send me news about Diaspora by email</Text>
+          </Pressable>
+          <Text className="text-xs text-content-muted">
+            Optional. You can change this in Settings, under Notifications.
+          </Text>
+
+          <Text className="mt-4 text-xs text-content-muted leading-relaxed">
+            By creating an account, you agree to our{' '}
+            <Text
+              onPress={() => setReading({ ...TERMS, version: versionOf(TERMS) })}
+              accessibilityRole="link"
+              className="text-content-link font-semibold underline"
+            >
+              {TERMS.title}
+            </Text>{' '}
+            and{' '}
+            <Text
+              onPress={() => setReading({ ...PRIVACY, version: versionOf(PRIVACY) })}
+              accessibilityRole="link"
+              className="text-content-link font-semibold underline"
+            >
+              {PRIVACY.title}
             </Text>
-          </View>
+            .
+          </Text>
         </ScrollView>
 
         <Gutter className="py-6">
@@ -207,17 +233,7 @@ export default function RegisterScreen() {
         </Gutter>
       </KeyboardAvoidingView>
 
-      {/* Info Modal for Terms/Privacy */}
-      <Dialog
-        visible={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={modalTitle}
-        testID="terms-privacy-dialog"
-      >
-        <Text className="text-sm text-content-tertiary leading-relaxed">
-          {modalContent}
-        </Text>
-      </Dialog>
+      <LegalTextModal reading={reading} onClose={() => setReading(null)} />
     </SafeAreaView>
   );
 }

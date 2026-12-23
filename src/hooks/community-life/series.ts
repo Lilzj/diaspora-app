@@ -16,6 +16,7 @@ import type { CreateEventSeriesRequest } from '@/types/community-advanced';
 import {
   DISCOVERY_STALE_MS,
   LIVE_STALE_MS,
+  decideNow,
   fingerprint,
   mutationOptions,
   readOptions,
@@ -179,21 +180,15 @@ export function useUpdateSeries() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    ...mutationOptions,
-    mutationFn: ({
-      seriesId,
-      request,
-    }: {
-      seriesId: string;
-      request: Parameters<typeof b18.updateEventSeries>[1];
-    }) => b18.updateEventSeries(seriesId, request),
+    // Sent later, it would tell the people going hours after the organiser gave up on it.
+    ...decideNow,
+    mutationFn: ({ seriesId, request }: { seriesId: string; request: b18.UpdateEventSeriesRequest }) =>
+      b18.updateEventSeries(seriesId, request),
     onSuccess: (series) => {
       queryClient.setQueryData(communityProgrammeKeys.series(series.seriesId), series);
-      // An edit at any scope can move or remove occurrences, so the expansion
-      // is invalidated wholesale rather than patched.
-      void queryClient.invalidateQueries({
-        queryKey: communityProgrammeKeys.seriesOccurrences(series.seriesId),
-      });
+      // Each date is an event too, so what changed is also on its page, in the event lists, on the
+      // hub and in somebody's calendar.
+      void queryClient.invalidateQueries();
     },
   });
 }

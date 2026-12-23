@@ -53,6 +53,7 @@ import {
   needsMemberAction,
   recordConfirmation,
   reviewAppeal,
+  reviewVerification,
   submitAppeal,
   submitCountryVerification,
   submitDiasporaVerification,
@@ -221,11 +222,13 @@ describe('the verification checklist carries one key per supported type', () => 
     expect(verificationStatusFor(profile, 'NotAType' as VerificationType)).toBeNull();
   });
 
-  it('counts `PartiallyApproved` as granted, and `Expired` as needing the member', () => {
+  it('counts only `Approved` as granted, and `PartiallyApproved` and `Expired` as needing the member', () => {
     expect(isVerificationGranted('Approved')).toBe(true);
-    expect(isVerificationGranted('PartiallyApproved')).toBe(true);
+    // Part of an approval gives nothing until the rest is approved (23 Dec 2026).
+    expect(isVerificationGranted('PartiallyApproved')).toBe(false);
     expect(isVerificationGranted('Pending')).toBe(false);
 
+    expect(needsMemberAction('PartiallyApproved')).toBe(true);
     expect(needsMemberAction('Expired')).toBe(true);
     expect(needsMemberAction('Revoked')).toBe(true);
     expect(needsMemberAction('ReverificationRequired')).toBe(true);
@@ -352,6 +355,26 @@ describe('a submission is a 201, and a refusal can arrive inside one', () => {
     expect(created.status).toBe('Pending');
     expect(created.canAppeal).toBe(false);
     expect(created.rejectionReasonCode).toBeNull();
+  });
+
+  it('says what is still missing when only part is approved, and is not decided without it', async () => {
+    const { verificationId } = await submitDiasporaVerification(diasporaBody());
+    setTrustMockStaff(true);
+
+    await expect(reviewVerification(verificationId, { decision: 'PartiallyApprove' })).rejects.toMatchObject({
+      response: { status: 400 },
+    });
+    expect((await fetchVerification(verificationId)).verification.status).toBe('Pending');
+
+    await reviewVerification(verificationId, {
+      decision: 'PartiallyApprove',
+      details: 'The back of the card is missing.',
+    });
+    expect((await fetchVerification(verificationId)).verification).toMatchObject({
+      status: 'PartiallyApproved',
+      rejectionReasonDetails: 'The back of the card is missing.',
+      canAppeal: true,
+    });
   });
 });
 

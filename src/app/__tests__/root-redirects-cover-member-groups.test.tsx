@@ -29,6 +29,9 @@ jest.mock('@/mocks', () => ({ initMocks: jest.fn() }));
 jest.mock('@/providers/app-provider', () => ({
   AppProvider: ({ children }: { children: unknown }) => children,
 }));
+jest.mock('@/components/legal/AgreementGate', () => ({
+  AgreementGate: ({ children }: { children: unknown }) => children,
+}));
 jest.mock('@/components/explore/TourProvider', () => ({
   TourProvider: ({ children }: { children: unknown }) => children,
 }));

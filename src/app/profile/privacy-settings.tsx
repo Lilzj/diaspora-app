@@ -70,6 +70,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
+import { AgreedTexts } from '@/components/legal/AgreedTexts';
 import { useScreenGutter } from '@/components/layout/gutter';
 
 /** One plain statement of fact about what is visible today. */
@@ -156,6 +157,8 @@ export default function PrivacySettingsScreen() {
         <Text className="text-[11px] text-content-muted leading-relaxed mb-5 px-1">
           These three are real and reach the server. Everything above is a description of current behaviour, not a setting.
         </Text>
+
+        <AgreedTexts className="mb-5" />
 
         <Text className="text-[11px] text-content-muted leading-relaxed mb-10 px-1">
           If you need something hidden that you cannot hide here, contact support before posting it. Diaspora would rather tell you what it cannot do than let you find out afterwards.

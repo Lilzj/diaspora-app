@@ -279,6 +279,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // case is a real ending: there is no credential left that can mint another.
       if (stored) await clearSession();
       await clearProfileCache();
+      deleteDownloadedData();
       tokens = null;
       set({ status: 'unauthenticated', isAuthenticated: false, user: null, access: null, sessionId: null });
       return;
@@ -431,6 +432,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         .resetAutomationState();
     }
 
+    deleteDownloadedData();
+
     tokens = null;
     refreshPromise = null;
     await clearSession();
@@ -577,6 +580,23 @@ async function runRefresh(): Promise<string | null> {
 }
 
 /**
+ * Deletes a download of the member's data from this phone. It holds everything they
+ * wrote, and the next person to sign in here may be somebody else.
+ *
+ * Every way a session ends calls this, not only signing out. The library is loaded
+ * inside the `try` because a missing native module throws as it loads, and a session
+ * has to end whatever becomes of the file.
+ */
+function deleteDownloadedData(): void {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    (require('@/lib/platform/data-file') as { deleteDataFile: () => void }).deleteDataFile();
+  } catch {
+    // The folder is private to this app, and the next download replaces what is in it.
+  }
+}
+
+/**
  * Ends the session without calling the server.
  *
  * Used when the server has already told us the session is over. Calling
@@ -588,6 +608,7 @@ async function endSessionLocally(): Promise<void> {
   refreshPromise = null;
   await clearSession();
   await clearProfileCache();
+  deleteDownloadedData();
   useAuthStore.setState({
     status: 'unauthenticated',
     isAuthenticated: false,

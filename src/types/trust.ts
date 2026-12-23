@@ -95,6 +95,7 @@ export type VerificationStatus =
   | 'NeedMoreInfo'
   | 'UnderInvestigation'
   | 'Approved'
+  /** Part of the claim holds, which gives nothing until the rest is approved. */
   | 'PartiallyApproved'
   | 'Rejected'
   | 'Expired'
@@ -709,6 +710,7 @@ export interface WireVerification {
   /** When the grant lapses. Null means it does not. */
   expiresAt?: string | null;
   rejectionReasonCode?: WireRejectionReason | null;
+  /** The reviewer's words to the member: why it was refused, or what is still missing. */
   rejectionReasonDetails?: string | null;
   nationality?: string | null;
   residenceCountry?: string | null;
@@ -845,7 +847,7 @@ export interface ReviewVerificationBody {
   decision: WireReviewDecision;
   /** Required when rejecting. */
   rejectionReason?: WireRejectionReason | null;
-  /** Shown to the member. Required when rejecting or asking for more. */
+  /** Shown to the member. Required when rejecting, approving in part or asking for more. */
   details?: string | null;
   notes?: string | null;
 }

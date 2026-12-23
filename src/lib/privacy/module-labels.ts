@@ -9,6 +9,7 @@
 const LABELS: Record<string, string> = {
   Analytics: 'Activity statistics',
   Automation: 'Automations',
+  AutomationDefinition: 'Automations',
   Bookmarks: 'Saved items',
   Community: 'Communities',
   CommunityLife: 'Community life',
@@ -17,6 +18,7 @@ const LABELS: Record<string, string> = {
   Creator: 'Creator Studio',
   Events: 'Events',
   Financial: 'Wallet and payments',
+  GeographicIntelligence: 'Area statistics',
   Guides: 'Guides',
   Housing: 'Housing',
   Identity: 'Your account',
@@ -28,6 +30,7 @@ const LABELS: Record<string, string> = {
   Moderation: 'Reports and moderation',
   Notifications: 'Notifications',
   Providers: 'Service providers',
+  Recommendations: 'Suggestions for you',
   Trust: 'Trust and safety',
   Verification: 'Verification',
 };
