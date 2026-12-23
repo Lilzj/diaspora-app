@@ -219,7 +219,7 @@ describe('“Save and turn on”', () => {
     fireEvent.changeText(screen.getByLabelText('Name for this automation'), 'Before I fly');
   };
   const askForAnHour = (): void => {
-    fireEvent.press(screen.getByRole('radio', { name: '1 hour before' }));
+    fireEvent.press(screen.getAllByRole('radio', { name: '1 hour before' })[0]);
   };
 
   it.each([

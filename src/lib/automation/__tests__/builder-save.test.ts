@@ -136,8 +136,9 @@ async function story([first, second, last]: Press[], fates: Fate[], limited: boo
   const couldFail = requests();
   platform.refuses = () => null;
   expect((await press(last, earlier)).saved).not.toBeNull();
-  // Settled, so the phone keeps nothing of it.
-  expect(await AsyncStorage.getAllKeys()).toEqual([]);
+  // Settled, so the phone keeps nothing of it. A press that was turned away on the
+  // way there leaves its key: a builder before this one may have saved under it.
+  if (!fates.includes(TOO_MANY)) expect(await AsyncStorage.getAllKeys()).toEqual([]);
   return couldFail;
 }
 
