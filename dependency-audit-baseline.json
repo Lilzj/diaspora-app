@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22",
+  "generated": "2026-12-23",
   "accepted": [
     {
       "id": "GHSA-2883-xcg3-v3hh",
@@ -53,6 +53,15 @@
       "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
       "reachedVia": "react-native-svg (css-select)",
       "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no document is ever walked. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
+      "tracked": "FSEC-001"
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils",
+      "severity": "high",
+      "title": "domutils: Nested feed items multiply media objects in getFeed()",
+      "reachedVia": "react-native-svg (css-select)",
+      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no feed is ever read. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
       "tracked": "FSEC-001"
     },
     {
@@ -155,15 +164,6 @@
       "tracked": "FSEC-001"
     },
     {
-      "id": "GHSA-rwwr-mcmf-whxp",
-      "package": "plist",
-      "severity": "high",
-      "title": "plist has uncontrolled recursion in its binary property-list parser",
-      "reachedVia": "expo, expo-sharing and expo-splash-screen (@expo/config-plugins > xcode > simple-plist)",
-      "accepted": "Prebuild and config-plugin tooling: it reads and writes this project's own Xcode files when the native app is generated. Not imported by app code, so not in the bundle. The advisory is about parseBinary, and plist 3.1.1 has no binary parser: simple-plist gives binary files to bplist-parser. The first patched release is plist 5.0.1, outside the ^3.0.5 range simple-plist declares.",
-      "tracked": "FSEC-001"
-    },
-    {
       "id": "GHSA-w5vr-8v7q-w6rv",
       "package": "baseline-browser-mapping",
       "severity": "moderate",
@@ -179,15 +179,6 @@
       "title": "parse5: denial of service through incorrect low-surrogate pairing",
       "reachedVia": "jest-expo (jest-environment-jsdom > jsdom)",
       "accepted": "Test tooling: the only copy is a devDependency, reached through the browser environment that jest-expo brings. Not imported by app code, so not in the bundle. The first patched release is parse5 8.1.1, outside the ^7.2.1 range jsdom 26 declares.",
-      "tracked": "FSEC-001"
-    },
-    {
-      "id": "GHSA-67qx-9g9r-35qr",
-      "package": "domutils",
-      "severity": "high",
-      "title": "domutils: Nested feed items multiply media objects in getFeed()",
-      "reachedVia": "react-native-svg (css-select)",
-      "accepted": "Reached only through react-native-svg's CSS support (the `react-native-svg/css` entry: SvgCss, SvgCssUri, inlineStyles), which no app code imports, so css-select and domutils are not in the bundle and no feed is ever read. The first patched release is domutils 4.1.0, outside the ^3.0.1 range css-select 5.2.2 declares, and react-native-svg 15.16.2, its latest release, still depends on css-select ^5.1.0. Carried until react-native-svg moves to css-select 7. Published 22 December 2026.",
       "tracked": "FSEC-001"
     }
   ]
