@@ -344,7 +344,8 @@ describe('the card, which says what is true of the automation', () => {
 
     screen.unmount();
     client.clear();
-    mock.onGet(PREFERENCES_URL).reply(200, { data: { inApp: true, push: false, email: true, categories: [] } });
+    const settings = { inApp: true, push: false, email: true, categories: [], communication: { quietHoursEnabled: false } };
+    mock.onGet(PREFERENCES_URL).reply(200, { data: settings });
     await open(own, MEMBER);
     expect(await screen.findByText(off)).toBeTruthy();
     expect(button('Set up push')).toBeTruthy();

@@ -208,7 +208,7 @@ describe('an answer that has not come', () => {
 describe('a schedule', () => {
   const daily: AutomationSchedule = {
     frequency: 'daily',
-    timezone: { mode: 'member', ianaId: 'Europe/London', label: 'London time', isExact: true },
+    timezone: { mode: 'userSelected', ianaId: 'Europe/London', label: 'London time', isExact: true },
     hour: 8,
     minute: 0,
     daysOfWeek: [],
@@ -218,7 +218,7 @@ describe('a schedule', () => {
     maxExecutions: null,
     eventOffset: null,
     customDescription: null,
-  } as AutomationSchedule;
+  };
   const over = { ...daily, endsAt: '2026-12-01T00:00:00.000Z' };
 
   it('is not one Diaspora cannot run, while the server has not said that it runs them', () => {
