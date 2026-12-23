@@ -1083,6 +1083,17 @@ const LEDGER: LedgerEntry[] = [
         appVersion: '1.0.0',
       }),
   },
+  {
+    label: 'choosing when a notification may arrive',
+    invoke: () =>
+      notifications.updateNotificationPreferences({
+        quietHoursEnabled: true,
+        quietHoursStart: 22,
+        quietHoursEnd: 7,
+        digestFrequency: 'Off',
+        digestHour: 8,
+      }),
+  },
 
   // ── Housing ────────────────────────────────────────────────────────────────
   //
