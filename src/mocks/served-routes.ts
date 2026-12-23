@@ -155,6 +155,7 @@ export const SERVED_ROUTES: readonly (readonly ['get' | 'post' | 'put' | 'patch'
   ['put', '/communities/{idOrSlug}/owner'],
   ['delete', '/communities/{idOrSlug}/ownership-offers'],
   ['post', '/communities/{idOrSlug}/ownership-offers'],
+  ['get', '/communities/{idOrSlug}/ownership-offers/latest'],
   ['get', '/communities/{idOrSlug}/reports'],
   ['post', '/communities/{idOrSlug}/reports/{reportId}/decision'],
   ['get', '/communities/{idOrSlug}/roles'],
