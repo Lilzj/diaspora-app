@@ -153,6 +153,7 @@ export function labelsIn(source: string): string[] {
 export const TITLED = [
   'ScreenHeader',
   'WizardHeader',
+  'GroupScopeHeader',
   'CommunityScreen',
   'CreatorScreen',
   'Shell',

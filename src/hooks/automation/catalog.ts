@@ -8,7 +8,7 @@ import {
   fetchCertifiedAutomationSupport,
   type CertifiedAutomationSupport,
 } from '@/lib/api/automation-api';
-import { automationKeys, scopeTokenFor } from '@/lib/automation/query-keys';
+import { automationKeys } from '@/lib/automation/query-keys';
 import { servedOwnersLookup, servedSupportLookup } from '@/lib/automation/served-support';
 import type { ServedOwnersLookup, ServedSupportLookup } from '@/lib/automation/served-support';
 import { shouldRetryAutomation } from '@/lib/automation/errors';
@@ -18,7 +18,7 @@ import {
   type AutomationOwnerKind,
   type AutomationScope,
 } from '@/types/automation';
-import { useMemberId } from './shared';
+import { accessQuery, useMemberId } from './shared';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // PLATFORM SUPPORT — what this deployment can actually do
@@ -61,26 +61,15 @@ export function useAutomationSupport(): {
  * decide wrongly. `noAutomationAccess()` has `provenance: 'unavailable'`, which
  * `evaluateAutomationAction` treats as "hidden" for everything — failing closed,
  * once, in one place.
+ *
+ * A group with no id is not asked about (`isMissingItsGroup`), and is neither
+ * answered nor loading here: what is being waited for is the group.
  */
-export function useAutomationAccess(
-  scope: AutomationScope,
-  options: { enabled?: boolean } = {}
-): {
+export function useAutomationAccess(scope: AutomationScope): {
   access: AutomationAccess;
   isLoading: boolean;
 } {
-  const userId = useMemberId();
-
-  const query = useQuery({
-    queryKey: automationKeys.capabilities(userId, scopeTokenFor(scope)),
-    queryFn: (): Promise<AutomationAccess> => automationApi.fetchAccess(scope),
-    // Five minutes, and always refetched on scope change because the key
-    // carries the scope. A stale capability set is the input to what the
-    // builder offers, and offering something that 403s is worse than a spinner.
-    staleTime: 5 * 60 * 1000,
-    retry: shouldRetryAutomation,
-    enabled: options.enabled ?? true,
-  });
+  const query = useQuery(accessQuery(useMemberId(), scope));
 
   return {
     access: query.data ?? noAutomationAccess(),

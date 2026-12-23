@@ -22,6 +22,7 @@ import { ACTION_CATALOG, actionDefinition } from '../actions';
 import {
   belongsToAGroup,
   describeStop,
+  isMissingItsGroup,
   nextStep,
   runsUnderYouNote,
   whyItStopped,
@@ -350,6 +351,12 @@ describe('creating one for a group', () => {
     expect(asked('organization', noAutomationAccess())).toBeNull();
     // It was asked about no organisation, so this is about the member alone.
     expect(asked('organization', answered({ canCreatePersonal: true }), '')).toBeNull();
+  });
+
+  it('needs a group first: with no id there is none to ask the server about', () => {
+    expect(GROUPS.filter((ownerKind) => isMissingItsGroup({ ownerKind, ownerId: '' }))).toEqual(GROUPS);
+    expect(GROUPS.filter((ownerKind) => isMissingItsGroup({ ownerKind, ownerId: 'owner' }))).toEqual([]);
+    expect(OWN.filter((ownerKind) => isMissingItsGroup({ ownerKind, ownerId: '' }))).toEqual([]);
   });
 
   it('does not blame a role for a group this build has no trigger for', () => {

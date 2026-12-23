@@ -303,7 +303,7 @@ export interface AutomationScope {
    * Never used as an authorization input — see `lib/automation/access.ts`.
    */
   ownerId: string;
-  /** Human-readable, for the preview screen's "this runs on behalf of" line. */
+  /** The owner's name, for a screen to say. Empty while it is not known, and never an id. */
   ownerLabel: string;
   /**
    * Which communities this automation may act within. §14: a member belongs to

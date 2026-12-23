@@ -45,13 +45,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { Notice } from '@/components/Notice';
 
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/design-system';
 import {
   useAutomationAccess,
@@ -67,13 +66,23 @@ import {
   TEMPLATE_CATALOG,
   templatesFor,
 } from '@/lib/automation/templates';
-import { whyNotCreate } from '@/lib/automation/authority';
+import { builderAddress, ownerKindFrom } from '@/lib/automation/addresses';
+import { isMissingItsGroup, whyNotCreate } from '@/lib/automation/authority';
 import { trackAutomationEvent } from '@/lib/automation/events';
-import { isLimitedSupport, ScopePicker, SCOPE_PRESENTATION, SupportBadge } from '@/components/automation';
+import {
+  GroupScopeHeader,
+  isLimitedSupport,
+  NoGroupYet,
+  OrganizationChoice,
+  ScopePicker,
+  SCOPE_PRESENTATION,
+  SupportBadge,
+} from '@/components/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
 import type {
   AutomationOwnerKind,
+  AutomationScope,
   AutomationSupportStatus,
   AutomationTemplate,
   AutomationTemplateCategory,
@@ -99,9 +108,15 @@ export default function AutomationTemplatesScreen() {
   // §45: which hat the member is wearing. Chosen first, because "am I setting
   // this up for myself or for the community I moderate?" is the first question
   // rather than a setting buried in a later step.
-  const [ownerKind, setOwnerKind] = useState<AutomationOwnerKind>('user');
+  //
+  // It starts as the choice the list was showing, which is in the address. Read
+  // as it is now rather than once: on a cold link it arrives a render late.
+  const params = useLocalSearchParams<{ scope?: string }>();
+  const [chosenHere, setChosenHere] = useState<AutomationOwnerKind | null>(null);
+  const ownerKind = chosenHere ?? ownerKindFrom(params.scope);
 
   const scope = useScopeFor(ownerKind);
+  const noGroupYet = isMissingItsGroup(scope);
   const { access } = useAutomationAccess(scope);
   // `noAutomationAccess()` is the placeholder returned while the capability
   // query is in flight, and it grants nothing — so `templatesFor` filters the
@@ -137,7 +152,7 @@ export default function AutomationTemplatesScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
-      <ScreenHeader title="Ready-made automations" showBack />
+      <GroupScopeHeader title="Ready-made automations" scope={scope} showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: bottomInset }}>
         <Text
@@ -152,9 +167,12 @@ export default function AutomationTemplatesScreen() {
         <ScopePicker
           scopes={kinds}
           selected={ownerKind}
-          onSelect={setOwnerKind}
+          onSelect={setChosenHere}
           compact
         />
+        <OrganizationChoice scope={scope} className="mb-3" />
+
+        {noGroupYet ? <NoGroupYet ownerKind={ownerKind} /> : null}
 
         {CATEGORY_ORDER.map((category) => {
           const entries = grouped.get(category);
@@ -174,7 +192,7 @@ export default function AutomationTemplatesScreen() {
                 <TemplateCard
                   key={template.id}
                   template={template}
-                  ownerKind={ownerKind}
+                  scope={scope}
                   support={templateSupportFrom(template, servedSupport)}
                 />
               ))}
@@ -207,7 +225,7 @@ export default function AutomationTemplatesScreen() {
           </View>
         ) : null}
 
-        {templates.length === 0 && !accessIsKnown ? (
+        {templates.length === 0 && !accessIsKnown && !noGroupYet ? (
           /* Not the same sentence as an empty gallery, because it is not the
              same fact. Reached on a cold open of this screen — deep link, or
              a member who lands here before the capability query resolves —
@@ -250,14 +268,14 @@ export default function AutomationTemplatesScreen() {
 
         {/* The escape hatch, at the bottom rather than at the top. See the
             file header: most people should never need it. */}
-        {notYourRole ? null : (
+        {notYourRole || noGroupYet ? null : (
           <ListGroup>
             <ListRow
               icon="construct-outline"
               title="Build one from scratch"
               subtitle="Choose your own trigger, conditions and actions"
               accessibilityHint="Opens the automation builder"
-              onPress={() => router.push(`/automation/create?scope=${ownerKind}` as never)}
+              onPress={() => router.push(builderAddress(scope) as never)}
             />
           </ListGroup>
         )}
@@ -268,11 +286,11 @@ export default function AutomationTemplatesScreen() {
 
 function TemplateCard({
   template,
-  ownerKind,
+  scope,
   support,
 }: {
   template: AutomationTemplate;
-  ownerKind: AutomationOwnerKind;
+  scope: AutomationScope;
   /**
    * The badge to render, already resolved against the deployment's catalogue.
    *
@@ -294,11 +312,11 @@ function TemplateCard({
       onPress={() => {
         trackAutomationEvent('automation.template.used', {
           templateId: template.id,
-          ownerKind,
+          ownerKind: scope.ownerKind,
         });
         // The scope travels with the template, so the builder does not have to
         // re-derive which hat the member was wearing when they chose it.
-        router.push(`/automation/create?template=${template.id}&scope=${ownerKind}` as never);
+        router.push(builderAddress(scope, template.id) as never);
       }}
       className="mb-2"
       testID={`automation-template-${template.id}`}

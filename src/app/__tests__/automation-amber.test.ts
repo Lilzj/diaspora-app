@@ -78,7 +78,8 @@ describe('the Automations hub', () => {
   const HUB = withoutComments(fs.readFileSync(path.join(SRC, 'app', 'automation', 'index.tsx'), 'utf8'));
 
   it('opens the ready-made automations from its one action, not twice', () => {
-    expect(HUB.match(/'\/automation\/templates'/g) ?? []).toHaveLength(1);
+    expect(HUB.match(/\breadyMadeAddress\(/g) ?? []).toHaveLength(1);
+    expect(HUB).not.toMatch(/\/automation\/templates/);
     expect(HUB).toMatch(/label="Create an automation"/);
     expect(HUB).not.toMatch(/Browse ready-made/);
   });

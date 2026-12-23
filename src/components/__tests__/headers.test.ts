@@ -14,9 +14,10 @@
  * status bar itself. So this fails on:
  *   - a back button drawn anywhere but `ScreenHeader`, outside the files in
  *     `ALLOWED`, each with its reason, which must still draw one;
- *   - a `ScreenHeader` or `WizardHeader` inside a `SafeAreaView` that pads the
- *     top as well, which would put the inset in twice. Its `edges` must be
- *     written in place, without `'top'`;
+ *   - a `ScreenHeader`, or one of the headers drawn from it that a screen lays
+ *     out itself (`HEADERS`), inside a `SafeAreaView` that pads the top as well,
+ *     which would put the inset in twice. Its `edges` must be written in place,
+ *     without `'top'`;
  *   - a safe-area provider that starts with no insets.
  */
 
@@ -34,7 +35,8 @@ const ts = require('typescript') as typeof import('typescript');
 
 const SRC = path.join(process.cwd(), 'src');
 const PRIMITIVE = 'components/ScreenHeader.tsx';
-const HEADERS = new Set(['ScreenHeader', 'WizardHeader']);
+const HEADERS = new Set(['ScreenHeader', 'WizardHeader', 'GroupScopeHeader']);
+const HEADER_TAG = /<(?:ScreenHeader|WizardHeader|GroupScopeHeader)\b/g;
 
 /** Files that may draw a back arrow of their own, and why. Each must still draw one, or the entry is stale. */
 const ALLOWED: Record<string, string> = {
@@ -120,8 +122,9 @@ let headerCount = 0;
 for (const full of sourceFiles(SRC)) {
   const file = path.relative(SRC, full).split(path.sep).join('/');
   const code = fs.readFileSync(full, 'utf8');
-  headerCount += (code.match(/<(?:ScreenHeader|WizardHeader)\b/g) ?? []).length;
-  if (/<(?:ScreenHeader|WizardHeader)\b/.test(code)) insets.push(...insetViolations(code, file));
+  const headers = (code.match(HEADER_TAG) ?? []).length;
+  headerCount += headers;
+  if (headers > 0) insets.push(...insetViolations(code, file));
   if (!BACK.test(code)) continue;
 
   const source = ts.createSourceFile(full, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

@@ -37,6 +37,15 @@ export function belongsToAGroup(ownerKind: AutomationOwnerKind): boolean {
 }
 
 /**
+ * Whether a group's scope does not say which group: the member's own have not
+ * been read, or they have none. Asked about it, the server answers about the
+ * member alone, so it is not asked, and no screen may take silence for a no.
+ */
+export function isMissingItsGroup({ ownerKind, ownerId }: Pick<AutomationScope, 'ownerKind' | 'ownerId'>): boolean {
+  return belongsToAGroup(ownerKind) && !ownerId;
+}
+
+/**
  * The one reason the server switches an automation off for: whoever it runs as
  * may no longer do what it does.
  *
@@ -101,12 +110,11 @@ const SOMEBODY_ELSE_CAN = 'Somebody with the right role can set up a new one.';
  * asks for, and the server refuses even a draft without it. So this asks about
  * each trigger the group has, and speaks only when their role allows none.
  *
- * Null too until the server has answered about this group. A scope with no id
- * names none, because the member's groups have not been read: the server then
- * answers about the member alone, which is not a no from the group.
+ * Null too until the server has answered about this group, which it cannot be
+ * asked to do before there is one (`isMissingItsGroup`).
  */
 export function whyNotCreate(scope: AutomationScope, access: AutomationAccess): string | null {
-  if (!belongsToAGroup(scope.ownerKind) || !scope.ownerId) return null;
+  if (!belongsToAGroup(scope.ownerKind) || isMissingItsGroup(scope)) return null;
 
   const triggers = triggersForOwner(scope.ownerKind);
   const allowsNone =

@@ -1,12 +1,14 @@
 // Automation hooks: scopes. ./index.ts is the overview of the whole module.
 
 import { useMemo } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth';
 import { useCommunityContextStore } from '@/store/community-context';
 import { useAutomationScopeStore } from '@/store/automation-scope';
 import { useMyOrganizations } from '@/hooks/community-life';
 import { type AutomationOwnerKind, type AutomationScope } from '@/types/automation';
 import { useAutomationAccess } from './catalog';
+import { accessQuery, useMemberId } from './shared';
 
 /**
  * The member's own scope.
@@ -32,6 +34,17 @@ export function usePersonalScope(): AutomationScope {
     [user?.userId, user?.fullName]
   );
 }
+
+/** An organisation's scope. Both are empty while there is none to act for. */
+const organizationScope = (ownerId: string, ownerLabel: string): AutomationScope => ({
+  ownerKind: 'organization',
+  ownerId,
+  ownerLabel,
+  communityIds: [],
+  isCrossCommunity: false,
+  countryCodes: [],
+  neighbourhoodIds: [],
+});
 
 /**
  * A scope for any owner kind the member may act as.
@@ -70,7 +83,8 @@ export function useScopeFor(ownerKind: AutomationOwnerKind, groupId?: string): A
       return {
         ownerKind,
         ownerId: communityId,
-        ownerLabel: communityId || 'A community',
+        // Its name is not known here, and its id is not one: `useNamedCommunity`.
+        ownerLabel: '',
         // Empty when the member has no community selected — which validation
         // then reports, rather than this silently inventing one. §14.
         communityIds: communityId ? [communityId] : [],
@@ -94,15 +108,7 @@ export function useScopeFor(ownerKind: AutomationOwnerKind, groupId?: string): A
         organizations.find((entry) => entry.organizationId === (groupId ?? chosenOrganizationId)) ??
         (groupId ? undefined : organizations[0]);
 
-      return {
-        ownerKind,
-        ownerId: groupId ?? organization?.organizationId ?? '',
-        ownerLabel: organization?.name ?? 'Your organization',
-        communityIds: [],
-        isCrossCommunity: false,
-        countryCodes: [],
-        neighbourhoodIds: [],
-      };
+      return organizationScope(groupId ?? organization?.organizationId ?? '', organization?.name ?? '');
     }
 
     return {
@@ -124,39 +130,6 @@ export function useScopeFor(ownerKind: AutomationOwnerKind, groupId?: string): A
     organizations,
     chosenOrganizationId,
   ]);
-}
-
-/**
- * A community scope, from the community the member is currently in.
- *
- * §14: an automation must state which communities it acts in, and a member
- * belongs to many. This reads Phase 13's existing context store rather than
- * keeping a second notion of "the current community" — two would eventually
- * disagree, and the one the automation used would be the wrong one.
- */
-export function useCommunityScope(communityId?: string | null): AutomationScope | null {
-  const activeCommunityId = useCommunityContextStore((state) => state.activeCommunityId);
-  const selected = useCommunityContextStore((state) => state.selectedCommunityIds);
-
-  const id = communityId ?? activeCommunityId;
-
-  return useMemo(() => {
-    if (!id) return null;
-
-    return {
-      ownerKind: 'community' as const,
-      ownerId: id,
-      ownerLabel: id,
-      communityIds: [id],
-      // True only when the member has deliberately selected more than one.
-      // Deriving it from the selection rather than from a screen's guess is
-      // what keeps §14's "every automation must clearly define its scope" true
-      // without every screen having to think about it.
-      isCrossCommunity: selected.length > 1,
-      countryCodes: [],
-      neighbourhoodIds: [],
-    };
-  }, [id, selected.length]);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -186,17 +159,13 @@ export function useAvailableScopes(): {
   // scope this chip opens is the member's active community (`useScopeFor`), so
   // that is the one asked about.
   const community = useScopeFor('community');
-  const { access: communityAccess } = useAutomationAccess(community, {
-    enabled: community.communityIds.length > 0,
-  });
+  const { access: communityAccess } = useAutomationAccess(community);
 
   // And the same for an organisation, which had the same defect one layer down:
   // asked with the personal scope, `canCreateForOrganization` evaluates the
   // organisation authority against the member's own user id and is always false.
   const organization = useScopeFor('organization');
-  const { access: organizationAccess } = useAutomationAccess(organization, {
-    enabled: organization.ownerId.length > 0,
-  });
+  const { access: organizationAccess } = useAutomationAccess(organization);
 
   const kinds = useMemo(() => {
     if (access.provenance !== 'server') return [];
@@ -221,4 +190,38 @@ export function useAvailableScopes(): {
   }, [access, communityAccess, organizationAccess]);
 
   return { kinds, isLoading };
+}
+
+/**
+ * The organisations these screens can be switched between: those the member may
+ * act for.
+ *
+ * The platform lists every organisation somebody belongs to, and they were all
+ * offered. Choosing one they only belong to gave a refused list. What their role
+ * gives them comes with the list and says nothing of automations, so wherever it
+ * gives them anything the platform is asked, as it is about the one on the screen.
+ *
+ * One it refuses is left out, and one it has yet to answer about is not there yet.
+ * One it could not answer about is there, because that is not a no. So is the one
+ * on the screen, whatever the answer: the screen is showing it.
+ */
+export function useOrganizationsToActFor(selectedId: string) {
+  const userId = useMemberId();
+  const { data: organizations } = useMyOrganizations();
+
+  const candidates = organizations.filter(
+    ({ organizationId, capabilities }) =>
+      organizationId === selectedId || Object.values(capabilities).includes(true)
+  );
+  const answers = useQueries({
+    queries: candidates.map(({ organizationId, name }) =>
+      accessQuery(userId, organizationScope(organizationId, name))
+    ),
+  });
+
+  return candidates.filter(
+    ({ organizationId }, index) =>
+      organizationId === selectedId ||
+      (!answers[index].isPending && answers[index].data?.canCreateForOrganization !== false)
+  );
 }

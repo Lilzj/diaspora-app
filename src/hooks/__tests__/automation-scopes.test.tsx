@@ -128,7 +128,8 @@ it('acts for the community it is asked for, over the one the member is in', () =
 
   const { result } = renderHook(() => useScopeFor('community', RUNS), { wrapper });
 
-  expect(result.current).toMatchObject({ ownerId: RUNS, communityIds: [RUNS] });
+  // No name for it here, so none is given: this used to be the id, for a screen to draw.
+  expect(result.current).toMatchObject({ ownerId: RUNS, ownerLabel: '', communityIds: [RUNS] });
 });
 
 // ── The organisation scope — 12 Sep 2026 ────────────────────────────────────
@@ -210,7 +211,7 @@ describe('acting for an organisation', () => {
 
     const { result } = renderHook(() => useScopeFor('organization', ORGANISES), { wrapper });
 
-    expect(result.current).toMatchObject({ ownerId: ORGANISES, ownerLabel: 'Your organization' });
+    expect(result.current).toMatchObject({ ownerId: ORGANISES, ownerLabel: '' });
   });
 
   it('leaves the owner empty rather than inventing one', () => {

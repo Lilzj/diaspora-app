@@ -39,9 +39,8 @@ import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/Button';
-import { Chip, FilterChips } from '@/components/Chip';
+import { Chip } from '@/components/Chip';
 import { Notice } from '@/components/Notice';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { ListEmpty, ListState } from '@/components/ListState';
 import {
   FloatingFooter,
@@ -49,8 +48,6 @@ import {
   useFloatingFooter,
 } from '@/components/layout/bottom-inset';
 import { shadow, useTheme } from '@/design-system';
-import { useMyOrganizations } from '@/hooks/community-life';
-import { useAutomationScopeStore } from '@/store/automation-scope';
 import {
   useAutomationAccess,
   useAutomations,
@@ -58,8 +55,16 @@ import {
   useAvailableScopes,
   useScopeFor,
 } from '@/hooks/automation';
-import { AutomationErrorNotice, AutomationRow, ScopePicker } from '@/components/automation';
+import {
+  AutomationErrorNotice,
+  AutomationRow,
+  GroupScopeHeader,
+  OrganizationChoice,
+  ScopePicker,
+} from '@/components/automation';
 import { can, evaluateQuota } from '@/lib/automation/access';
+import { readyMadeAddress } from '@/lib/automation/addresses';
+import { whyNotCreate } from '@/lib/automation/authority';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { automationKeys } from '@/lib/automation/query-keys';
 import { useAuthStore } from '@/store/auth';
@@ -130,6 +135,7 @@ export default function AutomationCenterScreen() {
 
   const quota = evaluateQuota(activeCount, access);
   const canCreate = can('create-personal', access);
+  const notYourRole = whyNotCreate(scope, access);
 
   // Whether automations run is the deployment's to say, and only its answer says
   // it (held-reads audit, 20 Dec 2026). `support` is null until it is read, and
@@ -167,8 +173,9 @@ export default function AutomationCenterScreen() {
       edges={['left', 'right']}
       style={{ backgroundColor: tokens.color.surface.background }}
     >
-      <ScreenHeader
+      <GroupScopeHeader
         title="Automations"
+        scope={scope}
         showBack
         actions={[
           {
@@ -187,7 +194,7 @@ export default function AutomationCenterScreen() {
         {/* Which organisation, when the member helps run more than one. Without
             it the scope would silently be the first, and an automation would be
             written for a body its author did not choose. */}
-        {ownerKind === 'organization' ? <OrganizationScopeRow selectedId={scope.ownerId} /> : null}
+        <OrganizationChoice scope={scope} className="mt-2" />
 
         {isCounted ? (
           <Summary activeCount={activeCount} totalCount={automations.length} canExecute={running !== false} />
@@ -271,7 +278,12 @@ export default function AutomationCenterScreen() {
           // The elevated shadow token, turned to point up from the foot of the screen (VI-029).
           style={{ ...shadow.elevated, shadowOffset: { width: 0, height: -4 } }}
         >
-          {quota.isNearLimit || quota.isAtLimit ? (
+          {notYourRole ? (
+            // In place of the button, which could only open a page saying this.
+            <Notice icon="lock-closed-outline" compact>
+              {notYourRole}
+            </Notice>
+          ) : quota.isNearLimit || quota.isAtLimit ? (
             // §55: warn before the limit rather than refusing at it.
             <Notice
               tone="warning"
@@ -289,13 +301,15 @@ export default function AutomationCenterScreen() {
             </Notice>
           ) : null}
 
-          <Button
-            label="Create an automation"
-            icon="add"
-            size="lg"
-            disabled={quota.isAtLimit}
-            onPress={() => router.push('/automation/templates' as never)}
-          />
+          {notYourRole ? null : (
+            <Button
+              label="Create an automation"
+              icon="add"
+              size="lg"
+              disabled={quota.isAtLimit}
+              onPress={() => router.push(readyMadeAddress(ownerKind) as never)}
+            />
+          )}
         </FloatingFooter>
       ) : null}
     </SafeAreaView>
@@ -427,48 +441,6 @@ function EmptyForTab({
       icon="sparkles-outline"
       title="Let Diaspora do the watching"
       message="Set something up once and it keeps an eye out for you — a job in the right place, a home in your budget, a reminder before an event starts."
-    />
-  );
-}
-
-/**
- * Which organisation these automations belong to.
- *
- * Shown only under the organisation scope, and only says anything when there is
- * something to say: one organisation is named, several are offered as chips, and
- * none means the member helps run no organisation — in which case the scope is
- * not offered at all and this never renders.
- */
-function OrganizationScopeRow({ selectedId }: { selectedId: string }) {
-  const { tokens } = useTheme();
-  const { data: organizations } = useMyOrganizations();
-  const setOrganizationId = useAutomationScopeStore((state) => state.setOrganizationId);
-
-  if (organizations.length === 0) return null;
-
-  if (organizations.length === 1) {
-    return (
-      <Text
-        style={{ color: tokens.color.text.secondary }}
-        className="text-[11px] font-semibold mt-2"
-      >
-        For {organizations[0].name}
-      </Text>
-    );
-  }
-
-  return (
-    <FilterChips
-      options={organizations.map((organization) => ({
-        value: organization.organizationId,
-        label: organization.name,
-      }))}
-      value={selectedId}
-      onChange={setOrganizationId}
-      size="sm"
-      bleed
-      accessibilityLabel="Which organisation these automations are for"
-      className="mt-2"
     />
   );
 }

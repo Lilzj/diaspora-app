@@ -9,7 +9,8 @@
  * one from scratch, and the builder said there were no triggers. None of it was so.
  *
  * The rule is pinned in `lib/automation/__tests__/authority.test.ts`. This is
- * where it is drawn: the real screens and hooks, on the real API client.
+ * where it is drawn: the real screens and hooks, on the real API client. Which
+ * group they are told it about is `automation-says-who-it-is-for.test.tsx`.
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
@@ -53,6 +54,7 @@ const ORGANISATIONS_URL = '/communities/organizations/me';
 const NOT_YOUR_ROLE =
   'Your role does not let you create automations here. Somebody with the right role can set up a new one.';
 const FROM_SCRATCH = 'Build one from scratch';
+const CREATE = 'Create an automation';
 const ORGANISATIONS_TRIGGER = 'automation-trigger-option-organization.memberJoined';
 
 /** What the platform sends of every member's own, whichever scope it was asked about. */
@@ -158,7 +160,7 @@ describe('the gallery, for an organisation', () => {
     expect(screen.queryByText(NOT_YOUR_ROLE)).toBeNull();
 
     fireEvent.press(screen.getByText(FROM_SCRATCH));
-    expect(mockPush).toHaveBeenCalledWith('/automation/create?scope=organization');
+    expect(mockPush).toHaveBeenCalledWith(`/automation/create?scope=organization&group=${LAGOS}`);
   });
 
   it('says nothing of a role the platform has not answered about', async () => {
@@ -213,31 +215,29 @@ describe('the builder, for an organisation', () => {
     expect(screen.getByRole('button', { name: 'Save as a draft' })).toBeTruthy();
     expect(screen.queryByText(NOT_YOUR_ROLE)).toBeNull();
   });
-
-  it('does not take an answer about the member for one about an organisation it has not read', async () => {
-    let arrive = () => {};
-    const read = new Promise<void>((resolve) => (arrive = resolve));
-    mock.onGet(ORGANISATIONS_URL).reply(async () => {
-      await read;
-      return [200, { data: [organisation(LAGOS, 'Lagos Alumni')] }];
-    });
-    answers = { [LAGOS]: ADMINISTRATOR };
-    open(<AutomationBuilderScreen />);
-
-    // Asked about no organisation, the platform has answered, and granted nothing of a group's.
-    expect(screen.getByLabelText('Loading triggers')).toBeTruthy();
-    await waitFor(() => expect(screen.queryByLabelText('Loading triggers')).toBeNull());
-    expect(screen.queryByText(NOT_YOUR_ROLE)).toBeNull();
-
-    arrive();
-    expect(await screen.findByTestId(ORGANISATIONS_TRIGGER)).toBeTruthy();
-  });
 });
 
 describe('the list of automations', () => {
+  beforeEach(() => {
+    mock.onGet('/automations').reply(200, { data: { items: [], nextCursor: null, totalCount: 0 } });
+  });
+
+  it('tells an organiser who can create one, in place of the button', async () => {
+    answers = { [LAGOS]: ORGANISER };
+    open(<AutomationCenterScreen />);
+
+    await choose('For an organization');
+    expect(await screen.findByText(NOT_YOUR_ROLE)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: CREATE })).toBeNull();
+
+    // Their own are still theirs to create.
+    await choose('For me');
+    expect(await screen.findByRole('button', { name: CREATE })).toBeTruthy();
+    expect(screen.queryByText(NOT_YOUR_ROLE)).toBeNull();
+  });
+
   it('still offers an organiser the organisation, to look after the ones it has', async () => {
     answers = { [LAGOS]: ORGANISER };
-    mock.onGet('/automations').reply(200, { data: { items: [], nextCursor: null, totalCount: 0 } });
     open(<AutomationCenterScreen />);
 
     await choose('For an organization');
