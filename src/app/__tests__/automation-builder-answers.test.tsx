@@ -121,6 +121,8 @@ async function openBuilder(button = SAVE) {
 }
 
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+/** Whatever it says. What it says is checked in tests of its own. */
+const aFailureIsShown = () => screen.findByTestId('automation-error-notice');
 const saves = () => platform.reached.filter((request) => request === 'POST /automations').length;
 
 /** The app asks the platform every fifteen seconds while it believes it is offline. This is it answering. */
@@ -152,8 +154,8 @@ describe('“Save and turn on”', () => {
       expect(await screen.findByText(AT_THE_LIMIT)).toBeTruthy();
     }
 
-    expect(screen.getByText(/^Nothing was saved\. Pause one to turn this on\./)).toBeTruthy();
     expect(platform.saved).toEqual([]);
+    expect(screen.getByText(/^Nothing was saved\. Pause one to turn this on\./)).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -213,14 +215,21 @@ describe('“Save and turn on”', () => {
     expect(platform.saved).toHaveLength(1);
   });
 
+  const rename = (): void => {
+    fireEvent.changeText(screen.getByLabelText('Name for this automation'), 'Before I fly');
+  };
+  const askForAnHour = (): void => {
+    fireEvent.press(screen.getByRole('radio', { name: '1 hour before' }));
+  };
+
   it.each([
-    ['its name', () => fireEvent.changeText(screen.getByLabelText('Name for this automation'), 'Before I fly'), { name: 'Before I fly' }],
-    ['anything else', () => fireEvent.press(screen.getByRole('radio', { name: '1 hour before' })), { trigger: { parameters: '{"offsetMinutes":"60"}' } }],
-  ] as const)('leaves one, with the change, when they change %s after an answer was lost', async (_what, change, changed) => {
+    ['its name', rename, { name: 'Before I fly' }],
+    ['anything else', askForAnHour, { trigger: { parameters: '{"offsetMinutes":"60"}' } }],
+  ])('leaves one, with the change, when they change %s after an answer was lost', async (_what, change, changed) => {
     platform.fates = ['unconfirmed'];
     await openBuilder();
     press(SAVE);
-    expect(await screen.findByText(MAY_BE_SAVED_AND_ON)).toBeTruthy();
+    await aFailureIsShown();
 
     backOnline();
     change();
@@ -250,7 +259,7 @@ describe('“Save and turn on”', () => {
     const readAgain = jest.spyOn(client, 'invalidateQueries');
     press(SAVE);
 
-    expect(await screen.findByText(MAY_BE_SAVED_AND_ON)).toBeTruthy();
+    await aFailureIsShown();
     expect(readAgain).toHaveBeenCalledWith({ queryKey: automationKeys.all(MEMBER_ID) });
   });
 
@@ -258,7 +267,7 @@ describe('“Save and turn on”', () => {
     platform.fates = ['unconfirmed'];
     await openBuilder();
     press(SAVE);
-    expect(await screen.findByText(MAY_BE_SAVED_AND_ON)).toBeTruthy();
+    await aFailureIsShown();
     const counted = () =>
       peekCreatorEvents()
         .map(({ event }) => event)

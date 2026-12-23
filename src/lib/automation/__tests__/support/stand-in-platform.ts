@@ -14,7 +14,7 @@
 // success. What a test chooses is what becomes of each request on the way.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import type MockAdapter from 'axios-mock-adapter';
 
 export interface SentAutomation {
@@ -69,10 +69,10 @@ export function standInPlatform(mock: MockAdapter): StandInPlatform {
   });
 
   const travels =
-    (work: (config: InternalAxiosRequestConfig) => [number, unknown]) =>
-    async (config: InternalAxiosRequestConfig): Promise<[number, unknown?]> => {
+    (work: (config: AxiosRequestConfig) => [number, unknown]) =>
+    async (config: AxiosRequestConfig): Promise<[number, unknown?]> => {
       const fate = platform.fates.shift() ?? 'answered';
-      const lost = new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
+      const lost = new AxiosError('Network Error', AxiosError.ERR_NETWORK, config as InternalAxiosRequestConfig);
       if (fate === 'unsent') throw lost;
       if (Array.isArray(fate)) return [fate[0], { code: fate[1] }];
 

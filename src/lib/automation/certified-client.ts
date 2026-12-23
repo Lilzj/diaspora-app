@@ -227,10 +227,10 @@ function toWriteBody(draft: Partial<AutomationDraft>): Record<string, unknown> {
     body.schedule = draft.schedule === null ? null : toScheduleRequest(draft.schedule);
   }
 
-  // `AutomationDraft` carries no status — a draft is not yet a lifecycle state.
-  // The create route accepts `DRAFT` or `ACTIVE` and defaults sensibly, and
-  // every later transition goes through `setAutomationStatus`, which is the
-  // route that enforces the transition matrix.
+  // `AutomationDraft` carries no status — a draft is not yet a lifecycle state —
+  // and an edit and a test have none to give. A creation adds its own, in
+  // `createBody`, and every later transition goes through `setAutomationStatus`,
+  // which is the route that enforces the transition matrix.
 
   if (draft.trigger) {
     body.trigger = {
@@ -333,7 +333,18 @@ export function fetchAutomation(automationId: string): Promise<AutomationDefinit
 }
 
 /**
- * Creates an automation.
+ * What a creation says, but for its key.
+ *
+ * `ACTIVE` turns it on as it is saved. The platform checks the role, the rule
+ * and the limit first, so when it refuses, nothing is saved. Saving a draft and
+ * turning it on afterwards left a draft behind whenever only the second failed.
+ */
+export function createBody(draft: AutomationDraft, turnOn: boolean): Record<string, unknown> {
+  return { ...toWriteBody(draft), status: turnOn ? 'ACTIVE' : 'DRAFT' };
+}
+
+/**
+ * Creates an automation, on from the start when `turnOn`.
  *
  * `idempotencyKey` is a required parameter for the same reason the server makes
  * it a required field: a retried creation without one gives the member two
@@ -343,10 +354,11 @@ export function fetchAutomation(automationId: string): Promise<AutomationDefinit
  */
 export function createAutomation(
   draft: AutomationDraft,
-  idempotencyKey: string
+  idempotencyKey: string,
+  turnOn = false
 ): Promise<AutomationDefinition> {
   return send<AutomationDefinition>('post', '', {
-    ...toWriteBody(draft),
+    ...createBody(draft, turnOn),
     idempotencyKey,
   });
 }

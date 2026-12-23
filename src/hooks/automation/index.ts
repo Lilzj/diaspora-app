@@ -41,5 +41,6 @@
 export * from './scopes';
 export * from './catalog';
 export * from './automations';
+export * from './builder-save';
 export * from './runs';
 export * from './reminders';
