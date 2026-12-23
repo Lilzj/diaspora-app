@@ -159,11 +159,14 @@ export interface AudienceCardProps {
  * rather than showing nothing — an absent audience block would read as "only
  * you", which for a community automation is the most dangerous possible
  * misreading.
+ *
+ * The server's sentence is the answer, with or without a number: below ten
+ * people it says that there are few and keeps the number back.
  */
 export function AudienceCard({ audience }: AudienceCardProps) {
   const { tokens } = useTheme();
 
-  const unknown = audience.provenance !== 'server' || audience.estimatedRecipients === null;
+  const unknown = audience?.provenance !== 'server';
 
   return (
     <Card
@@ -205,7 +208,7 @@ export function AudienceCard({ audience }: AudienceCardProps) {
         </Text>
       ) : null}
 
-      {audience.serverSideFilters.length > 0 ? (
+      {audience && audience.serverSideFilters.length > 0 ? (
         <View className="mt-2.5">
           <Text
             style={{ color: tokens.color.text.placeholder }}
