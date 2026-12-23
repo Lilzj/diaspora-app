@@ -34,12 +34,12 @@
 //   ambiguous.
 //
 //   **Quiet hours, digests and the critical override.** All three are real
-//   fields on the contract and none was reachable from the app. The digest is
-//   stated here and not offered as a choice: since 22 Dec 2026 it is one push
-//   a day, for everybody.
+//   fields on the contract and none was reachable from the app. Since 23 Dec
+//   2026 a member sets the hours, and has the digest once a day or not at all
+//   (`components/settings/NotificationTiming.tsx`).
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -53,7 +53,13 @@ import { useTheme } from '@/design-system';
 import { useNotificationPreferences } from '@/hooks/integrations';
 import { fetchNotificationCategories, notificationKeys } from '@/lib/api/notifications-api';
 import { IntegrationErrorNotice } from '@/components/integrations';
-import type { CategoryPreference } from '@/types/notification-preferences';
+import { QuietHoursTimes, WaitingNews, hourWords } from '@/components/settings/NotificationTiming';
+import { useNotification } from '@/providers/notification-provider';
+import type {
+  CategoryPreference,
+  NotificationPreferences,
+  UpdateNotificationPreferences,
+} from '@/types/notification-preferences';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { Card } from '@/components/Card';
@@ -64,7 +70,25 @@ export default function NotificationSettingsScreen() {
   const bottomInset = useBottomInset();
 
   const { tokens } = useTheme();
-  const { preferences, isLoading, error, update, isUpdating } = useNotificationPreferences();
+  const { showToast } = useNotification();
+  const { preferences: saved, isLoading, error, update, isUpdating } = useNotificationPreferences();
+
+  // A press shows at once, until the server has answered. A switch that waited jumped back first.
+  const [pressed, setPressed] = useState<UpdateNotificationPreferences | null>(null);
+  const preferences = saved && withPressed(saved, pressed);
+
+  const save = (patch: UpdateNotificationPreferences) => {
+    setPressed(patch);
+    update(patch, {
+      onError: () =>
+        showToast({
+          type: 'error',
+          title: 'Not saved',
+          message: 'We could not save that just now. Try again in a moment.',
+        }),
+      onSettled: () => setPressed(null),
+    });
+  };
 
   // The category *definitions*, so a category the member has no preference row
   // for yet still appears with its description and mandatory flag.
@@ -114,7 +138,7 @@ export default function NotificationSettingsScreen() {
               subtitle="On your phone, even when the app is closed."
               value={preferences.push}
               disabled={isUpdating}
-              onChange={(push) => update({ push })}
+              onChange={(push) => save({ push })}
             />
 
             <ToggleRow
@@ -122,7 +146,7 @@ export default function NotificationSettingsScreen() {
               subtitle="To the address on your account."
               value={preferences.email}
               disabled={isUpdating}
-              onChange={(email) => update({ email })}
+              onChange={(email) => save({ email })}
             />
 
             <Button
@@ -158,34 +182,38 @@ export default function NotificationSettingsScreen() {
                     key={category.key}
                     category={category}
                     disabled={isUpdating}
-                    onChange={(enabled) => update({ categories: { [category.key]: enabled } })}
+                    onChange={(enabled) => save({ categories: { [category.key]: enabled } })}
                   />
                 ))}
             </ListState>
 
-            {/* ── Quiet hours and the daily push ────────────────────────── */}
+            {/* ── Quiet hours ───────────────────────────────────────────── */}
             <Heading title="When" subtitle="These times are in your own time zone." />
 
             <ToggleRow
               title="Quiet hours"
               subtitle={
                 preferences.communication.quietHoursEnabled
-                  ? `No notifications between ${formatHour(
+                  ? `No notifications between ${hourWords(
                       preferences.communication.quietHoursStart
-                    )} and ${formatHour(preferences.communication.quietHoursEnd)}.`
+                    )} and ${hourWords(preferences.communication.quietHoursEnd)}.`
                   : 'Notifications can arrive at any time.'
               }
               value={preferences.communication.quietHoursEnabled}
               disabled={isUpdating}
-              onChange={(quietHoursEnabled) => update({ quietHoursEnabled })}
-            />
+              onChange={(quietHoursEnabled) => save({ quietHoursEnabled })}
+            >
+              {preferences.communication.quietHoursEnabled ? (
+                <QuietHoursTimes when={preferences.communication} disabled={isUpdating} onChange={save} />
+              ) : null}
+            </ToggleRow>
 
             <ToggleRow
               title="Do not disturb"
               subtitle="Hold everything except critical messages."
               value={preferences.communication.doNotDisturb}
               disabled={isUpdating}
-              onChange={(doNotDisturb) => update({ doNotDisturb })}
+              onChange={(doNotDisturb) => save({ doNotDisturb })}
             />
 
             {/* B13 says this is always true and the switches misrepresent what
@@ -203,21 +231,16 @@ export default function NotificationSettingsScreen() {
               </Text>
             </Card>
 
-            {/* A statement too, and only while it is so. No screen of ours changes how often. */}
-            {preferences.push && preferences.communication.digestFrequency === 'Daily' ? (
-              <Card className="mb-2.5" accessible accessibilityRole="text">
-                <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
-                  News that can wait comes once a day
-                </Text>
-                <Text
-                  style={{ color: tokens.color.text.secondary }}
-                  className="text-xs font-semibold leading-relaxed"
-                >
-                  {`Replies, reviews and badges, for example, arrive in one notification at ${formatHour(
-                    preferences.communication.digestHour
-                  )}. They are in your inbox straight away.`}
-                </Text>
-              </Card>
+            {/* ── News that can wait ────────────────────────────────────── */}
+            {/* Only a push waits, so without push there is nothing to choose. */}
+            {preferences.push ? (
+              <>
+                <Heading
+                  title="News that can wait"
+                  subtitle="Replies, reviews and badges, for example. They are in your inbox straight away."
+                />
+                <WaitingNews when={preferences.communication} disabled={isUpdating} onChange={save} />
+              </>
             ) : null}
 
             {/* ── Marketing ─────────────────────────────────────────────── */}
@@ -228,7 +251,7 @@ export default function NotificationSettingsScreen() {
               subtitle="Separate from receipts, alerts and anything about your account."
               value={preferences.communication.allowsMarketing}
               disabled={isUpdating}
-              onChange={(allowsMarketing) => update({ allowsMarketing })}
+              onChange={(allowsMarketing) => save({ allowsMarketing })}
             />
           </>
         )}
@@ -270,6 +293,7 @@ function ToggleRow({
   disabled = false,
   disabledReason,
   onChange,
+  children,
 }: {
   title: string;
   subtitle?: string;
@@ -277,50 +301,68 @@ function ToggleRow({
   disabled?: boolean;
   disabledReason?: string;
   onChange: (next: boolean) => void;
+  /** Rows of its own under the switch, in the same box. */
+  children?: React.ReactNode;
 }) {
   const { tokens } = useTheme();
 
   return (
     <View
       style={{ borderColor: tokens.color.border.default }}
-      className="flex-row items-center border rounded-2xl p-4 mb-2.5"
+      className="border rounded-2xl mb-2.5 overflow-hidden"
     >
-      <View className="flex-1 mr-3">
-        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            style={{ color: tokens.color.text.secondary }}
-            className="text-xs font-semibold leading-relaxed mt-1"
-          >
-            {subtitle}
+      <View className="flex-row items-center p-4">
+        <View className="flex-1 mr-3">
+          <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold">
+            {title}
           </Text>
-        ) : null}
-        {disabledReason ? (
-          <Text
-            style={{ color: tokens.color.text.placeholder }}
-            className="text-[11px] font-bold leading-relaxed mt-1"
-          >
-            {disabledReason}
-          </Text>
-        ) : null}
+          {subtitle ? (
+            <Text
+              style={{ color: tokens.color.text.secondary }}
+              className="text-xs font-semibold leading-relaxed mt-1"
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+          {disabledReason ? (
+            <Text
+              style={{ color: tokens.color.text.placeholder }}
+              className="text-[11px] font-bold leading-relaxed mt-1"
+            >
+              {disabledReason}
+            </Text>
+          ) : null}
+        </View>
+        <Toggle
+          value={value}
+          onValueChange={onChange}
+          disabled={disabled}
+          accessibilityLabel={title}
+          accessibilityHint={disabledReason ?? subtitle}
+        />
       </View>
-      <Toggle
-        value={value}
-        onValueChange={onChange}
-        disabled={disabled}
-        accessibilityLabel={title}
-        accessibilityHint={disabledReason ?? subtitle}
-      />
+      {children}
     </View>
   );
 }
 
-/** 0–23 as a member's wall clock. B13 stores the hour; this renders it. */
-function formatHour(hour: number): string {
-  const safe = Math.max(0, Math.min(23, Math.round(hour)));
-  return `${String(safe).padStart(2, '0')}:00`;
+/** The saved settings, with a change on top that the server has not answered yet. */
+function withPressed(
+  saved: NotificationPreferences,
+  pressed: UpdateNotificationPreferences | null
+): NotificationPreferences {
+  if (!pressed) return saved;
+
+  return {
+    ...saved,
+    push: pressed.push ?? saved.push,
+    email: pressed.email ?? saved.email,
+    categories: saved.categories.map((category) => ({
+      ...category,
+      enabled: pressed.categories?.[category.key] ?? category.enabled,
+    })),
+    communication: { ...saved.communication, ...pressed },
+  };
 }
 
 function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
