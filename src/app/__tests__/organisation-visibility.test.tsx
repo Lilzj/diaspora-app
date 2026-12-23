@@ -56,9 +56,19 @@ afterEach(() => {
   resetSession();
 });
 
+/** The organisation as the server has it. What a test publishes or saves is in the next read. */
+let held: ReturnType<typeof organisation>;
+
 const serve = (over?: Partial<OrganizationWire>) => {
-  mock.onGet(ORGANISATION).reply(200, organisation(over));
+  held = organisation(over);
+  mock.onGet(ORGANISATION).reply(() => [200, held]);
   mock.onAny().reply(200, { data: { items: [], totalCount: 0 } });
+};
+
+/** Keeps a change, and answers with the whole organisation as it is then. */
+const keep = (change: object): [number, typeof held] => {
+  held = { data: { ...held.data, ...change } };
+  return [200, held];
 };
 
 const sent = (kind: 'post' | 'patch') => mock.history[kind].map(({ data }) => JSON.parse(data));
@@ -74,7 +84,7 @@ describe('publishing a draft', () => {
   const publish = async (answer: string, served: object = {}) => {
     mock
       .onPost(`${ORGANISATION}/publish`)
-      .reply(({ data }) => [200, organisation({ ...JSON.parse(data), ...served, status: 'Published' })]);
+      .reply(({ data }) => keep({ ...JSON.parse(data), ...served, status: 'Published' }));
     serve({ status: 'Draft', visibility: 'Private' });
     renderScreen(<OrgProfileScreen />);
 
@@ -108,7 +118,7 @@ describe('publishing a draft', () => {
 
 describe('editing one that is published', () => {
   const edit = async (over?: Partial<OrganizationWire>) => {
-    mock.onPatch(ORGANISATION).reply(({ data }) => [200, organisation({ ...over, ...JSON.parse(data) })]);
+    mock.onPatch(ORGANISATION).reply(({ data }) => keep(JSON.parse(data)));
     serve(over);
     renderScreen(<EditOrganizationScreen />);
     await screen.findByText('Who can join');

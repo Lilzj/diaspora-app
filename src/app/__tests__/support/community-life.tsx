@@ -85,6 +85,20 @@ export function serveMembers(mock: MockAdapter, people: OrganizationMembershipWi
   return people;
 }
 
+/** What the server lists of somebody's own. A membership that was declined, left or removed is not there. */
+const ON_MY_LIST: OrganizationMembershipWire['status'][] = ['Active', 'Requested', 'Invited', 'Lapsed'];
+
+/**
+ * Answers the reader's own list from these memberships, and gives them back as `serveMembers` does:
+ * an invitation that a test declines is gone the next time the list is read.
+ */
+export function serveMine(mock: MockAdapter, memberships: OrganizationMembershipWire[]) {
+  mock
+    .onGet(MINE)
+    .reply(() => [200, listOf(memberships.filter(({ status }) => ON_MY_LIST.includes(status)))]);
+  return memberships;
+}
+
 /**
  * Signs `ME` in, with whatever else a screen reads of the account.
  *
