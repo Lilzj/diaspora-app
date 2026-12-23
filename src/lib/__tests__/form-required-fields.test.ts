@@ -236,6 +236,13 @@ const FORMS: {
     why: 'One field and one button, with the placeholder asking for exactly it.',
   },
   {
+    name: 'edit a repeating event',
+    file: ['community-life', 'series', 'edit', '[id].tsx'],
+    // What is still empty, or a value the server would refuse.
+    gate: /problem !== null/,
+    tells: /`Still needed: \$\{missing\.join/,
+  },
+  {
     name: 'register a payout identity',
     file: ['wallet', 'payout-accounts.tsx'],
     gate: /identity\.trim\(\)\.length === 0/,

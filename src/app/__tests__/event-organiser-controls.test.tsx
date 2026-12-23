@@ -11,7 +11,7 @@ import MockAdapter from 'axios-mock-adapter';
 import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { apiClient } from '@/lib/transport/apiClient';
-import { ME, ORG_ID, refusal, renderScreen, resetSession, signIn } from './support/community-life';
+import { ME, ORG_ID, refusal, renderScreen, resetSession, role, signIn } from './support/community-life';
 
 jest.mock('expo-router', () => ({
   useFocusEffect: () => undefined,
@@ -53,24 +53,6 @@ type Organiser = ReturnType<typeof organisedBy>;
 const SOMEBODY = '9b0c7a52-14c5-4c0f-8a55-2f0f7a1f0b11';
 const A_PERSON = organisedBy(SOMEBODY);
 const AN_ORGANISATION = organisedBy(SOMEBODY, ORG_ID);
-
-/** What the server answers about a role there. An Organizer is the least that runs events. */
-const role = (name: 'Organizer' | 'Moderator' | 'Volunteer' | null) => ({
-  data: {
-    organizationId: ORG_ID,
-    role: name,
-    canManageMembers: false,
-    canApproveMembers: false,
-    canManageTiers: false,
-    canManageEvents: name === 'Organizer',
-    canManageCampaigns: false,
-    canManageVolunteers: name === 'Organizer',
-    canManagePolls: name === 'Organizer' || name === 'Moderator',
-    canPublishAnnouncements: name === 'Organizer' || name === 'Moderator',
-    canViewAnalytics: name === 'Organizer',
-    canViewFinancials: false,
-  },
-});
 
 const LOCATION = { countryCode: 'GB', cityName: 'Leeds', displayName: 'Leeds' };
 const VENUE = { name: 'Civic Hall', addressLine1: 'Calverley Street' };
