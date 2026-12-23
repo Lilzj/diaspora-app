@@ -16,13 +16,16 @@
  * it told somebody without the role that a running one had things to finish before it
  * could be switched on (23 Dec 2026).
  *
+ * And one tap on "Pause" stopped it, also for somebody who could not turn it on again
+ * and read so only afterwards (23 Dec 2026).
+ *
  * The words are pinned in `lib/automation/__tests__/`, by `authority.test.ts` and
  * `saved-preview.test.ts`. This is where they are drawn: the real screens and hooks,
  * on the real API client.
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
@@ -426,6 +429,102 @@ describe('a button the platform would refuse', () => {
 
     expect(await screen.findByText('Pause one to turn this on.')).toBeTruthy();
     expect(button(TURN_ON)).toBeTruthy();
+  });
+});
+
+describe('pausing a running one', () => {
+  const PAUSE = 'Pause this automation';
+  const ASKED = 'Pause this automation?';
+  const WITHOUT_THE_ROLE = answered({ canReachMembers: false });
+  const running = () => saved('community', { status: 'ACTIVE', attentionReason: null });
+  /** The button under the page says "Pause" too, so its answers are looked for in the question. */
+  const answerWith = (label: string) =>
+    fireEvent.press(within(screen.getByTestId('alert-dialog')).getByRole('button', { name: label }));
+  /** The states the platform has been asked for. */
+  const askedFor = () => mock.history.patch.map(({ data }) => JSON.parse(data).status);
+
+  beforeEach(() => {
+    const paused = { ...running(), status: 'PAUSED' };
+    mock.onPatch(`${DETAIL_URL}/status`).reply(() => {
+      mock.onGet(DETAIL_URL).reply(200, { data: paused });
+      return [200, { data: { automation: paused, cancelledRuns: 0 } }];
+    });
+  });
+
+  async function pressPause(automation: AutomationDefinition, access: AutomationAccess | null) {
+    await open(automation, access);
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    fireEvent.press(screen.getByRole('button', { name: PAUSE }));
+  }
+
+  it('asks somebody who could not turn it on again, and does it once they have said so', async () => {
+    await pressPause(running(), WITHOUT_THE_ROLE);
+
+    expect(screen.getByText(ASKED)).toBeTruthy();
+    expect(screen.getByText(/Somebody with the right role will have to\.$/)).toBeTruthy();
+    expect(askedFor()).toEqual([]);
+
+    answerWith('Pause');
+
+    // And the page then says what the question did.
+    expect(await screen.findByText(NOT_YOUR_ROLE)).toBeTruthy();
+    expect(askedFor()).toEqual(['PAUSED']);
+    expect(button(TURN_ON)).toBeNull();
+  });
+
+  it.each([
+    ['its button', () => answerWith('Keep it')],
+    ['a tap beside the question', () => fireEvent.press(screen.getByTestId('overlay-backdrop', { includeHiddenElements: true }))],
+    ['Back', () => fireEvent(screen.getByTestId('alert-dialog'), 'requestClose')],
+  ])('changes nothing when they say no, with %s', async (_, sayNo) => {
+    await pressPause(running(), WITHOUT_THE_ROLE);
+    expect(screen.getByText(ASKED)).toBeTruthy();
+
+    sayNo();
+
+    // An answer is acted on a tenth of a second after it is given.
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 200)));
+    expect(askedFor()).toEqual([]);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    expect(button(PAUSE)).toBeTruthy();
+  });
+
+  it('tells a creator about their own, and points to nobody', async () => {
+    const actions = [{ id: 'a1', key: 'notify.followers', parameters: {} }];
+    const own = saved('creator', { status: 'ACTIVE', attentionReason: null, actions });
+    await pressPause(own, answered({ canCreatePersonal: true, canCreateForCreator: true }));
+
+    expect(screen.getByText(ASKED)).toBeTruthy();
+    expect(screen.getByText(/you do not have permission to turn it on again at the moment\.$/)).toBeTruthy();
+    expect(screen.queryByText(/right role/)).toBeNull();
+  });
+
+  it.each([
+    ['somebody who can turn it on again', COMMUNITY_ADMIN],
+    ['anybody the platform would not say about', null],
+  ])('is one tap for %s', async (_, access) => {
+    await pressPause(running(), access);
+
+    await waitFor(() => expect(askedFor()).toEqual(['PAUSED']));
+    expect(screen.queryByText(ASKED)).toBeNull();
+  });
+
+  it('is one tap while the platform has yet to say', async () => {
+    let say: () => void = () => undefined;
+    const answer = new Promise<void>((resolve) => (say = resolve));
+    mock.onGet(DETAIL_URL).reply(200, { data: running() });
+    mock.onGet(CAPABILITIES_URL).reply(() => answer.then(() => [200, { data: WITHOUT_THE_ROLE }]));
+    renderScreen(<AutomationDetailScreen />);
+
+    fireEvent.press(await screen.findByRole('button', { name: PAUSE }));
+
+    await waitFor(() => expect(askedFor()).toEqual(['PAUSED']));
+    expect(screen.queryByText(ASKED)).toBeNull();
+
+    // It says no after all, and only now is there nothing to turn it on with.
+    expect(await screen.findByRole('button', { name: TURN_ON })).toBeTruthy();
+    say();
+    expect(await screen.findByText(NOT_YOUR_ROLE)).toBeTruthy();
   });
 });
 
