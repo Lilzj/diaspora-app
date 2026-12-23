@@ -706,7 +706,7 @@ export interface AutomationDefinition {
    * hundred automations does not re-derive it per row.
    */
   support: AutomationSupportStatus;
-  /** Gap ids this automation depends on. Rendered on the preview. §34. */
+  /** The keys of the parts the server cannot run: a trigger, a condition or an action. Empty when it runs them all. */
   gapIds: string[];
 
   createdAt: string;
@@ -913,8 +913,11 @@ export interface AutomationPreview {
   dependencies: AutomationDependency[];
   support: AutomationSupportStatus;
   gapIds: string[];
-  /** What will and will not happen, said plainly before activation. §34. */
-  expectedBehaviour: string;
+  /**
+   * What will and will not happen, said plainly before activation. §34. Null on a saved
+   * automation with nothing more to come, such as a finished one.
+   */
+  expectedBehaviour: string | null;
   limitations: string[];
   /** True when nothing blocks activation. Gaps do not block. */
   canActivate: boolean;

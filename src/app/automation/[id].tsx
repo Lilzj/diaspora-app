@@ -51,7 +51,6 @@ import {
   RunRow,
   SimulationResult,
 } from '@/components/automation';
-import { anyReachesOtherPeople } from '@/lib/automation/actions';
 import { belongsToAGroup, describeStop, nextStep } from '@/lib/automation/authority';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
@@ -60,7 +59,6 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import type {
   AutomationDefinition,
   AutomationDraft,
-  AutomationScope,
   AutomationSimulation,
 } from '@/types/automation';
 import { backOr } from '@/lib/platform/navigation';
@@ -246,7 +244,7 @@ export default function AutomationDetailScreen() {
           </View>
         ) : null}
 
-        <PreviewSection draft={draft} scope={scope} finished={automation.status === 'EXPIRED'} />
+        <PreviewSection draft={draft} automation={automation} />
 
         {simulation ? (
           <View className="mb-6">
@@ -499,19 +497,13 @@ function StopSection({ automation }: { automation: AutomationDefinition }) {
  * audience — is not called until there is a draft. Calling it above the
  * loading guard would fire an audience request for an automation that has not
  * loaded.
+ *
+ * It says what is true of the automation, not whether whoever is reading may set it
+ * up: that is the builder's question, and the bar below answers it here.
  */
-function PreviewSection({
-  draft,
-  scope,
-  finished,
-}: {
-  draft: AutomationDraft;
-  scope: AutomationScope;
-  finished: boolean;
-}) {
-  const preview = useAutomationPreview(draft, scope);
+function PreviewSection({ draft, automation }: { draft: AutomationDraft; automation: AutomationDefinition }) {
+  const preview = useAutomationPreview(draft, automation.scope, automation);
   const switchPresenceOn = useSwitchPresenceOn();
-  const reachesOthers = anyReachesOtherPeople(draft.actions.map((action) => action.key));
 
   return (
     <View className="mb-6">
@@ -521,8 +513,11 @@ function PreviewSection({
         onAction={(key) => {
           if (key === 'presence.switchOn') void switchPresenceOn();
         }}
-        showAudience={reachesOthers}
-        showOutlook={!finished}
+        // "Only you" is what a preview falls back on until the server has said who an
+        // automation reaches, and it never says so to somebody without the role. With this
+        // left out, "Tell the community" above still says that it reaches other people.
+        showAudience={preview.audience.kind !== 'self'}
+        saved
       />
     </View>
   );
