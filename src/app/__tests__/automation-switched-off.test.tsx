@@ -12,12 +12,17 @@
  * It also offered "Turn on" where the platform refuses it every time: on a
  * finished automation, and to somebody whose role does not allow it.
  *
- * The words are pinned in `lib/automation/__tests__/authority.test.ts`. This is
- * where they are drawn: the real screens and hooks, on the real API client.
+ * And its card asked the builder's question, whether the reader may set this up, so
+ * it told somebody without the role that a running one had things to finish before it
+ * could be switched on (23 Dec 2026).
+ *
+ * The words are pinned in `lib/automation/__tests__/`, by `authority.test.ts` and
+ * `saved-preview.test.ts`. This is where they are drawn: the real screens and hooks,
+ * on the real API client.
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
@@ -60,12 +65,15 @@ const MEMBER_ID = '01a05770-33f2-7600-8000-0000000000f1';
 const AUTOMATION_ID = '01a05770-33f2-7600-8000-0000000000a1';
 const DETAIL_URL = `/automations/${AUTOMATION_ID}`;
 const CAPABILITIES_URL = '/automations/capabilities';
+const AUDIENCE_URL = '/automations/audience';
+const PREFERENCES_URL = '/notifications/preferences';
 const OTHER_COMMUNITY = '01a05770-33f2-7600-8000-0000000000c2';
 
 const LOST = 'Whoever turned this on no longer has permission to run it.';
 const FINISHED = 'This automation reached the end date you set.';
 const SWITCHED_OFF = 'This automation was switched off';
 const WILL_RUN = 'This will run whenever its trigger happens.';
+const ONCE_ON = 'Once it is turned on, this will run whenever its trigger happens.';
 const UNDER_YOU = 'If you turn this on, it will run under you. Your role is checked each time it runs.';
 const UNDER_YOU_AND_TOLD =
   'If you turn this on, it will run under you. Your role is checked each time it runs, and its “Tell me” messages come to you.';
@@ -240,21 +248,106 @@ describe('an automation the platform switched off', () => {
     expectNoConnectionAdvice();
   });
 
-  it('says what it will do while it can be turned on, and not once it is finished', async () => {
-    const served = (key: string) => ({ key, isAvailable: true });
-    const catalog = { triggers: [served('event.startingSoon')], conditions: [], actions: [served('notify.self')] };
-    mock.onGet('/automations/catalog').reply(200, { data: catalog });
+  it('says what it will do once it is turned on, and only what it did once it is finished', async () => {
+    const reach = { kind: 'community', estimatedRecipients: 1200, provenance: 'server', serverSideFilters: [] };
+    mock.onPost(AUDIENCE_URL).reply(200, { data: { ...reach, description: 'About 1,200 members.' } });
 
-    await open(saved('user'), MEMBER);
-    expect(await screen.findByText(WILL_RUN)).toBeTruthy();
-    expect(screen.getByText('Works now')).toBeTruthy();
+    await open(saved('community'), COMMUNITY_ADMIN);
+    expect(await screen.findByText('About 1,200 members.')).toBeTruthy();
+    for (const words of [ONCE_ON, 'Works now', 'What this needs']) expect(screen.getByText(words)).toBeTruthy();
 
     screen.unmount();
     client.clear();
-    await open(saved('user', { status: 'EXPIRED', attentionReason: FINISHED }), MEMBER);
-    expect(await screen.findByRole('button', { name: 'Set up a new one' })).toBeTruthy();
-    expect(screen.queryByText(WILL_RUN)).toBeNull();
-    expect(screen.queryByText('Works now')).toBeNull();
+    await open(saved('community', { status: 'EXPIRED', attentionReason: FINISHED }), COMMUNITY_ADMIN);
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(screen.getByText('What this does')).toBeTruthy();
+    for (const words of [/whenever its trigger happens/, 'Works now', 'What this needs', 'Who this reaches']) {
+      expect(screen.queryByText(words)).toBeNull();
+    }
+  });
+});
+
+describe('the card, which says what is true of the automation', () => {
+  const running = () => saved('community', { status: 'ACTIVE', attentionReason: null });
+
+  /** What it said of a running automation that was about whoever was reading, or an answer still to come. */
+  const NOT_ABOUT_IT = [
+    /before this can be switched on/,
+    /do not have permission/,
+    /nobody for this to reach/,
+    /Choose which community/,
+    /you have not added/,
+    'Only you',
+    'Who this reaches',
+    'Waiting on Diaspora',
+    'Coming',
+  ];
+
+  it.each([
+    ['somebody without the role', answered({ canReachMembers: false, canNotifyOtherMembers: false }), 403],
+    ['its administrator, when nothing else could be read', null, 503],
+  ])('says that a running one will run, to %s', async (_, access, audienceStatus) => {
+    mock.onPost(AUDIENCE_URL).reply(audienceStatus);
+    await open(running(), access);
+
+    // Once before anything has answered, and once when everything has, or has failed.
+    for (const answers of ['before', 'after']) {
+      if (answers === 'after') await waitFor(() => expect(client.isFetching()).toBe(0));
+
+      for (const words of [WILL_RUN, 'Works now', 'Always — it has no conditions.']) {
+        expect(screen.getByText(words)).toBeTruthy();
+      }
+      for (const words of NOT_ABOUT_IT) expect(screen.queryByText(words)).toBeNull();
+    }
+    expect(mock.history.post.map(({ url }) => url)).toContain(AUDIENCE_URL);
+  });
+
+  it('does not say that a running one is not running, on a phone with no connection', async () => {
+    await open(running(), COMMUNITY_ADMIN);
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+
+    act(() => useConnectivityStore.setState({ isOnline: false }));
+
+    expect(screen.getByText(WILL_RUN)).toBeTruthy();
+    expect(screen.queryByText(/not running yet/)).toBeNull();
+  });
+
+  it('leaves it to the line below to say, once, that somebody may not turn it on', async () => {
+    await open(saved('community', { status: 'PAUSED', attentionReason: null }), answered({ canReachMembers: false }));
+
+    expect(await screen.findByText(NOT_YOUR_ROLE)).toBeTruthy();
+    expect(screen.getAllByText(/\brole\b|permission/)).toHaveLength(1);
+    expect(screen.getByText(ONCE_ON)).toBeTruthy();
+  });
+
+  it('still says what stands in the way of a member’s own', async () => {
+    const trigger = { key: 'location.enteredArea', parameters: {} };
+    mock.onGet('/location/me/presence').reply(200, { data: { enabled: false } });
+    const access = answered({ canCreatePersonal: true, grantedCapabilities: ['automations.location'] });
+    await open(saved('user', { status: 'PAUSED', attentionReason: null, trigger }), access);
+
+    expect(await screen.findByText(/and that is off/)).toBeTruthy();
+    expect(button('Use my location while the app is open')).toBeTruthy();
+    expect(turnOn()).toBeTruthy();
+  });
+
+  it('says a member’s notifications are off only when it has read that they are', async () => {
+    const actions = [{ id: 'a1', key: 'notify.push', parameters: {} }];
+    const own = saved('user', { status: 'ACTIVE', attentionReason: null, actions });
+    const off = 'Push notifications is switched off';
+
+    mock.onGet(PREFERENCES_URL).reply(503);
+    await open(own, MEMBER);
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(screen.queryByText(off)).toBeNull();
+    expect(button('Set up push')).toBeNull();
+
+    screen.unmount();
+    client.clear();
+    mock.onGet(PREFERENCES_URL).reply(200, { data: { inApp: true, push: false, email: true, categories: [] } });
+    await open(own, MEMBER);
+    expect(await screen.findByText(off)).toBeTruthy();
+    expect(button('Set up push')).toBeTruthy();
   });
 });
 

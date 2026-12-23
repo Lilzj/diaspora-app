@@ -44,16 +44,19 @@ import type {
   AutomationAccess,
   AutomationAudience,
   AutomationConditionOutcome,
+  AutomationDefinition,
   AutomationDependency,
   AutomationDraft,
   AutomationPreview,
+  AutomationStatus,
   AutomationSupportStatus,
 } from '@/types/automation';
-import { weakestSupport } from '@/types/automation';
+import { noAutomationAccess, weakestSupport } from '@/types/automation';
 import { actionDefinition, anyReachesOtherPeople, channelsForActions } from './actions';
 import { conditionDefinition, anyRequiresServerEvaluation, OPERATOR_LABELS } from './conditions';
 import { triggerDefinition, firesInBackground } from './triggers';
 import { canUseAction, canUseTrigger } from './access';
+import { nextStep } from './authority';
 import {
   resolvePartSupport,
   type CatalogPartKind,
@@ -104,6 +107,20 @@ export interface DependencyContext {
    * Undefined until the server has answered — never read as off.
    */
   presenceEnabled?: boolean;
+  /**
+   * Whether the member's notification settings have been read. Only a saved automation
+   * asks: until they have, it says nothing of them, and the builder takes them as off.
+   */
+  settingsRead?: boolean;
+  /**
+   * The saved automation this describes, on its own page. Absent in the builder.
+   *
+   * The builder asks "may you set this up?", and takes no answer as a no. A saved one is
+   * what it is, whoever is reading: it may be running under somebody else. So nothing is
+   * said here of the reader's role, which the bar below it speaks of (`nextStep`), and
+   * nothing of an answer that has not come.
+   */
+  saved?: AutomationDefinition;
 }
 
 /** One part's status: the deployment's answer where there is one. */
@@ -113,9 +130,12 @@ function statusOf(
   key: string,
   declared: AutomationSupportStatus
 ): AutomationSupportStatus {
-  return context.servedSupport
-    ? resolvePartSupport(context.servedSupport, kind, key, declared)
-    : declared;
+  const { saved, servedSupport } = context;
+
+  // A saved automation arrives with the server's word on its own parts: the keys of those it
+  // cannot run. This build's table calls most triggers "not built yet", and the server runs them.
+  const otherwise = !saved ? declared : saved.gapIds.includes(key) ? 'BACKEND_GAP' : 'CONNECTED';
+  return servedSupport ? resolvePartSupport(servedSupport, kind, key, otherwise) : otherwise;
 }
 
 /**
@@ -130,7 +150,11 @@ export function checkDependencies(
   draft: AutomationDraft,
   context: DependencyContext
 ): AutomationDependency[] {
+  const { saved } = context;
   const dependencies: AutomationDependency[] = [];
+
+  // Finished, and never on again: there is nothing it needs.
+  if (saved?.status === 'EXPIRED') return dependencies;
 
   const trigger = draft.trigger ? triggerDefinition(draft.trigger.key) : undefined;
   const actions = draft.actions.map((action) => actionDefinition(action.key)).filter(isDefined);
@@ -172,7 +196,7 @@ export function checkDependencies(
   }
 
   // ── 2. Permission to use it ───────────────────────────────────────────────
-  if (trigger && !canUseTrigger(trigger, draft.scope.ownerKind, context.access)) {
+  if (!saved && trigger && !canUseTrigger(trigger, draft.scope.ownerKind, context.access)) {
     dependencies.push({
       kind: 'permission',
       label: 'You do not have permission to use this trigger',
@@ -198,9 +222,13 @@ export function checkDependencies(
   // leaves every field of `noAutomationAccess()` false, including this one — and
   // saying "there is nobody for this to reach" because the request timed out is
   // inventing a refusal the platform never made. Unanswered is not no.
+  //
+  // On a saved one, only with the platform's reason. Without one the answer is about the
+  // reader: somebody without the role reaches nobody, whoever the automation reaches.
   if (
     context.access?.provenance === 'server' &&
     !context.access.canReachMembers &&
+    (!saved || context.access.reachRefusal) &&
     actions.some((action) => action.reachesOtherPeople)
   ) {
     dependencies.push({
@@ -224,7 +252,7 @@ export function checkDependencies(
   }
 
   for (const action of actions) {
-    if (!canUseAction(action, draft.scope.ownerKind, context.access)) {
+    if (!saved && !canUseAction(action, draft.scope.ownerKind, context.access)) {
       dependencies.push({
         kind: 'permission',
         label: `You do not have permission to “${action.label}”`,
@@ -327,12 +355,18 @@ export function checkDependencies(
     ...actions.flatMap((action) => action.requiredIntegrations),
   ]);
 
+  // Settings nobody has read yet are not settings switched off. "Location while the app is
+  // open" is read on its own, and says so itself when it could not be.
+  const knowsSettings = !saved || context.settingsRead === true;
+
   for (const integration of requiredIntegrations) {
-    dependencies.push(integrationDependency(integration, context));
+    if (knowsSettings || integration === 'location.presence') {
+      dependencies.push(integrationDependency(integration, context));
+    }
   }
 
   // ── 6. Notification preferences — §53 ─────────────────────────────────────
-  const channels = channelsForActions(draft.actions.map((action) => action.key));
+  const channels = knowsSettings ? channelsForActions(draft.actions.map((action) => action.key)) : [];
   for (const channel of channels) {
     if (!context.enabledChannels.includes(channel)) {
       dependencies.push({
@@ -354,7 +388,7 @@ export function checkDependencies(
   }
 
   // ── 7. Scope valid — §14 · §45 ────────────────────────────────────────────
-  if (draft.scope.ownerKind === 'community' && draft.scope.communityIds.length === 0) {
+  if (!saved && draft.scope.ownerKind === 'community' && draft.scope.communityIds.length === 0) {
     dependencies.push({
       kind: 'scope',
       label: 'Choose which community this acts in',
@@ -369,7 +403,8 @@ export function checkDependencies(
   }
 
   // ── 8. Audience known — §34 ───────────────────────────────────────────────
-  if (anyReachesOtherPeople(draft.actions.map((action) => action.key))) {
+  // A saved one runs whether or not anybody is told how many it reaches.
+  if (!saved && anyReachesOtherPeople(draft.actions.map((action) => action.key))) {
     const audience = context.audience;
     if (!audience || audience.provenance !== 'server') {
       dependencies.push({
@@ -419,7 +454,7 @@ export function checkDependencies(
         gapId: null,
         blocksActivation: false,
       });
-    } else {
+    } else if (!saved) {
       dependencies.push({
         kind: 'schedule',
         label: describeSchedule(draft.schedule),
@@ -437,13 +472,18 @@ export function checkDependencies(
   }
 
   // ── 10. Offline — §61 ─────────────────────────────────────────────────────
-  if (context.isOffline) {
+  // A saved one is on or off whatever this phone can reach. It is only turning it on that
+  // needs a connection, so only somebody offered that button is told.
+  const canTurnOn = !saved || nextStep(saved, context.access ?? noAutomationAccess()).button === 'turnOn';
+
+  if (context.isOffline && canTurnOn) {
     dependencies.push({
       kind: 'backend',
       label: 'You are offline',
       state: 'missing',
-      detail:
-        'Your changes are held on this device. Nothing has been sent to Diaspora, and this automation is not running yet.',
+      detail: saved
+        ? 'Turning this on needs a connection.'
+        : 'Your changes are held on this device. Nothing has been sent to Diaspora, and this automation is not running yet.',
       actionLabel: null,
       actionRoute: null,
       gapId: null,
@@ -689,7 +729,7 @@ export function buildPreview(
     dependencies,
     support,
     gapIds,
-    expectedBehaviour: describeExpectedBehaviour(support, dependencies),
+    expectedBehaviour: describeExpectedBehaviour(support, dependencies, context.saved?.status),
     limitations: dependencies
       .filter((dependency) => dependency.state === 'gap')
       .map((dependency) => `${dependency.label}: ${dependency.detail}`),
@@ -783,21 +823,31 @@ function selfAudience(): AutomationAudience {
  * The `BACKEND_GAP` wording is close to §34's own suggested phrasing, because
  * the phrase has to say two things at once — that the member has finished, and
  * that nothing will happen yet — and those pull in opposite directions.
+ *
+ * `status` is a saved automation's. One that is on waits for nobody to switch it on.
+ * Null where nothing more will happen: it is finished, or it is on and its schedule is over.
  */
 function describeExpectedBehaviour(
   support: AutomationSupportStatus,
-  dependencies: AutomationDependency[]
-): string {
+  dependencies: AutomationDependency[],
+  status?: AutomationStatus
+): string | null {
+  if (status === 'EXPIRED') return null;
+
   const blocking = dependencies.filter((dependency) => dependency.blocksActivation);
   if (blocking.length > 0) {
-    return `There ${blocking.length === 1 ? 'is one thing' : `are ${blocking.length} things`} to finish before this can be switched on.`;
+    return status === 'ACTIVE'
+      ? null
+      : `There ${blocking.length === 1 ? 'is one thing' : `are ${blocking.length} things`} to finish before this can be switched on.`;
   }
+
+  const subject = status && status !== 'ACTIVE' ? 'Once it is turned on, this' : 'This';
 
   switch (support) {
     case 'CONNECTED':
-      return 'This will run whenever its trigger happens.';
+      return `${subject} will run whenever its trigger happens.`;
     case 'PARTIAL':
-      return 'This will run, and some parts of it depend on capabilities Diaspora is still building. Those parts are listed below.';
+      return `${subject} will run, and some parts of it depend on capabilities Diaspora is still building. Those parts are listed below.`;
     case 'DEVELOPMENT':
       return 'This works on this device while Diaspora is open. It cannot run in the background yet.';
     case 'BACKEND_GAP':
