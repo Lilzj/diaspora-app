@@ -111,7 +111,7 @@ describe('publishing a draft', () => {
   it('publishes nothing on "Not yet"', async () => {
     await publish('Not yet');
 
-    await waitFor(() => expect(screen.queryByText('Publish this organisation?')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Publish this organisation?')).not.toBeOnTheScreen());
     expect(sent('post')).toEqual([]);
   });
 });
