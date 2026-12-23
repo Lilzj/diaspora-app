@@ -57,6 +57,7 @@ const LAGOS = '01a05770-33f2-7600-8000-0000000000b1';
 const ACCRA = '01a05770-33f2-7600-8000-0000000000b2';
 const ABUJA = '01a05770-33f2-7600-8000-0000000000b3';
 const KUMASI = '01a05770-33f2-7600-8000-0000000000b4';
+const TEMA = '01a05770-33f2-7600-8000-0000000000b5';
 const LONDON = '01a05770-33f2-7600-8000-0000000000c1';
 const CAPABILITIES_URL = '/automations/capabilities';
 const ORGANISATIONS_URL = '/communities/organizations/me';
@@ -295,18 +296,21 @@ describe('the organisations there are to choose between', () => {
       organisation(LAGOS, 'Lagos Alumni'),
       organisation(KUMASI, 'Kumasi Union'),
       organisation(ACCRA, 'Accra Club', 'Moderator'),
+      organisation(TEMA, 'Tema Friends'),
       organisation(ABUJA, 'Abuja Circle', 'Member')
     );
-    // A moderator may not, and only the platform's answer says so. No answer is not a no.
-    answers = { [LAGOS]: ORGANISER, [KUMASI]: 'failed', [ACCRA]: NOTHING_HERE };
+    // A moderator may not, and only the platform's answer says so. One that failed is not a no,
+    // and one still on its way is not a yes: it would be offered, and then be gone.
+    answers = { [LAGOS]: ORGANISER, [KUMASI]: 'failed', [ACCRA]: NOTHING_HERE, [TEMA]: never };
     open(<AutomationCenterScreen />);
     await choose(FOR_AN_ORGANISATION);
 
     expect(await choice('Kumasi Union')).toBeTruthy();
     expect(await chosen('Lagos Alumni')).toBeTruthy();
     expect(screen.getByText('For Lagos Alumni')).toBeTruthy();
-    await waitFor(() => expect(askedAbout('organization')).toContain(ACCRA));
+    await waitFor(() => expect(askedAbout('organization')).toEqual(expect.arrayContaining([ACCRA, TEMA])));
     expect(screen.queryByText(/Accra Club/)).toBeNull();
+    expect(screen.queryByText(/Tema Friends/)).toBeNull();
     expect(screen.queryByText(/Abuja Circle/)).toBeNull();
     // The list of organisations says they run nothing in this one, so it is not asked about.
     expect(askedAbout('organization')).not.toContain(ABUJA);
