@@ -19,7 +19,7 @@
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
@@ -321,9 +321,12 @@ describe('the organisations there are to choose between', () => {
     expect(await chosen('Accra Club')).toBeTruthy();
 
     answers = { [LAGOS]: ORGANISER, [ACCRA]: NOTHING_HERE };
-    await act(() => client.refetchQueries());
+    act(() => {
+      void client.refetchQueries();
+    });
 
-    await waitFor(() => expect(screen.queryByRole('radio', { name: FOR_AN_ORGANISATION })).toBeNull());
+    // Not `waitFor` with `toBeNull`: one look that still finds it prints it, which takes longer than the whole wait.
+    await waitForElementToBeRemoved(() => screen.queryByRole('radio', { name: FOR_AN_ORGANISATION }));
     expect(await chosen('Accra Club')).toBeTruthy();
     expect(await choice('Lagos Alumni')).toBeTruthy();
     // "For an organization" is gone with the role, and their own are still theirs to go back to.
