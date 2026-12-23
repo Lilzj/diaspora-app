@@ -166,7 +166,9 @@ const CEILING: Record<string, number> = {
   // shared list state draws now.
   // One fewer since 10 Dec 2026 (visual audit, Wave 2f): phone sign-in's "We'll
   // send…" moved into the large header's subtitle, a string rather than JSX text.
-  'react/no-unescaped-entities': 20,
+  // Two fewer since 23 Dec 2026: the quotes around a sentence on the access gateway,
+  // in a state that no account could be in. The state is gone.
+  'react/no-unescaped-entities': 18,
   // `MessageBubble` held one more: a voice note's bars were `Math.random()`
   // during render. It went on 24 Nov 2026, with the waveform no route sends
   // (RMD-009).

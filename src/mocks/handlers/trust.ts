@@ -1363,18 +1363,18 @@ export function setupTrustMocks(mock: MockAdapter): void {
       Revoke: 'Revoked',
     };
 
-    // Both say what is still missing, as a refusal says why (23 Dec 2026).
+    // Both say what is still missing, as a refusal and a withdrawal say why (23 Dec 2026).
     const details = text(request, 'details');
     const saysWhatIsMissing = effective === 'PartiallyApprove' || effective === 'NeedMoreInfo';
     if (saysWhatIsMissing && details === null) {
       return validation('validation.failed', 'The member must be told what is still missing.');
     }
 
-    const isTold = effective === 'Reject' || saysWhatIsMissing;
+    const isTold = effective === 'Reject' || effective === 'Revoke' || saysWhatIsMissing;
     record.status = statusFor[effective];
     record.reviewedAt = new Date().toISOString();
     record.rejectionReasonCode =
-      effective === 'Reject' ? text(request, 'rejectionReason') : isTold ? 'ADDITIONAL_DOCS_NEEDED' : null;
+      effective === 'Reject' ? text(request, 'rejectionReason') : saysWhatIsMissing ? 'ADDITIONAL_DOCS_NEEDED' : null;
     record.rejectionReasonDetails = isTold ? details : null;
     record.canAppeal = APPEALABLE_STATUSES.has(record.status);
 
@@ -1489,7 +1489,9 @@ export function setupTrustMocks(mock: MockAdapter): void {
       const verification = verifications.get(record.targetId);
       if (verification && verification.status === 'Appealed') {
         verification.status = upheld ? 'Approved' : 'Rejected';
-        verification.canAppeal = false;
+        verification.reviewedAt = record.resolvedAt;
+        // Turned down, the check is a refusal again, and the server takes another appeal against it.
+        verification.canAppeal = APPEALABLE_STATUSES.has(verification.status);
       }
     }
 

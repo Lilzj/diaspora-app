@@ -21,11 +21,14 @@ const MESSAGE_FALLBACK_DELAY_MS = 2500;
 /** The push tap already followed, so a cold start does not follow it again. */
 const LAST_TAP_KEY = 'diaspora_last_notification_tap';
 
-/** Where every notice about a member's checks leads. */
-const TRUST_CENTRE = '/profile/trust-center';
+/** Where the notices about a member's checks lead, and those about their appeals. */
+const ABOUT_CHECKS = ['/profile/trust-center', '/profile/appeals'];
 
 /** The screens that say whose turn it is with a check. */
-const SAY_WHOSE_TURN = [TRUST_CENTRE, '/access-gateway'];
+const SAY_WHOSE_TURN = [...ABOUT_CHECKS, '/access-gateway'];
+
+/** What those screens show: each check, the appeals against the answers, and the journey that tells of both. */
+const CHECKS = [trustKeys.verifications(), trustKeys.appeals(), trustKeys.timeline()];
 
 /**
  * Tells a member, on whatever screen they are on, that something arrived.
@@ -44,8 +47,8 @@ const SAY_WHOSE_TURN = [TRUST_CENTRE, '/access-gateway'];
  *   one per conversation every few minutes), still says a message arrived;
  * - keeps the Messages badge and the Home bell on the server's own counts;
  * - opens the right screen when a push notification is tapped;
- * - reads the member's checks again when a notice is about them (23 Dec 2026). They are kept for five
- *   minutes, and a reviewer who asks for more changes nothing else that the app hears about.
+ * - reads the member's checks again when a notice is about them, or about an appeal (23 Dec 2026). They are
+ *   kept for five minutes, and a reviewer who asks for more changes nothing else that the app hears about.
  *
  * Renders nothing. Mounted inside the notification provider.
  */
@@ -67,9 +70,10 @@ export function RealtimeAlerts() {
     const isViewing = (route: string | null | undefined) =>
       !!route && pathRef.current?.toLowerCase() === route.toLowerCase();
 
-    const checks = { queryKey: trustKeys.verifications() };
+    const readChecks = (refetchType: 'active' | 'none') =>
+      CHECKS.forEach((queryKey) => void queryClient.invalidateQueries({ queryKey, refetchType }));
     const readChecksIfAbout = (route: string | null | undefined) => {
-      if (route?.toLowerCase().startsWith(TRUST_CENTRE)) void queryClient.invalidateQueries(checks);
+      if (ABOUT_CHECKS.some((page) => route?.toLowerCase().startsWith(page))) readChecks('active');
     };
 
     // A message is announced once: by its notification when one comes, else here.
@@ -150,8 +154,7 @@ export function RealtimeAlerts() {
         void useConversationStore.getState().refreshUnreadTotal();
         // The other screens read the checks when they next open. The camera, too, sends the app away and
         // back, and a read that failed under a half-filled form would take the form off the screen.
-        const isShown = SAY_WHOSE_TURN.includes(pathRef.current);
-        void queryClient.invalidateQueries({ ...checks, refetchType: isShown ? 'active' : 'none' });
+        readChecks(SAY_WHOSE_TURN.includes(pathRef.current) ? 'active' : 'none');
         client.connect().catch(() => undefined);
       }
     });

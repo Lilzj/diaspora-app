@@ -48,6 +48,7 @@ import {
 import type { VerificationStatus } from '@/types/trust';
 import { ACCOUNT_HEALTH_LABELS } from '@/types/trust';
 import { TourSpotlight } from '@/components/explore/TourProvider';
+import { RefusedCheck, refusedChecks } from '@/components/verification/RefusedCheck';
 import { reviewerRequests } from '@/components/verification/ReviewerRequests';
 import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import { useAuthStore } from '@/store/auth';
@@ -98,7 +99,7 @@ export default function TrustCenterScreen() {
   // renders instead of its own seeded copy.
   const { profile, canSeeRisk, riskScore, riskLevel, isLoading, error, refresh } = useTrustProfile();
   // Each verification's latest case: tells "never started" from "in review".
-  const { verifications } = useMyVerifications();
+  const { verifications, error: checksError, refresh: readChecksAgain } = useMyVerifications();
   const statusOf = (type: string): VerificationStatus | null =>
     latestVerificationOfType(verifications, type as never)?.status ?? null;
   const emailVerified = useEmailIdentity().email?.isVerified === true;
@@ -144,12 +145,10 @@ export default function TrustCenterScreen() {
         return 'positive';
       case 'DiasporaVerificationPending':
       case 'VerificationUnderReview':
-      case 'AppealPending':
         return 'pending';
       case 'LimitedAccess':
       case 'RequiresMoreInformation':
         return 'warning';
-      case 'VerificationRejected':
       case 'Suspended':
         return 'negative';
       default:
@@ -163,8 +162,6 @@ export default function TrustCenterScreen() {
       case 'LimitedAccess': return 'Limited Access';
       case 'DiasporaVerificationPending': return 'Pending';
       case 'VerificationUnderReview': return 'Under Review';
-      case 'AppealPending': return 'Appeal Pending';
-      case 'VerificationRejected': return 'Rejected';
       case 'RequiresMoreInformation': return 'More Info';
       case 'Suspended': return 'Suspended';
       default: return state;
@@ -229,6 +226,23 @@ export default function TrustCenterScreen() {
             </Notice>
           ))}
 
+          {/* A refusal, and why. Only the check says so: the account reads as if nothing had been sent (23 Dec 2026). */}
+          {refusedChecks(verifications).map(({ check, form }) => (
+            <RefusedCheck key={check.verificationId} check={check} form={form} className="mb-2" />
+          ))}
+
+          {/* Unread, every row below would offer to verify what may be in review, or refused. */}
+          {checksError !== null && verifications.length === 0 && (
+            <Notice
+              tone="error"
+              title="We could not load your verifications"
+              actions={[{ label: 'Try again', onPress: readChecksAgain }]}
+              className="mb-2"
+            >
+              {checksError}
+            </Notice>
+          )}
+
           {accountState === 'LimitedAccess' ? (
             <Card variant="inset" className="mb-2">
               <View className="flex-row items-center gap-1 mb-1">
@@ -245,10 +259,6 @@ export default function TrustCenterScreen() {
                 Our safety agents are manually checking your uploaded documents. Check back soon.
               </Notice>
             )
-          ) : accountState === 'VerificationRejected' ? (
-            <Notice tone="error" title="Verification document rejected" className="mb-2">
-              Your submitted scan could not be verified. You can retry upload or file an appeal.
-            </Notice>
           ) : (
             <Text className="text-xs text-content-muted leading-relaxed mb-2">
               Your account has full verified community access. Thank you for maintaining trust.

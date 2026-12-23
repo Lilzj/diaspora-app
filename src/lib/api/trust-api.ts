@@ -159,6 +159,18 @@ export const MAX_EXPERTISE_AREAS = 10;
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
 /**
+ * How long the server keeps the documents of a check after the answer (its `trust.evidence` setting). An appeal can come
+ * later than that, and then has to bring them again. The country form promises members this number.
+ */
+export const CHECK_DOCUMENTS_KEPT_DAYS = 30;
+
+/** Whether what the member sent with a check has been deleted since. */
+export function areDocumentsGone(check: WireVerification): boolean {
+  const answeredAt = Date.parse(check.reviewedAt ?? check.submittedAt);
+  return Date.now() - answeredAt > CHECK_DOCUMENTS_KEPT_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/**
  * The rate-limit budget the whole module shares.
  *
  * Exported so a screen can say "you have made too many requests, wait a
@@ -1031,7 +1043,7 @@ export function isAppealAlreadyOpenError(cause: unknown): boolean {
   return status(cause) === 409 && problemCode(cause) === 'trust.appeal.already-open';
 }
 
-/** `trust.appeal.window-closed` — the 90-day window from the decision has passed. */
+/** `trust.appeal.window-closed` — too late: 90 days after most decisions, 14 after one about content. */
 export function isAppealWindowClosedError(cause: unknown): boolean {
   return problemCode(cause) === 'trust.appeal.window-closed';
 }
@@ -1098,7 +1110,7 @@ export function trustErrorMessage(cause: unknown): string {
     return 'You already have an open appeal for this.';
   }
   if (isAppealWindowClosedError(cause)) {
-    return 'The 90-day window to appeal this decision has closed.';
+    return 'The time to appeal this decision has passed.';
   }
   const detail = (cause as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
   if (typeof detail === 'string' && detail.trim().length > 0) return detail;

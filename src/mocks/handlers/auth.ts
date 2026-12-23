@@ -56,7 +56,6 @@ function envelope<T>(data: T) {
  */
 function accessStateFor(phoneNumber: string | undefined): string {
   if (phoneNumber?.endsWith('666')) return 'Suspended';
-  if (phoneNumber?.endsWith('999')) return 'VerificationRejected';
   if (phoneNumber?.endsWith('775')) return 'LimitedAccess';
   return 'DiasporaVerified';
 }

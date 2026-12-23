@@ -89,6 +89,7 @@ describe('photos', () => {
     'app/marketplace/create.tsx',
     'app/marketplace/edit/[id].tsx',
     'app/housing/edit/[id].tsx',
+    'components/verification/AppealPhotos.tsx',
   ];
 
   /** Each picks a photograph and uploads it, in a flow of its own. */

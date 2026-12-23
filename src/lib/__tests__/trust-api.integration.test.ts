@@ -376,6 +376,20 @@ describe('a submission is a 201, and a refusal can arrive inside one', () => {
       canAppeal: true,
     });
   });
+
+  it('says why when a check is withdrawn, which can be appealed like a refusal', async () => {
+    const { verificationId } = await submitDiasporaVerification(diasporaBody());
+    setTrustMockStaff(true);
+    await reviewVerification(verificationId, { decision: 'Approve' });
+
+    await reviewVerification(verificationId, { decision: 'Revoke', details: 'The document was not genuine.' });
+
+    expect((await fetchVerification(verificationId)).verification).toMatchObject({
+      status: 'Revoked',
+      rejectionReasonDetails: 'The document was not genuine.',
+      canAppeal: true,
+    });
+  });
 });
 
 // ── Trap 6 ───────────────────────────────────────────────────────────────────
@@ -925,6 +939,26 @@ describe('appeal detail anonymises the reviewer for a member', () => {
     // the member exactly as restricted as before.
     const detail = await fetchVerification(REJECTED_DIASPORA);
     expect(detail.verification.status).toBe('Approved');
+    expect(detail.verification.canAppeal).toBe(false);
+  });
+
+  it('gives the check back as refused when the appeal is turned down, and takes another', async () => {
+    setTrustMockStaff(true);
+    const filed = {
+      type: 'Verification' as const,
+      targetId: REJECTED_DIASPORA,
+      reason: 'The scan was legible on my copy and I can supply a better one.',
+    };
+    const appeal = await submitAppeal(filed);
+
+    const { resolvedAt } = await reviewAppeal(appeal.appealId, {
+      decision: 'Reject',
+      explanation: 'The second copy cannot be read either.',
+    });
+
+    const { verification } = await fetchVerification(REJECTED_DIASPORA);
+    expect(verification).toMatchObject({ status: 'Rejected', reviewedAt: resolvedAt, canAppeal: true });
+    expect((await submitAppeal(filed)).status).toBe('Pending');
   });
 });
 

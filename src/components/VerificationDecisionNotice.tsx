@@ -17,9 +17,10 @@ const ACCESS_CHANGED = 'access.changed';
  * while they watched, and when it did the screen simply changed underneath
  * them. Now the server says so over the realtime socket the moment the account
  * changes (`ResourceChanged`, `account` / `access.changed`), the app fetches its
- * access once, and the change is announced: a welcome on approval, a pointer on
- * refusal. No polling: the first version asked every ten seconds, which is a
- * token refresh every ten seconds for every waiting member.
+ * access once, and an approval is announced with a welcome. `RealtimeAlerts` shows
+ * the server's own notice of a refusal, which opens the Trust Centre. No polling:
+ * the first version asked every ten seconds, which is a token refresh every ten
+ * seconds for every waiting member.
  *
  * Renders nothing. Mounted inside the notification provider, like
  * `StartupLocationPrompt`, because it shows the app's own alert.
@@ -48,10 +49,10 @@ export function VerificationDecisionNotice() {
           'Diaspora has approved your verification. You now have full access: post, list, review and take part in your community.',
         buttons: [{ text: "Let's go" }],
       });
-    } else if (accountState === 'VerificationRejected' || accountState === 'RequiresMoreInformation') {
+    } else if (accountState === 'RequiresMoreInformation') {
       showAlert({
         type: 'warning',
-        title: accountState === 'RequiresMoreInformation' ? 'We need a little more' : 'Verification not approved',
+        title: 'We need a little more',
         message: 'Diaspora has reviewed your verification. Open it to see what the reviewer said and what to do next.',
         buttons: [{ text: 'OK' }],
       });

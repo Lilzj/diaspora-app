@@ -57,11 +57,9 @@ import RootLayout from '../_layout';
 const HELD: AccountState[] = [
   'DiasporaVerificationPending',
   'VerificationUnderReview',
-  'VerificationRejected',
   'RequiresMoreInformation',
   'Suspended',
   'Restricted',
-  'AppealPending',
 ];
 
 const MEMBER: MemberSession = {

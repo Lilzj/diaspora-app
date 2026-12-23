@@ -22,7 +22,7 @@ import { useCallback } from 'react';
 
 import { useMediaUpload, toLocalFile } from '@/hooks/media';
 import { usePhotoSource, type PhotoLaunchOptions, type PhotoSource } from '@/hooks/photo-source';
-import type { ChosenPhoto } from '@/types/media';
+import type { ChosenPhoto, MediaKind } from '@/types/media';
 
 /** How the wizards have always opened the camera and the gallery. */
 const DEFAULT_LAUNCH: PhotoLaunchOptions = { allowsEditing: true, quality: 0.8 };
@@ -30,11 +30,16 @@ const DEFAULT_LAUNCH: PhotoLaunchOptions = { allowsEditing: true, quality: 0.8 }
 /**
  * One photograph at a time, uploaded before it is handed over.
  *
- * `title` heads the camera-or-gallery question, in the screen's own words.
+ * `title` heads the camera-or-gallery question, in the screen's own words. A
+ * photograph of a document is a `verificationDocument`, which is never public.
  */
-export function usePhotoUpload(title: string, launchOptions: PhotoLaunchOptions = DEFAULT_LAUNCH) {
+export function usePhotoUpload(
+  title: string,
+  kind: MediaKind = 'image',
+  launchOptions: PhotoLaunchOptions = DEFAULT_LAUNCH
+) {
   const photoSource = usePhotoSource();
-  const upload = useMediaUpload({ kind: 'image' });
+  const upload = useMediaUpload({ kind });
 
   /** One photograph from that source, uploaded: null if refused, backed out of, or not received. */
   const takeFrom = useCallback(

@@ -44,6 +44,7 @@ import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import {
+  CHECK_DOCUMENTS_KEPT_DAYS,
   isVerificationGranted,
   isVerificationInFlight,
   latestVerificationOfType,
@@ -365,7 +366,7 @@ export default function CountryVerificationScreen() {
             <View className="mt-3">
               <Text className="text-xs font-bold text-content-secondary">Timeline & data retention policy:</Text>
               <Text className="text-[11px] text-content-muted leading-relaxed mt-0.5">
-                Application review completes in 24-48 business hours. Uploaded documents are automatically deleted from servers 30 days after review finishes.
+                Application review completes in 24-48 business hours. Uploaded documents are automatically deleted from servers {CHECK_DOCUMENTS_KEPT_DAYS} days after review finishes.
               </Text>
             </View>
           </View>
