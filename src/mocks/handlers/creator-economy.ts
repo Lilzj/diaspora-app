@@ -50,7 +50,6 @@ import {
   MOCK_CONTENT_PERFORMANCE,
   MOCK_COURSES,
   MOCK_CREATOR_PROFILE,
-  MOCK_CREATOR_VERIFICATION,
   MOCK_DEFAULT_GRANT_FORM,
   MOCK_EARNINGS,
   MOCK_GRANT_APPLICATIONS,
@@ -73,6 +72,7 @@ import {
   mockMetricsForPeriod,
   mockSeries,
 } from '../creator-economy-data';
+import { creatorVerificationDesk } from '../creator-verification';
 import type {
   CommunityGrant,
   CreatorChallenge,
@@ -84,7 +84,6 @@ import type {
   CreatorRecommendation,
   CreatorReward,
   CreatorRewardRedemption,
-  CreatorVerification,
   GrantApplication,
   LessonQuizResult,
   SignupBonus,
@@ -208,7 +207,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   // ── Session state ──────────────────────────────────────────────────────────
 
   let profile: CreatorProfile = { ...MOCK_CREATOR_PROFILE };
-  let verification: CreatorVerification = { ...MOCK_CREATOR_VERIFICATION };
+  const verification = creatorVerificationDesk();
   let milestones: CreatorMilestone[] = MOCK_MILESTONES.map((item) => ({ ...item }));
   let challenges: CreatorChallenge[] = MOCK_CHALLENGES.map((item) => ({ ...item }));
   let grants: CommunityGrant[] = MOCK_GRANTS.map((item) => ({ ...item }));
@@ -381,96 +380,23 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   // Verification — CREATOR-GAP-002
   // ═══════════════════════════════════════════════════════════════════════════
 
-  mock.onGet(`${ROOT}/creators/me/verification`).reply(() => ok(verification));
+  mock.onGet(`${ROOT}/creators/me/verification`).reply(() => verification.read());
+  mock.onPost(`${ROOT}/creators/me/verification`).reply(() => verification.open());
 
   mock.onPost(`${ROOT}/creators/me/verification/submit`).reply((config) => {
-    const request = body<{ acknowledgedRequirements?: string[]; evidenceIds?: string[] }>(config);
-
-    if (verification.state === 'Approved') {
-      return problem(
-        409,
-        'creator.verification.already_approved',
-        'You are already a verified creator.'
-      );
-    }
-
-    const unmet = verification.requirements.filter((requirement) => !requirement.isMet);
-    if (unmet.length > 0) {
-      // A server-side eligibility refusal, not just a disabled button. The
-      // screen's error path has to work, and the only way to know it does is
-      // for the simulation to exercise it.
-      return problem(
-        422,
-        'creator.verification.requirements_unmet',
-        `${unmet.length} requirement${unmet.length === 1 ? '' : 's'} still to complete.`
-      );
-    }
-
-    const acknowledged = request.acknowledgedRequirements ?? [];
-    if (acknowledged.length < verification.requirements.length) {
-      return problem(
-        422,
-        'creator.verification.acknowledgement_required',
-        'Every requirement has to be acknowledged before submitting.'
-      );
-    }
-
-    verification = {
-      ...verification,
-      applicationId: verification.applicationId ?? newId('creator-verification'),
-      state: 'Submitted',
-      submittedAt: nowIso(),
-      decidedAt: null,
-      decisionReason: null,
-      informationRequested: null,
-      canResubmit: false,
-      canAppeal: false,
-    };
+    const answer = verification.submit(config);
 
     // A real review is not instant. `Submitted` → `UnderReview` on a timer, and
     // no further — a decision needs a human, and simulating one would teach the
     // screen that approval arrives by itself.
     schedule(() => {
-      if (verification.state !== 'Submitted') return;
-      verification = { ...verification, state: 'UnderReview', reviewStartedAt: nowIso() };
+      if (verification.state === 'Submitted') verification.review('UnderReview', { reviewStartedAt: nowIso() });
     }, 3_000);
 
-    return ok(verification);
+    return answer;
   });
 
-  mock.onPost(`${ROOT}/creators/me/verification/appeal`).reply((config) => {
-    const request = body<{ reason?: string }>(config);
-
-    if (!verification.canAppeal) {
-      return problem(
-        409,
-        'creator.verification.not_appealable',
-        'There is nothing to appeal on this application.'
-      );
-    }
-    if (!request.reason || request.reason.trim().length < 20) {
-      return problem(
-        422,
-        'creator.verification.appeal_too_short',
-        'Tell us a little more about why you are appealing — at least 20 characters.'
-      );
-    }
-
-    verification = { ...verification, state: 'AppealPending', canAppeal: false, canResubmit: false };
-    return ok(verification);
-  });
-
-  mock.onPost(`${ROOT}/creators/me/verification`).reply(() => {
-    if (verification.state === 'NotEligible') {
-      return problem(
-        403,
-        'creator.verification.not_eligible',
-        'There are still requirements to complete before you can apply.'
-      );
-    }
-    verification = { ...verification, state: 'Draft', applicationId: verification.applicationId ?? newId('creator-verification') };
-    return ok(verification);
-  });
+  mock.onPost(`${ROOT}/creators/me/verification/appeal`).reply(() => verification.appeal());
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Milestones — CREATOR-GAP-003
