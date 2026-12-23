@@ -42,6 +42,7 @@ import { AUTOMATION_GAPS } from '@/config/automation-gaps';
 import { allCountries } from '@/lib/reference/countries';
 import type {
   AutomationAccess,
+  AutomationActionDefinition,
   AutomationAudience,
   AutomationConditionOutcome,
   AutomationDefinition,
@@ -56,7 +57,7 @@ import { actionDefinition, anyReachesOtherPeople, channelsForActions } from './a
 import { conditionDefinition, anyRequiresServerEvaluation, OPERATOR_LABELS } from './conditions';
 import { triggerDefinition, firesInBackground } from './triggers';
 import { canUseAction, canUseTrigger } from './access';
-import { nextStep } from './authority';
+import { belongsToAGroup, nextStep } from './authority';
 import {
   resolvePartSupport,
   type CatalogPartKind,
@@ -303,7 +304,7 @@ export function checkDependencies(
         kind: 'action',
         label: action.label,
         state: 'met',
-        detail: action.description,
+        detail: whatItDoes(action, saved),
         actionLabel: null,
         actionRoute: null,
         gapId: null,
@@ -496,6 +497,18 @@ export function checkDependencies(
   }
 
   return dependencies;
+}
+
+/**
+ * What a step does. "Tell me" tells whoever the automation runs as, and a group's runs as
+ * whoever turned it on. The server does not say who that is, and it need not be the reader.
+ */
+function whatItDoes(action: AutomationActionDefinition, saved?: AutomationDefinition): string {
+  if (action.key !== 'notify.self' || !saved || !belongsToAGroup(saved.scope.ownerKind)) {
+    return action.description;
+  }
+  const whom = saved.status === 'ACTIVE' ? 'whoever turned this on' : 'whoever turns this on';
+  return `Sends a notification to ${whom}. It follows their own notification settings, including quiet hours.`;
 }
 
 function triggerDependency(triggerKey: string, context: DependencyContext): AutomationDependency {

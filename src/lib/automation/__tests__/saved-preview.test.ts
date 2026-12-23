@@ -197,6 +197,24 @@ describe('a finished one', () => {
   });
 });
 
+describe('“Tell me”', () => {
+  const explained = (saved: AutomationDefinition) =>
+    card(saved).dependencies.find(({ label }) => label === 'Tell me')?.detail;
+
+  // It goes to whoever the automation runs as, whom the server does not name.
+  it.each<[AutomationStatus, string]>([
+    ['ACTIVE', 'whoever turned this on'],
+    ['PAUSED', 'whoever turns this on'],
+  ])('is not the reader on a group’s automation: when it is %s, it is %s', (status, whom) => {
+    const actions = [{ id: 'a1', key: 'notify.self', parameters: {} }];
+    expect(explained(automation('community', status, { actions }))).toMatch(`Sends a notification to ${whom}.`);
+  });
+
+  it('is the reader on their own', () => {
+    expect(explained(automation('user', 'ACTIVE'))).toMatch('Sends you a notification.');
+  });
+});
+
 describe('an answer that has not come', () => {
   it('is not a setting switched off', () => {
     const actions = ['notify.push', 'notify.email', 'calendar.addEvent'].map((key) => ({ id: key, key, parameters: {} }));
