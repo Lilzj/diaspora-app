@@ -37,6 +37,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -187,8 +188,8 @@ export default function CountryVerificationScreen() {
   };
 
   // A case already with the review team is shown, not a blank form to fill in
-  // again (20 Oct 2026). Rejected or "need more information" cases fall
-  // through to the form, which is how the member answers them.
+  // again (20 Oct 2026). Any other answer falls through to the form, which is
+  // how the member answers it.
   const { verifications } = useMyVerifications();
   const current = latestVerificationOfType(verifications, 'Country' as never);
   if (current && (isVerificationInFlight(current.status) || isVerificationGranted(current.status))) {
@@ -231,6 +232,8 @@ export default function CountryVerificationScreen() {
         showsVerticalScrollIndicator={false}
       >
         
+        <ApprovedInPartNotice check={current} />
+
         {/* Verification introductory statement */}
         <Text className="text-xs font-semibold text-content-muted mb-6 leading-relaxed">
           Verify your country residency to unlock verified badges, contributor capabilities, and directory placements.

@@ -32,8 +32,9 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { FilterChips } from '@/components/Chip';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
+import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
 import { useAuthStore } from '@/store/auth';
-import { useSubmitVerification } from '@/hooks/trust';
+import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import { mediaDocumentReference } from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
@@ -75,6 +76,7 @@ export default function IdentityVerificationScreen() {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const { submitIdentity, error: submitError } = useSubmitVerification();
+  const { latestOfType } = useMyVerifications();
 
   // The two countries the app already knows about this member. `issueCountry`
   // is required by the server and was not collected anywhere on this screen;
@@ -183,6 +185,7 @@ export default function IdentityVerificationScreen() {
         {/* Step 1: Intro */}
         {step === 'intro' && (
           <View className="items-center">
+            <ApprovedInPartNotice check={latestOfType('Identity')} />
             <View className="w-20 h-20 bg-surface-muted rounded-full items-center justify-center mb-6 border border-subtle">
               <Icon name="id-card-outline" size="xl" tone="primary" />
             </View>
