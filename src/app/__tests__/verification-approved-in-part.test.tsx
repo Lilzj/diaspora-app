@@ -9,7 +9,8 @@
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
@@ -112,4 +113,14 @@ it.each([
   renderAfter('Diaspora', status, TrustCenterScreen);
 
   expect(await screen.findByRole('button', { name: `Diaspora verification: ${words}` })).toBeTruthy();
+  expect(screen.queryByText('Identity verification')).toBeNull();
+});
+
+/** The notice about a check opens the Trust Centre, which offers no identity check to anybody. */
+it('the Trust Centre takes whoever sent an identity check back to its form', async () => {
+  renderAfter('Identity', 'PartiallyApproved', TrustCenterScreen);
+
+  fireEvent.press(await screen.findByRole('button', { name: 'Identity verification: Action needed' }));
+
+  expect(router.push).toHaveBeenCalledWith('/verification/identity');
 });
