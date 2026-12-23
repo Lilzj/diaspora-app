@@ -89,7 +89,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';
-import { toFinancialError } from '../transport/financial-errors';
+import { toCreatorError } from './refusals';
 import { fromMinorUnits } from '../domain/money';
 import type { Money } from '@/types/financial';
 import type {
@@ -143,7 +143,7 @@ async function read<T>(path: string, params?: Record<string, unknown>): Promise<
     const response = await apiClient.get<Envelope<T>>(path, { params });
     return response.data.data;
   } catch (cause) {
-    throw toFinancialError(cause, 'read');
+    throw toCreatorError(cause, 'read');
   }
 }
 
@@ -176,7 +176,7 @@ async function write<T>(
 
     return response.data.data;
   } catch (cause) {
-    throw toFinancialError(cause, 'mutating');
+    throw toCreatorError(cause, 'mutating');
   }
 }
 

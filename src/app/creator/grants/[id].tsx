@@ -141,6 +141,8 @@ export default function GrantDetailScreen() {
     ? form.declarations.every((declaration) => accepted.has(declaration.key))
     : false;
   const canSubmit = missing.length === 0 && allAccepted && !actions.submit.isPending;
+  // The later of the two presses. Saving the draft is what puts some refused submissions right.
+  const press = actions.saveDraft.submittedAt > actions.submit.submittedAt ? actions.saveDraft : actions.submit;
 
   const openRequirement = useCallback((requirement: CreatorRequirement) => {
     if (requirement.actionRoute) router.push(appRouteFor(requirement.actionRoute) as never);
@@ -253,9 +255,9 @@ export default function GrantDetailScreen() {
               />
             </View>
 
-            {actions.submit.isError ? (
+            {press.isError ? (
               <View className="mt-2.5">
-                <FinancialErrorInline error={actions.submit.error as FinancialError} />
+                <FinancialErrorInline error={press.error as FinancialError} />
               </View>
             ) : null}
           </>
@@ -395,6 +397,11 @@ export default function GrantDetailScreen() {
                       {actions.withdraw.isPending ? 'Withdrawing…' : 'Withdraw application'}
                     </Text>
                   </Pressable>
+                ) : null}
+                {actions.withdraw.isError ? (
+                  <View className="mt-3">
+                    <FinancialErrorInline error={actions.withdraw.error as FinancialError} />
+                  </View>
                 ) : null}
               </CreatorCard>
             </CreatorSection>

@@ -23,6 +23,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import axios from 'axios';
+import type { Href } from 'expo-router';
 import type { ProblemDocument } from '@/types/financial';
 
 // ── The error codes B15 declares, verbatim ───────────────────────────────────
@@ -184,6 +185,11 @@ export interface FinancialErrorShape {
   isIndeterminate: boolean;
   /** Field-level messages from a 422, when the server sent them. */
   fieldErrors?: Record<string, string[]>;
+  /**
+   * Where the person goes to do something about it, as a button. Left out, a 403 offers Diaspora
+   * verification, which is what a payment needs. `null` offers nothing.
+   */
+  step?: { label: string; href: Href } | null;
 }
 
 export class FinancialError extends Error implements FinancialErrorShape {
@@ -195,6 +201,7 @@ export class FinancialError extends Error implements FinancialErrorShape {
   readonly isTerminal: boolean;
   readonly isIndeterminate: boolean;
   readonly fieldErrors?: Record<string, string[]>;
+  readonly step?: FinancialErrorShape['step'];
 
   constructor(shape: FinancialErrorShape) {
     super(shape.message);
@@ -207,6 +214,7 @@ export class FinancialError extends Error implements FinancialErrorShape {
     this.isTerminal = shape.isTerminal;
     this.isIndeterminate = shape.isIndeterminate;
     this.fieldErrors = shape.fieldErrors;
+    this.step = shape.step;
   }
 }
 

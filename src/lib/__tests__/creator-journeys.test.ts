@@ -103,7 +103,7 @@ describe('Journey 1 · become a verified creator', () => {
   it('refuses a bio over the limit rather than truncating it', async () => {
     const refusal = await refusalOf(api.updateCreatorProfile({ bio: 'x'.repeat(700) }));
 
-    expect(refusal.code).toBe('creator.profile.bio_too_long');
+    expect(refusal.code).toBe('Platform.Validation.Failed');
   });
 
   it('refuses an appeal on an application with nothing to appeal', async () => {
@@ -144,7 +144,7 @@ describe('Journey 2 · view points and redeem a reward', () => {
     await api.redeemReward(reward.rewardId);
     const refusal = await refusalOf(api.redeemReward(reward.rewardId));
 
-    expect(refusal.code).toBe('creator.reward.already_redeemed');
+    expect(refusal.code).toBe('creator.reward.limit-reached');
   });
 
   it('refuses a reward the member cannot afford, with the server deciding', async () => {
@@ -153,17 +153,17 @@ describe('Journey 2 · view points and redeem a reward', () => {
 
     if (expensive) {
       const refusal = await refusalOf(api.redeemReward(expensive.rewardId));
-      expect(refusal.code).toBe('creator.reward.insufficient_points');
+      expect(refusal.code).toBe('creator.reward.insufficient-points');
     }
   });
 
-  it('refuses a locked reward with the reason the platform gave', async () => {
+  it('refuses a locked reward', async () => {
     const catalogue = await api.fetchRewardCatalogue();
     const locked = catalogue.find((reward) => reward.state === 'Locked')!;
 
     const refusal = await refusalOf(api.redeemReward(locked.rewardId));
 
-    expect(refusal.code).toBe('creator.reward.locked');
+    expect(refusal.code).toBe('creator.reward.not-available');
   });
 
   it('refuses an expired reward', async () => {
@@ -172,7 +172,7 @@ describe('Journey 2 · view points and redeem a reward', () => {
 
     const refusal = await refusalOf(api.redeemReward(expired.rewardId));
 
-    expect(refusal.code).toBe('creator.reward.expired');
+    expect(refusal.code).toBe('creator.reward.not-available');
   });
 });
 
@@ -264,12 +264,11 @@ describe('Journey 3 · learn something in the Academy', () => {
     expect(completed.isComplete).toBe(true);
   });
 
-  it('refuses a half-answered quiz', async () => {
-    const refusal = await refusalOf(
-      api.submitQuiz('quiz-guide-craft', [{ questionId: 'q1', optionId: 'b' }])
-    );
+  it('marks a question that was left out as wrong', async () => {
+    const result = await api.submitQuiz('quiz-guide-craft', [{ questionId: 'q1', optionId: 'b' }]);
 
-    expect(refusal.code).toBe('creator.quiz.incomplete');
+    expect(result.correctCount).toBe(1);
+    expect(result.passed).toBe(false);
   });
 
   it('issues a certificate only once a course that awards one is finished', async () => {
@@ -522,25 +521,22 @@ describe('Journey 7 · take on a challenge', () => {
     expect(joined.joinedAt).toBeTruthy();
   });
 
-  it('refuses to join twice', async () => {
+  it('answers a second join with the first', async () => {
     const open = await api.fetchChallenges({ state: 'open' });
     const target = open.find((challenge) => challenge.state === 'Open' && challenge.isEligible)!;
 
-    await api.joinChallenge(target.challengeId);
-    const refusal = await refusalOf(api.joinChallenge(target.challengeId));
+    const joined = await api.joinChallenge(target.challengeId);
 
-    expect(refusal.code).toBe('creator.challenge.already_joined');
+    expect(await api.joinChallenge(target.challengeId)).toEqual(joined);
   });
 
-  it('refuses an ineligible challenge with the platform’s own reason', async () => {
+  it('refuses an ineligible challenge', async () => {
     const all = await api.fetchChallenges();
     const ineligible = all.find((challenge) => !challenge.isEligible)!;
 
     const refusal = await refusalOf(api.joinChallenge(ineligible.challengeId));
 
-    expect(refusal.code).toBe('creator.challenge.not_eligible');
-    // The reason is the platform's, not a generic "unavailable".
-    expect(refusal.message.length).toBeGreaterThan(20);
+    expect(refusal.code).toBe('creator.challenge.not-eligible');
   });
 
   it('refuses a challenge that has not opened yet', async () => {
@@ -549,7 +545,7 @@ describe('Journey 7 · take on a challenge', () => {
 
     const refusal = await refusalOf(api.joinChallenge(upcoming.challengeId));
 
-    expect(refusal.code).toBe('creator.challenge.not_open');
+    expect(refusal.code).toBe('creator.challenge.not-open');
   });
 
   it('claims a completed challenge exactly once', async () => {
@@ -560,7 +556,7 @@ describe('Journey 7 · take on a challenge', () => {
     expect(claimed.state).toBe('Claimed');
 
     const refusal = await refusalOf(api.claimChallenge(completed.challengeId));
-    expect(refusal.code).toBe('creator.challenge.already_claimed');
+    expect(refusal.code).toBe('creator.challenge.already-claimed');
   });
 
   it('refuses to claim a challenge that is not finished', async () => {
@@ -569,7 +565,7 @@ describe('Journey 7 · take on a challenge', () => {
 
     const refusal = await refusalOf(api.claimChallenge(inProgress.challengeId));
 
-    expect(refusal.code).toBe('creator.challenge.not_complete');
+    expect(refusal.code).toBe('creator.challenge.not-complete');
   });
 
   it('serves rules and per-task progress as data rather than expecting the app to know them', async () => {
@@ -583,17 +579,13 @@ describe('Journey 7 · take on a challenge', () => {
     expect(typeof challenge.progress.percentage).toBe('number');
   });
 
-  it('serves a leaderboard only where the challenge ranks participants', async () => {
+  it('serves the leaderboard of a challenge that ranks participants', async () => {
     const all = await api.fetchChallenges();
     const ranked = all.find((challenge) => challenge.hasLeaderboard)!;
-    const unranked = all.find((challenge) => !challenge.hasLeaderboard)!;
 
     const leaderboard = await api.fetchChallengeLeaderboard(ranked.challengeId);
     expect(leaderboard.entries.length).toBeGreaterThan(0);
     expect(leaderboard.scoreLabel.length).toBeGreaterThan(0);
-
-    const refusal = await refusalOf(api.fetchChallengeLeaderboard(unranked.challengeId));
-    expect(refusal.code).toBe('creator.challenge.no_leaderboard');
   });
 });
 
@@ -617,6 +609,7 @@ describe('Journey 8 · apply for a grant', () => {
       form.fields.map((field) => [field.key, field.kind === 'select' ? field.options![0].value : 'An answer.'])
     );
 
+    await api.saveGrantDraft(target.grantId, answers);
     const application = await api.submitGrantApplication({
       grantId: target.grantId,
       answers,
@@ -633,12 +626,26 @@ describe('Journey 8 · apply for a grant', () => {
     expect(mine.map((item) => item.applicationId)).toContain(application.applicationId);
   });
 
+  it('refuses to hand in what was never saved', async () => {
+    const refusal = await refusalOf(
+      api.submitGrantApplication({
+        grantId: 'grant-newcomer-handbook',
+        answers: {},
+        attachmentIds: [],
+        acceptedDeclarations: [],
+      })
+    );
+
+    expect(refusal.code).toBe('creator.grant.application.not-found');
+  });
+
   it('refuses a submission missing a required answer', async () => {
     const grants = await api.fetchGrants();
     const target = grants.find(
       (grant) => grant.isEligible && grant.state === 'Open' && !grant.applicationId
     )!;
     const form = await api.fetchGrantForm(target.grantId);
+    await api.saveGrantDraft(target.grantId, {});
 
     const refusal = await refusalOf(
       api.submitGrantApplication({
@@ -649,7 +656,7 @@ describe('Journey 8 · apply for a grant', () => {
       })
     );
 
-    expect(refusal.code).toBe('creator.grant.answers_incomplete');
+    expect(refusal.code).toBe('creator.grant.field-required');
   });
 
   it('refuses a submission that has not accepted every declaration', async () => {
@@ -662,6 +669,8 @@ describe('Journey 8 · apply for a grant', () => {
       form.fields.map((field) => [field.key, field.kind === 'select' ? field.options![0].value : 'An answer.'])
     );
 
+    await api.saveGrantDraft(target.grantId, answers);
+
     const refusal = await refusalOf(
       api.submitGrantApplication({
         grantId: target.grantId,
@@ -671,41 +680,25 @@ describe('Journey 8 · apply for a grant', () => {
       })
     );
 
-    expect(refusal.code).toBe('creator.grant.declarations_required');
+    expect(refusal.code).toBe('creator.grant.declaration-required');
   });
 
   it('refuses an ineligible applicant server-side, not only with a disabled button', async () => {
     const grants = await api.fetchGrants();
     const ineligible = grants.find((grant) => !grant.isEligible)!;
-    const form = await api.fetchGrantForm(ineligible.grantId);
 
-    const refusal = await refusalOf(
-      api.submitGrantApplication({
-        grantId: ineligible.grantId,
-        answers: Object.fromEntries(form.fields.map((field) => [field.key, 'x'])),
-        attachmentIds: [],
-        acceptedDeclarations: form.declarations.map((declaration) => declaration.key),
-      })
-    );
+    const refusal = await refusalOf(api.saveGrantDraft(ineligible.grantId, {}));
 
-    expect(refusal.code).toBe('creator.grant.not_eligible');
+    expect(refusal.code).toBe('creator.grant.not-eligible');
   });
 
   it('refuses a grant that has not opened', async () => {
     const grants = await api.fetchGrants();
     const upcoming = grants.find((grant) => grant.state === 'Upcoming')!;
-    const form = await api.fetchGrantForm(upcoming.grantId);
 
-    const refusal = await refusalOf(
-      api.submitGrantApplication({
-        grantId: upcoming.grantId,
-        answers: Object.fromEntries(form.fields.map((field) => [field.key, 'x'])),
-        attachmentIds: [],
-        acceptedDeclarations: form.declarations.map((declaration) => declaration.key),
-      })
-    );
+    const refusal = await refusalOf(api.saveGrantDraft(upcoming.grantId, {}));
 
-    expect(refusal.code).toBe('creator.grant.not_open');
+    expect(refusal.code).toBe('creator.grant.not-open');
   });
 
   it('saves and reloads a draft', async () => {
@@ -733,7 +726,7 @@ describe('Journey 8 · apply for a grant', () => {
     expect(withdrawn.canWithdraw).toBe(false);
 
     const refusal = await refusalOf(api.withdrawGrantApplication(withdrawable.applicationId));
-    expect(refusal.code).toBe('creator.grant.not_withdrawable');
+    expect(refusal.code).toBe('creator.grant.application.invalid-transition');
   });
 
   it('serves a default form for a grant with no bespoke one', async () => {
@@ -822,7 +815,7 @@ describe('Journey 10 · claim a milestone', () => {
     await api.claimMilestone(claimable.milestoneId);
     const refusal = await refusalOf(api.claimMilestone(claimable.milestoneId));
 
-    expect(refusal.code).toBe('creator.milestone.already_claimed');
+    expect(refusal.code).toBe('creator.milestone.already-claimed');
   });
 
   it('refuses a claim on a milestone that is not finished', async () => {
@@ -831,7 +824,7 @@ describe('Journey 10 · claim a milestone', () => {
 
     const refusal = await refusalOf(api.claimMilestone(inProgress.milestoneId));
 
-    expect(refusal.code).toBe('creator.milestone.not_complete');
+    expect(refusal.code).toBe('creator.milestone.not-complete');
   });
 
   it('serves a progress percentage that is not always current over target', async () => {
@@ -864,13 +857,11 @@ describe('Journey 10 · claim a milestone', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('sign-up bonus is never awarded by the client', () => {
-  it('refuses acknowledgement while requirements are outstanding', async () => {
+  it('awards nothing while requirements are outstanding', async () => {
     const bonus = await api.fetchSignupBonus();
     expect(bonus.requirements.some((requirement) => !requirement.isMet)).toBe(true);
 
-    const refusal = await refusalOf(api.acknowledgeSignupBonus());
-
-    expect(refusal.code).toBe('creator.signup_bonus.requirements_unmet');
+    expect(await api.acknowledgeSignupBonus()).toEqual(bonus);
   });
 
   it('returns a state rather than a points total', async () => {

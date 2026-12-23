@@ -179,12 +179,6 @@ export default function CreatorRewardsScreen() {
           />
         ) : null}
 
-        {redeem.isError ? (
-          <View className="mt-4">
-            <FinancialErrorInline error={redeem.error as FinancialError} />
-          </View>
-        ) : null}
-
         {/* ── Tabs ─────────────────────────────────────────────────────── */}
         <SegmentedControl
           segments={[
@@ -220,15 +214,22 @@ export default function CreatorRewardsScreen() {
             }}
           >
             {catalogue.rewards.map((reward) => (
-              <RewardCard
-                key={reward.rewardId}
-                reward={reward}
-                availablePoints={available}
-                canRedeem={claimRefusal.allowed}
-                redeemBlockedReason={claimRefusal.allowed ? undefined : claimRefusal.message}
-                isRedeeming={redeemingId === reward.rewardId}
-                onRedeem={onRedeem}
-              />
+              <React.Fragment key={reward.rewardId}>
+                <RewardCard
+                  reward={reward}
+                  availablePoints={available}
+                  canRedeem={claimRefusal.allowed}
+                  redeemBlockedReason={claimRefusal.allowed ? undefined : claimRefusal.message}
+                  isRedeeming={redeemingId === reward.rewardId}
+                  onRedeem={onRedeem}
+                />
+                {/* Under its own reward. Above the tabs it was out of sight of the ones further down. */}
+                {redeem.isError && redeem.variables === reward.rewardId ? (
+                  <View className="mb-3">
+                    <FinancialErrorInline error={redeem.error as FinancialError} />
+                  </View>
+                ) : null}
+              </React.Fragment>
             ))}
           </ListState>
         ) : null}

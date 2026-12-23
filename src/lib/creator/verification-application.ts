@@ -83,9 +83,8 @@ export async function applyForCreatorVerification(
  * What to say about an application that did not go, or may not have. Nothing when it went, nor once
  * the page shows it somewhere else (`now`): the page then says where it is by itself.
  *
- * In this page's own words. `FinancialErrorInline` calls every 409 "already handled", and the
- * refusals here are 409s. It answers a 403 with payments, and a lost answer with a check that
- * nobody makes.
+ * In this page's own words, and not in those of `refusals.ts`: by the time they are read, the page
+ * has asked the server again and shows where the application is now.
  */
 export function describeUnsent(
   outcome: ApplicationOutcome,

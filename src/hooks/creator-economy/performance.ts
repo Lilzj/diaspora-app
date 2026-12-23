@@ -7,6 +7,7 @@ import { fetchCreatorContentPerformance, fetchCreatorSummary } from '@/lib/api/a
 import { resolveRange } from '@/lib/analytics/time-range';
 import type { AnalyticsRangePreset } from '@/types/analytics';
 import * as certifiedApi from '@/lib/creator/certified-client';
+import { toCreatorError } from '@/lib/creator/refusals';
 import { creatorGapKeys } from '@/lib/api/creator-gap-api';
 import { areCreatorGapsEnabled } from '@/config/creator-gaps';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
@@ -82,7 +83,7 @@ export function useCreatorAnalytics(range: AnalyticsRange) {
         // Only fall back where the development arm is actually on. In a release
         // build this rethrows, because a screen that silently degrades to
         // simulated figures is the defect this hook used to have.
-        if (!enabled) throw cause;
+        if (!enabled) throw toCreatorError(cause, 'read');
         const simulated = await gapApi.fetchCreatorAnalytics(range);
         return { ...simulated, __unavailable: [] as string[], __simulated: true };
       }
@@ -149,7 +150,7 @@ export function useContentPerformance(range: AnalyticsRange, contentType?: strin
         // development arm is actually on, and rethrow in a release build. A
         // screen that silently degrades to simulated figures is the defect this
         // hook had.
-        if (!enabled) throw cause;
+        if (!enabled) throw toCreatorError(cause, 'read');
         return gapApi.fetchContentPerformance(params);
       }
     },

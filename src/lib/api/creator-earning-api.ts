@@ -67,7 +67,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';
-import { toFinancialError } from '../transport/financial-errors';
+import { toCreatorError } from '../creator/refusals';
 import type { Money } from '@/types/financial';
 import type {
   CreatorEarning,
@@ -87,7 +87,7 @@ async function read<T>(path: string, params?: object, signal?: AbortSignal): Pro
     const response = await apiClient.get<Envelope<T>>(`${ROOT}${path}`, { params, signal });
     return response.data.data;
   } catch (cause) {
-    throw toFinancialError(cause, 'read');
+    throw toCreatorError(cause, 'read');
   }
 }
 

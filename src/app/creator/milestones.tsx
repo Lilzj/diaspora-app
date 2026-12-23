@@ -136,12 +136,6 @@ export default function CreatorMilestonesScreen() {
       }
     >
       <Gutter className="pt-5">
-        {claim.isError ? (
-          <View className="mb-4">
-            <FinancialErrorInline error={claim.error as FinancialError} />
-          </View>
-        ) : null}
-
         {claimable.length > 0 ? (
           <Notice
             tone="success"
@@ -171,14 +165,20 @@ export default function CreatorMilestonesScreen() {
         >
           <CreatorSection title={category === 'all' ? 'All milestones' : readableKey(category)}>
             {visible.map((milestone) => (
-              <MilestoneCard
-                key={milestone.milestoneId}
-                milestone={milestone}
-                onClaim={handleClaim}
-                isClaiming={claimingId === milestone.milestoneId}
-                canClaim={claimRefusal.allowed}
-                claimBlockedReason={claimRefusal.allowed ? undefined : claimRefusal.message}
-              />
+              <React.Fragment key={milestone.milestoneId}>
+                <MilestoneCard
+                  milestone={milestone}
+                  onClaim={handleClaim}
+                  isClaiming={claimingId === milestone.milestoneId}
+                  canClaim={claimRefusal.allowed}
+                  claimBlockedReason={claimRefusal.allowed ? undefined : claimRefusal.message}
+                />
+                {claim.isError && claim.variables === milestone.milestoneId ? (
+                  <View className="mb-3">
+                    <FinancialErrorInline error={claim.error as FinancialError} />
+                  </View>
+                ) : null}
+              </React.Fragment>
             ))}
           </CreatorSection>
         </ListState>
