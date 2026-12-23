@@ -21,11 +21,11 @@
 //     * Quiz options carry no answer key. The grader lives in the handler.
 //     * Money is `Money` with `minorUnits`; points are bare numbers. They are
 //       never interchangeable, here or anywhere.
-//     * The unhappy states are populated, not just the happy ones: a rejected
-//       verification with a reason, a grant asking for more information, a
-//       reversed earning, a referral that signed up and did not qualify, a
-//       fraud-blocked signup bonus. A flow only tested against success is a
-//       flow that has never been tested.
+//     * The unhappy states are populated, not just the happy ones: a grant
+//       asking for more information, a reversed earning, a referral that signed
+//       up and did not qualify, a fraud-blocked signup bonus. A flow only
+//       tested against success is a flow that has never been tested.
+//       Verification has every one of its states, in `creator-verification.ts`.
 //
 //   See `frontend-phase-7-creator-economy-backend-gap-register.md`.
 //
@@ -50,7 +50,6 @@ import type {
   CreatorReferralProgramme,
   CreatorReward,
   CreatorRevenueSummary,
-  CreatorVerification,
   GrantApplication,
   GrantApplicationForm,
   PublicCreator,
@@ -75,7 +74,7 @@ export function isoHoursAgo(hours: number): string {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// PROFILE · REPUTATION · VERIFICATION
+// PROFILE · REPUTATION
 // ═════════════════════════════════════════════════════════════════════════════
 
 export const MOCK_CREATOR_BADGES: CreatorBadge[] = [
@@ -216,96 +215,6 @@ export const MOCK_CREATOR_PROFILE: CreatorProfile = {
   },
   joinedAt: isoDaysAgo(410),
   updatedAt: isoHoursAgo(6),
-};
-
-export const MOCK_CREATOR_VERIFICATION: CreatorVerification = {
-  applicationId: 'creator-verification-1',
-  state: 'Approved',
-  requirements: [
-    {
-      key: 'identity_verified',
-      label: 'Verify your identity',
-      description: 'Diaspora needs to know who you are before verifying you as a creator.',
-      isMet: true,
-      // Routes into the real Trust flow. Never simulated. §8.
-      actionRoute: '/verification/identity',
-      actionLabel: 'Verify identity',
-    },
-    {
-      key: 'country_verified',
-      label: 'Verify your country of residence',
-      isMet: true,
-      actionRoute: '/verification/country',
-      actionLabel: 'Verify country',
-    },
-    {
-      key: 'guides_published',
-      label: 'Publish at least 5 guides',
-      isMet: true,
-      current: 11,
-      target: 5,
-    },
-    {
-      key: 'guidelines_acknowledged',
-      label: 'Read and accept the creator guidelines',
-      isMet: true,
-      actionRoute: '/profile/community-guidelines',
-      actionLabel: 'Read them',
-    },
-  ],
-  evidence: [
-    {
-      evidenceId: 'evidence-1',
-      kind: 'PortfolioLink',
-      label: 'Community guide portfolio',
-      status: 'Accepted',
-      uploadedAt: isoDaysAgo(92),
-    },
-  ],
-  submittedAt: isoDaysAgo(92),
-  reviewStartedAt: isoDaysAgo(90),
-  decidedAt: isoDaysAgo(84),
-  expiresAt: isoDaysAhead(281),
-  decisionReason: null,
-  informationRequested: null,
-  canResubmit: false,
-  canAppeal: false,
-};
-
-/**
- * A second application in an unhappy state.
- *
- * Reachable in development by resetting the verification through the handler.
- * Its purpose is that the rejection, resubmission and appeal branches are
- * exercised at least once by somebody looking at the screen.
- */
-export const MOCK_CREATOR_VERIFICATION_REJECTED: CreatorVerification = {
-  applicationId: 'creator-verification-2',
-  state: 'MoreInformationRequired',
-  requirements: MOCK_CREATOR_VERIFICATION.requirements.map((requirement) =>
-    requirement.key === 'guidelines_acknowledged' ? { ...requirement, isMet: false } : requirement
-  ),
-  evidence: [
-    {
-      evidenceId: 'evidence-2',
-      kind: 'PortfolioLink',
-      label: 'Community guide portfolio',
-      status: 'Rejected',
-      rejectionReason: 'The link was not reachable when we checked it.',
-      uploadedAt: isoDaysAgo(9),
-    },
-  ],
-  submittedAt: isoDaysAgo(9),
-  reviewStartedAt: isoDaysAgo(7),
-  decidedAt: null,
-  decisionReason: null,
-  informationRequested: [
-    'A working link to at least three guides you have written.',
-    'Confirm which country you are writing about most often.',
-  ],
-  canResubmit: true,
-  canAppeal: false,
-  respondByAt: isoDaysAhead(5),
 };
 
 // ═════════════════════════════════════════════════════════════════════════════

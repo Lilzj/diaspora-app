@@ -33,6 +33,7 @@ import type {
   CreatorMilestoneState,
   CreatorProgress,
   CreatorStatus,
+  CreatorVerification,
   CreatorVerificationState,
   GrantApplicationState,
   SignupBonusState,
@@ -206,7 +207,7 @@ export function presentVerificationState(state: CreatorVerificationState): Statu
         label: 'Expired',
         tone: 'warning',
         icon: 'time-outline',
-        description: 'Your creator verification has lapsed and needs renewing.',
+        description: 'Your creator verification has ended. You can apply again.',
       };
     case 'Suspended':
       return {
@@ -230,6 +231,31 @@ export function presentVerificationState(state: CreatorVerificationState): Statu
         description: humanise(state),
       };
   }
+}
+
+/** The states in which `decisionReason` is about where the application is now. */
+const DECIDED: readonly string[] = ['Approved', 'Rejected', 'AppealPending', 'Suspended'];
+
+/**
+ * What an application says about the round it is in.
+ *
+ * The server keeps one application for each creator and leaves on it whatever the last round put
+ * there: when it was sent, when a review began, the decision and its words. One that is opened again
+ * after its approval ended still has all of them, and so does one that is sent again. Drawn as they
+ * come, a draft says it was submitted a year ago, and praise for the last one is shown as a refusal.
+ */
+export function verificationRound({ state, ...held }: CreatorVerification) {
+  const sentAt = Date.parse(held.submittedAt ?? '');
+  // A draft has not been sent, so every date on it is from an earlier round.
+  const thisRound = (at?: string | null) => (state === 'Draft' || !at || Date.parse(at) < sentAt ? null : at);
+
+  return {
+    submittedAt: thisRound(held.submittedAt),
+    reviewStartedAt: thisRound(held.reviewStartedAt),
+    decidedAt: thisRound(held.decidedAt),
+    decisionReason: DECIDED.includes(state) ? held.decisionReason : null,
+    informationRequested: (state === 'MoreInformationRequired' && held.informationRequested) || [],
+  };
 }
 
 export function presentMilestoneState(state: CreatorMilestoneState): StatusPresentation {
