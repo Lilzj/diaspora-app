@@ -286,6 +286,9 @@ export default function DiasporaVerificationWizard() {
         ],
       });
     } catch (cause) {
+      // The reason comes from the refusal itself, not from the hook's `error`. That one changes on the
+      // next render, which is too late for this function: the first refusal showed a general sentence,
+      // and a second one the reason of the first (until 23 Dec 2026).
       setIsSubmitting(false);
       showToast({ type: 'error', title: 'Submission failed', message: trustErrorMessage(cause) });
     }
