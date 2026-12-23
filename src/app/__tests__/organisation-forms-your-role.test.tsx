@@ -212,6 +212,9 @@ const press = (name: string) => fireEvent.press(screen.getByRole('button', { nam
 
 const sent = ({ to }: Form) => mock.history.post.filter(({ url }) => url === to).map(({ data }) => JSON.parse(data));
 
+/** Nothing is being sent. This is known as soon as a button is pressed, and what `sent` gives is not. */
+const isNotSent = (queries: QueryClient) => expect(queries.isMutating()).toBe(0);
+
 /** Fills the form in, saves it, and says which organisation it was sent for. */
 async function sentFor(form: Form): Promise<string | undefined> {
   form.fill();
@@ -279,7 +282,7 @@ describe.each(ALL)('$form', (form) => {
     expect(screen.getByText(CHOOSE_AGAIN)).toBeTruthy();
     form.fill();
     press(form.save);
-    expect(sent(form)).toEqual([]);
+    isNotSent(queries);
 
     fireEvent.press(screen.getByText('Owner here'));
     expect(screen.queryByText(CHOOSE_AGAIN)).toBeNull();
@@ -418,13 +421,14 @@ describe('a series opened for an organisation, from its Events tab', () => {
   ])('is not sent for it by somebody $who, nor for them unasked', async ({ organisations }) => {
     openedFor('Moderator');
     lists(...organisations);
-    await settled(open(Screen));
+    const queries = open(Screen);
+    await settled(queries);
 
     expect(chosenIn(chips)).toEqual([]);
     expect(screen.getByText(CHOOSE_AGAIN)).toBeTruthy();
     SERIES.fill();
     press(save);
-    expect(sent(SERIES)).toEqual([]);
+    isNotSent(queries);
 
     fireEvent.press(screen.getByText('Me'));
     press(save);
@@ -436,7 +440,7 @@ describe('a series opened for an organisation, from its Events tab', () => {
     openedFor('Organizer');
     let answer: (reply: [number, unknown]) => void = () => undefined;
     mock.onGet(MY_ORGANISATIONS).reply(() => new Promise((resolve) => (answer = resolve)));
-    open(Screen);
+    const queries = open(Screen);
 
     expect(await screen.findByLabelText('Loading your organisations')).toBeTruthy();
     expect(chosenIn(chips)).toEqual([]);
@@ -444,7 +448,7 @@ describe('a series opened for an organisation, from its Events tab', () => {
     SERIES.fill();
     press(save);
     expect(screen.getByText(NEEDED)).toBeTruthy();
-    expect(sent(SERIES)).toEqual([]);
+    isNotSent(queries);
 
     await act(async () => answer([200, { data: [here('Organizer')] }]));
     await waitFor(() => expect(chosenIn(chips)).toEqual(['Organizer here']));
@@ -456,7 +460,7 @@ describe('a series opened for an organisation, from its Events tab', () => {
   it('says it could not check, and is for that organisation once it can', async () => {
     openedFor('Organizer');
     mock.onGet(MY_ORGANISATIONS).networkError();
-    open(Screen);
+    const queries = open(Screen);
 
     expect(await screen.findByText(COULD_NOT_CHECK)).toBeTruthy();
     // Nobody said no, so nothing says that they may not.
@@ -465,7 +469,7 @@ describe('a series opened for an organisation, from its Events tab', () => {
     SERIES.fill();
     press(save);
     expect(screen.getByText(NEEDED)).toBeTruthy();
-    expect(sent(SERIES)).toEqual([]);
+    isNotSent(queries);
 
     lists(here('Organizer'));
     press('Try again');
