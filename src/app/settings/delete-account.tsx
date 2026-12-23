@@ -28,6 +28,7 @@ import { countNoun } from '@/lib/domain/value-words';
 
 /** What the second field still needs, as "Still needed:" names it. */
 const CONFIRMATION_NEEDED = `the word ${DELETION_CONFIRMATION}`;
+const PREVIEW_NOT_READ = 'We could not work out what deleting your account would do. Nothing was changed.';
 
 /**
  * Delete account.
@@ -110,21 +111,17 @@ export default function DeleteAccountScreen() {
     }
   }, []);
 
-  const load = useCallback(async () => {
-    if (!(await readPreview())) {
-      setError('We could not work out what deleting your account would do. Nothing was changed.');
-    }
+  useEffect(() => {
+    void (async () => {
+      if (!(await readPreview())) setError(PREVIEW_NOT_READ);
+    })();
   }, [readPreview]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-
   // Without the preview there is no form, so this is the only way on.
-  const onTryAgain = useCallback(() => {
+  const onTryAgain = useCallback(async () => {
     setError(null);
-    void load();
-  }, [load]);
+    if (!(await readPreview())) setError(PREVIEW_NOT_READ);
+  }, [readPreview]);
 
   // A blocker settled elsewhere, or a check that could not be made just now ("Try again in a
   // few minutes"), is read again here rather than by leaving the screen and coming back.
@@ -377,7 +374,7 @@ export default function DeleteAccountScreen() {
             <Text accessibilityRole="alert" className="text-content-primary mb-3 leading-5">
               {error}
             </Text>
-            <Button label="Try again" onPress={onTryAgain} />
+            <Button label="Try again" onPress={() => void onTryAgain()} />
           </Card>
         )}
       </ScrollEndScrollView>
