@@ -13,13 +13,19 @@
 // the person arriving here is usually **not** the owner — they are the moderator
 // being asked. The same URL therefore has to answer two different questions:
 //
-//   The owner:  "who can I hand this to?"        → the member list, filtered to
-//                                                  those who could hold it.
+//   The owner:  "who can I hand this to?"        → those who help to run it.
+//               "what came of my offer?"         → who was asked, until when, and
+//                                                  whether they declined.
 //   The asked:  "do I want this?"                → the offer, and two answers.
 //
 // Both are rendered when both apply, because an owner can be mid-offer and also
 // have been offered a different community — the offers list is not scoped to
 // this community, and saying so is cheaper than filtering it and being wrong.
+//
+// ── One offer at a time ─────────────────────────────────────────────────────
+//
+// The server takes one open offer for each community. So while somebody is being
+// asked, the owner reads that and can take it back, and nobody else is listed.
 //
 // ── Accepting is not a tap that goes nowhere ────────────────────────────────
 //
@@ -43,16 +49,19 @@ import { ChoiceCard } from '@/components/ChoiceCard';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CommunityRoleBadge, CommunityUnavailablePanel, rolesForDisplay } from '@/components/community-directory';
-import { ListState } from '@/components/ListState';
+import { ListEmpty, ListState } from '@/components/ListState';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useNotification } from '@/providers/notification-provider';
+import { nameOrNeutral } from '@/lib/api/community-programme-api';
 import { canPerform } from '@/lib/community/access';
+import { capabilityCheck } from '@/lib/community/capability-check';
 import type { CommunityMember, CommunityOwnershipOffer } from '@/types/community-directory';
 import {
   useCommunity,
   useCommunityCapabilities,
   useCommunityMembers,
   useDecideCommunityOwnership,
+  useLatestCommunityOwnershipOffer,
   useMyCommunityOwnershipOffers,
   useOfferCommunityOwnership,
   useWithdrawCommunityOwnershipOffer,
@@ -85,19 +94,53 @@ function couldHoldIt(member: CommunityMember): boolean {
 /** Stable, so a list with no candidates to draw is the same empty list on every render. */
 const NO_CANDIDATES: CommunityMember[] = [];
 
+/**
+ * Everybody the community can be handed to. Asked for by role: the member list starts with whoever
+ * joined last, so its first page may well hold no moderator.
+ */
+function useCandidates(slug: string, isOwner: boolean) {
+  const administrators = useCommunityMembers(slug, isOwner, 'Administrator');
+  const moderators = useCommunityMembers(slug, isOwner, 'Moderator');
+  const lists = [administrators, moderators];
+
+  const people = useMemo(() => {
+    // Somebody who is both is in both lists.
+    const everybody = [...administrators.members, ...moderators.members];
+    return [...new Map(everybody.map((member) => [member.userId, member])).values()].filter(couldHoldIt);
+  }, [administrators.members, moderators.members]);
+
+  return {
+    people,
+    isLoading: lists.some((list) => list.isLoading),
+    isError: lists.some((list) => list.isError && list.members.length === 0),
+    hasMore: lists.some((list) => list.hasMore),
+    isFetchingMore: lists.some((list) => list.isFetchingMore),
+    loadMore: () => lists.forEach((list) => list.loadMore()),
+    refetch: () => lists.forEach((list) => void list.refetch()),
+  };
+}
+
+/** What came of the last offer, for an owner about to ask somebody else. */
+function lastAnswer(offer: CommunityOwnershipOffer): string {
+  const name = nameOrNeutral(offer.offeredToName);
+  if (offer.status === 'Expired') return `${name} did not answer by ${formatDate(offer.expiresAt)}.`;
+  return offer.answeredAt ? `${name} declined on ${formatDate(offer.answeredAt)}.` : `${name} declined.`;
+}
+
 export default function CommunityOwnershipScreen() {
   const gutter = useScreenGutter();
   const bottomInset = useBottomInset();
   const { tokens } = useTheme();
-  const { showAlert } = useNotification();
+  const { showAlert, showToast } = useNotification();
   const { slug } = useLocalSearchParams<{ slug: string }>();
 
   const community = useCommunity(slug);
   const capabilities = useCommunityCapabilities(community.data?.id);
   const mayHandOver = canPerform('transfer-ownership', capabilities.data);
 
-  const members = useCommunityMembers(slug, mayHandOver);
+  const candidates = useCandidates(slug, mayHandOver);
   const offers = useMyCommunityOwnershipOffers();
+  const last = useLatestCommunityOwnershipOffer(slug, mayHandOver);
   const offer = useOfferCommunityOwnership(slug);
   const withdrawOffer = useWithdrawCommunityOwnershipOffer(slug);
   const decide = useDecideCommunityOwnership();
@@ -105,7 +148,10 @@ export default function CommunityOwnershipScreen() {
   const [chosen, setChosen] = useState<CommunityMember | null>(null);
   const [message, setMessage] = useState('');
 
-  const candidates = useMemo(() => members.members.filter(couldHoldIt), [members.members]);
+  const waiting = last.offer?.status === 'Offered' ? last.offer : null;
+  const ended = waiting ? null : last.offer;
+  // Nobody is listed until it is known that nobody is being asked.
+  const isChoosing = mayHandOver && last.isRead && !waiting;
 
   // Offers waiting on *this* member's answer, whichever community they are for.
   const waitingOnMe = useMemo(
@@ -130,14 +176,10 @@ export default function CommunityOwnershipScreen() {
             offer.mutate(
               { userId: chosen.userId, message: message.trim() || undefined },
               {
-                onSuccess: (created) => {
+                onSuccess: () => {
                   setChosen(null);
                   setMessage('');
-                  showAlert({
-                    type: 'success',
-                    title: 'Offer sent',
-                    message: `${name} has been notified. The offer runs out on ${formatDate(created.expiresAt)} if they do not answer.`,
-                  });
+                  showToast({ type: 'success', title: 'Offer sent' });
                 },
                 onError: (error) =>
                   showAlert({
@@ -188,23 +230,22 @@ export default function CommunityOwnershipScreen() {
       ],
     });
 
-  const takeBack = () =>
+  const takeBack = (open: CommunityOwnershipOffer) =>
     showAlert({
       type: 'question',
-      title: 'Take back this offer?',
-      message: 'They will no longer be able to accept it.',
+      title: 'Take this offer back?',
+      message: `${nameOrNeutral(open.offeredToName)} can no longer accept it. Diaspora does not tell them.`,
       buttons: [
         { text: 'Leave it open', style: 'cancel' },
         {
           text: 'Take it back',
           onPress: () =>
             withdrawOffer.mutate(undefined, {
-              onSuccess: () =>
-                showAlert({ type: 'success', title: 'Taken back', message: 'The offer is closed.' }),
+              onSuccess: () => showToast({ type: 'success', title: 'Offer taken back' }),
               onError: (error) =>
                 showAlert({
                   type: 'error',
-                  title: 'That did not go through',
+                  title: 'Not taken back',
                   message: error instanceof Error ? error.message : 'Please try again.',
                 }),
             }),
@@ -243,11 +284,11 @@ export default function CommunityOwnershipScreen() {
 
   // The candidates as rows, once they have been read and there are some to offer.
   const candidateRows =
-    mayHandOver && !members.isLoading && !(members.isError && members.members.length === 0)
-      ? candidates
-      : NO_CANDIDATES;
+    isChoosing && !candidates.isLoading && !candidates.isError ? candidates.people : NO_CANDIDATES;
 
-  if (community.isLoading || capabilities.isLoading) {
+  const check = capabilityCheck(community, capabilities);
+
+  if (check === 'loading') {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
@@ -258,14 +299,34 @@ export default function CommunityOwnershipScreen() {
     );
   }
 
-  // Neither the owner nor anybody who has been asked: there is nothing here. An
-  // offers read that failed is not "nobody asked you" — it is said below.
+  // Neither the owner nor anybody who has been asked. Usually that is somebody who
+  // was, back from a notice whose offer has ended since. An offers read that failed
+  // is not "nobody asked you" — it is said below — and neither is a failed check of
+  // what the reader may do here.
   if (!mayHandOver && waitingOnMe.length === 0 && !offers.isLoading && !offers.isError) {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={{ backgroundColor: tokens.color.surface.background }} className="flex-1">
         <ScreenHeader onBack={() => backOr()} title="Hand this community over" />
         <Gutter>
-          <CommunityUnavailablePanel reason="forbidden" subject="handing this community over" />
+          {check === 'error' ? (
+            <CommunityUnavailablePanel
+              reason="error"
+              detail="We could not check whether you can hand this community over."
+              onAction={() => void (community.isError ? community.refetch() : capabilities.refetch())}
+            />
+          ) : check === 'not-found' ? (
+            <CommunityUnavailablePanel
+              reason="not-found"
+              subject="this community"
+              onAction={() => router.replace('/community')}
+            />
+          ) : (
+            <ListEmpty
+              icon="swap-horizontal-outline"
+              title="There is no offer for you here"
+              message="It may have run out, been taken back, or been answered already. Only the owner can hand a community over."
+            />
+          )}
         </Gutter>
       </SafeAreaView>
     );
@@ -290,8 +351,8 @@ export default function CommunityOwnershipScreen() {
                 is said where the offers would be, not at the foot of the screen, and
                 an empty list still draws nothing. */}
             <ListState
-              loading={offers.isLoading}
-              loadingLabel="Loading the offers waiting on you"
+              loading={offers.isLoading || last.isLoading}
+              loadingLabel="Loading the offers"
               error={
                 offers.isError && offers.offers.length === 0
                   ? {
@@ -367,36 +428,90 @@ export default function CommunityOwnershipScreen() {
             </ListState>
 
             {/* ── The owner's side ──────────────────────────────────────────── */}
-            {mayHandOver ? (
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-xs font-semibold leading-relaxed mb-3"
+            {mayHandOver && !last.isLoading ? (
+              <ListState
+                error={
+                  last.isRead
+                    ? null
+                    : {
+                        title: 'We could not check whether you have asked somebody already.',
+                        message: 'You can ask one person at a time.',
+                      }
+                }
+                onRetry={() => void last.refetch()}
               >
-                Choose a moderator or administrator to offer {community.data?.name ?? 'this community'}{' '}
-                to. They are notified, and they decide — nothing changes until
-                they accept. If they accept, you stay on as an administrator.
-              </Text>
+                {waiting ? (
+                  <Card testID="ownership-open-offer">
+                    <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold leading-relaxed">
+                      {nameOrNeutral(waiting.offeredToName)} has been asked to take this community over, and can
+                      answer until {formatDate(waiting.expiresAt)}. Nothing changes unless they accept.
+                    </Text>
+                    {waiting.message ? (
+                      <Text
+                        style={{ color: tokens.color.text.secondary }}
+                        className="text-xs font-semibold leading-relaxed mt-2"
+                      >
+                        “{waiting.message}”
+                      </Text>
+                    ) : null}
+                    <Button
+                      label="Take the offer back"
+                      variant="outline"
+                      size="sm"
+                      isLoading={withdrawOffer.isPending}
+                      onPress={() => takeBack(waiting)}
+                      className="mt-3"
+                    />
+                  </Card>
+                ) : (
+                  <>
+                    {ended ? (
+                      <Card testID="ownership-last-offer" className="mb-4">
+                        <Text style={{ color: tokens.color.text.primary }} className="text-sm font-semibold">
+                          {lastAnswer(ended)}
+                        </Text>
+                        {ended.declineReason ? (
+                          <Text
+                            style={{ color: tokens.color.text.secondary }}
+                            className="text-xs font-semibold leading-relaxed mt-1"
+                          >
+                            “{ended.declineReason}”
+                          </Text>
+                        ) : null}
+                      </Card>
+                    ) : null}
+                    <Text
+                      style={{ color: tokens.color.text.secondary }}
+                      className="text-xs font-semibold leading-relaxed mb-3"
+                    >
+                      Choose a moderator or administrator to offer {community.data?.name ?? 'this community'}{' '}
+                      to. They are notified, and they decide — nothing changes until
+                      they accept. If they accept, you stay on as an administrator.
+                    </Text>
+                  </>
+                )}
+              </ListState>
             ) : null}
           </>
         }
         ListEmptyComponent={
-          mayHandOver ? (
+          isChoosing ? (
             // Through the shared list state (FARCH-007, 27 Nov 2026). A failed
             // read keeps the community panel, which now offers "Try again".
             <ListState
-              loading={members.isLoading}
+              loading={candidates.isLoading}
               loadingLabel="Loading the members"
               error={
-                members.isError && members.members.length === 0 ? (
+                candidates.isError ? (
                   <CommunityUnavailablePanel
                     reason="error"
                     subject="the members"
                     compact
-                    onAction={() => void members.refetch()}
+                    onAction={candidates.refetch}
                   />
                 ) : null
               }
-              isEmpty={candidates.length === 0}
+              isEmpty={candidates.people.length === 0}
               empty={{
                 icon: 'people-outline',
                 title: 'There is nobody here who could take it on yet.',
@@ -413,13 +528,13 @@ export default function CommunityOwnershipScreen() {
         ListFooterComponent={
           candidateRows.length > 0 ? (
             <>
-              {members.hasMore ? (
+              {candidates.hasMore ? (
                 <Button
                   label="Show more members"
                   variant="ghost"
                   size="sm"
-                  isLoading={members.isFetchingMore}
-                  onPress={members.loadMore}
+                  isLoading={candidates.isFetchingMore}
+                  onPress={candidates.loadMore}
                 />
               ) : null}
 
@@ -453,19 +568,6 @@ export default function CommunityOwnershipScreen() {
                   />
                 </View>
               ) : null}
-
-              <TouchableOpacity
-                accessible
-                accessibilityRole="button"
-                accessibilityLabel="Take back an offer that is already open"
-                disabled={withdrawOffer.isPending}
-                onPress={takeBack}
-                className="items-center py-4 mt-1"
-              >
-                <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-bold">
-                  Take back an offer I already made
-                </Text>
-              </TouchableOpacity>
             </>
           ) : null
         }

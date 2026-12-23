@@ -35,7 +35,6 @@ import {
   useCommunity,
   useCommunityCapabilities,
   useCommunityContext,
-  useCommunityDeletionRequest,
   useCommunityNotices,
   useCommunityRoleHolders,
   useCommunityStatistics,
@@ -52,6 +51,7 @@ import {
   CommunityEventsSection,
   CommunityMetricFigure,
   CommunityNoticeCard,
+  CommunityNoticesForYou,
   CommunityOfflineBanner,
   CommunityRoleHolderCard,
   CommunityUnavailablePanel,
@@ -100,14 +100,6 @@ export default function CommunityProfileScreen() {
   const notices = useCommunityNotices(community.data?.id);
   const moderators = useCommunityRoleHolders(community.data?.id, 'Moderator');
   const ambassadors = useCommunityRoleHolders(community.data?.id, 'Ambassador');
-
-  // Only the owner is told, and only the owner is asked. Nobody else sees a
-  // banner: a community told it might close closes early by itself, because
-  // people leave. That is the whole reason for the thirty-day wait.
-  const closure = useCommunityDeletionRequest(
-    slug,
-    canPerform('request-deletion', capabilities.data)
-  );
 
   const membershipAction = useMembershipAction();
   const setPrimary = useSetPrimaryCommunity();
@@ -205,25 +197,7 @@ export default function CommunityProfileScreen() {
           </Gutter>
         ) : null}
 
-        {closure.request &&
-        (closure.request.status === 'AwaitingReview' || closure.request.status === 'Approved') ? (
-          // A message about this community to its owner, with the way to its request: a notice, not a menu row.
-          <Gutter className="mb-3">
-            <Notice
-              tone={closure.request.status === 'Approved' ? 'warning' : 'info'}
-              icon="time-outline"
-              title={
-                closure.request.status === 'Approved'
-                  ? 'This community is due to close'
-                  : 'Diaspora is reviewing your request to close this'
-              }
-              testID="community-closure-banner"
-              actions={[{ label: 'Open the request', onPress: () => router.push(`/community/${slug}/close` as never) }]}
-            >
-              Only you can see this. Everything here carries on as normal until then.
-            </Notice>
-          </Gutter>
-        ) : null}
+        <CommunityNoticesForYou communityId={record.id} slug={slug} capabilities={capabilities.data} />
 
         {/* Identity */}
         <Gutter>
