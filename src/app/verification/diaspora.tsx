@@ -14,7 +14,12 @@ import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import type { VerificationStatus, WireVerificationDocumentType } from '@/types/trust';
-import { mediaDocumentReference, SUPPORTING_NOTES_MAX_LENGTH } from '@/lib/api/trust-api';
+import {
+  isVerificationGranted,
+  isVerificationInFlight,
+  mediaDocumentReference,
+  SUPPORTING_NOTES_MAX_LENGTH,
+} from '@/lib/api/trust-api';
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
 import { formatDocumentType } from '@/utils/format';
@@ -24,6 +29,7 @@ import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
+import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
 import { SentVerificationCheck } from '@/components/verification/SentVerificationCheck';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
@@ -353,7 +359,8 @@ export default function DiasporaVerificationWizard() {
     }
   };
 
-  if (existing && SETTLED_OR_WAITING.has(existing.status)) {
+  // Any other answer is a reason to submit again, so the form is shown.
+  if (existing && (isVerificationInFlight(existing.status) || isVerificationGranted(existing.status))) {
     return <ExistingSubmission status={existing.status} submittedAt={existing.submittedAt} />;
   }
 
@@ -405,6 +412,7 @@ export default function DiasporaVerificationWizard() {
         {/* STEP 0: DOCUMENT TYPE SELECTOR */}
         {step === 0 && (
           <View className="pb-8">
+            <ApprovedInPartNotice check={existing} />
             <Text className="text-xs font-semibold text-content-muted leading-relaxed mb-6">
               Diaspora is a private community for people living outside their nationality. Select your official document to prove eligibility.
             </Text>
@@ -722,24 +730,8 @@ export default function DiasporaVerificationWizard() {
 
 const styles = StyleSheet.create({});
 
-/**
- * Statuses where a fresh submission would be wrong: one is with a reviewer, or
- * already decided in the member's favour. Everything else — rejected, more
- * information asked for, expired, revoked — is a reason to submit again, so the
- * form is shown.
- */
-const SETTLED_OR_WAITING: ReadonlySet<VerificationStatus> = new Set([
-  'Submitted',
-  'Pending',
-  'UnderReview',
-  'UnderInvestigation',
-  'Appealed',
-  'Approved',
-  'PartiallyApproved',
-]);
-
 function ExistingSubmission({ status, submittedAt }: { status: VerificationStatus; submittedAt: string }) {
-  const approved = status === 'Approved' || status === 'PartiallyApproved';
+  const approved = isVerificationGranted(status);
   const [isContinuing, setIsContinuing] = useState(false);
   const when = dateWords(submittedAt) || null;
 

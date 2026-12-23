@@ -1337,10 +1337,18 @@ export function setupTrustMocks(mock: MockAdapter): void {
       Revoke: 'Revoked',
     };
 
+    // Part of an approval says what is still missing, as a refusal says why (23 Dec 2026).
+    const details = text(request, 'details');
+    if (effective === 'PartiallyApprove' && details === null) {
+      return validation('validation.failed', 'The member must be told what is still missing.');
+    }
+
+    const isTold = effective === 'Reject' || effective === 'PartiallyApprove';
     record.status = statusFor[effective];
     record.reviewedAt = new Date().toISOString();
-    record.rejectionReasonCode = effective === 'Reject' ? text(request, 'rejectionReason') : null;
-    record.rejectionReasonDetails = effective === 'Reject' ? text(request, 'details') : null;
+    record.rejectionReasonCode =
+      effective === 'Reject' ? text(request, 'rejectionReason') : isTold ? 'ADDITIONAL_DOCS_NEEDED' : null;
+    record.rejectionReasonDetails = isTold ? details : null;
     record.canAppeal = APPEALABLE_STATUSES.has(record.status);
 
     return ok(record);

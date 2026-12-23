@@ -239,8 +239,8 @@ export interface AutomationPreviewCardProps {
   onAction?: DependencyListProps['onAction'];
   /** Hides the audience block for a self-only automation. */
   showAudience?: boolean;
-  /** Hides what it will do once it is on, for a finished one, which can never be on again. */
-  showOutlook?: boolean;
+  /** A saved automation, which whoever is reading need not have made. */
+  saved?: boolean;
 }
 
 export function AutomationPreviewCard({
@@ -248,9 +248,11 @@ export function AutomationPreviewCard({
   onNavigate,
   onAction,
   showAudience = true,
-  showOutlook = true,
+  saved = false,
 }: AutomationPreviewCardProps) {
   const { tokens } = useTheme();
+  // Null where there is nothing more to come, and then its badge and who it reaches go too.
+  const outlook = preview.expectedBehaviour;
 
   return (
     <View testID="automation-preview">
@@ -262,14 +264,14 @@ export function AutomationPreviewCard({
           >
             What this does
           </Text>
-          {showOutlook ? <SupportBadge support={preview.support} compact /> : null}
+          {outlook ? <SupportBadge support={preview.support} compact /> : null}
         </View>
 
         <RuleSection keyword="When" lines={[preview.triggerSummary]} />
         <RuleSection
           keyword="If"
           lines={preview.conditionSummaries}
-          emptyText="Always — you have not added any conditions."
+          emptyText={saved ? 'Always — it has no conditions.' : 'Always — you have not added any conditions.'}
         />
         <RuleSection
           keyword="Then"
@@ -303,9 +305,9 @@ export function AutomationPreviewCard({
         ) : null}
       </Card>
 
-      {showOutlook ? <Notice className="mb-3">{preview.expectedBehaviour}</Notice> : null}
+      {outlook ? <Notice className="mb-3">{outlook}</Notice> : null}
 
-      {showAudience ? <AudienceCard audience={preview.audience} /> : null}
+      {outlook && showAudience ? <AudienceCard audience={preview.audience} /> : null}
 
       <BackendGapBanner gapIds={preview.gapIds} />
 

@@ -924,11 +924,12 @@ export function verificationStatusFor(
 /**
  * Whether a verification type has been granted.
  *
- * `PartiallyApproved` counts as granted for display, because the server treats
- * it as a grant that can still be appealed. `Approved` alone would under-report.
+ * Only `Approved`. Part of an approval gives the member nothing until the rest
+ * is approved (the owner, 23 Dec 2026), so it is theirs to finish and is in
+ * `needsMemberAction`.
  */
 export function isVerificationGranted(status: VerificationStatus | null | undefined): boolean {
-  return status === 'Approved' || status === 'PartiallyApproved';
+  return status === 'Approved';
 }
 
 /** Whether a verification is still moving — the member should wait, not act. */
@@ -946,6 +947,7 @@ export function isVerificationInFlight(status: VerificationStatus | null | undef
 export function needsMemberAction(status: VerificationStatus | null | undefined): boolean {
   return (
     status === 'NeedMoreInfo' ||
+    status === 'PartiallyApproved' ||
     status === 'Rejected' ||
     status === 'Expired' ||
     status === 'Revoked' ||
