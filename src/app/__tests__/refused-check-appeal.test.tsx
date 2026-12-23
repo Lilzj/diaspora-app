@@ -153,7 +153,7 @@ beforeEach(() => {
       held.verificationId === targetId ? { ...held, status: 'Appealed', canAppeal: false } : held
     );
     journey = [
-      { eventId: 'the appeal', type: 'Appeal', label: 'Verification appeal filed', timestamp: createdAt, icon: '⚖️' },
+      { eventId: 'the appeal', type: 'Appeal', label: 'Verification appeal filed', timestamp: createdAt, icon: '📄' },
       ...journey,
     ];
     return [201, { data: appeal }];
@@ -222,6 +222,7 @@ describe('from the Trust Centre, which the notice about a refusal opens', () => 
     expect(screen.queryByText(REFUSED)).toBeNull();
     fireEvent.press(screen.getByRole('tab', { name: 'Trust journey' }));
     expect(await screen.findByText('Verification appeal filed')).toBeTruthy();
+    expect(screen.getByText(/^23 Dec/)).toBeTruthy();
   });
 
   it.each([

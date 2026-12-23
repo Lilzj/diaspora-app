@@ -960,6 +960,27 @@ describe('appeal detail anonymises the reviewer for a member', () => {
     expect(verification).toMatchObject({ status: 'Rejected', reviewedAt: resolvedAt, canAppeal: true });
     expect((await submitAppeal(filed)).status).toBe('Pending');
   });
+
+  it('tells every decision and every step of an appeal in the journey, newest first, with the reason', async () => {
+    const { verificationId } = await submitDiasporaVerification(diasporaBody());
+    setTrustMockStaff(true);
+    await reviewVerification(verificationId, { decision: 'Reject', details: 'The photo is too dark.' });
+    const appeal = await submitAppeal({
+      type: 'Verification',
+      targetId: verificationId,
+      reason: 'The photo was sharp on my phone, and here is a brighter one.',
+    });
+    await reviewAppeal(appeal.appealId, { decision: 'Approve', explanation: 'The new photo is clear.' });
+
+    const { items } = await fetchTrustTimeline({ pageSize: 5 });
+    expect(items.map(({ label, description }) => `${label}: ${description}`)).toEqual([
+      'Appeal upheld: The new photo is clear.',
+      'Diaspora verified: Your appeal was upheld.',
+      'Verification appeal filed: Your appeal has been queued for review.',
+      'Diaspora verification declined: The photo is too dark.',
+      'Diaspora verification submitted: Your documents were sent for compliance review.',
+    ]);
+  });
 });
 
 // ── Trap 18 ──────────────────────────────────────────────────────────────────

@@ -36,6 +36,7 @@ import { Button } from '@/components/Button';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { Tabs } from '@/components/Tabs';
 import { Icon, type IconName } from '@/components/Icon';
+import { dateWords } from '@/lib/domain/date-words';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { useFeatureRequirements, useMyVerifications, useTrustProfile, useTrustTimeline } from '@/hooks/trust';
 import { useEmailIdentity } from '@/hooks/integrations';
@@ -525,17 +526,12 @@ export default function TrustCenterScreen() {
                           is the card's colour, so it is not a white ring in dark mode. */}
                       <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-line border-2 border-surface-card items-center justify-center shadow-card" />
 
-                      <View className="flex-row items-center gap-1.5 mb-1">
-                        <Icon name={servedIconName(evt.icon, 'shield-checkmark-outline')} size="xs" tone="secondary" />
-                        <Text className="text-xs font-bold text-content-primary">{evt.label}</Text>
-                        {/*
-                          An ISO instant, not the date string the seeded store
-                          held. Sliced rather than formatted so a timezone library
-                          is not dragged into this screen for one line.
-                        */}
-                        <Text className="text-[11px] text-content-muted font-bold ml-auto">
-                          {evt.timestamp.slice(0, 10)}
-                        </Text>
+                      <View className="flex-row items-start gap-1.5 mb-1">
+                        {/* No tick beside an entry this build does not know: it may be a refusal. */}
+                        <Icon name={servedIconName(evt.icon, 'shield-outline')} size="xs" tone="secondary" />
+                        {/* It wraps: "Diaspora verification partly approved" pushed the date off the card. */}
+                        <Text className="flex-1 text-xs font-bold text-content-primary">{evt.label}</Text>
+                        <Text className="text-[11px] text-content-muted font-bold">{dateWords(evt.timestamp)}</Text>
                       </View>
                       {evt.description !== null && evt.description !== undefined && (
                         <Text className="text-xs text-content-muted leading-relaxed pl-1">{evt.description}</Text>
