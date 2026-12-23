@@ -61,6 +61,8 @@ export type { RunRowProps, RunDetailProps } from './ExecutionViews';
 export { ScopePicker, SCOPE_PRESENTATION } from './ScopePicker';
 export type { ScopePickerProps } from './ScopePicker';
 
+export { GroupScopeHeader, NoGroupYet, OrganizationChoice } from './GroupScope';
+
 export { EventReminderButton, SaveSearchButton } from './ContextualAutomation';
 export type {
   EventReminderButtonProps,

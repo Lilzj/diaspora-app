@@ -102,8 +102,10 @@ export interface ScopePickerProps {
 
 export function ScopePicker({ scopes, selected, onSelect, compact = false }: ScopePickerProps) {
   // One scope is not a choice. Rendering a picker with a single option teaches
-  // somebody that a control does something when it does not.
-  if (scopes.length <= 1) return null;
+  // somebody that a control does something when it does not. Unless it is not the
+  // one on the screen: a link, or a role somebody has lost, can leave them on a
+  // scope they are not offered, and this is their way back to their own.
+  if (scopes.every((scope) => scope === selected)) return null;
 
   if (compact) {
     return (

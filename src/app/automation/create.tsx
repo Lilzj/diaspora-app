@@ -36,7 +36,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Notice } from '@/components/Notice';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -57,6 +56,8 @@ import {
   AutomationPreviewCard,
   ConditionEditor,
   CountryValueEditor,
+  GroupScopeHeader,
+  NoGroupYet,
   ScheduleEditor,
   SimulationResult,
   TriggerPicker,
@@ -65,7 +66,8 @@ import { triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
 import { conditionDefinition, conditionsForTrigger } from '@/lib/automation/conditions';
 import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/lib/automation/actions';
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
-import { runsUnderYouNote, whyNotCreate } from '@/lib/automation/authority';
+import { ownerKindFrom } from '@/lib/automation/addresses';
+import { isMissingItsGroup, runsUnderYouNote, whyNotCreate } from '@/lib/automation/authority';
 import { usePresence, useSwitchPresenceOn } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
@@ -80,37 +82,8 @@ import { canSaveDraft, issuesForStep, validateDraft } from '@/lib/automation/val
 import { canSimulate } from '@/lib/automation/simulation';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { AutomationError, toAutomationError } from '@/lib/automation/errors';
-import type {
-  AutomationDraft,
-  AutomationOwnerKind,
-  AutomationSimulation,
-  AutomationTemplate,
-} from '@/types/automation';
+import type { AutomationDraft, AutomationSimulation, AutomationTemplate } from '@/types/automation';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
-
-/**
- * Whether a route parameter names a scope this build knows.
- *
- * A deep link carrying an unknown or invented scope falls back to `user`
- * rather than being trusted — §49: the client never treats a request parameter
- * as an authorization, and `platform` is deliberately not in this list even
- * though it is a valid `AutomationOwnerKind`, so a hand-typed
- * `?scope=platform` cannot reach the builder.
- */
-const OWNER_KINDS: AutomationOwnerKind[] = [
-  'user',
-  'creator',
-  'community',
-  'organization',
-  'provider',
-  'employer',
-  'landlord',
-  'seller',
-];
-
-function isOwnerKind(value: string | undefined): value is AutomationOwnerKind {
-  return !!value && (OWNER_KINDS as string[]).includes(value);
-}
 
 export default function AutomationBuilderScreen() {
   const { showAlert } = useNotification();
@@ -119,12 +92,8 @@ export default function AutomationBuilderScreen() {
   const params = useLocalSearchParams<{ template?: string; scope?: string; group?: string }>();
 
   // The scope the member chose on the way in. §45: an automation names its
-  // owner, and the builder is not the place to guess one — defaulting to
-  // `user` when the parameter is absent is the safe reading, because a
-  // personal automation reaches nobody but its owner.
-  const ownerKind: AutomationOwnerKind = isOwnerKind(params.scope) ? params.scope : 'user';
-
-  const scope = useScopeFor(ownerKind, params.group);
+  // owner, and the builder is not the place to guess one.
+  const scope = useScopeFor(ownerKindFrom(params.scope), params.group);
   const { access } = useAutomationAccess(scope);
   const { support } = useAutomationSupport();
 
@@ -333,14 +302,21 @@ export default function AutomationBuilderScreen() {
 
   const reachesOthers = anyReachesOtherPeople(draft.actions.map((action) => action.key));
 
-  // In place of the whole form: the server would refuse to save even a draft of it.
+  const header = <GroupScopeHeader title={template ? template.name : 'New automation'} scope={scope} showBack />;
+
+  // In place of the whole form, when nothing filled in there could be saved: there
+  // is no group to save it for, or the server would refuse even a draft from them.
   const notYourRole = whyNotCreate(scope, access);
-  if (notYourRole) {
+  if (notYourRole || isMissingItsGroup(scope)) {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
-        <ScreenHeader title={template ? template.name : 'New automation'} showBack />
+        {header}
         <Gutter className="pt-4">
-          <Notice icon="lock-closed-outline">{notYourRole}</Notice>
+          {notYourRole ? (
+            <Notice icon="lock-closed-outline">{notYourRole}</Notice>
+          ) : (
+            <NoGroupYet ownerKind={scope.ownerKind} />
+          )}
         </Gutter>
       </SafeAreaView>
     );
@@ -348,7 +324,7 @@ export default function AutomationBuilderScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1" style={{ backgroundColor: tokens.color.surface.background }}>
-      <ScreenHeader title={template ? template.name : 'New automation'} showBack />
+      {header}
 
       <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: gutter }} extraBottomInset={116}>
         {/* A template's questions come first, because for most people they are
