@@ -492,9 +492,9 @@ describe('the list of polls', () => {
   it.each([
     { who: 'somebody whose role includes it nowhere', organisations: [here('Volunteer'), here('Member')] },
     { who: 'somebody who belongs to none', organisations: [] },
-    { who: 'a restricted account', organisations: [here('Owner')], accountState: 'Restricted' },
-  ])('does not offer it to $who', async ({ organisations, accountState = 'DiasporaVerified' }) => {
-    signIn({ accountState });
+    { who: 'a restricted account', organisations: [here('Owner')], isRestricted: true },
+  ])('does not offer it to $who', async ({ organisations, isRestricted }) => {
+    if (isRestricted) signIn({ accountState: 'Restricted' });
     lists(...organisations);
     await settled(open(PollListScreen));
 
