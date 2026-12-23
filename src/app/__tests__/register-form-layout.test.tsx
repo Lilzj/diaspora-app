@@ -11,6 +11,7 @@
  */
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
 import { checkPassword } from '@/lib/api/auth-api';
@@ -19,6 +20,7 @@ import RegisterScreen from '../(auth)/register';
 
 jest.mock('@/lib/api/auth-api', () => ({ checkPassword: jest.fn() }));
 jest.mock('@/lib/platform/registration-draft', () => ({ setRegistrationDraft: jest.fn() }));
+jest.mock('@/lib/api/legal-api', () => ({ fetchLegalDocuments: jest.fn(() => Promise.resolve([])) }));
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -27,11 +29,19 @@ const METRICS = {
 
 const VERDICT = 'Choose a password that is not built on a common word.';
 
+let client: QueryClient;
+beforeEach(() => {
+  client = new QueryClient();
+});
+afterEach(() => client.clear());
+
 function showForm() {
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <ThemeProvider>
-        <RegisterScreen />
+        <QueryClientProvider client={client}>
+          <RegisterScreen />
+        </QueryClientProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

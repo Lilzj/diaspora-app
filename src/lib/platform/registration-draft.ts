@@ -25,12 +25,18 @@
 // what make `clearRegistrationDraft()` the only way it leaves memory.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { LegalVersion } from '@/lib/api/legal-api';
+
 export interface RegistrationDraft {
   fullName: string;
   email?: string;
   password: string;
   /** The inviter's code, when the member joined through an invitation. */
   referralCode?: string;
+  /** The versions of the legal texts that were on the form. Empty when they could not be read. */
+  agreedTo: LegalVersion[];
+  /** The box about news by email, as it was left. */
+  allowsMarketing: boolean;
 }
 
 let draft: RegistrationDraft | null = null;

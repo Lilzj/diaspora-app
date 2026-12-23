@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { useAuthStore } from '@/store/auth';
-import { memberRouteDecision } from '@/lib/platform/member-route';
+import { useMemberRouteDecision } from '@/hooks/member-route';
 
 /**
  * A route group for signed-in members, declared by the group itself (FARCH-006).
@@ -19,16 +18,7 @@ import { memberRouteDecision } from '@/lib/platform/member-route';
  * `router.replace` to the same screen would mount that screen twice.
  */
 export function RequireMember({ children }: { readonly children: ReactNode }) {
-  const decision = useAuthStore((state) =>
-    memberRouteDecision({
-      status: state.status,
-      isAuthenticated: state.isAuthenticated,
-      isExploringLimited: state.isExploringLimited,
-      accountState: state.user?.accountState,
-    })
-  );
-
-  if (decision === 'enter') return <>{children}</>;
+  if (useMemberRouteDecision() === 'enter') return <>{children}</>;
 
   return (
     <View

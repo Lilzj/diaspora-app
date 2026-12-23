@@ -107,6 +107,8 @@ export default function EnableLocationScreen() {
         // The inviter's code, when there is one (CS-C3). An unknown code still
         // registers the account; the referral programme simply credits nobody.
         ...(draft.referralCode ? { referralCode: draft.referralCode } : {}),
+        agreedTo: draft.agreedTo,
+        allowsMarketing: draft.allowsMarketing,
       });
 
       // The password has done its work. It does not survive the call that used
