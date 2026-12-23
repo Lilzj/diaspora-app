@@ -38,6 +38,7 @@ import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
+import { VerificationOnFile } from '@/components/verification/VerificationOnFile';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -52,11 +53,9 @@ import {
 import type { WireVerificationDocumentType } from '@/types/trust';
 import { allCountries } from '@/lib/reference/countries';
 import { useNotification } from '@/providers/notification-provider';
-import { backOr } from '@/lib/platform/navigation';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
-import { dateWords } from '@/lib/domain/date-words';
 
 /**
  * The document types `CountryVerificationHandler` accepts.
@@ -193,31 +192,7 @@ export default function CountryVerificationScreen() {
   const { verifications } = useMyVerifications();
   const current = latestVerificationOfType(verifications, 'Country' as never);
   if (current && (isVerificationInFlight(current.status) || isVerificationGranted(current.status))) {
-    const approved = isVerificationGranted(current.status);
-    return (
-      <SafeAreaView className="flex-1 bg-surface-background items-center justify-center py-6" style={{ paddingHorizontal: gutter }}>
-        <Icon
-          name={approved ? 'checkmark-circle' : 'hourglass-outline'}
-          size="xl"
-          tone={approved ? 'success' : 'primary'}
-          style={{ marginBottom: 12 }}
-        />
-        <Text className="text-lg font-bold text-content-primary text-center">
-          {approved ? 'Your residency is verified' : 'Your residency is being reviewed'}
-        </Text>
-        <Text className="text-sm text-content-muted text-center mt-2 leading-relaxed max-w-[300px]">
-          {approved
-            ? 'Nothing more to do here.'
-            : `You sent it on ${dateWords(current.submittedAt)}. We will tell you as soon as it is decided.`}
-        </Text>
-        <Button
-          label="Back"
-          fullWidth={false}
-          onPress={() => backOr('/profile/trust-center')}
-          className="mt-6"
-        />
-      </SafeAreaView>
-    );
+    return <VerificationOnFile check={current} of="residency" />;
   }
 
   return (

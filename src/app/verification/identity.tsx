@@ -33,10 +33,11 @@ import { Icon } from '@/components/Icon';
 import { FilterChips } from '@/components/Chip';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
+import { VerificationOnFile } from '@/components/verification/VerificationOnFile';
 import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
-import { mediaDocumentReference } from '@/lib/api/trust-api';
+import { isVerificationGranted, isVerificationInFlight, mediaDocumentReference } from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
@@ -76,7 +77,7 @@ export default function IdentityVerificationScreen() {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const { submitIdentity, error: submitError } = useSubmitVerification();
-  const { latestOfType } = useMyVerifications();
+  const sent = useMyVerifications().latestOfType('Identity');
 
   // The two countries the app already knows about this member. `issueCountry`
   // is required by the server and was not collected anywhere on this screen;
@@ -172,6 +173,11 @@ export default function IdentityVerificationScreen() {
     }
   };
 
+  // Only before the first step: whoever sends one here ends on "Documents received".
+  if (step === 'intro' && sent && (isVerificationInFlight(sent.status) || isVerificationGranted(sent.status))) {
+    return <VerificationOnFile check={sent} of="identity" />;
+  }
+
   return (
     <View className="flex-1 bg-surface-card">
       {WIZARD_STEPS.includes(step) ? (
@@ -182,7 +188,7 @@ export default function IdentityVerificationScreen() {
 
       <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: gutter }}>
         
-        {step === 'intro' && <ApprovedInPartNotice check={latestOfType('Identity')} />}
+        {step === 'intro' && <ApprovedInPartNotice check={sent} />}
 
         {/* Step 1: Intro */}
         {step === 'intro' && (
