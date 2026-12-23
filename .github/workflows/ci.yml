@@ -286,7 +286,7 @@ jobs:
     timeout-minutes: 20
 
     env:
-      DRIFT_SUITES: '(advertising-enum-drift|backend-gap-register-drift|backend-openapi-contract-drift|backend-request-binding-drift|backend-response-field-drift|backend-row-property-drift|creator-earning-drift|password-policy-drift|reputation-rules-drift|screen-response-field-drift|step-up-claims-drift|withdrawal-status|served-routes-drift|access-state|validation-limits-drift|countries-drift|community-social-mock-contract|community-directory-sorts|automation-stop-reason-drift|creator-verification-drift)'
+      DRIFT_SUITES: '(advertising-enum-drift|backend-gap-register-drift|backend-openapi-contract-drift|backend-request-binding-drift|backend-response-field-drift|backend-row-property-drift|creator-earning-drift|password-policy-drift|reputation-rules-drift|screen-response-field-drift|step-up-claims-drift|withdrawal-status|served-routes-drift|access-state|validation-limits-drift|countries-drift|community-social-mock-contract|community-directory-sorts|automation-stop-reason-drift|creator-verification-drift|organization-forms-drift)'
 
     steps:
       - name: Check out the client
@@ -398,20 +398,25 @@ jobs:
       # the others with. The fixtures had taken an application in every state,
       # so nothing showed that no creator could send one.
       #
+      # Twenty-one since the same day. `organization-forms-drift` reads what the
+      # server asks for before somebody makes a poll, an opportunity, a campaign
+      # or a series for an organisation, and which roles have it. The app offers
+      # an organisation by that, and tells everybody else whose role does.
+      #
       # The step below counts, and counting cannot see the failure that mattered
       # here: a suite written against a backend checkout and never added to
       # `DRIFT_SUITES` leaves the count where it was and runs only in
       # `static-and-unit`, where it skips. `drift-suite-coverage.test.ts` is
       # that direction — it reads this file and fails when a suite importing
       # `support/backend-checkout` is not named above.
-      - name: All twenty suites are still here
+      - name: All twenty-one suites are still here
         run: |
           found=$(npx jest --listTests "$DRIFT_SUITES" | grep -c 'test\.ts' || true)
           echo "matched $found suites"
-          if [ "$found" -ne 20 ]; then
-            echo "::error::Expected 20 contract-drift suites, matched $found. A suite was"
+          if [ "$found" -ne 21 ]; then
+            echo "::error::Expected 21 contract-drift suites, matched $found. A suite was"
             echo "::error::renamed, deleted, or DRIFT_SUITES no longer names it. Running"
-            echo "::error::fewer than twenty is the finding this job exists to close."
+            echo "::error::fewer than twenty-one is the finding this job exists to close."
             exit 1
           fi
 
@@ -464,7 +469,7 @@ jobs:
 
           case "$RESULT" in
             success)
-              echo "The twenty cross-repository suites ran against a backend checkout."
+              echo "The twenty-one cross-repository suites ran against a backend checkout."
               ;;
             skipped)
               echo "::error::Cross-repository verification did not run, so the platform's"
@@ -480,7 +485,7 @@ jobs:
               ;;
             *)
               echo "::error::The contract-drift job reported '$RESULT' rather than success."
-              echo "::error::The twenty cross-repository suites did not pass."
+              echo "::error::The twenty-one cross-repository suites did not pass."
               exit 1
               ;;
           esac

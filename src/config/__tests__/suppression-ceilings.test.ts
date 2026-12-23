@@ -160,7 +160,9 @@ const CEILING: Record<string, number> = {
   // One fewer the same day (FARCH-004): `ListingPhoto` cleared a failed load in an
   // effect after the render; it now holds which photograph failed, so a recycled
   // row's next photograph is never "unavailable" for a frame.
-  'react-hooks/set-state-in-effect': 69,
+  // Two fewer since 23 Dec 2026: a poll and an opportunity each chose the first
+  // organisation in an effect. `useOrganizationChoice` starts with it chosen.
+  'react-hooks/set-state-in-effect': 67,
   // Three fewer since 27 Nov 2026 (FARCH-007): the location search's "No locations
   // found" sentence, an apostrophe and two quotes in JSX text, is a string the
   // shared list state draws now.

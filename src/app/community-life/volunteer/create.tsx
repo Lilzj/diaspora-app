@@ -2,8 +2,8 @@
 // Create a volunteer opportunity (§21)
 //
 // Organizer-only, and refused server-side when the caller's organization
-// capabilities do not include `canManageVolunteers`. The organisation picker
-// only lists organizations the *server* said the caller has a role in.
+// capabilities do not include `canManageVolunteers`. The organisations offered
+// are the ones where they do (`useOrganizationChoice`).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useEffect, useState } from 'react';
@@ -16,15 +16,15 @@ import {
   Card,
   ChipRow,
   CommunityScreen,
-  EmptyState,
   InlineRefusal,
+  OrganizationChips,
+  OrganizationNeeded,
   PrimaryButton,
   SecondaryButton,
   Section,
 } from '@/components/community';
 import { FinancialErrorInline } from '@/components/financial';
-import { ListError } from '@/components/ListState';
-import { useCreateOpportunity, useMyOrganizations } from '@/hooks/community-life';
+import { useCreateOpportunity, useOrganizationChoice } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useLocationStore } from '@/store/location';
 import { TownPicker } from '@/components/forms/TownPicker';
@@ -53,15 +53,10 @@ export default function CreateOpportunityScreen() {
   const { tokens } = useTheme();
   const locatedCity = useLocationStore((state) => state.currentLocation?.cityName);
 
-  const {
-    data: organizations,
-    isLoading: isLoadingOrgs,
-    isError: orgsFailed,
-    refetch: refetchOrgs,
-  } = useMyOrganizations();
+  const posting = useOrganizationChoice('canManageVolunteers');
+  const { organizationId } = posting;
   const create = useCreateOpportunity();
 
-  const [organizationId, setOrganizationId] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [cause, setCause] = useState('Community Events');
@@ -83,14 +78,8 @@ export default function CreateOpportunityScreen() {
     if (locatedCity) setCityName((current) => current || locatedCity);
   }, [locatedCity]);
 
-  useEffect(() => {
-    if (!organizationId && organizations.length > 0) {
-      setOrganizationId(organizations[0].organizationId);
-    }
-  }, [organizations, organizationId]);
-
   const missing = [
-    !organizationId && 'an organisation',
+    organizationId === null && 'an organisation',
     !title.trim() && 'a title',
     !description.trim() && 'a description',
     !cityName.trim() && 'a town',
@@ -99,7 +88,7 @@ export default function CreateOpportunityScreen() {
   ].filter(Boolean) as string[];
 
   const submit = (publish: boolean) => {
-    if (missing.length > 0) {
+    if (organizationId === null || missing.length > 0) {
       setShowValidation(true);
       return;
     }
@@ -185,9 +174,9 @@ export default function CreateOpportunityScreen() {
     <CommunityScreen
       title="New opportunity"
       subtitle="Ask your community for help"
-      load={{ isLoading: isLoadingOrgs }}
+      load={{ isLoading: posting.isChecking }}
       footer={
-        organizations.length > 0 ? (
+        posting.standing === 'offered' ? (
           <View>
             {create.isError ? (
               <View className="mb-3">
@@ -215,21 +204,10 @@ export default function CreateOpportunityScreen() {
         ) : null
       }
     >
-      {orgsFailed && organizations.length === 0 ? (
-        // Unanswered is not "you have none" (held-reads audit, 20 Dec 2026): a
-        // failed read told somebody who runs an organisation to register one.
-        <ListError
-          title="We could not check whether you can post an opportunity"
-          message="Your organisations could not be loaded. Check your connection and try again."
-          onRetry={refetchOrgs}
-        />
-      ) : organizations.length === 0 && !isLoadingOrgs ? (
-        <EmptyState
-          icon="business-outline"
-          title="You need an organisation"
-          body="Volunteer opportunities are posted by an organisation, so somebody is accountable for the people who turn up. Register one, or ask an administrator to add you."
-          action="Register an organisation"
-          onAction={() => router.push('/community-life/org/create')}
+      {posting.standing !== 'offered' ? (
+        <OrganizationNeeded
+          choice={posting}
+          why="Volunteer opportunities are posted by an organisation, so somebody is accountable for the people who turn up. Register one, or ask an administrator to add you."
         />
       ) : (
         <>
@@ -237,15 +215,7 @@ export default function CreateOpportunityScreen() {
             <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
               Posting as
             </Text>
-            <ChipRow
-              accessibilityLabel="Which organisation is posting"
-              options={organizations.map((organization) => ({
-                value: organization.organizationId,
-                label: organization.name,
-              }))}
-              value={organizationId}
-              onChange={setOrganizationId}
-            />
+            <OrganizationChips choice={posting} accessibilityLabel="Which organisation is posting" />
 
             <View className="h-4" />
 

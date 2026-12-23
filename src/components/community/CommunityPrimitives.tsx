@@ -559,7 +559,8 @@ export function ChipRow<T extends string>({
   accessibilityLabel,
 }: {
   options: { value: T; label: string }[];
-  value: T;
+  /** The selected value. `null` when nothing is chosen. */
+  value: T | null;
   onChange: (value: T) => void;
   accessibilityLabel: string;
 }) {

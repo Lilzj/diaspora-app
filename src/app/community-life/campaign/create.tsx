@@ -20,6 +20,7 @@ import {
   ChipRow,
   CommunityScreen,
   InlineRefusal,
+  OrganizationOrMe,
   PrimaryButton,
   SecondaryButton,
   Section,
@@ -30,7 +31,7 @@ import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useCurrencies } from '@/hooks/financial';
 import { useLocationStore } from '@/store/location';
-import { useCreateCampaign, useMyOrganizations } from '@/hooks/community-life';
+import { useCreateCampaign, useOrganizationChoice } from '@/hooks/community-life';
 import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
@@ -127,7 +128,8 @@ export default function CreateCampaignScreen() {
 
   const accountState = useAuthStore((state) => state.user?.accountState);
 
-  const { data: organizations } = useMyOrganizations();
+  const running = useOrganizationChoice('canManageCampaigns', { orThemself: true });
+  const { organizationId } = running;
   const create = useCreateCampaign();
 
   const [title, setTitle] = useState('');
@@ -138,7 +140,6 @@ export default function CreateCampaignScreen() {
   const [deadline, setDeadline] = useState('');
   const [beneficiaryType, setBeneficiaryType] = useState<BeneficiaryType>('Community');
   const [beneficiaryName, setBeneficiaryName] = useState('');
-  const [organizationId, setOrganizationId] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
@@ -154,6 +155,7 @@ export default function CreateCampaignScreen() {
     !story.trim() && 'the story',
     !targetAmount.trim() && 'a target',
     !beneficiaryName.trim() && 'who it is for',
+    organizationId === null && 'who is running it',
     !acceptedTerms && 'the fundraising terms',
     !currencySupported && `a currency Diaspora can collect (${currency} is not available yet)`,
   ].filter(Boolean) as string[];
@@ -369,27 +371,13 @@ export default function CreateCampaignScreen() {
         </Gutter>
       </Section>
 
-      {organizations.length > 0 ? (
-        <Section
-          title="Running it as"
-          subtitle="An organisation campaign is administered by that organisation"
-        >
-          <Gutter>
-            <ChipRow
-              accessibilityLabel="Who is running the campaign"
-              options={[
-                { value: '', label: 'Me' },
-                ...organizations.map((organization) => ({
-                  value: organization.organizationId,
-                  label: organization.name,
-                })),
-              ]}
-              value={organizationId}
-              onChange={setOrganizationId}
-            />
-          </Gutter>
-        </Section>
-      ) : null}
+      <OrganizationOrMe
+        choice={running}
+        title="Running it as"
+        subtitle="An organisation campaign is administered by that organisation"
+        accessibilityLabel="Who is running the campaign"
+        isNeeded={showValidation}
+      />
 
       {/* Terms — a real gate, refused server-side too */}
       <Section title="Before you submit">

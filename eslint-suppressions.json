@@ -94,14 +94,9 @@
       "count": 1
     }
   },
-  "src/app/community-life/poll/create.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "src/app/community-life/volunteer/create.tsx": {
     "react-hooks/set-state-in-effect": {
-      "count": 2
+      "count": 1
     }
   },
   "src/app/community/[slug]/initiatives/edit.tsx": {
