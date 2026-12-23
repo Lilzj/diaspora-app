@@ -1078,6 +1078,8 @@ export interface CommunityOwnershipOffer {
   offeredAt: string;
   /** An offer nobody answers runs out rather than sitting open for ever. */
   expiresAt: string;
+  /** When they accepted or declined. Null where nobody answered. */
+  answeredAt: string | null;
   declineReason: string | null;
 }
 

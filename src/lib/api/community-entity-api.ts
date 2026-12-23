@@ -666,11 +666,12 @@ export async function proposeCommunity(input: ProposeCommunityInput): Promise<Co
 export async function fetchCommunityMembers(
   idOrSlug: string,
   cursor?: string | null,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  role?: AssignableCommunityRole
 ): Promise<CommunityMemberPage> {
   const wire = await read<CommunityMemberPageWire>(
     `${ROOT}/${encodeURIComponent(idOrSlug)}/members`,
-    cursor ? { cursor } : undefined,
+    { cursor: cursor || undefined, role },
     signal
   );
 
@@ -740,6 +741,7 @@ interface OwnershipOfferWire {
   message?: string | null;
   offeredAt: string;
   expiresAt: string;
+  answeredAt?: string | null;
   declineReason?: string | null;
 }
 
@@ -776,6 +778,7 @@ function toOwnershipOffer(wire: OwnershipOfferWire): CommunityOwnershipOffer {
     message: wire.message ?? null,
     offeredAt: wire.offeredAt,
     expiresAt: wire.expiresAt,
+    answeredAt: wire.answeredAt ?? null,
     declineReason: wire.declineReason ?? null,
   };
 }
@@ -888,6 +891,25 @@ export async function withdrawCommunityOwnershipOffer(
       `${ROOT}/${encodeURIComponent(idOrSlug)}/ownership-offers`
     )
   );
+}
+
+/**
+ * The last offer to hand this community over, for its owner alone: who was asked, until when, and
+ * whether they declined or let it run out.
+ *
+ * Null where nobody was asked, and once an offer was accepted or taken back.
+ */
+export async function fetchLatestCommunityOwnershipOffer(
+  idOrSlug: string,
+  signal?: AbortSignal
+): Promise<CommunityOwnershipOffer | null> {
+  const wire = await read<OwnershipOfferWire | null>(
+    `${ROOT}/${encodeURIComponent(idOrSlug)}/ownership-offers/latest`,
+    undefined,
+    signal
+  );
+
+  return wire ? toOwnershipOffer(wire) : null;
 }
 
 /** Communities somebody has asked you to take over. */

@@ -28,6 +28,7 @@ import {
   fetchCapabilities,
   fetchCommunityDeletionRequest,
   fetchCommunityDeletionRequests,
+  fetchLatestCommunityOwnershipOffer,
   fetchMyCommunityOwnershipOffers,
   offerCommunityOwnership,
   requestCommunityDeletion,
@@ -115,6 +116,7 @@ function offerWire(overrides: Record<string, unknown> = {}) {
     message: 'You have been running this for a year already.',
     offeredAt: '2026-09-12T09:00:00+00:00',
     expiresAt: '2026-09-26T09:00:00+00:00',
+    answeredAt: null,
     declineReason: null,
     ...overrides,
   };
@@ -310,6 +312,31 @@ describe('what the module answers with', () => {
       offeredByName: 'Kemi Adeyemi',
       expiresAt: '2026-09-26T09:00:00+00:00',
     });
+  });
+
+  it('reads what came of the last offer, for the community it asks about', async () => {
+    api.onGet('/communities/nigerians-in-manchester/ownership-offers/latest').reply(200, {
+      data: offerWire({
+        status: 'Declined',
+        answeredAt: '2026-09-14T18:30:00+00:00',
+        declineReason: 'I am moving to Lyon.',
+      }),
+    });
+
+    const offer = await fetchLatestCommunityOwnershipOffer('nigerians-in-manchester');
+
+    expect(offer).toMatchObject({
+      status: 'Declined',
+      offeredToName: 'David Mensah',
+      answeredAt: '2026-09-14T18:30:00+00:00',
+      declineReason: 'I am moving to Lyon.',
+    });
+  });
+
+  it('reads no last offer as none', async () => {
+    api.onGet(/\/ownership-offers\/latest$/).reply(200, { data: null });
+
+    await expect(fetchLatestCommunityOwnershipOffer('nigerians-in-manchester')).resolves.toBeNull();
   });
 
   it('treats an absent offer list as none, not as a crash', async () => {
