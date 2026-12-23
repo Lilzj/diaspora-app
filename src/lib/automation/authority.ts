@@ -6,14 +6,16 @@
 // organisation's runs as whoever last turned it on: their role is checked, and
 // its "Tell me" messages go to them (Lilzj/diaspora-backend#143).
 //
-// Three things follow for the screens:
+// Four things follow for the screens:
 //
 //   - turning a group's automation on is taking it on, so whoever is about to
 //     is told first (`runsUnderYouNote`);
 //   - when that person loses the role the server switches it off, and it starts
 //     again when somebody with the role turns it on (`describeStop`);
 //   - whoever does not have the role is not offered a button the server would
-//     refuse them (`nextStep`), nor invited to create one (`whyNotCreate`).
+//     refuse them (`nextStep`), nor invited to create one (`whyNotCreate`);
+//   - they may still pause one, and could not undo it, so they are asked first
+//     (`pauseWarning`).
 //
 // Who it runs as *now* is not said anywhere, because the API does not send it.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -217,4 +219,23 @@ export function nextStep(automation: AutomationDefinition, access: AutomationAcc
 
   // Switched off for this very reason: the notice has already said who can turn it on, and when.
   return { button: null, canTest: false, note: lostPermission(automation) ? null : why };
+}
+
+/**
+ * What to say before pausing one, to somebody who could not turn it on again.
+ * Null for everybody else, who pauses it with one tap.
+ *
+ * The server lets anybody who can open an automation pause it, and asks for the
+ * role only to turn one on. So somebody who helps run an organisation could stop
+ * what all of it relies on, and read only afterwards that they cannot put it
+ * back (23 Dec 2026).
+ *
+ * Nobody else can turn a member's own on for them, so there it names nobody.
+ */
+export function pauseWarning(automation: AutomationDefinition, access: AutomationAccess): string | null {
+  if (!mayNotTurnOn(automation, access)) return null;
+
+  return belongsToAGroup(automation.scope.ownerKind)
+    ? 'It will stop running, and your role does not let you turn it on again. Somebody with the right role will have to.'
+    : 'It will stop running, and you do not have permission to turn it on again at the moment.';
 }
