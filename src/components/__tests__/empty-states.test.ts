@@ -41,8 +41,8 @@ const ALLOWED: Record<string, { states: number; why: string }> = {
     why: "The photo slot's placeholder before a photo is added: part of the form.",
   },
   'app/access-gateway.tsx': {
-    states: 4,
-    why: "The gateway's four verification statuses (under review, rejected, appeal under review, suspended), each with its own steps: where a member's verification stands.",
+    states: 2,
+    why: "The gateway's two statuses (under review, suspended), each with its own steps: where a member's account stands.",
   },
   'app/listing-success.tsx': {
     states: 1,

@@ -270,7 +270,8 @@ describe('from the Trust Centre, which the notice about a refusal opens', () => 
     expect(await screen.findByText('We could not load your verifications')).toBeTruthy();
 
     cannotRead = false;
-    await press('Try again');
+    // The notice's own. The trust profile is not there either, and has one further down.
+    fireEvent.press(screen.getAllByRole('button', { name: 'Try again' })[0]);
 
     expect(await screen.findByText(REFUSED)).toBeTruthy();
     expect(screen.queryByText('We could not load your verifications')).toBeNull();
