@@ -33,7 +33,7 @@ const SCHEDULE_IS_WRONG = 'The schedule needs fixing';
 
 const OFF: AutomationStatus[] = ['DRAFT', 'PAUSED', 'DISABLED', 'NEEDS_ATTENTION'];
 
-/** As the server sends one: `communityIds` empty, and its own word on each part in `gapIds`. */
+/** As the server sends one, with its own word on each part in `gapIds`. */
 function automation(
   ownerKind: AutomationOwnerKind,
   status: AutomationStatus,
@@ -42,7 +42,7 @@ function automation(
   const group = ownerKind === 'community';
   return {
     status,
-    scope: { ownerKind, ownerId: 'owner', ownerLabel: 'Mauritians in London', communityIds: [] },
+    scope: { ownerKind, ownerId: 'owner', ownerLabel: 'Mauritians in London', communityIds: group ? ['owner'] : [] },
     trigger: { key: group ? 'community.milestoneReached' : 'event.startingSoon', parameters: {} },
     conditions: [],
     actions: [{ id: 'a1', key: group ? 'notify.community' : 'notify.self', parameters: {} }],
@@ -51,6 +51,12 @@ function automation(
     gapIds: [],
     ...over,
   } as unknown as AutomationDefinition;
+}
+
+/** A community's that names its community as its owner and nowhere else. */
+function unnamed(status: AutomationStatus): AutomationDefinition {
+  const one = automation('community', status);
+  return { ...one, scope: { ...one.scope, communityIds: [] } };
 }
 
 const answered = (granted: Partial<AutomationAccess> = {}): AutomationAccess => ({
@@ -124,6 +130,11 @@ describe('one that is on', () => {
 
     expect(said.dependencies).toContainEqual(expect.objectContaining({ label: NOBODY, detail: reachRefusal }));
     expect(said.expectedBehaviour).toBe(WILL_RUN);
+  });
+
+  // The builder always names it. The server takes one that does not, and goes by the owner.
+  it('does not ask which community it acts in, where it was saved without naming it again', () => {
+    expect(labels(card(unnamed('ACTIVE')))).toEqual(parts(running));
   });
 });
 
@@ -266,7 +277,7 @@ describe('the reader’s phone', () => {
 
 describe('the builder', () => {
   it('is still told what stands in the way of setting one up', () => {
-    const asked = card(automation('community', 'DRAFT'), NOT_ANSWERED, { saved: undefined, isOffline: true });
+    const asked = card(unnamed('DRAFT'), NOT_ANSWERED, { saved: undefined, isOffline: true });
 
     expect(asked.expectedBehaviour).toMatch(/^There are 4 things to finish/);
     expect(labels(asked)).toEqual(

@@ -388,6 +388,7 @@ export function checkDependencies(
   }
 
   // ── 7. Scope valid — §14 · §45 ────────────────────────────────────────────
+  // A saved one has its owner, whether or not it names the community a second time.
   if (!saved && draft.scope.ownerKind === 'community' && draft.scope.communityIds.length === 0) {
     dependencies.push({
       kind: 'scope',
