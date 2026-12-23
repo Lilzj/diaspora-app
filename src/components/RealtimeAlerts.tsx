@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getRealtimeClient } from '@/lib/transport/realtime';
 import { followNotificationRoute } from '@/lib/platform/notification-routes';
 import { notificationKeys } from '@/lib/api/notifications-api';
+import { trustKeys } from '@/lib/api/trust-api';
 import { pushProvider } from '@/lib/integrations/push-lifecycle';
 import { setForegroundPresentation } from '@/lib/integrations/providers/push';
 import { sameUser } from '@/lib/domain/conversation-identity';
@@ -19,6 +20,12 @@ const MESSAGE_FALLBACK_DELAY_MS = 2500;
 
 /** The push tap already followed, so a cold start does not follow it again. */
 const LAST_TAP_KEY = 'diaspora_last_notification_tap';
+
+/** Where every notice about a member's checks leads. */
+const TRUST_CENTRE = '/profile/trust-center';
+
+/** The screens that say whose turn it is with a check. */
+const SAY_WHOSE_TURN = [TRUST_CENTRE, '/access-gateway'];
 
 /**
  * Tells a member, on whatever screen they are on, that something arrived.
@@ -36,7 +43,9 @@ const LAST_TAP_KEY = 'diaspora_last_notification_tap';
  * - for a message whose notification was collapsed (the server sends at most
  *   one per conversation every few minutes), still says a message arrived;
  * - keeps the Messages badge and the Home bell on the server's own counts;
- * - opens the right screen when a push notification is tapped.
+ * - opens the right screen when a push notification is tapped;
+ * - reads the member's checks again when a notice is about them (23 Dec 2026). They are kept for five
+ *   minutes, and a reviewer who asks for more changes nothing else that the app hears about.
  *
  * Renders nothing. Mounted inside the notification provider.
  */
@@ -58,6 +67,11 @@ export function RealtimeAlerts() {
     const isViewing = (route: string | null | undefined) =>
       !!route && pathRef.current?.toLowerCase() === route.toLowerCase();
 
+    const checks = { queryKey: trustKeys.verifications() };
+    const readChecksIfAbout = (route: string | null | undefined) => {
+      if (route?.toLowerCase().startsWith(TRUST_CENTRE)) void queryClient.invalidateQueries(checks);
+    };
+
     // A message is announced once: by its notification when one comes, else here.
     const announced = new Set<string>();
     const pending = new Map<string, ReturnType<typeof setTimeout>>();
@@ -65,6 +79,7 @@ export function RealtimeAlerts() {
     const offNotification = client.onNotification((notification) => {
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
       const route = notification.targetRoute;
+      readChecksIfAbout(route);
       if (route) {
         announced.add(route.toLowerCase());
         const timer = pending.get(route.toLowerCase());
@@ -133,6 +148,10 @@ export function RealtimeAlerts() {
     const appState = AppState.addEventListener('change', (next) => {
       if (next === 'active') {
         void useConversationStore.getState().refreshUnreadTotal();
+        // The other screens read the checks when they next open. The camera, too, sends the app away and
+        // back, and a read that failed under a half-filled form would take the form off the screen.
+        const isShown = SAY_WHOSE_TURN.includes(pathRef.current);
+        void queryClient.invalidateQueries({ ...checks, refetchType: isShown ? 'active' : 'none' });
         client.connect().catch(() => undefined);
       }
     });
@@ -152,6 +171,7 @@ export function RealtimeAlerts() {
         } catch {
           // Storage unavailable: following twice beats not following.
         }
+        readChecksIfAbout(payload.targetRoute);
         followNotificationRoute(payload.targetRoute);
       })();
     });

@@ -37,8 +37,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
 import { VerificationOnFile } from '@/components/verification/VerificationOnFile';
+import { WhatIsMissingNotice } from '@/components/verification/WhatIsMissingNotice';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
@@ -49,6 +49,7 @@ import {
   latestVerificationOfType,
   mediaDocumentReference,
   SUPPORTING_NOTES_MAX_LENGTH,
+  trustErrorMessage,
 } from '@/lib/api/trust-api';
 import type { WireVerificationDocumentType } from '@/types/trust';
 import { allCountries } from '@/lib/reference/countries';
@@ -177,11 +178,11 @@ export default function CountryVerificationScreen() {
             : `Your residency evidence for ${country?.name ?? countryCode} is with the compliance team. We will let you know the outcome.`,
         buttons: [{ text: 'Return', onPress: () => router.replace('/profile/trust-center') }],
       });
-    } catch {
+    } catch (cause) {
       showAlert({
         type: 'error',
         title: 'Not submitted',
-        message: submitError ?? 'We could not send your documents just now. Please try again.',
+        message: trustErrorMessage(cause),
       });
     }
   };
@@ -207,7 +208,7 @@ export default function CountryVerificationScreen() {
         showsVerticalScrollIndicator={false}
       >
         
-        <ApprovedInPartNotice check={current} />
+        <WhatIsMissingNotice check={current} />
 
         {/* Verification introductory statement */}
         <Text className="text-xs font-semibold text-content-muted mb-6 leading-relaxed">

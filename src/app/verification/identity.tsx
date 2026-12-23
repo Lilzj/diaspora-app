@@ -32,12 +32,17 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { FilterChips } from '@/components/Chip';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
-import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
+import { WhatIsMissingNotice } from '@/components/verification/WhatIsMissingNotice';
 import { VerificationOnFile } from '@/components/verification/VerificationOnFile';
 import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
-import { isVerificationGranted, isVerificationInFlight, mediaDocumentReference } from '@/lib/api/trust-api';
+import {
+  isVerificationGranted,
+  isVerificationInFlight,
+  mediaDocumentReference,
+  trustErrorMessage,
+} from '@/lib/api/trust-api';
 import { formatDocumentType } from '@/utils/format';
 import { palettes } from '@/design-system/tokens';
 import { Card } from '@/components/Card';
@@ -76,7 +81,7 @@ export default function IdentityVerificationScreen() {
   const [selfieMediaId, setSelfieMediaId] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
-  const { submitIdentity, error: submitError } = useSubmitVerification();
+  const { submitIdentity } = useSubmitVerification();
   const sent = useMyVerifications().latestOfType('Identity');
 
   // The two countries the app already knows about this member. `issueCountry`
@@ -165,10 +170,8 @@ export default function IdentityVerificationScreen() {
       });
 
       setStep('submitted');
-    } catch {
-      setSubmissionError(
-        submitError ?? 'Your documents could not be submitted. Check your connection and try again.'
-      );
+    } catch (cause) {
+      setSubmissionError(trustErrorMessage(cause));
       setStep('selfie');
     }
   };
@@ -188,7 +191,7 @@ export default function IdentityVerificationScreen() {
 
       <ScrollEndScrollView className="flex-1 py-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: gutter }}>
         
-        {step === 'intro' && <ApprovedInPartNotice check={sent} />}
+        {step === 'intro' && <WhatIsMissingNotice check={sent} />}
 
         {/* Step 1: Intro */}
         {step === 'intro' && (

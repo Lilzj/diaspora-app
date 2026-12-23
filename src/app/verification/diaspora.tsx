@@ -19,6 +19,7 @@ import {
   isVerificationInFlight,
   mediaDocumentReference,
   SUPPORTING_NOTES_MAX_LENGTH,
+  trustErrorMessage,
 } from '@/lib/api/trust-api';
 import { useNotification } from '@/providers/notification-provider';
 import { allCountries } from '@/lib/reference/countries';
@@ -29,8 +30,8 @@ import { useDeviceDraft } from '@/lib/platform/device-drafts';
 import { DraftBanner } from '@/components/forms/DraftBanner';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
-import { ApprovedInPartNotice } from '@/components/verification/ApprovedInPartNotice';
 import { SentVerificationCheck } from '@/components/verification/SentVerificationCheck';
+import { WhatIsMissingNotice } from '@/components/verification/WhatIsMissingNotice';
 import { Card } from '@/components/Card';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { dateWords } from '@/lib/domain/date-words';
@@ -110,7 +111,7 @@ export default function DiasporaVerificationWizard() {
   useScreenCaptureProtection(SCREEN_CAPTURE_KEYS.diasporaVerification); // ID documents (FSEC-008)
   const gutter = useScreenGutter();
   const authStore = useAuthStore();
-  const { submitDiaspora, error: submitError } = useSubmitVerification();
+  const { submitDiaspora } = useSubmitVerification();
   // What the member already sent. Before 7 Oct 2026 this screen never asked, so a
   // member with a submission waiting (or already approved) who tapped "Start
   // verification" was handed an empty form to fill in again.
@@ -284,13 +285,9 @@ export default function DiasporaVerificationWizard() {
           },
         ],
       });
-    } catch {
+    } catch (cause) {
       setIsSubmitting(false);
-      showToast({
-        type: 'error',
-        title: 'Submission failed',
-        message: submitError ?? 'Failed to submit verification details. Please try again.',
-      });
+      showToast({ type: 'error', title: 'Submission failed', message: trustErrorMessage(cause) });
     }
   };
 
@@ -412,7 +409,7 @@ export default function DiasporaVerificationWizard() {
         {/* STEP 0: DOCUMENT TYPE SELECTOR */}
         {step === 0 && (
           <View className="pb-8">
-            <ApprovedInPartNotice check={existing} />
+            <WhatIsMissingNotice check={existing} />
             <Text className="text-xs font-semibold text-content-muted leading-relaxed mb-6">
               Diaspora is a private community for people living outside their nationality. Select your official document to prove eligibility.
             </Text>

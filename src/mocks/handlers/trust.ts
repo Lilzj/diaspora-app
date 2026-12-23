@@ -63,7 +63,8 @@
 //  3. **An expired document is auto-rejected** the same way, with
 //     `EXPIRED_DOCUMENT`.
 //  4. **A second open verification of the same type is a 409**
-//     `trust.verification.duplicate`.
+//     `trust.verification.duplicate`, unless a reviewer has asked for more and it
+//     brings something new. Then it is the answer, and joins the check (23 Dec 2026).
 //  5. **A second open appeal against the same target is a 409**
 //     `trust.appeal.already-open`.
 //  6. **An appeal against a non-appealable verification is a 409**
@@ -457,6 +458,8 @@ export function setTrustMockStaff(enabled: boolean): void {
 
 const verifications = new Map<string, WireVerification>();
 const documents = new Map<string, WireVerificationDocument[]>();
+/** The files and words that each check has had, which tell an answer from the same form sent again. */
+const received = new Map<string, Set<string>>();
 const appeals = new Map<string, WireAppeal>();
 let timeline: {
   eventId: string;
@@ -652,6 +655,7 @@ function seed(): void {
 export function resetTrustMocks(): void {
   verifications.clear();
   documents.clear();
+  received.clear();
   appeals.clear();
   confirmed.clear();
   timeline = [];
@@ -1036,13 +1040,20 @@ function submit(input: {
   issuingCountry?: string | null;
   issuedOn?: string | null;
   expiresOn?: string | null;
+  supportingNotes?: string | null;
 }): Reply {
-  const openDuplicate = [...verifications.values()].find(
+  const open = [...verifications.values()].find(
     (item) =>
       item.userId === DEV_MEMBER_ID && item.type === input.type && OPEN_STATUSES.has(item.status)
   );
+  const brings = [input.documentReference, input.selfieReference, input.supportingNotes].filter(
+    (item): item is string => Boolean(item)
+  );
+  // `VerificationSubmissionCoordinator.IsAnswer`.
+  const had = open ? received.get(open.verificationId) : undefined;
+  const isAnswer = open?.status === 'NeedMoreInfo' && brings.some((item) => !had?.has(item));
 
-  if (openDuplicate) {
+  if (open && !isAnswer) {
     return conflict(
       'trust.verification.duplicate',
       'You already have a verification of this type in progress.'
@@ -1096,7 +1107,7 @@ function submit(input: {
     }
   }
 
-  const verificationId = nextId();
+  const verificationId = open?.verificationId ?? nextId();
   const now = new Date().toISOString();
 
   let status = 'Pending';
@@ -1128,12 +1139,21 @@ function submit(input: {
     reviewedAt = now;
   }
 
+  // A rule refuses an answer without refusing the check, which goes on waiting for a better one.
+  if (open && status === 'Rejected') {
+    return validation('trust.verification.type-unsupported', rejectionReasonDetails ?? '');
+  }
+
+  // What was sent before stays. One of the same kind is superseded, not replaced.
+  const before = documents.get(verificationId) ?? [];
+  const superseded = before.filter((document) => document.documentType === input.documentType);
+
   const record: WireVerification = {
     verificationId,
     userId: DEV_MEMBER_ID,
     type: input.type,
     status,
-    submittedAt: now,
+    submittedAt: open?.submittedAt ?? now,
     reviewedAt,
     expiresAt: null,
     rejectionReasonCode,
@@ -1143,11 +1163,12 @@ function submit(input: {
     targetCountry: input.targetCountry ?? null,
     arrivalDate: input.arrivalDate ?? null,
     expertiseAreas: input.expertiseAreas ?? [],
-    documentCount: 1,
+    documentCount: before.length + 1,
     canAppeal: APPEALABLE_STATUSES.has(status),
   };
 
   verifications.set(verificationId, record);
+  received.set(verificationId, new Set([...(had ?? []), ...brings]));
   documents.set(verificationId, [
     {
       documentId: nextId(),
@@ -1160,20 +1181,23 @@ function submit(input: {
       issuingCountry: input.issuingCountry ?? null,
       issuedOn: input.issuedOn ?? null,
       expiresOn: input.expiresOn ?? null,
-      version: 1,
+      version: superseded.length + 1,
       reviewComment: null,
       uploadedAt: now,
     },
+    ...before.map((document) => (superseded.includes(document) ? { ...document, status: 'Superseded' } : document)),
   ]);
 
   timeline = [
     {
       eventId: nextId(),
       type: 'VerificationSubmitted',
-      label: `${input.type} verification submitted`,
+      label: `${input.type} verification ${open ? 'updated' : 'submitted'}`,
       timestamp: now,
       icon: '📄',
-      description: 'Your documents were sent for compliance review.',
+      description: open
+        ? 'What you added was sent for compliance review.'
+        : 'Your documents were sent for compliance review.',
       countryCode: input.targetCountry ?? null,
     },
     ...timeline,
@@ -1265,6 +1289,7 @@ export function setupTrustMocks(mock: MockAdapter): void {
       issuingCountry: text(request, 'issueCountry'),
       issuedOn: text(request, 'issueDate'),
       expiresOn: text(request, 'expiryDate'),
+      supportingNotes: text(request, 'supportingNotes'),
     });
   });
 
@@ -1290,6 +1315,7 @@ export function setupTrustMocks(mock: MockAdapter): void {
       arrivalDate: text(request, 'arrivalDate'),
       expertiseAreas: list(request, 'expertiseAreas'),
       documentReference: text(request, 'documentReference'),
+      supportingNotes: text(request, 'supportingNotes'),
     });
   });
 
@@ -1337,13 +1363,14 @@ export function setupTrustMocks(mock: MockAdapter): void {
       Revoke: 'Revoked',
     };
 
-    // Part of an approval says what is still missing, as a refusal says why (23 Dec 2026).
+    // Both say what is still missing, as a refusal says why (23 Dec 2026).
     const details = text(request, 'details');
-    if (effective === 'PartiallyApprove' && details === null) {
+    const saysWhatIsMissing = effective === 'PartiallyApprove' || effective === 'NeedMoreInfo';
+    if (saysWhatIsMissing && details === null) {
       return validation('validation.failed', 'The member must be told what is still missing.');
     }
 
-    const isTold = effective === 'Reject' || effective === 'PartiallyApprove';
+    const isTold = effective === 'Reject' || saysWhatIsMissing;
     record.status = statusFor[effective];
     record.reviewedAt = new Date().toISOString();
     record.rejectionReasonCode =

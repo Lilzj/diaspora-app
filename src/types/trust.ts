@@ -739,7 +739,8 @@ export interface WireVerification {
  */
 export interface WireVerificationDocument {
   documentId: string;
-  documentType: WireVerificationDocumentType;
+  /** `Selfie` is one that a newer selfie replaced. The app never sends it as a document. */
+  documentType: WireVerificationDocumentType | 'Selfie';
   status: WireVerificationDocumentStatus;
   documentUrl?: string | null;
   originalFileName?: string | null;

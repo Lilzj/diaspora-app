@@ -48,6 +48,8 @@ import {
 import type { VerificationStatus } from '@/types/trust';
 import { ACCOUNT_HEALTH_LABELS } from '@/types/trust';
 import { TourSpotlight } from '@/components/explore/TourProvider';
+import { reviewerRequests } from '@/components/verification/ReviewerRequests';
+import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import { useAuthStore } from '@/store/auth';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
@@ -171,6 +173,13 @@ export default function TrustCenterScreen() {
 
   const { user } = useAuthStore();
   const accountState = user?.accountState || 'LimitedAccess';
+  const isUnderReview = accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending';
+  const requests = reviewerRequests(verifications);
+  // While it is the member's turn, the account's own state says the opposite.
+  const standing: { tone?: StatusTone; label: string } =
+    isUnderReview && requests.length > 0
+      ? rowState('NeedMoreInfo')
+      : { tone: getAccountStateTone(accountState), label: getAccountStateLabel(accountState) };
 
   return (
     <View className="flex-1 bg-surface-background">
@@ -204,8 +213,21 @@ export default function TrustCenterScreen() {
               <Text className="text-[11px] text-content-muted font-bold uppercase tracking-widest">Community Access Status</Text>
               <Text className="text-2xl font-bold text-content-primary tracking-tight mt-0.5">Diaspora verification</Text>
             </View>
-            <StatusPill tone={getAccountStateTone(accountState)} label={getAccountStateLabel(accountState)} />
+            <StatusPill tone={standing.tone} label={standing.label} />
           </View>
+
+          {/* What a reviewer asked for, whatever the account reads: the notice about it opens this page. */}
+          {requests.map(({ id, name, words, form }) => (
+            <Notice
+              key={id}
+              tone="warning"
+              title={REVIEWER_ASKS}
+              actions={[{ label: 'Open the form', accessibilityHint: name, onPress: () => router.push(form) }]}
+              className="mb-2"
+            >
+              {`${name}: ${words}`}
+            </Notice>
+          ))}
 
           {accountState === 'LimitedAccess' ? (
             <Card variant="inset" className="mb-2">
@@ -217,10 +239,12 @@ export default function TrustCenterScreen() {
                 Verify your identity and country residency to unlock providers, jobs, housing, and messaging.
               </Text>
             </Card>
-          ) : accountState === 'VerificationUnderReview' || accountState === 'DiasporaVerificationPending' ? (
-            <Notice tone="info" icon="hourglass-outline" title="Verification under compliance review" className="mb-2">
-              Our safety agents are manually checking your uploaded documents. Check back soon.
-            </Notice>
+          ) : isUnderReview ? (
+            requests.length === 0 && (
+              <Notice tone="info" icon="hourglass-outline" title="Verification under compliance review" className="mb-2">
+                Our safety agents are manually checking your uploaded documents. Check back soon.
+              </Notice>
+            )
           ) : accountState === 'VerificationRejected' ? (
             <Notice tone="error" title="Verification document rejected" className="mb-2">
               Your submitted scan could not be verified. You can retry upload or file an appeal.
