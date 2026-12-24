@@ -65,10 +65,12 @@ export default function AppealsScreen() {
   // An appeal that is upheld can open the app up. The server tells an open app so, and somebody whom that did not
   // reach, because they come from a push or from their inbox, is told here: so this page asks for their access too.
   const isUpheld = appeals.some((appeal) => appeal.status === 'Approved');
-  const isOpen = useAuthStore((state) => state.user !== null && grantsCommunityAccess(state.user.accountState));
+  const isShut = useAuthStore(
+    ({ isAuthenticated, user }) => isAuthenticated && !(user && grantsCommunityAccess(user.accountState))
+  );
   useEffect(() => {
-    if (isUpheld && !isOpen) void useAuthStore.getState().syncAccess();
-  }, [isUpheld, isOpen]);
+    if (isUpheld && isShut) void useAuthStore.getState().syncAccess();
+  }, [isUpheld, isShut]);
 
   // Form State
   const [appealType, setAppealType] = useState<AppealType>(prefill?.type ?? 'Verification');

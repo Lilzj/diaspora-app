@@ -39,11 +39,11 @@ export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const signOutReason = useAuthStore((state) => state.signOutReason);
 
-  // A member the app signed out is a returning member, not a newcomer: straight
-  // to Sign in, where the reason is explained. Seen on an emulator (13 Oct 2026):
-  // they landed here, with no word of why.
+  // A member the app signed out for inactivity is a returning member, not a
+  // newcomer: straight to Sign in, where the reason is explained. Seen on an
+  // emulator (13 Oct 2026): they landed here, with no word of why.
   useEffect(() => {
-    if (signOutReason) router.replace('/(auth)/login');
+    if (signOutReason === 'inactivity') router.replace('/(auth)/login');
   }, [signOutReason]);
 
   const handleGetStarted = () => {

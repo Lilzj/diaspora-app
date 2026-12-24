@@ -360,13 +360,14 @@ describe('a member who has appealed', () => {
     it('and does not hide one whose kind, status or explanation this app does not know', async () => {
       await start('LimitedAccess', APPEALS, {
         held: [
-          appeal('Reopened' as AppealStatus, { type: 'Fundraiser' as AppealType }),
+          appeal('Expired' as AppealStatus, { type: 'Fundraiser' as AppealType, resolvedAt: '2025-12-23T09:00:00Z' }),
           appeal('Rejected', { explanation: null }),
         ],
       });
 
       expect(screen.getByText('Appeal')).toBeTruthy();
-      expect(screen.getByText('Reopened')).toBeTruthy();
+      expect(screen.getByText('Expired')).toBeTruthy();
+      expect(screen.getByText('Filed on 21 Dec 2025 · Expired on 23 Dec 2025')).toBeTruthy();
       expect(screen.getByText('No reason was recorded.')).toBeTruthy();
     });
   });

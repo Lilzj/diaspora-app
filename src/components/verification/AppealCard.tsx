@@ -50,7 +50,7 @@ export function AppealCard({ appeal }: { appeal: WireAppeal }) {
   const answer = ANSWERS[appeal.status];
 
   const dates = [`Filed on ${dateWords(appeal.createdAt)}`];
-  if (appeal.resolvedAt) dates.push(`${answer ? 'Answered' : 'Withdrawn'} on ${dateWords(appeal.resolvedAt)}`);
+  if (appeal.resolvedAt) dates.push(`${answer ? 'Answered' : standing.label} on ${dateWords(appeal.resolvedAt)}`);
   if (appeal.isCorrectionRequest) dates.push('Correction request');
   if (appeal.evidenceCount > 0) {
     dates.push(`${appeal.evidenceCount} ${countNoun(appeal.evidenceCount, 'evidence item')}`);
