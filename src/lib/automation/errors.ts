@@ -148,12 +148,18 @@ export function backendGapError(gapKey: string): AutomationError {
   });
 }
 
-/** The refusal for an action attempted while offline. §61. */
+/**
+ * The refusal for an action attempted while offline. §61.
+ *
+ * It speaks of this press and of no other. The app also believes it is offline for some seconds
+ * after a reply was lost, and what that reply was about may have been done. So it does not say
+ * that nothing was changed.
+ */
 export function offlineError(what: string): AutomationError {
   return new AutomationError({
     kind: 'backendUnavailable',
     message: `${what} needs a connection, and nothing was sent.`,
-    recoveryHint: 'Try again when you are back online. Nothing was changed.',
+    recoveryHint: 'Try again when you are back online.',
     blame: 'transient',
     gapId: null,
     isRetryable: true,

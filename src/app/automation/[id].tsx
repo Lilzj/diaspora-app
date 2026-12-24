@@ -40,7 +40,6 @@ import {
   useAutomationMutations,
   useAutomationPreview,
   useAutomationRuns,
-  useAutomationSimulation,
   usePersonalScope,
 } from '@/hooks/automation';
 import { useSwitchPresenceOn } from '@/hooks/presence';
@@ -48,19 +47,15 @@ import {
   AutomationErrorNotice,
   AutomationPreviewCard,
   AutomationStatusBadge,
+  AutomationTestButton,
   RunRow,
-  SimulationResult,
 } from '@/components/automation';
 import { belongsToAGroup, describeStop, nextStep, pauseWarning } from '@/lib/automation/authority';
 import { triggerDefinition } from '@/lib/automation/triggers';
 import { trackAutomationEvent } from '@/lib/automation/events';
-import { AutomationError } from '@/lib/automation/errors';
+import { toAutomationError, type AutomationError } from '@/lib/automation/errors';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import type {
-  AutomationDefinition,
-  AutomationDraft,
-  AutomationSimulation,
-} from '@/types/automation';
+import type { AutomationDefinition, AutomationDraft } from '@/types/automation';
 import { backOr } from '@/lib/platform/navigation';
 import { Icon } from '@/components/Icon';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
@@ -86,9 +81,8 @@ export default function AutomationDetailScreen() {
   const { runs, isLoading: runsLoading, error: runsError, refetch: refetchRuns } = useAutomationRuns(automationId);
   const { audit } = useAutomationAudit(automationId);
   const mutations = useAutomationMutations(scope);
-  const simulator = useAutomationSimulation(scope);
 
-  const [simulation, setSimulation] = useState<AutomationSimulation | null>(null);
+  // What went wrong with whatever was pressed last. Drawn in the bar. "Test" answers for itself.
   const [actionError, setActionError] = useState<AutomationError | null>(null);
 
   const draft = useMemo<AutomationDraft | null>(
@@ -113,7 +107,7 @@ export default function AutomationDetailScreen() {
         showAlert({ type: 'info', title: 'Paused', message: `${result.cancelledRuns} ${result.cancelledRuns === 1 ? 'run that was' : 'runs that were'} waiting to happen ${result.cancelledRuns === 1 ? 'has' : 'have'} been cancelled.` });
       }
     } catch (cause) {
-      setActionError(cause instanceof AutomationError ? cause : null);
+      setActionError(toAutomationError(cause));
     }
   }, [automation, mutations, showAlert]);
 
@@ -127,7 +121,7 @@ export default function AutomationDetailScreen() {
         status: 'ACTIVE',
       });
     } catch (cause) {
-      setActionError(cause instanceof AutomationError ? cause : null);
+      setActionError(toAutomationError(cause));
     }
   }, [automation, mutations]);
 
@@ -141,7 +135,7 @@ export default function AutomationDetailScreen() {
       const run = await mutations.runNow.mutateAsync(automation.id);
       router.push(`/automation/run/${run.id}?automationId=${automation.id}` as never);
     } catch (cause) {
-      setActionError(cause instanceof AutomationError ? cause : null);
+      setActionError(toAutomationError(cause));
     }
   }, [automation, mutations]);
 
@@ -154,30 +148,18 @@ export default function AutomationDetailScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
+            setActionError(null);
+
             try {
               await mutations.remove.mutateAsync(automation.id);
               backOr();
             } catch (cause) {
-              setActionError(cause instanceof AutomationError ? cause : null);
+              setActionError(toAutomationError(cause));
             }
           },
         },
       ] });
   }, [automation, mutations, showAlert]);
-
-  const handleTest = useCallback(async () => {
-    if (!draft) return;
-    setActionError(null);
-
-    try {
-      setSimulation(await simulator.mutateAsync(draft));
-    } catch (cause) {
-      // Refused, as the builder shows it. It was thrown away here, and the
-      // button did nothing.
-      setSimulation(null);
-      setActionError(cause instanceof AutomationError ? cause : null);
-    }
-  }, [draft, simulator]);
 
   if (isLoading) {
     return (
@@ -234,24 +216,7 @@ export default function AutomationDetailScreen() {
 
         <StopSection automation={automation} />
 
-        {actionError ? (
-          <View className="mb-4">
-            <AutomationErrorNotice
-              message={actionError.message}
-              hint={actionError.recoveryHint}
-              blame={actionError.blame}
-            />
-          </View>
-        ) : null}
-
         <PreviewSection draft={draft} automation={automation} />
-
-        {simulation ? (
-          <View className="mb-6">
-            <SectionHeading title="Test result" />
-            <SimulationResult simulation={simulation} />
-          </View>
-        ) : null}
 
         <View className="mb-6">
           <SectionHeading
@@ -374,9 +339,9 @@ export default function AutomationDetailScreen() {
 
       <ActionBar
         automation={automation}
-        isTesting={simulator.isPending}
+        draft={draft}
+        problem={actionError}
         isChanging={mutations.setStatus.isPending}
-        onTest={handleTest}
         onPause={handlePause}
         onTurnOn={handleResume}
       />
@@ -398,23 +363,26 @@ const MAIN_BUTTONS = {
 } as const;
 
 /**
- * The bar at the bottom: "Test", and the one thing there is to do next.
+ * The bar at the bottom: "Test", the one thing there is to do next, and what went
+ * wrong with whatever was pressed last on this page. That is said here because the
+ * page can be scrolled to anywhere. It was said near the top, and "Delete" is at
+ * the end.
  *
  * Its own component for the same reason as the notice below: what the reader
  * may do is asked for the automation's own scope, which has to load first.
  */
 function ActionBar({
   automation,
-  isTesting,
+  draft,
+  problem,
   isChanging,
-  onTest,
   onPause,
   onTurnOn,
 }: {
   automation: AutomationDefinition;
-  isTesting: boolean;
+  draft: AutomationDraft;
+  problem: AutomationError | null;
   isChanging: boolean;
-  onTest: () => void;
   onPause: () => void;
   onTurnOn: () => void;
 }) {
@@ -422,7 +390,8 @@ function ActionBar({
   const { tokens } = useTheme();
   const { access } = useAutomationAccess(automation.scope);
   const { button, canTest, note } = nextStep(automation, access);
-  if (!button && !note) return null;
+  // Somebody it has nothing for can still press "Delete", and be refused.
+  if (!button && !note && !problem) return null;
 
   // One tap, except for somebody who could not undo it.
   const pause = () => {
@@ -453,30 +422,17 @@ function ActionBar({
       }}
       className="border-t pt-3 pb-6"
     >
+      {problem ? (
+        <View className={button || note ? 'mb-3' : ''}>
+          <AutomationErrorNotice message={problem.message} hint={problem.recoveryHint} blame={problem.blame} />
+        </View>
+      ) : null}
+
       {note ? <Text className="text-xs text-content-secondary leading-relaxed">{note}</Text> : null}
 
       {button ? (
         <View className={`flex-row ${note ? 'mt-3' : ''}`}>
-          {canTest ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Test this automation"
-              accessibilityHint="Shows what would happen. Nothing is actually sent."
-              onPress={onTest}
-              disabled={isTesting}
-              style={{ borderColor: tokens.color.surface.border }}
-              className="rounded-2xl border px-4 py-3.5 mr-2 flex-row items-center"
-            >
-              {isTesting ? (
-                <ActivityIndicator size="small" color={tokens.color.text.primary} />
-              ) : (
-                <Icon name="flask-outline" size="xs" tone="primary" />
-              )}
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
-                Test
-              </Text>
-            </Pressable>
-          ) : null}
+          {canTest ? <AutomationTestButton draft={draft} scope={automation.scope} /> : null}
 
           <Button
             {...MAIN_BUTTONS[button]}

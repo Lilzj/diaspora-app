@@ -7,8 +7,10 @@
 // that it is used.
 
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
+import { permissionDeniedError } from '@/lib/automation/errors';
+import { NotificationProvider } from '@/providers/notification-provider';
 import { EventReminderButton } from '../ContextualAutomation';
 
 const mockCreate = jest.fn();
@@ -26,12 +28,14 @@ jest.mock('@/hooks/automation', () => ({
 function renderButton() {
   return render(
     <ThemeProvider>
-      <EventReminderButton
-        eventId="01a10c18-0b51-75ba-a12e-d638ab1c84c4"
-        eventTitle="Women's Legacy Conference 2026"
-        timeZoneId="Indian/Mauritius"
-        eventStartsAt="2026-12-09T04:00:00.000Z"
-      />
+      <NotificationProvider>
+        <EventReminderButton
+          eventId="01a10c18-0b51-75ba-a12e-d638ab1c84c4"
+          eventTitle="Women's Legacy Conference 2026"
+          timeZoneId="Indian/Mauritius"
+          eventStartsAt="2026-12-09T04:00:00.000Z"
+        />
+      </NotificationProvider>
     </ThemeProvider>
   );
 }
@@ -62,5 +66,17 @@ describe('setting a reminder', () => {
 
     expect(await findByText('Reminder saved — 1 day before')).toBeTruthy();
     await waitFor(() => expect(getByText(/cannot send reminders automatically/)).toBeTruthy());
+  });
+
+  it('says over the page why the server refused it, and leaves the choices open', async () => {
+    const refusal = permissionDeniedError();
+    mockCreate.mockRejectedValue(refusal);
+    const { getByText, findByTestId } = renderButton();
+
+    fireEvent.press(getByText('Remind me'));
+    fireEvent.press(getByText('1 day before'));
+
+    expect(within(await findByTestId('alert-dialog')).getByText(refusal.message)).toBeTruthy();
+    expect(screen.getByText('1 day before')).toBeTruthy();
   });
 });

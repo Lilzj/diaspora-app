@@ -8,7 +8,8 @@
  * can be on got one more draft with each press, and was never told of any.
  *
  * And a test the platform refused looked like a good one: the phone's own result
- * was shown in place of the refusal.
+ * was shown in place of the refusal. Whatever the answer was, it was drawn at the end
+ * of the form, a long way from the button (24 Dec 2026).
  *
  * How a save is settled is pinned in `lib/automation/__tests__/builder-save.test.ts`.
  * This is the real screen and hooks, on the real API client, with a stand-in for
@@ -16,7 +17,7 @@
  */
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@/design-system';
@@ -29,6 +30,7 @@ import { NotificationProvider } from '@/providers/notification-provider';
 import { useAuthStore } from '@/store/auth';
 import { noAutomationAccess } from '@/types/automation';
 import AutomationBuilderScreen from '../automation/create';
+import { staysInSight } from './support/in-sight';
 
 let mockParams: Record<string, string> = {};
 const mockReplace = jest.fn();
@@ -363,6 +365,44 @@ describe('an automation that watches for an arrival', () => {
 
 describe('“Test”', () => {
   const PHONES_RESULT = 'automation-simulation-result';
+  const ACCEPTED = { data: { run: { conditionOutcomes: [] } } };
+  const closeTheSheet = () => fireEvent.press(screen.getByTestId('overlay-close'));
+
+  it.each([
+    ['a good result', 200, ACCEPTED, 'Test run — nothing actually happened'],
+    ['a refusal', 400, { code: 'automation.unknown_condition' }, NOT_ACCEPTED],
+  ])('shows %s over the form, wherever that has been scrolled to', async (_what, status, answer, words) => {
+    mock.onPost('/automations/simulate').reply(status, answer);
+    await openBuilder();
+    press(TEST);
+
+    const sheet = within(await screen.findByTestId('automation-test-result'));
+    expect(staysInSight(sheet.getByText(words))).toBe(true);
+    closeTheSheet();
+
+    expect(screen.queryByText(words)).toBeNull();
+    expect(screen.getByRole('button', { name: SAVE })).toBeTruthy();
+  });
+
+  it('asks about the event they chose, and then about the next one they choose', async () => {
+    const events = [
+      { eventId: 'e1', title: 'Diwali dinner' },
+      { eventId: 'e2', title: 'Holi picnic' },
+    ];
+    mock.onGet('/community-life/events').reply(200, { data: { items: events, nextCursor: null, hasMore: false } });
+    mock.onPost('/automations/simulate').reply(200, ACCEPTED);
+    await openBuilder();
+
+    for (const { title } of events) {
+      fireEvent.press(await screen.findByRole('button', { name: `Test against ${title}` }));
+      press(TEST);
+      await screen.findByTestId('automation-test-result');
+      closeTheSheet();
+    }
+
+    const asked = mock.history.post.filter(({ url }) => url === '/automations/simulate');
+    expect(asked.map(({ data }) => JSON.parse(data).sampleSubjectId)).toEqual(['e1', 'e2']);
+  });
 
   it.each([
     ['its rules do not allow it', 'automation.unknown_condition'],
