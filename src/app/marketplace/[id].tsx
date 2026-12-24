@@ -11,9 +11,10 @@ import { fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-ap
 import { marketplaceMediaIds, type MarketplaceListing, type SellerRating } from '@/types/marketplace';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
-import { useLocalSearchParams, router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSignedPhotos } from '@/hooks/media';
+import { useReadAgain } from '@/hooks/read-again';
 import { useSavedStore } from '@/store/saved';
 import { CommunityTrustBadge } from '@/components/CommunityTrustBadge';
 import { ReportModal } from '@/components/ReportModal';
@@ -132,7 +133,7 @@ export default function ListingDetailScreen() {
   // at all. Null while loading or loaded; otherwise what the failure actually
   // established. See `lib/read-outcome.ts`.
   const [failure, setFailure] = useState<ReadOutcome | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { attempt, readAgain, openEditor } = useReadAgain();
   const { user } = useAuthStore();
   
   const [activeEcosystemTab, setActiveEcosystemTab] = useState<'Updates' | 'Jobs' | 'Housing' | 'Services'>('Updates');
@@ -337,13 +338,6 @@ export default function ListingDetailScreen() {
 
   const getCurrencySymbol = () => (listing ? symbolFor(listing.currency) : '');
 
-  const formattedDistance = () => {
-    if (!listing || listing.location.distanceKm == null) return '';
-    return listing.location.distanceKm < 1
-      ? `${(listing.location.distanceKm * 1000).toFixed(0)}m away`
-      : `${listing.location.distanceKm.toFixed(1)}km away`;
-  };
-
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 bg-surface-card items-center justify-center">
@@ -365,7 +359,7 @@ export default function ListingDetailScreen() {
             Diaspora could not be reached just now, so we cannot say whether this item is still
             listed. Check your connection and try again.
           </Text>
-          <Button label="Try again" fullWidth={false} className="mt-6" onPress={() => setAttempt((count) => count + 1)} />
+          <Button label="Try again" fullWidth={false} className="mt-6" onPress={readAgain} />
           <Card
             variant="inset" padding="none" className="px-6 py-3 mt-3" onPress={() => backOr()} accessibilityRole="button"
           >
@@ -404,6 +398,7 @@ export default function ListingDetailScreen() {
       user?.userId && listing.seller?.ownerUserId && listing.seller.ownerUserId === user.userId
     );
   const analyticsRoute = itemAnalyticsRoute('Marketplace', listing.id);
+  const edit = () => openEditor(`/marketplace/edit/${encodeURIComponent(listing.id)}`);
 
   // ── No marketplace listing ever showed its photograph ────────────────────
   //
@@ -505,8 +500,8 @@ export default function ListingDetailScreen() {
             title={listing.title}
             offer={listingOffer(listing)}
             analyticsRoute={analyticsRoute}
-            editRoute={`/marketplace/edit/${encodeURIComponent(listing.id)}`}
-            onChanged={() => setAttempt((count) => count + 1)}
+            onEdit={edit}
+            onChanged={readAgain}
           />
         ) : null}
 
@@ -887,7 +882,7 @@ export default function ListingDetailScreen() {
               label="Edit listing"
               variant="outline"
               icon="create-outline"
-              onPress={() => router.push(`/marketplace/edit/${encodeURIComponent(listing.id)}`)}
+              onPress={edit}
             />
           </Gutter>
         ) : null}
