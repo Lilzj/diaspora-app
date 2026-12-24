@@ -479,8 +479,11 @@ export default function OrgProfileScreen() {
           * `coverMediaId` and `logoMediaId`, so both images resolved to
           * `uri: undefined` on every organisation and the header rendered as
           * two empty grey boxes.
+          *
+          * Above what follows it (`z-10`): the logo hangs over the lower edge, and the block below
+          * has a background and is drawn later, so it covered a third of every logo.
           */}
-        <View className="h-44 bg-subtle relative">
+        <View className="h-44 bg-subtle relative z-10">
           <PagePhoto photo={org.coverMediaId} style={{ width: '100%', height: '100%' }} />
           {/* Logo overlay */}
           <View className="absolute bottom-[-30px] left-6 w-20 h-20 rounded-2xl bg-surface-card p-1 border border-subtle shadow-card overflow-hidden">
