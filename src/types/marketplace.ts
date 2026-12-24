@@ -32,6 +32,7 @@ export type ListingCondition =
 
 export type ListingStatus =
   | 'Active'
+  | 'Published'
   | 'Reserved'
   | 'Sold'
   | 'Expired'
@@ -203,6 +204,12 @@ export interface MarketplaceListing {
   pickupOnly: boolean;
   /** Present exactly when the listing is a swap. Its price, if any, is the top-up. */
   swap?: SwapTerms;
+  /** The day it runs out. Sent on the listing's own page. */
+  expiresAt?: string | null;
+  /** Its stock. Sent on the listing's own page. */
+  inventory?: { quantity?: number | null; sold?: number | null; isTracked?: boolean } | null;
+  /** Sent to the seller and to staff only. `Hidden` and `Suspended` mean that nobody else sees it. */
+  moderationState?: string | null;
 }
 
 /**

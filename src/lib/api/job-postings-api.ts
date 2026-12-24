@@ -236,14 +236,25 @@ export async function setJobTerms(
   return response.data.data;
 }
 
-/** `POST /jobs/{jobId}/publish` — visible, and open to applications now. */
-export async function publishJobPosting(
-  jobId: string,
-  closingAt?: string | null
-): Promise<JobPostingResponse> {
+export interface JobOpeningDates {
+  /** Until when it takes applications. Left out, the server keeps one still ahead and drops one that has passed. */
+  closingAt?: string | null;
+  /** YYYY-MM-DD: another day for a simple job whose day has passed. */
+  startsOn?: string | null;
+}
+
+/**
+ * `POST /jobs/{jobId}/publish` — visible, and open to applications now. Also the way back for a job that ran out,
+ * was closed or was removed: it is the same job, with everybody who applied (24 Dec 2026).
+ */
+export async function publishJobPosting(jobId: string, dates: JobOpeningDates = {}): Promise<JobPostingResponse> {
   const response = await apiClient.post<Envelope<JobPostingResponse>>(
     `/jobs/${encodeURIComponent(jobId)}/publish`,
-    closingAt ? { openImmediately: true, closingAt } : { openImmediately: true }
+    {
+      openImmediately: true,
+      ...(dates.closingAt ? { closingAt: dates.closingAt } : {}),
+      ...(dates.startsOn ? { startsOn: dates.startsOn } : {}),
+    }
   );
   return response.data.data;
 }
@@ -264,7 +275,7 @@ export async function postJob(employerId: string, input: PostJobInput): Promise<
     if (input.pay || (input.vacancyCount ?? 1) !== 1) {
       job = await setJobTerms(job, input);
     }
-    const published = await publishJobPosting(job.jobId, input.closingAt);
+    const published = await publishJobPosting(job.jobId, { closingAt: input.closingAt });
     return { kind: 'published', job: { ...job, ...published } };
   } catch (cause) {
     return { kind: 'draft', job, cause };

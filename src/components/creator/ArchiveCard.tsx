@@ -34,7 +34,15 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
     if (result.outcome === 'done') {
       restoreItem(item.id);
       loadContent();
-      showToast({ type: 'success', title: 'Restored', message: `"${item.title}" is back in your workspace.` });
+      // A home or a listing comes back as a draft, and only its own page publishes it.
+      const isDraftAgain = item.contentType === 'Marketplace' || item.contentType === 'Housing';
+      showToast({
+        type: 'success',
+        title: 'Restored',
+        message: isDraftAgain
+          ? `"${item.title}" is a draft again. Open it under My listings to publish it.`
+          : `"${item.title}" is back in your workspace.`,
+      });
       return;
     }
     showToast({ type: 'error', title: 'Not restored', message: result.reason });

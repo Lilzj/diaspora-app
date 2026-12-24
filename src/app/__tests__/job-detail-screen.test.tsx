@@ -8,7 +8,7 @@
  * employer's own team each see and can do.
  */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -315,10 +315,11 @@ describe('the employer’s team reading their own job', () => {
     expect(lastAlert().title).toBe('Job removed');
   });
 
-  it('offers only removal on a job that is already closed', () => {
+  it('offers to put a closed job back on offer or to remove it, and not to close it again', () => {
     givenJob(walkthroughJob({ canManage: true, status: 'Expired', canApply: false }));
     renderPage();
 
+    expect(screen.getByText('Put back on offer')).toBeTruthy();
     expect(screen.queryByText('Close to applications')).toBeNull();
     expect(screen.getByText('Remove from Diaspora')).toBeTruthy();
   });
@@ -369,6 +370,113 @@ describe('the employer’s team reading their own job', () => {
     expect(screen.queryByText('Close to applications')).toBeNull();
     expect(screen.queryByText('Remove from Diaspora')).toBeNull();
     expect(screen.queryByText(/Report this job/i)).toBeNull();
+  });
+});
+
+// 24 Dec 2026: only a draft could be published, so a job that ran out, was
+// closed or was removed was off the market for good.
+describe('putting a job on offer from its page', () => {
+  const closed = (overrides: Partial<JobResponse> = {}) =>
+    walkthroughJob({ canManage: true, status: 'Expired', canApply: false, closureReason: null, ...overrides });
+  const tap = (text: string) => act(async () => void lastAlert().press(text));
+
+  it('asks first, says until when it will be open and that applications are kept, then says it is', async () => {
+    mockManage.publish.mockResolvedValue(undefined);
+    givenJob(closed({ closingAt: '2026-09-20T12:00:00.000Z' }));
+    renderPage();
+
+    fireEvent.press(screen.getByText('Put back on offer'));
+    expect(lastAlert()).toMatchObject({ title: 'Put this job back on offer?', buttonTexts: ['Not yet', 'Put back'] });
+    // The closing date has passed, so it does not come along.
+    expect(lastAlert().message).toMatch(/again and apply until you close it\. The applications you have are kept\.$/);
+    expect(mockManage.publish).not.toHaveBeenCalled();
+
+    await tap('Put back');
+    expect(mockManage.publish).toHaveBeenCalledWith({});
+    expect(lastAlert().title).toBe('Back on offer');
+  });
+
+  it('brings back a removed job straight from its page', () => {
+    givenJob(closed({ status: 'Archived' }));
+    renderPage();
+
+    expect(screen.getByText('Put back on offer')).toBeTruthy();
+    expect(screen.queryByText('Edit job')).toBeNull();
+    expect(screen.queryByText('Remove from Diaspora')).toBeNull();
+  });
+
+  it('publishes a draft as before, under its own words', async () => {
+    mockManage.publish.mockResolvedValue(undefined);
+    givenJob(closed({ status: 'Draft', publishedAt: null }));
+    renderPage();
+
+    fireEvent.press(screen.getByText('Publish'));
+    expect(lastAlert()).toMatchObject({ title: 'Publish this job?', buttonTexts: ['Not yet', 'Publish'] });
+    await tap('Publish');
+    expect(lastAlert().title).toBe('Job published');
+  });
+
+  it('offers it neither on a job somebody was hired for nor on one that is still open', () => {
+    givenJob(closed({ status: 'Filled' }));
+    const filled = renderPage();
+    expect(screen.queryByText(/^(Put back on offer|Publish)$/)).toBeNull();
+    filled.unmount();
+
+    givenJob(walkthroughJob({ canManage: true }));
+    renderPage();
+    expect(screen.queryByText(/^(Put back on offer|Publish)$/)).toBeNull();
+    expect(screen.getByText(/It stays open until you close it\./)).toBeTruthy();
+  });
+
+  it('shows a refusal in its own words, and does not call silence a refusal', async () => {
+    givenJob(closed());
+    renderPage();
+
+    mockManage.publish.mockRejectedValueOnce({ response: { status: 409 } });
+    fireEvent.press(screen.getByText('Put back on offer'));
+    await tap('Put back');
+    expect(lastAlert()).toMatchObject({ title: 'Not put back on offer', message: 'This job is already closed.' });
+
+    mockManage.publish.mockRejectedValueOnce(new Error('Network Error'));
+    fireEvent.press(screen.getByText('Put back on offer'));
+    await tap('Put back');
+    expect(lastAlert().title).toBe('We could not reach Diaspora');
+  });
+
+  it('asks a simple job whose day has passed for another day, and sends it with its new closing time', async () => {
+    mockManage.publish.mockResolvedValue(undefined);
+    givenJob(closed({ postingMode: 'Simple', startsOn: '2026-09-20', lengthAmount: 1, lengthUnit: 'Days' }));
+    renderPage();
+
+    expect(screen.getByText('The day of this work has passed. Choose another one first.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Put back on offer'));
+    expect(mockShowAlert).not.toHaveBeenCalled();
+
+    const today = new Date();
+    fireEvent.press(screen.getByText('Select date...'));
+    fireEvent.press(within(screen.getByTestId('date-picker-dialog')).getByText(String(today.getDate())));
+    fireEvent.press(screen.getByText('Put back on offer'));
+    await tap('Put back');
+
+    const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const day = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((part) => String(part).padStart(2, '0'));
+    expect(mockManage.publish).toHaveBeenCalledWith({ startsOn: day.join('-'), closingAt: midnight.toISOString() });
+    // The picker draws a whole month, which outlasts five seconds on a busy computer.
+  }, 20000);
+
+  it('says when closing or removing it that it can come back, unless somebody was hired', () => {
+    givenJob(walkthroughJob({ canManage: true }));
+    const open = renderPage();
+    fireEvent.press(screen.getByText('Close to applications'));
+    expect(lastAlert().message).toMatch(/You can put it back on offer from this page, unless someone was hired\.$/);
+    fireEvent.press(screen.getByText('Remove from Diaspora'));
+    expect(lastAlert().message).toMatch(/Your team can still open this page and put it back on offer\.$/);
+    open.unmount();
+
+    givenJob(closed({ status: 'Filled' }));
+    renderPage();
+    fireEvent.press(screen.getByText('Remove from Diaspora'));
+    expect(lastAlert().message).toMatch(/Your team can still open this page\.$/);
   });
 });
 

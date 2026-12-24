@@ -415,20 +415,27 @@ describe('what the reader may do', () => {
 });
 
 describe('what the owner may do', () => {
-  const actionsAt = (status: JobStatus) => ownerActionsFor({ status, canManage: true });
+  const actionsAt = (status: JobStatus) => ownerActionsFor({ status, canManage: true, closingAt: null, remainingVacancies: 1 });
 
+  // Which jobs can be put back on offer, date by date, is in `job-offer.test.ts`.
   it('follows the server’s transition table', () => {
     expect(actionsAt('Draft')).toEqual({ canPublish: true, closeOutcomes: [], canArchive: true });
-    expect(actionsAt('Published')).toEqual({ canPublish: false, closeOutcomes: ['withdrawn'], canArchive: true });
+    expect(actionsAt('Published')).toEqual({ canPublish: true, closeOutcomes: ['withdrawn'], canArchive: true });
     expect(actionsAt('ReceivingApplications')).toEqual({ canPublish: false, closeOutcomes: ['filled', 'withdrawn'], canArchive: true });
     expect(actionsAt('OfferMade').closeOutcomes).toEqual(['filled', 'withdrawn']);
     expect(actionsAt('Filled')).toEqual({ canPublish: false, closeOutcomes: [], canArchive: true });
-    expect(actionsAt('Expired')).toEqual({ canPublish: false, closeOutcomes: [], canArchive: true });
-    expect(actionsAt('Archived')).toEqual({ canPublish: false, closeOutcomes: [], canArchive: false });
+    expect(actionsAt('Expired')).toEqual({ canPublish: true, closeOutcomes: [], canArchive: true });
+    expect(actionsAt('Archived')).toEqual({ canPublish: true, closeOutcomes: [], canArchive: false });
   });
 
   it('offers nothing to anyone outside the team', () => {
-    expect(ownerActionsFor({ status: 'Open', canManage: false })).toEqual({ canPublish: false, closeOutcomes: [], canArchive: false });
+    for (const status of ['Open', 'Expired', 'Archived'] as const) {
+      expect(ownerActionsFor({ status, canManage: false, closingAt: null, remainingVacancies: 1 })).toEqual({
+        canPublish: false,
+        closeOutcomes: [],
+        canArchive: false,
+      });
+    }
   });
 });
 
