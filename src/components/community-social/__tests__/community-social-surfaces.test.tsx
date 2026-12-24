@@ -11,7 +11,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Ionicons } from '@expo/vector-icons';
 import MockAdapter from 'axios-mock-adapter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -418,9 +418,29 @@ function CommentThread(props: Parameters<typeof useCommentThreadList>[0]) {
       ListHeaderComponent={<CommentThreadComposer {...comments.composer} />}
       ListEmptyComponent={<ListState {...comments.states} />}
       ListFooterComponent={comments.footer}
+      // Nothing has a height here, so the list would draw two rows and wait.
+      overrideProps={{ initialDrawBatchSize: 20 }}
     />
   );
 }
+
+/** A comment, a reply to it, a reply to that one, and so on. Each says how deep it is. */
+function buildChain(deepest: number, depth = 0): CommentResponse {
+  const replies = depth < deepest ? [buildChain(deepest, depth + 1)] : [];
+  return buildComment({
+    commentId: `level-${depth}`,
+    body: `At depth ${depth}.`,
+    parentCommentId: depth === 0 ? null : `level-${depth - 1}`,
+    depth,
+    renderedDepth: Math.min(depth, 6),
+    replies,
+    replyCount: replies.length,
+  });
+}
+
+/** The rows in the order they are read. The list keeps its cells in another once it has recycled one. */
+const rowOrder = () =>
+  (screen.UNSAFE_getByType(FlashList).props.data as CommentResponse[]).map((comment) => comment.commentId);
 
 describe('a comment thread', () => {
   /**
@@ -480,35 +500,69 @@ describe('a comment thread', () => {
    * about the fifth reply and never brings it back.
    */
   it('indents by renderedDepth, so a chain past six stops moving right', () => {
-    const deep = buildComment({
-      commentId: 'six',
-      body: 'At the cap.',
-      depth: 6,
-      renderedDepth: 6,
-      replyCount: 1,
-      replies: [
-        buildComment({
-          commentId: 'nine',
-          body: 'Past the cap.',
-          // The true depth keeps counting; the rendered one does not.
-          depth: 9,
-          renderedDepth: 6,
-          parentCommentId: 'six',
-        }),
-      ],
-    });
-
     renderSurface(
       <CommentThread
         target={{ contentType: 'post', contentId: 'post-1' }}
-        thread={buildThread([deep])}
+        thread={buildThread([buildChain(8)])}
       />
     );
 
-    // The reply is nested inside its parent's view, so its own margin is the
-    // difference between the two rendered depths — which the cap makes zero.
-    const reply = screen.getByTestId('comment-nine');
-    expect(reply.props.style.marginLeft).toBe(0);
+    const margins = screen.getAllByTestId(/^comment-/).map((row) => row.props.style.marginLeft);
+    expect(margins).toEqual([0, 14, 28, 42, 56, 70, 84, 84, 84]);
+  });
+
+  /**
+   * A reply drawn inside its parent's card loses that card's padding, at every
+   * level: on a phone 360 wide the sixth level had 70 left for its words.
+   */
+  it('draws a reply under the comment it answers, not inside its card', () => {
+    renderSurface(
+      <CommentThread
+        target={{ contentType: 'post', contentId: 'post-1' }}
+        thread={buildThread([buildChain(2), buildComment({ commentId: 'next', body: 'Another comment.' })])}
+      />
+    );
+
+    expect(rowOrder()).toEqual(['level-0', 'level-1', 'level-2', 'next']);
+    expect(within(screen.getByTestId('comment-level-0')).queryByText('At depth 1.')).toBeNull();
+    expect(within(screen.getByTestId('comment-level-1')).queryByText('At depth 2.')).toBeNull();
+  });
+
+  it('takes away everything under a comment that is collapsed, and nothing else', () => {
+    renderSurface(
+      <CommentThread
+        target={{ contentType: 'post', contentId: 'post-1' }}
+        thread={buildThread([buildChain(3), buildComment({ commentId: 'next', body: 'Another comment.' })])}
+      />
+    );
+
+    // The second of three with a reply under it.
+    fireEvent.press(screen.getAllByLabelText('Collapse 1 reply')[1]);
+    expect(rowOrder()).toEqual(['level-0', 'level-1', 'next']);
+    expect(screen.queryByText('At depth 2.')).toBeNull();
+    expect(screen.queryByText('At depth 3.')).toBeNull();
+
+    fireEvent.press(screen.getByLabelText('Show 1 reply'));
+    expect(rowOrder()).toEqual(['level-0', 'level-1', 'level-2', 'level-3', 'next']);
+    expect(screen.getByText('At depth 3.')).toBeTruthy();
+  });
+
+  /** FlashList hands a row to the next comment of the same type, so the one being written in has a type to itself. */
+  it('never hands the row of an open reply box to another comment', () => {
+    renderSurface(
+      <CommentThread
+        target={{ contentType: 'post', contentId: 'post-1' }}
+        thread={buildThread([buildChain(2)])}
+      />
+    );
+    const rowTypes = () => {
+      const { data, getItemType } = screen.UNSAFE_getByType(FlashList).props;
+      return (data as CommentResponse[]).map((comment, index) => getItemType?.(comment, index));
+    };
+    expect(rowTypes()).toEqual(['comment', 'comment', 'comment']);
+
+    fireEvent.press(screen.getAllByLabelText('Reply to this comment')[1]);
+    expect(rowTypes()).toEqual(['comment', 'replying', 'comment']);
   });
 
   /**
