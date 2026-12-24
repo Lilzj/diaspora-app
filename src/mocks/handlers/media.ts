@@ -34,7 +34,7 @@
 // mock would agree with the client by construction, which is precisely the
 // failure mode. These interfaces are transcribed from the C# records.
 //
-// ── The six things this file enforces rather than describes ──────────────────
+// ── The seven things this file enforces rather than describes ────────────────
 //
 //   1. **`/uploads/direct` is multipart or it is nothing.** The route's first
 //      statement is `if (!httpRequest.HasFormContentType) return …UploadEmpty`,
@@ -87,6 +87,14 @@
 //      reason: `Cover` versus `cover` versus `coverImage` "is exactly the
 //      fragmentation the frontend already suffers from". The listing handlers
 //      compare case-insensitively because of it.
+//
+//   7. **A file goes only on something that its member may change** (backend
+//      #202, 24 Dec 2026). `MediaOwnerGate` asks the module that holds the
+//      thing, and only four kinds of thing have one that answers. A file for an
+//      event, a guide or a message is a 400 `media.reference.owner-invalid`
+//      here, as it is there: their modules claim the files that are named on
+//      their own routes. Whose home or listing it is, this file cannot tell:
+//      there is one member in development.
 //
 // ── The one deliberate configuration choice ─────────────────────────────────
 //
@@ -289,26 +297,8 @@ const MEDIA_KINDS = [
   'model3D',
 ];
 
-/** `MediaOwnerType`, camel-cased. `other` is the reserved escape value. */
-const OWNER_TYPES = [
-  'unassigned',
-  'userProfile',
-  'verification',
-  'community',
-  'provider',
-  'guide',
-  'communityUpdate',
-  'job',
-  'housingListing',
-  'marketplaceListing',
-  'event',
-  'organization',
-  'message',
-  'location',
-  'aiRequest',
-  'comment',
-  'other',
-];
+/** Property 7: the members of `MediaOwnerType`, camel-cased, that a client may name. */
+const ATTACHABLE_OWNER_TYPES = ['userProfile', 'provider', 'housingListing', 'marketplaceListing'];
 
 const VISIBILITIES = ['private', 'authenticated', 'public'];
 
@@ -362,9 +352,6 @@ const notAMediaKind = () =>
 const assetNotFound = () =>
   problem(404, 'media.asset.not-found', 'Not found', 'That file does not exist.');
 
-const assetDeleted = () =>
-  problem(404, 'media.asset.deleted', 'Not found', 'That file has been deleted.');
-
 const ownershipRequired = () =>
   problem(403, 'media.asset.ownership-required', 'Forbidden', 'Only the owner of a file can do that.');
 
@@ -407,6 +394,10 @@ function trimZero(value: number): string {
 }
 
 // ── Request reading ──────────────────────────────────────────────────────────
+
+function isAttachable(ownerType: string): boolean {
+  return ATTACHABLE_OWNER_TYPES.some((known) => known.toLowerCase() === ownerType.toLowerCase());
+}
 
 function body(config: { data?: unknown }): Record<string, unknown> {
   if (typeof config.data !== 'string') {
@@ -577,7 +568,6 @@ interface StoredAsset {
    * polls does not skip the member's photograph forward.
    */
   reads: number;
-  deleted: boolean;
 }
 
 const assets = new Map<string, StoredAsset>();
@@ -606,7 +596,6 @@ function newMediaId(): string {
  * — around three seconds, which is roughly what a real thumbnail costs.
  */
 function statusOf(asset: StoredAsset): string {
-  if (asset.deleted) return 'deleted';
   if (asset.reads <= 0) return 'pending';
   if (asset.reads === 1) return 'processing';
   return 'ready';
@@ -744,7 +733,7 @@ export function setupMediaMocks(mock: MockAdapter): void {
       return referenceOwnerInvalid();
     }
 
-    if (ownerType !== null && !OWNER_TYPES.some((known) => known.toLowerCase() === ownerType.toLowerCase())) {
+    if (ownerType !== null && !isAttachable(ownerType)) {
       return referenceOwnerInvalid();
     }
 
@@ -794,7 +783,6 @@ export function setupMediaMocks(mock: MockAdapter): void {
           : null,
       createdAt: new Date().toISOString(),
       reads: 0,
-      deleted: false,
     };
 
     assets.set(mediaId, stored);
@@ -826,16 +814,12 @@ export function setupMediaMocks(mock: MockAdapter): void {
 
     const asset = assets.get(mediaId);
     if (!asset) return assetNotFound();
-    if (asset.deleted) return assetDeleted();
 
     const ownerType = typeof payload.ownerType === 'string' ? payload.ownerType : '';
     const ownerId = typeof payload.ownerId === 'string' ? payload.ownerId : '';
 
-    // `ResolveOwner`: both or neither, and the type must parse.
-    if (
-      !GUID.test(ownerId) ||
-      !OWNER_TYPES.some((known) => known.toLowerCase() === ownerType.toLowerCase())
-    ) {
+    // `ResolveOwner`: both or neither, and the type must parse. Then property 7.
+    if (!GUID.test(ownerId) || !isAttachable(ownerType)) {
       return referenceOwnerInvalid();
     }
 
@@ -847,11 +831,10 @@ export function setupMediaMocks(mock: MockAdapter): void {
     // is "the housing listing's photo silently becoming a marketplace listing's
     // photo, with a different audience".
     //
-    // It is also the refusal that catches the redundant second claim. Housing,
-    // Marketplace, Community and Organizations all take media identifiers inline
-    // on their own create calls, so a screen that *also* posts here is claiming
-    // the same asset twice — harmless when the owner matches, a 403 when it does
-    // not.
+    // It is also the refusal that catches the redundant second claim. Housing and
+    // Marketplace take media identifiers inline on their own create calls, so a
+    // screen that *also* posts here is claiming the same asset twice — harmless
+    // when the owner matches, a 403 when it does not.
     if (
       asset.reference &&
       (asset.reference.ownerType.toLowerCase() !== ownerType.toLowerCase() ||
@@ -876,7 +859,6 @@ export function setupMediaMocks(mock: MockAdapter): void {
 
     const asset = assets.get(mediaId);
     if (!asset) return assetNotFound();
-    if (asset.deleted) return assetDeleted();
 
     const payload = body(config);
     const variant = typeof payload.variant === 'string' && payload.variant.trim().length > 0
@@ -918,11 +900,6 @@ export function setupMediaMocks(mock: MockAdapter): void {
     const asset = assets.get(mediaId);
     if (!asset) return assetNotFound();
 
-    // `GetMediaQuery` on a soft-deleted asset: the row survives for audit and
-    // the read answers `AssetDeleted`, which is a 404 with its own code so a
-    // client can tell "never existed" from "was removed".
-    if (asset.deleted) return assetDeleted();
-
     // The lifecycle advances here and only here. See `StoredAsset.reads`.
     asset.reads += 1;
 
@@ -935,7 +912,6 @@ export function setupMediaMocks(mock: MockAdapter): void {
 
     const asset = assets.get(mediaId);
     if (!asset) return assetNotFound();
-    if (asset.deleted) return assetDeleted();
 
     const payload = body(config);
 
@@ -987,13 +963,10 @@ export function setupMediaMocks(mock: MockAdapter): void {
     const mediaId = mediaIdFrom(config.url);
     if (!mediaId || !GUID.test(mediaId)) return assetNotFound();
 
-    const asset = assets.get(mediaId);
-    if (!asset) return assetNotFound();
-
-    // "Soft: the record survives for audit." `Delete` is idempotent — a second
-    // call returns success rather than a 404 — so the UI is never left showing
-    // an error for something that is already gone.
-    asset.deleted = true;
+    // Soft on the platform, where the record survives for audit, but no route
+    // finds a deleted file: every read, and a second delete, answers "That file
+    // does not exist."
+    if (!assets.delete(mediaId)) return assetNotFound();
 
     // `PlatformResults.Ok(context, Result)` — the non-generic overload, which
     // writes `{ data: null, meta }` at 200 rather than a 204.
