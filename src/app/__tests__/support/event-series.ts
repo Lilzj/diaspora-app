@@ -1,0 +1,90 @@
+/** A repeating event and one date of it, as the server writes them. */
+import type { SeriesWire } from '@/lib/api/community-programme-api';
+import { ME } from './community-life';
+
+type DateWire = NonNullable<SeriesWire['nextOccurrence']>;
+
+/** A series, organised by whoever holds the phone. */
+export const aSeries: SeriesWire = {
+  seriesId: '01a2f3c4-7b1e-7c52-9d10-3f5a6b7c8d01',
+  title: 'Tuesday drop-in',
+  slug: 'tuesday-drop-in',
+  summary: 'Tea, and help with forms.',
+  description: 'Tea, and help with forms. Everybody is welcome.',
+  categoryKey: 'community-meeting',
+  organizationId: null,
+  organizationName: null,
+  organizerUserId: ME,
+  hostName: 'Kwame Mensah',
+  isOrganizerVerified: false,
+  recurrence: {
+    frequency: 'Weekly',
+    interval: 1,
+    byWeekday: [2],
+    byMonthDay: [],
+    endKind: 'Never',
+    until: null,
+    count: null,
+    exceptions: [],
+    description: 'Every week on Tuesday',
+  },
+  startDate: '2026-10-27',
+  startTime: '19:00:00',
+  durationMinutes: 120,
+  timeZoneId: 'Europe/London',
+  attendanceMode: 'InPerson',
+  location: { countryCode: 'GB', regionName: 'Holbeck', cityName: 'Leeds', displayName: 'Leeds' },
+  venue: {
+    name: null,
+    addressLine1: '1 High Street',
+    addressLine2: null,
+    landmark: 'By the bridge',
+    postalCode: null,
+    latitude: 53.8,
+    longitude: -1.55,
+    onlineUrl: null,
+  },
+  contact: {
+    phone: '+447700900123',
+    whatsApp: '+447700900124',
+    email: 'host@example.org',
+    website: 'https://example.org',
+    contactName: 'Ada',
+  },
+  capacity: 40,
+  isFree: true,
+  status: 'Published',
+  visibility: 'Public',
+  nextOccurrence: null,
+  occurrenceCount: 34,
+  completedCount: 9,
+  cancelledOccurrenceCount: 0,
+  revision: 7,
+  createdAt: '2026-10-20T09:00:00+00:00',
+};
+
+/** One date of it. It names its series, and says neither who organises it nor what it costs. */
+export const aDate: DateWire = {
+  occurrenceId: '01a2f3c4-7b1e-7c52-9d10-3f5a6b7c8d9e',
+  seriesId: aSeries.seriesId,
+  sequence: 10,
+  title: aSeries.title,
+  slug: 'tuesday-drop-in-10',
+  startsAt: '2027-03-02T19:00:00+00:00',
+  endsAt: '2027-03-02T21:00:00+00:00',
+  timeZoneId: 'Europe/London',
+  localDate: '2027-03-02',
+  status: 'Scheduled',
+  eventStatus: 'Published',
+  location: aSeries.location,
+  capacity: {
+    maximum: 40,
+    goingCount: 3,
+    interestedCount: 0,
+    waitlistCount: 0,
+    remainingPlaces: 37,
+    isFull: false,
+  },
+  isNext: true,
+  revision: 1,
+};

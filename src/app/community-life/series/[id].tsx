@@ -37,9 +37,9 @@ import {
   PrimaryButton,
   SecondaryButton,
   Section,
+  entryCostWords,
   readableDate,
 } from '@/components/community';
-import { AmountDisplay } from '@/components/financial';
 import { ListState } from '@/components/ListState';
 import { useCancelSeries, useEventOrganiser, useOccurrences, useSeries } from '@/hooks/community-life';
 import { describeSeries } from '@/lib/domain/community-state';
@@ -373,17 +373,7 @@ export default function SeriesDetailScreen() {
                 <DetailRow
                   label="Cost"
                   icon="cash-outline"
-                  value={
-                    series.price ? (
-                      <AmountDisplay
-                        value={series.price}
-                        size="small"
-                        accessibilityPrefix="Cost per occurrence"
-                      />
-                    ) : (
-                      'Free'
-                    )
-                  }
+                  value={entryCostWords(series.isFree)}
                 />
                 {series.recurrence.exceptions.length > 0 ? (
                   <DetailRow

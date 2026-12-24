@@ -26,6 +26,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   Section,
+  entryCostWords,
   readableDate,
 } from '@/components/community';
 import { pinnedFooter } from '@/components/community/pinned-footer';
@@ -237,6 +238,10 @@ export default function OccurrenceScreen() {
                       : `${occurrence.registeredCount} registered`
                   }
                 />
+                {/* Only the series says. */}
+                {series ? (
+                  <DetailRow label="Cost" icon="cash-outline" value={entryCostWords(series.isFree)} />
+                ) : null}
               </Card>
             </Gutter>
           </Section>

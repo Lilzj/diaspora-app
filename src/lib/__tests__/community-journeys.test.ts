@@ -379,6 +379,7 @@ describe('Journey 7 — organiser creates a recurring event and manages attendee
       cityName: 'London',
       areaName: 'Peckham',
       addressLine: '12 Rye Lane',
+      isFree: true,
       organizationId: 'org-1',
       publish: true,
     });
@@ -422,6 +423,7 @@ describe('Journey 7 — organiser creates a recurring event and manages attendee
         cityName: 'London',
         areaName: 'Peckham',
         addressLine: '1 Road',
+        isFree: true,
         organizationId: 'org-2',
         publish: true,
       })
