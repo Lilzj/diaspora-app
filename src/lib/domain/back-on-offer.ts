@@ -17,6 +17,7 @@
 import { publishHousingListing } from '@/lib/api/housing-listings-api';
 import { problemDetail, publishMarketplaceListing } from '@/lib/api/marketplace-listings-api';
 import { performWorkspaceAction, type WorkspaceActionResult } from '@/lib/creator/workspace-actions';
+import { isBuyingRequest } from '@/lib/domain/buying-request';
 import { dateWords } from '@/lib/domain/date-words';
 import type { HousingListing } from '@/types/housing';
 import type { MarketplaceListing } from '@/types/marketplace';
@@ -33,6 +34,8 @@ export interface OwnerOffer {
   move: OfferMove | null;
   /** What putting it on offer says or means besides, for the question before it. */
   note?: string;
+  /** Set for a buying request, which is a listing with nothing on offer. */
+  noun?: 'request';
 }
 
 const NOUN: Record<OfferKind, string> = { Marketplace: 'item', Housing: 'home' };
@@ -66,11 +69,38 @@ function ranOut(until: string | null | undefined, now: Date): OwnerOffer {
 /** A status this app does not know. Nothing is claimed about it, and nothing is offered. */
 const unknown = (noun: string): OwnerOffer => ({ standing: `You listed this ${noun} on Diaspora.`, move: null });
 
-/** Where a marketplace listing stands, for its seller. */
-export function listingOffer(
-  listing: Pick<MarketplaceListing, 'status' | 'expiresAt' | 'inventory' | 'moderationState'>,
-  now: Date = new Date()
-): OwnerOffer {
+type ListingStanding = Pick<MarketplaceListing, 'intent' | 'status' | 'expiresAt' | 'inventory' | 'moderationState'>;
+
+/** Where a buying request stands. It is there for others to find until its owner has found what they look for. */
+function requestStanding({ status, expiresAt, inventory, moderationState }: ListingStanding, now: Date): OwnerOffer {
+  // For good, in the archive as well. The server counted nothing on one that was closed before 24 Dec 2026.
+  if (status === 'Sold' || (inventory?.sold ?? 0) > 0) {
+    return {
+      standing:
+        'You found what you were looking for, so this request is closed. To look for something else, post a new request.',
+      move: null,
+    };
+  }
+
+  if (status === 'Archived') return inArchive('request');
+  if (isHiddenByStaff(moderationState)) return hidden('request');
+  if (status === 'Draft') {
+    return { standing: 'Only you can see this request. Publish it so that others can find it.', move: 'publish' };
+  }
+
+  const day = dateWords(expiresAt, { now });
+  if (status === 'Expired' || hasPassed(expiresAt, now)) {
+    return { standing: day ? `It was shown until ${day}.` : 'It is no longer shown.', move: 'putBack' };
+  }
+  return status === 'Active'
+    ? { standing: `Shown ${day ? `until ${day}` : 'until you remove it'}.`, move: null }
+    : unknown('request');
+}
+
+/** Where a marketplace listing stands, for its owner. */
+export function listingOffer(listing: ListingStanding, now: Date = new Date()): OwnerOffer {
+  if (isBuyingRequest(listing.intent)) return { ...requestStanding(listing, now), noun: 'request' };
+
   const stock = listing.inventory;
   const sold = stock?.sold ?? 0;
   const isHeld = Boolean(stock?.isTracked) && stock?.available === 0 && (stock.reserved ?? 0) > 0;
@@ -165,9 +195,9 @@ export interface MoveWords {
   refused: string;
 }
 
-/** What the button says, asks and answers. */
-export function moveWords(move: OfferMove, kind: OfferKind, title: string, note?: string): MoveWords {
-  const noun = NOUN[kind];
+/** What the button says, asks and answers. `noun` is for one that has another name than its kind. */
+export function moveWords(move: OfferMove, kind: OfferKind, title: string, note?: string, noun = NOUN[kind]): MoveWords {
+  const isRequest = noun === 'request';
 
   switch (move) {
     case 'publish':
@@ -176,10 +206,20 @@ export function moveWords(move: OfferMove, kind: OfferKind, title: string, note?
         question: `Publish this ${noun}?`,
         message: [`Everyone on Diaspora will be able to see "${title}".`, note].filter(Boolean).join(' '),
         confirm: 'Publish',
-        done: { title: 'Published', message: `"${title}" is on offer.` },
+        done: { title: 'Published', message: isRequest ? `Others can find "${title}" now.` : `"${title}" is on offer.` },
         refused: 'Not published',
       };
     case 'putBack': {
+      if (isRequest) {
+        return {
+          label: 'Show it again',
+          question: 'Show this request again?',
+          message: `Everyone on Diaspora will be able to see "${title}" again. Everybody who saved it still has it.`,
+          confirm: 'Show it',
+          done: { title: 'Shown again', message: `Others can find "${title}" again.` },
+          refused: 'Not shown again',
+        };
+      }
       const kept = kind === 'Marketplace' ? 'Its offers are kept, and everybody who saved it still has it.' : 'Everybody who saved it still has it.';
       return {
         label: 'Put back on offer',

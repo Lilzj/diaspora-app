@@ -86,8 +86,9 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
    * left the device, which is the more convincing of the two lies.
    */
   const handleStatusChange = async (newStatus: ContentStatus) => {
+    // One route closes both: an item because it sold, a buying request because its owner found one.
     const kind =
-      newStatus === 'Sold' ? 'markSold'
+      newStatus === 'Sold' || newStatus === 'Closed' ? 'markSold'
         : newStatus === 'Rented' ? 'markOccupied'
           : null;
 
@@ -426,9 +427,14 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
           <>
             <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">Status</Text>
             {item.contentType === 'Marketplace' ? (
-              <TouchableOpacity onPress={() => handleStatusChange('Sold')} className="py-2.5 flex-row items-center gap-1">
+              <TouchableOpacity
+                onPress={() => handleStatusChange(item.isBuyingRequest ? 'Closed' : 'Sold')}
+                className="py-2.5 flex-row items-center gap-1"
+              >
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.line }} />
-                <Text className="text-xs font-bold text-content-strong">Mark as sold</Text>
+                <Text className="text-xs font-bold text-content-strong">
+                  {item.isBuyingRequest ? 'I found what I was looking for' : 'Mark as sold'}
+                </Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity onPress={() => handleStatusChange('Rented')} className="py-2.5 flex-row items-center gap-1">

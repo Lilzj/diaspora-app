@@ -88,6 +88,43 @@ describe('a listing', () => {
   });
 });
 
+describe('a buying request', () => {
+  const request = (overrides: Partial<MarketplaceListing>) => listingOffer(listing({ intent: 'Wanted', ...overrides }), NOW);
+
+  it('is shown to others, and is never on offer', () => {
+    expect(request({})).toEqual({ noun: 'request', standing: 'Shown until 22 Feb 2027.', move: null });
+    expect(request({ expiresAt: null }).standing).toBe('Shown until you remove it.');
+    expect(request({ status: 'Expired', expiresAt: on(2026, 12, 3) })).toEqual({
+      noun: 'request',
+      standing: 'It was shown until 3 Dec.',
+      move: 'putBack',
+    });
+    expect(request({ status: 'Draft', expiresAt: null })).toEqual({
+      noun: 'request',
+      standing: 'Only you can see this request. Publish it so that others can find it.',
+      move: 'publish',
+    });
+    expect(request({ status: 'Archived' }).standing).toBe('This request is in your archive. Only you can see it.');
+  });
+
+  it('is closed for good once one was found, also in the archive and as the draft it comes back as', () => {
+    // The second is how the server kept it before 24 Dec 2026.
+    for (const inventory of [
+      { quantity: 1, sold: 1, isTracked: true },
+      { quantity: 0, sold: 1, isTracked: false },
+    ]) {
+      for (const status of ['Sold', 'Archived', 'Draft'] as const) {
+        expect(request({ status, inventory })).toEqual({
+          noun: 'request',
+          standing:
+            'You found what you were looking for, so this request is closed. To look for something else, post a new request.',
+          move: null,
+        });
+      }
+    }
+  });
+});
+
 describe('a home', () => {
   it('on offer says until when, and offers nothing', () => {
     const until = { totalUnits: 1, availableUntil: '2027-03-31' };
@@ -158,9 +195,27 @@ describe('the words before and after', () => {
     );
   });
 
+  it('do not put a request on offer, and speak of no offers on it', () => {
+    const words = (['publish', 'putBack', 'restore'] as const).map((move) =>
+      moveWords(move, 'Marketplace', 'A bicycle', undefined, 'request')
+    );
+
+    expect(words.map(({ question }) => question)).toEqual([
+      'Publish this request?',
+      'Show this request again?',
+      'Restore this request?',
+    ]);
+    expect(words[1].message).toBe(
+      'Everyone on Diaspora will be able to see "A bicycle" again. Everybody who saved it still has it.'
+    );
+    expect(JSON.stringify(words)).not.toMatch(/offer|item/i);
+  });
+
   it('keep the buttons of the question short enough for a narrow phone', () => {
     for (const move of ['publish', 'putBack', 'restore'] as const) {
-      expect(moveWords(move, 'Marketplace', 'A bicycle').confirm.length).toBeLessThanOrEqual(8);
+      for (const noun of ['item', 'request'] as const) {
+        expect(moveWords(move, 'Marketplace', 'A bicycle', undefined, noun).confirm.length).toBeLessThanOrEqual(8);
+      }
     }
   });
 });

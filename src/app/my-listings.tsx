@@ -55,6 +55,7 @@ import { useBottomInset } from '@/components/layout/bottom-inset';
 import { fetchMyProviders } from '@/lib/api/providers-api';
 import { fetchMyMarketplaceListings, toMarketplaceListing } from '@/lib/api/marketplace-listings-api';
 import { listingPriceLine } from '@/lib/api/marketplace-wire';
+import { listingStatusWords } from '@/lib/domain/buying-request';
 import { fetchMyHousingListings } from '@/lib/api/housing-listings-api';
 import { describeRent, toHousingCardListing } from '@/lib/platform/housing-cards';
 import { placeLabelOf } from '@/lib/platform/listing-place';
@@ -110,7 +111,7 @@ async function fetchMyListings(): Promise<{ items: OwnedListing[]; partial: bool
         key: `marketplace:${card.listingId}`,
         id: card.listingId,
         title: card.title ?? '',
-        status: card.status ?? '',
+        status: listingStatusWords(card.status ?? '', card.listingType),
         kind: 'marketplace',
         subtitle: subtitleOf(
           card.categoryKey,
