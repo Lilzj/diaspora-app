@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -49,20 +49,24 @@ export default function AccessGatewayScreen() {
   const [appealExplanation, setAppealExplanation] = useState('');
   const [suspensionAppealSent, setSuspensionAppealSent] = useState(false);
 
-  useEffect(() => {
-    // 1. Check routing redirects for direct flow states
-    if (accountState === 'RegistrationStarted' || accountState === 'PhoneVerified') {
-      router.replace('/(auth)/register');
-    } else if (accountState === 'LimitedAccess') {
-      // Allow explore mode in tabs
-      router.replace('/(tabs)/discover');
-    } else if (grantsCommunityAccess(accountState)) {
-      // The shared predicate, not a comparison written here: this screen
-      // deciding a member is verified while `FeatureGate` disagrees is how the
-      // gateway sends somebody to a tab that then refuses them.
-      router.replace('/(tabs)');
-    }
-  }, [accountState]);
+  // Whoever is no longer held goes on from here. Only while this screen is the one in view: a suspended
+  // member may be reading the answer to their appeal above it, and `replace` takes away whatever is on top.
+  useFocusEffect(
+    useCallback(() => {
+      // 1. Check routing redirects for direct flow states
+      if (accountState === 'RegistrationStarted' || accountState === 'PhoneVerified') {
+        router.replace('/(auth)/register');
+      } else if (accountState === 'LimitedAccess') {
+        // Allow explore mode in tabs
+        router.replace('/(tabs)/discover');
+      } else if (grantsCommunityAccess(accountState)) {
+        // The shared predicate, not a comparison written here: this screen
+        // deciding a member is verified while `FeatureGate` disagrees is how the
+        // gateway sends somebody to a tab that then refuses them.
+        router.replace('/(tabs)');
+      }
+    }, [accountState]),
+  );
 
   // The reviewer's decision lands on the server, not here. Asking each time this
   // screen comes into view is what moves an approved member on without signing

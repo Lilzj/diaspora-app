@@ -7,7 +7,7 @@
 // the access token happened to expire. A member approved while waiting on the
 // gateway stayed there — "Start verification" and all — until they signed out
 // and in again. `syncAccess` asks now; the gateway calls it on focus and the
-// root layout on every return to the foreground while a decision is pending.
+// root layout on every return to the foreground while the member is held.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import MockAdapter from 'axios-mock-adapter';
@@ -75,6 +75,7 @@ afterEach(() => {
     user: null,
     access: null,
     sessionId: null,
+    signOutReason: null,
   });
   __setSessionForTests(null);
 });
@@ -125,6 +126,18 @@ describe('syncAccess', () => {
 
     expect(auth.history.post).toHaveLength(0);
   });
+
+  it.each([
+    ['says so when the server had just said that the access changed', { changed: true }, 'access-changed'],
+    ['does not claim it of any other session that has ended', undefined, null],
+  ])('%s', async (_, options, reason) => {
+    waitingMember();
+    auth.onPost('/auth/refresh').reply(401, {});
+
+    await useAuthStore.getState().syncAccess(options);
+
+    expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, signOutReason: reason });
+  });
 });
 
 describe('isAwaitingDecision', () => {
@@ -136,7 +149,7 @@ describe('isAwaitingDecision', () => {
   );
 
   it.each(['DiasporaVerified', 'LimitedAccess', 'Suspended', null, undefined] as const)(
-    '%s is not, so the foreground does not rotate tokens for it',
+    '%s is not',
     (state) => {
       expect(isAwaitingDecision(state)).toBe(false);
     },

@@ -149,8 +149,12 @@ interface AuthState {
    * on the server and nothing tells the app, so before 7 Oct 2026 an approved
    * member stayed on the gateway until their access token happened to expire,
    * or they signed out. A failure leaves everything as it was.
+   *
+   * `changed` is for when the server has just said that the access changed (24 Dec 2026). An answer that
+   * is already on its way may be from before that, so this asks once more after it. And suspending an
+   * account ends its sessions, so what comes back then is a refusal: the sign-in screen says why.
    */
-  syncAccess: () => Promise<void>;
+  syncAccess: (options?: { changed?: boolean }) => Promise<void>;
 }
 
 // ── Module-scoped session material ───────────────────────────────────────────
@@ -234,7 +238,7 @@ function isExpired(at: number, marginMs = 0): boolean {
 }
 
 /** A sign-out the member did not ask for. */
-export type SignOutReason = 'inactivity';
+export type SignOutReason = 'inactivity' | 'access-changed';
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: 'unknown',
@@ -467,12 +471,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setExploringLimited: (val) => set({ isExploringLimited: val }),
 
-  syncAccess: async () => {
-    if (!tokens || get().status !== 'authenticated') return;
+  syncAccess: async ({ changed = false } = {}) => {
+    if (!tokens || !get().isAuthenticated) return;
+    if (changed && refreshPromise) await refreshPromise;
     // The refresh response carries the access decision computed for this
     // moment, and `runRefresh` applies it. Single-flight, so a burst of callers
     // spends one refresh token.
-    await runRefresh();
+    if (get().isAuthenticated) await runRefresh();
+    if (changed && !get().isAuthenticated) set({ signOutReason: 'access-changed' });
   },
 }));
 

@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { Stack, router, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { keepSessionAlive, useAuthStore } from '@/store/auth';
-import { confinesToGateway, isAwaitingDecision } from '@/lib/domain/access-state';
+import { confinesToGateway } from '@/lib/domain/access-state';
 import { hasExpired, lastActivity, persistActivity, recordActivity } from '@/lib/platform/inactivity';
 import { startTelemetryDelivery } from '@/lib/api/telemetry-api';
 import { AppProvider } from '@/providers/app-provider';
@@ -243,11 +243,12 @@ export default function RootLayout() {
     };
   }, [isAuthenticated]);
 
-  // A member waiting on a verification decision learns of it on returning to
-  // the app, not only at their next sign-in. Only while waiting: a refresh
-  // rotates the token pair, which is not worth doing on every foreground.
+  // A member who is held until somebody decides, on their verification or on
+  // their appeal against a suspension, learns of it on returning to the app, not
+  // only at their next sign-in. Only while held: a refresh rotates the token
+  // pair, which is not worth doing on every foreground.
   useEffect(() => {
-    if (!isAuthenticated || !isAwaitingDecision(accountState)) return undefined;
+    if (!isAuthenticated || !confinesToGateway(accountState)) return undefined;
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void useAuthStore.getState().syncAccess();

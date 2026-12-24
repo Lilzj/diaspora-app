@@ -87,11 +87,7 @@ export function toAccountState(accessState: string | null | undefined): AccountS
  */
 export const KNOWN_ACCESS_STATES: readonly string[] = Object.keys(ACCESS_STATE_TO_ACCOUNT_STATE);
 
-/**
- * Whether the member is waiting on a decision a reviewer makes. These are the
- * states worth re-reading from the server while the app is open, because nothing
- * on the device will change them.
- */
+/** Whether the member is waiting for a reviewer to decide on their verification, so that an approval is news to them. */
 export function isAwaitingDecision(state: AccountState | null | undefined): boolean {
   return (
     state === 'DiasporaVerificationPending' ||
@@ -109,6 +105,9 @@ export function isAwaitingDecision(state: AccountState | null | undefined): bool
  * route group withholds itself on the same terms (`memberRouteDecision`). One
  * predicate, so the two cannot disagree about who is held. It was a seven-line
  * list written out in the root layout.
+ *
+ * These are also the states the app asks the server about again on every return
+ * to it, because nothing on the device will change them.
  *
  * Narrower than {@link requiresAccessGateway} on purpose. That one decides where
  * a member lands on signing in, and sends everyone not yet verified to the

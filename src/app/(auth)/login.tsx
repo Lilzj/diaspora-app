@@ -11,12 +11,25 @@ import { loginWithPassword, PhoneNotConfirmedError } from '@/lib/api/auth-api';
 import { deletionCancelledToast } from '@/lib/api/privacy-api';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useNotification } from '@/providers/notification-provider';
-import { useAuthStore } from '@/store/auth';
+import { useAuthStore, type SignOutReason } from '@/store/auth';
 import { useKeptInvitation } from '@/store/kept-invitation';
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
+
+/** Why the member is here again without having signed out. */
+const WHY_SIGNED_OUT: Record<SignOutReason, { title: string; says: string }> = {
+  inactivity: {
+    title: 'You were signed out to keep your account safe',
+    says: 'Diaspora signed you out after a period without activity. Sign in again to carry on.',
+  },
+  // A suspension, most often. The app does not know which change it was: the next screen says so, with the reason.
+  'access-changed': {
+    title: 'Your account has changed',
+    says: 'Diaspora signed you out because of a change to your account. Sign in again to see what it is.',
+  },
+};
 
 /**
  * Sign in with an email address and a password.
@@ -203,14 +216,10 @@ export default function LoginScreen() {
       >
         <Gutter className="pt-5">
           {/* Without this the member meets a sign-in screen with no idea why. */}
-          {signOutReason === 'inactivity' ? (
+          {signOutReason ? (
             <Card variant="inset" className="mb-6" accessibilityRole="alert">
-              <Text className="text-sm font-bold text-content-primary">
-                You were signed out to keep your account safe
-              </Text>
-              <Text className="text-xs text-content-muted mt-1 leading-relaxed">
-                Diaspora signed you out after a period without activity. Sign in again to carry on.
-              </Text>
+              <Text className="text-sm font-bold text-content-primary">{WHY_SIGNED_OUT[signOutReason].title}</Text>
+              <Text className="text-xs text-content-muted mt-1 leading-relaxed">{WHY_SIGNED_OUT[signOutReason].says}</Text>
             </Card>
           ) : null}
           <InvitationWaiting className="mb-6" />

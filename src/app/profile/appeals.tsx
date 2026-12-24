@@ -19,7 +19,7 @@
 //     pointing at nothing, which a reviewer cannot act on.
 //   * One open appeal per target. A second is a 409.
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,38 +29,26 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { FilterChips } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
+import { AppealCard } from '@/components/verification/AppealCard';
 import { AppealPhotos, useAppealPhotos } from '@/components/verification/AppealPhotos';
 import { CheckToAppeal } from '@/components/verification/CheckToAppeal';
 import { appealableChecks } from '@/components/verification/RefusedCheck';
 import { useMyAppeals, useMyVerifications, useSubmitAppeal } from '@/hooks/trust';
 import {
   APPEAL_REASON_MIN_LENGTH,
-  appealTrackerIndex,
   areDocumentsGone,
   isAppealWindowClosedError,
   trustErrorMessage,
 } from '@/lib/api/trust-api';
+import { grantsCommunityAccess } from '@/lib/domain/access-state';
 import { appealPrefill } from '@/lib/domain/reward-hold';
 import { useAuthStore } from '@/store/auth';
 import { usePrimaryWallet } from '@/hooks/financial';
-import type { AppealStatus, AppealType } from '@/types/trust';
+import type { AppealType } from '@/types/trust';
 import { useNotification } from '@/providers/notification-provider';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
 import { countNoun } from '@/lib/domain/value-words';
-import { dateWords } from '@/lib/domain/date-words';
-
-// The tracker the screen draws. Not a sequence — three of these are terminal
-// outcomes — which is why `appealTrackerIndex` in `lib/trust-api.ts` owns the
-// mapping from the six real `AppealStatus` values onto it.
-const workflowSteps = [
-  { status: 'PendingReview', label: 'Pending review' },
-  { status: 'Approved', label: 'Approved' },
-  { status: 'Rejected', label: 'Rejected' },
-  { status: 'Escalated', label: 'Escalated' },
-  { status: 'Appealed', label: 'Appealed' },
-  { status: 'Resolved', label: 'Resolved' },
-];
 
 export default function AppealsScreen() {
   const gutter = useScreenGutter();
@@ -73,6 +61,14 @@ export default function AppealsScreen() {
   const [prefill] = useState(() => appealPrefill(params));
   const memberId = useAuthStore((state) => state.user?.userId);
   const [showSubmitForm, setShowSubmitForm] = useState(prefill !== null);
+
+  // An appeal that is upheld can open the app up. The server tells an open app so, and somebody whom that did not
+  // reach, because they come from a push or from their inbox, is told here: so this page asks for their access too.
+  const isUpheld = appeals.some((appeal) => appeal.status === 'Approved');
+  const isOpen = useAuthStore((state) => state.user !== null && grantsCommunityAccess(state.user.accountState));
+  useEffect(() => {
+    if (isUpheld && !isOpen) void useAuthStore.getState().syncAccess();
+  }, [isUpheld, isOpen]);
 
   // Form State
   const [appealType, setAppealType] = useState<AppealType>(prefill?.type ?? 'Verification');
@@ -157,7 +153,7 @@ export default function AppealsScreen() {
       showAlert({
         type: 'success',
         title: 'Appeal received',
-        message: 'Your appeal has been received. You can trace its workflow state below.',
+        message: 'We will tell you when it is answered. Until then, this page says where it stands.',
       });
     } catch (cause) {
       // From the refusal itself. The hook's own `error` is still the one from before this attempt, so the first
@@ -168,48 +164,6 @@ export default function AppealsScreen() {
       setFailure(message);
       showAlert({ type: 'error', title: 'Appeal not filed', message });
     }
-  };
-
-  // Helper to draw the state timeline indicator for moderation progress
-  const renderWorkflowTracker = (currentStatus: AppealStatus) => {
-    const activeIdx = appealTrackerIndex(currentStatus);
-
-    return (
-      <Card variant="inset" className="mt-4">
-        <Text className="text-[11px] font-bold text-content-muted uppercase tracking-wider mb-3">Moderation Queue Progress</Text>
-        
-        <View className="flex-row justify-between items-center relative">
-          {/* Connector line */}
-          <View className="absolute left-1.5 right-1.5 h-0.5 bg-subtle top-2.5 z-0" />
-          <View className={`absolute left-1.5 h-0.5 bg-primary-500 top-2.5 z-0`} style={{ width: `${(activeIdx / 5) * 100}%` }} />
-
-          {workflowSteps.map((step, idx) => {
-            const isCompleted = idx <= activeIdx;
-            const isCurrent = idx === activeIdx;
-
-            return (
-              <View key={step.status} className="items-center z-10 flex-1 min-w-0 px-0.5">
-                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
-                  isCurrent ? 'bg-primary-500 border-primary-600' : isCompleted ? 'bg-primary-300 border-primary-400' : 'bg-surface-card border-subtle'
-                }`}>
-                  <Text className={`text-[11px] font-bold ${isCurrent || isCompleted ? 'text-on-primary' : 'text-content-muted'}`}>
-                    {idx + 1}
-                  </Text>
-                </View>
-                <Text 
-                  numberOfLines={2}
-                  className={`text-[11px] font-bold text-center mt-1.5 w-full leading-tight ${
-                    isCurrent ? 'text-content-brand' : isCompleted ? 'text-content-secondary' : 'text-content-muted'
-                  }`}
-                >
-                  {step.label}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      </Card>
-    );
   };
 
   return (
@@ -354,33 +308,7 @@ export default function AppealsScreen() {
             }}
           >
             {appeals.map((item) => (
-              <Card padding="lg" className="mb-4" key={item.appealId}>
-                <View className="flex-row justify-between items-center mb-2">
-                  {/* A label, not an action or progress: neutral (OD-2). */}
-                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider">{item.type} Appeal</Text>
-                  <View className="bg-surface-muted border border-subtle px-2 py-0.5 rounded-xs">
-                    <Text className="text-[11px] text-content-muted font-bold uppercase">{item.status}</Text>
-                  </View>
-                </View>
-
-                <Text className="text-[11px] text-content-muted font-bold mb-3">
-                  Filed on {dateWords(item.createdAt)}
-                  {item.isCorrectionRequest ? ' · Correction request' : ''}
-                  {item.evidenceCount > 0 ? ` · ${item.evidenceCount} ${countNoun(item.evidenceCount, 'evidence item')}` : ''}
-                </Text>
-                <Text className="text-xs font-bold text-content-strong mb-1">Your justification:</Text>
-                <Text className="text-xs text-content-muted leading-relaxed mb-3 bg-surface-background/50 p-2.5 rounded-lg border border-faint">{item.reason}</Text>
-
-                {item.explanation && (
-                  <>
-                    <Text className="text-xs font-bold text-content-strong mb-1">Moderator review comments:</Text>
-                    <Text className="text-xs text-content-muted leading-relaxed bg-surface-muted/30 border border-subtle/30 p-2.5 rounded-lg">{item.explanation}</Text>
-                  </>
-                )}
-
-                {/* Render visual timeline */}
-                {renderWorkflowTracker(item.status)}
-              </Card>
+              <AppealCard key={item.appealId} appeal={item} />
             ))}
           </ListState>
         </View>
