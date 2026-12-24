@@ -14,12 +14,13 @@ import { useTheme } from '@/design-system';
 import {
   ChipRow,
   CommunityScreen,
+  OrganizationsUnchecked,
   PollCard,
   PrimaryButton,
   SecondaryButton,
 } from '@/components/community';
 import { ListState } from '@/components/ListState';
-import { useMyOrganizations, usePolls } from '@/hooks/community-life';
+import { useOrganizationsToCreateFor, usePolls } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { CommunityPoll } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
@@ -40,7 +41,7 @@ export default function PollListScreen() {
   const { tokens } = useTheme();
   const [state, setState] = useState<'Open' | 'Closed' | ''>('Open');
 
-  const { data: organizations } = useMyOrganizations();
+  const { organizations, standing, isChecking, checkAgain } = useOrganizationsToCreateFor('canManagePolls');
   const canCreate = organizations.length > 0;
 
   useEffect(() => {
@@ -117,6 +118,10 @@ export default function PollListScreen() {
                   onPress={() => router.push('/community-life/poll/create')}
                 />
               </View>
+            ) : null}
+
+            {standing === 'unchecked' ? (
+              <OrganizationsUnchecked form="canManagePolls" isChecking={isChecking} onRetry={checkAgain} />
             ) : null}
           </Gutter>
         ),

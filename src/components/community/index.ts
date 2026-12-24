@@ -62,6 +62,12 @@ export { RecurrenceEditor, describeDraft, EMPTY_RECURRENCE } from './RecurrenceE
 export { OperatingHoursEditor, toDrafts, toRequest } from './OperatingHoursEditor';
 
 export { EventOrganiserUnchecked } from './EventOrganiserUnchecked';
+export {
+  OrganizationChips,
+  OrganizationNeeded,
+  OrganizationOrMe,
+  OrganizationsUnchecked,
+} from './OrganizationChoice';
 export { OrganizationMembershipCard } from './OrganizationMembershipCard';
 export type { ViewerStanding } from './OrganizationMembershipCard';
 export { OrganizationManagerRows } from './OrganizationManagerRows';

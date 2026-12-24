@@ -14,9 +14,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from '@/design-system';
 import {
   Card,
-  ChipRow,
   CommunityScreen,
   EMPTY_RECURRENCE,
+  OrganizationOrMe,
   PrimaryButton,
   RecurrenceEditor,
   SecondaryButton,
@@ -27,7 +27,7 @@ import { Input } from '@/components/Input';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
-import { useCommunityAccess, useCreateSeries, useMyOrganizations } from '@/hooks/community-life';
+import { useCreateSeries, useOrganizationChoice } from '@/hooks/community-life';
 import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
@@ -43,12 +43,10 @@ import { Gutter } from '@/components/layout/gutter';
 // this screen kept twelve of its own, folded onto the server's keys.
 
 export default function CreateSeriesScreen() {
-  // `organizationId` lets a caller open this composer already bound to an
-  // organisation — the Creator Studio management sheet does, from its Events
-  // tab. The picker below is still shown and still changeable; this only sets
-  // its initial value, and an id the member holds no role in is ignored
-  // because the picker's options come from `useMyOrganizations`.
-  const { organizationId: initialOrganizationId } = useLocalSearchParams<{ organizationId?: string }>();
+  // An organisation's Events tab, in Creator Studio, opens this form for that
+  // organisation. It is the one chosen once the app knows that they may host for
+  // it, and they can still choose another, or themself.
+  const { organizationId: openedFor } = useLocalSearchParams<{ organizationId?: string }>();
   const { tokens } = useTheme();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const accountState = useAuthStore((state) => state.user?.accountState);
@@ -56,7 +54,8 @@ export default function CreateSeriesScreen() {
   // The town is searched in the residence country, so the series is filed there.
   const residenceCountry = useAuthStore((state) => state.user?.residenceCountry ?? null);
 
-  const { data: organizations } = useMyOrganizations();
+  const hosting = useOrganizationChoice('canManageEvents', { orThemself: true, asked: openedFor });
+  const { organizationId } = hosting;
   const create = useCreateSeries();
 
   const [title, setTitle] = useState('');
@@ -84,7 +83,6 @@ export default function CreateSeriesScreen() {
   // In the member's own currency (13 Oct 2026); it was GBP for everyone.
   const memberCurrency = useMemberCurrency();
   const [capacity, setCapacity] = useState('');
-  const [organizationId, setOrganizationId] = useState<string>(initialOrganizationId ?? '');
   const [recurrence, setRecurrence] = useState<RecurrenceRule>(EMPTY_RECURRENCE);
   const [showValidation, setShowValidation] = useState(false);
 
@@ -100,6 +98,7 @@ export default function CreateSeriesScreen() {
     !startDate.trim() && 'a start date',
     !addressLine.trim() && 'an address',
     !city && 'a town',
+    organizationId === null && 'who is hosting',
   ].filter(Boolean) as string[];
 
   const submit = (publish: boolean) => {
@@ -305,27 +304,13 @@ export default function CreateSeriesScreen() {
         </Gutter>
       </Section>
 
-      {organizations.length > 0 ? (
-        <Section
-          title="Who is hosting"
-          subtitle="Posting as an organisation puts it on their page"
-        >
-          <Gutter>
-            <ChipRow
-              accessibilityLabel="Who is hosting"
-              options={[
-                { value: '', label: 'Me' },
-                ...organizations.map((organization) => ({
-                  value: organization.organizationId,
-                  label: organization.name,
-                })),
-              ]}
-              value={organizationId}
-              onChange={setOrganizationId}
-            />
-          </Gutter>
-        </Section>
-      ) : null}
+      <OrganizationOrMe
+        choice={hosting}
+        title="Who is hosting"
+        subtitle="Posting as an organisation puts it on their page"
+        accessibilityLabel="Who is hosting"
+        isNeeded={showValidation}
+      />
     </CommunityScreen>
   );
 }
