@@ -15,8 +15,11 @@
 //
 // The local-vs-UTC assertions are the ones worth keeping. `toISOString()` would
 // pass every other test here and still report the wrong day west of Greenwich.
+// They run on both sides of it since 24 Dec 2026: in UTC, where GitHub runs the
+// tests, it passed those too.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { TIME_ZONES, setPhoneTimeZone } from '@/lib/__tests__/support/time-zones';
 import { defaultScheduleDate, toDateString } from '../calendar-date';
 
 describe('toDateString', () => {
@@ -32,7 +35,8 @@ describe('toDateString', () => {
    * default would land a day out. The helper must answer from the local
    * calendar, which is the one the member is looking at.
    */
-  it('uses the local calendar day, not the UTC one', () => {
+  it.each(TIME_ZONES)('uses the local calendar day in %s, not the UTC one', (zone) => {
+    setPhoneTimeZone(zone);
     const lateEvening = new Date(2026, 7, 20, 23, 30);
     expect(toDateString(lateEvening)).toBe('2026-08-20');
 
