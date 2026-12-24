@@ -59,7 +59,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';
-import { readPage } from '../transport/platform-envelope';
+import { readEveryPage, readPage } from '../transport/platform-envelope';
 import { swapTermsOf, toListing, type ListingWire } from './marketplace-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
 import type {
@@ -756,15 +756,18 @@ export async function fetchMarketplaceListingDetail(
 }
 
 /**
- * `GET /marketplace/listings/mine` — the caller's own listings, every status.
+ * `GET /marketplace/listings/mine` — the caller's own listings, every status and every page: the oldest are the
+ * likeliest to have run out.
  *
  * The same `ListingCardResponse` the search sends. It was read as a shape of the
  * owner's list's own, which declared a `price.displayText` and a
  * `location.areaName` the card does not have (RMD-009).
  */
-export async function fetchMyMarketplaceListings(): Promise<MarketplaceListingCardResponse[]> {
-  const response = await apiClient.get('/marketplace/listings/mine');
-  return readPage<MarketplaceListingCardResponse>(response.data).items;
+export function fetchMyMarketplaceListings(): Promise<MarketplaceListingCardResponse[]> {
+  return readEveryPage(async (params) => {
+    const response = await apiClient.get('/marketplace/listings/mine', { params });
+    return readPage<MarketplaceListingCardResponse>(response.data);
+  });
 }
 
 /** `UpdateListingRequest`, as `Contracts/V1/Requests/UpdateListingRequest.cs` declares it. */

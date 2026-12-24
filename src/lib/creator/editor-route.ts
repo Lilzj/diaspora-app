@@ -30,6 +30,23 @@ export function editorRouteFor(item: Pick<UnifiedContentItem, 'id' | 'contentTyp
   return focus ? `${route}?focus=${focus}` : route;
 }
 
+/** Each kind of item's own page. Only there are a home, a listing and a job published or put back on offer. */
+const PAGE: Partial<Record<string, (id: string) => string>> = {
+  Guide: (id) => `/guide/${id}`,
+  Housing: (id) => `/housing/${id}`,
+  Marketplace: (id) => `/marketplace/${id}`,
+  Provider: (id) => `/provider/${id}`,
+  Job: (id) => `/job/${id}`,
+  Event: (id) => `/community-life/event/${id}`,
+  Organization: (id) => `/community-life/org/${id}`,
+  Update: (id) => `/update/${id}`,
+};
+
+/** The page of `item`, or `null` for a kind with none. */
+export function pageRouteFor(item: Pick<UnifiedContentItem, 'id' | 'contentType'>): string | null {
+  return PAGE[item.contentType]?.(item.id) ?? null;
+}
+
 /** The per-item analytics subject, as `/analytics/content/{type}/{id}` names it. */
 const CONTENT_SUBJECT: Partial<Record<string, string>> = {
   Guide: 'guide',

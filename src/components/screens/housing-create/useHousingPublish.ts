@@ -277,15 +277,21 @@ export function useHousingPublish(
       // situations they are in.
       const reasonMessage =
         outcome.reason === 'incomplete'
-          ? 'Your listing is saved as a draft but is not visible yet. Publishing needs at least one photo, a description, and a property type — add what is missing and publish it from your listings.'
+          ? 'Your listing is saved as a draft but is not visible yet. Publishing needs at least one photo, a description, and a property type. Add what is missing, then publish it from its page.'
           : outcome.reason === 'refused'
             ? 'Your listing is saved as a draft but Diaspora could not publish it. Listings are checked before they go live, and this one needs review. Contact support if you think this is wrong.'
-            : 'Your listing is saved as a draft but Diaspora could not publish it just now. Nothing you entered was lost — open it from your listings and publish it again.';
+            : 'Your listing is saved as a draft but Diaspora could not publish it just now. Nothing you entered was lost. Publish it again from its page.';
 
       showAlert({
         type: 'warning',
         title: 'Saved as a draft — not yet visible',
         message: reasonMessage,
+        buttons: [
+          {
+            text: 'Open its page',
+            onPress: () => router.replace({ pathname: '/housing/[id]', params: { id: outcome.listingId } }),
+          },
+        ],
       });
     } catch (err) {
       setIsSubmitting(false);

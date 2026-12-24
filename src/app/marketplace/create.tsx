@@ -722,10 +722,10 @@ export default function CreateListingScreen() {
         title: 'Saved as a draft',
         message:
           outcome.detail ??
-          'Your listing is saved, but it is not visible yet. Open it from your listings to finish and publish it.',
+          'Your listing is saved, but it is not visible yet. Open it to finish and publish it.',
         buttons: [
           {
-            text: 'Open my listings',
+            text: 'Open its page',
             onPress: () => {
               router.replace({ pathname: '/marketplace/[id]', params: { id: outcome.listingId } });
             },

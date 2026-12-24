@@ -271,6 +271,16 @@ export default function ProfileScreen() {
               accessibilityLabel="My applications. Roles you have applied to, and whether the employer has opened them."
             />
 
+            {/* My listings — 24 Dec 2026. Only the promotion page led there, and an item that
+                went off the market is put back on offer from its own page. */}
+            <ListRow
+              icon="storefront-outline"
+              title="My listings"
+              subtitle="Your homes, items and businesses, on offer or not"
+              onPress={() => router.push('/my-listings')}
+              accessibilityLabel="My listings. Your homes, items and businesses, on offer or not."
+            />
+
             {/* Viewings — 15 Sep 2026. Both sides of the diary: requests for the
                 member's homes, which nothing in the app used to show a landlord,
                 and the member's own requests to see a home. */}
