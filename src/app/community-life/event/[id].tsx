@@ -1143,13 +1143,7 @@ export default function EventDetailScreen() {
           </Gutter>
         ) : null}
         {organiser.canManage ? (
-          <OwnerRemoveButton
-            noun="event"
-            onRemove={async () => {
-              const outcome = await deleteEvent(id);
-              if (!outcome.success) throw new Error('The event was not removed.');
-            }}
-          />
+          <OwnerRemoveButton noun="event" onRemove={() => deleteEvent(id)} />
         ) : (
           <TouchableOpacity
             onPress={() => setReportModalVisible(true)}

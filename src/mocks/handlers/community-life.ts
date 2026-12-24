@@ -416,7 +416,7 @@ export function setupCommunityLifeMocks(mock: MockAdapter) {
     if (idx !== -1) {
       customEvents.splice(idx, 1);
     }
-    return [200, { success: true }];
+    return [200, { data: null }];
   });
 
   // ── GET /community-life/organizations ──────────────────────────────────────

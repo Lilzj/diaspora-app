@@ -2,9 +2,10 @@
  * An owner takes something off Diaspora from its own page — 24 Dec 2026.
  *
  * The pages of a home, an item for sale and a guide said "Removed" and closed, whatever the server had answered. Their
- * owner left believing it, and everybody else could still open the page and write to them about it. "Removed" is said
- * of what the server has removed. A refusal is read in the server's own words, and a request that nobody answered as
- * one that may have gone through.
+ * owner left believing it, and everybody else could still open the page and write to them about it. An event's page
+ * had it the other way round: the server removed the event, and its organiser read that it could not be. "Removed" is
+ * said of whatever the server has removed, and of nothing else. A refusal is read in the server's own words, and a
+ * request that nobody answered as one that may have gone through.
  *
  * The real pages; only the network is stubbed.
  */
@@ -29,6 +30,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/components/layout/FocusedStatusBar', () => ({ FocusedStatusBar: () => null }));
 
 /* eslint-disable import/first */
+import EventDetailScreen from '../community-life/event/[id]';
 import GuideReaderScreen from '../guide/[id]';
 import HousingDetailScreen from '../housing/[id]';
 import JobDetailScreen from '../job/[id]';
@@ -79,6 +81,27 @@ const guide = {
   providers: [],
   trustMark: { state: 'None', badge: null, reason: null, verifiedAt: null },
   engagement: { views: 3, uniqueViews: 3, helpfulCount: 0, notHelpfulCount: 0, bookmarkCount: 0, commentCount: 0 },
+};
+
+const event = {
+  eventId: mockId,
+  title: 'Tuesday drop-in',
+  summary: 'Tea, and help with forms.',
+  description: 'Tea, and help with forms. Everybody is welcome.',
+  categoryKey: 'community-meeting',
+  schedule: { startsAt: '2027-03-02T18:00:00.000Z', endsAt: '2027-03-02T20:00:00.000Z', timeZoneId: 'Europe/London' },
+  location: { countryCode: 'GB', cityName: 'Leeds', displayName: 'Leeds' },
+  venue: { name: 'Civic Hall', addressLine1: 'Calverley Street' },
+  capacity: { maximum: 40, goingCount: 3, interestedCount: 0, waitlistCount: 0, remainingPlaces: 37, isFull: false },
+  isFree: true,
+  status: 'Published',
+  visibility: 'Public',
+  organizerUserId: ME,
+  organizationId: null,
+  organizationName: null,
+  hostName: 'Kwame Mensah',
+  isOrganizerVerified: false,
+  revision: 3,
 };
 
 const update = {
@@ -187,7 +210,7 @@ describe.each([
     address: `/housing/listings/${mockId}`,
     item: home,
     noun: 'listing',
-    refused: [403, 'That property belongs to somebody else.'] as const,
+    refused: [403, 'housing.listing.not-owned', 'That property belongs to somebody else.'] as const,
   },
   {
     page: 'an item for sale',
@@ -195,7 +218,7 @@ describe.each([
     address: `/marketplace/listings/${mockId}`,
     item: listing,
     noun: 'listing',
-    refused: [409, 'This listing is reserved for another buyer.'] as const,
+    refused: [409, 'marketplace.listing.reserved', 'This listing is reserved for another buyer.'] as const,
   },
   {
     page: 'a guide',
@@ -203,16 +226,29 @@ describe.each([
     address: `/guides/${mockId}`,
     item: guide,
     noun: 'guide',
-    refused: [404, 'That guide does not exist, or you cannot see it.'] as const,
+    refused: [404, 'guides.not-found', 'That guide does not exist, or you cannot see it.'] as const,
   },
-])('the owner of $page', ({ Screen, address, item, noun, refused: [status, words] }) => {
+  {
+    page: 'an event',
+    Screen: EventDetailScreen,
+    address: `/community-life/events/${mockId}`,
+    item: event,
+    noun: 'event',
+    refused: [
+      409,
+      'community-life.event.has-attendees',
+      'People are still coming to that event. Cancel it instead, so they are told.',
+    ] as const,
+  },
+])('the owner of $page', ({ Screen, address, item, noun, refused: [status, code, words] }) => {
   const remove = async () => {
     open(Screen, address, item);
     await press(`Remove this ${noun}`, 'Remove');
   };
 
   it('reads "Removed", and leaves, once the server has removed it', async () => {
-    api.onDelete(address).reply(200, { data: null });
+    // Its answer to every removal: the envelope, with nothing in it.
+    api.onDelete(address).reply(200, { data: null, meta: { requestId: 'r', correlationId: 'c', timestamp: 't' } });
     await remove();
 
     expect(await screen.findByText('Removed')).toBeOnTheScreen();
@@ -222,7 +258,7 @@ describe.each([
   });
 
   it('stays, and reads why, when the server refuses', async () => {
-    api.onDelete(address).reply(status, refusal('refused', words));
+    api.onDelete(address).reply(status, refusal(code, words));
     await remove();
 
     expect(await screen.findByText(`Could not remove this ${noun}`)).toBeOnTheScreen();
