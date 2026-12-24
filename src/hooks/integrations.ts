@@ -67,8 +67,10 @@ import { useAuthStore } from '@/store/auth';
 import { useConnectivityStore } from '@/lib/platform/connectivity';
 import {
   fetchNotificationPreferences,
+  fetchNotificationSubscriptions,
   notificationKeys,
   updateNotificationPreferences,
+  type NotificationSubscription,
 } from '@/lib/api/notifications-api';
 import type {
   NotificationPreferences,
@@ -825,6 +827,18 @@ export function useNotificationPreferences() {
     mutationFn: (patch: UpdateNotificationPreferences) => updateNotificationPreferences(patch),
     onSuccess: (preferences: NotificationPreferences) => {
       queryClient.setQueryData(notificationKeys.preferences(), preferences);
+
+      // A kind whose emails come again is no longer unsubscribed from. The answer says so already, and the
+      // screen would offer "again" until the next read.
+      const emailed = new Set(preferences.categories.filter((kind) => kind.email).map((kind) => kind.key));
+      queryClient.setQueryData<NotificationSubscription[]>(notificationKeys.subscriptions(), (rows) =>
+        rows?.map((row) =>
+          emailed.has(row.categoryKey)
+            ? { ...row, emailEnabled: true, unsubscribedAt: null, unsubscribeSource: null }
+            : row
+        )
+      );
+      void queryClient.invalidateQueries({ queryKey: notificationKeys.subscriptions() });
     },
   });
 
@@ -835,6 +849,15 @@ export function useNotificationPreferences() {
     update: update.mutate,
     isUpdating: update.isPending,
   };
+}
+
+/** Which kinds of email the member has unsubscribed from, and when. Read afresh each time: the link is outside the app. */
+export function useNotificationSubscriptions() {
+  return useQuery({
+    queryKey: notificationKeys.subscriptions(),
+    queryFn: () => fetchNotificationSubscriptions(),
+    retry: shouldRetryIntegration,
+  });
 }
 
 // Identity linking (`useIdentityLinks`, `useUnlinkIdentity`) was removed on 5 Oct

@@ -35,6 +35,8 @@ import { Button } from '@/components/Button';
 import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
 import { useEmailIdentity, useNotificationPreferences } from '@/hooks/integrations';
+import { useNotification } from '@/providers/notification-provider';
+import type { UpdateNotificationPreferences } from '@/types/notification-preferences';
 import { IntegrationGapNotice, IntegrationErrorNotice } from '@/components/integrations';
 import { isIntegrationError } from '@/lib/integrations/errors';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -80,6 +82,16 @@ export default function EmailIntegrationScreen() {
       .finally(() => void refetch());
   }, [confirmToken, refetch]);
   const preferences = useNotificationPreferences();
+  const { showToast } = useNotification();
+  const save = (patch: UpdateNotificationPreferences) =>
+    preferences.update(patch, {
+      onError: () =>
+        showToast({
+          type: 'error',
+          title: 'Not saved',
+          message: 'We could not save that just now. Try again in a moment.',
+        }),
+    });
   const [resendError, setResendError] = useState<{ message: string; hint?: string | null; retryAfterSeconds?: number | null } | null>(null);
 
   const handleResend = async () => {
@@ -262,16 +274,16 @@ export default function EmailIntegrationScreen() {
           <>
             <ToggleRow
               title="Email notifications"
-              subtitle="The master switch for everything except security and payment mail."
+              subtitle="For what you have on in your notification settings, such as interviews, offers and receipts. Never for chats or likes."
               value={preferences.preferences.email}
-              onChange={(next) => preferences.update({ email: next })}
+              onChange={(email) => save({ email })}
             />
 
             <ToggleRow
               title="Marketing and product news"
               subtitle="Separate from receipts and alerts. Off unless you switch it on."
               value={preferences.preferences.communication.allowsMarketing}
-              onChange={(next) => preferences.update({ allowsMarketing: next })}
+              onChange={(allowsMarketing) => save({ allowsMarketing })}
             />
 
             {/* Rendered rather than hidden, because a member who cannot switch
@@ -279,14 +291,21 @@ export default function EmailIntegrationScreen() {
                 control at all. */}
             <Card className="mb-2.5">
               <Text style={{ color: tokens.color.text.primary }} className="text-sm font-bold mb-1">
-                Security and payment email
+                Emails that come with the switch off
               </Text>
               <Text
                 style={{ color: tokens.color.text.secondary }}
                 className="text-xs font-semibold leading-relaxed"
               >
-                Always on. These tell you if somebody signs in from a new place or if money moves on
-                your account, so they cannot be switched off.
+                Emails about the safety of your account, and decisions about something you posted. They
+                cannot be switched off.
+              </Text>
+              <Text
+                style={{ color: tokens.color.text.secondary }}
+                className="text-xs font-semibold leading-relaxed mt-2"
+              >
+                Urgent news, and answers you are waiting for, come too, unless you unsubscribe from them.
+                One example is the result of a check.
               </Text>
             </Card>
 

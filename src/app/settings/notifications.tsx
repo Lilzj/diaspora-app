@@ -50,10 +50,11 @@ import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
-import { useNotificationPreferences } from '@/hooks/integrations';
+import { useNotificationPreferences, useNotificationSubscriptions } from '@/hooks/integrations';
 import { fetchNotificationCategories, notificationKeys } from '@/lib/api/notifications-api';
 import { IntegrationErrorNotice } from '@/components/integrations';
 import { QuietHoursTimes, WaitingNews, hourWords } from '@/components/settings/NotificationTiming';
+import { StoppedEmails, StoppedEmailsUnknown } from '@/components/settings/StoppedEmails';
 import { useNotification } from '@/providers/notification-provider';
 import type {
   CategoryPreference,
@@ -97,6 +98,8 @@ export default function NotificationSettingsScreen() {
     queryFn: () => fetchNotificationCategories(),
     staleTime: 10 * 60_000,
   });
+
+  const subscriptions = useNotificationSubscriptions();
 
   if (isLoading) {
     return (
@@ -143,7 +146,7 @@ export default function NotificationSettingsScreen() {
 
             <ToggleRow
               title="Email"
-              subtitle="To the address on your account."
+              subtitle="For what you have on below, such as interviews, offers and receipts. Never for chats or likes."
               value={preferences.email}
               disabled={isUpdating}
               onChange={(email) => save({ email })}
@@ -175,6 +178,12 @@ export default function NotificationSettingsScreen() {
               }
               onRetry={() => void categories.refetch()}
             >
+              {subscriptions.isError && !subscriptions.data ? (
+                <StoppedEmailsUnknown
+                  isChecking={subscriptions.isFetching}
+                  onRetry={() => void subscriptions.refetch()}
+                />
+              ) : null}
               {[...preferences.categories]
                 .sort((a, b) => a.position - b.position)
                 .map((category) => (
@@ -183,7 +192,17 @@ export default function NotificationSettingsScreen() {
                     category={category}
                     disabled={isUpdating}
                     onChange={(enabled) => save({ categories: { [category.key]: enabled } })}
-                  />
+                  >
+                    {/* A kind that is off sends nothing at all, so there is nothing to say about its emails. */}
+                    {category.enabled ? (
+                      <StoppedEmails
+                        subscription={subscriptions.data?.find((row) => row.categoryKey === category.key)}
+                        emailIsOn={preferences.email}
+                        disabled={isUpdating}
+                        onAskAgain={() => save({ categoryChannels: [{ categoryKey: category.key, email: true }] })}
+                      />
+                    ) : null}
+                  </CategoryRow>
                 ))}
             </ListState>
 
@@ -264,10 +283,12 @@ function CategoryRow({
   category,
   disabled,
   onChange,
+  children,
 }: {
   category: CategoryPreference;
   disabled: boolean;
   onChange: (enabled: boolean) => void;
+  children?: React.ReactNode;
 }) {
   return (
     <ToggleRow
@@ -282,7 +303,9 @@ function CategoryRow({
         category.isMandatory ? 'This one cannot be switched off.' : undefined
       }
       onChange={onChange}
-    />
+    >
+      {children}
+    </ToggleRow>
   );
 }
 
