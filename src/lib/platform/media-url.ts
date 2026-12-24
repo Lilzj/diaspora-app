@@ -20,6 +20,11 @@
 // published one renders for anyone, signed in or not. Checked against the live
 // API on 15 Sep 2026: every published cover answered 200 image/png.
 //
+// A picture on a page that is not open to everybody is refused here: one of an
+// event for members only, a private organisation, a draft, a conversation. The
+// server signs a link to it for a reader who may see it, and `ReaderPhoto` asks
+// for one when this address does not open (24 Dec 2026).
+//
 // A variant that has not been produced yet is served as the original, so asking
 // for `medium` costs nothing today and gets a smaller file once renditions exist.
 // ─────────────────────────────────────────────────────────────────────────────

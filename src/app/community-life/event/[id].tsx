@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
-import { Image } from 'expo-image';
 import { backOr } from '@/lib/platform/navigation';
 import { describeCapacity, describeDoor, rsvpActionLabel } from '@/lib/domain/event-capacity';
 import { eventHost, eventHostOrgId, eventOrganiserUserId } from '@/lib/api/event-host';
@@ -51,6 +50,7 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
+import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Card } from '@/components/Card';
 import { ListGroup, ListRow } from '@/components/ListRow';
@@ -559,13 +559,8 @@ export default function EventDetailScreen() {
             scrollEventThrottle={16}
             style={{ height: 240 }}
           >
-            {gallery.map((img: string, idx: number) => (
-              <Image
-                key={idx}
-                source={{ uri: img }}
-                style={{ width: Platform.OS === 'web' ? 400 : 380, height: 240 }}
-                contentFit="cover"
-              />
+            {gallery.map((photo: string, idx: number) => (
+              <PagePhoto key={idx} photo={photo} style={{ width: Platform.OS === 'web' ? 400 : 380, height: 240 }} />
             ))}
           </ScrollView>
 
