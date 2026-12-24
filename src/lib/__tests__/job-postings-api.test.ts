@@ -19,6 +19,7 @@ import {
   jobPostingFormProblem,
   jobPostingRequirements,
   postJob,
+  publishJobPosting,
   RESIDENCE_MISSING,
   resolvePostingEmployer,
   toPostJobInput,
@@ -181,6 +182,18 @@ describe('postJob', () => {
       closingAt: '2026-11-06T20:00:00.000Z',
     });
     expect(JSON.parse(api.history.post[0].data)).not.toHaveProperty('closingAt');
+  });
+
+  it('sends another day for a simple job only when one was chosen', async () => {
+    api.onPost(`/jobs/${JOB}/publish`).reply(200, envelope(draft({ status: 'Open' })));
+
+    await publishJobPosting(JOB, { startsOn: '2026-12-28', closingAt: '2026-12-28T20:00:00.000Z' });
+    await publishJobPosting(JOB);
+
+    expect(api.history.post.map((request) => JSON.parse(request.data))).toEqual([
+      { openImmediately: true, startsOn: '2026-12-28', closingAt: '2026-12-28T20:00:00.000Z' },
+      { openImmediately: true },
+    ]);
   });
 
   it('skips the edit when there is nothing the create request could not carry', async () => {

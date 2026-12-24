@@ -32,6 +32,7 @@ import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { JobCard } from '@/components/JobCard';
+import { JobOffer } from '@/components/jobs/JobOffer';
 import { ReportModal } from '@/components/ReportModal';
 import { ScreenHeader, type HeaderAction } from '@/components/ScreenHeader';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
@@ -306,25 +307,6 @@ export default function JobDetailScreen() {
     });
   };
 
-  const confirmPublish = () => {
-    showAlert({
-      type: 'question',
-      title: 'Publish this job?',
-      message: `"${job.title}" will be visible to everyone on Diaspora and open to applications.`,
-      buttons: [
-        { text: 'Not yet', style: 'cancel' },
-        {
-          text: 'Publish',
-          onPress: () =>
-            void runManagement(manage.publish, {
-              title: 'Job published',
-              message: `"${job.title}" is live and open to applications.`,
-            }),
-        },
-      ],
-    });
-  };
-
   const close = (outcome: CloseOutcome) =>
     void runManagement(() => manage.close(outcome), {
       title: 'Job closed',
@@ -350,7 +332,7 @@ export default function JobDetailScreen() {
       type: 'question',
       title: 'Close this job?',
       message:
-        'It stops taking applications and leaves search. Anyone who opens it will see it is closed. You cannot reopen it from the app.',
+        'It stops taking applications and leaves search. Anyone who opens it will see it is closed. You can put it back on offer from this page, unless someone was hired.',
       buttons,
     });
   };
@@ -359,7 +341,7 @@ export default function JobDetailScreen() {
     showAlert({
       type: 'warning',
       title: 'Remove this job from Diaspora?',
-      message: 'It comes off every public part of Diaspora. Your team can still open this page. You cannot undo this from the app.',
+      message: `It comes off every public part of Diaspora. Your team can still open this page${job.status === 'Filled' ? '' : ' and put it back on offer'}.`,
       buttons: [
         { text: 'Keep it', style: 'cancel' },
         {
@@ -389,7 +371,7 @@ export default function JobDetailScreen() {
       <ScreenHeader
         title="Job"
         actions={[
-          // Saving is a job seeker's bookmark. The team keeps its own jobs under My jobs.
+          // Saving is a job seeker's bookmark. The team finds its own jobs on the hiring page.
           ...(onTeam
             ? []
             : [
@@ -472,7 +454,11 @@ export default function JobDetailScreen() {
         {onTeam ? (
           <Card className="mt-3">
             <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">Your job</Text>
-            <Text className="text-sm text-content-secondary mt-1">You manage this job for {job.employer.displayName}.</Text>
+            <Text className="text-sm text-content-secondary mt-1">
+              You manage this job for {job.employer.displayName}.
+              {/* With a closing date, the line at the top says when. */}
+              {standing.tone === 'open' && !job.closingAt ? ' It stays open until you close it.' : ''}
+            </Text>
 
             {/* Applications only. The posting's own view and save counters read 0
                 for every job: `JobPosting.RecordView` has no caller, and members
@@ -499,9 +485,7 @@ export default function JobDetailScreen() {
               {job.status !== 'Archived' ? (
                 <Button label="Edit job" variant="outline" onPress={() => router.push(`/job/edit/${job.jobId}`)} />
               ) : null}
-              {actions.canPublish ? (
-                <Button label="Publish" isLoading={manage.isWorking} onPress={confirmPublish} />
-              ) : null}
+              {actions.canPublish ? <JobOffer job={job} manage={manage} /> : null}
               {isSimple && job.remainingVacancies > 0 && actions.closeOutcomes.length > 0 ? (
                 <Button label="1 place filled" isLoading={manage.isWorking} onPress={confirmFillPlace} />
               ) : null}
