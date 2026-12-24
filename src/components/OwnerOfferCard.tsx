@@ -18,7 +18,6 @@ import {
   NO_ANSWER,
   gotNoAnswer,
   moveWords,
-  refusalWords,
   sendOfferMove,
   type OfferKind,
   type OfferMove,
@@ -70,7 +69,7 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit,
     showAlert({
       type: 'error',
       title: words.refused,
-      message: refusalWords(result.reason),
+      message: result.reason,
       buttons: canBeEdited
         ? [
             { text: 'Later', style: 'cancel' },

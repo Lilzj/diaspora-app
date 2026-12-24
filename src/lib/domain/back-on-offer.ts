@@ -214,7 +214,7 @@ export async function sendOfferMove(move: OfferMove, kind: OfferKind, id: string
     return { outcome: 'done' };
   } catch (cause) {
     const status = (cause as { response?: { status?: number } })?.response?.status ?? 0;
-    return { outcome: 'refused', reason: problemDetail(cause) ?? '', status };
+    return { outcome: 'refused', reason: problemDetail(cause) ?? 'Nothing was changed. Try again in a moment.', status };
   }
 }
 
@@ -226,11 +226,3 @@ export const NO_ANSWER = {
   title: 'We could not reach Diaspora',
   message: 'It may not have gone through. Pull down to see how it stands, then try again.',
 };
-
-/**
- * The server's sentence for a person. It ends a list of what is missing with "[missing: photograph]", for a client
- * that draws a checklist.
- */
-export function refusalWords(detail: string): string {
-  return detail.replace(/\s*\[missing:[^\]]*\]/, '').trim() || 'Nothing was changed. Try again in a moment.';
-}

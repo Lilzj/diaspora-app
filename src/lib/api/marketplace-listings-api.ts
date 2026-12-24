@@ -529,10 +529,15 @@ function problemCode(cause: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
-/** The server's own sentence, which names what is missing. Worth showing. */
+/**
+ * The server's own sentence, which names what is missing. Worth showing.
+ *
+ * It ends that list with "[missing: photograph]", for a client that draws a checklist. This one shows the sentence.
+ */
 export function problemDetail(cause: unknown): string | null {
   const detail = (cause as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-  return typeof detail === 'string' && detail.length > 0 ? detail : null;
+  if (typeof detail !== 'string') return null;
+  return detail.replace(/\s*\[missing:[^\]]*\]/, '').trim() || null;
 }
 
 /** `marketplace.listing.not-publishable` — recoverable by editing the draft. */

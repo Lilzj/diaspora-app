@@ -170,7 +170,7 @@ describe('listing a swap', () => {
       kind: 'draft-only',
       listingId: 'listing-2',
       reason: 'incomplete',
-      detail: 'Before this listing can be published it still needs what you would take in exchange. [missing: wants]',
+      detail: 'Before this listing can be published it still needs what you would take in exchange.',
     });
     renderScreen();
 

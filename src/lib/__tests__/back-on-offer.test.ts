@@ -6,7 +6,7 @@
  */
 import MockAdapter from 'axios-mock-adapter';
 
-import { gotNoAnswer, homeOffer, listingOffer, moveWords, refusalWords, sendOfferMove } from '@/lib/domain/back-on-offer';
+import { gotNoAnswer, homeOffer, listingOffer, moveWords, sendOfferMove } from '@/lib/domain/back-on-offer';
 import { apiClient } from '@/lib/transport/apiClient';
 import type { HousingListing } from '@/types/housing';
 import type { MarketplaceListing } from '@/types/marketplace';
@@ -163,13 +163,6 @@ describe('the words before and after', () => {
       expect(moveWords(move, 'Marketplace', 'A bicycle').confirm.length).toBeLessThanOrEqual(8);
     }
   });
-
-  it('show a refusal without the list that ends it, and never nothing', () => {
-    expect(
-      refusalWords('Before this listing can be published it still needs at least one photograph. [missing: photograph]')
-    ).toBe('Before this listing can be published it still needs at least one photograph.');
-    expect(refusalWords('')).toBe('Nothing was changed. Try again in a moment.');
-  });
 });
 
 describe('sending it', () => {
@@ -200,6 +193,11 @@ describe('sending it', () => {
       outcome: 'refused',
       reason: 'This listing has sold.',
       status: 409,
+    });
+
+    api.onPost(`/marketplace/listings/${ID}/publish`).replyOnce(409, {});
+    await expect(sendOfferMove('putBack', 'Marketplace', ID)).resolves.toMatchObject({
+      reason: 'Nothing was changed. Try again in a moment.',
     });
 
     api.onPost(`/marketplace/listings/${ID}/publish`).networkError();
