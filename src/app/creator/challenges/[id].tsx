@@ -113,6 +113,8 @@ export default function ChallengeDetailScreen() {
   const canJoin =
     challenge?.state === 'Open' && challenge.isEligible && joinRefusal.allowed;
   const canClaim = challenge?.state === 'Completed' && claimRefusal.allowed;
+  // The one whose button is drawn. A refused join says nothing about a claim made after it.
+  const press = canClaim ? actions.claim : actions.join;
 
   const presentation = challenge ? presentChallengeState(challenge.state) : null;
 
@@ -145,11 +147,9 @@ export default function ChallengeDetailScreen() {
               />
             )}
 
-            {actions.join.isError || actions.claim.isError ? (
+            {press.isError ? (
               <View className="mt-2.5">
-                <FinancialErrorInline
-                  error={(actions.join.error ?? actions.claim.error) as FinancialError}
-                />
+                <FinancialErrorInline error={press.error as FinancialError} />
               </View>
             ) : null}
           </>

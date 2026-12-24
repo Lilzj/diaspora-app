@@ -237,6 +237,7 @@ describe('no test or script strips comments some other way', () => {
     'src/lib/__tests__/backend-gap-register-drift.test.ts': { reads: "the backend's C# route mappings", count: 1 },
     'src/lib/__tests__/reputation-rules-drift.test.ts': { reads: "the backend's C# reputation rules", count: 1 },
     'src/lib/__tests__/creator-earning-drift.test.ts': { reads: 'a C# enum in the backend', count: 1 },
+    'src/lib/__tests__/creator-refusals-drift.test.ts': { reads: "the backend's C# creator module", count: 1 },
     'src/lib/__tests__/withdrawal-status.test.ts': { reads: 'a C# enum in the backend', count: 1 },
   };
 

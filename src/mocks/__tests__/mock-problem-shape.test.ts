@@ -74,9 +74,10 @@ function literalErrorReplies(): ErrorReply[] {
   return found;
 }
 
+/** `refuseCreator` is `platformProblem` with one of the creator module's own refusals. */
 function platformProblemCalls(): number {
   return sources(MOCKS).reduce(
-    (count, file) => count + (fs.readFileSync(file, 'utf8').match(/platformProblem\(/g) ?? []).length,
+    (count, file) => count + (fs.readFileSync(file, 'utf8').match(/(?:platformProblem|refuseCreator)\(/g) ?? []).length,
     0
   );
 }
@@ -85,7 +86,7 @@ describe('mock error replies', () => {
   it('finds the replies it is checking (a sweep that finds nothing passes for nothing)', () => {
     // The helpers in analytics, automation, community, creator, financial and
     // the others are literal replies; the converted inline ones are calls.
-    expect(literalErrorReplies().length).toBeGreaterThanOrEqual(10);
+    expect(literalErrorReplies().length).toBeGreaterThanOrEqual(9);
     expect(platformProblemCalls()).toBeGreaterThanOrEqual(60);
   });
 

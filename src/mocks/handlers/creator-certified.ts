@@ -54,6 +54,7 @@ import {
   MOCK_CREATOR_PROFILE,
   mockLeaderboard,
 } from '../creator-economy-data';
+import { refuseCreator } from '../creator-refusals';
 import { creatorVerificationDesk } from '../creator-verification';
 import type { Money } from '@/types/financial';
 import type {
@@ -65,7 +66,6 @@ import type {
   GrantApplicationForm,
   LessonBlock,
 } from '@/types/creator-economy';
-import { platformProblem } from '../platform-problem';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The inverse adapters
@@ -273,7 +273,7 @@ export function setupCreatorCertifiedMocks(
   mock.onGet(/^\/creators\/[^/]+$/).reply((config) => {
     const id = config.url!.split('/').pop();
     const found = MOCK_PUBLIC_CREATORS.find((creator) => creator.creatorId === id);
-    return found ? envelope(found) : platformProblem(404);
+    return found ? envelope(found) : refuseCreator('CreatorNotFound');
   });
 
   // Rows named `creators`. See the row-property ledger.
@@ -318,7 +318,7 @@ export function setupCreatorCertifiedMocks(
     const found = MOCK_MILESTONES.find((milestone) => milestone.milestoneId === id);
     return found
       ? envelope({ ...found, state: 'Claimed', claimedAt: new Date().toISOString() })
-      : platformProblem(404);
+      : refuseCreator('MilestoneNotFound');
   });
 
   // ── CREATOR-GAP-004 · challenges ──────────────────────────────────────────
@@ -326,7 +326,7 @@ export function setupCreatorCertifiedMocks(
   mock.onGet(/^\/challenges\/[^/]+$/).reply((config) => {
     const id = config.url!.split('/').pop();
     const found = MOCK_CHALLENGES.find((challenge) => challenge.challengeId === id);
-    return found ? envelope(found) : platformProblem(404);
+    return found ? envelope(found) : refuseCreator('ChallengeNotFound');
   });
   mock.onGet(/^\/challenges\/[^/]+\/leaderboard$/).reply(() =>
     envelope(mockLeaderboard('challenge'))
@@ -336,12 +336,12 @@ export function setupCreatorCertifiedMocks(
     const found = MOCK_CHALLENGES.find((challenge) => challenge.challengeId === id);
     return found
       ? envelope({ ...found, state: 'Joined', joinedAt: new Date().toISOString() })
-      : platformProblem(404);
+      : refuseCreator('ChallengeNotFound');
   });
   mock.onPost(/^\/challenges\/[^/]+\/claim$/).reply((config) => {
     const id = config.url!.split('/')[2];
     const found = MOCK_CHALLENGES.find((challenge) => challenge.challengeId === id);
-    return found ? envelope({ ...found, state: 'Claimed' }) : platformProblem(404);
+    return found ? envelope({ ...found, state: 'Claimed' }) : refuseCreator('ChallengeNotFound');
   });
 
   // ── CREATOR-GAP-005 · grants ──────────────────────────────────────────────
@@ -357,7 +357,7 @@ export function setupCreatorCertifiedMocks(
   mock.onGet(/^\/grants\/[^/]+$/).reply((config) => {
     const id = config.url!.split('/').pop();
     const found = MOCK_GRANTS.find((grant) => grant.grantId === id);
-    return found ? envelope(serverGrant(found)) : platformProblem(404);
+    return found ? envelope(serverGrant(found)) : refuseCreator('GrantNotFound');
   });
   mock.onPost(/^\/grants\/[^/]+\/applications$/).reply((config) => {
     const body = JSON.parse(config.data || '{}');
@@ -405,22 +405,22 @@ export function setupCreatorCertifiedMocks(
     const found = MOCK_COURSES.find((course) => course.courseId === courseId);
     return found
       ? envelope(serverCourse({ ...found, isSaved: Boolean(body.isSaved) }))
-      : platformProblem(404);
+      : refuseCreator('CourseNotFound');
+  });
+  mock.onGet(/^\/academy\/lessons\/[^/]+$/).reply((config) => {
+    const id = config.url!.split('/').pop();
+    const found = MOCK_LESSONS.find((lesson) => lesson.lessonId === id);
+    return found ? envelope(serverLesson(found)) : refuseCreator('LessonNotFound');
   });
   mock.onPost(/^\/academy\/lessons\/[^/]+\/complete$/).reply((config) => {
     const lessonId = config.url!.split('/')[3];
     const lesson = MOCK_LESSONS.find((item) => item.lessonId === lessonId);
-    if (!lesson) return platformProblem(404);
+    if (!lesson) return refuseCreator('LessonNotFound');
 
     // The server refuses this for a quiz lesson, and so does the fixture: a
     // development build that let a quiz be finished by asserting would let the
     // screen ship without its refusal path ever rendering.
-    if (lesson.kind === 'quiz') {
-      return [
-        422,
-        { type: 'about:blank', title: 'Quiz required', code: 'creator.lesson.quiz_required' },
-      ];
-    }
+    if (lesson.kind === 'quiz') return refuseCreator('LessonQuizRequired');
 
     const siblings = MOCK_LESSONS.filter((item) => item.courseId === lesson.courseId);
     return envelope({
@@ -525,7 +525,7 @@ export function setupCreatorCertifiedMocks(
   mock.onPost('/rewards/redemptions').reply((config) => {
     const body = JSON.parse(config.data || '{}');
     const reward = MOCK_REWARD_CATALOGUE.find((item) => item.rewardId === body.rewardId);
-    if (!reward) return platformProblem(404);
+    if (!reward) return refuseCreator('RewardNotFound');
 
     return envelope({
       redemptionId: `redemption-${Date.now()}`,

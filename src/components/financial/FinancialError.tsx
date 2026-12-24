@@ -64,13 +64,18 @@ interface ErrorProps {
  * Whether an error deserves a Try-again button, and what the fallback action is.
  *
  * An unauthenticated failure sends somebody to sign in; a forbidden one to
- * verification. Both are more useful than a retry that will fail identically.
+ * verification, unless the error names its own `step`. Each is more useful than a
+ * retry that will fail identically.
  */
 function resolveAction(error: FinancialError, onRetry?: () => void): { label: string; onPress: () => void } | null {
   if (error.kind === 'unauthenticated') {
     return { label: 'Sign in', onPress: () => router.replace('/(auth)/login') };
   }
-  if (error.kind === 'forbidden' && !error.isRetryable) {
+  const { step } = error;
+  if (step) {
+    return { label: step.label, onPress: () => router.push(step.href) };
+  }
+  if (error.kind === 'forbidden' && !error.isRetryable && step !== null) {
     return { label: 'Start verification', onPress: () => router.push('/verification/diaspora') };
   }
   if (error.isRetryable && onRetry) {

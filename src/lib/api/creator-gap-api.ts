@@ -27,7 +27,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';
-import { FinancialError, toFinancialError } from '../transport/financial-errors';
+import { toCreatorError } from '../creator/refusals';
+import { FinancialError } from '../transport/financial-errors';
 import { CREATOR_GAPS, CREATOR_GAP_PREFIX, areCreatorGapsEnabled } from '@/config/creator-gaps';
 import type { PlatformEnvelope } from '@/types/financial';
 import type {
@@ -198,7 +199,7 @@ async function read<T>(
     );
     return response.data.data;
   } catch (cause) {
-    throw toFinancialError(cause, 'read');
+    throw toCreatorError(cause, 'read');
   }
 }
 
@@ -230,7 +231,7 @@ async function write<T>(
           : await apiClient.post<PlatformEnvelope<T>>(url, body, { params });
     return response.data.data;
   } catch (cause) {
-    throw toFinancialError(cause, 'mutating');
+    throw toCreatorError(cause, 'mutating');
   }
 }
 

@@ -9,6 +9,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import * as certifiedApi from '@/lib/creator/certified-client';
+import { toCreatorError } from '@/lib/creator/refusals';
 import { creatorGapKeys } from '@/lib/api/creator-gap-api';
 import { financialKeys } from '@/lib/api/financial-api';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
@@ -87,7 +88,8 @@ export function useCreatorPoints(): GapRead<CreatorPoints | null> {
     data,
     isLoading: balance.isLoading,
     isError: balance.isError,
-    error: (balance.error as FinancialError) ?? null,
+    // Read as a payment is, and drawn on a page about rewards.
+    error: balance.error ? toCreatorError(balance.error, 'read') : null,
     refetch: balance.refetch,
     isSimulated: false,
     isEnabled: true,

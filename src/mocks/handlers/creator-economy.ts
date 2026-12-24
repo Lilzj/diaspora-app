@@ -72,6 +72,7 @@ import {
   mockMetricsForPeriod,
   mockSeries,
 } from '../creator-economy-data';
+import { refuseCreator } from '../creator-refusals';
 import { creatorVerificationDesk } from '../creator-verification';
 import type {
   CommunityGrant,
@@ -112,6 +113,11 @@ function problem(status: number, errorCode: string, detail: string): MockReply {
       code: errorCode,
     },
   ];
+}
+
+/** What the server asks of a grant before it takes a draft or a submission. */
+function isTakingApplications({ state }: CommunityGrant): boolean {
+  return state !== 'Upcoming' && state !== 'Closed';
 }
 
 function nowIso(): string {
@@ -342,7 +348,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     }>(config);
 
     if (typeof request.bio === 'string' && request.bio.length > 600) {
-      return problem(400, 'creator.profile.bio_too_long', 'A creator bio can be at most 600 characters.');
+      return problem(400, 'Platform.Validation.Failed', 'One or more validation errors occurred.');
     }
 
     profile = {
@@ -408,19 +414,10 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const milestoneId = segment(config.url, 1);
     const milestone = milestones.find((item) => item.milestoneId === milestoneId);
 
-    if (!milestone) {
-      return problem(404, 'creator.milestone.not_found', 'That milestone does not exist.');
-    }
-    if (milestone.state === 'Claimed') {
-      return problem(409, 'creator.milestone.already_claimed', 'You have already claimed this.');
-    }
-    if (milestone.state !== 'Completed') {
-      return problem(
-        422,
-        'creator.milestone.not_complete',
-        'This milestone is not complete yet.'
-      );
-    }
+    if (!milestone) return refuseCreator('MilestoneNotFound');
+    if (milestone.state === 'Claimed') return refuseCreator('MilestoneAlreadyClaimed');
+    if (milestone.state === 'Expired') return refuseCreator('MilestoneExpired');
+    if (milestone.state !== 'Completed') return refuseCreator('MilestoneNotComplete');
 
     const claimed: CreatorMilestone = { ...milestone, state: 'Claimed', claimedAt: nowIso() };
     milestones = milestones.map((item) => (item.milestoneId === milestoneId ? claimed : item));
@@ -450,43 +447,18 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const challengeId = segment(config.url, 1);
     const challenge = challenges.find((item) => item.challengeId === challengeId);
 
-    if (!challenge) {
-      return problem(404, 'creator.challenge.not_found', 'That challenge does not exist.');
-    }
-    if (!challenge.hasLeaderboard) {
-      return problem(
-        404,
-        'creator.challenge.no_leaderboard',
-        'This challenge does not rank participants.'
-      );
-    }
-    return ok(mockLeaderboard('challenge'));
+    return challenge ? ok(mockLeaderboard('challenge')) : refuseCreator('ChallengeNotFound');
   });
 
   mock.onPost(new RegExp(`${ROOT}/challenges/[^/]+/join$`)).reply((config) => {
     const challengeId = segment(config.url, 1);
     const challenge = challenges.find((item) => item.challengeId === challengeId);
 
-    if (!challenge) {
-      return problem(404, 'creator.challenge.not_found', 'That challenge does not exist.');
-    }
-    if (!challenge.isEligible) {
-      return problem(
-        403,
-        'creator.challenge.not_eligible',
-        challenge.ineligibleReason ?? 'You cannot join this challenge.'
-      );
-    }
-    if (challenge.state === 'Joined' || challenge.state === 'InProgress') {
-      return problem(409, 'creator.challenge.already_joined', 'You have already joined this.');
-    }
-    if (challenge.state === 'Upcoming') {
-      return problem(
-        422,
-        'creator.challenge.not_open',
-        'This challenge has not opened yet. You can join it when it does.'
-      );
-    }
+    if (!challenge) return refuseCreator('ChallengeNotFound');
+    // Joining twice is not refused. The server answers with where it is.
+    if (challenge.joinedAt) return ok(challenge);
+    if (challenge.state !== 'Open') return refuseCreator('ChallengeNotOpen');
+    if (!challenge.isEligible) return refuseCreator('ChallengeNotEligible');
 
     const joined: CreatorChallenge = { ...challenge, state: 'Joined', joinedAt: nowIso() };
     challenges = challenges.map((item) => (item.challengeId === challengeId ? joined : item));
@@ -497,15 +469,10 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const challengeId = segment(config.url, 1);
     const challenge = challenges.find((item) => item.challengeId === challengeId);
 
-    if (!challenge) {
-      return problem(404, 'creator.challenge.not_found', 'That challenge does not exist.');
-    }
-    if (challenge.state === 'Claimed') {
-      return problem(409, 'creator.challenge.already_claimed', 'You have already claimed this reward.');
-    }
-    if (challenge.state !== 'Completed') {
-      return problem(422, 'creator.challenge.not_complete', 'This challenge is not complete yet.');
-    }
+    if (!challenge) return refuseCreator('ChallengeNotFound');
+    if (!challenge.joinedAt) return refuseCreator('ChallengeNotJoined');
+    if (challenge.state === 'Claimed') return refuseCreator('ChallengeAlreadyClaimed');
+    if (challenge.state !== 'Completed') return refuseCreator('ChallengeNotComplete');
 
     const claimed: CreatorChallenge = { ...challenge, state: 'Claimed' };
     challenges = challenges.map((item) => (item.challengeId === challengeId ? claimed : item));
@@ -515,9 +482,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   mock.onGet(new RegExp(`${ROOT}/challenges/[^/]+$`)).reply((config) => {
     const challengeId = segment(config.url, 0);
     const challenge = challenges.find((item) => item.challengeId === challengeId);
-    return challenge
-      ? ok(challenge)
-      : problem(404, 'creator.challenge.not_found', 'That challenge does not exist.');
+    return challenge ? ok(challenge) : refuseCreator('ChallengeNotFound');
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -530,16 +495,8 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const applicationId = segment(config.url, 1);
     const application = applications.find((item) => item.applicationId === applicationId);
 
-    if (!application) {
-      return problem(404, 'creator.grant.application_not_found', 'That application does not exist.');
-    }
-    if (!application.canWithdraw) {
-      return problem(
-        409,
-        'creator.grant.not_withdrawable',
-        'This application can no longer be withdrawn.'
-      );
-    }
+    if (!application) return refuseCreator('GrantApplicationNotFound');
+    if (!application.canWithdraw) return refuseCreator('GrantApplicationInvalidTransition');
 
     const withdrawn: GrantApplication = {
       ...application,
@@ -561,7 +518,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   mock.onGet(new RegExp(`${ROOT}/grants/[^/]+/form$`)).reply((config) => {
     const grantId = segment(config.url, 1);
     const grant = grants.find((item) => item.grantId === grantId);
-    if (!grant) return problem(404, 'creator.grant.not_found', 'That grant does not exist.');
+    if (!grant) return refuseCreator('GrantNotFound');
 
     return ok(MOCK_GRANT_FORMS[grantId] ?? { grantId, ...MOCK_DEFAULT_GRANT_FORM });
   });
@@ -577,58 +534,33 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
       currency?: string | null;
     }>(config);
 
-    if (!grant) return problem(404, 'creator.grant.not_found', 'That grant does not exist.');
+    if (!grant) return refuseCreator('GrantNotFound');
 
-    if (!grant.isEligible) {
-      return problem(
-        403,
-        'creator.grant.not_eligible',
-        grant.ineligibleReason ?? 'You are not eligible for this grant.'
-      );
-    }
-    if (grant.state === 'Upcoming') {
-      return problem(422, 'creator.grant.not_open', 'This grant is not open for applications yet.');
-    }
-    if (grant.state === 'Closed') {
-      return problem(422, 'creator.grant.closed', 'This grant has closed.');
-    }
-    if (grant.applicationId) {
-      return problem(409, 'creator.grant.already_applied', 'You have already applied for this grant.');
-    }
+    // Handing it in twice is not refused. The server answers with where it is.
+    const sent = applications.find((item) => item.applicationId === grant.applicationId);
+    if (sent) return ok(sent);
+
+    // Only what has been saved can be handed in.
+    const draft = applications.find((item) => item.grantId === grantId && item.state === 'Draft');
+    if (!draft) return refuseCreator('GrantApplicationNotFound');
+    if (!isTakingApplications(grant)) return refuseCreator('GrantNotOpen');
 
     const form = MOCK_GRANT_FORMS[grantId] ?? { grantId, ...MOCK_DEFAULT_GRANT_FORM };
     const answers = request.answers ?? {};
-    const missing = form.fields
-      .filter((field) => field.isRequired && !String(answers[field.key] ?? '').trim())
-      .map((field) => field.label);
-
-    if (missing.length > 0) {
-      return problem(
-        422,
-        'creator.grant.answers_incomplete',
-        `Still to answer: ${missing.join(', ')}.`
-      );
+    if (form.fields.some((field) => field.isRequired && !String(answers[field.key] ?? '').trim())) {
+      return refuseCreator('GrantFieldRequired');
     }
-
     if ((request.acceptedDeclarations ?? []).length < form.declarations.length) {
-      return problem(
-        422,
-        'creator.grant.declarations_required',
-        'Every declaration has to be accepted before submitting.'
-      );
+      return refuseCreator('GrantDeclarationRequired');
     }
 
     const requested = request.requestedAmountMinorUnits;
     if (typeof requested === 'number' && grant.fundingMaximum && requested > grant.fundingMaximum.minorUnits) {
-      return problem(
-        422,
-        'creator.grant.amount_too_high',
-        'The amount you asked for is more than this grant awards.'
-      );
+      return refuseCreator('GrantAmountOutOfRange');
     }
 
     const application: GrantApplication = {
-      applicationId: newId('grant-application'),
+      applicationId: draft.applicationId,
       grantId,
       grantTitle: grant.title,
       state: 'Submitted',
@@ -647,7 +579,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
       canResubmit: false,
     };
 
-    applications = [application, ...applications];
+    applications = applications.map((item) => (item === draft ? application : item));
     grants = grants.map((item) =>
       item.grantId === grantId
         ? { ...item, applicationId: application.applicationId, applicationState: 'Submitted' }
@@ -674,7 +606,10 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const grant = grants.find((item) => item.grantId === grantId);
     const request = body<{ answers?: Record<string, string> }>(config);
 
-    if (!grant) return problem(404, 'creator.grant.not_found', 'That grant does not exist.');
+    if (!grant) return refuseCreator('GrantNotFound');
+    if (!isTakingApplications(grant)) return refuseCreator('GrantNotOpen');
+    if (!grant.isEligible) return refuseCreator('GrantNotEligible');
+    if (grant.applicationId) return refuseCreator('GrantApplicationNotEditable');
 
     const existing = applications.find(
       (item) => item.grantId === grantId && item.state === 'Draft'
@@ -706,7 +641,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   mock.onGet(new RegExp(`${ROOT}/grants/[^/]+$`)).reply((config) => {
     const grantId = segment(config.url, 0);
     const grant = grants.find((item) => item.grantId === grantId);
-    return grant ? ok(grant) : problem(404, 'creator.grant.not_found', 'That grant does not exist.');
+    return grant ? ok(grant) : refuseCreator('GrantNotFound');
   });
 
   mock.onGet(`${ROOT}/grants`).reply((config) => {
@@ -760,8 +695,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   mock.onGet(new RegExp(`${ROOT}/academy/courses/[^/]+/lessons$`)).reply((config) => {
     const courseId = segment(config.url, 1);
     const course = courses.find((item) => item.courseId === courseId);
-    if (!course) return problem(404, 'creator.course.not_found', 'That course does not exist.');
-    return ok(lessonsForCourse(courseId));
+    return course ? ok(lessonsForCourse(courseId)) : refuseCreator('CourseNotFound');
   });
 
   mock.onPut(new RegExp(`${ROOT}/academy/courses/[^/]+/saved$`)).reply((config) => {
@@ -769,7 +703,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const request = body<{ isSaved?: boolean }>(config);
     const course = courses.find((item) => item.courseId === courseId);
 
-    if (!course) return problem(404, 'creator.course.not_found', 'That course does not exist.');
+    if (!course) return refuseCreator('CourseNotFound');
 
     const updated = { ...course, isSaved: Boolean(request.isSaved) };
     courses = courses.map((item) => (item.courseId === courseId ? updated : item));
@@ -785,18 +719,10 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
       authored?.courseId ??
       courses.find((course) => lessonId.startsWith(`${course.courseId}-lesson-`))?.courseId;
 
-    if (!courseId) {
-      return problem(404, 'creator.lesson.not_found', 'That lesson does not exist.');
-    }
+    if (!courseId) return refuseCreator('LessonNotFound');
 
     // A quiz lesson cannot be completed by asking. It is completed by passing.
-    if (authored?.kind === 'quiz' && authored.quiz) {
-      return problem(
-        422,
-        'creator.lesson.quiz_required',
-        'Finish the quiz to complete this lesson.'
-      );
-    }
+    if (authored?.kind === 'quiz' && authored.quiz) return refuseCreator('LessonQuizRequired');
 
     completedLessons.add(lessonId);
     return ok(progressForCourse(courseId));
@@ -807,15 +733,11 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const request = body<{ answers?: { questionId: string; optionId: string }[] }>(config);
     const key = QUIZ_ANSWERS[quizId];
 
-    if (!key) return problem(404, 'creator.quiz.not_found', 'That quiz does not exist.');
+    if (!key) return refuseCreator('QuizNotFound');
 
     const lesson = MOCK_LESSONS.find((item) => item.quiz?.quizId === quizId);
     const questions = lesson?.quiz?.questions ?? [];
     const answers = request.answers ?? [];
-
-    if (answers.length < questions.length) {
-      return problem(422, 'creator.quiz.incomplete', 'Answer every question before submitting.');
-    }
 
     const outcomes = questions.map((question) => {
       const given = answers.find((answer) => answer.questionId === question.questionId);
@@ -953,31 +875,10 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   mock.onGet(`${ROOT}/rewards/signup-bonus/me`).reply(() => ok(signupBonus));
 
   mock.onPost(`${ROOT}/rewards/signup-bonus/acknowledge`).reply(() => {
-    if (signupBonus.state === 'Awarded' || signupBonus.state === 'AlreadyClaimed') {
-      return problem(
-        409,
-        'creator.signup_bonus.already_claimed',
-        'You have already had this bonus.'
-      );
-    }
-    if (signupBonus.state === 'Blocked') {
-      // Deliberately unhelpful about *why*. A fraud refusal that explains itself
-      // is a map for getting round it.
-      return problem(
-        403,
-        'creator.signup_bonus.blocked',
-        'We need to check something before awarding this. Support can help.'
-      );
-    }
-
-    const outstanding = signupBonus.requirements.filter((requirement) => !requirement.isMet);
-    if (outstanding.length > 0) {
-      return problem(
-        422,
-        'creator.signup_bonus.requirements_unmet',
-        `${outstanding.length} thing${outstanding.length === 1 ? '' : 's'} left to do first.`
-      );
-    }
+    if (signupBonus.state === 'NotEligible') return refuseCreator('SignupBonusNotEligible');
+    // Asking again, or too early, is not refused. The server answers with where the bonus is.
+    const isReady = signupBonus.requirements.every((requirement) => requirement.isMet);
+    if (!isReady || !['Pending', 'Eligible'].includes(signupBonus.state)) return ok(signupBonus);
 
     // The *server* awards. This handler stands in for it, and the client's job
     // is to re-read the balance rather than to add anything to it. §19.
@@ -1005,32 +906,14 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
     const request = body<{ rewardId?: string }>(config);
     const reward = MOCK_REWARD_CATALOGUE.find((item) => item.rewardId === request.rewardId);
 
-    if (!reward) return problem(404, 'creator.reward.not_found', 'That reward does not exist.');
-
-    if (reward.state === 'Locked') {
-      return problem(
-        403,
-        'creator.reward.locked',
-        reward.lockedReason ?? 'This reward is not available to you yet.'
-      );
-    }
-    if (reward.state === 'Expired') {
-      return problem(422, 'creator.reward.expired', 'This reward is no longer available.');
-    }
-    if (redemptions.some((item) => item.rewardId === reward.rewardId)) {
-      return problem(409, 'creator.reward.already_redeemed', 'You have already redeemed this.');
-    }
+    if (!reward) return refuseCreator('RewardNotFound');
+    if (reward.state === 'Locked' || reward.state === 'Expired') return refuseCreator('RewardNotAvailable');
+    if (redemptions.some((item) => item.rewardId === reward.rewardId)) return refuseCreator('RewardLimitReached');
 
     // The balance check is the server's. A client that decided it had enough
     // points would be deciding somebody's balance, which §12 forbids.
     const availablePoints = 3_240;
-    if (reward.pointsCost > availablePoints) {
-      return problem(
-        422,
-        'creator.reward.insufficient_points',
-        `This costs ${reward.pointsCost.toLocaleString()} points and you have ${availablePoints.toLocaleString()}.`
-      );
-    }
+    if (reward.pointsCost > availablePoints) return refuseCreator('RewardInsufficientPoints');
 
     const redemption: CreatorRewardRedemption = {
       redemptionId: newId('redemption'),
@@ -1153,9 +1036,7 @@ export function setupCreatorEconomyMocks(mock: MockAdapter): () => void {
   mock.onGet(new RegExp(`${ROOT}/creators/[^/]+$`)).reply((config) => {
     const creatorId = segment(config.url, 0);
     const creator = MOCK_PUBLIC_CREATORS.find((item) => item.creatorId === creatorId);
-    return creator
-      ? ok(creator)
-      : problem(404, 'creator.not_found', 'That creator does not exist.');
+    return creator ? ok(creator) : refuseCreator('CreatorNotFound');
   });
 
   /** Cancels every pending simulated timer. Called from a test teardown. */
