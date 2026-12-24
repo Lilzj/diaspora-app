@@ -63,9 +63,14 @@ const COLLECTS = /<TextInput|<Input[\s>]/;
  * detector that recognises one transport and calls the absence of it "not a
  * form" fails open, and silently: it reports nothing rather than reporting
  * less. They are in `PENDING` below, which is what that list is for.
+ *
+ * **The fifth is the verb alone (24 Dec 2026).** A hook hands its screen `save`,
+ * and the screen awaits `save(…)`. The automation builder does, and was seen only
+ * by its "Test" button: when that moved into a component, the builder was gone
+ * from the sweep. Two more screens came with the spelling. Both are listed below.
  */
 const SENDS =
-  /useMutation|mutateAsync|apiClient\.(?:post|put|patch)|\bawait\s+(?:create|submit|save|send|publish|register|search)[A-Z]\w*\(/;
+  /useMutation|mutateAsync|apiClient\.(?:post|put|patch)|\bawait\s+(?:create|submit|save|send|publish|register|search)(?:\(|[A-Z]\w*\()/;
 
 /**
  * Every screen under `src/app` that collects typed input and sends it, and is
@@ -199,6 +204,12 @@ const FORMS: {
     tells: /<IssueList issues=\{issuesForStep/,
   },
   {
+    name: 'register an employer',
+    file: ['employer', 'register.tsx'],
+    gate: /stillNeeded\.length > 0/,
+    tells: /Still needed: \{stillNeeded\.join/,
+  },
+  {
     name: 'convert reward points',
     file: ['wallet', 'rewards', 'convert.tsx'],
     // The platform quotes the conversion and says why one is refused; the
@@ -275,6 +286,15 @@ const NOT_A_FORM: { name: string; file: string[]; why: string; proof: RegExp }[]
       'none, so there is nothing to miss, and the label says so.',
     // One field and no more: a second one has to be looked at here again.
     proof: /^(?!(?:[\s\S]*<Input\b){2})[\s\S]*label="Who is it for\? \(optional\)"/,
+  },
+  {
+    name: 'fill in a work profile',
+    file: ['job', 'candidate-profile.tsx'],
+    why:
+      'The server requires none of what is typed here, so there is nothing to ' +
+      'miss, and every label says so.',
+    // Every field. One that is not optional has to be looked at here again.
+    proof: /^(?![\s\S]*<Input\b(?!\s+label=".*\(optional\)"))[\s\S]*<Input\b/,
   },
 ];
 
