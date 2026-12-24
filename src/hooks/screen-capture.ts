@@ -17,6 +17,7 @@ export const SCREEN_CAPTURE_KEYS = {
   identityVerification: 'verification-identity',
   diasporaVerification: 'verification-diaspora',
   countryVerification: 'verification-country',
+  appealPhotos: 'appeal-photos',
 } as const;
 
 export type ScreenCaptureKey = (typeof SCREEN_CAPTURE_KEYS)[keyof typeof SCREEN_CAPTURE_KEYS];
@@ -31,7 +32,8 @@ export type ScreenCaptureKey = (typeof SCREEN_CAPTURE_KEYS)[keyof typeof SCREEN_
  * - every wallet screen except a receipt, which a member may need to keep as
  *   proof of a payment and which the app offers no other way to save;
  * - the identity, diaspora and country verification screens, which handle
- *   identity documents. Phone verification shows none.
+ *   identity documents. Phone verification shows none;
+ * - an appeal while it has photos, which may show the same documents (23 Dec 2026).
  *
  * Conversations are deliberately left capturable: members screenshot messages,
  * including to keep evidence of abuse.

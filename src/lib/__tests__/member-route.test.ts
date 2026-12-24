@@ -17,11 +17,9 @@ const MEMBER: MemberSession = {
 const HELD: AccountState[] = [
   'DiasporaVerificationPending',
   'VerificationUnderReview',
-  'VerificationRejected',
   'RequiresMoreInformation',
   'Suspended',
   'Restricted',
-  'AppealPending',
 ];
 
 const NOT_HELD: AccountState[] = ['DiasporaVerified', 'LimitedAccess', 'PhoneVerified', 'RegistrationStarted'];

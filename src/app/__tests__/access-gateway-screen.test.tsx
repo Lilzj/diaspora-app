@@ -1,12 +1,10 @@
 /**
- * What a suspended or rejected member is told, 6 Nov 2026.
+ * What a suspended member is told, 6 Nov 2026.
  *
  * The suspended screen listed two fixed "Policy Violations" (document
  * counterfeiting, misrepresenting residence) to every suspended member, offered
  * an appeal that filed a Verification appeal and so failed with "Nothing to
  * appeal yet", and showed everyone a panel to flip their own displayed state.
- * The rejected screen fell back to an invented finding about the member's
- * document when the reviewer's words had not loaded.
  */
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -50,9 +48,9 @@ const METRICS = {
 const MEMBER = '01a05770-33f2-7600-8000-0000000000da';
 const REASON = 'I posted nothing that breaks the rules. Please look again at my account.';
 
-function renderAs(accountState: 'Suspended' | 'VerificationRejected', access: Record<string, unknown> | null = null) {
+function renderSuspended(access: Record<string, unknown> | null = null) {
   useAuthStore.setState({
-    user: { userId: MEMBER, fullName: 'David Mensah', role: 'Member', accountState },
+    user: { userId: MEMBER, fullName: 'David Mensah', role: 'Member', accountState: 'Suspended' },
     access,
   } as never);
   return render(
@@ -71,7 +69,7 @@ beforeEach(() => {
 
 describe('a suspended member', () => {
   it('is told nothing the app does not know, and gets no controls over their own state', () => {
-    renderAs('Suspended');
+    renderSuspended();
 
     expect(screen.queryByText(/Policy Violations/i)).toBeNull();
     expect(screen.queryByText(/counterfeit/i)).toBeNull();
@@ -82,7 +80,7 @@ describe('a suspended member', () => {
   });
 
   it('reads the reason, the note and the end date the server sent (7 Nov 2026)', () => {
-    renderAs('Suspended', {
+    renderSuspended({
       reasonCode: 'FraudOrScam',
       reasonLabel: 'a fraud or scam',
       note: 'Three fake landlord adverts asking for deposits.',
@@ -96,7 +94,7 @@ describe('a suspended member', () => {
 
   it('appeals the suspension itself, under their own account', async () => {
     mockSubmit.mockResolvedValue({ appealId: 'appeal-1' });
-    renderAs('Suspended');
+    renderSuspended();
 
     fireEvent.press(screen.getByText('Appeal this suspension'));
     fireEvent.changeText(screen.getByPlaceholderText(/why you think this suspension is a mistake/), REASON);
@@ -106,14 +104,5 @@ describe('a suspended member', () => {
     expect(mockSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'Suspension', targetId: MEMBER, reason: REASON })
     );
-  });
-});
-
-describe('a member whose verification was rejected', () => {
-  it("never sees a finding the reviewer did not make", () => {
-    renderAs('VerificationRejected');
-
-    expect(screen.queryByText(/could not be authenticated/)).toBeNull();
-    expect(screen.getByText(/could not load the reviewer's explanation/)).toBeTruthy();
   });
 });

@@ -47,11 +47,9 @@ import type { TourId } from '@/types/explore';
 const RESTRICTED_ACCOUNT_STATES = [
   'DiasporaVerificationPending',
   'VerificationUnderReview',
-  'VerificationRejected',
   'RequiresMoreInformation',
   'Suspended',
   'Restricted',
-  'AppealPending',
 ] as const;
 
 export function useLaunchTour() {

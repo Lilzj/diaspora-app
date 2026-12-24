@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router, useFocusEffect } from 'expo-router';
@@ -12,7 +12,6 @@ import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
-import { Notice } from '@/components/Notice';
 import { ReviewerRequests, reviewerRequests } from '@/components/verification/ReviewerRequests';
 import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import Svg, { Path, Circle } from 'react-native-svg';
@@ -25,7 +24,7 @@ import { dateWords } from '@/lib/domain/date-words';
 export default function AccessGatewayScreen() {
   const gutter = useScreenGutter();
   const tokens = useThemeTokens();
-  const { user, signOut, setAccountState, setExploringLimited } = useAuthStore();
+  const { user, signOut, setExploringLimited } = useAuthStore();
   // Why the account is suspended, and until when, from the server's access decision (7 Nov 2026).
   const access = useAuthStore((state) => state.access);
   const { showToast, showAlert } = useNotification();
@@ -33,31 +32,21 @@ export default function AccessGatewayScreen() {
   // ── Where this screen's verification comes from, after Wave D-4 ───────────
   //
   // `GET /trust/verifications`, every kind, because whoever waits here may wait
-  // over any of them, and the appeal goes to `POST /trust/appeals`.
-  //
-  // It read `store/trust.ts`'s `diasporaVerification` — a record the wizard
-  // wrote locally and nothing on the server had ever seen. The appeal it filed
-  // went to `trustStore.submitVerificationAppeal`, which appended a fabricated
-  // appeal to a local array and then set the account state to `AppealPending`
-  // itself. A member could reach "Appeal Under Review" without any request
-  // leaving the device.
+  // over any of them. A refusal holds nobody here: the account goes back to
+  // limited access, and the Trust Centre says which check it was and why. Two
+  // more states stood here until 23 Dec 2026, a refusal and an appeal in
+  // progress, for account states that the server has never sent.
   const { latestOfType, verifications } = useMyVerifications();
   const requests = reviewerRequests(verifications);
   const isAsked = requests.length > 0;
   const { submit: submitAppeal, isPending: isSubmittingAppeal } = useSubmitAppeal();
   const diasporaVerification = latestOfType('Diaspora');
 
-  // An appeal is in flight when the server moved the verification to
-  // `Appealed`. Previously this was a local `appealStatus` field the client set
-  // on itself.
-  const isAppealInFlight = diasporaVerification?.status === 'Appealed';
-
   const accountState = user?.accountState || 'LimitedAccess';
 
   // Appeal flow state
   const [showAppealForm, setShowAppealForm] = useState(false);
   const [appealExplanation, setAppealExplanation] = useState('');
-  const [uploadedAppealDoc, setUploadedAppealDoc] = useState<string | null>(null);
   const [suspensionAppealSent, setSuspensionAppealSent] = useState(false);
 
   useEffect(() => {
@@ -89,74 +78,12 @@ export default function AccessGatewayScreen() {
     router.replace('/(auth)');
   };
 
-  const handleRetryUpload = () => {
-    // Nothing local to reset any more — the server holds the verification, and
-    // a resubmission opens a new one.
-    setAccountState('LimitedAccess');
-    // We let the useEffect trigger route to discover first, and then verification can be opened.
-    // Or we can direct to verification directly:
-    router.push('/verification/diaspora');
-  };
-
-  const handleAppealSubmit = async () => {
-    if (appealExplanation.trim().length < APPEAL_REASON_MIN_LENGTH) {
-      showToast({
-        type: 'error',
-        title: 'Tell us a little more',
-        message: `Please explain your appeal in at least ${APPEAL_REASON_MIN_LENGTH} characters.`,
-      });
-      return;
-    }
-
-    // The appeal names the verification it is against. There is no placeholder
-    // for this: the old code fell back to the literal string
-    // `'diaspora-verify'`, which the server would answer with
-    // `trust.verification.not-found`.
-    if (!diasporaVerification) {
-      showToast({
-        type: 'error',
-        title: 'Nothing to appeal yet',
-        message: 'We could not find a verification decision to appeal. Try again in a moment.',
-      });
-      return;
-    }
-
-    try {
-      await submitAppeal({
-        type: 'Verification',
-        targetId: diasporaVerification.verificationId,
-        reason: appealExplanation.trim(),
-        additionalDocuments: uploadedAppealDoc ? [uploadedAppealDoc] : [],
-        correctionRequest: true,
-      });
-
-      setAccountState('AppealPending');
-      setShowAppealForm(false);
-      setAppealExplanation('');
-      setUploadedAppealDoc(null);
-      showAlert({
-        type: 'success',
-        title: 'Appeal submitted',
-        message: 'Your appeal has been received by our Safety team.',
-      });
-    } catch {
-      showToast({
-        type: 'error',
-        title: 'Submission failed',
-        message: 'Failed to submit appeal. Please try again.',
-      });
-    }
-  };
-
   /**
    * An appeal against the suspension itself (6 Nov 2026).
    *
-   * The suspended state used to send its appeal through `handleAppealSubmit`,
-   * which files a **Verification** appeal and needs a verification decision to
-   * name, so a suspended member was told "Nothing to appeal yet". A suspension
-   * appeal names the member's own account, as a points-hold appeal does, and
-   * stays on this screen: moving to `AppealPending` would show the
-   * verification-appeal page about documents they never sent.
+   * It names the member's own account, as a points-hold appeal does. It was
+   * filed as a **Verification** appeal, which needs a verification decision to
+   * name, so a suspended member was told "Nothing to appeal yet".
    */
   const handleSuspensionAppealSubmit = async () => {
     if (appealExplanation.trim().length < APPEAL_REASON_MIN_LENGTH) {
@@ -298,8 +225,8 @@ export default function AccessGatewayScreen() {
         </Card>
       </Gutter>
 
-      {/* The appeal/more-information states put a multiline field at the
-          bottom of this screen, which the keyboard covered. */}
+      {/* The suspension appeal puts a multiline field at the bottom of this
+          screen, which the keyboard covered. */}
       <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 24 }}
@@ -369,132 +296,7 @@ export default function AccessGatewayScreen() {
           </View>
         )}
 
-        {/* State B: Verification Rejected */}
-        {accountState === 'VerificationRejected' && (
-          <View>
-            <View className="items-center mb-6">
-              <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Icon name="warning-outline" size="lg" tone="warning" />
-              </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Verification rejected</Text>
-              <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
-                Unfortunately, our safety agents could not approve your submitted documents.
-              </Text>
-            </View>
-
-            {/* The reviewer's own words, or nothing invented in their place (6 Nov 2026: this
-                fell back to a made-up finding about the member's document). */}
-            <Notice tone="error" title="Moderation reject details" className="mb-6">
-              {diasporaVerification?.rejectionReasonDetails ??
-                "We could not load the reviewer's explanation. Try again in a moment."}
-            </Notice>
-
-            {/* Appeal status tracking */}
-            {isAppealInFlight ? (
-              <Card variant="inset" padding="lg" className="mb-8">
-                <View className="flex-row items-center gap-1">
-                  <Icon name="hourglass-outline" size="xs" tone="warning" />
-                  <Text className="text-xs font-bold text-warning-default">Appeal under review</Text>
-                </View>
-                <Text className="text-[11px] text-content-muted mt-1 leading-relaxed">
-                  Your priority appeal has been submitted and is currently inside the safety review queue. We will notify you once reviewed.
-                </Text>
-              </Card>
-            ) : (
-              <View className="space-y-3 mb-8">
-                <Button label="Upload again" variant="primary" onPress={handleRetryUpload} />
-                
-                {!showAppealForm ? (
-                  <Button label="File an appeal" variant="ghost" onPress={() => setShowAppealForm(true)} />
-                ) : (
-                  <Card padding="lg" className="mt-4">
-                    <Text className="text-sm font-bold text-content-strong mb-3">Submit appeal request</Text>
-                    
-                    <Text className="text-xs text-content-muted font-bold uppercase mb-2">Appeal Explanation</Text>
-                    <Input
-                      value={appealExplanation}
-                      onChangeText={setAppealExplanation}
-                      placeholder="Detail why you believe the decision was incorrect..."
-                      accessibilityLabel="Appeal explanation"
-                      multiline
-                      rows={2}
-                      className="mb-4"
-                    />
-
-                    {/* File picker simulation */}
-                    <TouchableOpacity
-                      onPress={() => setUploadedAppealDoc('additional_supporting_docs.pdf')}
-                      className="border border-dashed border-line p-4 rounded-2xl flex-row items-center justify-center gap-1 mb-6"
-                    >
-                      <Icon name={uploadedAppealDoc ? 'document-text-outline' : 'attach'} size="xs" tone="muted" />
-                      <Text className="text-xs font-bold text-content-muted">
-                        {uploadedAppealDoc ?? 'Attach supporting file (optional)'}
-                      </Text>
-                    </TouchableOpacity>
-
-                    <View className="flex-row gap-2">
-                      <Button
-                        label="Cancel"
-                        variant="neutral"
-                        onPress={() => setShowAppealForm(false)}
-                        className="flex-1"
-                        fullWidth={false}
-                      />
-                      <Button label="Send appeal" onPress={handleAppealSubmit} className="flex-1" fullWidth={false} />
-                    </View>
-                  </Card>
-                )}
-              </View>
-            )}
-
-            <Button
-              label="Explore Diaspora (limited access)"
-              variant="ghost"
-              onPress={() => {
-                setExploringLimited(true);
-                router.replace('/explore');
-              }}
-              className="mb-8"
-            />
-          </View>
-        )}
-
-        {/* State C: Appeal Pending */}
-        {accountState === 'AppealPending' && (
-          <View>
-            <View className="items-center mb-6">
-              <View className="w-16 h-16 bg-surface-muted rounded-full items-center justify-center mb-4 border border-subtle">
-                <Icon name="hourglass-outline" size="lg" tone="primary" />
-              </View>
-              <Text className="text-xl font-bold text-content-primary text-center tracking-tight">Appeal review active</Text>
-              <Text className="text-xs text-content-muted text-center mt-2 px-4 leading-relaxed">
-                Your appeal request is under compliance review. We will notify you immediately once resolved.
-              </Text>
-            </View>
-
-            <Card variant="inset" padding="lg" className="mb-6">
-              <Text className="text-xs font-bold text-content-strong mb-2">Appeal details status</Text>
-              <Text className="text-xs text-content-tertiary leading-relaxed">
-                Status: <Text className="font-bold text-warning-default">Pending safety check</Text>
-              </Text>
-              <Text className="text-xs text-content-tertiary leading-relaxed mt-2">
-                "Our safety and compliance board is reviewing your submitted documents and explanation details."
-              </Text>
-            </Card>
-
-            <Button
-              label="Explore Diaspora (limited access)"
-              variant="ghost"
-              onPress={() => {
-                setExploringLimited(true);
-                router.replace('/explore');
-              }}
-              className="mb-8"
-            />
-          </View>
-        )}
-
-        {/* State D: Suspended */}
+        {/* State B: Suspended */}
         {accountState === 'Suspended' && (
           <View>
             <View className="items-center mb-6">

@@ -7,11 +7,13 @@ import { latestVerificationOfType } from '@/lib/api/trust-api';
 import type { WireVerification } from '@/types/trust';
 
 /** The checks that a member sends from the app, named as the Trust Centre's rows name them, each with its form. */
-const FORMS = [
+export const FORMS = [
   { type: 'Diaspora', name: 'Diaspora verification', form: '/verification/diaspora' },
   { type: 'Country', name: 'Country residency', form: '/verification/country' },
   { type: 'Identity', name: 'Identity verification', form: '/verification/identity' },
 ] as const;
+
+export type VerificationForm = (typeof FORMS)[number]['form'];
 
 export interface ReviewerRequest {
   id: string;
@@ -20,7 +22,7 @@ export interface ReviewerRequest {
   /** What the reviewer asked for, in their own words. */
   words: string;
   /** Where the member sends it. */
-  form: (typeof FORMS)[number]['form'];
+  form: VerificationForm;
 }
 
 /**

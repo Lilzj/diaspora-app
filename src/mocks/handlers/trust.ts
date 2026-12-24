@@ -490,6 +490,27 @@ function nextId(): string {
   return guid(sequence);
 }
 
+/** One line of the member's journey, newest first. The server writes one with every form, decision and appeal. */
+function tellJourney(type: string, label: string, icon: string, description: string | null, countryCode: string | null = null): void {
+  timeline = [
+    { eventId: nextId(), type, label, timestamp: new Date().toISOString(), icon, description, countryCode },
+    ...timeline,
+  ];
+}
+
+/** What the journey says of a decision. Asking for more and passing a check on are not in it. */
+const DECISIONS_IN_JOURNEY: Record<string, { type: string; says: string; icon: string }> = {
+  Approve: { type: 'VerificationApproved', says: 'verified', icon: '🛡️' },
+  PartiallyApprove: { type: 'VerificationPartiallyApproved', says: 'verification partly approved', icon: '🧩' },
+  Reject: { type: 'VerificationRejected', says: 'verification declined', icon: '⚠️' },
+  Revoke: { type: 'VerificationRevoked', says: 'verification withdrawn', icon: '🚫' },
+};
+
+function tellDecision(decision: string, check: WireVerification, why: string | null): void {
+  const line = DECISIONS_IN_JOURNEY[decision];
+  if (line) tellJourney(line.type, `${check.type} ${line.says}`, line.icon, why, check.targetCountry ?? check.residenceCountry);
+}
+
 function seed(): void {
   // One approved country verification and one rejected diaspora verification.
   // The rejected one is what makes the appeal path reachable at all — the
@@ -575,31 +596,49 @@ function seed(): void {
 
   timeline = [
     {
-      eventId: guid(0x301),
-      type: 'ProfileOpened',
-      label: 'Joined Diaspora',
-      timestamp: '2026-01-15T10:00:00Z',
-      icon: '👋',
-      description: 'Created an account.',
+      eventId: guid(0x305),
+      type: 'VerificationRejected',
+      label: 'Diaspora verification declined',
+      timestamp: '2026-03-05T16:40:00Z',
+      icon: '⚠️',
+      description: rejected.rejectionReasonDetails,
+      countryCode: 'GB',
+    },
+    {
+      eventId: guid(0x304),
+      type: 'VerificationSubmitted',
+      label: 'Diaspora verification submitted',
+      timestamp: '2026-03-04T08:15:00Z',
+      icon: '📤',
+      description: 'Your documents were sent for compliance review.',
       countryCode: null,
+    },
+    {
+      eventId: guid(0x303),
+      type: 'VerificationApproved',
+      label: 'Country verified',
+      timestamp: '2026-02-10T11:30:00Z',
+      icon: '🛡️',
+      description: 'Your verification was approved by the compliance team.',
+      countryCode: 'GB',
     },
     {
       eventId: guid(0x302),
       type: 'VerificationSubmitted',
       label: 'Country verification submitted',
       timestamp: '2026-02-01T09:00:00Z',
-      icon: '📄',
+      icon: '📤',
       description: 'Your documents were sent for compliance review.',
       countryCode: 'GB',
     },
     {
-      eventId: guid(0x303),
-      type: 'VerificationApproved',
-      label: 'Residency verified in GB',
-      timestamp: '2026-02-10T11:30:00Z',
-      icon: '✅',
-      description: 'Approved by the compliance team.',
-      countryCode: 'GB',
+      eventId: guid(0x301),
+      type: 'Join',
+      label: 'Joined Diaspora',
+      timestamp: '2026-01-15T10:00:00Z',
+      icon: '👋',
+      description: 'Created an account.',
+      countryCode: null,
     },
   ];
 
@@ -1188,20 +1227,18 @@ function submit(input: {
     ...before.map((document) => (superseded.includes(document) ? { ...document, status: 'Superseded' } : document)),
   ]);
 
-  timeline = [
-    {
-      eventId: nextId(),
-      type: 'VerificationSubmitted',
-      label: `${input.type} verification ${open ? 'updated' : 'submitted'}`,
-      timestamp: now,
-      icon: '📄',
-      description: open
-        ? 'What you added was sent for compliance review.'
-        : 'Your documents were sent for compliance review.',
-      countryCode: input.targetCountry ?? null,
-    },
-    ...timeline,
-  ];
+  if (status === 'Rejected') {
+    // Refused on the spot, it was sent to nobody.
+    tellDecision('Reject', record, rejectionReasonDetails);
+  } else {
+    tellJourney(
+      'VerificationSubmitted',
+      `${input.type} verification ${open ? 'updated' : 'submitted'}`,
+      '📤',
+      open ? 'What you added was sent for compliance review.' : 'Your documents were sent for compliance review.',
+      record.targetCountry
+    );
+  }
 
   return created(record);
 }
@@ -1363,20 +1400,25 @@ export function setupTrustMocks(mock: MockAdapter): void {
       Revoke: 'Revoked',
     };
 
-    // Both say what is still missing, as a refusal says why (23 Dec 2026).
+    // Both say what is still missing, as a refusal and a withdrawal say why (23 Dec 2026).
     const details = text(request, 'details');
     const saysWhatIsMissing = effective === 'PartiallyApprove' || effective === 'NeedMoreInfo';
     if (saysWhatIsMissing && details === null) {
       return validation('validation.failed', 'The member must be told what is still missing.');
     }
 
-    const isTold = effective === 'Reject' || saysWhatIsMissing;
+    const isTold = effective === 'Reject' || effective === 'Revoke' || saysWhatIsMissing;
     record.status = statusFor[effective];
     record.reviewedAt = new Date().toISOString();
     record.rejectionReasonCode =
-      effective === 'Reject' ? text(request, 'rejectionReason') : isTold ? 'ADDITIONAL_DOCS_NEEDED' : null;
+      effective === 'Reject' ? text(request, 'rejectionReason') : saysWhatIsMissing ? 'ADDITIONAL_DOCS_NEEDED' : null;
     record.rejectionReasonDetails = isTold ? details : null;
     record.canAppeal = APPEALABLE_STATUSES.has(record.status);
+    tellDecision(
+      effective,
+      record,
+      isTold ? details : 'Your verification was approved by the compliance team.'
+    );
 
     return ok(record);
   });
@@ -1489,8 +1531,15 @@ export function setupTrustMocks(mock: MockAdapter): void {
       const verification = verifications.get(record.targetId);
       if (verification && verification.status === 'Appealed') {
         verification.status = upheld ? 'Approved' : 'Rejected';
-        verification.canAppeal = false;
+        verification.reviewedAt = record.resolvedAt;
+        // Turned down, the check is a refusal again, and the server takes another appeal against it.
+        verification.canAppeal = APPEALABLE_STATUSES.has(verification.status);
+        if (upheld) tellDecision('Approve', verification, 'Your appeal was upheld.');
       }
+    }
+
+    if (!escalate) {
+      tellJourney('AppealResolved', upheld ? 'Appeal upheld' : 'Appeal declined', '⚖️', explanation);
     }
 
     return ok(record);
@@ -1561,6 +1610,7 @@ export function setupTrustMocks(mock: MockAdapter): void {
     };
 
     appeals.set(record.appealId, record);
+    tellJourney('Appeal', `${effectiveType} appeal filed`, '📄', 'Your appeal has been queued for review.');
     return created(record);
   });
 

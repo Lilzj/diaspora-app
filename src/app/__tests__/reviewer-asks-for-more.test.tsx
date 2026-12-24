@@ -177,7 +177,7 @@ describe.each([
 });
 
 /** The notice about a request opens this page, whatever became of the account since. */
-it.each(['DiasporaVerified', 'LimitedAccess', 'VerificationRejected'] as const)(
+it.each(['DiasporaVerified', 'LimitedAccess'] as const)(
   'the Trust Centre shows a request to a member whose account reads %s',
   async (accountState) => {
     renderFor(TrustCenterScreen, [checkOf('Country', 'NeedMoreInfo', 'A bill from the last three months.')], accountState);

@@ -28,10 +28,11 @@ import {
   shouldRetry,
 } from './shared';
 
-/** Every appeal list, the queue, and the account-health counter appeals move. */
+/** Every appeal list, the queue, the account-health counter appeals move, and the journey that tells of each. */
 function invalidateAppeals(client: QueryClient): void {
   void client.invalidateQueries({ queryKey: trustKeys.appeals() });
   void client.invalidateQueries({ queryKey: trustKeys.profile() });
+  void client.invalidateQueries({ queryKey: trustKeys.timeline() });
 }
 
 // ── Appeals ──────────────────────────────────────────────────────────────────

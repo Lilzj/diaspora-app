@@ -102,12 +102,9 @@ describe('reading survives restriction', () => {
 });
 
 describe('isRestricted', () => {
-  it.each<AccountState>(['Suspended', 'Restricted', 'AppealPending', 'VerificationRejected'])(
-    'treats %s as restricted',
-    (state) => {
-      expect(isRestricted(state)).toBe(true);
-    }
-  );
+  it.each<AccountState>(['Suspended', 'Restricted'])('treats %s as restricted', (state) => {
+    expect(isRestricted(state)).toBe(true);
+  });
 
   it('does not treat a pending verification as a restriction', () => {
     expect(isRestricted('DiasporaVerificationPending')).toBe(false);

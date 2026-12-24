@@ -12,7 +12,7 @@ import { usePathname } from 'expo-router';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RealtimeAlerts } from '@/components/RealtimeAlerts';
-import { useMyVerifications } from '@/hooks/trust';
+import { useMyAppeals, useMyVerifications, useTrustTimeline } from '@/hooks/trust';
 import { trustKeys } from '@/lib/api/trust-api';
 import { apiClient } from '@/lib/transport/apiClient';
 import { useAuthStore } from '@/store/auth';
@@ -68,27 +68,38 @@ let mock: MockAdapter;
 let client: QueryClient;
 let comeBack: () => void;
 
-/** Whatever screen is open, reduced to what it holds of the member's check. */
+/** Whatever screen is open, reduced to what it holds of the member's check, their appeal, and the journey. */
 function Standing() {
   const check = useMyVerifications().latestOfType('Country');
-  return <Text>{check ? `the check is ${check.status}` : 'no answer yet'}</Text>;
+  const [appeal] = useMyAppeals().appeals;
+  const [last] = useTrustTimeline().events;
+  return (
+    <>
+      <Text>{check ? `the check is ${check.status}` : 'no answer yet'}</Text>
+      <Text>{appeal ? `the appeal is ${appeal.status}` : 'no appeal'}</Text>
+      <Text>{last ? `the journey ends with ${last.label}` : 'no journey'}</Text>
+    </>
+  );
 }
+
+const page = (item: object) => ({ data: { items: [item], totalCount: 1, page: 1, pageSize: 20 } });
 
 /** The server's side: the check as it stands now. */
 const nowReads = (status: string) =>
-  mock.onGet('/trust/verifications').reply(200, {
-    data: {
-      items: [{ verificationId: 'v-1', type: 'Country', status, submittedAt: '2026-12-18T10:00:00Z' }],
-      totalCount: 1,
-      page: 1,
-      pageSize: 20,
-    },
-  });
+  mock
+    .onGet('/trust/verifications')
+    .reply(200, page({ verificationId: 'v-1', type: 'Country', status, submittedAt: '2026-12-18T10:00:00Z' }));
+/** The same for an appeal against it, and for the last thing that the journey tells. */
+const nowTells = (appeal: string, label: string) => {
+  mock.onGet('/trust/appeals').reply(200, page({ appealId: 'a-1', status: appeal }));
+  mock.onGet('/trust/timeline').reply(200, page({ eventId: label, label }));
+};
 const timesAsked = () => mock.history.get.filter((call) => call.url === '/trust/verifications').length;
 
 async function openOn(pathname: string) {
   (usePathname as jest.Mock).mockReturnValue(pathname);
   nowReads('UnderReview');
+  nowTells('PendingReview', 'Verification appeal filed');
   render(
     <QueryClientProvider client={client}>
       <RealtimeAlerts />
@@ -148,6 +159,23 @@ it('reads them again when the member taps a push about them', async () => {
   expect(await screen.findByText('the check is NeedMoreInfo')).toBeTruthy();
 });
 
+/** An appeal decides the check it is about, and the Trust Centre has a tab that tells of both. */
+it.each([
+  ['a refusal', '/profile/trust-center', 'Rejected', 'PendingReview', 'Country verification declined'],
+  ['a decided appeal', '/profile/appeals', 'Approved', 'Approved', 'Appeal upheld'],
+])('reads the check, the appeal and the journey again at the notice of %s', async (_, targetRoute, check, appeal, label) => {
+  await openOn('/profile/trust-center');
+  expect(await screen.findByText('the journey ends with Verification appeal filed')).toBeTruthy();
+  nowReads(check);
+  nowTells(appeal, label);
+
+  act(() => mockNotice({ title: 'Decided', body: '', targetRoute }));
+
+  expect(await screen.findByText(`the check is ${check}`)).toBeTruthy();
+  expect(await screen.findByText(`the appeal is ${appeal}`)).toBeTruthy();
+  expect(await screen.findByText(`the journey ends with ${label}`)).toBeTruthy();
+});
+
 it('leaves them alone when a notice is about something else', async () => {
   await openOn('/access-gateway');
 
@@ -159,7 +187,7 @@ it('leaves them alone when a notice is about something else', async () => {
   expect(client.getQueryCache().findAll({ queryKey: trustKeys.verifications() }).map((query) => query.state.isInvalidated)).toEqual([false]);
 });
 
-it.each(['/access-gateway', '/profile/trust-center'])(
+it.each(['/access-gateway', '/profile/trust-center', '/profile/appeals'])(
   'reads them again on return to %s, which says whose turn it is',
   async (pathname) => {
     await openOn(pathname);

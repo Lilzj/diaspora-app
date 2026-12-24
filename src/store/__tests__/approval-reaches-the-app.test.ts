@@ -128,7 +128,7 @@ describe('syncAccess', () => {
 });
 
 describe('isAwaitingDecision', () => {
-  it.each(['DiasporaVerificationPending', 'VerificationUnderReview', 'RequiresMoreInformation', 'AppealPending'] as const)(
+  it.each(['DiasporaVerificationPending', 'VerificationUnderReview', 'RequiresMoreInformation'] as const)(
     '%s is waiting on somebody else',
     (state) => {
       expect(isAwaitingDecision(state)).toBe(true);

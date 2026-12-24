@@ -108,8 +108,8 @@ export type VerificationStatus =
 /**
  * What this client believes about a member's standing.
  *
- * Not the server's vocabulary. The backend's `AccessState` has nine values and
- * this union has eleven; `lib/access-state.ts` holds the one translation
+ * Not the server's vocabulary. The backend's `AccessState` has nine values, and
+ * not the same nine as this union; `lib/access-state.ts` holds the one translation
  * between them, and `lib/__tests__/access-state.test.ts` asserts it covers the
  * server's enumeration exactly, reading the server's own source to do it.
  *
@@ -121,13 +121,13 @@ export type VerificationStatus =
  * compiler settles it in one pass. Removing it from this union is what makes
  * its return a type error rather than a comment nobody reads.
  *
- * Two members are still unreachable, for a different reason, and
- * `access-state.test.ts` names them with that reason rather than letting them
- * pass unremarked: `VerificationRejected` and `RequiresMoreInformation` are
- * real situations the server reports through the Trust verification status, not
- * through `AccessState`, so nothing sets them here. Those are unwired, not
- * redundant — deleting them would delete this app's only handling of a refused
- * verification.
+ * `VerificationRejected` and `AppealPending` went on 23 Dec 2026. They are real,
+ * but the server says them of a check and never of an account, so the screens
+ * that waited for them showed nobody a refusal. The Trust Centre reads the checks.
+ *
+ * `RequiresMoreInformation` is unreachable for the same reason, and
+ * `access-state.test.ts` names it with that reason rather than letting it pass
+ * unremarked.
  */
 export type AccountState =
   | 'RegistrationStarted'
@@ -136,11 +136,9 @@ export type AccountState =
   | 'DiasporaVerificationPending'
   | 'VerificationUnderReview'
   | 'DiasporaVerified'
-  | 'VerificationRejected'
   | 'RequiresMoreInformation'
   | 'Suspended'
-  | 'Restricted'
-  | 'AppealPending';
+  | 'Restricted';
 
 export type DiasporaVerificationStatus =
   | 'NotStarted'

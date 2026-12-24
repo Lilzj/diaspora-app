@@ -231,22 +231,19 @@ describeAgainstBackend("the client's access states against the server's", () => 
  *
  * `FullCommunityAccess` was on this list in prose, in `access-state.ts`, for as
  * long as it existed: *"nothing will ever produce it"*, kept because screens
- * branched on it. It is gone (FSOLID-007), and the two below are a different
- * case — the server reports a refused or incomplete verification through the
- * Trust verification status, not through `AccessState`, so nothing sets them
- * here. Deleting them would delete this client's only handling of a refusal.
- * They are unwired, not redundant.
+ * branched on it. It is gone (FSOLID-007). So is `VerificationRejected`, which
+ * stayed as this client's only handling of a refusal, and showed it to nobody
+ * (23 Dec 2026). The server says of the check that it was refused or needs more,
+ * never of the account, and the Trust Centre reads the checks.
  *
  * The test below fails in **both** directions: a new unreachable member is red,
  * and so is an entry here that something has started producing. An exemption
  * that cannot retire itself is a comment with a config file's syntax.
  */
 const UNWIRED: Readonly<Record<string, string>> = {
-  VerificationRejected:
-    'The server reports a refusal through the Trust verification status, not through AccessState. ' +
-    'Closes when the store sets it from the verification decision.',
   RequiresMoreInformation:
-    'As above, for RequiresAdditionalDocuments. Note isAwaitingDecision already treats it as live.',
+    'The server says so through the Trust verification status, not through AccessState. ' +
+    'Note isAwaitingDecision already treats it as live.',
 };
 
 /** `src/`, from `src/lib/__tests__`. */
@@ -300,13 +297,11 @@ describe('every account state is reachable', () => {
 
   it('found the union and the writers', () => {
     // Canary again, and the same reason: were either sweep to stop matching,
-    // the comparison below would report a clean codebase. `AppealPending` is
-    // the proof the second sweep works — the mapping cannot produce it, so it
-    // is in `produced` only if a `setAccountState` call was found.
-    expect(declared.length).toBeGreaterThanOrEqual(11);
+    // the comparison below would report a clean codebase. One screen still sets
+    // a state by hand: the diaspora form, once it is sent.
+    expect(declared.length).toBeGreaterThanOrEqual(9);
     expect(declared).toContain('DiasporaVerified');
-    expect(setCallSites).toBeGreaterThanOrEqual(3);
-    expect([...produced]).toContain('AppealPending');
+    expect(setCallSites).toBeGreaterThanOrEqual(1);
   });
 
   it('names every member nothing can produce, with the reason it stays', () => {
@@ -337,18 +332,17 @@ describe('who is held at the gateway (FARCH-006)', () => {
     declared = [...union[1].matchAll(/'([A-Za-z]+)'/g)].map((match) => match[1] as AccountState);
   });
 
-  it('holds the seven states the root layout held when it kept its own list', () => {
-    // The list moved here from the root layout's gateway effect unchanged, so
-    // every member-only group could withhold itself on the same terms. Changing
-    // who is held is a decision, and this is where it shows.
+  it('holds the states the root layout held when it kept its own list', () => {
+    // The list moved here from the root layout's gateway effect, so every
+    // member-only group could withhold itself on the same terms. Changing who is
+    // held is a decision, and this is where it shows. Two of the seven went on
+    // 23 Dec 2026, with the account states that no member could be in.
     expect(declared.filter(confinesToGateway).sort()).toEqual(
       [
-        'AppealPending',
         'DiasporaVerificationPending',
         'RequiresMoreInformation',
         'Restricted',
         'Suspended',
-        'VerificationRejected',
         'VerificationUnderReview',
       ].sort()
     );
