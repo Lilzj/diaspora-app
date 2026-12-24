@@ -120,6 +120,9 @@ export interface HousingAvailability {
   availableFrom?: string | null;
   availableUntil?: string | null;
   totalUnits?: number | null;
+  /** Neither asked for nor let. */
+  availableUnits?: number | null;
+  occupiedUnits?: number | null;
 }
 
 export interface HousingListing {

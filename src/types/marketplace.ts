@@ -207,7 +207,14 @@ export interface MarketplaceListing {
   /** The day it runs out. Sent on the listing's own page. */
   expiresAt?: string | null;
   /** Its stock. Sent on the listing's own page. */
-  inventory?: { quantity?: number | null; sold?: number | null; isTracked?: boolean } | null;
+  inventory?: {
+    quantity?: number | null;
+    available?: number | null;
+    /** Held for buyers. */
+    reserved?: number | null;
+    sold?: number | null;
+    isTracked?: boolean;
+  } | null;
   /** Sent to the seller and to staff only. `Hidden` and `Suspended` mean that nobody else sees it. */
   moderationState?: string | null;
 }

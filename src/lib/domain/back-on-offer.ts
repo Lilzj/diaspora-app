@@ -31,7 +31,7 @@ export interface OwnerOffer {
   standing: string;
   /** What the button does, or null when there is nothing to press. */
   move: OfferMove | null;
-  /** What putting it back says besides, for the question before it. */
+  /** What putting it on offer says or means besides, for the question before it. */
   note?: string;
 }
 
@@ -73,6 +73,8 @@ export function listingOffer(
 ): OwnerOffer {
   const stock = listing.inventory;
   const sold = stock?.sold ?? 0;
+  const isHeld = Boolean(stock?.isTracked) && stock?.available === 0 && (stock.reserved ?? 0) > 0;
+  const note = isHeld ? 'It is still held for a buyer.' : undefined;
 
   // In the archive as well: a sold listing that is restored has still sold.
   if (listing.status === 'Sold' || (stock?.isTracked && sold > 0 && sold >= (stock.quantity ?? 0))) {
@@ -81,10 +83,12 @@ export function listingOffer(
 
   if (listing.status === 'Archived') return inArchive('item');
   if (isHiddenByStaff(listing.moderationState)) return hidden('item');
-  if (listing.status === 'Draft') return draft('item');
+  if (listing.status === 'Draft') return { ...draft('item'), note };
 
   // Past its date it is off the market, whether or not the server has got to it.
-  if (listing.status === 'Expired' || hasPassed(listing.expiresAt, now)) return ranOut(listing.expiresAt, now);
+  if (listing.status === 'Expired' || hasPassed(listing.expiresAt, now)) {
+    return { ...ranOut(listing.expiresAt, now), note };
+  }
 
   const day = dateWords(listing.expiresAt, { now });
   const until = day ? `until ${day}` : 'until you remove it';
@@ -101,6 +105,21 @@ export function listingOffer(
   }
 }
 
+/**
+ * What putting a home on offer does to its units. With every one of them let it says that the tenants are leaving, and
+ * all are free again: that is the server's rule, however the home went off. A request that is open stays open.
+ */
+function unitsNote({ status, availability }: Pick<HousingListing, 'status' | 'availability'>): string | undefined {
+  const units = availability?.totalUnits ?? 1;
+
+  if (status === 'Occupied' || (availability?.occupiedUnits ?? 0) >= units) {
+    return units > 1
+      ? `Do this when your tenants are leaving: all ${units} units are free again.`
+      : 'Do this when your tenants are leaving.';
+  }
+  return availability?.availableUnits === 0 ? 'Somebody has already asked for it.' : undefined;
+}
+
 /** Where a home stands, for its landlord. */
 export function homeOffer(
   home: Pick<HousingListing, 'status' | 'availability' | 'moderationState'>,
@@ -109,32 +128,25 @@ export function homeOffer(
   if (home.status === 'Archived') return inArchive('home');
   if (isHiddenByStaff(home.moderationState)) return hidden('home');
 
-  const units = home.availability?.totalUnits ?? 1;
+  const note = unitsNote(home);
   const last = home.availability?.availableUntil;
   const day = dateWords(last, { now });
   const until = day ? `until ${day}` : 'until you mark it as rented or remove it';
 
   switch (home.status) {
     case 'Draft':
-      return draft('home');
+      return { ...draft('home'), note };
     case 'Occupied':
-      return {
-        standing: 'This home is let, so nobody can ask for it.',
-        move: 'putBack',
-        note:
-          units > 1
-            ? `Do this when your tenants are leaving: all ${units} units are free again.`
-            : 'Do this when your tenants are leaving.',
-      };
+      return { standing: 'This home is let, so nobody can ask for it.', move: 'putBack', note };
     case 'Unavailable':
-      return { standing: 'This home is off the market for now.', move: 'putBack' };
+      return { standing: 'This home is off the market for now.', move: 'putBack', note };
     case 'Active':
     case 'Published':
     case 'Available':
-      return hasPassed(last, now) ? ranOut(last, now) : { standing: `On offer ${until}.`, move: null };
+      return hasPassed(last, now) ? { ...ranOut(last, now), note } : { standing: `On offer ${until}.`, move: null };
     case 'Reserved':
       return hasPassed(last, now)
-        ? ranOut(last, now)
+        ? { ...ranOut(last, now), note }
         : { standing: `Somebody has asked for it. It is shown ${until}.`, move: null };
     default:
       return unknown('home');
@@ -162,7 +174,7 @@ export function moveWords(move: OfferMove, kind: OfferKind, title: string, note?
       return {
         label: 'Publish',
         question: `Publish this ${noun}?`,
-        message: `Everyone on Diaspora will be able to see "${title}".`,
+        message: [`Everyone on Diaspora will be able to see "${title}".`, note].filter(Boolean).join(' '),
         confirm: 'Publish',
         done: { title: 'Published', message: `"${title}" is on offer.` },
         refused: 'Not published',
