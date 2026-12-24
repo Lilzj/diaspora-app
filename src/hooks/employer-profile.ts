@@ -60,16 +60,20 @@ export interface UseEmployerJobsResult {
 }
 
 /**
- * The employer's open jobs, paged by the server's cursor.
+ * The employer's open jobs, or with `includeClosed` its closed ones too, paged by
+ * the server's cursor.
  *
  * Stops on `hasMore`, never on a short page — the rule every paged list here
  * follows, because a page that came back short is not proof of the end.
  */
-export function useEmployerJobs(employerId: string | null | undefined): UseEmployerJobsResult {
+export function useEmployerJobs(
+  employerId: string | null | undefined,
+  { includeClosed = false }: { includeClosed?: boolean } = {}
+): UseEmployerJobsResult {
   const query = useInfiniteQuery({
-    queryKey: jobsHiringKeys.employerJobs(employerId ?? ''),
+    queryKey: jobsHiringKeys.employerJobs(employerId ?? '', includeClosed),
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => fetchEmployerJobs(employerId as string, pageParam),
+    queryFn: ({ pageParam }) => fetchEmployerJobs(employerId as string, pageParam, { includeClosed }),
     getNextPageParam: (lastPage) => (lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined),
     enabled: Boolean(employerId),
     staleTime: 60 * 1000,

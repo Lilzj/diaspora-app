@@ -100,6 +100,14 @@ describe('reading an employer', () => {
     expect(JSON.parse(api.history.post[0].data)).toMatchObject({ employerId: EMPLOYER, openOnly: true, cursor: null });
     expect(page).toEqual({ items: [{ jobId: 'j1' }], nextCursor: 'c2', hasMore: true });
   });
+
+  it('asks for the closed jobs as well when an employer lists its own', async () => {
+    api.onPost('/jobs/search').reply(200, envelope({ items: [], nextCursor: null, hasMore: false, totalCount: null }));
+
+    await fetchEmployerJobs(EMPLOYER, 'c2', { includeClosed: true });
+
+    expect(JSON.parse(api.history.post[0].data)).toMatchObject({ employerId: EMPLOYER, openOnly: false, cursor: 'c2' });
+  });
 });
 
 describe('the words the page uses', () => {
