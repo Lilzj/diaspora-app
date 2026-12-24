@@ -32,8 +32,8 @@ import {
   updateAutomation,
 } from '../automation/certified-client';
 import { withActionToggled, withConditionAdded } from '../automation/builder-draft';
-import { defaultEventSchedule, defaultSchedule } from '../automation/schedule';
-import { TEMPLATE_CATALOG, draftFromTemplate } from '../automation/templates';
+import { defaultSchedule } from '../automation/schedule';
+import { TEMPLATE_CATALOG, applyTemplateField, draftFromTemplate, templateById } from '../automation/templates';
 import type { AutomationDraft, AutomationScope } from '@/types/automation';
 
 // ── The platform's side, as `AutomationRequests.cs` declares it ─────────────
@@ -219,14 +219,18 @@ function deviceDraft(): AutomationDraft {
   return withActionToggled(draft, 'notify.self');
 }
 
+/** The builder makes none since 24 Dec 2026, when a reminder's time moved to the reminder. The routes still read it. */
+const beforeAnEvent: AutomationDraft['schedule'] = {
+  ...defaultSchedule('daily'),
+  frequency: 'eventRelative',
+  timezone: { mode: 'event', ianaId: 'Indian/Mauritius', label: 'Mauritius (event time)', isExact: true },
+  hour: null,
+  minute: null,
+  eventOffset: { minutesBefore: 24 * 60, anchor: 'start' },
+};
+
 function drafts(): [string, AutomationDraft][] {
-  const eventRelative: AutomationDraft = {
-    ...withActionToggled(
-      { ...empty(), trigger: { key: 'event.startingSoon', parameters: {} } },
-      'reminder.schedule'
-    ),
-    schedule: defaultEventSchedule('Indian/Mauritius', 'Diaspora test evening'),
-  };
+  const eventRelative: AutomationDraft = { ...deviceDraft(), schedule: beforeAnEvent };
 
   const weekly: AutomationDraft = {
     ...withActionToggled({ ...empty(), trigger: { key: 'manual.run', parameters: {} } }, 'notify.self'),
@@ -247,7 +251,7 @@ function drafts(): [string, AutomationDraft][] {
 
   return [
     ['the draft the device sent', deviceDraft()],
-    ['an event-relative reminder', eventRelative],
+    ['an event-relative schedule', eventRelative],
     ['a weekly schedule with dates', weekly],
     ['a scope whose owner is not known yet', placeholderOwner],
     ...TEMPLATE_CATALOG.map(
@@ -317,11 +321,19 @@ describe('what the platform is told', () => {
     expect(body.schedule.timezoneMode).toBe(draft.schedule!.timezone.mode);
   });
 
-  it('keeps how long before the event a reminder goes', async () => {
-    const draft: AutomationDraft = {
-      ...deviceDraft(),
-      schedule: defaultEventSchedule('Indian/Mauritius'),
-    };
+  it('says on the reminder how long before the event it comes, which is the only place that is read', async () => {
+    const template = templateById('event-reminder')!;
+    const draft = applyTemplateField(draftFromTemplate(template, personal), template.fields[0], '180');
+    await createAutomation(draft, 'idem-1');
+
+    const body = lastBody('post') as { actions: { parameters: string }[]; schedule: unknown };
+
+    expect(body.actions.map(({ parameters }) => JSON.parse(parameters))).toEqual([{ offsetMinutes: '180' }]);
+    expect(body.schedule).toBeNull();
+  });
+
+  it('keeps how long before the event a schedule is for', async () => {
+    const draft: AutomationDraft = { ...deviceDraft(), schedule: beforeAnEvent };
     await createAutomation(draft, 'idem-1');
 
     const body = lastBody('post') as { schedule: Record<string, unknown> };

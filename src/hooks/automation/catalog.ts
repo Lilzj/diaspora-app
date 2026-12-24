@@ -189,9 +189,9 @@ export function useAutomationTemplates(
       // Deliberately no per-template support map here. The deployment does carry
       // one, and copying it onto this build's template of the same id would be a
       // claim about a different automation: the two catalogues share ids without
-      // sharing definitions — the deployment's `event-reminder` fires on
-      // `event.rsvpConfirmed`, this build's on `event.startingSoon`. Support is
-      // resolved per part from `GET /automations/catalog` instead; see
+      // sharing definitions — the deployment's `event-changed` only tells the
+      // member, this build's also changes their calendar. Support is resolved
+      // per part from `GET /automations/catalog` instead; see
       // `useAutomationCatalog` above.
       isLoading: false,
     };

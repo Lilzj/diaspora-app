@@ -29,10 +29,9 @@
 //
 // `GET /automations/templates` also carries a `support`, and the first fix used
 // it. That was wrong: **the two catalogues share ids without sharing
-// definitions.** The deployment's `event-reminder` fires on
-// `event.rsvpConfirmed` and calls `reminder.schedule`; this build's fires on
-// `event.startingSoon` and calls `notify.self`. It gave the right answer for
-// that pair by coincidence, and a coincidence is not a basis for a capability
+// definitions.** The deployment's `event-changed` only tells the member; this
+// build's also changes the entry in their calendar. A right answer for such a
+// pair is a coincidence, and a coincidence is not a basis for a capability
 // claim. The catalogue answers per part — the granularity the client's own
 // templates are assembled at.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -110,21 +109,20 @@ describe('the deployment’s catalogue decides a part’s status', () => {
 });
 
 describe('a template’s badge is the weakest of its parts, resolved', () => {
-  const template = TEMPLATE_CATALOG.find((t) => t.id === 'event-reminder')!;
+  const template = TEMPLATE_CATALOG.find((t) => t.id === 'event-changed')!;
 
-  it('finds the template this was measured on', () => {
-    // Pins the pair the id collision was discovered through: if this build ever
-    // changes which trigger `event-reminder` uses, the comment above is stale and
-    // this test says so.
-    expect(template.trigger.key).toBe('event.startingSoon');
-    expect(template.actions.map((a) => a.key)).toEqual(['notify.self']);
+  it('finds the template the comment above is about', () => {
+    // If this build ever changes what `event-changed` does, that comment is stale
+    // and this test says so.
+    expect(template.trigger.key).toBe('event.updated');
+    expect(template.actions.map((a) => a.key)).toEqual(['notify.self', 'calendar.updateEvent']);
   });
 
   it('reads connected when the deployment runs every part', () => {
     const lookup = servedSupportLookup(
       catalog({
-        triggers: [entry('event.startingSoon', true)],
-        actions: [entry('notify.self', true)],
+        triggers: [entry('event.updated', true)],
+        actions: [entry('notify.self', true), entry('calendar.updateEvent', true)],
       }),
     );
 
@@ -136,8 +134,8 @@ describe('a template’s badge is the weakest of its parts, resolved', () => {
     // the deployment's answers rather than to a table that ships separately.
     const lookup = servedSupportLookup(
       catalog({
-        triggers: [entry('event.startingSoon', true)],
-        actions: [entry('notify.self', false)],
+        triggers: [entry('event.updated', true)],
+        actions: [entry('notify.self', true), entry('calendar.updateEvent', false)],
       }),
     );
 

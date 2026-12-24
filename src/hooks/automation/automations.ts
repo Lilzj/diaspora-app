@@ -428,6 +428,7 @@ export function useAutomationSimulation(scope: AutomationScope) {
         audience: context.audience,
         now: new Date(),
         serverEvaluated,
+        servedSupport: context.servedSupport,
       };
 
       const result = simulate(draft, simulationContext);

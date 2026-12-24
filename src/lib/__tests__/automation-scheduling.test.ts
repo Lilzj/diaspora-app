@@ -21,7 +21,6 @@
 
 import {
   REMINDER_OFFSETS,
-  defaultEventSchedule,
   defaultSchedule,
   describeOffset,
   describeSchedule,
@@ -46,6 +45,19 @@ function scheduleIn(zoneId: string, overrides: Partial<AutomationSchedule> = {})
     ...overrides,
   };
 }
+
+/**
+ * A time before each event, in that event's own zone. The builder makes none since 24 Dec 2026: a reminder's time
+ * is on the reminder. One that was saved before then can still be opened.
+ */
+const beforeEachEvent: AutomationSchedule = {
+  ...defaultSchedule('daily'),
+  frequency: 'eventRelative',
+  timezone: resolveTimezone('event', {}),
+  hour: null,
+  minute: null,
+  eventOffset: { minutesBefore: 60 * 24, anchor: 'start' },
+};
 
 // ═════════════════════════════════════════════════════════════════════════════
 
@@ -86,7 +98,7 @@ describe('§41 · the client is never the authoritative scheduler', () => {
 
   it('an event-relative schedule has no computable next time', () => {
     const preview = previewNextOccurrence(
-      { ...defaultEventSchedule('Africa/Lagos'), timezone: { mode: 'event', ianaId: 'Africa/Lagos', label: 'Lagos', isExact: true } },
+      { ...beforeEachEvent, timezone: { mode: 'event', ianaId: 'Africa/Lagos', label: 'Lagos', isExact: true } },
       NOW
     );
 
@@ -470,14 +482,6 @@ describe('§12 · reminder offsets and their wording', () => {
     // that said "before it starts" would be wrong.
     expect(describeOffset({ minutesBefore: 60, anchor: 'end' })).toBe('1 hour before it ends');
   });
-
-  it('an event reminder defaults to the event’s own zone', () => {
-    const schedule = defaultEventSchedule('Africa/Lagos', 'Lagos Tech Meetup');
-
-    expect(schedule.frequency).toBe('eventRelative');
-    expect(schedule.timezone.mode).toBe('event');
-    expect(schedule.timezone.ianaId).toBe('Africa/Lagos');
-  });
 });
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -580,7 +584,7 @@ describe('a schedule says whether this deployment will run it', () => {
 // ═════════════════════════════════════════════════════════════════════════════
 
 describe('a reminder for every event the member is going to', () => {
-  const reminder = defaultEventSchedule(null);
+  const reminder = beforeEachEvent;
   const errors = () => validateSchedule(reminder, NOW).filter((issue) => issue.severity === 'error');
 
   it('saves without a timezone of its own', () => {
@@ -610,7 +614,7 @@ describe('a reminder for every event the member is going to', () => {
 
 describe('a reminder in each event’s own time', () => {
   it('carries no warning about a timezone it does not use', () => {
-    const issues = validateSchedule(defaultEventSchedule(null), NOW);
+    const issues = validateSchedule(beforeEachEvent, NOW);
 
     expect(issues.some((issue) => /timezone/i.test(issue.message))).toBe(false);
   });

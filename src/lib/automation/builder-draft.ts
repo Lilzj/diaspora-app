@@ -10,6 +10,7 @@
 
 import type { AutomationDraft } from '@/types/automation';
 import { conditionDefinition } from './conditions';
+import { AN_HOUR_BEFORE, setsReminders } from './reminder-time';
 
 /**
  * The draft with one more condition, or null for a key this build does not know.
@@ -54,8 +55,9 @@ export function withActionToggled(draft: AutomationDraft, key: string): Automati
     return { ...draft, actions: draft.actions.filter((action) => action.key !== key) };
   }
 
+  const parameters = setsReminders([{ key }]) ? { ...AN_HOUR_BEFORE } : {};
   return {
     ...draft,
-    actions: [...draft.actions, { id: `a${draft.actions.length + 1}-${key}`, key, parameters: {} }],
+    actions: [...draft.actions, { id: `a${draft.actions.length + 1}-${key}`, key, parameters }],
   };
 }

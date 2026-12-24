@@ -63,6 +63,7 @@ import { actionDefinition } from './actions';
 import { conditionDefinition } from './conditions';
 import { triggerDefinition } from './triggers';
 import { describeCondition } from './dependencies';
+import { resolvePartSupport, type ServedSupportLookup } from './served-support';
 
 export interface SimulationContext {
   /** The B13 channels the member has switched on. Drives the suppression preview. */
@@ -72,6 +73,11 @@ export interface SimulationContext {
   now: Date;
   /** Present when the platform answered. Null when the client simulated alone. */
   serverEvaluated: boolean;
+  /**
+   * What the platform says it can do, as in `DependencyContext`. Without it the test said of a
+   * reminder that "nothing would happen", from this build's own table, and the platform sets one.
+   */
+  servedSupport?: ServedSupportLookup;
 }
 
 /**
@@ -125,6 +131,7 @@ export function simulate(draft: AutomationDraft, context: SimulationContext): Au
   });
 
   const wouldHaveDone: AutomationSimulation['wouldHaveDone'] = [];
+  const { servedSupport = () => undefined } = context;
 
   const actionOutcomes = draft.actions.map((action) => {
     const definition = actionDefinition(action.key);
@@ -171,7 +178,7 @@ export function simulate(draft: AutomationDraft, context: SimulationContext): Au
       };
     }
 
-    if (definition.support === 'BACKEND_GAP') {
+    if (resolvePartSupport(servedSupport, 'action', action.key, definition.support) === 'BACKEND_GAP') {
       wouldHaveDone.push({
         actionKey: action.key,
         label,

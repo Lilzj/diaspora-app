@@ -63,6 +63,7 @@ import {
   type CatalogPartKind,
   type ServedSupportLookup,
 } from './served-support';
+import { describeReminder } from './reminder-time';
 import { describeSchedule, validateSchedule } from './schedule';
 
 /** What the check needs to know about the world outside the draft. */
@@ -736,7 +737,7 @@ export function buildPreview(
     triggerSummary: trigger?.label ?? 'Not chosen yet',
     conditionSummaries: draft.conditions.map(describeCondition),
     actionSummaries: draft.actions.map(
-      (action) => actionDefinition(action.key)?.label ?? action.key
+      (action) => describeReminder(action) ?? actionDefinition(action.key)?.label ?? action.key
     ),
     audience: audienceOf(draft, context.audience),
     scheduleSummary: draft.schedule ? describeSchedule(draft.schedule) : null,

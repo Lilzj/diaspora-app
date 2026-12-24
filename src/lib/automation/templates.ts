@@ -49,9 +49,10 @@ import type {
 } from '@/types/automation';
 import { actionDefinition } from './actions';
 import { conditionDefinition } from './conditions';
-import { triggerDefinition } from './triggers';
+import { runsOnTheirClock, triggerDefinition } from './triggers';
 import { canUseAction, canUseTrigger, hasCapability } from './access';
-import { defaultEventSchedule, defaultSchedule } from './schedule';
+import { AN_HOUR_BEFORE, reminderQuestion } from './reminder-time';
+import { defaultSchedule } from './schedule';
 
 /**
  * A template before its support status is derived.
@@ -70,31 +71,14 @@ const SEEDS: TemplateSeed[] = [
     id: 'event-reminder',
     name: 'Remind me about events I am going to',
     description:
-      'Get a reminder before an event starts, in the event’s own local time — so it stays right even if you travel.',
+      'When you say you are going to an event, you get a reminder before it starts. Events you have already answered are not included.',
     category: 'reminders',
     domain: 'events',
-    trigger: { key: 'event.startingSoon', parameters: {} },
+    trigger: { key: 'event.rsvpConfirmed', parameters: {} },
     conditions: [],
-    actions: [{ id: 'a1', key: 'notify.self', parameters: {} }],
+    actions: [{ id: 'a1', key: 'reminder.schedule', parameters: { ...AN_HOUR_BEFORE } }],
     schedule: null,
-    fields: [
-      {
-        key: 'offsetMinutes',
-        label: 'How long before?',
-        target: 'trigger',
-        valueKind: 'choice',
-        required: true,
-        defaultValue: '1440',
-        helpText: null,
-        choices: [
-          { value: '0', label: 'When it starts' },
-          { value: '60', label: '1 hour before' },
-          { value: '180', label: '3 hours before' },
-          { value: '1440', label: '1 day before' },
-          { value: '10080', label: '1 week before' },
-        ],
-      },
-    ],
+    fields: [reminderQuestion('a1', 'event.rsvpConfirmed')],
     allowedOwners: ['user'],
     requiredCapabilities: [],
     requiredIntegrations: [],
@@ -705,20 +689,8 @@ export const TEMPLATE_CATEGORY_LABELS: Record<AutomationTemplateCategory, string
  * for every member of the session who opened it afterwards. That is the kind of
  * bug that only shows up when two people use one device.
  */
-export function draftFromTemplate(
-  template: AutomationTemplate,
-  scope: AutomationScope,
-  options: { eventZoneId?: string | null; eventLabel?: string } = {}
-): AutomationDraft {
-  const trigger = triggerDefinition(template.trigger.key);
-
-  const schedule =
-    template.schedule ??
-    (trigger?.delivery === 'schedule'
-      ? trigger.key === 'event.startingSoon'
-        ? defaultEventSchedule(options.eventZoneId ?? null, options.eventLabel)
-        : defaultSchedule('daily')
-      : null);
+export function draftFromTemplate(template: AutomationTemplate, scope: AutomationScope): AutomationDraft {
+  const schedule = template.schedule ?? (runsOnTheirClock(template.trigger.key) ? defaultSchedule('daily') : null);
 
   return {
     id: null,

@@ -21,6 +21,7 @@ import {
 import { ACTION_CATALOG, actionDefinition } from '../actions';
 import {
   belongsToAGroup,
+  deleteWarning,
   describeStop,
   isMissingItsGroup,
   nextStep,
@@ -64,6 +65,10 @@ function automation(
     ...over,
   } as AutomationDefinition;
 }
+
+const WITH_REMINDERS: Partial<AutomationDefinition> = {
+  actions: ['notify.self', 'reminder.schedule'].map((key) => ({ id: key, key, parameters: {} })),
+};
 
 /** A capability set the server answered, granting what is passed and nothing more. */
 const answered = (granted: Partial<AutomationAccess> = {}): AutomationAccess => ({
@@ -373,6 +378,27 @@ describe('before pausing a running one', () => {
     // Both kinds of reader are among them.
     expect(new Set(seen.map(({ isWarned }) => isWarned))).toEqual(new Set([true, false]));
   });
+
+  it('says that the reminders go with one that sets them, whoever pauses it', () => {
+    const CANCELLED =
+      'Any reminders it has set will be cancelled, and turning it on again does not bring them back.';
+
+    expect(pauseWarning(running('user', WITH_REMINDERS), CREATOR)).toBe(CANCELLED);
+    // It is so whatever the server says of their role.
+    expect(pauseWarning(running('user', WITH_REMINDERS), noAutomationAccess())).toBe(CANCELLED);
+    expect(pauseWarning(running('creator', WITH_REMINDERS), answered({ canCreatePersonal: true }))).toBe(
+      `${NOT_NOW} ${CANCELLED}`
+    );
+  });
+});
+
+it('says before deleting one what goes with it, and what stays', () => {
+  expect(deleteWarning(automation('user', null))).toBe(
+    'It will stop running and cannot be brought back. Anything it has already done stays as it is.'
+  );
+  expect(deleteWarning(automation('user', null, WITH_REMINDERS))).toBe(
+    'It will stop running and cannot be brought back. Any reminders it has set will be cancelled. Anything else it has already done stays as it is.'
+  );
 });
 
 describe('creating one for a group', () => {

@@ -31,7 +31,7 @@
 import type { AutomationDraft, AutomationValidationIssue } from '@/types/automation';
 import { actionDefinition } from './actions';
 import { conditionDefinition } from './conditions';
-import { triggerDefinition } from './triggers';
+import { runsOnTheirClock, triggerDefinition } from './triggers';
 import { validateSchedule } from './schedule';
 
 /**
@@ -66,12 +66,11 @@ export function validateDraft(draft: AutomationDraft, now: Date): AutomationVali
   //
   // **An empty name is not an error, because it was never treated as one.** The
   // builder has always saved an unnamed rule as its trigger's label — "An event
-  // I am going to is starting soon" — while this said "Give this automation a
-  // name so you can recognise it later" and the Save button stayed off. Two
-  // rules for one field, and the screen showed the label in the box as
-  // placeholder text, which reads like a name already filled in. The name the
-  // rule will take is now shown under the field instead. Seen on the device on
-  // 11 Sep 2026.
+  // is starting soon" — while this said "Give this automation a name so you can
+  // recognise it later" and the Save button stayed off. Two rules for one field,
+  // and the screen showed the label in the box as placeholder text, which reads
+  // like a name already filled in. The name the rule will take is now shown under
+  // the field instead. Seen on the device on 11 Sep 2026.
   const name = draft.name.trim();
   if (name.length > MAX_NAME_LENGTH) {
     error('name', `The name is too long. Keep it under ${MAX_NAME_LENGTH} characters.`);
@@ -208,17 +207,7 @@ export function validateDraft(draft: AutomationDraft, now: Date): AutomationVali
     issues.push(...validateSchedule(draft.schedule, now));
   }
 
-  // An event-relative schedule needs an event-relative trigger, and the reverse.
-  // Getting this wrong produces an automation that looks configured and has no
-  // moment to fire at.
-  if (draft.schedule?.frequency === 'eventRelative' && trigger && trigger.delivery !== 'schedule') {
-    warn(
-      'schedule',
-      'This trigger does not run relative to an event, so the offset you have set will be ignored.'
-    );
-  }
-
-  if (trigger?.delivery === 'schedule' && !draft.schedule) {
+  if (runsOnTheirClock(draft.trigger?.key) && !draft.schedule) {
     error('schedule', 'This trigger runs on a schedule, so it needs one.');
   }
 

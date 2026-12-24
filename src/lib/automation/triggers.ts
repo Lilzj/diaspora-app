@@ -150,9 +150,10 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   {
     key: 'event.startingSoon',
     domain: 'events',
-    label: 'An event I am going to is starting soon',
-    description:
-      'Runs a set time before an event starts — in the event’s own timezone, so it stays right if you travel.',
+    label: 'An event is starting soon',
+    // Not the events they are going to: the server does not ask that here. `event.rsvpConfirmed` with a
+    // reminder is for those.
+    description: 'Runs a day before any public event starts, whether you are going or not, and before any event you host.',
     delivery: 'schedule',
     support: 'BACKEND_GAP',
     backendEvent: null,
@@ -223,7 +224,8 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     key: 'event.rsvpConfirmed',
     domain: 'events',
     label: 'I register for an event',
-    description: 'Runs the moment your registration is confirmed — useful for adding it to a calendar.',
+    description:
+      'Runs when you say you are going to an event, or when you get a place from its waiting list. Saying you are interested does not count.',
     delivery: 'domainEvent',
     support: 'BACKEND_GAP',
     backendEvent: 'EventRegistrationConfirmed',
@@ -318,8 +320,8 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   {
     key: 'job.closingSoon',
     domain: 'jobs',
-    label: 'A job I saved is about to close',
-    description: 'Runs a set time before the closing date of a job you saved.',
+    label: 'A job is about to close',
+    description: 'Runs a day before any job stops taking applications, whether you saved it or not.',
     delivery: 'schedule',
     support: 'BACKEND_GAP',
     backendEvent: null,
@@ -1114,4 +1116,29 @@ export function triggersForOwner(ownerKind: AutomationOwnerKind): AutomationTrig
  */
 export function firesInBackground(trigger: AutomationTriggerDefinition): boolean {
   return trigger.delivery === 'domainEvent' || trigger.delivery === 'schedule';
+}
+
+/**
+ * Whether it runs at a time the member sets, such as every day at nine.
+ *
+ * Only one does: it looks at their own figures, and nothing happens that it could wait for. The other time-based
+ * ones run when the platform says so, such as a day before an event. A schedule sent with one of those does not
+ * change when that is. It makes the automation run every day as well, about nothing (24 Dec 2026).
+ */
+export function runsOnTheirClock(key: string | undefined): boolean {
+  return key === 'creator.performanceThreshold';
+}
+
+/** The server's `AutomationCatalog.SubjectHorizonTriggers`. */
+const A_DAY_BEFORE: ReadonlySet<string> = new Set([
+  'event.startingSoon',
+  'job.closingSoon',
+  'listing.expiring',
+  'listing.reservationEnding',
+  'housing.viewingReminder',
+]);
+
+/** Whether it runs a day before the thing itself, when it is too late for anything earlier. */
+export function runsADayBefore(key: string): boolean {
+  return A_DAY_BEFORE.has(key);
 }
