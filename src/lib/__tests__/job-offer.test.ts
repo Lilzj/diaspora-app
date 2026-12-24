@@ -13,8 +13,12 @@ const NOW = new Date(2026, 11, 24, 10);
 const at = (year: number, month: number, day: number, hour = 0) => new Date(year, month - 1, day, hour).toISOString();
 
 describe('which jobs can be put on offer', () => {
-  const canPublish = (status: JobStatus, closingAt: string | null = null, remainingVacancies = 1) =>
-    ownerActionsFor({ status, canManage: true, closingAt, remainingVacancies }, NOW).canPublish;
+  const canPublish = (
+    status: JobStatus,
+    closingAt: string | null = null,
+    remainingVacancies = 1,
+    more: Partial<JobResponse> = {}
+  ) => ownerActionsFor({ status, canManage: true, closingAt, remainingVacancies, ...more }, NOW).canPublish;
 
   it('a draft, one that ran out or was closed, one that was removed and one that is shown but not open', () => {
     expect((['Draft', 'Expired', 'Archived', 'Published'] as const).map((status) => canPublish(status))).toEqual([
@@ -37,6 +41,14 @@ describe('which jobs can be put on offer', () => {
     expect(canPublish('Filled')).toBe(false);
     for (const status of ['Expired', 'Archived', 'Open'] as const) {
       expect(canPublish(status, at(2026, 12, 20), 0)).toBe(false);
+    }
+    // Removing one does not undo that somebody was hired, whatever number of places it still names.
+    expect(canPublish('Archived', null, 1, { filledAt: at(2026, 12, 3) })).toBe(false);
+  });
+
+  it('none that our team has hidden', () => {
+    for (const status of ['Draft', 'Expired', 'Archived', 'Published', 'Open'] as const) {
+      expect(canPublish(status, at(2026, 12, 20), 1, { isHeldByStaff: true })).toBe(false);
     }
   });
 });
@@ -133,6 +145,12 @@ describe('a job in its employer’s own list', () => {
     expect(line('Draft')).toBe('Draft');
     expect(line('Archived', at(2026, 12, 3, 17))).toBe('Removed');
     expect(line('Filled', at(2026, 12, 3, 17))).toBe('Position filled');
+  });
+
+  it('says that our team has hidden one, whatever has become of it', () => {
+    for (const status of ['Draft', 'Open', 'Expired', 'Archived'] as const) {
+      expect(ownJobLine({ status, closingAt: null, remainingVacancies: 1, isHeldByStaff: true }, NOW)).toBe('Hidden by Diaspora');
+    }
   });
 
   it('says no day for one its employer closed before that day came', () => {
