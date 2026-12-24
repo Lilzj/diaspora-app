@@ -4,14 +4,16 @@
  * each check.
  */
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import MockAdapter from 'axios-mock-adapter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { MarketplaceCard } from '@/components/MarketplaceCard';
 import { RecommendationCard } from '@/components/RecommendationCard';
+import { useMapPins } from '@/components/screens/discover/useMapPins';
 import { ThemeProvider } from '@/design-system';
+import { toMarketplaceListing } from '@/lib/api/marketplace-listings-api';
 import { apiClient } from '@/lib/transport/apiClient';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useAuthStore } from '@/store/auth';
@@ -54,10 +56,11 @@ const LISTING = {
   categoryKey: 'bicycles',
   condition: 'Good',
   status: 'Active',
-  price: { isDisclosed: true, amount: 2000, currency: 'MUR', isNegotiable: false, isFree: false },
+  // Open to offers, as the editor could make either of them.
+  price: { isDisclosed: true, amount: 2000, currency: 'MUR', isNegotiable: true, minimumOffer: 1800, isFree: false },
   location: { countryCode: 'MU', cityName: 'Port Louis', displayName: 'Port Louis' },
   media: [],
-  seller: { sellerId: 'seller-1', ownerUserId: OWNER, displayName: 'Aline Ramgoolam', sellerType: 'Member' },
+  seller: { sellerId: 'seller-1', ownerUserId: OWNER, displayName: 'Aline Ramgoolam', sellerType: 'Member', memberSince: new Date().toISOString() },
   moderationState: 'Clear',
 };
 const REQUEST = { ...LISTING, listingType: 'Wanted' };
@@ -104,6 +107,30 @@ describe('in a list', () => {
     expect(isThere('Up to Rs 2000')).toBe(true);
     // The featured card has no room for a condition.
     expect(isThere(/^Good or better · /)).toBe(variant !== 'featured');
+    expect(isThere(/OBO|Nego/)).toBe(false);
+  });
+
+  it.each([
+    ['Wanted', 2000, 'Up to 2000 MUR'],
+    ['Wanted', 0, undefined],
+    ['FixedPrice', 2000, '2000 MUR'],
+  ])('the pin of a %s listing for %s says "%s" on the small map', (listingType, amount, says) => {
+    serve(REQUEST);
+    const shown = toMarketplaceListing({
+      ...LISTING,
+      listingType,
+      price: { ...LISTING.price, amount },
+      location: { ...LISTING.location, latitude: -20.16, longitude: 57.5 },
+    } as MarketplaceListingCardResponse);
+    const lists = { filteredListings: [], filteredJobs: [], displayedHousingListings: [], displayedMarketplaceListings: [shown] };
+    const client = new QueryClient();
+    const { result } = renderHook(() => useMapPins({ activeTab: 'Marketplace' } as never, lists as never), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    expect(result.current.mapPins.map((pin) => pin.priceText)).toEqual([says]);
   });
 
   it('a suggestion does not call it something for sale, because it does not know', () => {
@@ -116,6 +143,7 @@ describe('in a list', () => {
           location: {},
           reason: { text: 'New near you' },
         } as unknown as Recommendation}
+        onOpen={jest.fn()}
       />
     );
 
@@ -127,8 +155,8 @@ describe('on its page', () => {
   // What the chat is about keeps "Seller: " to the letter: the server looks for it when that member erases their
   // account, to take the name out. A request names nobody there.
   const HOW_THEY_READ = [
-    [REQUEST, 'buyer', 'Buying request · Port Louis', ['Buying request', 'Up to Rs 2000', 'Good or better', 'Buyer profile']],
-    [FOR_SALE, 'seller', 'Seller: Aline Ramgoolam · Port Louis', ['Selling', 'Rs 2000', 'Good', 'Seller profile']],
+    [REQUEST, 'buyer', 'Buying request · Port Louis', ['Buying request', 'Up to Rs 2000', 'Good or better', 'Buyer profile', 'New buyer', 'No photos of this request']],
+    [FOR_SALE, 'seller', 'Seller: Aline Ramgoolam · Port Louis', ['Selling', 'Rs 2000', 'Good', 'Seller profile', 'New seller', 'No photos of this item', 'NEGOTIABLE']],
   ] as const;
 
   it.each(HOW_THEY_READ)('a visitor reads what it is (%#)', async (listing, role, chatIsAbout, words) => {
@@ -142,7 +170,7 @@ describe('on its page', () => {
 
     expect(words.filter((word) => !isThere(word))).toEqual([]);
     expect(isThere(/^Pay /)).toBe(listing === FOR_SALE);
-    expect(isThere(/seller/i)).toBe(listing === FOR_SALE);
+    expect(isThere(/seller|negotiable/i)).toBe(listing === FOR_SALE);
   });
 
   it.each([
@@ -176,4 +204,8 @@ it.each([
   await act(async () => {});
   expect(isThere('Open to offers')).toBe(takesOffers);
   expect(isThere('Condition you would accept')).toBe(!takesOffers);
+
+  // Below the lowest offer it once held, which the owner of a request can neither see nor change.
+  fireEvent.changeText(screen.getByDisplayValue('2000'), '1500');
+  expect(isThere(/a lowest offer no higher than the price/)).toBe(takesOffers);
 });

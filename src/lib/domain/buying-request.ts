@@ -24,7 +24,8 @@ export const describeBudget = (amount: number | null | undefined, currencySymbol
 /** The condition of an item, or the least that somebody looking for one accepts. Empty when it does not apply. */
 export function listingConditionLine({ intent, condition }: { intent: Intent; condition: string }): string {
   const words = listingConditionWords(condition);
-  return isBuyingRequest(intent) && words && words !== 'New' ? `${words} or better` : words;
+  if (!isBuyingRequest(intent) || !words || words === 'New') return words;
+  return words === 'For parts or repair' ? 'Any condition' : `${words} or better`;
 }
 
 /** Who a reader writes to. */

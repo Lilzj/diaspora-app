@@ -61,7 +61,7 @@ export default function NeighborhoodAnalyticsScreen() {
       title={params.name || 'Neighbourhood'}
       subtitle="What is here, and how it is used"
       breakdowns={['category', 'community']}
-      gapDetail="The counts of homes, items for sale, jobs, updates, events and organisations here are real — they come from Diaspora's own area routes. Member numbers and growth for an area are not recorded."
+      gapDetail="The counts of homes, marketplace listings, jobs, updates, events and organisations here are real — they come from Diaspora's own area routes. Member numbers and growth for an area are not recorded."
     />
   );
 }

@@ -10,7 +10,9 @@ import MockAdapter from 'axios-mock-adapter';
 import { InsightCard } from '@/components/creator/InsightCard';
 import { QuickActionsMenu } from '@/components/creator/QuickActionsMenu';
 import { ThemeProvider } from '@/design-system';
+import { assess } from '@/lib/creator/health';
 import { fetchWorkspaceContent } from '@/lib/creator/workspace';
+import { HINT, PLATFORM_RUBRIC } from '@/lib/__tests__/support/content-health-rubric';
 import { apiClient } from '@/lib/transport/apiClient';
 import type { UnifiedContentItem } from '@/types/creator';
 
@@ -24,9 +26,13 @@ const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top:
 let api: MockAdapter;
 
 /** The row as the workspace reads it from the server. */
-async function workspaceItem(listingType: string, status = 'Active'): Promise<UnifiedContentItem> {
+async function workspaceItem(
+  listingType: string,
+  status = 'Active',
+  amount: number | null = 2000
+): Promise<UnifiedContentItem> {
   api.onGet('/marketplace/listings/mine').reply(200, {
-    data: { items: [{ listingId: ID, title: 'A bicycle', listingType, status, price: { amount: 2000, currency: 'MUR' } }] },
+    data: { items: [{ listingId: ID, title: 'A bicycle', listingType, status, price: { amount, currency: 'MUR' } }] },
   });
   api.onAny().reply(200, { data: { items: [] } });
 
@@ -71,4 +77,21 @@ it.each([
 
   expect(screen.getByText(label)).toBeTruthy();
   expect(item.currentStatus).toBe(status);
+});
+
+it.each(['Draft', 'Expired', 'Archived', 'Sold'])('a request that is %s is not shown, so nobody can close it', async (status) => {
+  draw(<QuickActionsMenu item={await workspaceItem('Wanted', status)} visible onClose={jest.fn()} />);
+
+  expect(screen.getByText('Manage comments & feedback')).toBeTruthy();
+  expect(screen.queryByText('I found what I was looking for')).toBeNull();
+});
+
+it.each([
+  ['Wanted', false],
+  ['FixedPrice', true],
+])('whoever posts a %s listing is asked for a photograph and an amount: %s', async (listingType, isAsked) => {
+  const asked = assess(await workspaceItem(listingType, 'Active', null), PLATFORM_RUBRIC).recommendations.map((tip) => tip.title);
+
+  expect([HINT.cover, HINT.price].map((hint) => asked.includes(hint))).toEqual([isAsked, isAsked]);
+  expect(asked).toContain(HINT.summary);
 });

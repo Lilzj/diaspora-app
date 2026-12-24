@@ -62,6 +62,7 @@ import { apiClient } from '../transport/apiClient';
 import { readEveryPage, readPage } from '../transport/platform-envelope';
 import { swapTermsOf, toListing, type ListingWire } from './marketplace-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
+import { isBuyingRequest } from '../domain/buying-request';
 import type {
   ListingCondition,
   ListingIntent,
@@ -146,7 +147,8 @@ export function toMarketplaceListing(card: MarketplaceListingCardResponse): Mark
     // every even swap, was advertised as free.
     price: price.isDisclosed === false || typeof price.amount !== 'number' ? undefined : price.amount,
     currency: price.currency ?? '',
-    negotiable: price.isNegotiable ?? false,
+    // A request takes no offers. One edited before 24 Dec 2026 can still say that it does.
+    negotiable: (price.isNegotiable ?? false) && !isBuyingRequest(card.listingType),
 
     quantity: typeof card.available === 'number' ? card.available : 1,
     condition: (card.condition ?? 'Good') as ListingCondition,

@@ -422,13 +422,15 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
             Reserved, Paused, Interviewing and Filled, each answering "Not
             available" when pressed, and the workspace carried a banner
             apologising for them (Android UAT, 3 Nov 2026). */}
-        {(item.contentType === 'Marketplace' && canPerform('markSold', 'Marketplace'))
+        {/* A request can be closed while it is shown, and only then. */}
+        {(item.contentType === 'Marketplace' && canPerform('markSold', 'Marketplace')
+          && (!item.isBuyingRequest || item.currentStatus === 'Published'))
         || (item.contentType === 'Housing' && canPerform('markOccupied', 'Housing')) ? (
           <>
             <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mt-4 mb-2">Status</Text>
             {item.contentType === 'Marketplace' ? (
               <TouchableOpacity
-                onPress={() => handleStatusChange(item.isBuyingRequest ? 'Closed' : 'Sold')}
+                onPress={() => (item.isBuyingRequest ? handleStatusChange('Closed') : handleStatusChange('Sold'))}
                 className="py-2.5 flex-row items-center gap-1"
               >
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colours.line }} />

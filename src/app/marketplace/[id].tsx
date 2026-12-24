@@ -2,7 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { View, Text, ScrollView, TouchableOpacity, Linking, Platform, ActivityIndicator } from 'react-native';
 import { placeLabelOf, distanceKmOf } from '@/lib/platform/listing-place';
-import { describeSwapTopUp, isPurchasable, listingPriceLine } from '@/lib/api/marketplace-wire';
+import {
+  listingPriceLine,
+  describeSwapTopUp,
+  isPurchasable,
+} from '@/lib/api/marketplace-wire';
 import { fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
 import { marketplaceMediaIds, type MarketplaceListing, type SellerRating } from '@/types/marketplace';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -116,12 +120,12 @@ export default function ListingDetailScreen() {
       Math.floor((Date.now() - start.getTime()) / (1000 * 60 * 60 * 24 * 30.44))
     );
 
-    if (months < 1) return 'New seller';
+    if (months < 1) return `New ${listingOwnerRole(listing?.intent)}`;
     if (months < 12) return `${months} ${months === 1 ? 'month' : 'months'} on platform`;
 
     const years = Math.floor(months / 12);
     return `${years} ${years === 1 ? 'year' : 'years'} on platform`;
-  }, [listing?.seller?.memberSince]);
+  }, [listing?.seller?.memberSince, listing?.intent]);
   // ── A failure is not an absence — 16 Sep 2026 ───────────────────────────
   //
   // Every failed read told the member the item had been sold, archived or
@@ -257,7 +261,6 @@ export default function ListingDetailScreen() {
     }
   };
 
-  /** Whoever posted a buying request is the buyer. */
   const role = listingOwnerRole(listing?.intent);
 
   const handleShare = () => {
@@ -376,7 +379,7 @@ export default function ListingDetailScreen() {
           <Text className="text-lg font-bold text-content-strong text-center">
             This item is no longer listed
           </Text>
-          <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed">It may have been sold or taken down by its seller.</Text>
+          <Text className="text-xs text-content-muted mt-2 text-center leading-relaxed">It may have been sold, or taken down by whoever listed it.</Text>
           <Button label="Back to Discover" fullWidth={false} className="mt-6" onPress={() => backOr()} />
         </Gutter>
       </SafeAreaView>
@@ -417,16 +420,17 @@ export default function ListingDetailScreen() {
   // different symptoms; see `lib/__tests__/housing-media-shape.test.ts`.
   const gallery = galleryUris;
   const condition = listingConditionLine(listing);
+  const noun = role === 'buyer' ? 'request' : 'item';
 
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
         title={role === 'buyer' ? 'Buying request' : 'Marketplace item'}
         actions={[
-          { icon: 'share-outline', label: 'Share this item', onPress: handleShare },
+          { icon: 'share-outline', label: `Share this ${noun}`, onPress: handleShare },
           {
             icon: saved ? 'heart' : 'heart-outline',
-            label: saved ? 'Remove from saved' : 'Save this item',
+            label: saved ? 'Remove from saved' : `Save this ${noun}`,
             selected: saved,
             onPress: handleSaveToggle,
           },
@@ -445,10 +449,9 @@ export default function ListingDetailScreen() {
         {/* Photo Gallery with pagination dots */}
         <View className="bg-surface-card relative">
           {galleryState !== 'shown' ? (
-            // Said plainly rather than as an empty band, because the buyer's next
-            // question is whether the pictures failed to load. The panel says
-            // which; it said "No photos of this item" either way (13 Dec 2026).
-            <GalleryPlaceholder state={galleryState} noun="item" onRetry={retryGallery} style={{ width: '100%', height: 260 }} />
+            // Said plainly rather than as an empty band, because the reader's next question is whether the
+            // pictures failed to load. The panel says which; it said that there were none either way (13 Dec 2026).
+            <GalleryPlaceholder state={galleryState} noun={noun} onRetry={retryGallery} style={{ width: '100%', height: 260 }} />
           ) : (
             <ScrollView
               horizontal
@@ -635,9 +638,7 @@ export default function ListingDetailScreen() {
 
         {/* Seller Info section */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-6">
-          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">
-            {role === 'buyer' ? 'Buyer profile' : 'Seller profile'}
-          </Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">{role === 'buyer' ? 'Buyer profile' : 'Seller profile'}</Text>
           <View className="flex-row items-center mb-4">
             <View className="w-12 h-12 rounded-full bg-surface-muted items-center justify-center border border-subtle mr-4">
               <Text className="text-lg font-bold text-content-strong">

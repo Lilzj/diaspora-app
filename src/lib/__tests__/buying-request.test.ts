@@ -64,7 +64,7 @@ it('nobody is asked to pay for it', () => {
 
 it('its condition is the least its owner would take', () => {
   const lines = (card: MarketplaceListingCardResponse) =>
-    ['New', 'LikeNew', 'Excellent', 'Good', 'NotApplicable'].map((condition) =>
+    ['New', 'LikeNew', 'Excellent', 'Good', 'ForParts', 'NotApplicable'].map((condition) =>
       drawn(card, { condition }).map((listing) => listingConditionLine(listing))
     );
 
@@ -73,10 +73,18 @@ it('its condition is the least its owner would take', () => {
     ['Like new or better', 'Like new or better'],
     ['Very good or better', 'Very good or better'],
     ['Good or better', 'Good or better'],
+    ['Any condition', 'Any condition'],
     ['', ''],
   ]);
   // In the words of the form. A card printed "LikeNew".
-  expect(lines(FOR_SALE).map(([line]) => line)).toEqual(['New', 'Like new', 'Very good', 'Good', '']);
+  expect(lines(FOR_SALE).map(([line]) => line)).toEqual([
+    'New',
+    'Like new',
+    'Very good',
+    'Good',
+    'For parts or repair',
+    '',
+  ]);
 });
 
 it('whoever posted it is a buyer, and it is closed once they have found one', () => {

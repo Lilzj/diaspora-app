@@ -297,7 +297,7 @@ export function toListing(wire: ListingWire): MarketplaceListing {
     // say the price is on request rather than showing a zero.
     price: price.isDisclosed === false ? undefined : price.amount,
     currency: price.currency,
-    negotiable: price.isNegotiable ?? false,
+    negotiable: (price.isNegotiable ?? false) && !isBuyingRequest(wire.listingType),
     quantity: wire.inventory?.quantity ?? undefined,
     // A free listing that names a cause is a donation, not a plain giveaway.
     intent: wire.donationCauseId ? 'Donation' : listingIntent(wire.listingType),

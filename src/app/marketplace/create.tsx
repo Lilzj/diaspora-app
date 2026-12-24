@@ -50,7 +50,7 @@ const steps = [
   'About the item',
   'Where it is',
   'Photos',
-  'How buyers reach you',
+  'How people reach you',
   'Check and publish'
 ];
 
@@ -1163,7 +1163,7 @@ export default function CreateListingScreen() {
           {currentStep === 5 && (
             <View className="pb-8">
               <Text className="text-sm text-content-muted mb-6 leading-relaxed">
-                How {isRequest ? 'sellers' : 'buyers'} reach you. Your number is kept on your seller profile and used for every item you
+                How people reach you. Your number is kept on your seller profile and used for every item you
                 list.
               </Text>
 
@@ -1174,9 +1174,9 @@ export default function CreateListingScreen() {
               <ContactChoice
                 shareDetails={preferredContactMethod !== 'in_app'}
                 onChange={(share) => setPreferredContactMethod(share ? 'phone' : 'in_app')}
-                privateDetail="Your number stays private. Buyers message you in the app."
+                privateDetail="Your number stays private. People message you in the app."
                 sharedLabel="Messages or a phone call"
-                sharedDetail="Buyers can still message you in the app, and can call the number above."
+                sharedDetail="People can still message you in the app, and can call the number above."
               />
             </View>
           )}

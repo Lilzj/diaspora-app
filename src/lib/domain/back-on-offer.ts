@@ -73,7 +73,7 @@ type ListingStanding = Pick<MarketplaceListing, 'intent' | 'status' | 'expiresAt
 
 /** Where a buying request stands. It is there for others to find until its owner has found what they look for. */
 function requestStanding({ status, expiresAt, inventory, moderationState }: ListingStanding, now: Date): OwnerOffer {
-  // For good, in the archive as well. The server counted nothing on one that was closed before 24 Dec 2026.
+  // For good, in the archive as well. One that was closed before 24 Dec 2026 is not counted, and still says so here.
   if (status === 'Sold' || (inventory?.sold ?? 0) > 0) {
     return {
       standing:

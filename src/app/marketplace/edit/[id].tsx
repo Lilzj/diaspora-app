@@ -63,6 +63,7 @@ import {
   updateMarketplaceListing,
   type MarketplaceListingForEdit,
 } from '@/lib/api/marketplace-listings-api';
+import { isBuyingRequest } from '@/lib/domain/buying-request';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** `ProductCondition`, by its wire name, in the words a seller uses. */
@@ -93,6 +94,8 @@ interface FormState {
 function formFrom(listing: MarketplaceListingForEdit): FormState {
   const price = listing.price;
   const amount = price?.isDisclosed !== false && typeof price?.amount === 'number' ? price.amount : null;
+  // A buying request takes no offers, and the form does not show these two for one.
+  const takesOffers = !isBuyingRequest(listing.listingType);
 
   return {
     title: listing.title ?? '',
@@ -103,8 +106,8 @@ function formFrom(listing: MarketplaceListingForEdit): FormState {
     summary: isDerivedSummary(listing) ? '' : listing.summary ?? '',
     condition: listing.condition ?? '',
     price: amount === null ? '' : String(amount),
-    isNegotiable: price?.isNegotiable ?? false,
-    minimumOffer: typeof price?.minimumOffer === 'number' ? String(price.minimumOffer) : '',
+    isNegotiable: takesOffers && (price?.isNegotiable ?? false),
+    minimumOffer: takesOffers && typeof price?.minimumOffer === 'number' ? String(price.minimumOffer) : '',
     offersPickup: listing.fulfillment?.offersPickup ?? false,
     offersDelivery: listing.fulfillment?.offersDelivery ?? false,
     offersShipping: listing.fulfillment?.offersShipping ?? false,
@@ -477,7 +480,7 @@ export default function EditMarketplaceListingScreen() {
           {isDigital ? null : (
             <View className="mb-6">
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">
-                How the buyer gets it
+                {isRequest ? 'How you could get it' : 'How the buyer gets it'}
               </Text>
               <ToggleRow label="Collection in person" value={form.offersPickup} onChange={(value) => set('offersPickup', value)} />
               <ToggleRow label="Local delivery" value={form.offersDelivery} onChange={(value) => set('offersDelivery', value)} />
