@@ -1,18 +1,37 @@
+import { CommunityCapabilities, type CommunityCapability } from './community-access';
 import { whoseRoleIncludes, type CapabilityKey } from './organization-permissions';
 
 /**
  * What somebody can make for an organisation, by the flag that lets them, and the words for it.
  *
- * What a form offers comes from the flags the server sends. Whose role includes it, for telling
- * somebody whose role does not, is in `ROLE_CATALOGUE`. `organization-forms-drift` holds both to the
- * server.
+ * `account` is what their own account has to allow before any role counts. What a form offers comes
+ * from the flags the server sends. Whose role includes it, for telling somebody whose role does not,
+ * is in `ROLE_CATALOGUE`. `organization-forms-drift` holds all three to the server.
  */
 export const ORGANIZATION_FORMS = {
-  canManagePolls: { can: 'create a poll', doing: 'creating polls' },
-  canManageVolunteers: { can: 'post an opportunity', doing: 'posting opportunities' },
-  canManageCampaigns: { can: 'run a campaign', doing: 'running campaigns' },
-  canManageEvents: { can: 'host an event', doing: 'hosting events' },
-} as const satisfies Partial<Record<CapabilityKey, { can: string; doing: string }>>;
+  canManagePolls: {
+    account: CommunityCapabilities.CreatePoll,
+    can: 'create a poll',
+    doing: 'creating polls',
+  },
+  canManageVolunteers: {
+    account: CommunityCapabilities.CreateOpportunity,
+    can: 'post an opportunity',
+    doing: 'posting opportunities',
+  },
+  canManageCampaigns: {
+    account: CommunityCapabilities.CreateCampaign,
+    can: 'run a campaign',
+    doing: 'running campaigns',
+  },
+  canManageEvents: {
+    account: CommunityCapabilities.CreateSeries,
+    can: 'host an event',
+    doing: 'hosting events',
+  },
+} as const satisfies Partial<
+  Record<CapabilityKey, { account: CommunityCapability; can: string; doing: string }>
+>;
 
 /** One of them, by the flag that lets somebody make it. */
 export type OrganizationForm = keyof typeof ORGANIZATION_FORMS;

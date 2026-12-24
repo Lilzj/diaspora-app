@@ -13,6 +13,7 @@ import type { ListRenderItemInfo } from '@shopify/flash-list';
 import { useTheme } from '@/design-system';
 import {
   ChipRow,
+  CommunityGate,
   CommunityScreen,
   OrganizationsUnchecked,
   PollCard,
@@ -41,7 +42,7 @@ export default function PollListScreen() {
   const { tokens } = useTheme();
   const [state, setState] = useState<'Open' | 'Closed' | ''>('Open');
 
-  const { organizations, standing, isChecking, checkAgain } = useOrganizationsToCreateFor('canManagePolls');
+  const { organizations, standing, refusal, isChecking, checkAgain } = useOrganizationsToCreateFor('canManagePolls');
   const canCreate = organizations.length > 0;
 
   useEffect(() => {
@@ -123,6 +124,9 @@ export default function PollListScreen() {
             {standing === 'unchecked' ? (
               <OrganizationsUnchecked form="canManagePolls" isChecking={isChecking} onRetry={checkAgain} />
             ) : null}
+
+            {/* Only to somebody whose role would let them: nobody else misses a button here. */}
+            {standing === 'unverified' ? <CommunityGate refusal={refusal} compact /> : null}
           </Gutter>
         ),
       }}

@@ -9,10 +9,12 @@ import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { isUnanswered } from '@/lib/community/capability-check';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
 import {
+  checkCommunityAccess,
   combineOrganizationCapabilities,
   noOrganizationCapabilities,
 } from '@/lib/domain/community-access';
-import type { OrganizationForm } from '@/lib/domain/organization-forms';
+import { AccessTier, type AccessRefusal } from '@/lib/domain/financial-access';
+import { ORGANIZATION_FORMS, type OrganizationForm } from '@/lib/domain/organization-forms';
 import { useAuthStore } from '@/store/auth';
 import type {
   AnalyticsPeriod,
@@ -27,10 +29,29 @@ import {
   DISCOVERY_STALE_MS,
   LIVE_STALE_MS,
   backendRead,
+  decideNow,
   mutationOptions,
   readOptions,
+  readRolesAgain,
 } from './shared';
 import { useCommunityAccess } from './hub';
+
+/**
+ * Registers an organisation, which makes somebody its owner.
+ *
+ * Until 24 Dec 2026 the screen made this request itself. What they may do was not read again, so a
+ * form that had sent them there went on saying that they need an organisation.
+ */
+export function useCreateOrganization() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    // Now or not at all: with no connection the form says so, and keeps what was typed.
+    ...decideNow,
+    mutationFn: b12.createOrganization,
+    onSuccess: ({ organizationId }) => readRolesAgain(queryClient, organizationId),
+  });
+}
 
 /**
  * Sets how many places an event has. Organisers only.
@@ -132,16 +153,18 @@ export function useOrganizationCapabilities(organizationId: string | undefined):
 
 /** Whether there is an organisation somebody may make a thing for, and if there is none, why. */
 export type OrganizationStanding =
+  /** The server gives an account like theirs no list. `refusal` says what is wrong. */
+  | 'refused'
   /** Their organisations have not been read yet. */
   | 'checking'
   /** They could not be read. That is not a no. */
   | 'unchecked'
-  /** Their account is restricted, which takes away what any role includes. */
-  | 'restricted'
   /** They belong to none. */
   | 'none'
   /** They belong to one or more, and their role includes it in none of them. */
   | 'notIncluded'
+  /** There is at least one, once their account is verified. `refusal` says what that takes. */
+  | 'unverified'
   /** There is at least one. */
   | 'offered';
 
@@ -153,26 +176,41 @@ export type OrganizationStanding =
  *
  * The flag decides, and never the name of the role. It goes through the same intersection as
  * `useOrganizationCapabilities`, so a restricted account is offered no more here than there.
+ *
+ * Their account comes before any of that. The server wants a verified one of whoever makes any of
+ * the four, and not of whoever joins an organisation or is given a role in it. `refusal` is for the
+ * screen to give to its shell, which then says so in place of the form.
  */
 export function useOrganizationsToCreateFor(form: OrganizationForm) {
   const access = useCommunityAccess();
+  const accountState = useAuthStore((state) => state.user?.accountState);
+  // Whoever starts the app with no connection can be signed in with no account read. That is not an
+  // account that is not verified: their organisations decide then, and the server after them.
+  const isAccountUnread = access.isAuthenticated && !accountState;
+  const refusal: AccessRefusal = isAccountUnread
+    ? { allowed: true }
+    : checkCommunityAccess(ORGANIZATION_FORMS[form].account, accountState, access.isAuthenticated);
   const read = useMyOrganizationsRead();
-  const organizations = (read.data ?? []).filter(
+  const included = (read.data ?? []).filter(
     ({ capabilities }) => combineOrganizationCapabilities(capabilities, access)[form]
   );
 
   let standing: OrganizationStanding;
-  // Before the list, which the server does not give a restricted account.
-  if (access.isRestricted) standing = 'restricted';
+  // Before the list, which is refused to a restricted account and to one that is not set up yet.
+  // Read as an answer that did not come, that would be put down to the connection.
+  if (!refusal.allowed && (access.isRestricted || access.tier < AccessTier.Limited)) standing = 'refused';
   // One that was read stays on offer when a later read fails.
-  else if (organizations.length > 0) standing = 'offered';
+  else if (included.length > 0) standing = refusal.allowed ? 'offered' : 'unverified';
   // Nothing is known while it is asked again after a failure, either.
   else if (read.isError || (read.isPending && read.isFetched)) standing = 'unchecked';
   else if (read.isPending) standing = 'checking';
   else standing = read.data.length === 0 ? 'none' : 'notIncluded';
 
   return {
-    organizations,
+    /** Whether their account lets them make it at all, and if it does not, why and what to do. */
+    refusal,
+    /** The ones to offer: none while their account is refused. */
+    organizations: refusal.allowed ? included : [],
     standing,
     /** Nothing is known, and an answer is on its way. */
     isChecking: standing === 'checking' || (standing === 'unchecked' && read.isFetching),

@@ -7,13 +7,18 @@
  * member. A series opened for an organisation sent its id whether or not they may act for it, while
  * no chip was chosen.
  *
+ * Another refusal came once the form was filled in, until 24 Dec 2026: of an account that is not
+ * verified. And somebody who had just registered an organisation was still told that they need one.
+ *
  * The real screens and hooks, on the real API client. Only the network is stubbed.
  */
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { apiClient } from '@/lib/transport/apiClient';
+import { useAuthStore } from '@/store/auth';
 import { useLocationStore } from '@/store/location';
 import type { OrganizationMembershipRole } from '@/types/community-life';
 import {
@@ -36,6 +41,7 @@ jest.mock('expo-router', () => ({
 
 /* eslint-disable import/first */
 import CreateCampaignScreen from '../community-life/campaign/create';
+import CreateOrgScreen from '../community-life/org/create';
 import CreatePollScreen from '../community-life/poll/create';
 import PollListScreen from '../community-life/poll/index';
 import CreateSeriesScreen from '../community-life/series/create';
@@ -55,6 +61,8 @@ const type = (label: string, text: string) => fireEvent.changeText(screen.getByL
 interface Form {
   form: string;
   Screen: React.ComponentType;
+  /** What somebody does with it, as a sentence says it. */
+  can: string;
   /** What a screen reader calls the row of chips. */
   chips: string;
   /** Whose role lets them, on the server. */
@@ -73,6 +81,7 @@ const FOR_ORGANISATIONS: Form[] = [
   {
     form: 'a poll',
     Screen: CreatePollScreen,
+    can: 'create a poll',
     chips: 'Which organisation is asking',
     roles: ['Owner', 'Administrator', 'Organizer', 'Moderator'],
     notTheirs: 'Your role does not include creating polls',
@@ -88,6 +97,7 @@ const FOR_ORGANISATIONS: Form[] = [
   {
     form: 'a volunteer opportunity',
     Screen: CreateOpportunityScreen,
+    can: 'post an opportunity',
     chips: 'Which organisation is posting',
     roles: ['Owner', 'Administrator', 'Organizer'],
     notTheirs: 'Your role does not include posting opportunities',
@@ -108,6 +118,7 @@ const FOR_ANYBODY: Form[] = [
   {
     form: 'a campaign',
     Screen: CreateCampaignScreen,
+    can: 'run a campaign',
     chips: 'Who is running the campaign',
     roles: ['Owner', 'Administrator'],
     notTheirs: 'Your role does not include running campaigns',
@@ -126,6 +137,7 @@ const FOR_ANYBODY: Form[] = [
   {
     form: 'a series of events',
     Screen: CreateSeriesScreen,
+    can: 'host an event',
     chips: 'Who is hosting',
     roles: ['Owner', 'Administrator', 'Organizer'],
     notTheirs: 'Your role does not include hosting events',
@@ -142,19 +154,22 @@ const FOR_ANYBODY: Form[] = [
 ];
 
 const ALL = [...FOR_ORGANISATIONS, ...FOR_ANYBODY];
-const SERIES = FOR_ANYBODY[1];
+const [, SERIES] = FOR_ANYBODY;
 
 const NEEDS_ONE = 'You need an organisation';
 const REGISTER = 'Register an organisation';
 const RESTRICTED = /^Your account is restricted/;
 const CHOOSE_AGAIN = /for the organisation that was chosen\. Choose again\.$/;
 const NEEDED = 'This one is needed.';
+const VERIFY = 'Start verification';
 
 let mock: MockAdapter;
 let consoleError: jest.SpyInstance;
 
 beforeEach(() => {
   mockParams = {};
+  jest.mocked(router.push).mockClear();
+  jest.mocked(router.replace).mockClear();
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   signIn({ accountState: 'DiasporaVerified', residenceCountry: 'GB' });
   // The town of an opportunity and of a series is filled in from here.
@@ -224,7 +239,7 @@ async function sentFor(form: Form): Promise<string | undefined> {
 }
 
 describe.each(ALL)('$form', (form) => {
-  const { Screen, chips, roles, notTheirs, whoCan } = form;
+  const { Screen, can, chips, roles, notTheirs, whoCan, save } = form;
   const themself = FOR_ANYBODY.includes(form) ? ['Me'] : [];
 
   it('offers the organisations where their role lets them, and no other', async () => {
@@ -251,9 +266,69 @@ describe.each(ALL)('$form', (form) => {
     lists(here('Owner'));
     await settled(open(Screen));
 
+    expect(screen.getByText('Not available for now')).toBeTruthy();
     expect(screen.getByText(RESTRICTED)).toBeTruthy();
     expect(screen.queryByText('Owner here')).toBeNull();
     expect(screen.queryByText(/Your role does not/)).toBeNull();
+  });
+
+  it.each([
+    { account: 'LimitedAccess', title: 'Verify your account first' },
+    { account: 'PhoneVerified', title: 'Finish setting up your account' },
+  ] as const)('asks for a verified account before the form: $account', async ({ account, title }) => {
+    signIn({ accountState: account, residenceCountry: 'GB' });
+    lists(here('Owner'));
+    await settled(open(Screen));
+
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.getByText(`You need a verified account to ${can}.`)).toBeTruthy();
+    expect(screen.queryByLabelText(chips)).toBeNull();
+    expect(screen.queryByRole('button', { name: save })).toBeNull();
+
+    press(VERIFY);
+    expect(router.push).toHaveBeenCalledWith('/verification/diaspora');
+  });
+
+  it('tells somebody whose verification is being reviewed so, and not to begin it again', async () => {
+    signIn({ accountState: 'VerificationUnderReview', residenceCountry: 'GB' });
+    lists(here('Owner'));
+    await settled(open(Screen));
+
+    expect(screen.getByText('Verification in progress')).toBeTruthy();
+    expect(
+      screen.getByText(`You need a verified account to ${can}, and your verification is still being reviewed.`)
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: VERIFY })).toBeNull();
+    expect(screen.queryByRole('button', { name: save })).toBeNull();
+  });
+
+  // The app started with no connection, on a phone that kept no copy of the profile: somebody is
+  // signed in, and nothing says whether their account is verified until their session is renewed.
+  it('does not take an account that was not read for one that is not verified', async () => {
+    useAuthStore.setState({ user: null });
+    lists(here('Owner'));
+    await settled(open(Screen));
+
+    expect(chipsIn(chips)).toEqual([...themself, 'Owner here']);
+    expect(screen.queryByText(/verified account/)).toBeNull();
+  });
+
+  it('says that it could not check when neither the account nor their organisations were read', async () => {
+    useAuthStore.setState({ user: null });
+    mock.onGet(MY_ORGANISATIONS).reply(503, {});
+    await settled(open(Screen));
+
+    expect(screen.getByText(new RegExp(`^We could not check whether you can ${can}`))).toBeTruthy();
+    expect(screen.queryByText(/verified account/)).toBeNull();
+  });
+
+  it('asks a visitor to sign in', async () => {
+    resetSession();
+    open(Screen);
+
+    expect(await screen.findByText('You are not signed in')).toBeTruthy();
+    press('Sign in');
+    expect(router.replace).toHaveBeenCalledWith('/(auth)/login');
   });
 
   it('keeps the one they chose when the list is read again and another comes first', async () => {
@@ -333,23 +408,31 @@ describe.each(FOR_ORGANISATIONS)('$form, which only an organisation can make', (
     expect(screen.queryByRole('button', { name: save })).toBeNull();
   });
 
-  it('says the account is restricted where the server refuses it the list', async () => {
-    signIn({ accountState: 'Restricted' });
+  it.each([
+    { account: 'Restricted', wayOn: 'Trust centre' },
+    { account: 'PhoneVerified', wayOn: VERIFY },
+  ] as const)('goes by the account where the server refuses it the list: $account', async ({ account, wayOn }) => {
+    signIn({ accountState: account });
     mock.onGet(MY_ORGANISATIONS).reply(403, refusal('access.denied', 'You cannot do that.'));
     await settled(open(Screen));
 
-    expect(screen.getByText(RESTRICTED)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open Trust Centre' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: wayOn })).toBeTruthy();
     expect(screen.queryByText(/Check your connection/)).toBeNull();
+  });
+
+  it('asks somebody in none for a verified account first, which registering one takes as well', async () => {
+    signIn({ accountState: 'LimitedAccess' });
+    lists();
+    await settled(open(Screen));
+
+    expect(screen.getByRole('button', { name: VERIFY })).toBeTruthy();
+    expect(screen.queryByText(NEEDS_ONE)).toBeNull();
   });
 });
 
 describe.each(FOR_ANYBODY)('$form, which somebody can make for themself', (form) => {
-  const { Screen, chips } = form;
-  const couldNotCheck =
-    form === SERIES
-      ? 'We could not check whether you can host an event for an organisation'
-      : 'We could not check whether you can run a campaign for an organisation';
+  const { Screen, chips, can } = form;
+  const couldNotCheck = `We could not check whether you can ${can} for an organisation`;
 
   it('is theirs until they choose an organisation, whether or not they may', async () => {
     lists(here('Member'));
@@ -481,9 +564,47 @@ describe('a series opened for an organisation, from its Events tab', () => {
   });
 });
 
+describe('an organisation registered while the form is open under it', () => {
+  const [{ Screen, chips }] = FOR_ORGANISATIONS;
+
+  /** From the second of the six steps of registering one. */
+  const toTheLastStep = () => {
+    press('Continue');
+    type('Address line', '12 Royal Road');
+    for (let step = 3; step < 6; step += 1) press('Continue');
+  };
+
+  it.each(['Save draft', 'Publish'])('is offered at once: "%s"', async (button) => {
+    lists();
+    mock.onPost('/community-life/organizations').reply(() => {
+      lists(here('Owner'));
+      return [201, { data: { organizationId: idOf('Owner'), name: 'Owner here', status: 'Draft' } }];
+    });
+    mock.onAny().reply(404, {});
+    open(() => (
+      <>
+        <Screen />
+        <CreateOrgScreen />
+      </>
+    ));
+    expect(await screen.findByText(NEEDS_ONE)).toBeTruthy();
+
+    press('Continue');
+    type('Organization name', 'Owner here');
+    type('One-line summary', 'Everybody from home');
+    type('Description', 'We meet on Sundays.');
+    if (button === 'Publish') toTheLastStep();
+    press(button);
+
+    await waitFor(() => expect(chosenIn(chips)).toEqual(['Owner here']));
+    expect(screen.queryByText(NEEDS_ONE)).toBeNull();
+  });
+});
+
 describe('the list of polls', () => {
   const CREATE = 'Create a poll';
   const COULD_NOT_CHECK = 'We could not check whether you can create a poll for an organisation';
+  const NEEDS_VERIFIED = /^You need a verified account to create a poll/;
 
   it('offers "Create a poll" to somebody who can create one for an organisation', async () => {
     lists(here('Moderator'), here('Member'));
@@ -506,6 +627,68 @@ describe('the list of polls', () => {
     expect(screen.queryByLabelText(CREATE)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ask a question' })).toBeNull();
     expect(screen.queryByText(COULD_NOT_CHECK)).toBeNull();
+  });
+
+  it('tells an organiser whose account is not verified what it takes, and does not offer it', async () => {
+    signIn({ accountState: 'LimitedAccess' });
+    lists(here('Moderator'), here('Member'));
+    await settled(open(PollListScreen));
+
+    expect(screen.queryByLabelText(CREATE)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask a question' })).toBeNull();
+    expect(screen.getByText(NEEDS_VERIFIED)).toBeTruthy();
+
+    press(VERIFY);
+    expect(router.push).toHaveBeenCalledWith('/verification/diaspora');
+  });
+
+  it('tells an organiser whose verification is being reviewed so', async () => {
+    signIn({ accountState: 'DiasporaVerificationPending' });
+    lists(here('Owner'));
+    await settled(open(PollListScreen));
+
+    expect(screen.queryByLabelText(CREATE)).toBeNull();
+    expect(screen.getByText(/your verification is still being reviewed\.$/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: VERIFY })).toBeNull();
+  });
+
+  it.each([
+    { who: 'whose role includes it nowhere', organisations: [here('Volunteer'), here('Member')] },
+    { who: 'who belongs to none', organisations: [] },
+  ])('says nothing of a verified account to somebody $who', async ({ organisations }) => {
+    signIn({ accountState: 'LimitedAccess' });
+    lists(...organisations);
+    await settled(open(PollListScreen));
+
+    expect(screen.getByText('No polls open')).toBeTruthy();
+    expect(screen.queryByText(NEEDS_VERIFIED)).toBeNull();
+    expect(screen.queryByLabelText(CREATE)).toBeNull();
+  });
+
+  it.each(['Restricted', 'PhoneVerified'] as const)(
+    'does not put it down to the connection where the server refuses the account the list: %s',
+    async (account) => {
+      signIn({ accountState: account });
+      mock.onGet(MY_ORGANISATIONS).reply(403, refusal('access.denied', 'You cannot do that.'));
+      await settled(open(PollListScreen));
+
+      expect(screen.getByText('No polls open')).toBeTruthy();
+      expect(screen.queryByText(COULD_NOT_CHECK)).toBeNull();
+    }
+  );
+
+  it('says that it could not check to an account that is not verified too', async () => {
+    signIn({ accountState: 'LimitedAccess' });
+    mock.onGet(MY_ORGANISATIONS).networkError();
+    await settled(open(PollListScreen));
+
+    expect(screen.getByText(COULD_NOT_CHECK)).toBeTruthy();
+    expect(screen.queryByText(NEEDS_VERIFIED)).toBeNull();
+
+    lists(here('Moderator'));
+    press('Try again');
+    expect(await screen.findByText(NEEDS_VERIFIED)).toBeTruthy();
+    expect(screen.queryByLabelText(CREATE)).toBeNull();
   });
 
   it('says so when it could not check, and offers it once it can', async () => {

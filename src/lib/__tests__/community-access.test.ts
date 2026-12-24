@@ -64,6 +64,7 @@ describe('the platform ladder', () => {
       expect(access.canDonate).toBe(true);
       expect(access.canPayMembership).toBe(true);
       expect(access.canCreateCampaign).toBe(true);
+      expect(access.canCreateSeries).toBe(true);
       expect(access.canVotePoll).toBe(true);
       expect(access.canApplyMembership).toBe(true);
       expect(access.tier).toBe(AccessTier.Verified);
@@ -82,6 +83,7 @@ describe('the platform ladder', () => {
     expect(access.canDonate).toBe(false);
     expect(access.canPayMembership).toBe(false);
     expect(access.canCreateCampaign).toBe(false);
+    expect(access.canCreateSeries).toBe(false);
   });
 
   it('takes spending and participation from a restricted member but not reading', () => {
@@ -161,6 +163,28 @@ describe('refusals a member can act on', () => {
       // screen relies on to decide whether to draw a button.
       expect(refusal).not.toHaveProperty('action');
     }
+  });
+
+  // Joining, voting and signing up take no verified account. "Verify your account to take part in
+  // your community" was not true of somebody who does all three (24 Dec 2026).
+  it.each([
+    [CommunityCapabilities.Donate, 'donate'],
+    [CommunityCapabilities.PayMembership, 'pay for a membership'],
+    [CommunityCapabilities.CreateCampaign, 'run a campaign'],
+    [CommunityCapabilities.CreateSeries, 'host an event'],
+    [CommunityCapabilities.CreateOpportunity, 'post an opportunity'],
+    [CommunityCapabilities.CreatePoll, 'create a poll'],
+  ])('says what a verified account is needed for: %s', (capability, can) => {
+    const needed = `You need a verified account to ${can}`;
+    const refused = { allowed: false, message: `${needed}.`, action: 'verify' };
+
+    expect(checkCommunityAccess(capability, LIMITED, true)).toEqual({ ...refused, reason: 'unverified' });
+    expect(checkCommunityAccess(capability, 'PhoneVerified', true)).toEqual({ ...refused, reason: 'onboarding' });
+    expect(checkCommunityAccess(capability, PENDING, true)).toEqual({
+      allowed: false,
+      reason: 'pendingVerification',
+      message: `${needed}, and your verification is still being reviewed.`,
+    });
   });
 
   it('returns allowed with no message when the capability is held', () => {

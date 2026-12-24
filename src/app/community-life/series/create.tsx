@@ -28,7 +28,6 @@ import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
 import { useCreateSeries, useOrganizationChoice } from '@/hooks/community-life';
-import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import { useLocationStore } from '@/store/location';
@@ -48,8 +47,6 @@ export default function CreateSeriesScreen() {
   // it, and they can still choose another, or themself.
   const { organizationId: openedFor } = useLocalSearchParams<{ organizationId?: string }>();
   const { tokens } = useTheme();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const accountState = useAuthStore((state) => state.user?.accountState);
   const locationCity = useLocationStore((state) => state.currentLocation?.cityName);
   // The town is searched in the residence country, so the series is filed there.
   const residenceCountry = useAuthStore((state) => state.user?.residenceCountry ?? null);
@@ -85,12 +82,6 @@ export default function CreateSeriesScreen() {
   const [capacity, setCapacity] = useState('');
   const [recurrence, setRecurrence] = useState<RecurrenceRule>(EMPTY_RECURRENCE);
   const [showValidation, setShowValidation] = useState(false);
-
-  const refusal = checkCommunityAccess(
-    CommunityCapabilities.CreateSeries,
-    accountState,
-    isAuthenticated
-  );
 
   const missing = [
     !title.trim() && 'a title',
@@ -190,7 +181,7 @@ export default function CreateSeriesScreen() {
     <CommunityScreen
       title="New recurring event"
       subtitle="Set it up once, and it repeats"
-      availability={{ refusal }}
+      availability={{ refusal: hosting.refusal }}
       footer={
         <View>
           {create.isError ? (

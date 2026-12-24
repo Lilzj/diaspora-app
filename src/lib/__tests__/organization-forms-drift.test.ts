@@ -7,13 +7,17 @@
  * does not include something whose does, and to offer only the roles that somebody may give. It had a
  * second list until 24 Dec 2026, with a role that the server does not have and without one it has.
  *
- * And four forms offer the organisations whose flag says that somebody may, each by its own flag.
+ * And four forms offer the organisations whose flag says that somebody may, each by its own flag. The
+ * server asks about their account before their role. The app let an account that is not verified fill
+ * in three of the four forms until 24 Dec 2026, and the server refused them then.
  *
  * This reads all of it from the server's source. It fails when a role is added, goes or changes
  * places, when one is given something or loses it, when the rule for changing a role is another, and
- * when a route begins to ask for something else. In each case the app would offer what the server
- * refuses, or name the wrong people.
+ * when a route begins to ask for something else, of a role or of an account. In each case the app
+ * would offer what the server refuses, or name the wrong people.
  */
+import { checkCommunityAccess } from '../domain/community-access';
+import { AccessTier, toAccessTier } from '../domain/financial-access';
 import { ORGANIZATION_FORMS, type OrganizationForm } from '../domain/organization-forms';
 import { ROLE_CATALOGUE, type CapabilityKey } from '../domain/organization-permissions';
 import { ORGANIZATION_ROLES } from '../domain/organization-roles';
@@ -54,6 +58,42 @@ const ASKED: Record<OrganizationForm, { file: string[]; from: string; asks: stri
     asks: 'MembershipRole.Organizer',
   },
 };
+
+/** The command that makes each one, and where the permission it asks for says which accounts hold it. */
+const COMMANDS: Record<OrganizationForm, { command: string; file: string[]; permissions: string[] }> = {
+  canManagePolls: {
+    command: 'CreatePollCommand',
+    file: ASKED.canManagePolls.file,
+    permissions: [PROGRAMME, 'Authorization', 'CommunityProgrammeContributors.cs'],
+  },
+  canManageVolunteers: {
+    command: 'CreateOpportunityCommand',
+    file: ASKED.canManageVolunteers.file,
+    permissions: [PROGRAMME, 'Authorization', 'CommunityProgrammeContributors.cs'],
+  },
+  canManageCampaigns: {
+    command: 'CreateCampaignCommand',
+    file: ['Diaspora.Modules.Financial', 'Application', 'Campaigns', 'CampaignContracts.cs'],
+    permissions: ['Diaspora.Modules.Financial', 'Authorization', 'FinancialPermissionContributor.cs'],
+  },
+  canManageEvents: {
+    command: 'CreateEventSeriesCommand',
+    file: [ORGANISATIONS, 'Application', 'Series', 'CreateEventSeriesCommand.cs'],
+    permissions: [ORGANISATIONS, 'Authorization', 'CommunityLifePermissionContributor.cs'],
+  },
+};
+
+/** The least account the server makes one for: the tier of the permission that its command asks for. */
+function accountAskedFor(form: OrganizationForm): string | undefined {
+  const { command, file, permissions } = COMMANDS[form];
+  const [before] = source(...file).split(`public sealed record ${command} `);
+  // Its own attributes, which stand after the end of the type before it.
+  const attributes = before.slice(before.lastIndexOf('\n}') + 1);
+  const permission = /\[RequirePermission\((\w+\.\w+)\)\]/.exec(attributes)?.[1];
+  const [, definition = ''] = source(...permissions).split(`${permission},`);
+
+  return /^[^;]*?MinimumTier = AccessTier\.(\w+)/.exec(definition)?.[1];
+}
 
 /** The flags each role has, highest role first: what its arm of the server's `switch` sets to true. */
 function flagsByRole(): [role: string, flags: string[]][] {
@@ -127,6 +167,16 @@ describeAgainstBackend('the roles in an organisation', () => {
 });
 
 describeAgainstBackend('who can make something for an organisation', () => {
+  it.each(forms)('takes the accounts for %s that the server takes', (form) => {
+    const least = AccessTier[accountAskedFor(form) as keyof typeof AccessTier];
+    const states = ['PhoneVerified', 'LimitedAccess', 'VerificationUnderReview', 'DiasporaVerified'] as const;
+
+    expect(least).toBeGreaterThan(AccessTier.Anonymous);
+    expect(
+      states.filter((state) => checkCommunityAccess(ORGANIZATION_FORMS[form].account, state, true).allowed)
+    ).toEqual(states.filter((state) => toAccessTier(state) >= least));
+  });
+
   it.each(forms)('asks by %s for what the server asks for', (form) => {
     const { file, from, asks } = ASKED[form];
     const code = source(...file);

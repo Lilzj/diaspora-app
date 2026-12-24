@@ -32,7 +32,6 @@ import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { useCurrencies } from '@/hooks/financial';
 import { useLocationStore } from '@/store/location';
 import { useCreateCampaign, useOrganizationChoice } from '@/hooks/community-life';
-import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { useAuthStore } from '@/store/auth';
 import type { CampaignCategory } from '@/types/community-advanced';
@@ -83,7 +82,6 @@ const BENEFICIARIES: { value: BeneficiaryType; label: string }[] = [
 
 export default function CreateCampaignScreen() {
   const { tokens } = useTheme();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userId = useAuthStore((state) => state.user?.userId);
 
   /**
@@ -126,8 +124,6 @@ export default function CreateCampaignScreen() {
   // documents as an identifier.
   const [coverImage, setCoverImage] = useState<string | null>(null);
 
-  const accountState = useAuthStore((state) => state.user?.accountState);
-
   const running = useOrganizationChoice('canManageCampaigns', { orThemself: true });
   const { organizationId } = running;
   const create = useCreateCampaign();
@@ -142,12 +138,6 @@ export default function CreateCampaignScreen() {
   const [beneficiaryName, setBeneficiaryName] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
-
-  const refusal = checkCommunityAccess(
-    CommunityCapabilities.CreateCampaign,
-    accountState,
-    isAuthenticated
-  );
 
   const missing = [
     !title.trim() && 'a title',
@@ -247,7 +237,7 @@ export default function CreateCampaignScreen() {
     <CommunityScreen
       title="Start a campaign"
       subtitle="Saved as a draft first"
-      availability={{ refusal }}
+      availability={{ refusal: running.refusal }}
       footer={
         <View>
           {create.isError ? (

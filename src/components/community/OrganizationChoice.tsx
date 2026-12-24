@@ -50,7 +50,11 @@ export function OrganizationsUnchecked({
   );
 }
 
-/** Stands in place of a form that is only for organisations, and says why there is none to offer. */
+/**
+ * Stands in place of a form that is only for organisations, and says why there is none to offer.
+ *
+ * What is wrong with somebody's account is not here: the shell says it before the form.
+ */
 export function OrganizationNeeded({
   choice: { form, standing, checkAgain },
   why,
@@ -70,15 +74,6 @@ export function OrganizationNeeded({
           title={`We could not check whether you can ${can}`}
           message="Your organisations could not be loaded. Check your connection and try again."
           onRetry={checkAgain}
-        />
-      );
-    case 'restricted':
-      return (
-        <ListEmpty
-          icon="shield-outline"
-          title="Your account is restricted"
-          message={`You cannot ${can} for now. You can still browse your community.`}
-          action={{ label: 'Open Trust Centre', onPress: () => router.push('/profile/trust-center') }}
         />
       );
     case 'notIncluded':
