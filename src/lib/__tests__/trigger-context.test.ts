@@ -40,6 +40,8 @@ const source = (...segments: string[]) =>
 
 const stripped = (...segments: string[]) => withoutComments(source(...segments));
 
+// That the builder sends the one the member chose, and shows a refusal, is pressed on the screen
+// itself in `app/__tests__/automation-builder-answers.test.tsx`.
 describe('the subject reaches the platform', () => {
   const client = stripped('lib', 'automation', 'certified-client.ts');
 
@@ -56,25 +58,6 @@ describe('the subject reaches the platform', () => {
 
   it('reads one route, not thirteen', () => {
     expect(client).toMatch(/get<AutomationTriggerContext>\('\/trigger-context'/);
-  });
-});
-
-describe('the builder can name a subject', () => {
-  const screen = stripped('app', 'automation', 'create.tsx');
-
-  it('passes the chosen subject to the test', () => {
-    expect(screen).toMatch(/mutateAsync\(\{ draft, sampleSubjectId: testSubjectId \}\)/);
-  });
-
-  it('re-tests when the subject changes', () => {
-    // Without `testSubjectId` in the dependency list the handler closes over
-    // the first subject chosen and every later test re-runs the first one —
-    // silently, because a stale closure produces a plausible result.
-    expect(screen).toMatch(/\[draft, simulator, testSubjectId\]/);
-  });
-
-  it('renders the picker', () => {
-    expect(screen).toMatch(/<TestSubjectPicker/);
   });
 });
 
@@ -214,13 +197,6 @@ describe('a failed test is said, not replaced', () => {
   it('asks rather than swallowing', () => {
     expect(body).toMatch(/if \(!localTestMayStandIn\(failure, sampleSubjectId\)\) \{\s*throw failure;/);
     expect(body).not.toMatch(/catch\s*\{/);
-  });
-
-  it('shows the refusal where the result would have been', () => {
-    const screen = stripped('app', 'automation', 'create.tsx');
-
-    expect(screen).toMatch(/setTestError\(toAutomationError\(cause\)\)/);
-    expect(screen).toMatch(/testError \? \(\s*<Section title="Test result">\s*<AutomationErrorNotice/);
   });
 });
 

@@ -29,7 +29,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotification } from '@/providers/notification-provider';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -45,7 +45,6 @@ import {
   useAutomationAccess,
   useAutomationCatalog,
   useAutomationPreview,
-  useAutomationSimulation,
   useAutomationSupport,
   useBuilderSave,
   useScopeFor,
@@ -54,12 +53,12 @@ import {
   ActionPicker,
   AutomationErrorNotice,
   AutomationPreviewCard,
+  AutomationTestButton,
   ConditionEditor,
   CountryValueEditor,
   GroupScopeHeader,
   NoGroupYet,
   ScheduleEditor,
-  SimulationResult,
   TriggerPicker,
 } from '@/components/automation';
 import { triggerDefinition, triggersForOwner } from '@/lib/automation/triggers';
@@ -81,8 +80,7 @@ import { defaultSchedule, previewNextOccurrence } from '@/lib/automation/schedul
 import { canSaveDraft, issuesForStep, validateDraft } from '@/lib/automation/validation';
 import { canSimulate } from '@/lib/automation/simulation';
 import { trackAutomationEvent } from '@/lib/automation/events';
-import { AutomationError, toAutomationError } from '@/lib/automation/errors';
-import type { AutomationDraft, AutomationSimulation, AutomationTemplate } from '@/types/automation';
+import type { AutomationDraft, AutomationTemplate } from '@/types/automation';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 export default function AutomationBuilderScreen() {
@@ -147,17 +145,13 @@ export default function AutomationBuilderScreen() {
     );
   }, [scope]);
 
-  const [simulation, setSimulation] = useState<AutomationSimulation | null>(null);
-
   // Phase 5. Which real subject the dry run is checked against. Null is the
   // ordinary case and the test still runs — it simply says which conditions it
   // could not check, rather than blaming the trigger for not carrying them.
   const [testSubjectId, setTestSubjectId] = useState<string | null>(null);
-  const [testError, setTestError] = useState<AutomationError | null>(null);
 
   const preview = useAutomationPreview(draft, scope);
   const { save, isSaving, problem: saveProblem, isOffline } = useBuilderSave();
-  const simulator = useAutomationSimulation(scope);
 
   // Phase 5. What this deployment says it can actually observe and do, rather
   // than what this build was compiled believing. Measured 11 Sep 2026: 43 of the
@@ -279,21 +273,6 @@ export default function AutomationBuilderScreen() {
     const saved = await save({ ...draft, name: nameForDraft(draft, trigger?.label) }, turnOn);
     if (saved) router.replace(`/automation/${saved.id}` as never);
   };
-
-  const handleTest = useCallback(async () => {
-    setTestError(null);
-
-    try {
-      const result = await simulator.mutateAsync({ draft, sampleSubjectId: testSubjectId });
-      setSimulation(result);
-    } catch (cause) {
-      // The hook only throws when the phone cannot stand in — a chosen event,
-      // or a rule the platform refused. Either way the old result is not an
-      // answer to this test, so it goes.
-      setSimulation(null);
-      setTestError(toAutomationError(cause));
-    }
-  }, [draft, simulator, testSubjectId]);
 
   const nextOccurrence = useMemo(
     () => (draft.schedule ? previewNextOccurrence(draft.schedule, now) : null),
@@ -456,30 +435,14 @@ export default function AutomationBuilderScreen() {
           </Section>
         ) : null}
 
-        {/* Phase 5. Above the result rather than beside the button: the choice
-            is part of what the test *means*, and a member who has just read a
-            result showing unchecked conditions should find the reason directly
-            under it. Renders nothing for a trigger with no pickable subject. */}
+        {/* Phase 5. What "Test" checks the rule against. Renders nothing for a
+            trigger with no pickable subject. */}
         {draft.trigger ? (
           <TestSubjectPicker
             triggerKey={draft.trigger.key}
             subjectId={testSubjectId}
             onChange={setTestSubjectId}
           />
-        ) : null}
-
-        {testError ? (
-          <Section title="Test result">
-            <AutomationErrorNotice
-              message={testError.message}
-              hint={testError.recoveryHint}
-              blame={testError.blame}
-            />
-          </Section>
-        ) : simulation ? (
-          <Section title="Test result">
-            <SimulationResult simulation={simulation} />
-          </Section>
         ) : null}
       </KeyboardAwareScrollView>
 
@@ -514,24 +477,7 @@ export default function AutomationBuilderScreen() {
 
         <View className="flex-row">
           {canSimulate(draft) ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Test this automation"
-              accessibilityHint="Shows what would happen. Nothing is actually sent."
-              onPress={handleTest}
-              disabled={simulator.isPending}
-              style={{ borderColor: tokens.color.surface.border }}
-              className="rounded-2xl border px-4 py-3.5 mr-2 flex-row items-center"
-            >
-              {simulator.isPending ? (
-                <ActivityIndicator size="small" color={tokens.color.text.primary} />
-              ) : (
-                <Icon name="flask-outline" size="xs" tone="primary" />
-              )}
-              <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold ml-1.5">
-                Test
-              </Text>
-            </Pressable>
+            <AutomationTestButton draft={draft} scope={scope} sampleSubjectId={testSubjectId} />
           ) : null}
 
           {/* The label tells the truth about what the button does. A draft with

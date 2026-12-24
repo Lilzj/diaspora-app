@@ -438,13 +438,17 @@ describe('a button the platform would refuse', () => {
     mock.onPost('/automations/simulate').reply(403, refusal);
     mock.onPatch(`${DETAIL_URL}/status`).reply(403, refusal);
 
-    // "Test" said nothing at all, and "Turn on" sent them to their phone's settings.
-    for (const name of [TEST, TURN_ON]) {
+    const isRefused = async (name: string) => {
       fireEvent.press(screen.getByRole('button', { name }));
 
       expect(await screen.findByText('You do not have permission to do this.')).toBeTruthy();
       expect(screen.queryByText(/device settings/)).toBeNull();
-    }
+    };
+
+    // "Test" said nothing at all, and "Turn on" sent them to their phone's settings.
+    await isRefused(TEST);
+    fireEvent.press(screen.getByTestId('overlay-close'));
+    await isRefused(TURN_ON);
     // Both by the platform, and not by this screen.
     expect(mock.history.post.map(({ url }) => url)).toContain('/automations/simulate');
     expect(mock.history.patch).toHaveLength(1);

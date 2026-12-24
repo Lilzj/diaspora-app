@@ -55,6 +55,9 @@ export type {
   SimulationResultProps,
 } from './AutomationPreview';
 
+export { AutomationTestButton } from './AutomationTestButton';
+export type { AutomationTestButtonProps } from './AutomationTestButton';
+
 export { RunRow, RunDetail, DeduplicationNotice } from './ExecutionViews';
 export type { RunRowProps, RunDetailProps } from './ExecutionViews';
 

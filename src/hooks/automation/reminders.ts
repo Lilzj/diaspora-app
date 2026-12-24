@@ -14,7 +14,7 @@ import {
 } from '@/lib/automation/errors';
 import { trackAutomationEvent } from '@/lib/automation/events';
 import { type SavedSearch, type SavedSearchSubject } from '@/types/automation';
-import { useMemberId } from './shared';
+import { sendNow, useMemberId } from './shared';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SAVED SEARCHES — §30
@@ -51,6 +51,7 @@ export function useSavedSearchMutations() {
   }, [queryClient, userId]);
 
   const create = useMutation({
+    ...sendNow,
     mutationFn: async (input: {
       subject: SavedSearchSubject;
       name: string;
@@ -77,6 +78,7 @@ export function useSavedSearchMutations() {
   });
 
   const update = useMutation({
+    ...sendNow,
     mutationFn: async (input: {
       id: string;
       changes: Partial<Pick<SavedSearch, 'name' | 'alertsEnabled' | 'alertFrequency' | 'watchFor'>>;
@@ -97,6 +99,7 @@ export function useSavedSearchMutations() {
   });
 
   const remove = useMutation({
+    ...sendNow,
     mutationFn: async (id: string) => {
       if (isOffline) throw offlineError('Deleting a saved search');
       const result = await automationApi.deleteSavedSearch(id);
@@ -145,6 +148,7 @@ export function useReminders(
   });
 
   const create = useMutation({
+    ...sendNow,
     mutationFn: async (input: {
       offsetMinutes: number;
       anchor: 'start' | 'end';
@@ -206,6 +210,7 @@ export function useReminders(
   });
 
   const cancel = useMutation({
+    ...sendNow,
     mutationFn: async (reminderId: string) => {
       if (isOffline) throw offlineError('Cancelling a reminder');
       return automationApi.cancelReminder(reminderId);

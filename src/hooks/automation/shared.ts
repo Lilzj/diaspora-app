@@ -14,6 +14,16 @@ export function useMemberId(): string | null {
   return useAuthStore((state) => state.user?.userId ?? null);
 }
 
+/**
+ * A press is sent now or not at all, and the member is told which.
+ *
+ * The default holds a write made with no connection and sends it when there is one. The button
+ * went on spinning, and an automation was paused minutes after whoever pressed it had left
+ * (23 Dec 2026). Each write here checks for a connection and says that nothing was sent, and
+ * only with this does the check run.
+ */
+export const sendNow = { networkMode: 'always' } as const;
+
 /** What the server says this member may do for a scope. One answer, shared by everything that asks. */
 export function accessQuery(userId: string | null, scope: AutomationScope) {
   return queryOptions({

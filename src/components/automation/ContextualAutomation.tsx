@@ -36,10 +36,12 @@ import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
 import { useReminders, useSavedSearchMutations } from '@/hooks/automation';
 import { REMINDER_OFFSETS } from '@/lib/automation/schedule';
-import { AutomationError } from '@/lib/automation/errors';
+import { toAutomationError, type AutomationError } from '@/lib/automation/errors';
+import { useNotification } from '@/providers/notification-provider';
 import type { SavedSearchSubject } from '@/types/automation';
 import { Icon } from '@/components/Icon';
 import { Card } from '@/components/Card';
+import { AutomationErrorNotice } from './AutomationNotices';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // EVENT REMINDER — §12
@@ -90,8 +92,8 @@ export function EventReminderButton({
   compact = false,
 }: EventReminderButtonProps) {
   const { tokens } = useTheme();
+  const { showAlert } = useNotification();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<AutomationError | null>(null);
   const [configured, setConfigured] = useState<number | null>(null);
   // The state the server returned when this reminder was created. Read before the
   // list, which is refetched after the create and may not have it yet.
@@ -106,7 +108,6 @@ export function EventReminderButton({
 
   const choose = useCallback(
     async (offsetMinutes: number) => {
-      setError(null);
       try {
         // No `channel`. The platform has no such field on a reminder: delivery
         // follows the member's notification preferences, which is the right
@@ -127,11 +128,18 @@ export function EventReminderButton({
         setOpen(false);
         return result;
       } catch (cause) {
-        setError(cause instanceof AutomationError ? cause : null);
+        // Over the page. This card opens near the end of a long one, and under the
+        // choices the words could be past the edge of the screen.
+        const { message, recoveryHint, blame } = toAutomationError(cause);
+        showAlert({
+          type: blame === 'platform' ? 'info' : 'error',
+          title: message,
+          message: recoveryHint ?? '',
+        });
         return null;
       }
     },
-    [create, timeZoneId, eventTitle, setConfigured, setCreatedState]
+    [create, timeZoneId, eventTitle, setConfigured, setCreatedState, showAlert]
   );
 
   if (configured !== null || existing.length > 0) {
@@ -280,17 +288,6 @@ export function EventReminderButton({
         </Text>
       ) : null}
 
-      {error ? (
-        <Text
-          style={{
-            color: error.blame === 'platform' ? tokens.color.text.secondary : tokens.color.error.default,
-          }}
-          className="text-[11px] font-semibold mt-2 leading-relaxed"
-        >
-          {error.message}
-        </Text>
-      ) : null}
-
       {create.isPending ? (
         <View className="items-center py-2">
           <ActivityIndicator size="small" color={tokens.color.primary[500]} />
@@ -361,7 +358,7 @@ export function SaveSearchButton({
       });
       setSaved(true);
     } catch (cause) {
-      setError(cause instanceof AutomationError ? cause : null);
+      setError(toAutomationError(cause));
     }
   }, [mutations, subject, suggestedName, criteria, querySummary]);
 
@@ -430,15 +427,9 @@ export function SaveSearchButton({
       </Card>
 
       {error ? (
-        <Text
-          style={{
-            color:
-              error.blame === 'platform' ? tokens.color.text.secondary : tokens.color.error.default,
-          }}
-          className="text-[11px] font-semibold mt-2 leading-relaxed"
-        >
-          {error.message}
-        </Text>
+        <View className="mt-2">
+          <AutomationErrorNotice message={error.message} hint={error.recoveryHint} blame={error.blame} />
+        </View>
       ) : null}
     </View>
   );

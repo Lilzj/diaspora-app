@@ -33,7 +33,7 @@ import {
   type AutomationSimulation,
   DEFAULT_AUTOMATION_FILTERS,
 } from '@/types/automation';
-import { useMemberId } from './shared';
+import { sendNow, useMemberId } from './shared';
 import { useAutomationAccess, useAutomationCatalog, useAutomationSupport } from './catalog';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -140,6 +140,7 @@ export function useAutomationMutations(scope: AutomationScope) {
   }, [queryClient, userId]);
 
   const update = useMutation({
+    ...sendNow,
     mutationFn: async (input: {
       automationId: string;
       changes: Partial<AutomationDraft>;
@@ -152,6 +153,7 @@ export function useAutomationMutations(scope: AutomationScope) {
   });
 
   const setStatus = useMutation({
+    ...sendNow,
     mutationFn: async (input: {
       automationId: string;
       status: 'ACTIVE' | 'PAUSED' | 'DISABLED' | 'DRAFT';
@@ -175,6 +177,7 @@ export function useAutomationMutations(scope: AutomationScope) {
   });
 
   const remove = useMutation({
+    ...sendNow,
     mutationFn: async (automationId: string) => {
       if (isOffline) throw offlineError('Deleting an automation');
       const result = await automationApi.deleteAutomation(automationId);
@@ -211,6 +214,7 @@ export function useAutomationMutations(scope: AutomationScope) {
    * is a new run; an indeterminate failure keeps it, as creation does.
    */
   const runNow = useMutation({
+    ...sendNow,
     mutationFn: async (automationId: string) => {
       if (isOffline) throw offlineError('Running an automation');
 

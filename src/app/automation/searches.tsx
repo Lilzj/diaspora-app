@@ -38,9 +38,10 @@ import { ListState } from '@/components/ListState';
 import { useTheme } from '@/design-system';
 import { useSavedSearches, useSavedSearchMutations } from '@/hooks/automation';
 import { AutomationErrorNotice, SavedSearchRow } from '@/components/automation';
+import { toAutomationError, type AutomationError } from '@/lib/automation/errors';
 import type { SavedSearch, SavedSearchSubject } from '@/types/automation';
 import { useBottomInset } from '@/components/layout/bottom-inset';
-import { useScreenGutter } from '@/components/layout/gutter';
+import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 const SUBJECTS: { value: SavedSearchSubject | null; label: string }[] = [
   { value: null, label: 'All' },
@@ -61,20 +62,29 @@ export default function SavedSearchesScreen() {
 
   const { searches, isLoading, error } = useSavedSearches(subject);
   const mutations = useSavedSearchMutations();
+  // What went wrong with the last switch. It was dropped here, so the switch stayed
+  // where it was and nothing said why.
+  const [problem, setProblem] = useState<AutomationError | null>(null);
 
   const toggleAlerts = useCallback(
-    (search: SavedSearch) => {
-      void mutations.update.mutateAsync({
-        id: search.id,
-        changes: {
-          alertsEnabled: !search.alertsEnabled,
-          // Turning alerts on without a frequency would save a search that
-          // says "alerts on" and has no cadence — a state that reads as
-          // working and is not. Instant is the default because it is what
-          // somebody switching alerts on is asking for.
-          alertFrequency: !search.alertsEnabled ? 'instant' : 'off',
-        },
-      });
+    async (search: SavedSearch) => {
+      setProblem(null);
+
+      try {
+        await mutations.update.mutateAsync({
+          id: search.id,
+          changes: {
+            alertsEnabled: !search.alertsEnabled,
+            // Turning alerts on without a frequency would save a search that
+            // says "alerts on" and has no cadence — a state that reads as
+            // working and is not. Instant is the default because it is what
+            // somebody switching alerts on is asking for.
+            alertFrequency: !search.alertsEnabled ? 'instant' : 'off',
+          },
+        });
+      } catch (cause) {
+        setProblem(toAutomationError(cause));
+      }
     },
     [mutations]
   );
@@ -171,6 +181,16 @@ export default function SavedSearchesScreen() {
           ))}
         </ListState>
       </ScrollEndScrollView>
+
+      {/* At the foot of the screen, and not in the list: that can be scrolled to anywhere. */}
+      {problem ? (
+        <Gutter
+          style={{ backgroundColor: tokens.color.surface.card, borderTopColor: tokens.color.surface.border }}
+          className="border-t pt-3 pb-6"
+        >
+          <AutomationErrorNotice message={problem.message} hint={problem.recoveryHint} blame={problem.blame} />
+        </Gutter>
+      ) : null}
     </SafeAreaView>
   );
 }

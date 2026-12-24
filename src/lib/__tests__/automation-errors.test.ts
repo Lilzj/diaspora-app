@@ -175,11 +175,13 @@ describe('§61 · an offline refusal says nothing was sent', () => {
     expect(error.isIndeterminate).toBe(false);
   });
 
-  it('says nothing was changed', () => {
+  it('says so of this press, and claims nothing of the one before', () => {
     const error = offlineError('Creating an automation');
 
-    expect(error.message).toMatch(/nothing was sent/i);
-    expect(error.recoveryHint).toMatch(/Nothing was changed/i);
+    expect(error.message).toBe('Creating an automation needs a connection, and nothing was sent.');
+    // It said "Nothing was changed" here. The app also believes it is offline for some seconds
+    // after a reply was lost, and what that reply was about may have been done.
+    expect(error.recoveryHint).toBe('Try again when you are back online.');
   });
 });
 
