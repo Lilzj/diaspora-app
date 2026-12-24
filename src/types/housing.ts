@@ -104,6 +104,24 @@ export interface HousingMediaRef {
   caption?: string | null;
 }
 
+/** `HousingListingStatus` on the server. `Active` is what a card says when it was sent none. */
+export type HousingStatus =
+  | 'Draft'
+  | 'Published'
+  | 'Available'
+  | 'Reserved'
+  | 'Occupied'
+  | 'Unavailable'
+  | 'Archived'
+  | 'Active';
+
+/** When a home is on offer and how many units it has, from `HousingAvailabilityResponse`. */
+export interface HousingAvailability {
+  availableFrom?: string | null;
+  availableUntil?: string | null;
+  totalUnits?: number | null;
+}
+
 export interface HousingListing {
   id: string;
   title: string;
@@ -168,7 +186,11 @@ export interface HousingListing {
   lifestyleMatches: string[]; // e.g., ['Student Friendly', 'Quiet Environment']
   verificationStatus: 'Verified' | 'Unverified';
   isFeatured?: boolean;
-  status: 'Active' | 'Draft';
+  status: HousingStatus;
+  /** Sent on the home's own page, not on a card. */
+  availability?: HousingAvailability | null;
+  /** Sent to the landlord and to staff only. `Hidden` and `Suspended` mean that nobody else sees it. */
+  moderationState?: string | null;
   createdAt: string;
   viewCount: number;
 }

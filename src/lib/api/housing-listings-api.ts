@@ -518,7 +518,9 @@ export interface HousingListingWire {
     internetIncluded?: boolean | null;
   } | null;
   capacity?: { bedrooms?: number | null; bathrooms?: number | null } | null;
-  availability?: { availableFrom?: string | null } | null;
+  availability?: { availableFrom?: string | null; availableUntil?: string | null; totalUnits?: number | null } | null;
+  /** The landlord and staff only: `Clear`, `Flagged`, `Hidden` or `Suspended`. */
+  moderationState?: string | null;
   media?: { mediaId: string; role: string; order?: number | null }[] | null;
   coverImage?: { mediaId: string; role?: string | null } | null;
   landlord?: unknown;

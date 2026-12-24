@@ -146,7 +146,8 @@ describe('where it is used', () => {
   it('lets an owner reach their own figures from the thing itself', () => {
     expect(home).toContain("itemAnalyticsRoute('Housing', listing.id)");
     expect(item).toContain("itemAnalyticsRoute('Marketplace', listing.id)");
-    expect(home).toMatch(/How it is doing/);
-    expect(item).toMatch(/How it is doing/);
+    // The link is on the owner's card, which both pages draw.
+    expect(home).toMatch(/<OwnerOfferCard[^>]*analyticsRoute=\{analyticsRoute\}/);
+    expect(item).toMatch(/<OwnerOfferCard[^>]*analyticsRoute=\{analyticsRoute\}/);
   });
 });
