@@ -76,6 +76,8 @@ export function PhotoDropZone({
   children,
 }: PhotoDropZoneProps) {
   const inert = busy || disabled;
+  // During the wait a tap does nothing, and the words for it would show through how far the upload is.
+  const offersTap = !busy;
 
   return (
     <View>
@@ -102,12 +104,14 @@ export function PhotoDropZone({
               contentFit="cover"
             />
             <View className="absolute inset-0 bg-black/30 justify-center items-center">
-              <Text className="text-white font-bold text-xs bg-black/40 px-3 py-1.5 rounded-full">
-                {changeLabel}
-              </Text>
+              {offersTap ? (
+                <Text className="text-white font-bold text-xs bg-black/40 px-3 py-1.5 rounded-full">
+                  {changeLabel}
+                </Text>
+              ) : null}
             </View>
           </View>
-        ) : (
+        ) : offersTap ? (
           <View className="items-center px-6">
             <Icon name={icon} size="lg" tone="muted" style={{ marginBottom: 6 }} />
             <Text className="text-xs font-bold text-content-muted text-center">{prompt}</Text>
@@ -115,7 +119,7 @@ export function PhotoDropZone({
               {hint}
             </Text>
           </View>
-        )}
+        ) : null}
 
         {busy && (
           <View className="absolute inset-0 bg-black/40 justify-center items-center">

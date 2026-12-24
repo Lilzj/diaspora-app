@@ -375,12 +375,13 @@ export default function AccessGatewayScreen() {
 
                   {photos.canAddWhileSuspended ? <AppealPhotos appeal={photos} areDocumentsGone={false} /> : null}
 
-                  <View className="flex-row gap-2">
+                  {/* Half the row each, or a line each where a label needs more than its half. */}
+                  <View className="flex-row flex-wrap gap-2">
                     <Button
                       label="Cancel"
                       variant="neutral"
                       onPress={() => setShowAppealForm(false)}
-                      className="flex-1"
+                      className="grow min-w-[47%]"
                       fullWidth={false}
                     />
                     <Button
@@ -389,7 +390,7 @@ export default function AccessGatewayScreen() {
                       isLoading={isSubmittingAppeal}
                       loadingLabel="Sending…"
                       onPress={() => void handleSuspensionAppealSubmit()}
-                      className="flex-1"
+                      className="grow min-w-[47%]"
                       fullWidth={false}
                     />
                   </View>
