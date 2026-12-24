@@ -307,6 +307,8 @@ export function useDeletePost(): {
   const mutation = useMutation({
     mutationFn: (postId: string) => deletePost(postId),
     retry: false,
+    // Without a connection the default keeps it and deletes later, and its author hears nothing until then.
+    networkMode: 'always',
     onSuccess: (_result, postId) => {
       // `data: null` came back, so there is nothing to write. The cached post is
       // removed outright rather than invalidated: refetching it would be a

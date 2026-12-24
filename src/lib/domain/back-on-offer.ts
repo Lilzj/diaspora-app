@@ -14,6 +14,7 @@
  *
  * A job has rules and words of its own (`ownerActionsFor` in `job-detail-api.ts`, and `job-offer.ts`).
  */
+import { statusOf } from '@/lib/analytics/owner-holdings';
 import { publishHousingListing } from '@/lib/api/housing-listings-api';
 import { problemDetail, publishMarketplaceListing } from '@/lib/api/marketplace-listings-api';
 import { performWorkspaceAction, type WorkspaceActionResult } from '@/lib/creator/workspace-actions';
@@ -226,3 +227,7 @@ export const NO_ANSWER = {
   title: 'We could not reach Diaspora',
   message: 'It may not have gone through. Pull down to see how it stands, then try again.',
 };
+
+/** What to say of a call that failed: `refused` when the server said no, and `NO_ANSWER` when nobody answered. */
+export const failureWords = (cause: unknown, refused: { title: string; message: string }): typeof refused =>
+  gotNoAnswer(statusOf(cause) ?? 0) ? NO_ANSWER : refused;

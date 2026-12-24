@@ -73,6 +73,9 @@ export function useSimilarJobs(job: JobResponse | null): JobCardResponse[] {
   return query.data ?? [];
 }
 
+/** Without a connection the default keeps a press and sends it later, and its owner is told nothing until then. */
+const sendNow = { retry: false, networkMode: 'always' } as const;
+
 export interface UseManageJobResult {
   /** Open it to applications: the first time, or again after it ran out, was closed or was removed. */
   publish: (dates?: JobOpeningDates) => Promise<void>;
@@ -104,7 +107,7 @@ export function useManageJob(jobId: string | null | undefined): UseManageJobResu
     onError: (cause) => {
       if ((cause as { response?: unknown }).response) void settle();
     },
-    retry: false,
+    ...sendNow,
   });
 
   const closeMutation = useMutation({
@@ -116,13 +119,13 @@ export function useManageJob(jobId: string | null | undefined): UseManageJobResu
       );
       return settle();
     },
-    retry: false,
+    ...sendNow,
   });
 
   const archiveMutation = useMutation({
     mutationFn: () => archiveJob(jobId as string),
     onSuccess: settle,
-    retry: false,
+    ...sendNow,
   });
 
   // A simple job's poster counts places off as people are taken (5 Nov 2026).
@@ -134,7 +137,7 @@ export function useManageJob(jobId: string | null | undefined): UseManageJobResu
       );
       return settle();
     },
-    retry: false,
+    ...sendNow,
   });
 
   const guard = <T,>(run: () => Promise<T>): Promise<T> =>

@@ -18,6 +18,7 @@ import { GuideResultCard } from '@/components/guides/GuideResultCard';
 import { GalleryPlaceholder } from '@/components/GalleryPlaceholder';
 import { ReportModal } from '@/components/ReportModal';
 import {
+  deleteHousingListing,
   fetchHousingListingDetail,
   searchHousing,
 } from '@/lib/api/housing-listings-api';
@@ -62,7 +63,6 @@ import { MemberTrustLine } from '@/components/safety/MemberTrustLine';
 import { OwnerOfferCard } from '@/components/OwnerOfferCard';
 import { homeOffer } from '@/lib/domain/back-on-offer';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
-import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
 import { Gutter } from '@/components/layout/gutter';
@@ -1113,7 +1113,7 @@ export default function HousingDetailScreen() {
         {isOwner ? (
           <OwnerRemoveButton
             noun="listing"
-            onRemove={() => performWorkspaceAction('delete', 'Housing', listing.id)}
+            onRemove={() => deleteHousingListing(listing.id)}
           />
         ) : (
           <TouchableOpacity onPress={() => setReportModalVisible(true)} className="items-center py-6">

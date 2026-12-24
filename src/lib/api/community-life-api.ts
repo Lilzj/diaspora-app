@@ -772,7 +772,7 @@ export function deleteEvent(eventId: string): Promise<{ success: boolean }> {
     .delete<{ success?: boolean }>(`${ROOT}/events/${eventId}`)
     .then((response) => ({ success: response.data?.success === true }))
     .catch((cause) => {
-      throw toFinancialError(cause, 'mutating');
+      throw toWriteError(cause);
     });
 }
 

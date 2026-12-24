@@ -60,7 +60,7 @@ import {
   useRecordGuideView,
   useSetGuideBookmark,
 } from '@/hooks/guides';
-import { GUIDE_WORDS_PER_MINUTE, guideErrorMessage } from '@/lib/api/guides-api';
+import { GUIDE_WORDS_PER_MINUTE, deleteGuide, guideErrorMessage } from '@/lib/api/guides-api';
 import { checkWordsFor, saveControlFor, viewerStateOf } from '@/lib/domain/guide-viewer';
 import { trustBadgeLabel } from '@/config/badges';
 import { trackContentViewed } from '@/lib/analytics/content-events';
@@ -72,7 +72,6 @@ import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { Icon, iconToneColour, type IconName, type IconTone } from '@/components/Icon';
 import { Sheet } from '@/components/overlays/AppModal';
-import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { useAuthStore } from '@/store/auth';
 import { palettes, schemeColours } from '@/design-system';
 import { Card } from '@/components/Card';
@@ -808,7 +807,7 @@ export default function GuideReaderScreen() {
             {isAuthor ? (
               <OwnerRemoveButton
                 noun="guide"
-                onRemove={() => performWorkspaceAction('delete', 'Guide', guide.guideId)}
+                onRemove={() => deleteGuide(guide.guideId)}
               />
             ) : null}
           </Gutter>

@@ -522,6 +522,11 @@ export async function publishMarketplaceListing(listingId: string): Promise<void
   });
 }
 
+/** `DELETE /marketplace/listings/{listingId}`, by its seller. A soft delete, refused while a buyer has it on hold. */
+export async function deleteMarketplaceListing(listingId: string): Promise<void> {
+  await apiClient.delete(`/marketplace/listings/${encodeURIComponent(listingId)}`);
+}
+
 // ── Reading a refusal ────────────────────────────────────────────────────────
 
 function problemCode(cause: unknown): string | null {

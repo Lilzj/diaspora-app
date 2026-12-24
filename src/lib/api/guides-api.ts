@@ -669,9 +669,9 @@ export function restoreGuide(guideId: string): Promise<GuideResponse> {
   return post<GuideResponse>(`${ROOT}/${segment(guideId)}/restore`);
 }
 
-/** `DELETE /guides/{guideId}` — `guides.delete.own`. Soft, and recoverable. */
-export function deleteGuide(guideId: string): Promise<GuideResponse> {
-  return del<GuideResponse>(`${ROOT}/${segment(guideId)}`);
+/** `DELETE /guides/{guideId}` — `guides.delete.own`. Soft, and recoverable. No guide comes back. */
+export async function deleteGuide(guideId: string): Promise<void> {
+  await apiClient.delete(`${ROOT}/${segment(guideId)}`);
 }
 
 /** `POST /guides/{guideId}/undelete` — `guides.restore.own`. */

@@ -377,6 +377,11 @@ export async function publishHousingListing(listingId: string): Promise<void> {
   await apiClient.post(`/housing/listings/${encodeURIComponent(listingId)}/publish`);
 }
 
+/** `DELETE /housing/listings/{listingId}`, by its landlord. A soft delete on the server. */
+export async function deleteHousingListing(listingId: string): Promise<void> {
+  await apiClient.delete(`/housing/listings/${encodeURIComponent(listingId)}`);
+}
+
 // ── Reading a refusal ────────────────────────────────────────────────────────
 
 function problemCode(cause: unknown): string | null {

@@ -12,7 +12,7 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { DatePickerInput } from '@/components/DatePickerInput';
 import type { UseManageJobResult } from '@/hooks/job-detail';
-import { NO_ANSWER, gotNoAnswer } from '@/lib/domain/back-on-offer';
+import { failureWords } from '@/lib/domain/back-on-offer';
 import { jobOfferWords, jobOpening } from '@/lib/domain/job-offer';
 import { localDateString } from '@/lib/domain/simple-job-posting';
 import { useNotification } from '@/providers/notification-provider';
@@ -34,12 +34,7 @@ export function JobOffer({ job, manage }: JobOfferProps) {
     try {
       await manage.publish(opening.dates);
     } catch (cause) {
-      const status = (cause as { response?: { status?: number } })?.response?.status ?? 0;
-      showAlert(
-        gotNoAnswer(status)
-          ? { type: 'error', ...NO_ANSWER }
-          : { type: 'error', title: words.refused, message: manage.errorMessage(cause) }
-      );
+      showAlert({ type: 'error', ...failureWords(cause, { title: words.refused, message: manage.errorMessage(cause) }) });
       return;
     }
     showAlert({ type: 'success', ...words.done });

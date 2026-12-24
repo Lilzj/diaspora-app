@@ -361,6 +361,19 @@ describe('a colleague on a one-off event', () => {
   });
 });
 
+it('tells its organiser why an event that people are coming to cannot be removed', async () => {
+  const why = 'People are still coming to that event. Cancel it instead, so they are told.';
+  mock.onDelete(EVENT).reply(409, refusal('community-life.event.has-attendees', why));
+  await open(EventDetailScreen, () => mock.onGet(EVENT).reply(200, event(organisedBy(ME))));
+  await drawn();
+
+  fireEvent.press(await button('Remove this event'));
+  fireEvent.press(await button('Remove'));
+
+  expect(await screen.findByText('Could not remove this event')).toBeTruthy();
+  expect(screen.getByText(why)).toBeTruthy();
+});
+
 describe('the form that edits an event', () => {
   const edit = (organiser: Organiser) => open(EditEventScreen, () => mock.onGet(EVENT).reply(200, event(organiser)));
 
