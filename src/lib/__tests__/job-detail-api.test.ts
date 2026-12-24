@@ -208,10 +208,16 @@ describe('managing a job', () => {
   });
 
   it('says what a refused change means', () => {
-    const refused = (code: string, status = 409) => ({ response: { status, data: problem(status, code) } });
+    const refused = (code: string, status = 409, detail?: string) => ({
+      response: { status, data: { ...problem(status, code), ...(detail ? { detail } : {}) } },
+    });
 
     expect(jobManagementErrorMessage(refused('jobs.posting.filled'))).toBe('This job is already marked as filled.');
     expect(jobManagementErrorMessage(refused('jobs.not-employer', 403))).toBe('Your account does not manage this job.');
+    // They do manage it: the employer is what is suspended, and the server says so.
+    expect(jobManagementErrorMessage(refused('jobs.employer.suspended', 403, 'This employer is suspended.'))).toBe(
+      'This employer is suspended.'
+    );
     expect(jobManagementErrorMessage(new Error('Network Error'))).toBe('We could not reach the jobs service just now.');
   });
 });

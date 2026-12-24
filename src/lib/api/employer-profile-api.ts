@@ -83,8 +83,8 @@ export interface EmployerJobsPage {
 
 /**
  * The employer's jobs, a page at a time — `POST /jobs/search`. The open ones, or
- * with `includeClosed` every one but its drafts and those it removed, which the
- * search never returns.
+ * with `includeClosed` the closed ones too. Since 24 Dec 2026 the employer's own
+ * team also finds what was never published, removed or hidden there.
  *
  * `openOnly` is the server's own default and is sent anyway, so the list means
  * the same thing if that default ever changes.

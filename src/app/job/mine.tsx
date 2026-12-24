@@ -4,8 +4,8 @@
  * The hiring page names the newest few, and a job that ran out is seldom among them. This is where its employer finds
  * it, to put it back on offer from its own page.
  *
- * Two reads make the list. The dashboard's newest few are the only ones that include drafts and removed jobs. The job
- * search has every other job, a page at a time.
+ * Two reads make the list. The dashboard says who the employer is and has the newest few. The job search has every other
+ * job, a page at a time.
  */
 import React from 'react';
 import { View } from 'react-native';
