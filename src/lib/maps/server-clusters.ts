@@ -52,7 +52,8 @@ const CATEGORY_FOR: Record<string, MarkerCategory> = {
 
 const NOUNS: Record<string, [string, string]> = {
   housing: ['home', 'homes'],
-  marketplace: ['item for sale', 'items for sale'],
+  // Buying requests, swaps and giveaways are counted here too.
+  marketplace: ['marketplace listing', 'marketplace listings'],
   jobs: ['job', 'jobs'],
   providers: ['service', 'services'],
   guides: ['guide', 'guides'],

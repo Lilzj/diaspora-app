@@ -70,7 +70,7 @@ const CATEGORIES: { key: string; label: string; hint: string }[] = [
   { key: 'events', label: 'Events', hint: 'Gatherings, seminars, meet-ups' },
   { key: 'jobs', label: 'Jobs', hint: 'Openings and employer posts' },
   { key: 'housing', label: 'Housing', hint: 'Rooms, flats and host listings' },
-  { key: 'marketplace', label: 'Marketplace', hint: 'Items for sale, swaps and giveaways' },
+  { key: 'marketplace', label: 'Marketplace', hint: 'Items for sale, buying requests, swaps and giveaways' },
   { key: 'guides', label: 'Guides', hint: 'New and updated guides' },
   { key: 'updates', label: 'Community updates', hint: 'Local reports and alerts' },
   { key: 'organizations', label: 'Organisations', hint: 'Posts from groups you follow' },

@@ -158,7 +158,7 @@ const TAB_NOUNS: Readonly<Record<SearchTab, string>> = {
   Providers: 'Services',
   Housing: 'Homes',
   Jobs: 'Jobs',
-  Marketplace: 'Items for sale',
+  Marketplace: 'Marketplace',
 };
 
 const HOME_TYPE_LABELS: Readonly<Record<string, string>> = {

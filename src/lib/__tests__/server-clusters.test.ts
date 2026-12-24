@@ -85,7 +85,7 @@ describe('a town total on the map', () => {
     expect(cluster.breakdown).toEqual({ housing: 1, job: 1, marketplace: 3 });
     expect(cluster.memberIds).toEqual([]);
     expect(cluster.accessibilityLabel).toContain('Rose Hill');
-    expect(cluster.accessibilityLabel).toContain('3 items for sale');
+    expect(cluster.accessibilityLabel).toContain('3 marketplace listings');
     expect(cluster.bounds.north).toBeGreaterThan(ROSE_HILL.latitude);
     expect(cluster.bounds.south).toBeLessThan(ROSE_HILL.latitude);
   });
