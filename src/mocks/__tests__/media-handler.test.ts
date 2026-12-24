@@ -13,8 +13,16 @@
 import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '@/lib/transport/apiClient';
 import { setupMediaMocks } from '../handlers/media';
-import { fetchMediaAsset, fetchMediaCapabilities, uploadDirect } from '@/lib/api/media-api';
-import type { LocalFile } from '@/types/media';
+import {
+  attachMedia,
+  createSignedUrl,
+  deleteMedia,
+  fetchMediaAsset,
+  fetchMediaCapabilities,
+  updateMedia,
+  uploadDirect,
+} from '@/lib/api/media-api';
+import type { AttachableOwnerType, LocalFile, MediaOwnerType } from '@/types/media';
 
 let api: MockAdapter;
 
@@ -53,6 +61,43 @@ describe('capabilities', () => {
     // already publishes on screen.
     expect(capabilities.maxUploadBytes.verificationDocument).toBe(5 * 1024 * 1024);
   });
+});
+
+const OWNER_ID = '3f1c9a20-58d4-4a13-9d8e-2b6f0c7a5e11';
+
+/**
+ * Every kind of thing a file can belong to, by whether this app may name it.
+ *
+ * Typed by the client's own two types, so a kind that is added to either does
+ * not compile until it is listed here, and is then tried on the handler.
+ */
+const MAY_BE_NAMED: Record<AttachableOwnerType, true> = {
+  userProfile: true,
+  provider: true,
+  housingListing: true,
+  marketplaceListing: true,
+};
+
+const MAY_NOT_BE_NAMED: Record<Exclude<MediaOwnerType, AttachableOwnerType>, true> = {
+  unassigned: true,
+  verification: true,
+  community: true,
+  guide: true,
+  communityUpdate: true,
+  job: true,
+  event: true,
+  organization: true,
+  message: true,
+  location: true,
+  aiRequest: true,
+  comment: true,
+};
+
+/** The cast is for the second list: the type keeps a screen from asking for those. */
+const ownerOf = (ownerType: string) => ({
+  ownerType: ownerType as AttachableOwnerType,
+  ownerId: OWNER_ID,
+  role: 'cover',
 });
 
 describe('the direct upload', () => {
@@ -133,6 +178,26 @@ describe('the asset lifecycle', () => {
     expect((await fetchMediaAsset(uploaded.mediaId)).status).toBe('ready');
   });
 
+  it('says of a deleted file what it says of one that never was', async () => {
+    const { mediaId } = await uploadDirect(FILE);
+    await deleteMedia(mediaId);
+
+    // No route finds a deleted file, so none of them says that there was one.
+    const answers = [
+      () => fetchMediaAsset(mediaId),
+      () => createSignedUrl(mediaId),
+      () => updateMedia(mediaId, { caption: 'The kitchen' }),
+      () => attachMedia({ ...ownerOf('housingListing'), mediaId }),
+      () => deleteMedia(mediaId),
+    ];
+
+    for (const answer of answers) {
+      await expect(answer()).rejects.toMatchObject({
+        response: { status: 404, data: { code: 'media.asset.not-found' } },
+      });
+    }
+  });
+
   it('answers 404 for an identifier the route would not even bind', async () => {
     // Every asset route is `{mediaId:guid}`. `'user-123'` matches no route.
     const response = await apiClient
@@ -155,6 +220,25 @@ describe('signed links', () => {
     // would be advertising a rendition the platform cannot make.
     expect(response?.status).toBe(404);
     expect(response?.data?.code).toBe('media.variant.not-found');
+  });
+});
+
+describe('what a file may be put on', () => {
+  it.each(Object.keys(MAY_BE_NAMED))('takes a file for one %s', async (ownerType) => {
+    const owner = ownerOf(ownerType);
+    const { mediaId } = await uploadDirect(FILE);
+
+    expect((await uploadDirect(FILE, { owner })).reference).toMatchObject(owner);
+    expect((await attachMedia({ ...owner, mediaId })).reference).toMatchObject(owner);
+  });
+
+  it.each(Object.keys(MAY_NOT_BE_NAMED))('refuses one for %s, as the platform does', async (ownerType) => {
+    const owner = ownerOf(ownerType);
+    const { mediaId } = await uploadDirect(FILE);
+    const refusal = { response: { status: 400, data: { code: 'media.reference.owner-invalid' } } };
+
+    await expect(uploadDirect(FILE, { owner })).rejects.toMatchObject(refusal);
+    await expect(attachMedia({ ...owner, mediaId })).rejects.toMatchObject(refusal);
   });
 });
 

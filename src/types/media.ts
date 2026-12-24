@@ -86,6 +86,19 @@ export type MediaOwnerType =
   | 'aiRequest'
   | 'comment';
 
+/**
+ * What this app may put a file on: something that its member may change.
+ *
+ * Four kinds of thing have a module that says who may change them, and the
+ * platform refuses a file for anything else (24 Dec 2026). The other modules
+ * claim the files that are named on their own routes: a guide's cover, the
+ * photograph in a message, the logo of an organisation.
+ */
+export type AttachableOwnerType = Extract<
+  MediaOwnerType,
+  'userProfile' | 'provider' | 'housingListing' | 'marketplaceListing'
+>;
+
 /** The role an asset plays for its owner. Free-form server-side; these are the documented ones. */
 export type MediaRole = 'cover' | 'gallery' | 'avatar' | 'logo' | 'document' | 'attachment';
 

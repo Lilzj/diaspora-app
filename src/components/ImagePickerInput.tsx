@@ -40,7 +40,7 @@ import { Image } from 'expo-image';
 
 import { useMediaUpload, toLocalFile } from '@/hooks/media';
 import { usePhotoSource, type PhotoSource } from '@/hooks/photo-source';
-import type { MediaKind, MediaOwnerType } from '@/types/media';
+import type { AttachableOwnerType, MediaKind } from '@/types/media';
 import { fixedColours, palettes } from '@/design-system/tokens';
 import { Icon } from './Icon';
 
@@ -73,7 +73,7 @@ interface ImagePickerInputProps {
    * the orphan population. A create screen cannot — the listing has no id yet —
    * and sends the reference with its create call instead.
    */
-  owner?: { ownerType: MediaOwnerType; ownerId: string; role: string } | null;
+  owner?: { ownerType: AttachableOwnerType; ownerId: string; role: string } | null;
   kind?: MediaKind;
   /**
    * Offer the camera as well as the library.

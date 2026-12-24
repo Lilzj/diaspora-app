@@ -52,8 +52,11 @@
 // contracts rather than this comment, which is the right order and is the whole
 // method this remediation runs on.
 //
-// `attachMedia` remains for the second case, which is real: a profile avatar, a
-// guide gaining a cover after publication, a message attachment.
+// `attachMedia` remains for the second case, on what the member may change
+// themselves: their profile, a business, a home or a listing. The platform
+// refuses anything else (backend #202, 24 Dec 2026), so `AttachableOwnerType`
+// names only those. A guide that gains a cover later, or a message with a
+// photograph, is the third case. No screen attaches this way today.
 //
 // ── Progress, and why it is not derived ──────────────────────────────────────
 //
@@ -67,11 +70,11 @@
 import { API_BASE_URL, accessTokenForTransport, apiClient } from '../transport/apiClient';
 import { areSimulatedFeaturesEnabled } from '@/config/gap-preview';
 import type {
+  AttachableOwnerType,
   LocalFile,
   MediaAsset,
   MediaCapabilities,
   MediaKind,
-  MediaOwnerType,
   MediaSignedUrl,
 } from '@/types/media';
 
@@ -102,7 +105,7 @@ interface Envelope<T> {
  * be: an asset attached at upload never enters the orphan population at all.
  */
 export interface MediaOwner {
-  ownerType: MediaOwnerType;
+  ownerType: AttachableOwnerType;
   /** A GUID. The routes bind it as one. */
   ownerId: string;
   role: string;
@@ -483,7 +486,7 @@ export async function fetchMediaAsset(mediaId: string): Promise<MediaAsset> {
  */
 export async function attachMedia(input: {
   mediaId: string;
-  ownerType: MediaOwnerType;
+  ownerType: AttachableOwnerType;
   ownerId: string;
   role: string;
   position?: number;
@@ -510,7 +513,7 @@ export async function attachMedia(input: {
  */
 export async function attachMediaInOrder(
   mediaIds: string[],
-  owner: { ownerType: MediaOwnerType; ownerId: string; role: string }
+  owner: MediaOwner
 ): Promise<MediaAsset[]> {
   const attached: MediaAsset[] = [];
 

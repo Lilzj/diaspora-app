@@ -42,7 +42,6 @@ import type {
   MediaAsset,
   MediaCapabilities,
   MediaKind,
-  MediaOwnerType,
   MediaUploadState,
 } from '@/types/media';
 
@@ -238,7 +237,7 @@ export function useMediaAttachment() {
   const attachAll = useCallback(
     async (
       mediaIds: string[],
-      owner: { ownerType: MediaOwnerType; ownerId: string; role: string }
+      owner: MediaOwner
     ): Promise<boolean> => {
       if (mediaIds.length === 0) return true;
 
