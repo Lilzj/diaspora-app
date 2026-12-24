@@ -11,16 +11,15 @@
 // and how many people hold it. That is what somebody deciding whether to make
 // a member a Moderator needs to read, and none of it was there.
 //
-// ── The two halves, and why they are marked differently ──────────────────────
+// ── The two halves, and where each comes from ────────────────────────────────
 //
-// **What you may do** is authoritative. It is `OrganizationCapabilities`, which
-// the server answers and the client never computes.
+// **What you may do** is `OrganizationCapabilities`, which the server answers
+// and the client never computes. It knows that an account is restricted.
 //
-// **What each role conventionally carries** is not. The server grants
-// capabilities per member; an organisation may have narrowed a role for one
-// person. Presenting the catalogue as though it were the live grant would
-// invent an authority the API does not offer, so it is labelled as the
-// description of the role and the member counts beside it come from the roster.
+// **What each role includes** is `ROLE_CATALOGUE`, the app's copy of the
+// server's table, and a drift test holds it to that. It is the same for
+// everybody who has the role: the server gives what it gives by role, and
+// nothing by person. The member counts beside it come from the roster.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useMemo, useState } from 'react';
@@ -38,6 +37,7 @@ import {
   isReadOnly,
   splitCapabilities,
 } from '@/lib/domain/organization-permissions';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
 import type { OrganizationCapabilities } from '@/types/community-advanced';
 
 import { TabHeading, TabLoading, TabUnavailable } from './OrganizationTabShared';
@@ -65,7 +65,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
   const countByRole = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const member of members) {
-      counts[member.role] = (counts[member.role] ?? 0) + 1;
+      if (member.role) counts[member.role] = (counts[member.role] ?? 0) + 1;
     }
     return counts;
   }, [members]);
@@ -83,16 +83,19 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
 
       <Card style={{ marginBottom: 14 }}>
         <View className="flex-row items-center mb-2.5">
-          <Icon name={mine.iconName} size="sm" tone="primary" style={{ marginRight: 8 }} />
+          <Icon name={mine?.iconName ?? 'person-outline'} size="sm" tone="primary" style={{ marginRight: 8 }} />
           <View className="flex-1">
             <Text style={{ color: tokens.color.text.primary }} className="text-[13px] font-bold">
-              {capabilities.role ?? 'No role'}
+              {organizationRoleWords(capabilities.role)}
             </Text>
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-semibold mt-0.5 leading-relaxed"
             >
-              {capabilities.role ? mine.description : 'You hold no role in this organisation.'}
+              {capabilities.role === null
+                ? 'You hold no role in this organisation.'
+                : mine?.description ??
+                  'This version of the app has no description of your role. What you can do here is below.'}
             </Text>
           </View>
         </View>
@@ -147,7 +150,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
               onPress={() => setOpenRole(isOpen ? null : entry.role)}
               accessibilityRole="button"
               accessibilityState={{ expanded: isOpen }}
-              accessibilityLabel={`${entry.role}.${
+              accessibilityLabel={`${organizationRoleWords(entry.role)}.${
                 hasCounts ? ` ${holders} ${holders === 1 ? 'person' : 'people'}.` : ''
               } ${entry.description}`}
               className="flex-row items-center"
@@ -160,7 +163,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                     style={{ color: tokens.color.text.primary }}
                     className="text-[12px] font-bold"
                   >
-                    {entry.role}
+                    {organizationRoleWords(entry.role)}
                   </Text>
                   {isMine ? (
                     <StatusPill tone="neutral" label="You" size="sm" className="ml-2" accessible={false} />
@@ -206,10 +209,10 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold uppercase tracking-widest mb-1.5"
                 >
-                  Usually carries
+                  What it includes
                 </Text>
 
-                {entry.conventional.length === 0 ? (
+                {entry.capabilities.length === 0 ? (
                   <Text
                     style={{ color: tokens.color.text.placeholder }}
                     className="text-[11px] font-semibold"
@@ -217,7 +220,7 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                     No management capabilities.
                   </Text>
                 ) : (
-                  entry.conventional.map((key) => (
+                  entry.capabilities.map((key) => (
                     <View key={key} className="flex-row items-center py-0.5">
                       <Icon name="checkmark" size="xs" tone="secondary" />
                       <Text
@@ -229,15 +232,6 @@ export function RolesTab({ organizationId, capabilities }: RolesTabProps) {
                     </View>
                   ))
                 )}
-
-                <Text
-                  style={{ color: tokens.color.text.placeholder }}
-                  className="text-[11px] font-medium leading-relaxed mt-2.5"
-                >
-                  What a role usually carries is a description. What any one person may actually do
-                  is granted by the organisation and answered per member — which is what the list
-                  above shows for you.
-                </Text>
               </View>
             ) : null}
           </Card>

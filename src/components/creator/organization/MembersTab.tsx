@@ -18,10 +18,9 @@
 // ── Owner protection ─────────────────────────────────────────────────────────
 //
 // §23. The rule that matters is the last owner: demoting them leaves an
-// organisation nobody can administer, and the server would accept it, because
-// from its side it is a legitimate assignment by somebody holding
-// `canManageMembers`. `canChangeRole` refuses it here, and the reason is shown
-// rather than the control silently missing.
+// organisation nobody can administer. `canChangeRole` refuses it here, with the
+// rest of what the server refuses, and the reason is shown rather than the
+// control silently missing.
 //
 // The owner count comes from the loaded roster, so this tab deliberately does
 // not filter by role — a filtered page could show one owner while hiding
@@ -56,11 +55,9 @@ import {
   canRemoveMember,
   describeRole,
 } from '@/lib/domain/organization-permissions';
-import type {
-  OrganizationCapabilities,
-  OrganizationMember,
-  OrganizationRole,
-} from '@/types/community-advanced';
+import { asOrganizationRole, organizationRoleWords } from '@/lib/domain/organization-roles';
+import type { OrganizationCapabilities, OrganizationMember } from '@/types/community-advanced';
+import type { OrganizationMembershipRole } from '@/types/community-life';
 
 import {
   TabError,
@@ -128,12 +125,12 @@ export function useMembersTab({
   );
 
   const changeRole = useCallback(
-    (member: OrganizationMember, role: OrganizationRole) => {
+    (member: OrganizationMember, role: OrganizationMembershipRole) => {
       // §24 — the shared confirmation, not a new one-off modal.
       showAlert({
         type: 'warning',
         title: 'Change role?',
-        message: `Change ${member.displayName} from ${member.role} to ${role} in ${organizationName}?`,
+        message: `Change ${member.displayName} from ${organizationRoleWords(member.role)} to ${organizationRoleWords(role)} in ${organizationName}?`,
         buttons: [
           { text: 'Cancel', style: 'cancel' },
           {
@@ -148,7 +145,7 @@ export function useMembersTab({
                     showToast({
                       type: 'success',
                       title: 'Role changed',
-                      message: `${member.displayName} is now ${role}.`,
+                      message: `${member.displayName} is now ${asOrganizationRole(role)}.`,
                     });
                   },
                   onError: () => {
@@ -292,7 +289,7 @@ interface MemberCardProps {
   isExpanded: boolean;
   /** Opens this row's role options, or closes them with null. */
   onExpand: (membershipId: string | null) => void;
-  onChangeRole: (member: OrganizationMember, role: OrganizationRole) => void;
+  onChangeRole: (member: OrganizationMember, role: OrganizationMembershipRole) => void;
   /** A role change is on its way. */
   isAssigning: boolean;
 }
@@ -309,7 +306,7 @@ function MemberCard({
 }: MemberCardProps) {
   const { tokens } = useTheme();
   const { showAlert } = useNotification();
-  const descriptor = describeRole(member.role);
+  const roleWords = organizationRoleWords(member.role);
   const assignable = assignableRoles(capabilities);
 
   const roleVerdict = canChangeRole(member, { capabilities, ownerCount });
@@ -333,7 +330,7 @@ function MemberCard({
         accessibilityState={
           capabilities.canManageMembers ? { expanded: isExpanded } : undefined
         }
-        accessibilityLabel={`${member.displayName}, ${member.role}, ${member.status}`}
+        accessibilityLabel={`${member.displayName}, ${roleWords}, ${member.status}`}
         accessibilityHint={
           capabilities.canManageMembers ? 'Opens role options for this member' : undefined
         }
@@ -362,13 +359,13 @@ function MemberCard({
             ) : null}
           </View>
           <View className="flex-row items-center gap-1 mt-0.5">
-            <Icon name={descriptor.iconName} size="xs" tone="secondary" />
+            <Icon name={describeRole(member.role)?.iconName ?? 'person-outline'} size="xs" tone="secondary" />
             <Text
               style={{ color: tokens.color.text.secondary }}
               className="text-[11px] font-semibold flex-1"
               numberOfLines={1}
             >
-              {member.role} · {member.tierName}
+              {roleWords} · {member.tierName}
               {member.joinedAt ? ` · joined ${readableDate(member.joinedAt)}` : ''}
             </Text>
           </View>
@@ -405,7 +402,7 @@ function MemberCard({
                     onPress={() => onChangeRole(member, entry.role)}
                     disabled={isAssigning}
                     accessibilityRole="button"
-                    accessibilityLabel={`Change ${member.displayName} to ${entry.role}`}
+                    accessibilityLabel={`Change ${member.displayName} to ${organizationRoleWords(entry.role)}`}
                     style={{ opacity: isAssigning ? 0.5 : 1 }}
                   >
                     <Icon name={entry.iconName} size="xs" tone="primary" />
@@ -413,7 +410,7 @@ function MemberCard({
                       style={{ color: tokens.color.text.primary }}
                       className="text-[11px] font-bold"
                     >
-                      {entry.role}
+                      {organizationRoleWords(entry.role)}
                     </Text>
                   </Card>
                 ))}

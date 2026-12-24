@@ -39,6 +39,7 @@ import { useAnnouncements, useOrganizationMembers, useSeriesList } from '@/hooks
 
 import { TabError, TabHeading, TabLoading, TabUnavailable } from './OrganizationTabShared';
 import { dateWords, timeWords } from '@/lib/domain/date-words';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
 
 type ActivityKind = 'post' | 'event' | 'member';
 
@@ -115,7 +116,8 @@ export function TimelineTab({ organizationId, organizationName, onOpenRoute }: T
         kind: 'member',
         icon: 'person-add-outline',
         title: member.displayName,
-        detail: `Joined as ${member.role}`,
+        // The role they have now, which need not be the one they joined with.
+        detail: member.role ? `Joined · ${organizationRoleWords(member.role)}` : 'Joined',
         at: member.joinedAt,
       });
     }

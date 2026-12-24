@@ -350,7 +350,7 @@ export const MOCK_ORG_MEMBERS: Record<string, OrganizationMember[]> = {
       displayName: 'Chidi Nwosu',
       tierName: 'Patron',
       status: 'Active',
-      role: 'Treasurer',
+      role: 'Volunteer',
       joinedAt: isoDaysAhead(-500),
       expiresAt: isoDaysAhead(-135),
       isVerified: true,

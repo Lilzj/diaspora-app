@@ -23,14 +23,16 @@ import { FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { useMyOrganizations } from '@/hooks/community-life';
 import type { MyProgrammeOrganization } from '@/lib/api/community-programme-api';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
+import type { OrganizationMembershipRole } from '@/types/community-life';
 import { Card } from '@/components/Card';
 
 type RoleTab = 'all' | 'owner' | 'manager' | 'moderator' | 'member';
 
 /** The platform's roles, grouped the way the chips filter them. */
-function tabOf(role: string): Exclude<RoleTab, 'all'> {
+function tabOf(role: OrganizationMembershipRole): Exclude<RoleTab, 'all'> {
   if (role === 'Owner') return 'owner';
-  if (role === 'Administrator' || role === 'Organizer' || role === 'Treasurer') return 'manager';
+  if (role === 'Administrator' || role === 'Organizer') return 'manager';
   if (role === 'Moderator') return 'moderator';
   return 'member';
 }
@@ -105,7 +107,9 @@ export const OrganizationSwitcher: React.FC = () => {
                   <Icon name="checkmark-circle" size="xs" tone="primary" accessibilityLabel="Verified" />
                 ) : null}
               </View>
-              <Text className="text-xs font-semibold text-content-muted mt-0.5">Your role: {org.role}</Text>
+              <Text className="text-xs font-semibold text-content-muted mt-0.5">
+                Your role: {organizationRoleWords(org.role)}
+              </Text>
             </View>
           </View>
           {/* Outline: one per organisation, so a primary put an amber fill on every row (OD-2, VI-060). */}

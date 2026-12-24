@@ -1,15 +1,22 @@
 /**
- * Who can make something for an organisation, as the app has it and as the server does — 23 Dec 2026.
+ * The roles in an organisation, and who can make something for one, as the app has them and as the
+ * server does — 23 Dec 2026.
  *
- * Four forms offer the organisations whose flag says that somebody may, each by its own flag. And
- * they tell somebody whose role does not include it whose does. The server sends what the reader's
- * own role includes and nothing of the others, so the app keeps its own copy of that.
+ * The server sends what the reader's own role includes and nothing of the others, so the app keeps
+ * its own copy of that. It goes by it to say what each role includes, to tell somebody whose role
+ * does not include something whose does, and to offer only the roles that somebody may give. It had a
+ * second list until 24 Dec 2026, with a role that the server does not have and without one it has.
  *
- * This reads both from the server's source: what it asks for before it makes each one, and which
- * roles have it. It fails when a route begins to ask for something else, and when a role is given
- * it or loses it. Either way a form would offer what the server refuses, or name the wrong people.
+ * And four forms offer the organisations whose flag says that somebody may, each by its own flag.
+ *
+ * This reads all of it from the server's source. It fails when a role is added, goes or changes
+ * places, when one is given something or loses it, when the rule for changing a role is another, and
+ * when a route begins to ask for something else. In each case the app would offer what the server
+ * refuses, or name the wrong people.
  */
 import { ORGANIZATION_FORMS, type OrganizationForm } from '../domain/organization-forms';
+import { ROLE_CATALOGUE, type CapabilityKey } from '../domain/organization-permissions';
+import { ORGANIZATION_ROLES } from '../domain/organization-roles';
 import { backendSourceRoot } from './support/backend-checkout';
 
 // Required locally with narrow signatures, as the sibling drift checks do.
@@ -20,6 +27,7 @@ const BACKEND_SOURCE_ROOT = backendSourceRoot();
 const describeAgainstBackend = BACKEND_SOURCE_ROOT === null ? describe.skip : describe;
 
 const PROGRAMME = 'Diaspora.Modules.CommunityProgramme';
+const ORGANISATIONS = 'Diaspora.Modules.CommunityLife';
 const source = (...file: string[]) => readFileSync(join(BACKEND_SOURCE_ROOT as string, ...file), 'utf8');
 
 /** What the server asks for before it makes each one, and where. */
@@ -41,7 +49,7 @@ const ASKED: Record<OrganizationForm, { file: string[]; from: string; asks: stri
   },
   // The one that asks for a role: this one, or a higher one.
   canManageEvents: {
-    file: ['Diaspora.Modules.CommunityLife', 'Application', 'Series', 'CreateEventSeriesCommandHandler.cs'],
+    file: [ORGANISATIONS, 'Application', 'Series', 'CreateEventSeriesCommandHandler.cs'],
     from: 'Task<Result<Organization?>> ResolveHostAsync(',
     asks: 'MembershipRole.Organizer',
   },
@@ -57,9 +65,26 @@ function flagsByRole(): [role: string, flags: string[]][] {
   ]);
 }
 
+/** The server's roles, least to most: every rule of its that compares two goes by these numbers. */
+function rolesInOrder(): string[] {
+  const roles = source(ORGANISATIONS, 'Domain', 'Enums', 'MembershipRole.cs');
+
+  return [...roles.matchAll(/^\s+(\w+) = (\d+)\b/gm)]
+    .sort(([, , one], [, , other]) => Number(one) - Number(other))
+    .map(([, role]) => role);
+}
+
+/** The least role that has a flag, by the app's copy. */
+const leastWith = (flag: CapabilityKey) =>
+  ROLE_CATALOGUE.filter(({ capabilities }) => capabilities.includes(flag)).at(-1)?.role;
+
 const forms = Object.keys(ORGANIZATION_FORMS) as OrganizationForm[];
 
-describeAgainstBackend('who can make something for an organisation', () => {
+describeAgainstBackend('the roles in an organisation', () => {
+  it('are the server’s, least to most', () => {
+    expect(ORGANIZATION_ROLES).toEqual(rolesInOrder());
+  });
+
   it('reads what every role has', () => {
     const table = flagsByRole();
 
@@ -75,12 +100,33 @@ describeAgainstBackend('who can make something for an organisation', () => {
     expect(table[5][1]).toEqual([]);
   });
 
-  it.each(forms)('names the roles that have %s, and no other', (form) => {
-    const roles = flagsByRole().filter(([, flags]) => flags.includes(form));
+  it('include what the server gives each of them, and nothing else', () => {
+    const inOneOrder = (role: string, flags: string[]) => [role, [...flags].sort()];
 
-    expect(ORGANIZATION_FORMS[form].roles).toEqual(roles.map(([role]) => role));
+    expect(ROLE_CATALOGUE.map(({ role, capabilities }) => inOneOrder(role, capabilities))).toEqual(
+      flagsByRole().map(([role, flags]) => inOneOrder(role, flags))
+    );
   });
 
+  // The rule itself is written out in `organization-permissions.test.ts`, and the app's held to it.
+  it('are changed by the rule that the app offers them by', () => {
+    const code = source(ORGANISATIONS, 'Application', 'Memberships', 'ChangeMemberRoleCommandHandler.cs');
+
+    // Who may at all: the least role that manages members is the least that it takes.
+    expect(/RequireRoleAsync\(\s*membership\.OrganizationId, MembershipRole\.(\w+),/.exec(code)?.[1]).toBe(
+      leastWith('canManageMembers')
+    );
+    // To no role above their own, and from none.
+    expect(code).toMatch(/return role <= callerMembership\.Role && membership\.Role <= callerMembership\.Role\s*\? Result\.Success\(\)/);
+    // Never to an owner, and never from the last one.
+    expect(code).toMatch(
+      /if \(role == MembershipRole\.Owner && membership\.Role != MembershipRole\.Owner\)\s*\{\s*return [^;]*OwnershipMustBeOffered\)/
+    );
+    expect(code).toMatch(/if \(lastOwner\)\s*\{\s*return [^;]*LastOwner\)/);
+  });
+});
+
+describeAgainstBackend('who can make something for an organisation', () => {
   it.each(forms)('asks by %s for what the server asks for', (form) => {
     const { file, from, asks } = ASKED[form];
     const code = source(...file);
@@ -90,7 +136,7 @@ describeAgainstBackend('who can make something for an organisation', () => {
     expect(/\b(?:OrganizationCapability|MembershipRole)\.\w+/.exec(code.slice(start))?.[0]).toBe(asks);
     if (asks.startsWith('MembershipRole.')) {
       // The least role it takes is the least that has the flag.
-      expect(ORGANIZATION_FORMS[form].roles.map((role) => `MembershipRole.${role}`).pop()).toBe(asks);
+      expect(`MembershipRole.${leastWith(form)}`).toBe(asks);
     }
   });
 });

@@ -112,7 +112,7 @@ import { coordinatesOf } from '../platform/place-coordinates';
 import { toWriteError, type ContactDetailsWire } from './community-life-api';
 import { organizationTypeName, toOrgCategory, toOrganizationTypeKey } from '../domain/community-life-catalogue';
 import type { Money } from '@/types/financial';
-import type { EventCategory, EventLocation } from '@/types/community-life';
+import type { EventCategory, EventLocation, OrganizationMembershipRole } from '@/types/community-life';
 import type {
   AnnouncementScope,
   CreateEventSeriesRequest,
@@ -141,7 +141,6 @@ import type {
   MembershipVisibility,
   OrganizationCapabilities,
   OrganizationMember,
-  OrganizationRole,
   PollAudience,
   PollOptionResult,
   PollResult,
@@ -550,7 +549,8 @@ interface OrganizationMemberWire {
   tierId: string;
   tierName: string;
   status: string;
-  role?: string | null;
+  /** Null, with the next one, for somebody who does not belong to the organisation itself. */
+  role?: OrganizationMembershipRole | null;
   organizationMembershipId?: string | null;
   joinedAt?: string | null;
   expiresAt?: string | null;
@@ -560,7 +560,7 @@ interface OrganizationMemberWire {
 /** `OrganizationCapabilitiesResponse` — :59. */
 interface CapabilitiesWire {
   organizationId: string;
-  role?: string | null;
+  role?: OrganizationMembershipRole | null;
   canManageMembers: boolean;
   canApproveMembers: boolean;
   canManageTiers: boolean;
@@ -578,7 +578,7 @@ interface MyOrganizationWire {
   organizationId: string;
   name: string;
   logoMediaId?: string | null;
-  role: string;
+  role: OrganizationMembershipRole;
   membershipId: string;
   isVerified: boolean;
   capabilities: CapabilitiesWire;
@@ -915,10 +915,6 @@ const REQUIREMENT_KINDS = [
   'Verification', 'Residency', 'Age', 'Invitation', 'Referral', 'Document', 'Other',
 ] as const satisfies readonly MembershipRequirement['kind'][];
 
-const ORG_ROLES = [
-  'Owner', 'Administrator', 'Organizer', 'Treasurer', 'Moderator', 'Member',
-] as const satisfies readonly OrganizationRole[];
-
 const HISTORY_ACTORS = ['Member', 'Organization', 'System'] as const;
 
 const OPPORTUNITY_STATUSES = [
@@ -1110,7 +1106,9 @@ function toMember(wire: OrganizationMemberWire): OrganizationMember {
     avatarUrl: null,
     tierName: wire.tierName,
     status: oneOf(wire.status, MEMBERSHIP_STATUSES, 'NotAMember'),
-    role: oneOf(wire.role, ORG_ROLES, 'Member'),
+    // As the server wrote it, here and below, and never through `oneOf`. What somebody may do comes
+    // from the flags, so a role needs no safe value to fall back to, and "Member" was only untrue.
+    role: wire.role ?? null,
     joinedAt: wire.joinedAt ?? null,
     expiresAt: wire.expiresAt ?? null,
     // The roll does not carry a verification flag. False is the conservative
@@ -1123,7 +1121,7 @@ function toMember(wire: OrganizationMemberWire): OrganizationMember {
 function toCapabilities(wire: CapabilitiesWire): OrganizationCapabilities {
   return {
     organizationId: wire.organizationId,
-    role: wire.role ? oneOf(wire.role, ORG_ROLES, 'Member') : null,
+    role: wire.role ?? null,
     canManageMembers: wire.canManageMembers,
     canApproveMembers: wire.canApproveMembers,
     canManageTiers: wire.canManageTiers,
@@ -1979,7 +1977,7 @@ export async function actOnPoll(pollId: string, action: PollAction): Promise<Com
 export interface MyProgrammeOrganization {
   organizationId: string;
   name: string;
-  role: OrganizationRole;
+  role: OrganizationMembershipRole;
   /** B12's membership row — what the role-change route names. */
   membershipId: string;
   isVerified: boolean;
@@ -1992,7 +1990,7 @@ export async function fetchMyOrganizations(): Promise<MyProgrammeOrganization[]>
   return (wire ?? []).map((row) => ({
     organizationId: row.organizationId,
     name: row.name,
-    role: oneOf(row.role, ORG_ROLES, 'Member'),
+    role: row.role,
     membershipId: row.membershipId,
     isVerified: row.isVerified,
     capabilities: toCapabilities(row.capabilities),
@@ -2044,14 +2042,13 @@ export async function fetchOrganizationDashboard(
  * — OrganizationEndpoints.cs:318.
  *
  * The route is B18's because it owns the prefix; the write is B12's, dispatched
- * as B12's own command. Answers the caller's capability set for the
- * organization, so a screen re-renders from the server's answer rather than
- * from what it just asked for.
+ * as B12's own command. Answers what the role that was given may do, and not
+ * what the caller may.
  */
 export async function assignOrganizationRole(
   organizationId: string,
   userId: string,
-  role: OrganizationRole
+  role: OrganizationMembershipRole
 ): Promise<OrganizationCapabilities> {
   const wire = await write<CapabilitiesWire>(
     'post',

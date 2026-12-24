@@ -19,9 +19,9 @@ import type {
   OrganizationAnalytics,
   OrganizationCapabilities,
   OrganizationDashboard,
-  OrganizationRole,
 } from '@/types/community-advanced';
 import { backed } from '@/types/community-advanced';
+import type { OrganizationMembershipRole } from '@/types/community-life';
 import {
   ANALYTICS_STALE_MS,
   DISCOVERY_STALE_MS,
@@ -365,9 +365,9 @@ export function useAssignOrganizationRole(organizationId: string | undefined) {
 
   return useMutation({
     ...mutationOptions,
-    // `OrganizationRole` rather than `string`: B12 refuses an unknown role name
-    // and there is no reason for the screen to be able to compose one.
-    mutationFn: ({ userId, role }: { userId: string; role: OrganizationRole }) =>
+    // `OrganizationMembershipRole` rather than `string`: B12 refuses an unknown role
+    // name and there is no reason for the screen to be able to compose one.
+    mutationFn: ({ userId, role }: { userId: string; role: OrganizationMembershipRole }) =>
       b18.assignOrganizationRole(organizationId as string, userId, role),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.membershipAll() });
