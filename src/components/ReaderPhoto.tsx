@@ -57,6 +57,7 @@ export function ReaderPhoto({ uri: address, mediaId, style, showLabel = true, te
         contentFit="cover"
         transition={{ duration: 150, skipOnCacheHit: 'all' }}
         accessibilityLabel="Photo"
+        accessibilityIgnoresInvertColors
         onError={() => setUnloadable((addresses) => (addresses.includes(uri) ? addresses : [...addresses, uri]))}
         testID={testID}
       />
@@ -102,7 +103,9 @@ export function ReaderPhoto({ uri: address, mediaId, style, showLabel = true, te
     >
       <Icon name="image-outline" size="sm" tone="faint" />
       {showLabel && (
-        <Text className="text-[11px] font-bold uppercase tracking-wider text-content-muted mt-1">{label}</Text>
+        <Text className="text-[11px] font-bold uppercase tracking-wider text-content-muted mt-1 text-center">
+          {label}
+        </Text>
       )}
     </View>
   );

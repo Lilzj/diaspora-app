@@ -28,6 +28,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { PagePhoto } from '@/components/PagePhoto';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { CurrencyNote } from '@/components/CurrencyNote';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
@@ -36,7 +37,6 @@ import { coordinatesOf, ownPinOrTown } from '@/lib/platform/place-coordinates';
 import { useProvider, useServiceCategories } from '@/hooks/providers';
 import { toLocalFile } from '@/hooks/media';
 import { uploadDirect } from '@/lib/api/media-api';
-import { photoUriOf } from '@/lib/platform/media-url';
 import { backOr } from '@/lib/platform/navigation';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 import { useNotification } from '@/providers/notification-provider';
@@ -432,10 +432,11 @@ export default function EditProviderScreen() {
         <View className="flex-row flex-wrap">
           {photos.map((media) => (
             <View key={media.mediaId} className="mr-3 mb-3">
-              <Image
-                source={{ uri: photoUriOf(media) ?? undefined }}
+              <PagePhoto
+                photo={media.mediaId}
+                variant="small"
                 style={{ width: 96, height: 72, borderRadius: 12 }}
-                contentFit="cover"
+                showLabel={false}
               />
               <TouchableOpacity
                 onPress={() => setRemovedPhotoIds((ids) => [...ids, media.mediaId])}

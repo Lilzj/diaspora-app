@@ -30,9 +30,9 @@
 // ── Three contract facts the layout had to change for ───────────────────────
 //
 //   1. **Media is a reference, not a URL.** `ProviderMediaResponse` carries a
-//      `mediaId`; the bytes come from the Media module. `<ProviderImage>` below
-//      resolves one, and renders a neutral placeholder rather than a stock
-//      photograph when it cannot.
+//      `mediaId`; the bytes come from the Media module, and `<PagePhoto>` draws
+//      one. A business without a photograph gets a neutral block: it should look
+//      like one without a photograph, not like somebody else's shop.
 //   2. **Contact is a list, not a field.** There is no `contact.phone`. There is
 //      a `contactMethods` array whose `kind` is a `ContactMethodKind` name, so
 //      "Call" is enabled only when a `Phone` method is genuinely present.
@@ -48,11 +48,11 @@ import { View, Text, TouchableOpacity, Linking, Share, Animated, ActivityIndicat
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
 import { RatingDisplay } from '@/components/RatingDisplay';
 import { ReviewCard } from '@/components/ReviewCard';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { StatusPill } from '@/components/StatusPill';
 import { ReportModal } from '@/components/ReportModal';
@@ -60,9 +60,8 @@ import { ProviderNotificationModal } from '@/components/ProviderNotificationModa
 import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { useNotification } from '@/providers/notification-provider';
 import { PromoteEntry } from '@/components/monetization';
-import { useMediaAsset } from '@/hooks/media';
 import { useProvider, useProviderReviews } from '@/hooks/providers';
-import { providerHoursWords, setProviderBookmark, type Provider, type ProviderMedia } from '@/lib/api/providers-api';
+import { providerHoursWords, setProviderBookmark, type Provider } from '@/lib/api/providers-api';
 import { trackContentViewed } from '@/lib/analytics/content-events';
 import { backOr } from '@/lib/platform/navigation';
 import { photoUriOf } from '@/lib/platform/media-url';
@@ -71,50 +70,6 @@ import { archiveProvider } from '@/lib/api/provider-registration-api';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
 import { dateWords } from '@/lib/domain/date-words';
-
-/**
- * One image, resolved from a Media reference.
- *
- * A component rather than a helper because each instance owns a `useMediaAsset`
- * query, and hooks cannot be called in a loop. When the reference dangles it
- * renders a neutral block: a provider with no photograph should look like a
- * provider with no photograph, not like somebody else's shop.
- */
-function ProviderImage({
-  media,
-  width,
-  height,
-  radius = 0,
-  style,
-}: {
-  media: ProviderMedia | null | undefined;
-  width: number | `${number}%`;
-  height: number;
-  radius?: number;
-  style?: object;
-}) {
-  const { url } = useMediaAsset(media?.mediaId);
-
-  if (!url) {
-    return (
-      <View
-        className="bg-surface-muted items-center justify-center"
-        style={{ width, height, borderRadius: radius, ...style }}
-      >
-        <Icon name="business-outline" size="lg" tone="faint" />
-      </View>
-    );
-  }
-
-  return (
-    <Image
-      source={{ uri: url }}
-      style={{ width, height, borderRadius: radius, ...style }}
-      contentFit="cover"
-      transition={200}
-    />
-  );
-}
 
 /** The primary phone number, or null. Never a fabricated one. */
 function phoneFor(provider: Provider): string | null {
@@ -309,7 +264,13 @@ export default function ProviderDetailScreen() {
         contentContainerStyle={{ paddingBottom: isBottomNavVisible ? 160 : 100 }}
       >
         {/* Cover. It runs up under the status bar; the header floats over it. */}
-        <ProviderImage media={provider.coverMedia} width="100%" height={300} />
+        {provider.coverMedia ? (
+          <PagePhoto photo={provider.coverMedia.mediaId} style={{ width: '100%', height: 300 }} />
+        ) : (
+          <View className="w-full h-[300px] bg-surface-muted items-center justify-center">
+            <Icon name="business-outline" size="lg" tone="faint" />
+          </View>
+        )}
 
         <Gutter className="bg-surface-card rounded-t-2xl -mt-6 pt-6">
           {/* Title & verification. `verification.isVerified` is the server's own
@@ -414,13 +375,10 @@ export default function ProviderDetailScreen() {
               <Text className="text-lg font-semibold text-content-primary mb-3">Photos</Text>
               <BleedScrollView>
                 {provider.gallery.map((media) => (
-                  <ProviderImage
+                  <PagePhoto
                     key={media.mediaId}
-                    media={media}
-                    width={140}
-                    height={140}
-                    radius={12}
-                    style={{ marginRight: 8 }}
+                    photo={media.mediaId}
+                    style={{ width: 140, height: 140, borderRadius: 12, marginRight: 8 }}
                   />
                 ))}
               </BleedScrollView>

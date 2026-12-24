@@ -24,9 +24,9 @@
 
 import React from 'react';
 import { Pressable, Text, View, type ViewStyle } from 'react-native';
-import { Image } from 'expo-image';
 import { useSchemeColours, useTheme } from '@/design-system';
 import { ListEmpty, type ListMessage } from '@/components/ListState';
+import { ReaderPhoto } from '@/components/ReaderPhoto';
 import { useMediaAsset } from '@/hooks/media';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
@@ -54,11 +54,17 @@ import { Gutter } from '@/components/layout/gutter';
  * campaign on the platform showed a blank rectangle where its picture belongs,
  * whatever had been uploaded. Nothing failed; the URI was simply always "".
  *
- * `useMediaAsset` is the resolver, and it already existed — `GuideBody` uses it.
- *
  * **A campaign with no image gets a placeholder, not a void.** Absent and
  * loading read differently, because "this has no picture" and "the picture is
- * on its way" are different things to a member looking at a fundraiser.
+ * on its way" are different things to a member looking at a fundraiser. So does
+ * a picture that did not load, or could not be asked for: that was "This
+ * campaign has no image" too, about campaigns that had one (24 Dec 2026).
+ *
+ * **It is found through its record, not at its open address.** Reading a
+ * campaign needs an account, so that address refuses everybody. A link signed at
+ * every draw would open it, but it is a new address each time, and a list would
+ * fetch its pictures again whenever a row came back. The record is asked for
+ * once and brings a link with it (`useMediaAsset`).
  */
 export function CommunityCover({
   reference,
@@ -72,18 +78,16 @@ export function CommunityCover({
   label?: string;
 }) {
   const { tokens } = useTheme();
-  const { url, isLoading } = useMediaAsset(reference);
+  const { url, isLoading, isGone } = useMediaAsset(reference);
   const radius = rounded ? 12 : 0;
 
-  if (url) {
+  if (reference && !isLoading) {
     return (
-      <Image
-        source={{ uri: url }}
-        // Blank, rather than the last row's cover, while a recycled row loads this one.
-        recyclingKey={url}
+      <ReaderPhoto
+        uri={url}
+        // There is no link to ask for either, once the server has no such picture.
+        mediaId={isGone ? null : reference}
         style={{ width: '100%', height, borderRadius: radius }}
-        contentFit="cover"
-        accessibilityIgnoresInvertColors
       />
     );
   }

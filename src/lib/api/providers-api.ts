@@ -44,9 +44,9 @@
 //      substituting anything.
 //
 //   2. **Media is a reference, never a URL.** `ProviderMediaResponse` carries a
-//      `mediaId`; the bytes come from the Media module. The screen resolves the
-//      cover through `useMediaAsset`, and renders no image at all rather than a
-//      stock photograph of somebody else's shop.
+//      `mediaId`; the bytes come from the Media module. The screen draws each
+//      one with `PagePhoto`, and renders no image at all rather than a stock
+//      photograph of somebody else's shop.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';

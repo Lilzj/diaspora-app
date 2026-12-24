@@ -61,9 +61,9 @@ const METRICS: Metrics = {
  * A query client, because a card resolves its own cover image.
  *
  * `CommunityCover` reads the campaign's B5 media reference through
- * `useMediaAsset` — the same way `GuideBody` resolves a guide's images. A card
- * is otherwise presentational, and this is the one thing it fetches; the
- * alternative was every screen resolving N references before rendering a list.
+ * `useMediaAsset`. A card is otherwise presentational, and this is the one thing
+ * it fetches; the alternative was every screen resolving N references before
+ * rendering a list.
  *
  * Retries off, so an unresolvable reference in a fixture fails fast instead of
  * holding the test open.

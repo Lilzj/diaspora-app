@@ -16,7 +16,8 @@
 // So a renderer that printed `content` for every kind would print a caption
 // where a picture belongs and nothing at all for a table. Each kind is handled,
 // and the two the client cannot yet render — `Table` and `Links` with a payload
-// this client did not write — say so rather than rendering an empty box.
+// this client did not write — say so rather than rendering an empty box. So do
+// `Video` and `Attachment`, which were handed to the image tag.
 //
 // ── Why `metadata` is not parsed ────────────────────────────────────────────
 //
@@ -29,10 +30,9 @@
 
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Image } from 'expo-image';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { useMediaAsset } from '@/hooks/media';
+import { PagePhoto } from '@/components/PagePhoto';
 import type { GuideBlockResponse, GuideSectionResponse } from '@/types/guides';
 import { Card } from '@/components/Card';
 
@@ -118,11 +118,31 @@ function GuideBlock({
         />
       );
 
+    // `content` is the **caption** on a media kind, not the body.
     case 'Image':
+      return (
+        <Captioned caption={block.content}>
+          {block.mediaId ? (
+            <PagePhoto photo={block.mediaId} style={{ width: '100%', height: 200, borderRadius: 12 }} />
+          ) : (
+            <NothingToDraw icon="image-outline" words="No image attached" />
+          )}
+        </Captioned>
+      );
+
     case 'Video':
+      return (
+        <Captioned caption={block.content}>
+          <NothingToDraw icon="videocam-outline" words="This video cannot be played in the app" />
+        </Captioned>
+      );
+
     case 'Attachment':
-      // `content` is the **caption** on a media kind, not the body.
-      return <GuideMediaBlock block={block} />;
+      return (
+        <Captioned caption={block.content}>
+          <NothingToDraw icon="document-outline" words="This file cannot be opened in the app" />
+        </Captioned>
+      );
 
     case 'Table':
     case 'Links':
@@ -192,51 +212,26 @@ function Callout({
   );
 }
 
-/**
- * A media block, resolved through Media.
- *
- * `mediaId` is a reference and nothing else — there is no URL on this contract.
- * A block whose asset cannot be resolved renders its caption and says the image
- * is unavailable, which is true; the previous screen had no media blocks at all
- * and the fixture cards used Unsplash URLs that belonged to nobody.
- */
-function GuideMediaBlock({ block }: { block: GuideBlockResponse }) {
-  const { url, isLoading } = useMediaAsset(block.mediaId);
-
+/** A media block: what it shows, and the author's words about it below. */
+function Captioned({ caption, children }: { caption: string | null; children: React.ReactNode }) {
   return (
     <View className="my-3">
-      {url ? (
-        <Image
-          source={{ uri: url }}
-          style={{ width: '100%', height: 200, borderRadius: 12 }}
-          contentFit="cover"
-          transition={200}
-          accessibilityLabel={block.content ?? 'Guide image'}
-        />
-      ) : (
-        <Card
-          variant="inset"
-          padding="none"
-          className="w-full h-[120px] items-center justify-center"
-        >
-          {/* Labelled unless the caption below says it: while loading, and for a
-              reference that did not resolve, the icon is all there is. */}
-          <Icon
-            name={isLoading ? 'hourglass-outline' : 'image-outline'}
-            size="md"
-            tone="primary"
-            accessibilityLabel={isLoading ? 'Loading image' : block.mediaId ? 'Image unavailable' : undefined}
-          />
-          {!isLoading && !block.mediaId ? (
-            <Text className="text-[11px] text-content-muted mt-1 font-semibold">
-              No image attached
-            </Text>
-          ) : null}
-        </Card>
-      )}
-      {block.content ? (
-        <Text className="text-[11px] text-content-muted mt-1.5 italic">{block.content}</Text>
-      ) : null}
+      {children}
+      {caption ? <Text className="text-[11px] text-content-muted mt-1.5 italic">{caption}</Text> : null}
     </View>
+  );
+}
+
+/**
+ * The place of a media block that holds no picture, and why. The icon is faint,
+ * as in `ReaderPhoto`: its colour follows the phone's scheme, and a primary one
+ * could not be seen in a reading theme that is not the phone's.
+ */
+function NothingToDraw({ icon, words }: { icon: IconName; words: string }) {
+  return (
+    <Card variant="inset" padding="none" className="w-full h-[120px] items-center justify-center">
+      <Icon name={icon} size="md" tone="faint" />
+      <Text className="text-[11px] text-content-muted mt-1 font-semibold">{words}</Text>
+    </Card>
   );
 }

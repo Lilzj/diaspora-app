@@ -17,10 +17,10 @@ import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollEndScrollView } from '@/components/ScrollEndNavigationMenu';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Image } from 'expo-image';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
+import { ReaderPhoto } from '@/components/ReaderPhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { useEmbassy } from '@/hooks/country-intelligence';
@@ -101,13 +101,10 @@ export default function EmbassyDetailScreen() {
       <ScreenHeader title={embassy.name} showBack />
 
       <ScrollEndScrollView className="flex-1" contentContainerStyle={{ paddingBottom: bottomInset }}>
-        {photo.url ? (
-          <Image
-            source={{ uri: photo.url }}
-            style={{ width: '100%', height: 180 }}
-            contentFit="cover"
-            transition={200}
-          />
+        {/* Nothing until it is known whether there is a picture, and nothing where there is none for this
+            reader: a panel in its place would only push the emergency line down. */}
+        {embassy.mediaId && !photo.isLoading && !photo.isGone ? (
+          <ReaderPhoto uri={photo.url} mediaId={embassy.mediaId} style={{ width: '100%', height: 180 }} />
         ) : null}
 
         <Gutter className="py-6">
