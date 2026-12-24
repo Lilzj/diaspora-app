@@ -35,8 +35,7 @@
 // client to add.
 //
 // **4. `AppealRequest.status` was three values.** The server has six
-// (`AppealStatus`), and the appeals screen already draws a tracker over states
-// it had no data for.
+// (`AppealStatus`).
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -299,8 +298,7 @@ export type AppealType = 'Verification' | 'Content' | 'Suspension' | 'Publishing
 /**
  * Where an appeal sits. `AppealStatus` in `TrustEnums.cs:317`.
  *
- * Six states. This file previously declared three, while `profile/appeals.tsx`
- * drew a six-stage tracker over states the type said could not occur.
+ * Six states, and not a sequence: the last three end it, each in its own way.
  */
 export type AppealStatus =
   | 'Pending'

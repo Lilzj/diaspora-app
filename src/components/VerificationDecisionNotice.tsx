@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { isAwaitingDecision } from '@/lib/domain/access-state';
+import { confinesToGateway, isAwaitingDecision } from '@/lib/domain/access-state';
 import { getRealtimeClient } from '@/lib/transport/realtime';
 import { useAuthStore } from '@/store/auth';
 import { useNotification } from '@/providers/notification-provider';
@@ -21,6 +21,10 @@ const ACCESS_CHANGED = 'access.changed';
  * the server's own notice of a refusal, which opens the Trust Centre. No polling:
  * the first version asked every ten seconds, which is a token refresh every ten
  * seconds for every waiting member.
+ *
+ * It listens in every state since 24 Dec 2026, not only while a member waits. An
+ * appeal that is upheld opens the app to somebody who was refused or suspended,
+ * and they read so in an app that stayed shut for up to a quarter of an hour.
  *
  * Renders nothing. Mounted inside the notification provider, like
  * `StartupLocationPrompt`, because it shows the app's own alert.
@@ -59,24 +63,28 @@ export function VerificationDecisionNotice() {
     }
   }, [accountState, firstName, showAlert]);
 
-  // While a decision is awaited, listen on the member's socket for it. The
-  // frame carries no state: it only says "your access changed", and the app
-  // asks the server what it now is. A reconnect re-asks, in case the decision
-  // landed while the socket was down; returning to the app re-asks too
-  // (`_layout.tsx`), and so does opening the approval push.
+  // The frame carries no state: it only says "your access changed", and the app
+  // asks the server what it now is.
   const userId = useAuthStore((state) => state.user?.userId ?? null);
   useEffect(() => {
-    if (!isAuthenticated || !userId || !isAwaitingDecision(accountState as never)) return undefined;
+    if (!isAuthenticated || !userId) return undefined;
 
     const client = getRealtimeClient(userId);
-    const sync = () => void useAuthStore.getState().syncAccess();
 
     const offChange = client.onResourceChanged((change) => {
-      if (change.resourceType === ACCESS_RESOURCE && change.changeKind === ACCESS_CHANGED) sync();
+      if (change.resourceType === ACCESS_RESOURCE && change.changeKind === ACCESS_CHANGED) {
+        void useAuthStore.getState().syncAccess({ changed: true });
+      }
     });
+
+    // A reconnect re-asks, in case the decision landed while the socket was
+    // down; returning to the app re-asks too (`_layout.tsx`). Only for a member
+    // who is held until somebody decides: asking rotates the token pair, which
+    // is not worth doing for everybody each time a phone finds its signal.
     let wasConnected = client.getConnectionState() === 'connected';
     const offState = client.onConnectionStateChange((state) => {
-      if (state === 'connected' && !wasConnected) sync();
+      const { user, syncAccess } = useAuthStore.getState();
+      if (state === 'connected' && !wasConnected && confinesToGateway(user?.accountState)) void syncAccess();
       wasConnected = state === 'connected';
     });
 
@@ -90,7 +98,7 @@ export function VerificationDecisionNotice() {
       offChange();
       offState();
     };
-  }, [isAuthenticated, userId, accountState]);
+  }, [isAuthenticated, userId]);
 
   return null;
 }

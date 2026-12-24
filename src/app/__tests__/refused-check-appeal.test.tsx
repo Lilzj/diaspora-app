@@ -433,4 +433,10 @@ describe('the photos of an appeal', () => {
 
     expect(screen.queryAllByText('Add your documents again')).toHaveLength(areGone ? 1 : 0);
   });
+
+  it('are kept for as long as the identity form says', async () => {
+    await open('/verification/identity', []);
+
+    expect(await screen.findByText(/Your files are deleted 30 days after the review finishes/)).toBeTruthy();
+  });
 });

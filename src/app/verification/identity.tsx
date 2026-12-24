@@ -38,6 +38,7 @@ import { useAuthStore } from '@/store/auth';
 import { useMyVerifications, useSubmitVerification } from '@/hooks/trust';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
 import {
+  CHECK_DOCUMENTS_KEPT_DAYS,
   isVerificationGranted,
   isVerificationInFlight,
   mediaDocumentReference,
@@ -217,7 +218,7 @@ export default function IdentityVerificationScreen() {
                   • Your government document details are never shown to other members.
                 </Text>
                 <Text className="text-xs text-content-muted leading-relaxed">
-                  • System-level deletion of files after verification finishes.
+                  • Your files are deleted {CHECK_DOCUMENTS_KEPT_DAYS} days after the review finishes.
                 </Text>
               </View>
             </Card>

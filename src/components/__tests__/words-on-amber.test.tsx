@@ -177,8 +177,6 @@ describe('the colours', () => {
   it.each(['light', 'dark'] as const)('make near-black readable on amber in the %s scheme', (scheme) => {
     const onPrimary = schemeColours[scheme]['on-primary'];
     expect(contrast(onPrimary, AMBER)).toBeGreaterThanOrEqual(4.5);
-    // The appeals timeline's finished steps are light amber.
-    expect(contrast(onPrimary, palettes.primary[300])).toBeGreaterThanOrEqual(4.5);
 
     const ink = ownBubbleInk(onPrimary);
     // The bubble's quieter words, and its marks, which need 3:1.
@@ -227,13 +225,13 @@ describe('white on an amber fill', () => {
   it('reads the app’s amber fills', () => {
     // A reader that found no fills would pass the next check.
     expect(FILES.length).toBeGreaterThan(500);
-    // 17 on 14 Dec: progress bars and dots, the steps here, the bubble, the pay button.
+    // 21 on 24 Dec: progress bars and dots, Promote's steps, the bubble, the pay button.
     expect(READ.reduce((sum, file) => sum + file.fills, 0)).toBeGreaterThanOrEqual(15);
     const files = READ.filter((file) => file.fills > 0).map((file) => file.file);
     expect(files).toEqual(
       expect.arrayContaining([
         'components/conversation/MessageBubble.tsx',
-        'app/profile/appeals.tsx',
+        'app/community-life/event/[id].tsx',
         'app/monetization/promote.tsx',
         'components/financial/PaymentReview.tsx',
       ])

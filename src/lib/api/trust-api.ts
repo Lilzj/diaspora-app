@@ -160,7 +160,7 @@ export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
 /**
  * How long the server keeps the documents of a check after the answer (its `trust.evidence` setting). An appeal can come
- * later than that, and then has to bring them again. The country form promises members this number.
+ * later than that, and then has to bring them again. The country and the identity form promise members this number.
  */
 export const CHECK_DOCUMENTS_KEPT_DAYS = 30;
 
@@ -986,34 +986,6 @@ export function featureRequirementFor(
   featureId: TrustCapabilityKey
 ): WireFeatureRequirement | null {
   return requirements?.find((item) => item.featureId === featureId) ?? null;
-}
-
-/**
- * An appeal's position on the six-stage tracker `profile/appeals.tsx` draws.
- *
- * The tracker's stages are `Pending → Approved → Rejected → Escalated →
- * Appealed → Resolved`, which is not a sequence and never was — three of them
- * are terminal outcomes, not steps. Mapping the six real `AppealStatus` values
- * onto it here rather than in the screen keeps the fiction in one place, and
- * `Withdrawn` — which the tracker has no stage for — reads as resolved.
- */
-export function appealTrackerIndex(status: AppealStatus): number {
-  switch (status) {
-    case 'Pending':
-      return 0;
-    case 'UnderReview':
-      return 0;
-    case 'Approved':
-      return 1;
-    case 'Rejected':
-      return 2;
-    case 'Escalated':
-      return 3;
-    case 'Withdrawn':
-      return 5;
-    default:
-      return 0;
-  }
 }
 
 /** Whether an appeal has finished, whichever way it went. */

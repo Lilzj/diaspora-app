@@ -23,7 +23,6 @@ import { resetTrustMocks, setTrustMockStaff, setupTrustMocks } from '@/mocks/han
 import {
   APPEAL_REASON_MIN_LENGTH,
   MEDIA_REFERENCE_PREFIX,
-  appealTrackerIndex,
   clampPageSize,
   evaluateEligibility,
   fetchAppeal,
@@ -788,16 +787,6 @@ describe('the six routes the previous handler invented are gone', () => {
 // ── Trap 15 ──────────────────────────────────────────────────────────────────
 
 describe('reading what came back', () => {
-  it('maps the six appeal statuses onto a tracker that is not a sequence', () => {
-    expect(appealTrackerIndex('Pending')).toBe(0);
-    expect(appealTrackerIndex('UnderReview')).toBe(0);
-    expect(appealTrackerIndex('Approved')).toBe(1);
-    expect(appealTrackerIndex('Rejected')).toBe(2);
-    expect(appealTrackerIndex('Escalated')).toBe(3);
-    // The tracker has no stage for a withdrawal, so it reads as resolved.
-    expect(appealTrackerIndex('Withdrawn')).toBe(5);
-  });
-
   it('picks the newest verification of a type, not the first', () => {
     const older = { type: 'Diaspora', submittedAt: '2026-01-01T00:00:00Z', verificationId: 'a' };
     const newer = { type: 'Diaspora', submittedAt: '2026-06-01T00:00:00Z', verificationId: 'b' };
