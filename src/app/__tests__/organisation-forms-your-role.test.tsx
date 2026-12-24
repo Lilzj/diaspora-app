@@ -7,8 +7,9 @@
  * member. A series opened for an organisation sent its id whether or not they may act for it, while
  * no chip was chosen.
  *
- * Another refusal came once the form was filled in, until 24 Dec 2026: of an account that is not
- * verified. And somebody who had just registered an organisation was still told that they need one.
+ * Two more refusals came once the form was filled in, until 24 Dec 2026: of an account that is not
+ * verified, and of an organisation that cannot have an event yet. And somebody who had just
+ * registered an organisation was still told that they need one.
  *
  * The real screens and hooks, on the real API client. Only the network is stubbed.
  */
@@ -41,6 +42,7 @@ jest.mock('expo-router', () => ({
 
 /* eslint-disable import/first */
 import CreateCampaignScreen from '../community-life/campaign/create';
+import OrgProfileScreen from '../community-life/org/[id]';
 import CreateOrgScreen from '../community-life/org/create';
 import CreatePollScreen from '../community-life/poll/create';
 import PollListScreen from '../community-life/poll/index';
@@ -154,7 +156,7 @@ const FOR_ANYBODY: Form[] = [
 ];
 
 const ALL = [...FOR_ORGANISATIONS, ...FOR_ANYBODY];
-const [, SERIES] = FOR_ANYBODY;
+const [CAMPAIGN, SERIES] = FOR_ANYBODY;
 
 const NEEDS_ONE = 'You need an organisation';
 const REGISTER = 'Register an organisation';
@@ -162,6 +164,7 @@ const RESTRICTED = /^Your account is restricted/;
 const CHOOSE_AGAIN = /for the organisation that was chosen\. Choose again\.$/;
 const NEEDED = 'This one is needed.';
 const VERIFY = 'Start verification';
+const OPEN_ITS_PAGE = 'Open its page';
 
 let mock: MockAdapter;
 let consoleError: jest.SpyInstance;
@@ -561,6 +564,147 @@ describe('a series opened for an organisation, from its Events tab', () => {
     press(save);
     await waitFor(() => expect(sent(SERIES)).toHaveLength(1));
     expect(sent(SERIES)[0].organizationId).toBe(idOf('Organizer'));
+  });
+});
+
+describe('a series for an organisation that cannot have events yet', () => {
+  const { Screen, chips, save } = SERIES;
+  /** The organisation somebody has this role in, and what the server says stops an event for it. */
+  const stopped = (role: OrganizationMembershipRole, by: string) =>
+    belonging(idOf(role), `${role} here`, role, by);
+
+  it.each([
+    {
+      role: 'Owner',
+      by: 'Draft',
+      title: 'Owner here is still a draft',
+      message: 'Publish it before you host an event for it.',
+    },
+    {
+      role: 'Organizer',
+      by: 'Draft',
+      title: 'Organizer here is still a draft',
+      message: 'Its owner or an administrator has to publish it before you can host an event for it.',
+    },
+    {
+      role: 'Owner',
+      by: 'Submitted',
+      title: 'Owner here is waiting for review',
+      message: 'You can host an event for it once it is published.',
+    },
+    {
+      role: 'Organizer',
+      by: 'Suspended',
+      title: 'Organizer here is suspended',
+      message: 'You cannot host an event for it for now.',
+    },
+    {
+      role: 'Administrator',
+      by: 'Archived',
+      title: 'Administrator here is archived',
+      message: 'You cannot host an event for it.',
+    },
+    // A reason that a later server gives, and this app has no words for.
+    {
+      role: 'Owner',
+      by: 'Dissolved',
+      title: 'Owner here cannot have events now',
+      message: 'You cannot host an event for it for now.',
+    },
+  ] as const)('does not offer it, and says why: $by, to its $role', async ({ role, by, title, message }) => {
+    lists(stopped(role, by));
+    await settled(open(Screen));
+
+    expect(chipsIn(chips)).toEqual(['Me']);
+    expect(chosenIn(chips)).toEqual(['Me']);
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByText(/Your role does not/)).toBeNull();
+  });
+
+  it('leads whoever can publish a draft to its page, and nobody else', async () => {
+    lists(stopped('Administrator', 'Draft'), stopped('Organizer', 'Draft'), stopped('Owner', 'Suspended'));
+    await settled(open(Screen));
+
+    expect(screen.getAllByRole('button', { name: OPEN_ITS_PAGE })).toHaveLength(1);
+    press(OPEN_ITS_PAGE);
+    expect(router.push).toHaveBeenCalledWith(`/community-life/org/${idOf('Administrator')}`);
+  });
+
+  it('offers the ones that can beside it', async () => {
+    lists(stopped('Owner', 'Draft'), here('Administrator'));
+    await settled(open(Screen));
+
+    expect(chipsIn(chips)).toEqual(['Me', 'Administrator here']);
+    expect(screen.getByText('Owner here is still a draft')).toBeTruthy();
+  });
+
+  it('is not sent for the draft it was opened for, nor for them unasked', async () => {
+    mockParams = { organizationId: idOf('Owner') };
+    lists(stopped('Owner', 'Draft'), here('Organizer'));
+    const queries = open(Screen);
+    await settled(queries);
+
+    expect(chosenIn(chips)).toEqual([]);
+    expect(screen.getByText(CHOOSE_AGAIN)).toBeTruthy();
+    expect(screen.getByText('Owner here is still a draft')).toBeTruthy();
+    SERIES.fill();
+    press(save);
+    isNotSent(queries);
+  });
+
+  it('is for that organisation as soon as it is published', async () => {
+    const id = idOf('Owner');
+    const page = `/community-life/organizations/${id}`;
+    const organisation = {
+      organizationId: id,
+      slug: 'owner-here',
+      name: 'Owner here',
+      summary: 'Everybody from home',
+      organizationTypeKey: 'cultural',
+      membershipPolicy: 'Open',
+      viewerMembershipRole: 'Owner',
+      viewerMembershipStatus: 'Active',
+    };
+    mockParams = { id, organizationId: id };
+    lists(stopped('Owner', 'Draft'));
+    mock.onGet(page).reply(200, { data: { ...organisation, status: 'Draft', visibility: 'Private' } });
+    mock.onPost(`${page}/publish`).reply(() => {
+      lists(here('Owner'));
+      return [200, { data: { ...organisation, status: 'Published', visibility: 'Public' } }];
+    });
+    mock.onAny().reply(404, {});
+    // The form stays open under the page that publishes it.
+    open(() => (
+      <>
+        <Screen />
+        <OrgProfileScreen />
+      </>
+    ));
+    expect(await screen.findByText('Owner here is still a draft')).toBeTruthy();
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Publish this organisation' }));
+    fireEvent.press(await screen.findByRole('button', { name: 'Make it public' }));
+
+    await waitFor(() => expect(chosenIn(chips)).toEqual(['Owner here']));
+    expect(screen.queryByText('Owner here is still a draft')).toBeNull();
+  });
+
+  it('offers it as before where the server does not say', async () => {
+    const { eventsBlockedBy, ...older } = stopped('Owner', 'Draft');
+    mock.onGet(MY_ORGANISATIONS).reply(200, { data: [older] });
+    await settled(open(Screen));
+
+    expect(eventsBlockedBy).toBe('Draft');
+    expect(chipsIn(chips)).toEqual(['Me', 'Owner here']);
+  });
+
+  it.each([...FOR_ORGANISATIONS, CAMPAIGN])('stops nothing else: $form is still offered for a draft', async (form) => {
+    lists(stopped('Owner', 'Draft'));
+    await settled(open(form.Screen));
+
+    expect(chipsIn(form.chips)).toContain('Owner here');
+    expect(screen.queryByText('Owner here is still a draft')).toBeNull();
   });
 });
 

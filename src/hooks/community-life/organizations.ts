@@ -67,7 +67,8 @@ export function useCreateOrganization() {
  *
  * Invalidates the organisation itself and the directory lists: a published
  * organisation is a new arrival everywhere it was previously absent, which is
- * the whole point of publishing it.
+ * the whole point of publishing it. And the list of somebody's own, which says
+ * whether each can have events.
  */
 export function usePublishOrganization() {
   const queryClient = useQueryClient();
@@ -81,6 +82,7 @@ export function usePublishOrganization() {
         queryKey: communityLifeKeys.organization(organization.organizationId),
       });
       void queryClient.invalidateQueries({ queryKey: communityLifeKeys.organizationsAll() });
+      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.myOrganizations() });
     },
   });
 }
@@ -163,6 +165,8 @@ export type OrganizationStanding =
   | 'none'
   /** They belong to one or more, and their role includes it in none of them. */
   | 'notIncluded'
+  /** Their role includes it, and the organisation itself cannot have one now. `stopped` has them. */
+  | 'stopped'
   /** There is at least one, once their account is verified. `refusal` says what that takes. */
   | 'unverified'
   /** There is at least one. */
@@ -194,23 +198,30 @@ export function useOrganizationsToCreateFor(form: OrganizationForm) {
   const included = (read.data ?? []).filter(
     ({ capabilities }) => combineOrganizationCapabilities(capabilities, access)[form]
   );
+  // The server asks this of an event, and of none of the other three.
+  const isStopped = ({ eventsBlockedBy }: b18.MyProgrammeOrganization) =>
+    form === 'canManageEvents' && eventsBlockedBy !== null;
+  const ready = included.filter((organization) => !isStopped(organization));
 
   let standing: OrganizationStanding;
   // Before the list, which is refused to a restricted account and to one that is not set up yet.
   // Read as an answer that did not come, that would be put down to the connection.
   if (!refusal.allowed && (access.isRestricted || access.tier < AccessTier.Limited)) standing = 'refused';
   // One that was read stays on offer when a later read fails.
-  else if (included.length > 0) standing = refusal.allowed ? 'offered' : 'unverified';
+  else if (ready.length > 0) standing = refusal.allowed ? 'offered' : 'unverified';
   // Nothing is known while it is asked again after a failure, either.
   else if (read.isError || (read.isPending && read.isFetched)) standing = 'unchecked';
   else if (read.isPending) standing = 'checking';
+  else if (included.length > 0) standing = 'stopped';
   else standing = read.data.length === 0 ? 'none' : 'notIncluded';
 
   return {
     /** Whether their account lets them make it at all, and if it does not, why and what to do. */
     refusal,
     /** The ones to offer: none while their account is refused. */
-    organizations: refusal.allowed ? included : [],
+    organizations: refusal.allowed ? ready : [],
+    /** The ones their role would let them make it for, that cannot have one now. For saying why. */
+    stopped: included.filter(isStopped),
     standing,
     /** Nothing is known, and an answer is on its way. */
     isChecking: standing === 'checking' || (standing === 'unchecked' && read.isFetching),

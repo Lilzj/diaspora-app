@@ -581,6 +581,8 @@ interface MyOrganizationWire {
   role: OrganizationMembershipRole;
   membershipId: string;
   isVerified: boolean;
+  /** Not on a server from before 24 Dec 2026. */
+  eventsBlockedBy?: string | null;
   capabilities: CapabilitiesWire;
 }
 
@@ -1981,6 +1983,12 @@ export interface MyProgrammeOrganization {
   /** B12's membership row — what the role-change route names. */
   membershipId: string;
   isVerified: boolean;
+  /**
+   * What stops an event for it, although their role includes that: the status it is in, `Draft` for
+   * one. Null when nothing does, and when the server does not say. It says so only to somebody who
+   * runs its events. `whyNoEvents` has the words.
+   */
+  eventsBlockedBy: string | null;
   capabilities: OrganizationCapabilities;
 }
 
@@ -1993,6 +2001,7 @@ export async function fetchMyOrganizations(): Promise<MyProgrammeOrganization[]>
     role: row.role,
     membershipId: row.membershipId,
     isVerified: row.isVerified,
+    eventsBlockedBy: row.eventsBlockedBy ?? null,
     capabilities: toCapabilities(row.capabilities),
   }));
 }

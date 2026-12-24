@@ -11,14 +11,18 @@
  * server asks about their account before their role. The app let an account that is not verified fill
  * in three of the four forms until 24 Dec 2026, and the server refused them then.
  *
+ * An event is refused for an organisation in some of the states it can be in as well, whatever
+ * anybody's role there. The list names the state, and the form says what it means.
+ *
  * This reads all of it from the server's source. It fails when a role is added, goes or changes
- * places, when one is given something or loses it, when the rule for changing a role is another, and
- * when a route begins to ask for something else, of a role or of an account. In each case the app
- * would offer what the server refuses, or name the wrong people.
+ * places, when one is given something or loses it, when the rule for changing a role is another,
+ * when a route begins to ask for something else, of a role or of an account, and when there is one
+ * more state without events. In each case the app would offer what the server refuses, name the
+ * wrong people, or not say why.
  */
 import { checkCommunityAccess } from '../domain/community-access';
 import { AccessTier, toAccessTier } from '../domain/financial-access';
-import { ORGANIZATION_FORMS, type OrganizationForm } from '../domain/organization-forms';
+import { ORGANIZATION_FORMS, whyNoEvents, type OrganizationForm } from '../domain/organization-forms';
 import { ROLE_CATALOGUE, type CapabilityKey } from '../domain/organization-permissions';
 import { ORGANIZATION_ROLES } from '../domain/organization-roles';
 import { backendSourceRoot } from './support/backend-checkout';
@@ -93,6 +97,16 @@ function accountAskedFor(form: OrganizationForm): string | undefined {
   const [, definition = ''] = source(...permissions).split(`${permission},`);
 
   return /^[^;]*?MinimumTier = AccessTier\.(\w+)/.exec(definition)?.[1];
+}
+
+/** The states of an organisation that the server does not take an event in, in its own order. */
+function statesWithoutEvents(): string[] {
+  const states = source(ORGANISATIONS, 'Domain', 'Enums', 'OrganizationStatus.cs');
+  const rules = source(ORGANISATIONS, 'Domain', 'Policies', 'OrganizationStatusTransitions.cs');
+  const [, rule = ''] = rules.split('static bool AcceptsEvents(');
+  const taken = [...rule.slice(0, rule.indexOf(';')).matchAll(/OrganizationStatus\.(\w+)/g)].map(([, state]) => state);
+
+  return [...states.matchAll(/^\s+(\w+) = \d+/gm)].map(([, state]) => state).filter((state) => !taken.includes(state));
 }
 
 /** The flags each role has, highest role first: what its arm of the server's `switch` sets to true. */
@@ -175,6 +189,14 @@ describeAgainstBackend('who can make something for an organisation', () => {
     expect(
       states.filter((state) => checkCommunityAccess(ORGANIZATION_FORMS[form].account, state, true).allowed)
     ).toEqual(states.filter((state) => toAccessTier(state) >= least));
+  });
+
+  it('has words for every state the server takes no event in', () => {
+    const titles = statesWithoutEvents().map(
+      (eventsBlockedBy) => whyNoEvents({ name: 'It', role: 'Owner', eventsBlockedBy }).title
+    );
+
+    expect(titles).toEqual(['It is still a draft', 'It is waiting for review', 'It is suspended', 'It is archived']);
   });
 
   it.each(forms)('asks by %s for what the server asks for', (form) => {
