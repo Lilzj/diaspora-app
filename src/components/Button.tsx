@@ -47,6 +47,11 @@ const button = tv({
     fullWidth: {
       true: 'w-full',
     },
+    // `h-auto` takes out the fixed height of the size, which becomes the least
+    // height instead: one line looks as it always did, and a second one fits.
+    wrapLabel: {
+      true: 'h-auto py-2',
+    },
     disabled: {
       true: '',
     },
@@ -54,6 +59,9 @@ const button = tv({
   compoundVariants: [
     { variant: ['primary', 'danger', 'neutral'], disabled: true, className: 'bg-subtle' },
     { variant: 'outline', disabled: true, className: 'border-subtle' },
+    { size: 'sm', wrapLabel: true, className: 'min-h-10' },
+    { size: 'default', wrapLabel: true, className: 'min-h-12' },
+    { size: 'lg', wrapLabel: true, className: 'min-h-14' },
   ],
   defaultVariants: {
     variant: 'primary',
@@ -79,6 +87,9 @@ const text = tv({
       default: 'text-base',
       lg: 'text-lg',
     },
+    wrapLabel: {
+      true: 'shrink text-center',
+    },
     disabled: {
       true: 'text-content-muted',
     },
@@ -102,6 +113,11 @@ interface ButtonProps
   icon?: IconName;
   iconPosition?: 'leading' | 'trailing';
   accessibilityHint?: string;
+  /**
+   * Let a label that is too long go on to another line, and the button grow with
+   * it, instead of ending it in "…". For an answer that has to be read in full.
+   */
+  wrapLabel?: boolean;
 }
 
 /** The label's colour, for the icon and the spinner beside it. */
@@ -136,6 +152,7 @@ export function Button({
   iconPosition = 'leading',
   accessibilityHint,
   accessibilityLabel,
+  wrapLabel,
   className,
   style,
   ...props
@@ -147,7 +164,7 @@ export function Button({
 
   return (
     <Pressable
-      className={button({ variant, size, fullWidth, disabled: isDisabled, className })}
+      className={button({ variant, size, fullWidth, wrapLabel, disabled: isDisabled, className })}
       disabled={isDisabled}
       // Without these a screen reader announces a bare view, and gives no
       // signal that tapping during submission will do nothing.
@@ -167,9 +184,9 @@ export function Button({
         <View className="flex-row items-center justify-center" style={{ gap: 6 }}>
           {iconPosition === 'leading' ? iconNode : null}
           <Text
-            className={text({ variant, size, disabled: isDisabled })}
+            className={text({ variant, size, wrapLabel, disabled: isDisabled })}
             style={{ includeFontPadding: false, textAlignVertical: 'center' }}
-            numberOfLines={1}
+            numberOfLines={wrapLabel ? undefined : 1}
           >
             {isLoading && loadingLabel ? loadingLabel : label}
           </Text>

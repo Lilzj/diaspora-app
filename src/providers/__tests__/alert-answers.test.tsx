@@ -8,6 +8,7 @@
  * every other answer is outlined, and a destructive answer is red.
  */
 import React, { useEffect } from 'react';
+import type { ReactTestInstance } from 'react-test-renderer';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
 import { NotificationProvider, useNotification, type AlertButton } from '@/providers/notification-provider';
@@ -69,5 +70,73 @@ describe('the alert dialog', () => {
     jest.runAllTimers();
     expect(onPress).toHaveBeenCalledTimes(1);
     jest.useRealTimers();
+  });
+});
+
+/**
+ * An answer is never cut off — 24 Dec 2026.
+ *
+ * Two answers got half a row each, on one line, whatever they said, so a phone
+ * ended "Keep it running" beside "Stop promotion" in "…". Now they take a line
+ * each when one needs more than its half, and a label too long for a line of its
+ * own goes on to a second one.
+ *
+ * Nothing here lays anything out, so these hold the classes that make the layout
+ * engine do it. What they come to was measured on an Android 15 emulator.
+ */
+describe('an answer is never cut off', () => {
+  const two: AlertButton[] = [
+    { text: 'Keep it running', style: 'cancel' },
+    { text: 'Stop promotion', style: 'destructive' },
+  ];
+  const three: AlertButton[] = [
+    { text: 'Take photo' },
+    { text: 'Choose from gallery' },
+    { text: 'Cancel', style: 'cancel' },
+  ];
+  const answer = ({ text }: AlertButton) => screen.getByRole('button', { name: text });
+
+  /** The view that holds the answers. */
+  function holderOf(node: ReactTestInstance): ReactTestInstance | null {
+    let holder = node.parent;
+    while (holder && typeof holder.type !== 'string') holder = holder.parent;
+    return holder;
+  }
+
+  it('gives two answers a line each when one needs more than half the row', () => {
+    ask(two);
+
+    expect(classesOf(holderOf(answer(two[0]))!)).toEqual(expect.arrayContaining(['flex-row', 'flex-wrap']));
+    for (const button of two) {
+      const classes = classesOf(answer(button));
+      // It starts from its label, at just under half the row, and grows into what is left.
+      expect(classes).toEqual(expect.arrayContaining(['grow', 'min-w-[47%]']));
+      // `flex-1` would start from nothing, and never need a second line.
+      expect(classes).not.toContain('flex-1');
+      expect(classes).not.toContain('w-full');
+    }
+  });
+
+  it('keeps three answers one above the other, each at its own height', () => {
+    ask(three);
+
+    expect(classesOf(holderOf(answer(three[0]))!)).toContain('flex-col');
+    for (const button of three) {
+      expect(classesOf(answer(button))).toContain('w-full');
+      // In a column with no height of its own, a share of the height is nothing.
+      expect(classesOf(answer(button))).not.toEqual(expect.arrayContaining([expect.stringMatching(/^(flex-1|grow|basis-)/)]));
+    }
+  });
+
+  it.each([
+    ['two', two],
+    ['three', three],
+  ])('lets a label go on to a second line, and its button grow, with %s answers', (_, buttons) => {
+    ask(buttons);
+
+    for (const button of buttons) {
+      expect(screen.getByText(button.text).props.numberOfLines).toBeUndefined();
+      expect(classesOf(answer(button))).toEqual(expect.arrayContaining(['h-auto', 'min-h-12']));
+    }
   });
 });
