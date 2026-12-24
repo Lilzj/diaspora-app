@@ -14,6 +14,7 @@ import { CommunityScreen, PrimaryButton } from '@/components/community';
 import { ListGroup, ListRow } from '@/components/ListRow';
 import { ListState } from '@/components/ListState';
 import { useMyOrganizations } from '@/hooks/community-life';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
 import { Gutter } from '@/components/layout/gutter';
 
 export default function OrganizationPickerScreen() {
@@ -38,7 +39,7 @@ export default function OrganizationPickerScreen() {
             icon: 'business-outline',
             title: 'You do not run an organisation',
             message:
-              'Organisation dashboards are for the people who run a community — its administrators, organisers and treasurers. If you help run one, ask an administrator to add you.',
+              'Organisation dashboards are for the people who run a community. If you help run one, ask an administrator to add you.',
             action: { label: 'Register an organisation', onPress: () => router.push('/community-life/org/create') },
           }}
         >
@@ -48,8 +49,8 @@ export default function OrganizationPickerScreen() {
                 key={organization.organizationId}
                 icon="business-outline"
                 title={organization.name}
-                subtitle={organization.role}
-                accessibilityLabel={`${organization.name}. Your role: ${organization.role}.`}
+                subtitle={organizationRoleWords(organization.role)}
+                accessibilityLabel={`${organization.name}. Your role: ${organizationRoleWords(organization.role)}.`}
                 accessibilityHint="Opens the dashboard"
                 onPress={() => router.push(`/community-life/dashboard/${organization.organizationId}` as never)}
               />

@@ -9,7 +9,7 @@
 //
 // §19: every section is gated by `capabilities`, which is **fetched** and then
 // intersected with the platform ladder. The intersection can only remove. A
-// Treasurer sees the fundraising section; a Member sees none of it; a Restricted
+// Moderator sees polls and announcements; a Member sees none of it; a Restricted
 // Owner can read the dashboard but not act on it.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -29,6 +29,8 @@ import {
   useOrganizationCapabilities,
   useOrganizationDashboard,
 } from '@/hooks/community-life';
+import { whoseRoleIncludes } from '@/lib/domain/organization-permissions';
+import { asOrganizationRole } from '@/lib/domain/organization-roles';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { IconName } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
@@ -182,7 +184,7 @@ export default function OrganizationDashboardScreen() {
   return (
     <CommunityScreen
       title={dashboard?.organizationName ?? 'Dashboard'}
-      subtitle={capabilities.role ? `You are ${capabilities.role}` : undefined}
+      subtitle={capabilities.role ? `You are ${asOrganizationRole(capabilities.role)}` : undefined}
       availability={{
         gapDetail: "Organisation roles, dashboards and analytics are simulated. Diaspora's backend has no membership edge between a person and an organisation, so it cannot yet say who is allowed to approve a member.",
       }}
@@ -310,7 +312,7 @@ export default function OrganizationDashboardScreen() {
             <Gutter className="mt-4">
               <InlineRefusal
                 icon="lock-closed-outline"
-                reason="Financial figures are limited to Owners and Treasurers. Ask an administrator if you need them."
+                reason={`Financial figures are limited to the ${whoseRoleIncludes('canViewFinancials')}. Ask one of them if you need the figures.`}
               />
             </Gutter>
           ) : null}

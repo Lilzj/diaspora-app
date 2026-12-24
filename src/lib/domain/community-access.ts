@@ -320,7 +320,7 @@ export function noOrganizationCapabilities(organizationId: string): Organization
 /**
  * Combines the organization's answer with the platform ladder.
  *
- * The organization may say a Treasurer can manage campaigns; the platform still
+ * The organization may say an Owner can manage campaigns; the platform still
  * says a Restricted account cannot spend. The **intersection** is what the UI
  * draws, and the server enforces both independently.
  *

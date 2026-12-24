@@ -18,25 +18,25 @@
 // disagree with the server, which is the failure mode the fetched-not-computed
 // rule exists to prevent.
 //
-// ── The two role vocabularies ────────────────────────────────────────────────
+// ── One list of roles ────────────────────────────────────────────────────────
 //
-// Diaspora has two. `types/community-advanced.ts` has the canonical six —
-// Owner, Administrator, Organizer, Treasurer, Moderator, Member — used by the
-// gap API, the org dashboard and the membership screens. `types/creator.ts` has
-// a second, lowercase four — owner, manager, moderator, contributor — used only
-// by Creator Studio's organisation card.
+// The server's: `OrganizationMembershipRole`, with its order and its words in
+// `organization-roles.ts`. The app had a second list until 24 Dec 2026, with a
+// Treasurer, which the server does not have and refused each time, and without
+// Volunteer, which it has.
 //
-// The second one is not a model, it is a label. `describeCreatorRole` below
-// exists so the card can keep rendering its badge while everything behind the
-// card reads the canonical set, and it is the only place the two meet.
+// `types/creator.ts` has a lowercase four — owner, manager, moderator,
+// contributor — used only by Creator Studio's organisation card. That is not a
+// model, it is a label. `describeCreatorRole` below exists so the card can keep
+// rendering its badge while everything behind the card reads the server's roles,
+// and it is the only place the two meet.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { IconName } from '@/components/Icon';
-import type {
-  OrganizationCapabilities,
-  OrganizationRole,
-} from '@/types/community-advanced';
+import type { OrganizationCapabilities } from '@/types/community-advanced';
+import type { OrganizationMembershipRole } from '@/types/community-life';
 import type { OrganizationRole as CreatorOrganizationRole } from '@/types/creator';
+import { ORGANIZATION_ROLES, organizationRoleWords } from './organization-roles';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The capability vocabulary
@@ -71,8 +71,7 @@ export type CapabilityKey =
 /**
  * The flags, in the order a member should read them.
  *
- * Members first because that is what the Members tab is about, financials last
- * because it is the one a Treasurer has and nobody else does.
+ * Members first because that is what the Members tab is about, and money last.
  */
 export const CAPABILITY_ORDER: CapabilityKey[] = [
   'canManageMembers',
@@ -112,77 +111,87 @@ export function isReadOnly(capabilities: OrganizationCapabilities): boolean {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface RoleDescriptor {
-  role: OrganizationRole;
+  role: OrganizationMembershipRole;
   /** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
   iconName: IconName;
   description: string;
   /**
-   * What this role conventionally carries.
+   * What the server gives everybody with this role, which is all that decides
+   * it: `OrganizationCapabilityMap`. `organization-forms-drift` holds this to
+   * that table.
    *
-   * **Not authoritative, and labelled as such wherever it is shown.** The
-   * server grants capabilities per member, not per role name, and an
-   * organisation may have narrowed a role. This is the description of the role,
-   * which is what somebody choosing a role for a member needs to read; the
-   * capabilities actually in force for a given caller come from
-   * `useOrganizationCapabilities`.
+   * It says what a role includes, for somebody reading about it or choosing
+   * one. What the reader may do still comes from `useOrganizationCapabilities`,
+   * which knows that an account is restricted, and this does not.
    */
-  conventional: CapabilityKey[];
+  capabilities: CapabilityKey[];
 }
 
-const ALL: CapabilityKey[] = CAPABILITY_ORDER;
-
-export const ROLE_CATALOGUE: RoleDescriptor[] = [
-  {
-    role: 'Owner',
+const ABOUT_ROLES: Record<OrganizationMembershipRole, Omit<RoleDescriptor, 'role'>> = {
+  Owner: {
     iconName: 'diamond-outline',
-    description: 'Full control, including ownership transfer and closing the organisation.',
-    conventional: ALL,
+    description: 'Full control, including handing the organisation over and closing it.',
+    capabilities: CAPABILITY_ORDER,
   },
-  {
-    role: 'Administrator',
+  Administrator: {
     iconName: 'settings-outline',
-    description: 'Everything an Owner can do, apart from transferring ownership.',
-    conventional: ALL,
+    description:
+      'Everything an owner can do, apart from making somebody an owner or changing an owner’s role.',
+    capabilities: CAPABILITY_ORDER,
   },
-  {
-    role: 'Organizer',
+  Organizer: {
     iconName: 'calendar-outline',
-    description: 'Runs events, volunteering and polls, and posts on behalf of the organisation.',
-    conventional: [
+    description:
+      'Runs events, volunteering and polls, posts on behalf of the organisation, and sees its analytics.',
+    capabilities: [
+      'canPublishAnnouncements',
       'canManageEvents',
       'canManageVolunteers',
       'canManagePolls',
-      'canPublishAnnouncements',
       'canViewAnalytics',
     ],
   },
-  {
-    role: 'Treasurer',
-    iconName: 'cash-outline',
-    description: 'Runs fundraising and is the only role that sees the money.',
-    conventional: [
-      'canManageCampaigns',
-      'canViewFinancials',
-      'canViewAnalytics',
-      'canManageTiers',
-    ],
-  },
-  {
-    role: 'Moderator',
+  Moderator: {
     iconName: 'shield-checkmark-outline',
-    description: 'Reviews membership applications and moderates what the organisation publishes.',
-    conventional: ['canApproveMembers', 'canPublishAnnouncements'],
+    description: 'Runs polls, and posts on behalf of the organisation.',
+    capabilities: ['canPublishAnnouncements', 'canManagePolls'],
   },
-  {
-    role: 'Member',
+  Volunteer: {
+    iconName: 'hand-left-outline',
+    description: 'Helps out at events. No management rights.',
+    capabilities: [],
+  },
+  Member: {
     iconName: 'person-outline',
     description: 'Belongs to the organisation. No management rights.',
-    conventional: [],
+    capabilities: [],
   },
-];
+};
 
-export function describeRole(role: OrganizationRole | null | undefined): RoleDescriptor {
-  return ROLE_CATALOGUE.find((entry) => entry.role === role) ?? ROLE_CATALOGUE[ROLE_CATALOGUE.length - 1];
+/** Every role, highest first. */
+export const ROLE_CATALOGUE: RoleDescriptor[] = [...ORGANIZATION_ROLES]
+  .reverse()
+  .map((role) => ({ role, ...ABOUT_ROLES[role] }));
+
+/** Undefined for no role, and for one that this build does not know: neither is a member's. */
+export function describeRole(
+  role: OrganizationMembershipRole | null | undefined
+): RoleDescriptor | undefined {
+  return ROLE_CATALOGUE.find((entry) => entry.role === role);
+}
+
+/** Whose role includes something, for a sentence: "owner, administrators and organisers". */
+export function whoseRoleIncludes(capability: CapabilityKey): string {
+  const who = ROLE_CATALOGUE.filter((entry) => entry.capabilities.includes(capability)).map(({ role }) =>
+    role === 'Owner' ? 'owner' : `${organizationRoleWords(role).toLowerCase()}s`
+  );
+
+  return `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}`;
+}
+
+/** Where a role comes in the server's order. -1 for no role, and for one that this build does not know. */
+function rankOf(role: OrganizationMembershipRole | null): number {
+  return role === null ? -1 : ORGANIZATION_ROLES.indexOf(role);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -192,10 +201,10 @@ export function describeRole(role: OrganizationRole | null | undefined): RoleDes
 /**
  * Whether this member's role may be changed, and why not when it may not.
  *
- * The last Owner is the case that matters: demoting them leaves an organisation
- * nobody can administer, and nothing downstream would refuse it because from
- * the server's point of view it is a legitimate role assignment by somebody who
- * holds `canManageMembers`.
+ * The server's rules, from its `ChangeMemberRoleCommandHandler`, so that a role
+ * is offered only where it would be given. Nobody changes the role of somebody
+ * above them, somebody who does not belong has none to change, and the last
+ * Owner stays one: without them nobody could administer the organisation.
  *
  * `ownerCount` is the number of Owners **currently loaded**. On a paged roster
  * that can undercount, which is why this refuses on `<= 1` rather than `=== 1`
@@ -204,11 +213,35 @@ export function describeRole(role: OrganizationRole | null | undefined): RoleDes
  * reason.
  */
 export function canChangeRole(
-  member: { userId: string; role: OrganizationRole },
+  member: { userId: string; role: OrganizationMembershipRole | null },
   options: { capabilities: OrganizationCapabilities; ownerCount: number; selfUserId?: string },
 ): { allowed: true } | { allowed: false; reason: string } {
   if (!options.capabilities.canManageMembers) {
     return { allowed: false, reason: 'Your role does not include managing members.' };
+  }
+
+  if (member.role === null) {
+    return {
+      allowed: false,
+      reason:
+        'They do not belong to the organisation itself, so they have no role here. They have to join it first.',
+    };
+  }
+
+  // A role the server has gained since this build. Which of two is higher is not known here.
+  if (rankOf(member.role) === -1) {
+    return {
+      allowed: false,
+      reason: 'This version of the app does not know their role, so it cannot change it. A newer version may.',
+    };
+  }
+
+  if (rankOf(options.capabilities.role) === -1) {
+    return {
+      allowed: false,
+      reason:
+        'This version of the app does not know your role, so it cannot tell which ones you can give. A newer version may.',
+    };
   }
 
   if (member.role === 'Owner' && options.ownerCount <= 1) {
@@ -216,6 +249,13 @@ export function canChangeRole(
       allowed: false,
       reason:
         'This is the only owner. Somebody else has to take the organisation over first, so that it is never left without one.',
+    };
+  }
+
+  if (rankOf(member.role) > rankOf(options.capabilities.role)) {
+    return {
+      allowed: false,
+      reason: 'Their role is higher than yours, so you cannot change it. An owner can.',
     };
   }
 
@@ -231,17 +271,21 @@ export function canChangeRole(
 
 /** Whether this member may be removed from the organisation. */
 export function canRemoveMember(
-  member: { userId: string; role: OrganizationRole },
+  member: { userId: string; role: OrganizationMembershipRole | null },
   options: { capabilities: OrganizationCapabilities; ownerCount: number; selfUserId?: string },
 ): { allowed: true } | { allowed: false; reason: string } {
   if (!options.capabilities.canManageMembers) {
     return { allowed: false, reason: 'Your role does not include managing members.' };
   }
 
+  if (member.role === null) {
+    return { allowed: false, reason: 'Only somebody who belongs to the organisation can be removed from it.' };
+  }
+
   if (member.role === 'Owner') {
     return {
       allowed: false,
-      reason: 'Owners cannot be removed. Change their role first, or transfer ownership.',
+      reason: 'Owners cannot be removed. Their role has to be changed first.',
     };
   }
 
@@ -253,15 +297,17 @@ export function canRemoveMember(
 }
 
 /**
- * The roles this caller may assign, given what they hold themselves.
+ * The roles this caller may assign, given what they hold themselves: none above their own.
  *
  * Never Owner, not even for one. The server refuses it since 22 Dec 2026: an owner offers the
  * organisation to a member, who says yes first (`community-life/org/ownership/[id].tsx`).
  */
-export function assignableRoles(capabilities: OrganizationCapabilities): OrganizationRole[] {
+export function assignableRoles(capabilities: OrganizationCapabilities): OrganizationMembershipRole[] {
   if (!capabilities.canManageMembers) return [];
 
-  return ROLE_CATALOGUE.filter((entry) => entry.role !== 'Owner').map((entry) => entry.role);
+  const own = rankOf(capabilities.role);
+
+  return ROLE_CATALOGUE.map((entry) => entry.role).filter((role) => role !== 'Owner' && rankOf(role) <= own);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -280,7 +326,7 @@ export function describeCreatorRole(role: CreatorOrganizationRole): {
   label: string;
   /** For `Icon`, never a `Text`: a name printed there reads as a word (VI-057). */
   iconName: IconName;
-  canonical: OrganizationRole;
+  canonical: OrganizationMembershipRole;
 } {
   switch (role) {
     case 'owner':

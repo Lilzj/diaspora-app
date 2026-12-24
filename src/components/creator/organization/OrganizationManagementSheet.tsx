@@ -69,6 +69,7 @@ import { Tabs } from '@/components/Tabs';
 import { useTheme } from '@/design-system';
 import { useOrganizationCapabilities } from '@/hooks/community-life';
 import { describeCreatorRole } from '@/lib/domain/organization-permissions';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { OrganizationCapabilities } from '@/types/community-advanced';
 import type { CreatorOrganization } from '@/types/creator';
@@ -134,7 +135,7 @@ export function OrganizationManagementSheet({
       visible={visible}
       onClose={onClose}
       title={organization.name}
-      subtitle={`${organization.category} · ${capabilities.role ?? role.label}`}
+      subtitle={`${organization.category} · ${capabilities.role ? organizationRoleWords(capabilities.role) : role.label}`}
       height="88%"
       // The body brings its own scrolling: one list, for the tab in view.
       scrollable={false}

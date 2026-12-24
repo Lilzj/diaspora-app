@@ -11,9 +11,9 @@
 // write (tiers replaced wholesale, a free tier has no price, an age rule cannot
 // be sent back) live in `lib/domain/membership-programme-form.ts`.
 //
-// Only an organiser whose role includes managing tiers sees the form. The
-// server checks the same capability and answers 403 otherwise; the refusal
-// here saves a form that could never be saved.
+// Only somebody whose role includes managing tiers sees the form: its owner and
+// administrators. The server checks the same capability and answers 403
+// otherwise; the refusal here saves a form that could never be saved.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import React, { useState } from 'react';
@@ -43,6 +43,7 @@ import {
   useSaveMembershipProgramme,
 } from '@/hooks/community-life';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
+import { whoseRoleIncludes } from '@/lib/domain/organization-permissions';
 import {
   PROGRAMME_LIMITS,
   canRemoveTier,
@@ -232,8 +233,8 @@ export default function MembershipProgrammeSetupScreen() {
       ) : !allowed ? (
         <EmptyState
           icon="lock-closed-outline"
-          title="Only its organisers can change this"
-          body="An organisation's membership tiers and prices are set by its owner, or by an administrator whose role includes managing tiers."
+          title={`Only its ${whoseRoleIncludes('canManageTiers')} can change this`}
+          body="They set an organisation's membership tiers and prices. Ask one of them if something here should change."
         />
       ) : (
         <>

@@ -38,6 +38,8 @@ import {
   useOrganizationMembers,
 } from '@/hooks/community-life';
 import { describeMembership } from '@/lib/domain/community-state';
+import { whoseRoleIncludes } from '@/lib/domain/organization-permissions';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
 import type { FinancialError } from '@/lib/transport/financial-errors';
 import type { MembershipStatus, OrganizationMember } from '@/types/community-advanced';
 import { Gutter } from '@/components/layout/gutter';
@@ -79,11 +81,12 @@ export default function OrganizationMembersScreen() {
   const renderMember = useCallback(
     ({ item: member }: ListRenderItemInfo<OrganizationMember>) => {
       const state = describeMembership(member.status);
+      const roleWords = organizationRoleWords(member.role);
 
       return (
         <Gutter className="mb-3">
           <Card
-            accessibilityLabel={`${member.displayName}, ${member.tierName}, ${state.label}. Role: ${member.role}.`}
+            accessibilityLabel={`${member.displayName}, ${member.tierName}, ${state.label}. Role: ${roleWords}.`}
           >
             <View className="flex-row items-start">
               <View
@@ -111,7 +114,7 @@ export default function OrganizationMembersScreen() {
                   style={{ color: tokens.color.text.placeholder }}
                   className="text-[11px] font-bold mt-0.5"
                 >
-                  {member.tierName} · {member.role}
+                  {member.tierName} · {roleWords}
                   {member.joinedAt ? ` · joined ${readableDate(member.joinedAt)}` : ''}
                 </Text>
 
@@ -277,7 +280,7 @@ export default function OrganizationMembersScreen() {
         <Gutter className="pt-5">
           <InlineRefusal
             icon="lock-closed-outline"
-            reason="Managing members is limited to Owners and Administrators. If you think you should have this, ask an administrator of the organisation to change your role."
+            reason={`Managing members is limited to the ${whoseRoleIncludes('canManageMembers')}. If you think you should have this, ask an administrator of the organisation to change your role.`}
           />
         </Gutter>
       ) : (

@@ -59,6 +59,7 @@ import { useMyMemberships } from '@/hooks/community-life';
 import { useLocationStore } from '@/store/location';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import { checkCommunityAccess, CommunityCapabilities } from '@/lib/domain/community-access';
+import { organizationRoleWords } from '@/lib/domain/organization-roles';
 import { useAuthStore } from '@/store/auth';
 import type { Event } from '@/types/community-life';
 import { Icon, type IconName } from '@/components/Icon';
@@ -466,8 +467,8 @@ export default function CommunityLifeScreen() {
                   key={organization.organizationId}
                   icon="business-outline"
                   title={organization.name}
-                  subtitle={organization.role}
-                  accessibilityLabel={`${organization.name}. Your role: ${organization.role}.`}
+                  subtitle={organizationRoleWords(organization.role)}
+                  accessibilityLabel={`${organization.name}. Your role: ${organizationRoleWords(organization.role)}.`}
                   accessibilityHint="Opens the organisation dashboard"
                   onPress={() => router.push(`/community-life/dashboard/${organization.organizationId}` as never)}
                 />

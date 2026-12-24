@@ -1,6 +1,9 @@
 import type { OrganizationMembershipRole } from '@/types/community-life';
 
-/** What each role in an organisation is called. The server's `Organizer` is spelled as the app does. */
+/**
+ * What each role in an organisation is called, least to most. The server's `Organizer` is spelled as
+ * the app does.
+ */
 const ROLE_WORDS: Record<OrganizationMembershipRole, string> = {
   Member: 'Member',
   Volunteer: 'Volunteer',
@@ -10,9 +13,15 @@ const ROLE_WORDS: Record<OrganizationMembershipRole, string> = {
   Owner: 'Owner',
 };
 
-/** "Organiser". A role this build does not know is drawn as the server wrote it. */
-export function organizationRoleWords(role: OrganizationMembershipRole): string {
-  return ROLE_WORDS[role] ?? role;
+/** Every role the server has, least to most. `organization-forms-drift` holds it to the server's own. */
+export const ORGANIZATION_ROLES = Object.keys(ROLE_WORDS) as OrganizationMembershipRole[];
+
+/**
+ * "Organiser". A role this build does not know is drawn as the server wrote it, and somebody in a
+ * membership programme who does not belong to the organisation itself has "No role".
+ */
+export function organizationRoleWords(role: OrganizationMembershipRole | null): string {
+  return role === null ? 'No role' : ROLE_WORDS[role] ?? role;
 }
 
 /** "an organiser", for the middle of a sentence. */

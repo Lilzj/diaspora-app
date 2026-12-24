@@ -40,7 +40,13 @@ import type {
   PaymentIntent,
   PaymentStatus,
 } from './financial';
-import type { Event, EventCategory, EventLocation, OrgCategory } from './community-life';
+import type {
+  Event,
+  EventCategory,
+  EventLocation,
+  OrganizationMembershipRole,
+  OrgCategory,
+} from './community-life';
 import type { RecommendationTargetType } from './recommendations';
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -1169,14 +1175,6 @@ export interface CreatePollRequest {
 // ORGANIZATIONS — §27–§32
 // ═════════════════════════════════════════════════════════════════════════════
 
-export type OrganizationRole =
-  | 'Owner'
-  | 'Administrator'
-  | 'Organizer'
-  | 'Treasurer'
-  | 'Moderator'
-  | 'Member';
-
 /**
  * What the caller may do in an organization.
  *
@@ -1187,7 +1185,7 @@ export type OrganizationRole =
  */
 export interface OrganizationCapabilities {
   organizationId: string;
-  role: OrganizationRole | null;
+  role: OrganizationMembershipRole | null;
   canManageMembers: boolean;
   canApproveMembers: boolean;
   canManageTiers: boolean;
@@ -1207,7 +1205,8 @@ export interface OrganizationMember {
   avatarUrl?: string | null;
   tierName: string;
   status: MembershipStatus;
-  role: OrganizationRole;
+  /** Null for somebody in the membership programme who does not belong to the organisation itself. */
+  role: OrganizationMembershipRole | null;
   joinedAt?: string | null;
   expiresAt?: string | null;
   isVerified: boolean;
@@ -1459,7 +1458,12 @@ export interface CommunityLifeSummary {
   /** Real B12 events around the member's point, or in their town. */
   nearbyEvents: Event[];
   myMemberships: CommunityMembership[];
-  myOrganizations: { organizationId: string; name: string; logo?: string | null; role: OrganizationRole }[];
+  myOrganizations: {
+    organizationId: string;
+    name: string;
+    logo?: string | null;
+    role: OrganizationMembershipRole;
+  }[];
   /** Campaigns the server says can take a donation now (`canDonate`). */
   activeCampaigns: FundraisingCampaign[];
   openOpportunities: VolunteerOpportunity[];

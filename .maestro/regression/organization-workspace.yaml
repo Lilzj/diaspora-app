@@ -148,13 +148,13 @@ appId: com.diaspora.app
 
 # `assertVisible` requires the element to be ON SCREEN, not merely present. An
 # Owner's capability card lists all ten flags, so only the first two of the six
-# roles are above the fold — a bare assertion on Treasurer fails against a
+# roles are above the fold — a bare assertion on Volunteer fails against a
 # catalogue that is entirely correct. Scrolling to it proves two things at once:
 # the catalogue is complete, and the sheet scrolls, which the modal this
 # replaces could not.
 - scrollUntilVisible:
     element:
-      text: "Treasurer"
+      text: "Volunteer"
     direction: DOWN
     timeout: 20000
 - assertVisible: "Moderator"
@@ -240,7 +240,7 @@ appId: com.diaspora.app
 - assertVisible: "Owner"
 - scrollUntilVisible:
     element:
-      text: "Treasurer"
+      text: "Volunteer"
     direction: DOWN
     timeout: 20000
 - takeScreenshot: org-12-b-roles-readonly
