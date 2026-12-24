@@ -62,7 +62,7 @@ it('says where it stands, leads to its figures, and has no button while it is on
   expect(router.push).toHaveBeenCalledWith(`/analytics/content/listing/${ID}`);
 });
 
-it('asks first, and sends nothing on "Not yet"', () => {
+it('asks first, and sends nothing on "Not yet"', async () => {
   renderCard(RAN_OUT);
 
   fireEvent.press(screen.getByText('Put back on offer'));
@@ -70,6 +70,8 @@ it('asks first, and sends nothing on "Not yet"', () => {
   expect(lastAlert().buttons?.map((button) => button.text)).toEqual(['Not yet', 'Put back']);
 
   pressInAlert('Not yet');
+  // A request reaches the stand-in a moment after the press.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
   expect(api.history.post).toHaveLength(0);
 });
 
