@@ -24,10 +24,13 @@
  *
  * ── What a value means ──────────────────────────────────────────────────────
  *
- * A calendar date ("2026-12-23") is a day, and no time zone moves it. Anything
- * else (an ISO instant, epoch milliseconds, a Date) is read on the phone's
- * clock, or in `timeZone` when given: an event's own zone, or 'UTC' for a day
- * the server sends as midnight UTC. A clock time ("18:00") is a time of day.
+ * A calendar date ("2026-12-23") is a day, and no time zone moves it. Pass it as
+ * it came: made into a `Date` first it is midnight UTC, and the day before for
+ * everybody west of Greenwich. Two pages wrote that day until 24 Dec 2026.
+ *
+ * Anything else (an ISO instant, epoch milliseconds, a Date) is read on the
+ * phone's clock, or in `timeZone` when given: an event's own zone, or 'UTC' for a
+ * day the server sends as midnight UTC. A clock time ("18:00") is a time of day.
  *
  * Nothing readable gives ''. "Today" comes from `Date.now()`, so a test that
  * fixes `Date.now` fixes the year rule and the relative words with it.
