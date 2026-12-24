@@ -98,7 +98,7 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, editRou
   const { move } = offer;
 
   return (
-    <Gutter className="mt-4">
+    <Gutter className="my-4">
       <Card>
         <View className="flex-row items-center justify-between">
           <Text className="flex-1 mr-3 text-xs font-bold uppercase tracking-widest text-content-tertiary">

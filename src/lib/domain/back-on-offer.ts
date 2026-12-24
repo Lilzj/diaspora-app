@@ -168,7 +168,7 @@ export function moveWords(move: OfferMove, kind: OfferKind, title: string, note?
         refused: 'Not published',
       };
     case 'putBack': {
-      const kept = kind === 'Marketplace' ? 'Its offers and everybody who saved it are kept.' : 'Everybody who saved it is kept.';
+      const kept = kind === 'Marketplace' ? 'Its offers are kept, and everybody who saved it still has it.' : 'Everybody who saved it still has it.';
       return {
         label: 'Put back on offer',
         question: `Put this ${noun} back on offer?`,

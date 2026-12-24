@@ -121,9 +121,9 @@ describe('the words before and after', () => {
     const words = moveWords('putBack', 'Housing', 'Two rooms in Rose Hill', 'Do this when your tenants are leaving.');
     expect(words.question).toBe('Put this home back on offer?');
     expect(words.message).toBe(
-      'Everyone on Diaspora will be able to see "Two rooms in Rose Hill" again. Everybody who saved it is kept. Do this when your tenants are leaving.'
+      'Everyone on Diaspora will be able to see "Two rooms in Rose Hill" again. Everybody who saved it still has it. Do this when your tenants are leaving.'
     );
-    expect(moveWords('putBack', 'Marketplace', 'A bicycle').message).toContain('Its offers and everybody who saved it are kept.');
+    expect(moveWords('putBack', 'Marketplace', 'A bicycle').message).toContain('Its offers are kept, and everybody who saved it still has it.');
   });
 
   it('keep the buttons of the question short enough for a narrow phone', () => {
