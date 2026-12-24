@@ -408,12 +408,15 @@ export function OccurrenceRow({
       ? 'Full'
       : `${occurrence.registeredCount} of ${occurrence.capacity} places taken`
     : `${occurrence.registeredCount} registered`;
+  // The day it was on, or the time it had when it is still on that day.
+  const { originalDate, originalTime } = occurrence;
+  const movedFrom = originalDate ? readableDate(originalDate) : timeWords(originalTime);
 
   return (
     <Card
       onPress={onPress}
       accessibilityLabel={`${spokenDate(occurrence.date, { weekday: true })}, ${timeWords(occurrence.time)} to ${timeWords(occurrence.endTime)}. ${state.label}. ${capacityLabel}.${
-        occurrence.originalDate ? ` Moved from ${spokenDate(occurrence.originalDate)}.` : ''
+        movedFrom ? ` Moved from ${originalDate ? spokenDate(originalDate) : movedFrom}.` : ''
       }`}
       accessibilityHint="Opens this occurrence"
       style={{ opacity: occurrence.status === 'Cancelled' ? 0.6 : 1 }}
@@ -444,9 +447,9 @@ export function OccurrenceRow({
           <Text style={{ color: tokens.color.text.placeholder }} className="text-[11px] font-semibold mt-0.5">
             {capacityLabel}
           </Text>
-          {occurrence.originalDate ? (
+          {movedFrom ? (
             <Text style={{ color: tokens.color.warning.default }} className="text-[11px] font-bold mt-0.5">
-              Moved from {readableDate(occurrence.originalDate)}
+              Moved from {movedFrom}
             </Text>
           ) : null}
         </View>

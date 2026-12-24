@@ -285,8 +285,8 @@ describe('what the form asks for before it saves', () => {
 });
 
 describe('the question asked before a series is saved', () => {
-  const HELD = 'Dates already held or called off stay as they are.';
-  const PUT_BACK = 'If you edited one date on its own, it goes back to what the series says.';
+  const HELD = 'Dates already held or called off stay as they are, and so does one you changed with “Just this date”.';
+  const PUT_BACK = 'All the rest will match the series.';
   const TOLD = 'Everybody going is told that it has changed.';
 
   it('says what happens to the dates, and that nobody is told about new words', () => {

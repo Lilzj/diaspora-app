@@ -1317,11 +1317,12 @@ const LEDGER: LedgerEntry[] = [
   },
 
   {
-    // Everything the form that edits a repeating event can send (22 Dec 2026).
-    label: 'changing a repeating event',
+    // Everything the forms that edit a repeating event and one date of it can send (22 and 24 Dec 2026).
+    label: 'changing a repeating event, or one date of it',
     invoke: () =>
       communityProgramme.updateEventSeries('88888888-8888-8888-8888-888888888888', {
-        scope: 'EntireSeries',
+        scope: 'ThisOccurrence',
+        occurrenceId: '99999999-9999-9999-9999-999999999999',
         baseRevision: 7,
         title: 'Wednesday drop-in',
         summary: 'Tea, and help with forms.',

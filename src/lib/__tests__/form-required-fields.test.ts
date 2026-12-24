@@ -254,6 +254,12 @@ const FORMS: {
     tells: /`Still needed: \$\{missing\.join/,
   },
   {
+    name: 'edit one date of a repeating event',
+    file: ['community-life', 'occurrence', 'edit', '[id].tsx'],
+    gate: /problem !== null/,
+    tells: /`Still needed: \$\{missing\.join/,
+  },
+  {
     name: 'register a payout identity',
     file: ['wallet', 'payout-accounts.tsx'],
     gate: /identity\.trim\(\)\.length === 0/,

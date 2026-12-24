@@ -231,6 +231,7 @@ describe('SeriesCard and OccurrenceRow', () => {
       occurrenceId: 'occ-1',
       seriesId: 'ser-1',
       title: 'Bible study',
+      startsAt: '2026-07-21T17:30:00Z',
       date: '2026-07-21',
       time: '18:30',
       endTime: '20:00',
@@ -255,6 +256,7 @@ describe('SeriesCard and OccurrenceRow', () => {
       occurrenceId: 'occ-2',
       seriesId: 'ser-1',
       title: 'Bible study',
+      startsAt: '2026-08-04T17:30:00Z',
       date: '2026-08-04',
       time: '18:30',
       endTime: '20:00',
@@ -271,7 +273,19 @@ describe('SeriesCard and OccurrenceRow', () => {
     };
 
     renderWithTheme(<OccurrenceRow occurrence={moved} onPress={() => {}} />);
-    expect(screen.getByLabelText(/Moved from/)).toBeTruthy();
+    expect(screen.getByLabelText(/Moved from 28 July 2026\./)).toBeTruthy();
+
+    // With a new time on the same day, the day would say that nothing has changed.
+    const later = { ...moved, originalDate: null, originalTime: '17:00' };
+    renderWithTheme(<OccurrenceRow occurrence={later} onPress={() => {}} />);
+    expect(screen.getByLabelText(/Moved from 17:00\./)).toBeTruthy();
+    expect(screen.getByText('Moved from 17:00')).toBeTruthy();
+
+    // And one that only ends at another time was not moved from anywhere.
+    renderWithTheme(<OccurrenceRow occurrence={{ ...later, originalTime: null }} onPress={() => {}} />);
+    expect(screen.getByLabelText(/Rescheduled\. 4 registered\./)).toBeTruthy();
+    expect(screen.queryByLabelText(/Moved from/)).toBeNull();
+    expect(screen.queryByText(/Moved from/)).toBeNull();
   });
 });
 

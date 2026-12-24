@@ -336,7 +336,7 @@ const OCCURRENCE_STATES: Record<OccurrenceStatus, StateDescriptor> = {
     label: 'Rescheduled',
     tone: 'warning',
     icon: 'swap-horizontal-outline',
-    detail: 'This occurrence has moved from its original date.',
+    detail: 'This occurrence has a new time.',
     isPending: false,
     isTerminal: false,
   },

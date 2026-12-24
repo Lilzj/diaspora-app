@@ -385,10 +385,12 @@ export default function SeriesDetailScreen() {
                     )
                   }
                 />
+                {/* The server sends the dates called off and those with a new time in one list, and
+                    does not say which is which. Each says so itself in the list of dates. */}
                 {series.recurrence.exceptions.length > 0 ? (
                   <DetailRow
-                    label="Skipping"
-                    icon="close-circle-outline"
+                    label="Exceptions"
+                    icon="alert-circle-outline"
                     value={series.recurrence.exceptions.map((date) => readableDate(date)).join(', ')}
                   />
                 ) : null}

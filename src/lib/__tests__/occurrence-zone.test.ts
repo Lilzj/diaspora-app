@@ -15,7 +15,10 @@
 // different zones and disagreed with each other near midnight.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import MockAdapter from 'axios-mock-adapter';
+import { fetchOccurrence } from '../api/community-programme-api';
 import { partsInZone } from '../api/event-wire';
+import { apiClient } from '../transport/apiClient';
 import { withoutComments } from './support/source-text';
 
 describe('the parts of an instant in a named zone', () => {
@@ -100,5 +103,34 @@ describe('the mapper uses it', () => {
 
   it('reads the moved-from date in that zone too', () => {
     expect(api).toMatch(/partsInZone\(wire\.originalStartsAt, zone\)/);
+  });
+});
+
+describe('what a date that was moved used to be', () => {
+  /** At 23:30 in Lagos on the 17th, which is 22:30 by the clock the instants are kept in. */
+  const wire = {
+    occurrenceId: 'date',
+    seriesId: 'series',
+    title: 'Night vigil',
+    startsAt: '2026-09-17T22:30:00Z',
+    endsAt: '2026-09-18T03:00:00Z',
+    timeZoneId: 'Africa/Lagos',
+    localDate: '2026-09-17',
+    status: 'Rescheduled',
+    location: { countryCode: 'NG', cityName: 'Lagos', displayName: 'Lagos' },
+    capacity: { goingCount: 0, isFull: false },
+  };
+
+  it.each([
+    ['on another day, that day', '2026-09-10T23:30:00Z', { originalDate: '2026-09-11', originalTime: null }],
+    ['on the same day, the time', '2026-09-17T18:00:00Z', { originalDate: null, originalTime: '19:00' }],
+    ['with only a new end, neither', '2026-09-17T22:30:00Z', { originalDate: null, originalTime: null }],
+    ['never moved, neither', null, { originalDate: null, originalTime: null }],
+  ])('is %s', async (_what, originalStartsAt, moved) => {
+    const mock = new MockAdapter(apiClient);
+    mock.onGet('/community-life/events/occurrences/date').reply(200, { data: { ...wire, originalStartsAt } });
+
+    expect(await fetchOccurrence('date')).toMatchObject({ startsAt: wire.startsAt, time: '23:30', ...moved });
+    mock.restore();
   });
 });
