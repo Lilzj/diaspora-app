@@ -40,6 +40,7 @@ import {
   entryCostWords,
   readableDate,
 } from '@/components/community';
+import { notCancelled } from '@/components/community/not-cancelled';
 import { ListState } from '@/components/ListState';
 import { useCancelSeries, useEventOrganiser, useOccurrences, useSeries } from '@/hooks/community-life';
 import { describeSeries } from '@/lib/domain/community-state';
@@ -260,7 +261,13 @@ export default function SeriesDetailScreen() {
                           {
                             text: 'Cancel series',
                             style: 'destructive',
-                            onPress: () => cancelSeries.mutate({ seriesId: series.seriesId }),
+                            onPress: async () => {
+                              try {
+                                await cancelSeries.mutateAsync({ seriesId: series.seriesId });
+                              } catch (cause) {
+                                showAlert(notCancelled('series', cause));
+                              }
+                            },
                           },
                         ] })
                     }

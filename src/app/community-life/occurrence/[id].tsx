@@ -29,6 +29,7 @@ import {
   entryCostWords,
   readableDate,
 } from '@/components/community';
+import { notCancelled } from '@/components/community/not-cancelled';
 import { pinnedFooter } from '@/components/community/pinned-footer';
 import { FinancialErrorInline } from '@/components/financial';
 import {
@@ -307,14 +308,19 @@ export default function OccurrenceScreen() {
                             {
                               text: 'Cancel this date',
                               style: 'destructive',
-                              onPress: () =>
-                                updateOccurrence.mutate({
-                                  occurrenceId: occurrence.occurrenceId,
-                                  request: {
-                                    status: 'Cancelled',
-                                    reason: 'The organiser cancelled this date.',
-                                  },
-                                }),
+                              onPress: async () => {
+                                try {
+                                  await updateOccurrence.mutateAsync({
+                                    occurrenceId: occurrence.occurrenceId,
+                                    request: {
+                                      status: 'Cancelled',
+                                      reason: 'The organiser cancelled this date.',
+                                    },
+                                  });
+                                } catch (cause) {
+                                  showAlert(notCancelled('date', cause));
+                                }
+                              },
                             },
                           ] })
                       }

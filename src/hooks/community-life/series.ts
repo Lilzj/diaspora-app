@@ -197,7 +197,8 @@ export function useUpdateOccurrence() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    ...mutationOptions,
+    // As for the series: everybody going to that date is told.
+    ...decideNow,
     mutationFn: ({
       occurrenceId,
       request,
@@ -212,6 +213,12 @@ export function useUpdateOccurrence() {
       });
       void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.series(occurrence.seriesId) });
     },
+    // It may have gone through with no answer, or somebody else was first. Its page shows which, and
+    // so does the page of its series.
+    onError: (_cause, { occurrenceId }) => {
+      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.occurrence(occurrenceId) });
+      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.seriesAll() });
+    },
   });
 }
 
@@ -219,12 +226,15 @@ export function useCancelSeries() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    ...mutationOptions,
+    ...decideNow,
     mutationFn: ({ seriesId, reason }: { seriesId: string; reason?: string }) =>
       b18.cancelEventSeries(seriesId, reason),
     onSuccess: (series) => {
       queryClient.setQueryData(communityProgrammeKeys.series(series.seriesId), series);
       void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.seriesAll() });
+    },
+    onError: (_cause, { seriesId }) => {
+      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.series(seriesId) });
     },
   });
 }
