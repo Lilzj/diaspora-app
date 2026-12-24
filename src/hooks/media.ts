@@ -34,7 +34,9 @@ import {
   fetchMediaCapabilities,
   guessMimeType,
   uploadDirect,
+  uploadForAppeal,
   type MediaOwner,
+  type UploadProgressOptions,
 } from '@/lib/api/media-api';
 import { readOutcome } from '@/lib/transport/read-outcome';
 import type {
@@ -86,6 +88,8 @@ export interface UseMediaUploadOptions {
    * for.
    */
   owner?: MediaOwner | null;
+  /** The photo is for an appeal and for nothing else: `uploadForAppeal`, which sends neither of the two above. */
+  isForAppeal?: boolean;
 }
 
 /**
@@ -169,13 +173,14 @@ export function useMediaUpload(options: UseMediaUploadOptions = {}) {
       settle({ phase: 'uploading', progress: 0, asset: null, error: null });
 
       try {
-        const asset = await uploadDirect(file, {
-          kind: options.kind ?? 'image',
-          owner: options.owner,
+        const progress: UploadProgressOptions = {
           signal: controller.signal,
           onProgress: (fraction) =>
             settle({ phase: 'uploading', progress: fraction, asset: null, error: null }),
-        });
+        };
+        const asset = options.isForAppeal
+          ? await uploadForAppeal(file, progress)
+          : await uploadDirect(file, { kind: options.kind ?? 'image', owner: options.owner, ...progress });
 
         settle({ phase: 'processing', progress: 1, asset, error: null });
         pollUntilReady(asset);
@@ -199,7 +204,7 @@ export function useMediaUpload(options: UseMediaUploadOptions = {}) {
         return null;
       }
     },
-    [options.kind, options.owner, pollUntilReady, settle]
+    [options.kind, options.owner, options.isForAppeal, pollUntilReady, settle]
   );
 
   const cancel = useCallback(() => {

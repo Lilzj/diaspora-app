@@ -18,6 +18,7 @@ import { router, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { allowScreenCaptureAsync, preventScreenCaptureAsync } from 'expo-screen-capture';
 import { apiClient } from '@/lib/transport/apiClient';
+import { useAuthStore } from '@/store/auth';
 import type {
   SubmitAppealBody,
   VerificationStatus,
@@ -382,6 +383,21 @@ describe('the photos of an appeal', () => {
     expect(await screen.findByText('Appeal received')).toBeTruthy();
     expect(sent()).toEqual([expect.objectContaining({ additionalDocuments: ['media:photo 2'] })]);
     expect(allowScreenCaptureAsync).toHaveBeenCalledWith('appeal-photos');
+  });
+
+  /** Since 24 Dec 2026. It is the one a suspended member may use too, and nothing but an appeal takes such a photo. */
+  it('go up by the upload for appeals where the server has one', async () => {
+    useAuthStore.setState({ access: { permissions: ['media:upload:appeal'] } as never });
+    mock
+      .onPost('/media/uploads/appeal')
+      .reply(201, { data: { mediaId: 'photo for an appeal', status: 'ready', thumbnailUrl: null } });
+    await openForm([check('Identity', 'Rejected')]);
+    await addPhoto(1);
+    await appeal();
+
+    expect(await screen.findByText('Appeal received')).toBeTruthy();
+    expect(sent()).toEqual([expect.objectContaining({ additionalDocuments: ['media:photo for an appeal'] })]);
+    expect(photos).toEqual([]);
   });
 
   it('are waited for: an appeal cannot leave without one that is still going up', async () => {

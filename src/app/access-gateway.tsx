@@ -12,6 +12,7 @@ import { Input } from '@/components/Input';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
+import { AppealPhotos, useAppealPhotos } from '@/components/verification/AppealPhotos';
 import { ReviewerRequests, reviewerRequests } from '@/components/verification/ReviewerRequests';
 import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import Svg, { Path, Circle } from 'react-native-svg';
@@ -47,6 +48,7 @@ export default function AccessGatewayScreen() {
   // Appeal flow state
   const [showAppealForm, setShowAppealForm] = useState(false);
   const [appealExplanation, setAppealExplanation] = useState('');
+  const photos = useAppealPhotos();
   const [suspensionAppealSent, setSuspensionAppealSent] = useState(false);
 
   useEffect(() => {
@@ -101,12 +103,13 @@ export default function AccessGatewayScreen() {
         type: 'Suspension',
         targetId: user.userId,
         reason: appealExplanation.trim(),
-        additionalDocuments: [],
+        additionalDocuments: photos.references,
         correctionRequest: false,
       });
       setSuspensionAppealSent(true);
       setShowAppealForm(false);
       setAppealExplanation('');
+      photos.clear();
       showAlert({
         type: 'success',
         title: 'Appeal sent',
@@ -116,6 +119,12 @@ export default function AccessGatewayScreen() {
       if (isAppealAlreadyOpenError(cause)) {
         setSuspensionAppealSent(true);
         setShowAppealForm(false);
+        // "Appeal sent" on this page is about the first one, so say that this one did not go.
+        showAlert({
+          type: 'info',
+          title: 'You already have an appeal open',
+          message: 'A person on the Diaspora team will review that one. What you added now was not sent.',
+        });
         return;
       }
       showToast({ type: 'error', title: 'Not sent', message: trustErrorMessage(cause) });
@@ -364,6 +373,8 @@ export default function AccessGatewayScreen() {
                     className="mb-4"
                   />
 
+                  {photos.canAddWhileSuspended ? <AppealPhotos appeal={photos} areDocumentsGone={false} /> : null}
+
                   <View className="flex-row gap-2">
                     <Button
                       label="Cancel"
@@ -374,6 +385,7 @@ export default function AccessGatewayScreen() {
                     />
                     <Button
                       label="Send appeal"
+                      disabled={photos.isUploading}
                       isLoading={isSubmittingAppeal}
                       loadingLabel="Sending…"
                       onPress={() => void handleSuspensionAppealSubmit()}

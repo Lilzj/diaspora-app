@@ -1020,7 +1020,7 @@ const LEDGER: LedgerEntry[] = [
   // Captured through the mock transport, because `__DEV__` is true under Jest
   // and `uploadDirect` keeps axios for mock builds. That is fine for *this*
   // ledger, whose subject is the route and the verb — both transports post to
-  // the same `/uploads/direct` literal. The headers and the body of the release
+  // the route they are given. The headers and the body of the release
   // transport are a different question, and the case at the foot of this file is
   // where it is asked.
   {
@@ -1030,6 +1030,11 @@ const LEDGER: LedgerEntry[] = [
         { uri: 'file:///tmp/photo.jpg', name: 'photo.jpg', mimeType: 'image/jpeg' },
         { kind: 'image' },
       ),
+  },
+  {
+    label: 'upload of a photo for an appeal',
+    invoke: () =>
+      media.uploadForAppeal({ uri: 'file:///tmp/photo.jpg', name: 'photo.jpg', mimeType: 'image/jpeg' }),
   },
   {
     label: 'attaching an uploaded asset to its owner',

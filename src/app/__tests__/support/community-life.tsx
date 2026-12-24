@@ -138,7 +138,7 @@ let client: QueryClient | undefined;
 
 /** Nobody signed in, nothing kept and the app online, for whichever test is next. */
 export function resetSession() {
-  useAuthStore.setState({ status: 'unauthenticated', isAuthenticated: false, user: null });
+  useAuthStore.setState({ status: 'unauthenticated', isAuthenticated: false, user: null, access: null });
   useConnectivityStore.setState({ isOnline: true, source: 'assumed', lastSuccessAt: null });
   // A hook may ask to keep its answer for half an hour, and Jest would wait as long.
   client?.clear();
