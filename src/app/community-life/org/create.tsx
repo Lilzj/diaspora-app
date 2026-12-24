@@ -5,13 +5,10 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
-import {
-  createOrganization,
-  refusalReason,
-  type CreateOrganizationRequest,
-} from '@/lib/api/community-life-api';
+import { refusalReason, type CreateOrganizationRequest } from '@/lib/api/community-life-api';
 import { FinancialError } from '@/lib/transport/financial-errors';
 import type { OrgFormState } from '@/types/community-life';
+import { useCreateOrganization } from '@/hooks/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { ChoiceCard } from '@/components/ChoiceCard';
@@ -43,6 +40,7 @@ export default function CreateOrgScreen() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
+  const { mutateAsync: createOrganization } = useCreateOrganization();
 
   const {
     organizationTypes,

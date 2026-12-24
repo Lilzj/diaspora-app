@@ -174,6 +174,7 @@ export default function CreateOpportunityScreen() {
     <CommunityScreen
       title="New opportunity"
       subtitle="Ask your community for help"
+      availability={{ refusal: posting.refusal }}
       load={{ isLoading: posting.isChecking }}
       footer={
         posting.standing === 'offered' ? (

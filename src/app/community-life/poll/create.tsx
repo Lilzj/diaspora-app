@@ -111,7 +111,7 @@ export default function CreatePollScreen() {
     <CommunityScreen
       title="Ask a question"
       subtitle="Let your community decide"
-      availability={{ gapKey: 'polls' }}
+      availability={{ gapKey: 'polls', refusal: asking.refusal }}
       load={{ isLoading: asking.isChecking }}
       footer={
         asking.standing === 'offered' ? (

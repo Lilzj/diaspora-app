@@ -16,7 +16,12 @@ import { Gutter } from '@/components/layout/gutter';
 import { ListEmpty, ListError, ListLoading } from '@/components/ListState';
 import { Notice } from '@/components/Notice';
 import type { OrganizationChoice } from '@/hooks/community-life';
-import { ORGANIZATION_FORMS, roleDoesNotInclude, type OrganizationForm } from '@/lib/domain/organization-forms';
+import {
+  ORGANIZATION_FORMS,
+  roleDoesNotInclude,
+  whyNoEvents,
+  type OrganizationForm,
+} from '@/lib/domain/organization-forms';
 import { ChipRow, InlineRefusal, Section } from './CommunityPrimitives';
 
 /**
@@ -50,7 +55,11 @@ export function OrganizationsUnchecked({
   );
 }
 
-/** Stands in place of a form that is only for organisations, and says why there is none to offer. */
+/**
+ * Stands in place of a form that is only for organisations, and says why there is none to offer.
+ *
+ * What is wrong with somebody's account is not here: the shell says it before the form.
+ */
 export function OrganizationNeeded({
   choice: { form, standing, checkAgain },
   why,
@@ -70,15 +79,6 @@ export function OrganizationNeeded({
           title={`We could not check whether you can ${can}`}
           message="Your organisations could not be loaded. Check your connection and try again."
           onRetry={checkAgain}
-        />
-      );
-    case 'restricted':
-      return (
-        <ListEmpty
-          icon="shield-outline"
-          title="Your account is restricted"
-          message={`You cannot ${can} for now. You can still browse your community.`}
-          action={{ label: 'Open Trust Centre', onPress: () => router.push('/profile/trust-center') }}
         />
       );
     case 'notIncluded':
@@ -135,6 +135,23 @@ export function OrganizationChips({
   );
 }
 
+/** An organisation whose events they run, that cannot have one now: why, and what to do about it. */
+function NoEventsNow({ organization }: { organization: OrganizationChoice['stopped'][number] }) {
+  const { title, message, canPublish } = whyNoEvents(organization);
+  const openItsPage = () => router.push(`/community-life/org/${organization.organizationId}` as never);
+
+  return (
+    <Notice
+      tone="info"
+      title={title}
+      actions={canPublish ? [{ label: 'Open its page', onPress: openItsPage }] : undefined}
+      className="mt-3"
+    >
+      {message}
+    </Notice>
+  );
+}
+
 /**
  * The section of a form that can be for whoever fills it in, or for an organisation.
  *
@@ -155,7 +172,7 @@ export function OrganizationOrMe({
   accessibilityLabel: string;
   isNeeded: boolean;
 }) {
-  const { form, standing, organizations, organizationId, isChecking, checkAgain } = choice;
+  const { form, standing, organizations, stopped, organizationId, isChecking, checkAgain } = choice;
   if (organizationId !== null && (standing === 'none' || standing === 'checking')) return null;
 
   const refusal = roleDoesNotInclude(form);
@@ -173,6 +190,9 @@ export function OrganizationOrMe({
             <InlineRefusal icon="lock-closed-outline" reason={`${refusal.title}. ${refusal.message}`} />
           </View>
         ) : null}
+        {stopped.map((organization) => (
+          <NoEventsNow key={organization.organizationId} organization={organization} />
+        ))}
       </Gutter>
     </Section>
   );

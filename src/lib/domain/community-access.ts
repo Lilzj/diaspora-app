@@ -62,8 +62,12 @@ export const CommunityCapabilities = {
   CreateCampaign: 'community.campaign.create',
   /** Apply for a volunteer opportunity. */
   ApplyVolunteer: 'community.volunteer.apply',
+  /** Post a volunteer opportunity. The organization's role decides for which one. */
+  CreateOpportunity: 'community.volunteer.create',
   /** Vote in a poll. */
   VotePoll: 'community.poll.vote',
+  /** Create a poll. The organization's role decides for which one. */
+  CreatePoll: 'community.poll.create',
   /** Open an organization dashboard at all. Organization role decides the rest. */
   ViewOrganizationDashboard: 'community.organization.dashboard',
 } as const;
@@ -71,9 +75,7 @@ export const CommunityCapabilities = {
 export type CommunityCapability =
   (typeof CommunityCapabilities)[keyof typeof CommunityCapabilities];
 
-interface CapabilityRule {
-  /** The platform tier the action needs, from Trust's ladder. */
-  minimumTier: AccessTier;
+type CapabilityRule = {
   /**
    * Whether a restricted account keeps it.
    *
@@ -90,7 +92,18 @@ interface CapabilityRule {
    * follows automatically rather than by somebody remembering.
    */
   mirrors?: (typeof FinancialPermissions)[keyof typeof FinancialPermissions];
-}
+} & (
+  | {
+      /** The platform tier the action needs, from Trust's ladder. */
+      minimumTier: Exclude<AccessTier, AccessTier.Verified>;
+      can?: undefined;
+    }
+  | {
+      minimumTier: AccessTier.Verified;
+      /** What a verified account is needed for, as a sentence says it. */
+      can: string;
+    }
+);
 
 const RULES: Record<CommunityCapability, CapabilityRule> = {
   // ── Reading. Opens early and survives restriction. ────────────────────────
@@ -131,25 +144,40 @@ const RULES: Record<CommunityCapability, CapabilityRule> = {
     minimumTier: AccessTier.Limited,
     grantedWhenRestricted: false,
   },
-  [CommunityCapabilities.CreateSeries]: {
-    minimumTier: AccessTier.Limited,
-    grantedWhenRestricted: false,
-  },
 
   // ── Money and publishing. Verified only. ──────────────────────────────────
   [CommunityCapabilities.Donate]: {
     minimumTier: AccessTier.Verified,
+    can: 'donate',
     grantedWhenRestricted: false,
     mirrors: FinancialPermissions.GivingCreate,
   },
   [CommunityCapabilities.PayMembership]: {
     minimumTier: AccessTier.Verified,
+    can: 'pay for a membership',
     grantedWhenRestricted: false,
     mirrors: FinancialPermissions.PaymentsManage,
   },
+  // The four below are held to the server's own permissions by `organization-forms-drift`.
   [CommunityCapabilities.CreateCampaign]: {
     // A campaign asks strangers for money. It sits at the same bar as spending.
     minimumTier: AccessTier.Verified,
+    can: 'run a campaign',
+    grantedWhenRestricted: false,
+  },
+  [CommunityCapabilities.CreateSeries]: {
+    minimumTier: AccessTier.Verified,
+    can: 'host an event',
+    grantedWhenRestricted: false,
+  },
+  [CommunityCapabilities.CreateOpportunity]: {
+    minimumTier: AccessTier.Verified,
+    can: 'post an opportunity',
+    grantedWhenRestricted: false,
+  },
+  [CommunityCapabilities.CreatePoll]: {
+    minimumTier: AccessTier.Verified,
+    can: 'create a poll',
     grantedWhenRestricted: false,
   },
 };
@@ -216,17 +244,8 @@ export function checkCommunityAccess(
     };
   }
 
-  const tier = toAccessTier(state);
-
-  if (tier === AccessTier.PendingVerification) {
-    return {
-      allowed: false,
-      reason: 'pendingVerification',
-      message: 'Your verification is being reviewed. This opens once it is approved.',
-    };
-  }
-
-  if (tier === AccessTier.Onboarding) {
+  // Joining, voting and signing up open as soon as the account is set up.
+  if (rule.minimumTier !== AccessTier.Verified) {
     return {
       allowed: false,
       reason: 'onboarding',
@@ -235,10 +254,23 @@ export function checkCommunityAccess(
     };
   }
 
+  // The rest takes a verified account, and the refusal names what for. "To take part in your
+  // community" was not true of somebody who can already join, vote and sign up.
+  const tier = toAccessTier(state);
+  const needed = `You need a verified account to ${rule.can}`;
+
+  if (tier === AccessTier.PendingVerification) {
+    return {
+      allowed: false,
+      reason: 'pendingVerification',
+      message: `${needed}, and your verification is still being reviewed.`,
+    };
+  }
+
   return {
     allowed: false,
-    reason: 'unverified',
-    message: 'Verify your account to take part in your community.',
+    reason: tier === AccessTier.Onboarding ? 'onboarding' : 'unverified',
+    message: `${needed}.`,
     action: 'verify',
   };
 }

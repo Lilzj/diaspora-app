@@ -23,6 +23,8 @@ export {
 } from './CommunityGapNotice';
 export type { CommunityGapNoticeProps } from './CommunityGapNotice';
 
+export { CommunityGate } from './CommunityGate';
+
 export { CommunityScreen } from './CommunityScreen';
 export type { CommunityScreenProps } from './CommunityScreen';
 

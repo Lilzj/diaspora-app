@@ -35,9 +35,10 @@ import { router } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/design-system';
 import { Gutter } from '@/components/layout/gutter';
-import { AccessGate, FinancialErrorView } from '@/components/financial';
+import { FinancialErrorView } from '@/components/financial';
 import { ListState } from '@/components/ListState';
 import type { AccessRefusal } from '@/lib/domain/financial-access';
+import { CommunityGate } from './CommunityGate';
 import { CommunityGapNotice, CommunityGapUnavailable } from './CommunityGapNotice';
 import { COMMUNITY_GAPS } from '@/config/community-gaps';
 import { useBottomInset } from '@/components/layout/bottom-inset';
@@ -178,7 +179,7 @@ export function CommunityScreen<T = unknown>({
 
   // The member is not allowed. Explained, with the action that would fix it.
   if (refusal && !refusal.allowed) {
-    return frame(<AccessGate refusal={refusal} />);
+    return frame(<CommunityGate refusal={refusal} />);
   }
 
   if (error) {

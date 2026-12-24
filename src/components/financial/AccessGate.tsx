@@ -34,6 +34,7 @@ const ICONS: Record<string, IconName> = {
   onboarding: 'person-add-outline',
 };
 
+/** The wallet's own words. A gate over something else gives `headings`. */
 const HEADINGS: Record<string, string> = {
   signedOut: 'Sign in to see your wallet',
   restricted: 'Payments are paused',
@@ -65,15 +66,18 @@ function actionFor(refusal: Extract<AccessRefusal, { allowed: false }>): { label
 export function AccessGate({
   refusal,
   compact = false,
+  headings,
 }: {
   refusal: AccessRefusal;
   compact?: boolean;
+  /** In place of the wallet's words, for the reasons whose heading speaks of it. */
+  headings?: Record<string, string>;
 }) {
   if (refusal.allowed) return null;
 
   const action = actionFor(refusal);
   const icon = ICONS[refusal.reason] ?? 'lock-closed-outline';
-  const heading = HEADINGS[refusal.reason] ?? 'Not available';
+  const heading = headings?.[refusal.reason] ?? HEADINGS[refusal.reason] ?? 'Not available';
 
   // Inline, above a screen that still works. The icon names the reason (sign in,
   // verification, a lock), so it replaces the tone's.

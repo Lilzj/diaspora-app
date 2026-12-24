@@ -72,14 +72,20 @@ export const role = (name: OrganizationMembershipRole | null) => ({ data: capabi
 /** Where the server lists the organisations `ME` belongs to. */
 export const MY_ORGANISATIONS = '/communities/organizations/me';
 
-/** One of them, as the server lists it. */
-export const belonging = (organizationId: string, name: string, as: OrganizationMembershipRole) => ({
+/** One of them, as the server lists it. `eventsBlockedBy` is what stops an event for it: a draft, for one. */
+export const belonging = (
+  organizationId: string,
+  name: string,
+  as: OrganizationMembershipRole,
+  eventsBlockedBy: string | null = null
+) => ({
   organizationId,
   name,
   logoMediaId: null,
   role: as,
   membershipId: `membership-${organizationId}`,
   isVerified: true,
+  eventsBlockedBy,
   capabilities: capabilities(organizationId, as),
 });
 
