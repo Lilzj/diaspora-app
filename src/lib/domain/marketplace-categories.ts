@@ -7,6 +7,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { IconName } from '@/components/Icon';
+import { valueWords } from '@/lib/domain/value-words';
 
 /**
  * The client's category ids, as the seeded catalogue's keys.
@@ -68,6 +69,18 @@ export function toListingCondition(condition: string): string {
     default:
       return condition;
   }
+}
+
+const CONDITION_WORDS: Readonly<Record<string, string>> = {
+  LikeNew: 'Like new',
+  Excellent: 'Very good',
+  ForParts: 'For parts or repair',
+  NotApplicable: '',
+};
+
+/** The other way round: the contract's condition in the form's words. A card said "LikeNew". */
+export function listingConditionWords(condition: string | null | undefined): string {
+  return CONDITION_WORDS[condition ?? ''] ?? valueWords(condition ?? '');
 }
 
 // ── The served taxonomy (13 Oct 2026) ───────────────────────────────────────

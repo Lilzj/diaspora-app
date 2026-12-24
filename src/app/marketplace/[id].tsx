@@ -2,11 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNotification } from '@/providers/notification-provider';
 import { View, Text, ScrollView, TouchableOpacity, Linking, Platform, ActivityIndicator } from 'react-native';
 import { placeLabelOf, distanceKmOf } from '@/lib/platform/listing-place';
-import {
-  describeListingPrice,
-  describeSwapTopUp,
-  isPurchasable,
-} from '@/lib/api/marketplace-wire';
+import { describeSwapTopUp, isPurchasable, listingPriceLine } from '@/lib/api/marketplace-wire';
 import { fetchMarketplaceListingDetail } from '@/lib/api/marketplace-listings-api';
 import { marketplaceMediaIds, type MarketplaceListing, type SellerRating } from '@/types/marketplace';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,7 +57,7 @@ import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
 import { Card } from '@/components/Card';
 import { BleedScrollView, Gutter } from '@/components/layout/gutter';
-import { valueWords } from '@/lib/domain/value-words';
+import { listingConditionLine, listingIntentWords, listingOwnerRole, listingStatusWords } from '@/lib/domain/buying-request';
 
 export default function ListingDetailScreen() {
   const { showAlert } = useNotification();
@@ -261,14 +257,16 @@ export default function ListingDetailScreen() {
     }
   };
 
+  /** Whoever posted a buying request is the buyer. */
+  const role = listingOwnerRole(listing?.intent);
+
   const handleShare = () => {
     if (!listing) return;
 
-    const priceText = describeListingPrice(listing.price, getCurrencySymbol());
     // `areaName` is not on `ListingLocationResponse` — it spells a
     // neighbourhood `neighbourhood` — so this read "in undefined". Every other
     // place label on this screen already goes through `placeLabelOf`.
-    const msg = `Check out this listing on Diaspora: "${listing.title}" - ${priceText} in ${placeLabelOf(listing as never)}!`;
+    const msg = `Check out this listing on Diaspora: "${listing.title}" - ${listingPriceLine(listing)} in ${placeLabelOf(listing as never)}!`;
     
     if (Platform.OS === 'web') {
       // The confirmation used to run whether or not the copy succeeded, so a
@@ -292,7 +290,7 @@ export default function ListingDetailScreen() {
   const handleCall = () => {
     const phone = listing?.seller?.contactPhone;
     if (!phone) {
-      showAlert({ type: 'info', title: 'Unavailable', message: 'Seller did not provide a direct call phone number.' });
+      showAlert({ type: 'info', title: 'Unavailable', message: `The ${role} did not provide a direct call phone number.` });
       return;
     }
     Linking.openURL(`tel:${phone}`).catch(() => {
@@ -306,10 +304,9 @@ export default function ListingDetailScreen() {
 
   const handleMessage = async () => {
     if (!listing?.seller?.sellerId) {
-      showAlert({ type: 'error', title: 'Unavailable', message: 'Unable to contact this seller.' });
+      showAlert({ type: 'error', title: 'Unavailable', message: `Unable to contact this ${role}.` });
       return;
     }
-    const priceText = describeListingPrice(listing.price, getCurrencySymbol());
     await ConversationHub.openOrCreateConversation({
       recipientId: listing.seller.ownerUserId ?? '',
       recipientName: listing.seller.name,
@@ -317,13 +314,14 @@ export default function ListingDetailScreen() {
       contextType: 'MarketplaceListing',
       entityId: id,
       entityTitle: listing.title,
-      entitySubtitle: `Seller: ${listing.seller.name} · ${placeLabelOf(listing as never)}`,
+      // The server looks for "Seller: " here when that member erases their account. A request names nobody.
+      entitySubtitle: `${role === 'buyer' ? 'Buying request' : `Seller: ${listing.seller.name}`} · ${placeLabelOf(listing as never)}`,
       // **`listing.images` is not a field.** The wire sends `media`, as private
       // identifiers, so the browsable URLs are the signed ones this screen
       // already fetches. Reading `images` meant every marketplace conversation
       // opened with no picture of what it was about.
       entityImageUrl: galleryUris[0],
-      entityPrice: priceText,
+      entityPrice: listingPriceLine(listing),
       entityStatus: listing.status || 'Active',
       deepLink: `/marketplace/${id}`,
       campaignSource: 'listing_detail',
@@ -418,11 +416,12 @@ export default function ListingDetailScreen() {
   // a blank, because that one called `.trim()` on the entry. Same drift, two
   // different symptoms; see `lib/__tests__/housing-media-shape.test.ts`.
   const gallery = galleryUris;
+  const condition = listingConditionLine(listing);
 
   return (
     <View className="flex-1 bg-surface-background">
       <ScreenHeader
-        title="Marketplace item"
+        title={role === 'buyer' ? 'Buying request' : 'Marketplace item'}
         actions={[
           { icon: 'share-outline', label: 'Share this item', onPress: handleShare },
           {
@@ -475,7 +474,7 @@ export default function ListingDetailScreen() {
 
           {/* Status Overlay */}
           <View className="absolute top-4 left-4 bg-black/60 px-3 py-1 rounded-full border border-white/20">
-            <Text className="text-white text-[11px] font-bold uppercase tracking-widest">{listing.status}</Text>
+            <Text className="text-white text-[11px] font-bold uppercase tracking-widest">{listingStatusWords(listing.status, listing.intent)}</Text>
           </View>
 
           {/* Dots Indicator */}
@@ -509,7 +508,7 @@ export default function ListingDetailScreen() {
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-3">
           <View className="flex-row justify-between items-center mb-2 flex-wrap gap-2">
             <Card variant="inset" padding="none" className="px-3 py-1">
-              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{valueWords(listing.intent)}</Text>
+              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{listingIntentWords(listing.intent)}</Text>
               {/* A donated item says where it goes (16 Oct 2026). */}
               {(listing as { donationCauseTitle?: string | null }).donationCauseTitle ? (
                 <Text className="text-xs font-semibold text-content-secondary mt-1">
@@ -517,9 +516,11 @@ export default function ListingDetailScreen() {
                 </Text>
               ) : null}
             </Card>
-            <Card variant="inset" padding="none" className="px-3 py-1">
-              <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{listing.condition}</Text>
-            </Card>
+            {condition ? (
+              <Card variant="inset" padding="none" className="px-3 py-1">
+                <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">{condition}</Text>
+              </Card>
+            ) : null}
           </View>
 
           <Text className="text-2xl font-bold text-content-primary leading-snug">{listing.title}</Text>
@@ -542,11 +543,7 @@ export default function ListingDetailScreen() {
           ) : null}
 
           <View className="flex-row items-baseline mt-3 flex-wrap gap-2">
-            {!listing.swap && (
-            <Text className="text-3xl font-bold text-content-primary">
-              {describeListingPrice(listing.price, getCurrencySymbol())}
-            </Text>
-            )}
+            {listing.swap ? null : <Text className="text-3xl font-bold text-content-primary">{listingPriceLine(listing)}</Text>}
             {!listing.swap && listing.negotiable && (listing.price ?? 0) > 0 && (
               <Text className="text-xs font-bold text-content-secondary bg-surface-muted px-2 py-0.5 rounded-xs border border-subtle">
                 NEGOTIABLE
@@ -618,7 +615,7 @@ export default function ListingDetailScreen() {
                   pins={[{
                     id: listing.id,
                     title: listing.title,
-                    category: listing.intent,
+                    category: listingIntentWords(listing.intent),
                     latitude: listing.location.latitude,
                     longitude: listing.location.longitude,
                     distanceKm: listing.location.distanceKm || 0
@@ -638,7 +635,9 @@ export default function ListingDetailScreen() {
 
         {/* Seller Info section */}
         <Gutter className="bg-surface-card py-5 border-b border-faint mb-6">
-          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">Seller Profile</Text>
+          <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-4">
+            {role === 'buyer' ? 'Buyer profile' : 'Seller profile'}
+          </Text>
           <View className="flex-row items-center mb-4">
             <View className="w-12 h-12 rounded-full bg-surface-muted items-center justify-center border border-subtle mr-4">
               <Text className="text-lg font-bold text-content-strong">
@@ -733,16 +732,16 @@ export default function ListingDetailScreen() {
                         label: 'Call',
                         icon: 'call-outline' as const,
                         onPress: handleCall,
-                        accessibilityHint: 'Calls the seller',
+                        accessibilityHint: `Calls the ${role}`,
                       },
                     ]
                   : []),
                 {
-                  label: 'Message seller',
+                  label: `Message ${role}`,
                   icon: 'chatbubble-outline' as const,
                   onPress: () => void handleMessage(),
                   isPrimary: true,
-                  accessibilityHint: 'Opens a conversation with the seller',
+                  accessibilityHint: `Opens a conversation with the ${role}`,
                 },
               ]}
             />

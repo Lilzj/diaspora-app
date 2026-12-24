@@ -9,6 +9,7 @@ import type { ListingIntent, ListingCondition } from '@/types/marketplace';
 import { amountInputText } from '@/lib/platform/discover-filters';
 import type { MarketSheet } from '@/components/screens/discover/useMarketSheet';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
+import { listingIntentWords } from '@/lib/domain/buying-request';
 import { valueWords } from '@/lib/domain/value-words';
 
 /**
@@ -35,7 +36,7 @@ const MARKET_CONDITIONS: readonly ListingCondition[] = [
 const INTENT_OPTIONS: FilterOption<ListingIntent>[] = MARKET_INTENTS.map((intent) => ({
   value: intent,
   // The create form's word for it (16 Oct 2026).
-  label: intent === 'Wanted' ? 'Buying request' : valueWords(intent),
+  label: listingIntentWords(intent),
 }));
 
 const CONDITION_OPTIONS: FilterOption<ListingCondition>[] = MARKET_CONDITIONS.map((cond) => ({

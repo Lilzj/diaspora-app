@@ -57,6 +57,7 @@ import { apiClient } from '../transport/apiClient';
 import { toEventBrowseQuery, toOrganizationBrowseQuery } from './community-life-api';
 import { toEvent, type EventWire } from './event-wire';
 import { toMarketplaceListing } from './marketplace-listings-api';
+import { listingConditionLine, listingIntentWords } from '../domain/buying-request';
 import type { ProviderSummary } from './providers-api';
 import { readPage, type Page } from '../transport/platform-envelope';
 import type { OrganizationSearchCard } from '@/types/community-life';
@@ -455,7 +456,7 @@ async function searchMarketplace(
       {
         marker,
         category: 'marketplace' as const,
-        detail: `${listing.condition} · ${listing.intent}`,
+        detail: [listingConditionLine(listing), listingIntentWords(listing.intent)].filter(Boolean).join(' · '),
         // The card carries the cover as `coverMediaId`; the image route serves it.
         imageUrl: photoUriOf(listing.coverImage),
         entity: card,

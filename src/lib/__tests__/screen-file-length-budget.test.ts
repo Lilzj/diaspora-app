@@ -30,14 +30,14 @@ const BUDGET = 600;
  * composed instead, the way the three were.
  */
 const OVER_BUDGET: Record<string, number> = {
-  'marketplace/create.tsx': 1256,
+  'marketplace/create.tsx': 1253,
   'community-life/org/[id].tsx': 1094,
   'community-life/event/[id].tsx': 1225,
   'post.tsx': 1220,
   'community-life/event/create.tsx': 1120,
   'housing/[id].tsx': 1148,
   'guide/[id].tsx': 957,
-  'marketplace/[id].tsx': 929,
+  'marketplace/[id].tsx': 928,
   'guide/create.tsx': 875,
   'automation/create.tsx': 754,
   'verification/diaspora.tsx': 788,

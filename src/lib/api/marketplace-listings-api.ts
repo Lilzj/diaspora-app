@@ -109,22 +109,13 @@ interface Envelope<T> {
 
 /** `FixedPrice` / `Auction` / `Wanted` → the vocabulary the cards render. */
 function toIntent(listingType: string | null | undefined, isFree: boolean): ListingIntent {
-  // A swap first: its price is a top-up, and an even swap with a stated zero is
-  // still a swap rather than a giveaway.
-  if ((listingType ?? '').toLowerCase() === 'swap') return 'Exchange / Swap' as ListingIntent;
-  if (isFree) return 'Giving Away' as ListingIntent;
-  switch ((listingType ?? '').toLowerCase()) {
-    case 'wanted':
-    case 'buyingrequest':
-      return 'Buying Request' as ListingIntent;
-    case 'swap':
-    case 'exchange':
-      return 'Exchange / Swap' as ListingIntent;
-    case 'donation':
-      return 'Donation' as ListingIntent;
-    default:
-      return 'Selling' as ListingIntent;
-  }
+  const type = (listingType ?? '').toLowerCase();
+  // These two first: a stated zero makes neither of them a giveaway. A swap's
+  // price is its top-up, and a buying request's is its budget.
+  if (type === 'swap' || type === 'exchange') return 'Exchange / Swap';
+  if (type === 'wanted' || type === 'buyingrequest') return 'Buying Request';
+  if (isFree) return 'Giving Away';
+  return type === 'donation' ? 'Donation' : 'Selling';
 }
 
 /**

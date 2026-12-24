@@ -201,9 +201,10 @@ export default function EditMarketplaceListingScreen() {
 
   const listingType = (listing?.listingType ?? '').toLowerCase();
   const isGiveaway = listingType === 'giveaway';
+  const isRequest = listingType === 'wanted';
   const isDigital = listing?.fulfillment?.isDigital === true;
   const priceLabel =
-    listingType === 'wanted' ? 'Budget' : listingType === 'swap' ? 'Top-up you ask for (optional)' : 'Price';
+    isRequest ? 'Budget' : listingType === 'swap' ? 'Top-up you ask for (optional)' : 'Price';
 
   // The listing's own currency where it has one — a price is never
   // re-denominated by an edit. Only a listing that never had a currency takes
@@ -426,7 +427,7 @@ export default function EditMarketplaceListingScreen() {
           />
 
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3 mt-2">
-            Condition
+            {isRequest ? 'Condition you would accept' : 'Condition'}
           </Text>
           <FilterChips
             options={CONDITIONS}
@@ -447,18 +448,20 @@ export default function EditMarketplaceListingScreen() {
               <CurrencyNote currency={currencyShown} />
               <Input
                 label={`${priceLabel} (${currencyShown.code})`}
-                placeholder="Leave empty for “price on request”"
+                placeholder={isRequest ? 'Leave empty to give none' : 'Leave empty for “price on request”'}
                 value={form.price}
                 onChangeText={(value) => set('price', value)}
                 keyboardType="decimal-pad"
                 className="mb-4"
               />
-              <ToggleRow
-                label="Open to offers"
-                value={form.isNegotiable}
-                onChange={(value) => set('isNegotiable', value)}
-              />
-              {form.isNegotiable && amountOf(form.price) !== null ? (
+              {isRequest ? null : (
+                <ToggleRow
+                  label="Open to offers"
+                  value={form.isNegotiable}
+                  onChange={(value) => set('isNegotiable', value)}
+                />
+              )}
+              {form.isNegotiable && !isRequest && amountOf(form.price) !== null ? (
                 <Input
                   label="Lowest offer you will consider (optional)"
                   placeholder="Not shown to buyers"
