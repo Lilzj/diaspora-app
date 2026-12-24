@@ -155,6 +155,30 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
+
+      // ── Waiting for something to go ─────────────────────────────────────
+      //
+      // `waitFor` looks until `expect` passes, so most looks fail. One that
+      // looks for null and still finds the element makes Jest print it with
+      // everything attached to it: 1 to 20 seconds on a busy computer, where
+      // the matcher named below takes under 30 ms. The whole wait is five
+      // (`jest.setup.js`), so a test failed at random over a screen that was
+      // right. The last seven went on 24 Dec 2026 (#247), and
+      // `waits-for-null.test.ts` checks that this still finds one.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name='waitFor'] " +
+            'CallExpression[callee.property.name=/^toBe(Null|Falsy|Undefined)$/]' +
+            "[callee.object.callee.name='expect']" +
+            // `screen.queryBy…`, and a `queryBy…` taken out of `render(…)`.
+            ':matches([callee.object.arguments.0.callee.property.name=/queryBy/], ' +
+            '[callee.object.arguments.0.callee.name=/queryBy/])',
+          message:
+            'Inside waitFor, write `.not.toBeOnTheScreen()`. When a look for null still finds the element, Jest takes seconds to print it, and the wait is over before the next look.',
+        },
+      ],
     },
   }
 );
