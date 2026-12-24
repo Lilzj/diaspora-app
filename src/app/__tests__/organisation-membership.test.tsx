@@ -24,6 +24,7 @@ import {
   renderScreen,
   resetSession,
   serveMembers,
+  serveMine,
   signIn,
 } from './support/community-life';
 
@@ -93,11 +94,25 @@ async function openPage() {
 const button = (name: string) => screen.getByRole('button', { name });
 const posted = () => mock.history.post.map((request) => ({ url: request.url, body: JSON.parse(request.data) }));
 
+/**
+ * An invitation, and what the server says of it once the reader has answered.
+ *
+ * An answered invitation leaves the top of the page for its usual place, and the card reads the list
+ * again there. While this list went on saying "Invited", the card came back, and now and then it did
+ * so before a test had looked (23 Dec 2026).
+ */
+function serveInvitation() {
+  const [invitation] = serveMine(mock, [{ ...INVITED }]);
+  mock.onPost(DECISION).reply(({ data }) => {
+    invitation.status = JSON.parse(data).approve ? 'Active' : 'Rejected';
+    return [200, { data: invitation }];
+  });
+}
+
 describe('an invitation', () => {
   it('is accepted through the route that answers one, and the page shows a member', async () => {
     mock.onGet(ORGANISATION).replyOnce(200, organisation());
-    mock.onGet(MINE).reply(200, listOf([INVITED]));
-    mock.onPost(DECISION).reply(200, { data: { ...INVITED, status: 'Active' } });
+    serveInvitation();
     mock
       .onGet(ORGANISATION)
       .reply(200, organisation({ viewerMembershipStatus: 'Active', viewerMembershipRole: 'Volunteer' }));
@@ -131,8 +146,7 @@ describe('an invitation', () => {
 
   it('is declined once the reader is sure, and is no longer offered', async () => {
     mock.onGet(ORGANISATION).reply(200, organisation());
-    mock.onGet(MINE).reply(200, listOf([INVITED]));
-    mock.onPost(DECISION).reply(200, { data: { ...INVITED, status: 'Rejected' } });
+    serveInvitation();
     await openPage();
     await screen.findByText('You have been invited');
 
@@ -199,8 +213,11 @@ describe('a request to join', () => {
 
   it('is sent, and the page then says it is waiting', async () => {
     mock.onGet(ORGANISATION).reply(200, organisation({ membershipPolicy: 'RequestToJoin' }));
-    mock.onGet(MINE).reply(200, listOf([]));
-    mock.onPost(MEMBERS).reply(201, { data: REQUESTED });
+    const mine = serveMine(mock, []);
+    mock.onPost(MEMBERS).reply(() => {
+      mine.push(REQUESTED);
+      return [201, { data: REQUESTED }];
+    });
     await openPage();
 
     fireEvent.press(await screen.findByRole('button', { name: 'Ask to join' }));

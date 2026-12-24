@@ -91,7 +91,7 @@ it('asks first, and says what it means for them', async () => {
   expect(screen.getByText(/An administrator can bring them back from the Removed list\./)).toBeTruthy();
 
   press('Cancel');
-  await waitFor(() => expect(screen.queryByText('Remove Ben Member?')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Remove Ben Member?')).not.toBeOnTheScreen());
   expect(screen.getByText('Ben Member')).toBeTruthy();
   expect(sent()).toEqual([]);
 });

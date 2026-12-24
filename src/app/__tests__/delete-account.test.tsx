@@ -241,7 +241,7 @@ describe('before the request', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Check again' }));
     });
 
-    await waitFor(() => expect(screen.queryByText('Settle these first')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Settle these first')).not.toBeOnTheScreen());
     fillIn();
     expect(deleteButton().props.accessibilityState).toMatchObject({ disabled: false });
   });
@@ -295,7 +295,7 @@ describe('what would happen to each set of data', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Check again' }));
     });
 
-    await waitFor(() => expect(screen.queryByText('What we could not check')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('What we could not check')).not.toBeOnTheScreen());
   });
 });
 

@@ -76,7 +76,7 @@ describe('logging out asks first (VI-039)', () => {
     fireEvent.press(screen.getByText('Log out'));
     fireEvent.press(screen.getByText('Cancel'));
 
-    await waitFor(() => expect(screen.queryByText('Log out of Diaspora?')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Log out of Diaspora?')).not.toBeOnTheScreen());
     expect(signOut).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();
   });
