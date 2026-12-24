@@ -215,6 +215,20 @@ describe.each([
   });
 });
 
+it('somebody who is not signed in is told that a picture did not load, and is asked about it once', async () => {
+  resetSession();
+  mock.onPost(signedUrl(COVER)).reply(401);
+  mock.onPost(signedUrl(LOGO)).reply(401);
+  mockOpenedOn = ORG_ID;
+  renderScreen(<OrgProfileScreen />);
+  await waitFor(() => expect(drawnFrom()).toHaveLength(2));
+
+  refusedWithoutToken();
+
+  expect(await screen.findAllByLabelText('Photo did not load. Tap to try again')).toHaveLength(2);
+  expect(mock.history.post.map(({ url }) => url)).toEqual([signedUrl(COVER), signedUrl(LOGO)]);
+});
+
 it('a page without a picture says nothing about one', async () => {
   mock.onGet(ORGANISATION).reply(200, {
     data: { ...organisation.data, coverMediaId: null, logoMediaId: null, media: [] },

@@ -81,7 +81,7 @@ export function ReaderPhoto({ uri: address, mediaId, style, showLabel = true, te
       >
         <Icon name="refresh-outline" size="sm" tone="faint" />
         {showLabel && (
-          <Text className="text-[11px] font-bold text-content-muted mt-1 text-center px-3">
+          <Text className="text-[11px] font-bold text-content-muted mt-1 text-center max-w-[90%]">
             Photo did not load. Tap to try again
           </Text>
         )}
