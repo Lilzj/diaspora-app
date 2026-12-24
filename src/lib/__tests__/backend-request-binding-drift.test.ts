@@ -106,7 +106,9 @@ import * as discoverFilters from '@/lib/platform/discover-filters';
 import * as housingLandlord from '@/lib/domain/housing-landlord';
 import * as housingListings from '@/lib/api/housing-listings-api';
 import * as housingViewings from '@/lib/api/housing-viewings-api';
+import * as jobPostings from '@/lib/api/job-postings-api';
 import * as jobs from '@/lib/api/jobs-hiring-api';
+import * as marketplaceListings from '@/lib/api/marketplace-listings-api';
 import * as media from '@/lib/api/media-api';
 import * as notifications from '@/lib/api/notifications-api';
 import * as providers from '@/lib/api/providers-api';
@@ -1108,6 +1110,15 @@ const LEDGER: LedgerEntry[] = [
     invoke: () => housingListings.publishHousingListing('55555555-5555-5555-5555-555555555555'),
   },
   {
+    // 24 Dec 2026. The list that leads an owner back to what went off the market.
+    label: "a landlord's own homes, a page at a time",
+    invoke: () => housingListings.fetchMyHousingListings(),
+  },
+  {
+    label: "a seller's own items, a page at a time",
+    invoke: () => marketplaceListings.fetchMyMarketplaceListings(),
+  },
+  {
     label: 'requesting a viewing',
     invoke: () =>
       housingViewings.requestViewing('55555555-5555-5555-5555-555555555555', {
@@ -1193,6 +1204,15 @@ const LEDGER: LedgerEntry[] = [
   },
 
   // ── Jobs ───────────────────────────────────────────────────────────────────
+  {
+    // 24 Dec 2026. A simple job whose day has passed comes back only with another one.
+    label: 'putting a simple job back on offer on another day',
+    invoke: () =>
+      jobPostings.publishJobPosting('55555555-5555-5555-5555-555555555555', {
+        startsOn: '2027-01-09',
+        closingAt: '2027-01-09T19:59:59.000Z',
+      }),
+  },
   {
     label: 'applying to a job',
     invoke: () =>

@@ -340,7 +340,7 @@ export default function EditMarketplaceListingScreen() {
       return;
     }
 
-    showToast({ type: 'success', title: 'Listing updated', message: 'Your changes are live on Diaspora.' });
+    showToast({ type: 'success', title: 'Listing updated', message: 'Your changes are saved.' });
     backOr(`/marketplace/${listingId}`);
   };
 

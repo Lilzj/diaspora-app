@@ -144,6 +144,26 @@ describe('a row on My Listings', () => {
     expect(screen.getByText('Studio · Plateau, Rose Hill · Rs 9500/month')).toBeTruthy();
   });
 
+  it('is there for the oldest too, past the first page', async () => {
+    const older = { ...HOME, id: 'b1c2d3e4-0000-4000-8000-000000000003', title: 'Room by the harbour' };
+    const inPages = (first: object, last: object) => (config: { params?: { cursor?: string } }): [number, unknown] => [
+      200,
+      { data: config.params?.cursor === 'c2'
+        ? { items: [last], nextCursor: null, hasMore: false }
+        : { items: [first], nextCursor: 'c2', hasMore: true } },
+    ];
+    api.onGet('/marketplace/listings/mine').reply(
+      inPages(listing(), listing({ listingId: 'a1b2c3d4-0000-4000-8000-000000000004', title: 'Rice cooker', status: 'Expired' }))
+    );
+    api.onGet('/housing/listings/mine').reply(inPages(HOME, older));
+
+    renderScreen();
+
+    expect(await screen.findByText('Rice cooker')).toBeTruthy();
+    expect(screen.getByText('Room by the harbour')).toBeTruthy();
+    expect(api.history.get.filter((request) => request.url?.endsWith('/listings/mine'))).toHaveLength(4);
+  });
+
   it('says a price was not published rather than leaving it out', async () => {
     api.onGet('/marketplace/listings/mine').reply(200, {
       data: {

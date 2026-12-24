@@ -2452,11 +2452,12 @@ export function setupJobsHiringMocks(mock: MockAdapter): void {
 
   // `POST /jobs/search`, for the filters the screens send today — one employer's
   // jobs. Open only, which is the server's default too, unless it asks for the
-  // closed ones; drafts and removed ones are never in a search.
+  // closed ones. Its own team then finds what was never shown or was removed.
   mock.onPost(new RegExp(`^${ROOT}/search(\\?.*)?$`)).reply((config) => {
     const employerId = text(body(config).employerId);
     const withClosed = body(config).openOnly === false;
-    const items = POSTINGS.filter((posting) => posting.isVisible && statusOf(posting) !== 'Archived')
+    const isOwn = withClosed && employerId !== null && state.memberships.includes(employerId);
+    const items = POSTINGS.filter((posting) => isOwn || (posting.isVisible && statusOf(posting) !== 'Archived'))
       .filter((posting) => withClosed || acceptsNow(posting))
       .filter((posting) => !employerId || posting.employerId === employerId)
       .map(toJobCard);

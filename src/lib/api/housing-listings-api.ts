@@ -57,7 +57,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { apiClient } from '../transport/apiClient';
-import { readPage, toList } from '../transport/platform-envelope';
+import { readEveryPage, readPage, toList } from '../transport/platform-envelope';
 import { appliedSortOf } from '../platform/discover-filters';
 import {
   accommodationTypeLabel,
@@ -67,7 +67,7 @@ import {
 } from '../platform/housing-cards';
 import { readableEnumKey } from '../platform/readable-key';
 import { hostFromLandlord } from './housing-host';
-import type { HousingListing } from '@/types/housing';
+import type { HousingAvailability, HousingListing } from '@/types/housing';
 
 interface Envelope<T> {
   data: T;
@@ -518,7 +518,7 @@ export interface HousingListingWire {
     internetIncluded?: boolean | null;
   } | null;
   capacity?: { bedrooms?: number | null; bathrooms?: number | null } | null;
-  availability?: { availableFrom?: string | null; availableUntil?: string | null; totalUnits?: number | null } | null;
+  availability?: HousingAvailability | null;
   /** The landlord and staff only: `Clear`, `Flagged`, `Hidden` or `Suspended`. */
   moderationState?: string | null;
   media?: { mediaId: string; role: string; order?: number | null }[] | null;
@@ -535,15 +535,18 @@ export async function fetchHousingListing(idOrSlug: string): Promise<HousingList
 }
 
 /**
- * `GET /housing/listings/mine` — the caller's own homes, every status (FSOLID-002).
+ * `GET /housing/listings/mine` — the caller's own homes, every status (FSOLID-002) and every page: the oldest are the
+ * likeliest to have gone off the market.
  *
  * The same `HousingListingCardResponse` the search sends. It was read as a shape
  * of the owner's list's own, which declared a `price.displayText` and a
  * `location.areaName` the card does not have (RMD-009).
  */
-export async function fetchMyHousingListings(): Promise<HousingCardWire[]> {
-  const response = await apiClient.get('/housing/listings/mine');
-  return readPage<HousingCardWire>(response.data).items;
+export function fetchMyHousingListings(): Promise<HousingCardWire[]> {
+  return readEveryPage(async (params) => {
+    const response = await apiClient.get('/housing/listings/mine', { params });
+    return readPage<HousingCardWire>(response.data);
+  });
 }
 
 /**

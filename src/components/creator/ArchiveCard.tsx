@@ -4,9 +4,11 @@ import { Icon } from '@/components/Icon';
 import { useNotification } from '@/providers/notification-provider';
 import { ArchivedItem } from '@/types/creator';
 import { useContentManagementStore } from '@/store/content-management';
+import { pageRouteFor } from '@/lib/creator/editor-route';
 import { canPerform, performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { ContentTypeChip } from './ContentTypeChip';
 import { Card } from '@/components/Card';
+import { router } from 'expo-router';
 
 interface ArchiveCardProps {
   item: ArchivedItem;
@@ -34,15 +36,22 @@ export const ArchiveCard: React.FC<ArchiveCardProps> = ({ item }) => {
     if (result.outcome === 'done') {
       restoreItem(item.id);
       loadContent();
-      // A home or a listing comes back as a draft, and only its own page publishes it.
-      const isDraftAgain = item.contentType === 'Marketplace' || item.contentType === 'Housing';
-      showToast({
-        type: 'success',
-        title: 'Restored',
-        message: isDraftAgain
-          ? `"${item.title}" is a draft again. Open it under My listings to publish it.`
-          : `"${item.title}" is back in your workspace.`,
-      });
+      // A home or a listing comes back as a draft, and only its own page publishes it. Not each of them can be: one
+      // that has sold stays sold.
+      const page = ['Marketplace', 'Housing'].includes(item.contentType) ? pageRouteFor(item) : null;
+      if (page) {
+        showAlert({
+          type: 'success',
+          title: 'Restored',
+          message: `"${item.title}" is a draft again, so only you can see it. Its page shows what you can do next.`,
+          buttons: [
+            { text: 'Later', style: 'cancel' },
+            { text: 'Open it', onPress: () => router.push(page) },
+          ],
+        });
+        return;
+      }
+      showToast({ type: 'success', title: 'Restored', message: `"${item.title}" is back in your workspace.` });
       return;
     }
     showToast({ type: 'error', title: 'Not restored', message: result.reason });

@@ -26,13 +26,13 @@ import { fetchJobsNear } from '@/lib/api/job-postings-api';
 import { fetchProvidersNear } from '@/lib/api/providers-api';
 import { fetchGuidesFor } from '@/lib/api/guides-api';
 import { useSignedPhotos } from '@/hooks/media';
+import { useReadAgain } from '@/hooks/read-again';
 import {
   isViewingAlreadyOpenError,
   requestViewing,
   viewingRefusal,
 } from '@/lib/api/housing-viewings-api';
-import type { HousingListing } from '@/types/housing';
-import { housingMediaIds } from '@/types/housing';
+import { housingMediaIds, type HousingListing } from '@/types/housing';
 import { placeLabelOf } from '@/lib/platform/listing-place';
 import { lifestyleBadge } from '@/lib/domain/housing-lifestyle';
 import { ConversationHub } from '@/lib/transport/conversation-hub';
@@ -123,7 +123,7 @@ export default function HousingDetailScreen() {
   // home had been taken. Null while loading or loaded; otherwise what the
   // failure actually established. See `lib/read-outcome.ts`.
   const [failure, setFailure] = useState<ReadOutcome | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const { attempt, readAgain, openEditor } = useReadAgain();
 
   /**
    * The listing's photographs, as URLs this device can actually load.
@@ -521,7 +521,7 @@ export default function HousingDetailScreen() {
             Diaspora could not be reached just now, so we cannot say whether this home is still
             listed. Check your connection and try again.
           </Text>
-          <Button label="Try again" className="mt-6 w-full" onPress={() => setAttempt((count) => count + 1)} />
+          <Button label="Try again" className="mt-6 w-full" onPress={readAgain} />
           <Button label="Go back" variant="outline" className="mt-3 w-full" onPress={() => backOr()} />
         </Gutter>
       </SafeAreaView>
@@ -664,8 +664,8 @@ export default function HousingDetailScreen() {
             title={listing.title}
             offer={homeOffer(listing)}
             analyticsRoute={analyticsRoute}
-            editRoute={`/housing/edit/${listing.id}`}
-            onChanged={() => setAttempt((count) => count + 1)}
+            onEdit={() => openEditor(`/housing/edit/${listing.id}`)}
+            onChanged={readAgain}
           />
         ) : null}
 
@@ -1106,7 +1106,7 @@ export default function HousingDetailScreen() {
               label="Edit listing"
               variant="outline"
               icon="create-outline"
-              onPress={() => router.push(`/housing/edit/${listing.id}` as never)}
+              onPress={() => openEditor(`/housing/edit/${listing.id}`)}
             />
           </Gutter>
         ) : null}

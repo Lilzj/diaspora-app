@@ -26,6 +26,7 @@ const lastAlert = () => mockShowAlert.mock.calls.at(-1)?.[0] as { title: string;
 const pressInAlert = (text: string) => act(() => lastAlert().buttons?.find((button) => button.text === text)?.onPress?.());
 
 const onChanged = jest.fn();
+const onEdit = jest.fn();
 let api: MockAdapter;
 
 function renderCard(offer: OwnerOffer, kind: OfferKind = 'Marketplace') {
@@ -39,7 +40,7 @@ function renderCard(offer: OwnerOffer, kind: OfferKind = 'Marketplace') {
         title="A bicycle"
         offer={offer}
         analyticsRoute={`/analytics/content/listing/${ID}`}
-        editRoute={`/marketplace/edit/${ID}`}
+        onEdit={onEdit}
         onChanged={onChanged}
       />
     </QueryClientProvider>
@@ -105,7 +106,7 @@ it('says in the server’s words what is missing, and leads to where it is added
   await waitFor(() => expect(lastAlert().title).toBe('Not published'));
   expect(lastAlert().message).toBe('Before this listing can be published it still needs at least one photograph.');
   pressInAlert('Edit it');
-  expect(router.push).toHaveBeenCalledWith(`/marketplace/edit/${ID}`);
+  expect(onEdit).toHaveBeenCalledTimes(1);
   // The page is not stale: what is missing was missing before.
   expect(onChanged).not.toHaveBeenCalled();
 });

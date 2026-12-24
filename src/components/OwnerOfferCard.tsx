@@ -18,7 +18,6 @@ import {
   NO_ANSWER,
   gotNoAnswer,
   moveWords,
-  refusalWords,
   sendOfferMove,
   type OfferKind,
   type OfferMove,
@@ -33,13 +32,13 @@ interface OwnerOfferCardProps {
   offer: OwnerOffer;
   /** Its own figures. Null when Analytics keeps none for it. */
   analyticsRoute: string | null;
-  /** Where what is missing can be added. */
-  editRoute: string;
+  /** Opens the page where what is missing can be added. */
+  onEdit: () => void;
   /** Reads the page again. */
   onChanged: () => void;
 }
 
-export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, editRoute, onChanged }: OwnerOfferCardProps) {
+export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit, onChanged }: OwnerOfferCardProps) {
   const { showAlert, showToast } = useNotification();
   const queryClient = useQueryClient();
   const [isSending, setIsSending] = useState(false);
@@ -70,11 +69,11 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, editRou
     showAlert({
       type: 'error',
       title: words.refused,
-      message: refusalWords(result.reason),
+      message: result.reason,
       buttons: canBeEdited
         ? [
             { text: 'Later', style: 'cancel' },
-            { text: 'Edit it', onPress: () => router.push(editRoute) },
+            { text: 'Edit it', onPress: onEdit },
           ]
         : undefined,
     });

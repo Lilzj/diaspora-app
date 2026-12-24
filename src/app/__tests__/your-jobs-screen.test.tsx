@@ -1,6 +1,6 @@
 /**
- * All of an employer's jobs on one page (24 Dec 2026), through the real hooks: the dashboard's newest few, which are the
- * only ones with drafts and removed jobs in them, and the job search for every other one.
+ * All of an employer's jobs on one page (24 Dec 2026), through the real hooks: the dashboard's newest few, and the job
+ * search for every other one, also what was never published or was removed.
  */
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -55,17 +55,20 @@ function open() {
 /** The titles the list was handed. It draws only the rows that fit, and a test has no height to fit them in. */
 const titles = () => (screen.UNSAFE_getByType(FlashList).props.data as JobCardResponse[]).map((job) => job.title);
 
-it('has the newest first and every other job after them, closed ones too and none twice', async () => {
+it('has the newest first and every other job after them, whatever has become of it, and none twice', async () => {
   dashboard(RECENT);
   api.onPost('/jobs/search').reply((config) =>
     JSON.parse(config.data as string).cursor === null
       ? [200, page([RECENT[1], card('j3', 'Gardener', 'Expired')], 'c2')]
-      : [200, page([card('j4', 'Cook', 'Filled')])]
+      : [200, page([card('j4', 'Cook', 'Archived'), card('j5', 'Driver', 'Draft')])]
   );
   open();
 
   fireEvent.press(await screen.findByText('Show more jobs', {}, PATIENT));
-  await waitFor(() => expect(titles()).toEqual(['Night guard', 'Kitchen porter', 'Gardener', 'Cook']), PATIENT);
+  await waitFor(
+    () => expect(titles()).toEqual(['Night guard', 'Kitchen porter', 'Gardener', 'Cook', 'Driver']),
+    PATIENT
+  );
   expect(screen.queryByText('Show more jobs')).toBeNull();
   expect(JSON.parse(api.history.post[0].data as string)).toMatchObject({ employerId: EMPLOYER, openOnly: false });
 });

@@ -7,7 +7,7 @@ import { useNotification } from '@/providers/notification-provider';
 import { UnifiedContentItem, ContentStatus } from '@/types/creator';
 import { useContentManagementStore } from '@/store/content-management';
 import { canPerform, performWorkspaceAction } from '@/lib/creator/workspace-actions';
-import { editorRouteFor } from '@/lib/creator/editor-route';
+import { editorRouteFor, pageRouteFor } from '@/lib/creator/editor-route';
 import { router } from 'expo-router';
 
 /**
@@ -307,13 +307,16 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
       // What genuinely does not exist is a *free* one-tap refresh, which is what
       // this control used to claim to be — so that is what the sentence says now.
       message:
-        'Listings are ranked by relevance and how recently they were edited, and nothing here puts one back on top for free. Buying a boost does raise a listing’s search priority for a set number of days — that is what "Promote this listing" opens.',
+        'Listings are ranked by relevance and how recently they were edited. While one is on offer, nothing here puts it back on top for free. Buying a boost does raise a listing’s search priority for a set number of days — that is what "Promote this listing" opens.',
       buttons: [
         { text: 'Not now', style: 'cancel' },
         { text: 'See boost options', onPress: handleBoost },
       ],
     });
   };
+
+  const page = pageRouteFor(item);
+  const isPutOnOffer = ['Housing', 'Marketplace', 'Job'].includes(item.contentType);
 
   return (
     <Sheet
@@ -327,6 +330,25 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Primary Actions Group */}
         <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest mb-2">Primary Operations</Text>
+
+        {page ? (
+          <TouchableOpacity
+            onPress={() => {
+              onClose();
+              router.push(page);
+            }}
+            accessibilityRole="button"
+            className="flex-row items-center py-3 border-b border-faint"
+          >
+            <Icon name="open-outline" size="sm" tone="strong" style={{ marginRight: 12 }} />
+            <View className="flex-1">
+              <Text className="text-xs font-bold text-content-strong">Open its page</Text>
+              <Text className="text-[11px] text-content-muted">
+                {isPutOnOffer ? 'Where you publish it or put it back on offer' : 'See it the way it is shown'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : null}
 
         <TouchableOpacity
           onPress={() => {

@@ -415,6 +415,26 @@ export function readPage<T>(body: unknown): Page<T> {
 }
 
 /**
+ * A list to its end, one page after another. For a list of the reader's own, where one page leaves out the oldest
+ * without a word. `read` asks for one page, with the cursor and the page size it is given.
+ */
+export async function readEveryPage<T>(
+  read: (params: { cursor?: string; limit: number }) => Promise<Page<T>>
+): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+
+  do {
+    const page: Page<T> = await read(cursor ? { cursor, limit: 100 } : { limit: 100 });
+    items.push(...page.items);
+    // A server that named the same page twice would be asked for ever.
+    cursor = page.hasMore && page.nextCursor !== cursor ? page.nextCursor : null;
+  } while (cursor);
+
+  return items;
+}
+
+/**
  * The total a route reported, or null.
  *
  * Replaces `analytics-api.ts`'s three-way probe of `meta.totalCount`,

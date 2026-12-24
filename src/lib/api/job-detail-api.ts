@@ -379,8 +379,11 @@ export function jobManagementErrorMessage(cause: unknown): string {
       break;
   }
 
+  // The one 403 that is not about who asks. The server says that the employer is suspended.
+  const isSuspended = problemCode(cause) === 'jobs.employer.suspended';
+
   if (httpStatus(cause) === 401) return 'Sign in to manage this job.';
-  if (httpStatus(cause) === 403) return 'Your account does not manage this job.';
+  if (httpStatus(cause) === 403 && !isSuspended) return 'Your account does not manage this job.';
 
   const detail = (cause as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
   if (typeof detail === 'string' && detail.trim().length > 0) return detail;

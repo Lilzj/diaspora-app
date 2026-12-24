@@ -166,7 +166,9 @@ describe('DEFECT-011 — create makes a draft, and publish is a second call', ()
 
     expect(outcome.kind).toBe('draft-only');
     expect(outcome).toMatchObject({ listingId: CREATED.listingId, reason: 'incomplete' });
-    expect((outcome as { detail: string }).detail).toContain('photograph');
+    expect((outcome as { detail: string }).detail).toBe(
+      'Before this listing can be published it still needs at least one photograph.'
+    );
   });
 
   it('still reports draft-only when publication fails for an unrecognised reason', async () => {
@@ -197,14 +199,15 @@ describe('DEFECT-011 — create makes a draft, and publish is a second call', ()
     expect(() => listingIdOf({})).toThrow(/no listing identifier/i);
   });
 
-  it('recognises the publish prerequisite refusal and keeps its detail', () => {
+  /** "[missing: photograph]" ends the sentence for a client that draws a checklist, and was shown to people. */
+  it('recognises the publish prerequisite refusal, and keeps its sentence without the list that ends it', () => {
     const cause = {
       response: {
         data: problem('marketplace.listing.not-publishable', 'Before this listing can be published it still needs at least one photograph. [missing: photograph]'),
       },
     };
     expect(isNotPublishableError(cause)).toBe(true);
-    expect(problemDetail(cause)).toContain('[missing: photograph]');
+    expect(problemDetail(cause)).toBe('Before this listing can be published it still needs at least one photograph.');
   });
 });
 

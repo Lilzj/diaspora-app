@@ -21,8 +21,10 @@ const OWNER = LIVE.data.landlord.ownerUserId;
 
 const mockShowAlert = jest.fn();
 const mockShowToast = jest.fn();
+/** What the page does when it is in front again. */
+const mockOnFocus = new Set<() => void>();
 jest.mock('expo-router', () => ({
-  useFocusEffect: () => undefined,
+  useFocusEffect: (effect: () => void) => void mockOnFocus.add(effect),
   Link: ({ children }: { children: unknown }) => children,
   useLocalSearchParams: () => ({ id: mockId }),
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
@@ -37,6 +39,7 @@ jest.mock('@/providers/notification-provider', () => ({
 }));
 
 /* eslint-disable import/first */
+import { router } from 'expo-router';
 import HousingDetail from '../housing/[id]';
 import JobDetail from '../job/[id]';
 import MarketplaceDetail from '../marketplace/[id]';
@@ -142,10 +145,18 @@ async function press(label: string, confirm: string) {
   await act(async () => buttons.find((button) => button.text === confirm)?.onPress?.());
 }
 
+/** The owner has saved something on the edit screen, and is back. */
+async function comeBackFrom(editor: string, change: Record<string, unknown>) {
+  expect(router.push).toHaveBeenLastCalledWith(editor);
+  stored = { ...stored, ...change };
+  await act(async () => [...mockOnFocus].forEach((effect) => effect()));
+}
+
 const posts = () => api.history.post.map((request) => request.url).filter((url) => url?.includes(mockId));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockOnFocus.clear();
   api = new MockAdapter(apiClient);
   useAuthStore.setState({ user: { userId: OWNER, residenceCountry: 'MU' } as never });
 });
@@ -184,6 +195,35 @@ describe('a listing', () => {
     expect(posts()).toEqual([`/marketplace/listings/${mockId}/restore`, `/marketplace/listings/${mockId}/publish`]);
   });
 
+  it('that lacks something leads to its editor, and shows what was added there', async () => {
+    serve('/marketplace/listings', LISTING, { status: 'Draft' }, {
+      publish: () => [400, { detail: 'Before this listing can be published it still needs a price.' }],
+    });
+    open(MarketplaceDetail);
+
+    await press('Publish', 'Publish');
+    const { buttons } = mockShowAlert.mock.calls.at(-1)?.[0] as { buttons: AlertButton[] };
+    buttons.find((button) => button.text === 'Edit it')?.onPress?.();
+    await comeBackFrom(`/marketplace/edit/${mockId}`, { title: 'Hand-woven baskets, three' });
+
+    expect((await screen.findAllByText('Hand-woven baskets, three', {}, PATIENT)).length).toBeGreaterThan(0);
+  });
+
+  it('shows what its owner changed on the edit screen, and is not read again for nothing', async () => {
+    serve('/marketplace/listings', LISTING, { status: 'Active', expiresAt: inDays(20) }, {});
+    open(MarketplaceDetail);
+    const reads = () => api.history.get.filter((request) => request.url === `/marketplace/listings/${mockId}`).length;
+
+    const edit = await screen.findByText('Edit listing', {}, PATIENT);
+    const before = reads();
+    await act(async () => [...mockOnFocus].forEach((effect) => effect()));
+    expect(reads()).toBe(before);
+
+    fireEvent.press(edit);
+    await comeBackFrom(`/marketplace/edit/${mockId}`, { title: 'Hand-woven baskets, three' });
+    expect((await screen.findAllByText('Hand-woven baskets, three', {}, PATIENT)).length).toBeGreaterThan(0);
+  });
+
   it('offers nobody but its owner a way to publish it', async () => {
     useAuthStore.setState({ user: { userId: 'somebody-else', residenceCountry: 'MU' } as never });
     serve('/marketplace/listings', LISTING, { status: 'Expired', expiresAt: inDays(-3), canManage: false }, {});
@@ -204,6 +244,16 @@ describe('a home', () => {
 
     expect(await screen.findByText('On offer until you mark it as rented or remove it.', {}, PATIENT)).toBeTruthy();
     expect(posts()).toEqual([`/housing/listings/${mockId}/publish`]);
+  });
+
+  it('shows what its owner changed on the edit screen', async () => {
+    serve('/housing/listings', LIVE.data, { status: 'Available' }, {});
+    open(HousingDetail);
+
+    fireEvent.press(await screen.findByText('Edit listing', {}, PATIENT));
+    await comeBackFrom(`/housing/edit/${LIVE.data.id}`, { title: 'Two rooms, newly painted' });
+
+    expect((await screen.findAllByText('Two rooms, newly painted', {}, PATIENT)).length).toBeGreaterThan(0);
   });
 });
 

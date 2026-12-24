@@ -6,7 +6,7 @@
  */
 import MockAdapter from 'axios-mock-adapter';
 
-import { gotNoAnswer, homeOffer, listingOffer, moveWords, refusalWords, sendOfferMove } from '@/lib/domain/back-on-offer';
+import { gotNoAnswer, homeOffer, listingOffer, moveWords, sendOfferMove } from '@/lib/domain/back-on-offer';
 import { apiClient } from '@/lib/transport/apiClient';
 import type { HousingListing } from '@/types/housing';
 import type { MarketplaceListing } from '@/types/marketplace';
@@ -35,6 +35,17 @@ describe('a listing', () => {
     expect(listingOffer(listing({ status: 'Expired', expiresAt: on(2026, 12, 3) }), NOW)).toEqual(ranOut);
     expect(listingOffer(listing({ status: 'Active', expiresAt: on(2026, 12, 3) }), NOW)).toEqual(ranOut);
     expect(listingOffer(listing({ status: 'Reserved', expiresAt: on(2026, 12, 3) }), NOW)).toEqual(ranOut);
+  });
+
+  it('that ran out while it was held for a buyer says that it still is', () => {
+    const held = { quantity: 1, available: 0, reserved: 1, sold: 0, isTracked: true };
+    const ranOut = (inventory: MarketplaceListing['inventory']) =>
+      listingOffer(listing({ status: 'Expired', expiresAt: on(2026, 12, 3), inventory }), NOW);
+
+    expect(ranOut(held).note).toBe('It is still held for a buyer.');
+    // Another one is free, or nobody counts them.
+    expect(ranOut({ ...held, quantity: 2, available: 1 }).note).toBeUndefined();
+    expect(ranOut({ ...held, isTracked: false }).note).toBeUndefined();
   });
 
   it('that was never published can be, and one in the archive comes back as a draft first', () => {
@@ -98,6 +109,23 @@ describe('a home', () => {
     );
   });
 
+  it('that is still let says what publishing it does to its units, however it went off', () => {
+    const let3 = { totalUnits: 3, availableUnits: 0, reservedUnits: 0, occupiedUnits: 3 };
+    for (const off of [
+      home({ status: 'Draft', availability: let3 }),
+      home({ status: 'Unavailable', availability: let3 }),
+      home({ status: 'Published', availability: { ...let3, availableUntil: '2026-12-01' } }),
+    ]) {
+      expect(homeOffer(off, NOW).note).toBe('Do this when your tenants are leaving: all 3 units are free again.');
+    }
+    expect(homeOffer(home({ status: 'Draft', availability: { ...let3, occupiedUnits: 2, availableUnits: 1 } }), NOW).note).toBeUndefined();
+  });
+
+  it('that somebody has asked for is still asked for when it comes back', () => {
+    const asked = { totalUnits: 1, availableUnits: 0, reservedUnits: 1, occupiedUnits: 0 };
+    expect(homeOffer(home({ status: 'Unavailable', availability: asked }), NOW).note).toBe('Somebody has already asked for it.');
+  });
+
   it('that is off the market or past its last day can be put back', () => {
     const past = { totalUnits: 1, availableUntil: '2026-12-01' };
     expect(homeOffer(home({ status: 'Unavailable' }), NOW).move).toBe('putBack');
@@ -124,19 +152,16 @@ describe('the words before and after', () => {
       'Everyone on Diaspora will be able to see "Two rooms in Rose Hill" again. Everybody who saved it still has it. Do this when your tenants are leaving.'
     );
     expect(moveWords('putBack', 'Marketplace', 'A bicycle').message).toContain('Its offers are kept, and everybody who saved it still has it.');
+    // A home that was let, archived and restored is published like a new one.
+    expect(moveWords('publish', 'Housing', 'Two rooms in Rose Hill', 'Do this when your tenants are leaving.').message).toBe(
+      'Everyone on Diaspora will be able to see "Two rooms in Rose Hill". Do this when your tenants are leaving.'
+    );
   });
 
   it('keep the buttons of the question short enough for a narrow phone', () => {
     for (const move of ['publish', 'putBack', 'restore'] as const) {
       expect(moveWords(move, 'Marketplace', 'A bicycle').confirm.length).toBeLessThanOrEqual(8);
     }
-  });
-
-  it('show a refusal without the list that ends it, and never nothing', () => {
-    expect(
-      refusalWords('Before this listing can be published it still needs at least one photograph. [missing: photograph]')
-    ).toBe('Before this listing can be published it still needs at least one photograph.');
-    expect(refusalWords('')).toBe('Nothing was changed. Try again in a moment.');
   });
 });
 
@@ -168,6 +193,11 @@ describe('sending it', () => {
       outcome: 'refused',
       reason: 'This listing has sold.',
       status: 409,
+    });
+
+    api.onPost(`/marketplace/listings/${ID}/publish`).replyOnce(409, {});
+    await expect(sendOfferMove('putBack', 'Marketplace', ID)).resolves.toMatchObject({
+      reason: 'Nothing was changed. Try again in a moment.',
     });
 
     api.onPost(`/marketplace/listings/${ID}/publish`).networkError();
