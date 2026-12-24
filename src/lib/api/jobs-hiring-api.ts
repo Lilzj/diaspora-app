@@ -350,8 +350,9 @@ export const jobsHiringKeys = {
   employer: (employerId: string) => ['jobs-hiring', 'employer', employerId] as const,
   /** `GET /jobs/employers/{idOrSlug}` — the profile as this viewer may see it. */
   employerProfile: (idOrSlug: string) => ['jobs-hiring', 'employer-profile', idOrSlug] as const,
-  /** The employer's open jobs, `POST /jobs/search` with `employerId`. */
-  employerJobs: (employerId: string) => ['jobs-hiring', 'employer-jobs', employerId] as const,
+  /** The employer's jobs, `POST /jobs/search` with `employerId`: the open ones, or the closed ones with them. */
+  employerJobs: (employerId: string, includeClosed = false) =>
+    ['jobs-hiring', 'employer-jobs', employerId, includeClosed ? 'all' : 'open'] as const,
 };
 
 /**

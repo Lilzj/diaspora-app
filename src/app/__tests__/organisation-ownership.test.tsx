@@ -290,15 +290,21 @@ describe('the member who was asked', () => {
   });
 
   it('reads what it means and accepts, once they are sure', async () => {
+    const asked = 'Olive Owner has asked you to take it over. You can answer until 5 Jan 2025.';
     signInAs(['organizations.create']);
     mock.onPost(`${OFFER}/accept`).reply(() => {
       held = null;
+      // It is theirs now, so the list of members opens to them.
+      serveMembers(mock, [
+        membership({ membershipId: 'ada', memberUserId: ME, displayName: 'Ada Admin', role: 'Owner' }),
+        membership({ membershipId: 'olive', displayName: 'Olive Owner', role: 'Administrator' }),
+      ]);
       return [200, {}];
     });
     open();
 
     expect(await screen.findByText('Mauritian Association of Leeds', {}, { timeout: 40000 })).toBeTruthy();
-    expect(screen.getByText('Olive Owner has asked you to take it over. You can answer until 5 Jan 2025.')).toBeTruthy();
+    expect(screen.getByText(asked)).toBeTruthy();
     expect(screen.getByText('“You know everybody here.”')).toBeTruthy();
     expect(screen.getByText(/You cannot leave until somebody else takes it over\./)).toBeTruthy();
     fireEvent.press(button('Accept'));
@@ -309,10 +315,11 @@ describe('the member who was asked', () => {
     expect(await screen.findByText('You own Mauritian Association of Leeds now.')).toBeTruthy();
     expect(posted()).toEqual([[`${OFFER}/accept`, null]]);
     expect(router.back).toHaveBeenCalledTimes(1);
-    // The offer is read again while this closes, and there is none.
+    // The offer is read again while this closes, and there is none. What they answered stays.
     await waitFor(() =>
       expect(mock.history.get.filter((request) => request.url === `${OFFERS}/latest`).length).toBeGreaterThan(1)
     );
+    expect(screen.getByText(asked)).toBeTruthy();
     expect(screen.queryByText('There is no offer for you here')).toBeNull();
   });
 

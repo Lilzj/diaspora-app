@@ -24,6 +24,12 @@ const LEGACY_EMOJI = [
   '📚', '🎓', '🎯', '🏁', '📘', '🏅', '🎖️', '🏆', '📱', '📧', '🆔', '📷', '💼', '🛡️', '🧭', '🏢', '🏛️', '🌱',
   '⚖️', '🌍',
 ];
+/** What each entry of the trust journey carries (`TrustEventTypes.IconFor`), 24 Dec 2026. */
+const JOURNEY = {
+  Join: '👋', VerificationSubmitted: '📤', VerificationApproved: '🛡️', VerificationPartiallyApproved: '🧩',
+  VerificationRejected: '⚠️', VerificationExpired: '⏳', VerificationRevoked: '🚫', Country: '🌍', Identity: '🆔',
+  Phone: '📱', Badge: '🏅', Expert: '⭐', Appeal: '📄', AppealResolved: '⚖️', Violation: '❗', Reinstated: '✅',
+};
 
 /** A glyph Ionicons has, which is what `Icon` can draw. */
 const isIonicon = (name: string) => Object.prototype.hasOwnProperty.call(IONICONS, name);
@@ -40,10 +46,17 @@ describe('servedIconName', () => {
     expect(new Set(drawn).size).toBe(GUIDE_CATEGORY_NAMES.length);
   });
 
-  it.each(LEGACY_EMOJI)('draws the emoji %s as an Ionicons glyph, never as the emoji', (emoji) => {
+  it.each([...new Set([...LEGACY_EMOJI, ...Object.values(JOURNEY)])])('draws the emoji %s as an Ionicons glyph, never as the emoji', (emoji) => {
     const drawn = servedIconName(emoji, 'help-circle-outline');
     expect(drawn).not.toBe('help-circle-outline');
     expect(isIonicon(drawn)).toBe(true);
+  });
+
+  it('puts a tick in the trust journey only beside what was approved or given back', () => {
+    const ticked = Object.entries(JOURNEY).filter(([, emoji]) =>
+      servedIconName(emoji, 'help-circle-outline').includes('checkmark')
+    );
+    expect(ticked.map(([kind]) => kind)).toEqual(['VerificationApproved', 'Reinstated']);
   });
 
   it('reads an emoji the same with or without its variation selector', () => {

@@ -18,7 +18,7 @@ import {
   jobManagementErrorMessage,
   type CloseOutcome,
 } from '@/lib/api/job-detail-api';
-import { publishJobPosting } from '@/lib/api/job-postings-api';
+import { publishJobPosting, type JobOpeningDates } from '@/lib/api/job-postings-api';
 import { expressInterest } from '@/lib/domain/job-interest';
 import { jobsHiringErrorMessage, jobsHiringKeys } from '@/lib/api/jobs-hiring-api';
 import type { JobCardResponse, JobResponse } from '@/types/jobs-hiring';
@@ -74,7 +74,8 @@ export function useSimilarJobs(job: JobResponse | null): JobCardResponse[] {
 }
 
 export interface UseManageJobResult {
-  publish: () => Promise<void>;
+  /** Open it to applications: the first time, or again after it ran out, was closed or was removed. */
+  publish: (dates?: JobOpeningDates) => Promise<void>;
   close: (outcome: CloseOutcome) => Promise<void>;
   archive: () => Promise<void>;
   /** Count one place off a simple job; the last one fills it. */
@@ -97,8 +98,12 @@ export function useManageJob(jobId: string | null | undefined): UseManageJobResu
   const settle = () => client.invalidateQueries({ queryKey: jobsHiringKeys.all });
 
   const publishMutation = useMutation({
-    mutationFn: () => publishJobPosting(jobId as string),
+    mutationFn: (dates: JobOpeningDates | undefined) => publishJobPosting(jobId as string, dates),
     onSuccess: settle,
+    // A refusal means that the job does not stand as the page says. No answer says nothing, and a read would fail too.
+    onError: (cause) => {
+      if ((cause as { response?: unknown }).response) void settle();
+    },
     retry: false,
   });
 
@@ -136,7 +141,7 @@ export function useManageJob(jobId: string | null | undefined): UseManageJobResu
     jobId ? run() : Promise.reject(new Error('Cannot manage a job without its identifier.'));
 
   return {
-    publish: () => guard(async () => void (await publishMutation.mutateAsync())),
+    publish: (dates) => guard(async () => void (await publishMutation.mutateAsync(dates))),
     close: (outcome) => guard(async () => void (await closeMutation.mutateAsync(outcome))),
     archive: () => guard(() => archiveMutation.mutateAsync()),
     fillPlace: () => guard(async () => void (await fillPlaceMutation.mutateAsync())),

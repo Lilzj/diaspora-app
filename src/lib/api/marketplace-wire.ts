@@ -59,7 +59,14 @@ export interface ListingWire {
     isFree?: boolean;
     minimumOffer?: number | null;
   } | null;
-  inventory?: { quantity?: number | null; available?: number | null } | null;
+  inventory?: {
+    quantity?: number | null;
+    available?: number | null;
+    sold?: number | null;
+    isTracked?: boolean;
+  } | null;
+  expiresAt?: string | null;
+  moderationState?: string | null;
   location?: Record<string, unknown> | null;
   fulfillment?: {
     offersPickup?: boolean;

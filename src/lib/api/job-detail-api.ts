@@ -634,6 +634,11 @@ export function lastOpenDay(value: string | null | undefined): Date | null {
   return new Date(closing.getFullYear(), closing.getMonth(), closing.getDate() - (atMidnight ? 1 : 0));
 }
 
+/** False without a closing time: a job with none stays open. */
+export function hasClosingDatePassed(value: string | null | undefined, now: Date = new Date()): boolean {
+  return value ? new Date(value).getTime() <= now.getTime() : false;
+}
+
 /** "Closes 7 Nov" while it is open, "Closed 7 Nov" after, with the year when it is not this one. Empty without a closing time. */
 export function closingLabel(value: string | null | undefined, now: Date = new Date()): string {
   const last = lastOpenDay(value);
@@ -718,8 +723,7 @@ export function jobStanding(
   // Open, ReceivingApplications, Interviewing.
   if (job.canApply) return { label: 'Taking applications', tone: 'open', explanation: null };
 
-  const closing = job.closingAt ? new Date(job.closingAt) : null;
-  if (closing && !Number.isNaN(closing.getTime()) && closing.getTime() <= now.getTime()) {
+  if (hasClosingDatePassed(job.closingAt, now)) {
     return { label: 'Closed', tone: 'closed', explanation: 'The closing date for this job has passed.' };
   }
   if (job.remainingVacancies <= 0) {
@@ -802,30 +806,44 @@ export interface OwnerActions {
 }
 
 /**
- * What the owner may do from here — `Domain/Policies/JobStatusTransitions.cs`,
- * read for the three moves the page offers.
+ * What the owner may do from here — `Domain/Policies/JobStatusTransitions.cs`
+ * and `JobPosting.Publish`, read for the three moves the page offers.
  *
  * A job is marked filled only from a status that was taking applications or had
- * an offer out; a published-but-not-open one can only be withdrawn. Filled,
- * closed and removed jobs offer nothing but removal. Reopening is a real server
- * move with no screen yet, so it is not offered rather than half-offered.
+ * an offer out; a published-but-not-open one can only be withdrawn.
+ *
+ * Since 24 Dec 2026 a job that ran out, was closed or was removed can be put
+ * back on offer, as can one past its closing date that the server has not closed
+ * yet. A filled one cannot, nor one with no place left: another opening is
+ * another job.
  */
-export function ownerActionsFor(job: Pick<JobResponse, 'status' | 'canManage'>): OwnerActions {
+export function ownerActionsFor(
+  job: Pick<JobResponse, 'status' | 'canManage' | 'closingAt' | 'remainingVacancies'>,
+  now: Date = new Date()
+): OwnerActions {
   if (!job.canManage) return { canPublish: false, closeOutcomes: [], canArchive: false };
+
+  const hasPlaces = job.remainingVacancies > 0;
 
   switch (job.status) {
     case 'Draft':
-      return { canPublish: true, closeOutcomes: [], canArchive: true };
+    case 'Expired':
+      return { canPublish: hasPlaces, closeOutcomes: [], canArchive: true };
     case 'Published':
-      return { canPublish: false, closeOutcomes: ['withdrawn'], canArchive: true };
+      return { canPublish: hasPlaces, closeOutcomes: ['withdrawn'], canArchive: true };
     case 'Open':
     case 'ReceivingApplications':
     case 'Interviewing':
     case 'OfferMade':
-      return { canPublish: false, closeOutcomes: ['filled', 'withdrawn'], canArchive: true };
+      return {
+        canPublish: hasPlaces && hasClosingDatePassed(job.closingAt, now),
+        closeOutcomes: ['filled', 'withdrawn'],
+        canArchive: true,
+      };
     case 'Filled':
-    case 'Expired':
       return { canPublish: false, closeOutcomes: [], canArchive: true };
+    case 'Archived':
+      return { canPublish: hasPlaces, closeOutcomes: [], canArchive: false };
     default:
       return { canPublish: false, closeOutcomes: [], canArchive: false };
   }

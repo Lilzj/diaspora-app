@@ -82,7 +82,9 @@ export interface EmployerJobsPage {
 }
 
 /**
- * The employer's open jobs, a page at a time — `POST /jobs/search`.
+ * The employer's jobs, a page at a time — `POST /jobs/search`. The open ones, or
+ * with `includeClosed` every one but its drafts and those it removed, which the
+ * search never returns.
  *
  * `openOnly` is the server's own default and is sent anyway, so the list means
  * the same thing if that default ever changes.
@@ -90,14 +92,14 @@ export interface EmployerJobsPage {
 export async function fetchEmployerJobs(
   employerId: string,
   cursor: string | null = null,
-  limit = 20
+  { includeClosed = false }: { includeClosed?: boolean } = {}
 ): Promise<EmployerJobsPage> {
   const response = await apiClient.post('/jobs/search', {
     employerId,
-    openOnly: true,
+    openOnly: !includeClosed,
     sort: 'Newest',
     cursor,
-    limit,
+    limit: 20,
   });
   const page = readPage<JobCardResponse>(response.data);
   return { items: page.items, nextCursor: page.nextCursor ?? null, hasMore: Boolean(page.hasMore) };

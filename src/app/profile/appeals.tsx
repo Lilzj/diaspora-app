@@ -29,8 +29,17 @@ import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
 import { FilterChips } from '@/components/Chip';
 import { ListState } from '@/components/ListState';
-import { useMyAppeals, useSubmitAppeal } from '@/hooks/trust';
-import { APPEAL_REASON_MIN_LENGTH, appealTrackerIndex } from '@/lib/api/trust-api';
+import { AppealPhotos, useAppealPhotos } from '@/components/verification/AppealPhotos';
+import { CheckToAppeal } from '@/components/verification/CheckToAppeal';
+import { appealableChecks } from '@/components/verification/RefusedCheck';
+import { useMyAppeals, useMyVerifications, useSubmitAppeal } from '@/hooks/trust';
+import {
+  APPEAL_REASON_MIN_LENGTH,
+  appealTrackerIndex,
+  areDocumentsGone,
+  isAppealWindowClosedError,
+  trustErrorMessage,
+} from '@/lib/api/trust-api';
 import { appealPrefill } from '@/lib/domain/reward-hold';
 import { useAuthStore } from '@/store/auth';
 import { usePrimaryWallet } from '@/hooks/financial';
@@ -57,7 +66,7 @@ export default function AppealsScreen() {
   const gutter = useScreenGutter();
   const { showAlert } = useNotification();
   const { appeals, isLoading: isListLoading, isEmpty, error: listError, refresh } = useMyAppeals();
-  const { submit, isPending, error: submitError } = useSubmitAppeal();
+  const { submit, isPending } = useSubmitAppeal();
   // The points screens open this one to review a hold, with the type and the
   // target filled in (RWD-14, CS-4a); the form starts open on it.
   const params = useLocalSearchParams<{ type?: string; targetId?: string }>();
@@ -67,8 +76,19 @@ export default function AppealsScreen() {
 
   // Form State
   const [appealType, setAppealType] = useState<AppealType>(prefill?.type ?? 'Verification');
-  const [targetId, setTargetId] = useState(prefill?.targetId ?? '');
+  const [targetId, setTargetId] = useState(prefill && prefill.type !== 'Verification' ? prefill.targetId : '');
   const [reason, setReason] = useState('');
+  const photos = useAppealPhotos();
+  const [failure, setFailure] = useState<string | null>(null);
+
+  // A check has no reference to type either (23 Dec 2026). The Trust Centre opens this form about one; opened another
+  // way, as the notice about a refusal suggests, it offers the ones that can be appealed, or takes the only one.
+  const isCheckReview = appealType === 'Verification';
+  const checks = useMyVerifications({}, { enabled: showSubmitForm && isCheckReview });
+  const choices = appealableChecks(checks.verifications);
+  const [pickedCheck, setPickedCheck] = useState(prefill?.type === 'Verification' ? prefill.targetId : '');
+  const checkId = pickedCheck || (choices.length === 1 ? choices[0].verificationId : '');
+  const check = isCheckReview ? choices.find((choice) => choice.verificationId === checkId) : undefined;
 
   // A points hold is the member's own: it is appealed under their id, so there
   // is no reference to type.
@@ -83,7 +103,9 @@ export default function AppealsScreen() {
     ? (memberId ?? '')
     : isWalletReview
       ? (namedWallet ?? wallet?.walletId ?? '')
-      : targetId;
+      : isCheckReview
+        ? checkId
+        : targetId;
 
   /**
    * What the form will not be sent without, by the name above the field.
@@ -103,7 +125,7 @@ export default function AppealsScreen() {
    * </p>
    */
   const required = [
-    { label: 'Reference ID', ok: effectiveTarget.trim().length > 0 },
+    { label: isCheckReview ? 'Which verification' : 'Reference ID', ok: effectiveTarget.trim().length > 0 },
     { label: 'Justification / reason', ok: reason.trim().length > 0 },
   ];
 
@@ -118,32 +140,33 @@ export default function AppealsScreen() {
 
     if (!canSubmit) return;
 
+    setFailure(null);
     try {
-      await submit({ type: appealType, targetId: trimmedTarget, reason: trimmedReason });
+      await submit({
+        type: appealType,
+        targetId: trimmedTarget,
+        reason: trimmedReason,
+        additionalDocuments: photos.references,
+      });
 
+      setShowSubmitForm(false);
+      setReason('');
+      setTargetId('');
+      setPickedCheck('');
+      photos.clear();
       showAlert({
         type: 'success',
         title: 'Appeal received',
         message: 'Your appeal has been received. You can trace its workflow state below.',
-        buttons: [
-          {
-            text: 'OK',
-            onPress: () => {
-              setShowSubmitForm(false);
-              setReason('');
-              setTargetId('');
-            },
-          },
-        ],
       });
-    } catch {
-      // The hook holds the sentence; the banner below renders it. Nothing is
-      // written locally, so a failed appeal leaves no trace of one.
-      showAlert({
-        type: 'error',
-        title: 'Appeal not filed',
-        message: submitError ?? 'We could not file your appeal just now. Please try again.',
-      });
+    } catch (cause) {
+      // From the refusal itself. The hook's own `error` is still the one from before this attempt, so the first
+      // refusal read "please try again" whatever the server had said. Nothing is written locally, so a failed
+      // appeal leaves no trace of one.
+      const isTooLate = isCheckReview && isAppealWindowClosedError(cause);
+      const message = `${trustErrorMessage(cause)}${isTooLate ? ' You can still send your documents again, from the Trust Centre.' : ''}`;
+      setFailure(message);
+      showAlert({ type: 'error', title: 'Appeal not filed', message });
     }
   };
 
@@ -219,7 +242,7 @@ export default function AppealsScreen() {
             <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Appeal Type</Text>
             <FilterChips
               options={[
-                { value: 'Verification' as const, label: 'Residency verification' },
+                { value: 'Verification' as const, label: 'Verification' },
                 { value: 'Content' as const, label: 'Content removal' },
                 { value: 'Suspension' as const, label: 'Suspension' },
                 { value: 'Publishing' as const, label: 'Publishing restriction' },
@@ -244,6 +267,15 @@ export default function AppealsScreen() {
                   ? 'We will review the freeze on your wallet.'
                   : 'You have no wallet to appeal about yet.'}
               </Text>
+            ) : isCheckReview ? (
+              <CheckToAppeal
+                checks={choices}
+                chosenId={checkId}
+                onChoose={setPickedCheck}
+                isLoading={checks.isLoading}
+                error={checks.error}
+                onRetry={checks.refresh}
+              />
             ) : (
               <>
                 <Text className="text-xs text-content-muted font-bold uppercase tracking-widest mb-2">Reference ID</Text>
@@ -256,7 +288,7 @@ export default function AppealsScreen() {
                   testID="appeal-reference"
                   value={targetId}
                   onChangeText={setTargetId}
-                  placeholder="The verification or decision id you are appealing"
+                  placeholder="The id of the decision you are appealing"
                   accessibilityLabel="Reference ID, required"
                   className="mb-4"
                 />
@@ -270,7 +302,7 @@ export default function AppealsScreen() {
               onChangeText={setReason}
               multiline
               rows={2}
-              placeholder="Explain why this restriction should be reviewed..."
+              placeholder="Explain why this decision should be looked at again"
               accessibilityLabel="Justification or reason, required"
               className="mb-2"
             />
@@ -282,8 +314,10 @@ export default function AppealsScreen() {
                 : `${reason.trim().length} ${countNoun(reason.trim().length, 'character')}`}
             </Text>
 
-            {submitError !== null && (
-              <Text className="text-xs text-error-default font-semibold mb-3">{submitError}</Text>
+            <AppealPhotos appeal={photos} areDocumentsGone={check !== undefined && areDocumentsGone(check)} />
+
+            {failure !== null && (
+              <Text className="text-xs text-error-default font-semibold mb-3">{failure}</Text>
             )}
 
             {stillNeeded.length > 0 ? (
@@ -294,7 +328,7 @@ export default function AppealsScreen() {
 
             <Button
               label={isPending ? 'Filing appeal...' : 'Submit appeal'}
-              disabled={isPending || !canSubmit}
+              disabled={isPending || photos.isUploading || !canSubmit}
               onPress={() => void handleSubmitAppeal()}
               className="w-full"
             />

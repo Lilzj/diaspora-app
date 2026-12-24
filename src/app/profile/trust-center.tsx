@@ -36,6 +36,7 @@ import { Button } from '@/components/Button';
 import { StatusPill, type StatusTone } from '@/components/StatusPill';
 import { Tabs } from '@/components/Tabs';
 import { Icon, type IconName } from '@/components/Icon';
+import { dateWords } from '@/lib/domain/date-words';
 import { servedIconName } from '@/lib/platform/served-icon';
 import { useFeatureRequirements, useMyVerifications, useTrustProfile, useTrustTimeline } from '@/hooks/trust';
 import { useEmailIdentity } from '@/hooks/integrations';
@@ -48,6 +49,7 @@ import {
 import type { VerificationStatus } from '@/types/trust';
 import { ACCOUNT_HEALTH_LABELS } from '@/types/trust';
 import { TourSpotlight } from '@/components/explore/TourProvider';
+import { RefusedCheck, refusedChecks } from '@/components/verification/RefusedCheck';
 import { reviewerRequests } from '@/components/verification/ReviewerRequests';
 import { REVIEWER_ASKS } from '@/components/verification/WhatIsMissingNotice';
 import { useAuthStore } from '@/store/auth';
@@ -98,7 +100,7 @@ export default function TrustCenterScreen() {
   // renders instead of its own seeded copy.
   const { profile, canSeeRisk, riskScore, riskLevel, isLoading, error, refresh } = useTrustProfile();
   // Each verification's latest case: tells "never started" from "in review".
-  const { verifications } = useMyVerifications();
+  const { verifications, error: checksError, refresh: readChecksAgain } = useMyVerifications();
   const statusOf = (type: string): VerificationStatus | null =>
     latestVerificationOfType(verifications, type as never)?.status ?? null;
   const emailVerified = useEmailIdentity().email?.isVerified === true;
@@ -144,12 +146,10 @@ export default function TrustCenterScreen() {
         return 'positive';
       case 'DiasporaVerificationPending':
       case 'VerificationUnderReview':
-      case 'AppealPending':
         return 'pending';
       case 'LimitedAccess':
       case 'RequiresMoreInformation':
         return 'warning';
-      case 'VerificationRejected':
       case 'Suspended':
         return 'negative';
       default:
@@ -163,8 +163,6 @@ export default function TrustCenterScreen() {
       case 'LimitedAccess': return 'Limited Access';
       case 'DiasporaVerificationPending': return 'Pending';
       case 'VerificationUnderReview': return 'Under Review';
-      case 'AppealPending': return 'Appeal Pending';
-      case 'VerificationRejected': return 'Rejected';
       case 'RequiresMoreInformation': return 'More Info';
       case 'Suspended': return 'Suspended';
       default: return state;
@@ -229,6 +227,23 @@ export default function TrustCenterScreen() {
             </Notice>
           ))}
 
+          {/* A refusal, and why. Only the check says so: the account reads as if nothing had been sent (23 Dec 2026). */}
+          {refusedChecks(verifications).map(({ check, form }) => (
+            <RefusedCheck key={check.verificationId} check={check} form={form} className="mb-2" />
+          ))}
+
+          {/* Unread, every row below would offer to verify what may be in review, or refused. */}
+          {checksError !== null && verifications.length === 0 && (
+            <Notice
+              tone="error"
+              title="We could not load your verifications"
+              actions={[{ label: 'Try again', onPress: readChecksAgain }]}
+              className="mb-2"
+            >
+              {checksError}
+            </Notice>
+          )}
+
           {accountState === 'LimitedAccess' ? (
             <Card variant="inset" className="mb-2">
               <View className="flex-row items-center gap-1 mb-1">
@@ -245,10 +260,6 @@ export default function TrustCenterScreen() {
                 Our safety agents are manually checking your uploaded documents. Check back soon.
               </Notice>
             )
-          ) : accountState === 'VerificationRejected' ? (
-            <Notice tone="error" title="Verification document rejected" className="mb-2">
-              Your submitted scan could not be verified. You can retry upload or file an appeal.
-            </Notice>
           ) : (
             <Text className="text-xs text-content-muted leading-relaxed mb-2">
               Your account has full verified community access. Thank you for maintaining trust.
@@ -515,17 +526,12 @@ export default function TrustCenterScreen() {
                           is the card's colour, so it is not a white ring in dark mode. */}
                       <View className="absolute -left-[27px] top-0 w-4 h-4 rounded-full bg-line border-2 border-surface-card items-center justify-center shadow-card" />
 
-                      <View className="flex-row items-center gap-1.5 mb-1">
-                        <Icon name={servedIconName(evt.icon, 'shield-checkmark-outline')} size="xs" tone="secondary" />
-                        <Text className="text-xs font-bold text-content-primary">{evt.label}</Text>
-                        {/*
-                          An ISO instant, not the date string the seeded store
-                          held. Sliced rather than formatted so a timezone library
-                          is not dragged into this screen for one line.
-                        */}
-                        <Text className="text-[11px] text-content-muted font-bold ml-auto">
-                          {evt.timestamp.slice(0, 10)}
-                        </Text>
+                      <View className="flex-row items-start gap-1.5 mb-1">
+                        {/* No tick beside an entry this build does not know: it may be a refusal. */}
+                        <Icon name={servedIconName(evt.icon, 'shield-outline')} size="xs" tone="secondary" />
+                        {/* It wraps: "Diaspora verification partly approved" pushed the date off the card. */}
+                        <Text className="flex-1 text-xs font-bold text-content-primary">{evt.label}</Text>
+                        <Text className="text-[11px] text-content-muted font-bold">{dateWords(evt.timestamp)}</Text>
                       </View>
                       {evt.description !== null && evt.description !== undefined && (
                         <Text className="text-xs text-content-muted leading-relaxed pl-1">{evt.description}</Text>

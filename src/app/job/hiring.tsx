@@ -41,6 +41,7 @@ import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { ListState } from '@/components/ListState';
+import { EmployerJobs } from '@/components/jobs/EmployerJobs';
 import { Notice } from '@/components/Notice';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { StatusPill } from '@/components/StatusPill';
@@ -285,6 +286,8 @@ export default function HiringWorkspaceScreen() {
                 for an employer yet.
               </Text>
             </Card>
+
+            <EmployerJobs recent={summary.recentJobs} />
 
             {/* The analytics half of hiring — `GET /analytics/employers/me`. Until
                 13 Sep 2026 nothing in the app led to the employer dashboard at all;

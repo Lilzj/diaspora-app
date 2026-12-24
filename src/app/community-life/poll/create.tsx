@@ -10,7 +10,7 @@
 // publish-results instead, which are the operations that remain legal.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme } from '@/design-system';
@@ -18,16 +18,16 @@ import {
   Card,
   ChipRow,
   CommunityScreen,
-  EmptyState,
   InlineRefusal,
+  OrganizationChips,
+  OrganizationNeeded,
   PrimaryButton,
   SecondaryButton,
   Section,
 } from '@/components/community';
 import { FinancialErrorInline } from '@/components/financial';
-import { ListError } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
-import { useCreatePoll, useMyOrganizations } from '@/hooks/community-life';
+import { useCreatePoll, useOrganizationChoice } from '@/hooks/community-life';
 import { trackCommunityEvent } from '@/lib/platform/community-analytics';
 import type { PollAudience, PollVotingType } from '@/types/community-advanced';
 import type { FinancialError } from '@/lib/transport/financial-errors';
@@ -50,15 +50,10 @@ const AUDIENCES: { value: PollAudience; label: string }[] = [
 
 export default function CreatePollScreen() {
   const { tokens } = useTheme();
-  const {
-    data: organizations,
-    isLoading: isLoadingOrgs,
-    isError: orgsFailed,
-    refetch: refetchOrgs,
-  } = useMyOrganizations();
+  const asking = useOrganizationChoice('canManagePolls');
+  const { organizationId } = asking;
   const create = useCreatePoll();
 
-  const [organizationId, setOrganizationId] = useState('');
   const [question, setQuestion] = useState('');
   const [description, setDescription] = useState('');
   const [votingType, setVotingType] = useState<PollVotingType>('SingleChoice');
@@ -70,16 +65,11 @@ export default function CreatePollScreen() {
   const [closesAt, setClosesAt] = useState('');
   const [showValidation, setShowValidation] = useState(false);
 
-  useEffect(() => {
-    if (!organizationId && organizations.length > 0) {
-      setOrganizationId(organizations[0].organizationId);
-    }
-  }, [organizations, organizationId]);
-
   const filledOptions = options.map((option) => option.trim()).filter(Boolean);
   const needsOptions = votingType !== 'OpenResponse';
 
   const missing = [
+    organizationId === null && 'an organisation',
     !question.trim() && 'a question',
     needsOptions && filledOptions.length < 2 && 'at least two options',
   ].filter(Boolean) as string[];
@@ -122,9 +112,9 @@ export default function CreatePollScreen() {
       title="Ask a question"
       subtitle="Let your community decide"
       availability={{ gapKey: 'polls' }}
-      load={{ isLoading: isLoadingOrgs }}
+      load={{ isLoading: asking.isChecking }}
       footer={
-        organizations.length > 0 ? (
+        asking.standing === 'offered' ? (
           <View>
             {create.isError ? (
               <View className="mb-3">
@@ -152,21 +142,10 @@ export default function CreatePollScreen() {
         ) : null
       }
     >
-      {orgsFailed && organizations.length === 0 ? (
-        // Unanswered is not "you have none" (held-reads audit, 20 Dec 2026): a
-        // failed read told somebody who runs an organisation to register one.
-        <ListError
-          title="We could not check whether you can create a poll"
-          message="Your organisations could not be loaded. Check your connection and try again."
-          onRetry={refetchOrgs}
-        />
-      ) : organizations.length === 0 && !isLoadingOrgs ? (
-        <EmptyState
-          icon="business-outline"
-          title="You need an organisation"
-          body="Polls are asked by an organisation, so their audience is somebody's members rather than nobody in particular."
-          action="Register an organisation"
-          onAction={() => router.push('/community-life/org/create')}
+      {asking.standing !== 'offered' ? (
+        <OrganizationNeeded
+          choice={asking}
+          why="Polls are asked by an organisation, so their audience is somebody's members rather than nobody in particular."
         />
       ) : (
         <>
@@ -174,15 +153,7 @@ export default function CreatePollScreen() {
             <Text style={{ color: tokens.color.text.primary }} className="text-xs font-bold mb-2">
               Asking as
             </Text>
-            <ChipRow
-              accessibilityLabel="Which organisation is asking"
-              options={organizations.map((organization) => ({
-                value: organization.organizationId,
-                label: organization.name,
-              }))}
-              value={organizationId}
-              onChange={setOrganizationId}
-            />
+            <OrganizationChips choice={asking} accessibilityLabel="Which organisation is asking" />
 
             <View className="h-4" />
 

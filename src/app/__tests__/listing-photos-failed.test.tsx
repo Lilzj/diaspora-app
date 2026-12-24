@@ -93,8 +93,8 @@ describe("a listing whose photographs' links do not load", () => {
     // Loading, then the photographs: both placeholders must go, not only the first.
     await waitFor(
       () => {
-        expect(screen.queryByText('Photos did not load')).toBeNull();
-        expect(screen.queryByText('Loading photos…')).toBeNull();
+        expect(screen.queryByText('Photos did not load')).not.toBeOnTheScreen();
+        expect(screen.queryByText('Loading photos…')).not.toBeOnTheScreen();
       },
       { timeout: 20000 }
     );

@@ -36,6 +36,7 @@ import { Icon } from '@/components/Icon';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { EmptyState } from '@/components/EmptyState';
 import { Input } from '@/components/Input';
+import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useBottomInset } from '@/components/layout/bottom-inset';
 import { Gutter } from '@/components/layout/gutter';
@@ -53,7 +54,6 @@ import {
 } from '@/lib/api/community-life-api';
 import type { EventWire } from '@/lib/api/event-wire';
 import { uploadDirect } from '@/lib/api/media-api';
-import { photoUriOf } from '@/lib/platform/media-url';
 import { backOr } from '@/lib/platform/navigation';
 import { useNotification } from '@/providers/notification-provider';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
@@ -387,10 +387,11 @@ function PhotoGrid({
         const isRemoved = removed.includes(ref.mediaId);
         return (
           <Card padding="none" className="w-24 h-24 overflow-hidden" key={ref.mediaId}>
-            <Image
-              source={{ uri: photoUriOf(ref.mediaId, 'small') ?? undefined }}
+            <PagePhoto
+              photo={ref.mediaId}
+              variant="small"
               style={{ width: '100%', height: '100%', opacity: isRemoved ? 0.3 : 1 }}
-              contentFit="cover"
+              showLabel={false}
             />
             {(ref.role === 'Cover' || ref.role === 'Logo') && !isRemoved ? (
               <View className="absolute left-1 bottom-1 px-1.5 py-0.5 rounded-xs bg-black/60">

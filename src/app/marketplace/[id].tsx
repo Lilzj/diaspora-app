@@ -47,6 +47,8 @@ import {
 import { backOr } from '@/lib/platform/navigation';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
 import { MemberTrustLine } from '@/components/safety/MemberTrustLine';
+import { OwnerOfferCard } from '@/components/OwnerOfferCard';
+import { listingOffer } from '@/lib/domain/back-on-offer';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { ContactActionRow } from '@/components/ContactActionRow';
 import { Button } from '@/components/Button';
@@ -496,27 +498,16 @@ export default function ListingDetailScreen() {
           )}
         </View>
 
-        {canManage && analyticsRoute ? (
-          <Gutter className="mt-4">
-            <Card className="flex-row items-center justify-between">
-              <View className="flex-1 mr-3">
-                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
-                  Your item
-                </Text>
-                <Text className="text-xs text-content-muted mt-1">
-                  You listed this item on Diaspora.
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => router.push(analyticsRoute as never)}
-                accessibilityRole="link"
-                className="py-1 flex-row items-center"
-              >
-                <Text className="text-sm font-bold text-content-secondary">How it is doing</Text>
-                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
-              </TouchableOpacity>
-            </Card>
-          </Gutter>
+        {canManage ? (
+          <OwnerOfferCard
+            kind="Marketplace"
+            id={listing.id}
+            title={listing.title}
+            offer={listingOffer(listing)}
+            analyticsRoute={analyticsRoute}
+            editRoute={`/marketplace/edit/${encodeURIComponent(listing.id)}`}
+            onChanged={() => setAttempt((count) => count + 1)}
+          />
         ) : null}
 
         {/* Pricing & Intent summary block */}

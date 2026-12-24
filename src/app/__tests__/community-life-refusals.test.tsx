@@ -158,6 +158,6 @@ describe('checking somebody in', () => {
     await checkIn();
 
     expect(await screen.findByText('That could not be recorded. Try again in a moment.')).toBeTruthy();
-    await waitFor(() => expect(screen.queryByText(ALREADY)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(ALREADY)).not.toBeOnTheScreen());
   });
 });

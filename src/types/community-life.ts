@@ -293,6 +293,7 @@ export interface Event {
   title: string;
   description: string;
   coverImage: string;
+  /** The pictures on its page, the cover first: media identifiers, which `PagePhoto` draws. Addresses in mocks. */
   gallery: string[];
   category: EventCategory;
   date: string; // YYYY-MM-DD

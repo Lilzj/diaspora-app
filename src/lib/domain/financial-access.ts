@@ -95,8 +95,6 @@ const RULES: Record<FinancialPermission, PermissionRule> = {
 const RESTRICTED_STATES: ReadonlySet<AccountState> = new Set<AccountState>([
   'Suspended',
   'Restricted',
-  'AppealPending',
-  'VerificationRejected',
 ]);
 
 /** `AccessTierMap.ToTier`, in TypeScript. */
@@ -120,8 +118,8 @@ export function toAccessTier(state: AccountState | undefined | null): AccessTier
       return AccessTier.Verified;
 
     default:
-      // Suspended, Restricted, AppealPending, VerificationRejected. Reporting
-      // Limited rather than Anonymous keeps "signed in but restricted"
+      // Suspended, Restricted. Reporting Limited rather than Anonymous keeps
+      // "signed in but restricted"
       // distinguishable from "not signed in" — the backend's own reasoning.
       return AccessTier.Limited;
   }

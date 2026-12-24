@@ -167,7 +167,7 @@ appId: com.diaspora.app
 
 # Signed in. Asserted as "no longer signed out" rather than "on the tabs",
 # because that is only true for an unrestricted account: `_layout.tsx` redirects
-# Suspended, VerificationRejected and the other restricted states straight to
+# Suspended and the other restricted states straight to
 # /access-gateway, which has no tab bar. Asserting Discover here made this
 # subflow unusable for the role matrix it is supposed to serve.
 - extendedWaitUntil:

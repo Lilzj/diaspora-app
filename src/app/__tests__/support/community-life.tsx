@@ -12,7 +12,7 @@ import { useConnectivityStore } from '@/lib/platform/connectivity';
 import { NotificationProvider } from '@/providers/notification-provider';
 import { queryDefaults } from '@/providers/query-defaults';
 import { useAuthStore, type User } from '@/store/auth';
-import type { OrganizationMembershipWire } from '@/types/community-life';
+import type { OrganizationMembershipRole, OrganizationMembershipWire } from '@/types/community-life';
 
 export const ORG_ID = '7c1e0f9a-2b7c-4d1a-9a55-0b6d2f4e4f1c';
 export const ORGANISATION = `/community-life/organizations/${ORG_ID}`;
@@ -45,22 +45,42 @@ export const listOf = (items: OrganizationMembershipWire[]) => ({
   data: { items, nextCursor: null, hasMore: false },
 });
 
-/** What the server answers about a role at `ORG_ID`. An Organizer is the least that runs events. */
-export const role = (name: 'Organizer' | 'Moderator' | 'Volunteer' | null) => ({
-  data: {
-    organizationId: ORG_ID,
+/** What the server gives each role in an organisation. An Organizer is the least that runs events. */
+function capabilities(organizationId: string, name: OrganizationMembershipRole | null) {
+  const administers = name === 'Owner' || name === 'Administrator';
+  const organises = administers || name === 'Organizer';
+  const moderates = organises || name === 'Moderator';
+  return {
+    organizationId,
     role: name,
-    canManageMembers: false,
-    canApproveMembers: false,
-    canManageTiers: false,
-    canManageEvents: name === 'Organizer',
-    canManageCampaigns: false,
-    canManageVolunteers: name === 'Organizer',
-    canManagePolls: name === 'Organizer' || name === 'Moderator',
-    canPublishAnnouncements: name === 'Organizer' || name === 'Moderator',
-    canViewAnalytics: name === 'Organizer',
-    canViewFinancials: false,
-  },
+    canManageMembers: administers,
+    canApproveMembers: administers,
+    canManageTiers: administers,
+    canManageEvents: organises,
+    canManageCampaigns: administers,
+    canManageVolunteers: organises,
+    canManagePolls: moderates,
+    canPublishAnnouncements: moderates,
+    canViewAnalytics: organises,
+    canViewFinancials: administers,
+  };
+}
+
+/** What the server answers about a role at `ORG_ID`. */
+export const role = (name: OrganizationMembershipRole | null) => ({ data: capabilities(ORG_ID, name) });
+
+/** Where the server lists the organisations `ME` belongs to. */
+export const MY_ORGANISATIONS = '/communities/organizations/me';
+
+/** One of them, as the server lists it. */
+export const belonging = (organizationId: string, name: string, as: OrganizationMembershipRole) => ({
+  organizationId,
+  name,
+  logoMediaId: null,
+  role: as,
+  membershipId: `membership-${organizationId}`,
+  isVerified: true,
+  capabilities: capabilities(organizationId, as),
 });
 
 /** The body of a refusal, as the platform writes one: `code` for the app, `detail` for the person. */
@@ -83,6 +103,20 @@ export function serveMembers(mock: MockAdapter, people: OrganizationMembershipWi
       ),
     ]);
   return people;
+}
+
+/** What the server lists of somebody's own. A membership that was declined, left or removed is not there. */
+const ON_MY_LIST: OrganizationMembershipWire['status'][] = ['Active', 'Requested', 'Invited', 'Lapsed'];
+
+/**
+ * Answers the reader's own list from these memberships, and gives them back as `serveMembers` does:
+ * an invitation that a test declines is gone the next time the list is read.
+ */
+export function serveMine(mock: MockAdapter, memberships: OrganizationMembershipWire[]) {
+  mock
+    .onGet(MINE)
+    .reply(() => [200, listOf(memberships.filter(({ status }) => ON_MY_LIST.includes(status)))]);
+  return memberships;
 }
 
 /**

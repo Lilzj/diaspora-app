@@ -16,6 +16,7 @@ const mockSubmit = jest.fn();
 
 jest.mock('@/hooks/trust', () => ({
   useMyAppeals: () => ({ appeals: [], isLoading: false, isEmpty: true, error: null, refresh: jest.fn() }),
+  useMyVerifications: () => ({ verifications: [], isLoading: false, error: null, refresh: jest.fn() }),
   useSubmitAppeal: () => ({ submit: mockSubmit, isPending: false, error: null }),
 }));
 
@@ -81,15 +82,17 @@ describe('opened to review a points hold', () => {
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
     fireEvent.press(screen.getByText('Submit appeal'));
 
-    expect(mockSubmit).toHaveBeenCalledWith({ type: 'RewardHold', targetId: 'member-1', reason: REASON });
+    expect(mockSubmit).toHaveBeenCalledWith({ type: 'RewardHold', targetId: 'member-1', reason: REASON, additionalDocuments: [] });
   });
 });
 
 describe('opened plainly', () => {
-  it('still asks for a reference for every other kind of appeal', () => {
+  // A check is chosen instead: `refused-check-appeal.test.tsx`.
+  it.each(['Content removal', 'Suspension', 'Publishing restriction'])('still asks for a reference: %s', (kind) => {
     renderScreen();
 
     fireEvent.press(screen.getByText('File new appeal'));
+    fireEvent.press(screen.getByText(kind));
 
     expect(screen.getByTestId('appeal-reference')).toBeTruthy();
   });
@@ -103,7 +106,7 @@ describe('opened plainly', () => {
     fireEvent.press(screen.getByText('Submit appeal'));
 
     expect(screen.queryByTestId('appeal-reference')).toBeNull();
-    expect(mockSubmit).toHaveBeenCalledWith({ type: 'RewardHold', targetId: 'member-1', reason: REASON });
+    expect(mockSubmit).toHaveBeenCalledWith({ type: 'RewardHold', targetId: 'member-1', reason: REASON, additionalDocuments: [] });
   });
 });
 
@@ -122,7 +125,7 @@ describe('appealing a wallet freeze', () => {
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
     fireEvent.press(screen.getByText('Submit appeal'));
 
-    expect(mockSubmit).toHaveBeenCalledWith({ type: 'Money', targetId: 'wallet-1', reason: REASON });
+    expect(mockSubmit).toHaveBeenCalledWith({ type: 'Money', targetId: 'wallet-1', reason: REASON, additionalDocuments: [] });
   });
 
   it('uses the wallet the wallet screen named', () => {
@@ -133,7 +136,7 @@ describe('appealing a wallet freeze', () => {
     fireEvent.changeText(screen.getByTestId('appeal-reason'), REASON);
     fireEvent.press(screen.getByText('Submit appeal'));
 
-    expect(mockSubmit).toHaveBeenCalledWith({ type: 'Money', targetId: 'wallet-9', reason: REASON });
+    expect(mockSubmit).toHaveBeenCalledWith({ type: 'Money', targetId: 'wallet-9', reason: REASON, additionalDocuments: [] });
   });
 
   it('cannot be sent by a member with no wallet', () => {

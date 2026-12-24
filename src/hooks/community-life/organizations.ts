@@ -1,6 +1,6 @@
 // Community Life hooks: organizations. ./index.ts is the overview of the whole module.
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as b18 from '@/lib/api/community-programme-api';
 import { communityProgrammeKeys } from '@/lib/api/community-programme-api';
@@ -12,6 +12,7 @@ import {
   combineOrganizationCapabilities,
   noOrganizationCapabilities,
 } from '@/lib/domain/community-access';
+import type { OrganizationForm } from '@/lib/domain/organization-forms';
 import { useAuthStore } from '@/store/auth';
 import type {
   AnalyticsPeriod,
@@ -67,17 +68,21 @@ export function usePublishOrganization() {
 // OrganizationCommunityRepository — GAP-013/014
 // ═════════════════════════════════════════════════════════════════════════════
 
-export function useMyOrganizations() {
+/** The read itself, for a hook here that has to know what came of it. */
+function useMyOrganizationsRead() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  const query = useQuery({
+  return useQuery({
     queryKey: communityProgrammeKeys.myOrganizations(),
     queryFn: b18.fetchMyOrganizations,
     enabled: isAuthenticated,
     ...readOptions,
   });
+}
 
-  return backendRead(query, []);
+/** Every organisation somebody belongs to, whatever their role there. */
+export function useMyOrganizations() {
+  return backendRead(useMyOrganizationsRead(), []);
 }
 
 /**
@@ -124,6 +129,92 @@ export function useOrganizationCapabilities(organizationId: string | undefined):
     refetch: () => void query.refetch(),
   };
 }
+
+/** Whether there is an organisation somebody may make a thing for, and if there is none, why. */
+export type OrganizationStanding =
+  /** Their organisations have not been read yet. */
+  | 'checking'
+  /** They could not be read. That is not a no. */
+  | 'unchecked'
+  /** Their account is restricted, which takes away what any role includes. */
+  | 'restricted'
+  /** They belong to none. */
+  | 'none'
+  /** They belong to one or more, and their role includes it in none of them. */
+  | 'notIncluded'
+  /** There is at least one. */
+  | 'offered';
+
+/**
+ * The organisations somebody may make a thing for: a poll, an opportunity, a campaign or an event.
+ *
+ * The server lists every organisation they belong to, with what their role includes in each. The
+ * forms offered them all, and the server refused the rest once a form was filled in (23 Dec 2026).
+ *
+ * The flag decides, and never the name of the role. It goes through the same intersection as
+ * `useOrganizationCapabilities`, so a restricted account is offered no more here than there.
+ */
+export function useOrganizationsToCreateFor(form: OrganizationForm) {
+  const access = useCommunityAccess();
+  const read = useMyOrganizationsRead();
+  const organizations = (read.data ?? []).filter(
+    ({ capabilities }) => combineOrganizationCapabilities(capabilities, access)[form]
+  );
+
+  let standing: OrganizationStanding;
+  // Before the list, which the server does not give a restricted account.
+  if (access.isRestricted) standing = 'restricted';
+  // One that was read stays on offer when a later read fails.
+  else if (organizations.length > 0) standing = 'offered';
+  // Nothing is known while it is asked again after a failure, either.
+  else if (read.isError || (read.isPending && read.isFetched)) standing = 'unchecked';
+  else if (read.isPending) standing = 'checking';
+  else standing = read.data.length === 0 ? 'none' : 'notIncluded';
+
+  return {
+    organizations,
+    standing,
+    /** Nothing is known, and an answer is on its way. */
+    isChecking: standing === 'checking' || (standing === 'unchecked' && read.isFetching),
+    checkAgain: () => void read.refetch(),
+  };
+}
+
+/**
+ * Which of them a form is for.
+ *
+ * `organizationId` is empty while it is for whoever fills the form in, and `null` while nobody is
+ * chosen. What was chosen is never exchanged for another. One they may not make it for, one whose
+ * role was taken from them meanwhile, and one nobody could check yet are not sent, and the form is
+ * not sent as somebody else's either: it asks again.
+ */
+export function useOrganizationChoice(
+  form: OrganizationForm,
+  {
+    orThemself = false,
+    asked,
+  }: {
+    /** It can be for whoever fills the form in, and is until they choose an organisation. */
+    orThemself?: boolean;
+    /** The organisation the form was opened for. */
+    asked?: string;
+  } = {}
+) {
+  const offer = useOrganizationsToCreateFor(form);
+  const [chosen, choose] = useState<string | null>(asked || (orThemself ? '' : null));
+
+  // A form that is only for organisations begins with the first. That is then the one chosen, so it
+  // stays when the list is read again and another comes first.
+  const first = offer.organizations[0]?.organizationId;
+  if (chosen === null && first) choose(first);
+
+  const stands =
+    chosen === '' ? orThemself : offer.organizations.some(({ organizationId }) => organizationId === chosen);
+
+  return { ...offer, form, orThemself, organizationId: stands ? chosen : null, choose };
+}
+
+export type OrganizationChoice = ReturnType<typeof useOrganizationChoice>;
 
 /**
  * The organization dashboard's first paint.

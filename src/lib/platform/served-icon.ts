@@ -57,8 +57,9 @@ const SERVED_ICON_NAMES: Record<string, IconName> = {
 };
 
 /**
- * The emoji older catalogue rows carry, and the ones Trust puts in front of its
- * badge labels (`BadgeLabels.For`), as Ionicons names. Keyed without the U+FE0F
+ * The emoji older catalogue rows carry, the ones Trust puts in front of its
+ * badge labels (`BadgeLabels.For`), and those of the trust journey
+ * (`TrustEventTypes.IconFor`), as Ionicons names. Keyed without the U+FE0F
  * variation selector, which a stored emoji may or may not have.
  */
 const LEGACY_EMOJI_ICON_NAMES: Record<string, IconName> = {
@@ -107,6 +108,13 @@ const LEGACY_EMOJI_ICON_NAMES: Record<string, IconName> = {
   '📷': 'camera-outline',
   '✅': 'checkmark-circle',
   '🌱': 'leaf-outline',
+  '👋': 'hand-left-outline',
+  '📤': 'paper-plane-outline',
+  '🧩': 'extension-puzzle-outline',
+  '⚠': 'warning-outline',
+  '🚫': 'ban-outline',
+  '📄': 'document-text-outline',
+  '❗': 'alert-circle-outline',
 };
 
 /** A word made of letters, digits and dashes: an icon name, not an emoji. */

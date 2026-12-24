@@ -59,6 +59,8 @@ import { readOutcome, type ReadOutcome } from '@/lib/transport/read-outcome';
 import { backOr } from '@/lib/platform/navigation';
 import { TradeSafetyNote } from '@/components/safety/TradeSafetyNote';
 import { MemberTrustLine } from '@/components/safety/MemberTrustLine';
+import { OwnerOfferCard } from '@/components/OwnerOfferCard';
+import { homeOffer } from '@/lib/domain/back-on-offer';
 import { OwnerRemoveButton } from '@/components/OwnerRemoveButton';
 import { performWorkspaceAction } from '@/lib/creator/workspace-actions';
 import { currencySymbol as symbolFor } from '@/lib/domain/money';
@@ -655,26 +657,16 @@ export default function HousingDetailScreen() {
           )}
         </View>
 
-        {isOwner && analyticsRoute ? (
-          <Gutter className="mt-4">
-            <Card className="flex-row items-center justify-between">
-              <View className="flex-1 mr-3">
-                <Text className="text-xs font-bold uppercase tracking-widest text-content-tertiary">
-                  Your home
-                </Text>
-                <Text className="text-xs text-content-muted mt-1">
-                  You listed this home on Diaspora.
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => router.push(analyticsRoute as never)}
-                accessibilityRole="link" className="py-1 flex-row items-center"
-              >
-                <Text className="text-sm font-bold text-content-secondary">How it is doing</Text>
-                <Icon name="chevron-forward" size="xs" tone="faint" style={{ marginLeft: 4 }} />
-              </TouchableOpacity>
-            </Card>
-          </Gutter>
+        {isOwner ? (
+          <OwnerOfferCard
+            kind="Housing"
+            id={listing.id}
+            title={listing.title}
+            offer={homeOffer(listing)}
+            analyticsRoute={analyticsRoute}
+            editRoute={`/housing/edit/${listing.id}`}
+            onChanged={() => setAttempt((count) => count + 1)}
+          />
         ) : null}
 
         {/* Basic Property Header card */}
