@@ -4,7 +4,6 @@ import { View, Text, ScrollView, TouchableOpacity, Linking, ActivityIndicator, A
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ReportModal } from '@/components/ReportModal';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
-import { Image } from 'expo-image';
 import { mediaImageUrl } from '@/lib/platform/media-url';
 import { useSavedStore } from '@/store/saved';
 import { FinancialError } from '@/lib/transport/financial-errors';
@@ -13,6 +12,7 @@ import { ConversationHub } from '@/lib/transport/conversation-hub';
 import { palettes, useTheme } from '@/design-system';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { PagePhoto } from '@/components/PagePhoto';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Tabs } from '@/components/Tabs';
 import type { OrganizationWire } from '@/types/community-life';
@@ -40,11 +40,9 @@ import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 import { dateWords, timeWords } from '@/lib/domain/date-words';
 
 /**
- * Where the platform serves a media item's bytes.
- *
- * `GET /media/{mediaId}/content` answers without a bearer token — an unknown id
- * gives 404, not 401 — which is what lets a plain `<Image source={{ uri }}>`
- * load it.
+ * Where the platform serves a media item's bytes to anybody, for a picture that
+ * is handed on as an address. The ones on this page are `PagePhoto`s: not every
+ * organisation is open to everybody.
  *
  * `undefined` for a missing id rather than a URL with `undefined` in it:
  * `expo-image` treats the former as nothing to load and the latter as a request
@@ -183,17 +181,13 @@ export default function OrgProfileScreen() {
   // Named first, here and for `associatedData`: the compiler keeps a memo only when what it reads
   // is what it says it depends on.
   const media = org?.media;
-  const galleryUris: string[] = useMemo(
+  const gallery: string[] = useMemo(
     () =>
       (Array.isArray(media) ? media : [])
         .slice()
         .sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0))
         .map((m) => m?.mediaId)
-        .filter((mediaId: unknown): mediaId is string => typeof mediaId === 'string')
-        // `GET /media/{mediaId}/content` serves the bytes and answers without a
-        // bearer token (404 rather than 401 for an unknown id), which is what
-        // makes a plain `<Image source>` able to load it.
-        .map((mediaId: string) => mediaUri(mediaId) as string),
+        .filter((mediaId: unknown): mediaId is string => typeof mediaId === 'string'),
     [media]
   );
 
@@ -482,24 +476,21 @@ export default function OrgProfileScreen() {
         {/* Cover Photo
           *
           * `org.coverImage` and `org.logo` are not fields. The response carries
-          * `coverMediaId` and `logoMediaId`, and the bytes come from
-          * `GET /media/{mediaId}/content` — so both images resolved to
+          * `coverMediaId` and `logoMediaId`, so both images resolved to
           * `uri: undefined` on every organisation and the header rendered as
-          * two empty grey boxes. `mediaUri` returns `undefined` when there is no
-          * id, which is what `expo-image` already treats as "nothing to load".
+          * two empty grey boxes.
+          *
+          * Above what follows it (`z-10`): the logo hangs over the lower edge, and the block below
+          * has a background and is drawn later, so it covered a third of every logo.
           */}
-        <View className="h-44 bg-subtle relative">
-          <Image
-            source={{ uri: mediaUri(org.coverMediaId) }}
-            style={{ width: '100%', height: '100%' }}
-            contentFit="cover"
-          />
+        <View className="h-44 bg-subtle relative z-10">
+          <PagePhoto photo={org.coverMediaId} style={{ width: '100%', height: '100%' }} />
           {/* Logo overlay */}
           <View className="absolute bottom-[-30px] left-6 w-20 h-20 rounded-2xl bg-surface-card p-1 border border-subtle shadow-card overflow-hidden">
-            <Image
-              source={{ uri: mediaUri(org.logoMediaId) }}
+            <PagePhoto
+              photo={org.logoMediaId}
               style={{ width: '100%', height: '100%', borderRadius: 20 }}
-              contentFit="cover"
+              showLabel={false}
             />
           </View>
         </View>
@@ -950,16 +941,10 @@ export default function OrgProfileScreen() {
                 * `media`, and sends `{ mediaId, role, order, caption }` rather
                 * than a URL. This one was guarded, so instead of crashing it
                 * showed "no photos" for every organisation, including ones that
-                * had published some. `galleryUris` reads the right field and
-                * builds the address the platform serves the bytes from. */}
-              {galleryUris.length > 0 ? (
-                galleryUris.map((img: string, idx: number) => (
-                  <Image
-                    key={idx}
-                    source={{ uri: img }}
-                    style={{ width: '48%', height: 110, borderRadius: 16 }}
-                    contentFit="cover"
-                  />
+                * had published some. `gallery` reads the right field. */}
+              {gallery.length > 0 ? (
+                gallery.map((photo: string, idx: number) => (
+                  <PagePhoto key={idx} photo={photo} style={{ width: '48%', height: 110, borderRadius: 16 }} />
                 ))
               ) : (
                 <Text className="text-xs text-content-muted italic py-8 text-center w-full">No gallery photos uploaded yet.</Text>

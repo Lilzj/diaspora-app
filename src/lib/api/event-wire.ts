@@ -13,7 +13,8 @@
 //   date / time /         schedule.startsAt / schedule.endsAt /
 //     endTime / timezone    schedule.timeZoneId   (flat on a list summary)
 //   description           description, or summary on a list summary
-//   coverImage / gallery  coverMediaId / media[] — ids, not URLs
+//   coverImage / gallery  coverMediaId / media[] — ids, not URLs. `gallery`
+//                         stays ids: a page signs those not open to everybody
 //   category              categoryKey + categoryName
 //   price / currency      isFree, and no amount anywhere
 //   rsvpStatus            viewerRsvpStatus
@@ -128,12 +129,13 @@ export interface EventWire {
 }
 
 /**
- * Where the platform serves a media item's bytes.
+ * Where the platform serves a media item's bytes to anybody.
  *
- * `GET /media/{mediaId}/content` answers without a bearer token, which is what
- * lets a plain `<Image source={{ uri }}>` load it. Empty string for a missing
- * id rather than a URL with `undefined` in it — the latter is a request that
- * 404s on every render.
+ * `GET /media/{mediaId}/content` answers without a bearer token for an event
+ * that everybody may open, which is what lets a plain `<Image source={{ uri }}>`
+ * load it. The pictures of any other event need a link signed for the reader,
+ * and `PagePhoto` asks for one. Empty string for a missing id rather than a URL
+ * with `undefined` in it — the latter is a request that 404s on every render.
  */
 function mediaUri(mediaId?: string | null): string {
   return typeof mediaId === 'string' && mediaId.length > 0
@@ -283,13 +285,12 @@ export function toEvent(wire: EventWire): Event {
   const start = startsAt ? partsInZone(startsAt, timezone) : null;
   const end = endsAt ? partsInZone(endsAt, timezone) : null;
 
-  const gallery = (wire.media ?? [])
+  const pictures = (wire.media ?? [])
     .slice()
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .map((item) => mediaUri(item.mediaId))
-    .filter((uri) => uri.length > 0);
+    .flatMap((item) => (item.mediaId ? [item.mediaId] : []));
 
-  const cover = mediaUri(wire.coverMediaId);
+  const cover = wire.coverMediaId || pictures[0];
 
   // **The wire calls a neighbourhood `neighborhoodName`; every screen here
   // reads `areaName`.** So the place line on each card and in the detail
@@ -354,8 +355,8 @@ export function toEvent(wire: EventWire): Event {
     // and an empty About section reads as a missing event rather than a card
     // the platform sent less detail for.
     description: wire.description ?? wire.summary ?? '',
-    coverImage: cover || gallery[0] || '',
-    gallery: cover ? [cover, ...gallery.filter((uri) => uri !== cover)] : gallery,
+    coverImage: mediaUri(cover),
+    gallery: cover ? [cover, ...pictures.filter((mediaId) => mediaId !== cover)] : [],
     // The client's category union is a display vocabulary, not the platform's
     // key set. The name is what a person should read; a list sends only the key,
     // so its name comes from the catalogue, never the key itself ("WORSHIP-SERVICE").

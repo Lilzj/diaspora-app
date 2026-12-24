@@ -203,11 +203,9 @@ describe('the pictures', () => {
       ],
     }));
 
-    expect(event.gallery).toEqual([
-      expect.stringContaining('first'),
-      expect.stringContaining('second'),
-      expect.stringContaining('third'),
-    ]);
+    // Identifiers, because a picture on a page that is not open to everybody has
+    // to be signed for the reader, and an address cannot be.
+    expect(event.gallery).toEqual(['first', 'second', 'third']);
   });
 
   it('leads the gallery with the cover and does not repeat it', () => {
@@ -216,14 +214,14 @@ describe('the pictures', () => {
       media: [{ mediaId: 'cover', order: 1 }, { mediaId: 'other', order: 2 }],
     }));
 
-    expect(event.gallery).toHaveLength(2);
-    expect(event.gallery[0]).toContain('cover');
+    expect(event.gallery).toEqual(['cover', 'other']);
   });
 
   it('uses the first picture as the cover when no cover was chosen', () => {
     const event = toEvent(detailWire({ media: [{ mediaId: 'only', order: 1 }] }));
 
     expect(event.coverImage).toContain('only');
+    expect(event.gallery).toEqual(['only']);
   });
 });
 
