@@ -89,6 +89,8 @@ export function useEmployerJobs(
     loadMore: () => {
       if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
     },
-    refresh: () => query.refetch(),
+    // `refetch` runs a read that is switched off as well, and a search that
+    // names no employer returns everybody's jobs.
+    refresh: () => (employerId ? query.refetch() : Promise.resolve()),
   };
 }

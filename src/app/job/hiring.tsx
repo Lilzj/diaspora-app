@@ -287,7 +287,7 @@ export default function HiringWorkspaceScreen() {
               </Text>
             </Card>
 
-            <EmployerJobs employerId={summary.employerId} recent={summary.recentJobs} />
+            <EmployerJobs recent={summary.recentJobs} />
 
             {/* The analytics half of hiring — `GET /analytics/employers/me`. Until
                 13 Sep 2026 nothing in the app led to the employer dashboard at all;
