@@ -201,9 +201,9 @@ describe('a FlashList', () => {
   const ROWS_WITH_PHOTOGRAPHS = [
     'components/Avatar.tsx',
     'components/ListingPhoto.tsx',
+    'components/ReaderPhoto.tsx',
     'components/community-directory/CommunityIdentity.tsx',
     'components/community/CommunityCards.tsx',
-    'components/community/CommunityPrimitives.tsx',
     'components/conversation/ConversationCard.tsx',
     'components/conversation/MessageBubble.tsx',
     'components/screens/discover/ProviderResults.tsx',

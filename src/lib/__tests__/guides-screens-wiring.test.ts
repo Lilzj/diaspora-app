@@ -173,7 +173,7 @@ describe('guide/[id].tsx renders the server’s guide', () => {
   });
 
   it('resolves the hero through Media rather than from a URL field', () => {
-    expect(READER).toContain('useMediaAsset(');
+    expect(READER).toContain('<PagePhoto photo={heroMediaId}');
     expect(READER).not.toContain('guide.coverImageUrl');
   });
 

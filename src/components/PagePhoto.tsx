@@ -1,5 +1,6 @@
 /**
- * PagePhoto — a picture on the page of an event or an organisation.
+ * PagePhoto — a picture on the page of an event, an organisation, a guide or a
+ * business.
  *
  * Most of these pages are open to anybody, and so are their pictures, at an
  * address that needs no token. An event for members only, a private

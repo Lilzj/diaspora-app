@@ -263,25 +263,25 @@ export function useMediaAttachment() {
 /**
  * One asset, resolved from the `mediaId` a business module stored.
  *
- * Added in Wave D-3, because every module on this platform stores media **by
- * reference** (ADR-005) and none of them stores a URL: `GuideResponse` carries
- * `mediaReferences[].mediaId`, `GuideCardResponse` carries `heroMediaId`, and
- * `EmbassyResponse` carries `mediaId`. A screen holding one of those has an
- * identifier and nothing renderable until it makes this call.
- *
- * **Deliberately not used on list rows.** A page of twenty cards would make
- * twenty of these, so lists render a placeholder and detail screens resolve the
- * one image they show. The alternative — a batch route — does not exist on
- * `/media`, and inventing a fabricated URL is what this whole wave removes.
+ * Every module on this platform stores media **by reference** (ADR-005) and none
+ * of them stores a URL. A picture that anybody may open has an address of its
+ * own, and `PagePhoto` draws it from there. This is for one that needs an
+ * account, a fundraiser's for instance: its record says whether there is a
+ * picture for this reader, and brings a link to it.
  *
  * An hour's `staleTime`: an asset's variants are derived once and do not change
- * under a reader.
+ * under a reader. So a list asks once for each picture, and a row that comes
+ * back within minutes has the same address, whose picture the phone still holds.
+ * The link in the record is signed for fifteen minutes only. Hand it to
+ * `ReaderPhoto`, which asks for another when this one no longer opens.
  */
 export function useMediaAsset(mediaId: string | null | undefined): {
   asset: MediaAsset | null;
   /** The best renderable URL, or null. Never a storage key or a provider URL. */
   url: string | null;
   isLoading: boolean;
+  /** The server answered that it has no such picture for this reader. A read that failed is not that answer. */
+  isGone: boolean;
 } {
   const query = useQuery({
     queryKey: ['media', 'asset', mediaId ?? null],
@@ -303,6 +303,7 @@ export function useMediaAsset(mediaId: string | null | undefined): {
     asset,
     url: asset?.url ?? asset?.thumbnailUrl ?? null,
     isLoading: query.isLoading,
+    isGone: query.isError && readOutcome(query.error) === 'gone',
   };
 }
 

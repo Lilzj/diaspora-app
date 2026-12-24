@@ -64,10 +64,6 @@ const ALLOWED: Record<string, { states: number; why: string }> = {
     states: 2,
     why: "A payment's outcome, while it is confirmed and once it is: results.",
   },
-  'components/guides/GuideBody.tsx': {
-    states: 1,
-    why: "An image block's placeholder where a guide's image is missing: part of the article.",
-  },
   'components/integrations/AddToCalendarSheet.tsx': {
     states: 1,
     why: 'The outcome of adding an event to a calendar, "Added to your calendar.": a result.',

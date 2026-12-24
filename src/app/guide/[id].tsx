@@ -6,7 +6,6 @@ import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-cont
 import { FocusedStatusBar } from '@/components/layout/FocusedStatusBar';
 import { readingThemeStyle } from '@/components/guides/reading-theme';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Image } from 'expo-image';
 import { useBookmarkStore } from '@/store/bookmarks';
 import { useSavedStore } from '@/store/saved';
 
@@ -49,8 +48,8 @@ import { CommentThreadComposer, ReportContentSheet, useCommentThreadList, type C
 import { useContentComments } from '@/hooks/community-social';
 import type { CommunityContentType } from '@/types/community-social';
 import { GuideBody } from '@/components/guides/GuideBody';
+import { PagePhoto } from '@/components/PagePhoto';
 import { ListEmpty, ListState } from '@/components/ListState';
-import { useMediaAsset } from '@/hooks/media';
 import {
   useCastGuideVote,
   useGuide,
@@ -126,9 +125,7 @@ export default function GuideReaderScreen() {
   // answer than three arbitrary rows and is labelled as what it is.
   const related = useGuidesByCategory(guide?.categoryKey ?? null, { limit: 6 });
 
-  const hero = useMediaAsset(
-    guide?.mediaReferences.find((reference) => reference.role === 'Hero')?.mediaId ?? null
-  );
+  const heroMediaId = guide?.mediaReferences.find((reference) => reference.role === 'Hero')?.mediaId;
 
   const vote = useCastGuideVote();
   const setBookmark = useSetGuideBookmark();
@@ -494,18 +491,11 @@ export default function GuideReaderScreen() {
         activeTab="knowledge"
         ListHeaderComponent={
           <>
-            {/* Cover image. `mediaReferences` carries a **`mediaId`**, never a URL
-                (ADR-005), so it is resolved through Media rather than rendered from
-                a field. Hidden in dark reading mode to focus on text. */}
+            {/* Cover image, by its `mediaId`: `mediaReferences` never carries a URL
+                (ADR-005). Hidden in dark reading mode to focus on text. */}
             {(!isReadingMode || readingTheme !== 'dark') && (
-              hero.url ? (
-                <Image
-                  source={{ uri: hero.url }}
-                  recyclingKey={hero.url}
-                  style={{ width: '100%', height: 240 }}
-                  contentFit="cover"
-                  transition={200}
-                />
+              heroMediaId ? (
+                <PagePhoto photo={heroMediaId} style={{ width: '100%', height: 240 }} />
               ) : (
                 <View className="w-full h-[200px] bg-surface-muted items-center justify-center">
                   <Icon name="book-outline" size="xl" {...readerTone('primary')} />

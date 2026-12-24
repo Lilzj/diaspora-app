@@ -25,7 +25,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Image } from 'expo-image';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -35,8 +34,8 @@ import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
+import { PagePhoto } from '@/components/PagePhoto';
 import { useGuide, useGuideCategories } from '@/hooks/guides';
-import { useMediaAsset } from '@/hooks/media';
 import {
   GUIDE_MAX_TAGS,
   GUIDE_SUMMARY_MAX_LENGTH,
@@ -147,7 +146,6 @@ export default function EditGuideScreen() {
   }, [loaded, base]);
 
   const baseHero = base ? heroOf(base) : null;
-  const currentCover = useMediaAsset(heroMediaId && heroMediaId === baseHero ? baseHero : null);
 
   // An inactive category is closed to *new* guides; one already filed there keeps it.
   const categoryOptions = useMemo(() => {
@@ -327,16 +325,7 @@ export default function EditGuideScreen() {
         <Text className="mb-2 text-sm font-medium text-content-muted">Cover photo</Text>
         {heroMediaId && heroMediaId === baseHero ? (
           <View className="mb-4">
-            {currentCover.url ? (
-              <Image
-                source={{ uri: currentCover.url }}
-                style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }}
-                contentFit="cover"
-                accessibilityLabel="Current cover photo"
-              />
-            ) : (
-              <Text className="text-xs text-content-muted">The current cover photo is kept.</Text>
-            )}
+            <PagePhoto photo={baseHero} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }} />
             <TouchableOpacity
               accessibilityRole="button"
               onPress={() => setHeroMediaId(null)}
