@@ -79,10 +79,10 @@ export default function NotificationsScreen() {
       `/wallet/payments/{id}`, `/wallet/receipts/{ref}` and three more — and
       those routes now exist, so they resolve directly.
 
-      A route this build cannot render is refused rather than pushed. A
-      deployment can be ahead of the app in the store, and PSR-1.1 states the
-      required degradation: the notification falls back to the inbox, which is
-      where the member already is. Crashing on a tap would be the alternative.
+      A deployment can be ahead of the app in the store. A route whose first
+      words this build does not know is refused, and the member stays here. One
+      that begins like the app's own and has no screen is pushed: it opens
+      `+not-found`, and going back returns here.
     */
     if (item.targetRoute) {
       const navigated = followNotificationRoute(item.targetRoute);

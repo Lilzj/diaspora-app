@@ -1060,7 +1060,7 @@ export const INTEGRATION_GAPS: Record<string, IntegrationGap> = {
     screens: ['/settings/integrations', '/settings/notifications'],
     frontendStatus: 'IMPLEMENTED + BACKEND PARTIAL',
     frontendBehaviour:
-      'The client half is complete: `lib/notification-routes.ts` is **extended** with an `integrations.*` routing table — not replaced and not duplicated, following the Phase 12 and Phase 13 tables already in that file — and `/settings` is already a resolvable prefix, so any integration notification lands correctly the day the templates exist. An unroutable type still falls back to the inbox, which is the correct degradation.',
+      'The client half is complete: `lib/notification-routes.ts` is **extended** with an `integrations.*` routing table — not replaced and not duplicated, following the Phase 12 and Phase 13 tables already in that file — and `/settings` is already a resolvable prefix, so any integration notification lands correctly the day the templates exist. A type with no route leaves the member in the inbox, and a route with no screen opens the app’s own page for that (`src/app/+not-found.tsx`).',
     coverage: 'none',
     existingBackendCapability: [
       '**PARTLY RESOLVED (Remediation Wave C-06), and the route was already consumed.** The contract declared below is not a new route — the entry says so itself: "A seeded category, not a new route." `notifications-api.ts:169` reads it and `app/settings/notifications.tsx:65` renders it, and has since B13. This entry was baselined as stale on the assumption that nothing called the route; checking first is what this wave did rather than writing a second client for a route that already had one.',
@@ -1087,7 +1087,7 @@ export const INTEGRATION_GAPS: Record<string, IntegrationGap> = {
     webhookRequirements: 'None on the client side.',
     syncBehaviour: 'None.',
     errorModel:
-      'An unroutable notification type falls back to the inbox rather than erroring — `followNotificationRoute` refuses a route this build cannot render, which is the correct degradation when a deployment is ahead of the app in the store.',
+      'Nothing errors when a deployment is ahead of the app in the store. A notification with no route, or with one whose first words this build does not know, leaves the member in the inbox: `followNotificationRoute` refuses it. A route under `/settings` with no screen is followed, and opens the app’s own page for that (`src/app/+not-found.tsx`), which goes back to the inbox.',
     retryBehaviour: 'None.',
     caching: 'Shares B13’s existing category cache.',
     securityRequirements:

@@ -100,7 +100,10 @@ export const KNOWN_PREFIXES = [
   '/search',
 ] as const;
 
-/** Whether this build can render the route the server sent. */
+/**
+ * Whether the route the server sent begins like one of the app's own. One that
+ * does can still have no screen: the top of this file says what happens then.
+ */
 export function isResolvableRoute(route: string | undefined | null): boolean {
   if (!route || typeof route !== 'string') return false;
   if (!route.startsWith('/')) return false;

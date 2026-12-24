@@ -2049,7 +2049,7 @@ export const AUTOMATION_GAPS: Record<string, AutomationGap> = {
     coverage: 'partial',
     existingBackendCapability: [
       'B13 is real and substantial: `GET/PUT /notifications/preferences`, `/notifications/categories` with mandatory flags, `/notifications/devices`, the inbox, priorities, digests, quiet hours, `criticalOverrideEnabled`, and delivery records per channel. `lib/notifications-api.ts` wraps all of it and this phase reads it live.',
-      'Deep-link routing already exists in `lib/notification-routes.ts`, with a refusal for unknown routes — so an automation-originated notification lands correctly and degrades to the inbox rather than crashing.',
+      'Deep-link routing already exists in `lib/notification-routes.ts`, so an automation-originated notification lands correctly. One whose first words this build does not know leaves the member in the inbox, and one under `/automation` with no screen opens the app’s own page for that (`src/app/+not-found.tsx`).',
     ],
     missingBackendCapability: [
       'An endpoint or internal contract by which the automation platform asks B13 to deliver',
