@@ -42,12 +42,14 @@ import { Chip } from '@/components/Chip';
 import { TestSubjectPicker } from '@/components/automation';
 import { useTheme } from '@/design-system';
 import {
+  useAskableConditions,
   useAutomationAccess,
   useAutomationCatalog,
   useAutomationPreview,
   useAutomationSupport,
   useBuilderSave,
   useScopeFor,
+  useTemplateChoices,
 } from '@/hooks/automation';
 import {
   ActionPicker,
@@ -95,10 +97,7 @@ export default function AutomationBuilderScreen() {
   const { access } = useAutomationAccess(scope);
   const { support } = useAutomationSupport();
 
-  const template = useMemo(
-    () => (params.template ? templateById(params.template) : undefined),
-    [params.template]
-  );
+  const template = useTemplateChoices(params.template ? templateById(params.template) : undefined);
 
   const [draft, setDraft] = useState<AutomationDraft>(() =>
     template
@@ -198,6 +197,7 @@ export default function AutomationBuilderScreen() {
     [scope.ownerKind, access, servedOwners]
   );
 
+  const askable = useAskableConditions(draft.trigger);
   const availableConditions = useMemo(
     () => (trigger ? conditionsForTrigger(trigger.supportedConditions) : []),
     [trigger]
@@ -231,7 +231,7 @@ export default function AutomationBuilderScreen() {
       const apply = () => {
         setDraft((current) => ({
           ...current,
-          trigger: { key, parameters: {} },
+          trigger: template?.trigger.key === key ? template.trigger : { key, parameters: {} },
           conditions: [],
           actions: [],
           schedule: definition?.delivery === 'schedule' ? defaultSchedule('daily') : null,
@@ -247,9 +247,9 @@ export default function AutomationBuilderScreen() {
         return;
       }
 
-      apply();
+      if (draft.trigger?.key !== key) apply(); // Pressing the chosen one again changes nothing.
     },
-    [draft.conditions.length, draft.actions.length, draft.trigger?.key, showAlert]
+    [draft.conditions.length, draft.actions.length, draft.trigger?.key, showAlert, template]
   );
 
   const addCondition = useCallback((key: string) => {
@@ -354,7 +354,7 @@ export default function AutomationBuilderScreen() {
         {trigger && availableConditions.length > 0 ? (
           <Section title="If" subtitle="Narrow it down (optional)">
             {draft.conditions.map((condition) => {
-              const definition = conditionDefinition(condition.key);
+              const definition = askable(conditionDefinition(condition.key));
               if (!definition) return null;
 
               return (
@@ -382,7 +382,7 @@ export default function AutomationBuilderScreen() {
 
             <AddConditionMenu
               conditions={availableConditions.filter(
-                (definition) => !draft.conditions.some((entry) => entry.key === definition.key)
+                (definition) => askable(definition) && !draft.conditions.some((entry) => entry.key === definition.key)
               )}
               onAdd={addCondition}
             />
