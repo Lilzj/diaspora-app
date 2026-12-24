@@ -225,7 +225,7 @@ function AlertModalComponent({ type, title, message, buttons, visible, onDismiss
 
   const renderButtons = () => {
     // Three or more buttons stack, because three labels side by side are three
-    // truncated labels.
+    // truncated labels. Two share a row while each label fits in its half.
     const isStack = finalButtons.length > 2;
     // One amber action per dialog (OD-2): the first answer that is neither a
     // cancel nor destructive. Every other answer is outlined and a destructive
@@ -236,14 +236,25 @@ function AlertModalComponent({ type, title, message, buttons, visible, onDismiss
     );
 
     return (
-      <View className={isStack ? 'flex-col gap-2.5' : 'flex-row gap-3'}>
+      <View className={isStack ? 'flex-col gap-2.5' : 'flex-row flex-wrap gap-x-3 gap-y-2.5'}>
         {finalButtons.map((btn, idx) => (
           <Button
             key={idx}
             label={btn.text}
             onPress={() => handleButtonPress(btn.onPress)}
             variant={btn.style === 'destructive' ? 'danger' : idx === primaryIndex ? 'primary' : 'outline'}
-            // ── `flex-1` only in a row ──────────────────────────────────────
+            // An answer is read before it is pressed, so its label is never cut.
+            wrapLabel
+            // ── Never `flex-1` ──────────────────────────────────────────────
+            //
+            // In a row it starts from nothing, so two answers got half each
+            // whatever they said, and a phone ended "Keep it running" in "…".
+            // These start from their label and the row may wrap, so when one needs
+            // more than its half they take a line each, at any screen width and
+            // any text size, with nothing to measure here. 47% keeps the halves
+            // equal: in an uneven row the longer answer, often the one that cannot
+            // be undone, would be the bigger button. It is as near to half as the
+            // gap between them allows on a small phone.
             //
             // In the stacked layout this said `flex-1` too, and a `flex-1`
             // child of an unbounded **column** has no height to divide — so
@@ -254,7 +265,7 @@ function AlertModalComponent({ type, title, message, buttons, visible, onDismiss
             // Found by adding the first three-button alert in the
             // application; it would have hit the next one just the same.
             fullWidth={isStack}
-            className={isStack ? undefined : 'flex-1'}
+            className={isStack ? undefined : 'grow min-w-[47%]'}
           />
         ))}
       </View>

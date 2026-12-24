@@ -63,6 +63,26 @@ describe('Button', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  const heightsOf = (name: string): string[] =>
+    screen.getByRole('button', { name }).props.className.split(' ').filter((item: string) => /^(min-)?h-/.test(item)).sort();
+
+  it('keeps its label on one line and its height fixed, unless it is told that the label may wrap', () => {
+    render(<Button label="Choose from gallery" onPress={() => {}} />);
+    expect(screen.getByText('Choose from gallery').props.numberOfLines).toBe(1);
+    expect(heightsOf('Choose from gallery')).toEqual(['h-12']);
+  });
+
+  it.each([
+    ['sm', 'min-h-10'],
+    ['default', 'min-h-12'],
+    ['lg', 'min-h-14'],
+  ] as const)('grows from its own height when its label may wrap (%s)', (size, least) => {
+    render(<Button label="Choose from gallery" size={size} wrapLabel onPress={() => {}} />);
+    expect(screen.getByText('Choose from gallery').props.numberOfLines).toBeUndefined();
+    // The fixed height has to go: it would cut the second line off.
+    expect(heightsOf('Choose from gallery')).toEqual(['h-auto', least]);
+  });
 });
 
 describe('CTA consolidation', () => {
