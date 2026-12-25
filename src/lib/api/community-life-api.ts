@@ -1108,6 +1108,17 @@ export async function joinOrganization(
   );
 }
 
+/**
+ * The caller takes back a request to join. Refused once an administrator has answered it, so a late
+ * press never undoes an approval.
+ */
+export async function withdrawMembershipRequest(organizationId: string): Promise<void> {
+  await write<null>(
+    'delete',
+    `/organizations/${encodeURIComponent(organizationId)}/members/me/request`
+  );
+}
+
 /** The caller walks away from an organisation. */
 export async function leaveOrganization(organizationId: string): Promise<void> {
   await write<unknown>(
