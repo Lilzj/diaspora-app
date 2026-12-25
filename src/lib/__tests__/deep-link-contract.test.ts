@@ -80,10 +80,13 @@ describe('the deep-link prefix contract', () => {
 /**
  * Every screen a notice may open (22 Dec 2026), as `NotificationLinkTests` in the backend lists them.
  *
- * The prefixes above are not enough. `/community-life/volunteer/hours` has a known prefix and no
- * screen, so the tap was let through and landed on expo-router's "Unmatched Route" page. The backend
- * checks its templates against this list and cannot see this repository, so whether each screen
- * exists is checked here. Moving one of these files breaks a notice: change the template first.
+ * The prefixes above are not enough: an address can begin with a known one and have no screen of its
+ * own, and a tap on it is let through. `/community-life/volunteer/applications/a1` then opens the
+ * app's page for an address with no screen. `/community-life/volunteer/hours` is worse. It fills an
+ * `[id]`, so it opens the volunteer screen for an opportunity called "hours".
+ *
+ * The backend checks its templates against this list and cannot see this repository, so whether each
+ * screen exists is checked here. Moving one of these files breaks a notice: change the template first.
  */
 const NOTICE_SCREENS = [
   '/automation/[id]',

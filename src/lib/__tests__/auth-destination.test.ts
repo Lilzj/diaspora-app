@@ -18,21 +18,23 @@
 
 import { routeForAccess } from '@/lib/platform/auth-destination';
 import { KNOWN_ACCESS_STATES, grantsCommunityAccess, toAccountState } from '@/lib/domain/access-state';
+import { destinationFor } from '@/mocks/handlers/auth';
 import type { AccessDecision } from '@/types/auth';
 
 const GATEWAY = '/access-gateway';
 const TABS = '/(tabs)';
 
-/** An access decision carrying only the two fields this module reads. */
+/** An access decision with the field that decides, and the one that does not. */
 function decision(accessState: string, destination = 'ExploreLimited'): AccessDecision {
   return { accessState, destination } as AccessDecision;
 }
 
 describe('the destination the server sends', () => {
-  it('is obeyed when it is a route this app could have', () => {
-    expect(routeForAccess(decision('LimitedAccess', '/verification/diaspora'))).toBe(
-      '/verification/diaspora'
-    );
+  it.each(['/verification/diaspora', '/knowledge/GB'])('does not decide when it is an address: %s', (address) => {
+    // The app has a screen for the first and none for the second. Following the second would sign
+    // a member in to "This page is not available", and no server has ever sent either.
+    expect(routeForAccess(decision('Verified', address))).toBe(TABS);
+    expect(routeForAccess(decision('LimitedAccess', address))).toBe(GATEWAY);
   });
 
   it.each([
@@ -46,15 +48,17 @@ describe('the destination the server sends', () => {
     'AccountRecovery',
     'AccountDisabled',
   ])('is not a route, and does not decide: %s', (surface) => {
-    // These nine are `AccessDestination` in full, serialised with `ToString()`.
-    // **None of them starts with a slash**, so the branch this module's own
-    // comment described as "the platform's own answer and preferred" has never
-    // once executed, and the access state has been deciding alone.
-    //
-    // The branch stays — a server that starts sending paths should be obeyed
-    // rather than ignored — and this is what keeps the claim honest.
+    // These nine are `AccessDestination` in full, serialised with `ToString()`:
+    // one for each access state, so they add nothing to it.
     expect(routeForAccess(decision('Verified', surface))).toBe(TABS);
     expect(routeForAccess(decision('Suspended', surface))).toBe(GATEWAY);
+  });
+});
+
+describe('the stand-in server', () => {
+  it('names a destination for every state the server has, and for no other word', () => {
+    for (const state of KNOWN_ACCESS_STATES) expect(destinationFor(state)).toMatch(/^[A-Z][A-Za-z]+$/);
+    expect(() => destinationFor('DiasporaVerified')).toThrow('no access state called "DiasporaVerified"');
   });
 });
 

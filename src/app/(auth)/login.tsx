@@ -153,11 +153,7 @@ export default function LoginScreen() {
       // Where a member lands depends on what their account may do — an
       // unverified one goes to the gateway, not to a gated tab. `routeForAccess`
       // is shared with the one-time code screen so the two cannot drift.
-      try {
-        router.replace(routeForAccess(session.access) as never);
-      } catch {
-        router.replace('/access-gateway');
-      }
+      router.replace(routeForAccess(session.access));
     } catch (cause) {
       // The account exists and its phone was never confirmed: its first text failed at
       // sign-up (16 Dec 2026). The code screen asks for the number and sends a code;

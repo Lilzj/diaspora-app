@@ -41,36 +41,23 @@ import { requiresAccessGateway } from '@/lib/domain/access-state';
 import type { AccessDecision } from '@/types/auth';
 
 /**
- * The route to replace with after a successful sign-in.
+ * Where a member lands after a successful sign-in: the tabs, or the access gateway.
  *
- * ── The server's own answer, and why it has never been used ─────────────────
+ * ── The state decides, and not `access.destination` ─────────────────────────
  *
- * `access.destination` is the platform's answer and is preferred where this
- * build can honour it: a deployment ahead of the app in the store can name a
- * screen that does not exist yet, and `router.replace` on an unknown path
- * throws. So a destination is taken only when it looks like a path.
+ * The server sends a `destination` as well. It is not an address: it is one
+ * fixed name for each access state (`FullApplication`, `SuspensionScreen` and
+ * seven more), so it says nothing that the state does not.
  *
- * **Measured, 18 Nov 2026: it never does.** The server's `Destination` is an
- * `AccessDestination` name — `ExploreLimited`, `VerificationDashboard`,
- * `FullApplication`, `AccountRecovery` and five more — serialised with
- * `ToString()`. None of them starts with `/`, so this branch has not run once,
- * and the access state has been making every routing decision on its own.
+ * Until 25 Dec 2026 one that began with a slash was followed all the same, in
+ * case a server ever sent an address. Whether the app had a screen there was
+ * left to the callers, who counted on `router.replace` to throw if it had none.
+ * It never does. The member would have signed in to "This page is not available".
  *
- * The branch stays, because a server that starts sending paths should be obeyed
- * rather than silently ignored, and because the alternative is a client-side
- * table mapping nine surface names onto routes — a third copy of the server's
- * vocabulary, which is the defect this module was just cured of. Both halves of
- * the condition are covered by tests so the claim above stays honest.
- *
- * Callers should still wrap the navigation in a try/catch — this function
- * cannot know the app's route table, only that a non-path is definitely wrong.
+ * Both answers are screens this app has, so a caller has nothing to catch.
  */
-export function routeForAccess(access: AccessDecision | null | undefined): string {
-  const destination = access?.destination;
-
-  if (typeof destination === 'string' && destination.startsWith('/')) {
-    return destination;
-  }
-
+export function routeForAccess(
+  access: AccessDecision | null | undefined
+): '/access-gateway' | '/(tabs)' {
   return requiresAccessGateway(access?.accessState) ? '/access-gateway' : '/(tabs)';
 }

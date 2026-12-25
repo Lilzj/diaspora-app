@@ -41,7 +41,7 @@ beforeAll(async () => {
   mock.onAny().reply(404, { title: 'No handler', status: 404 });
 
   await useAuthStore.getState().adoptSession(
-    buildAuthenticationResult({ userId: 'user-current', accessState: 'DiasporaVerified' })
+    buildAuthenticationResult({ userId: 'user-current', accessState: 'Verified' })
   );
 });
 

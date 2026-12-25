@@ -138,8 +138,9 @@ export default function RootLayout() {
     // — while rendering the signed-out page. It was authenticated and acting as
     // the member the whole time; only the routing disagreed.
     //
-    // `isExploringLimited` is excluded because that is a deliberate signed-out
-    // browse, and a member who chose it has not asked to be moved.
+    // `isExploringLimited` is excluded. It is a signed-in member's choice, made at
+    // the access gateway, to look round with limited access, and a member who made
+    // it has not asked to be moved.
     if (isAuthenticated && inAuthGroup && !isExploringLimited) {
       router.replace('/(tabs)');
     }

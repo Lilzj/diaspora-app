@@ -179,7 +179,7 @@ describe('the AuthenticationResponse shape', () => {
       envelope(
         buildAuthenticationResult({
           permissions: ['jobs.apply', 'guides.create'],
-          destination: '/access-gateway',
+          destination: 'VerificationDashboard',
         })
       )
     );
@@ -187,7 +187,7 @@ describe('the AuthenticationResponse shape', () => {
     const received = await authApi.loginWithPassword({ email: 'member@diaspora.test', password: 'a-long-passphrase' });
 
     expect(received.access.permissions).toEqual(['jobs.apply', 'guides.create']);
-    expect(received.access.destination).toBe('/access-gateway');
+    expect(received.access.destination).toBe('VerificationDashboard');
   });
 });
 
