@@ -925,6 +925,7 @@ export const SERVED_ROUTES: readonly (readonly ['get' | 'post' | 'put' | 'patch'
   ['put', '/media/uploads/{sessionId}/chunks/{chunkNumber}'],
   ['post', '/media/uploads/{sessionId}/complete'],
   ['put', '/media/uploads/{sessionId}/state'],
+  ['post', '/media/uploads/appeal'],
   ['post', '/media/uploads/direct'],
   ['get', '/notifications'],
   ['delete', '/notifications/{id}'],
