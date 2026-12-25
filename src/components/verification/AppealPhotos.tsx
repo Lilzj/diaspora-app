@@ -8,17 +8,32 @@ import { PhotoDropZone } from '@/components/PhotoDropZone';
 import { fixedColours } from '@/design-system/tokens';
 import { usePhotoUpload } from '@/hooks/photo-upload';
 import { SCREEN_CAPTURE_KEYS, useScreenCaptureProtection } from '@/hooks/screen-capture';
-import { APPEAL_MAX_EVIDENCE, CHECK_DOCUMENTS_KEPT_DAYS, mediaDocumentReference } from '@/lib/api/trust-api';
+import {
+  APPEAL_MAX_EVIDENCE,
+  CHECK_DOCUMENTS_KEPT_DAYS,
+  mediaDocumentReference,
+  UPLOAD_FOR_APPEAL,
+} from '@/lib/api/trust-api';
+import { useAuthStore } from '@/store/auth';
 import type { ChosenPhoto } from '@/types/media';
 
 /** The photos of an appeal that is being written, 23 Dec 2026. Each is uploaded as it is chosen; sending only names it. */
 export function useAppealPhotos() {
   const [photos, setPhotos] = useState<ChosenPhoto[]>([]);
-  // As the documents of a check are: private, for whoever reviews it.
-  const { choose, upload, dropZone } = usePhotoUpload('Add a photo', 'verificationDocument');
+  // A server from before 24 Dec 2026 does not have this upload. There a photo goes up as the document of a check does,
+  // which a suspended member may not do.
+  const canAddWhileSuspended = useAuthStore(
+    (state) => state.access?.permissions?.includes(UPLOAD_FOR_APPEAL) ?? false
+  );
+  // Private either way, for whoever reviews it.
+  const { choose, upload, dropZone } = usePhotoUpload('Add a photo', {
+    kind: 'verificationDocument',
+    isForAppeal: canAddWhileSuspended,
+  });
 
   return {
     photos,
+    canAddWhileSuspended,
     dropZone,
     /** Not in `photos` yet, so an appeal sent now would go without it. */
     isUploading: upload.phase === 'uploading',

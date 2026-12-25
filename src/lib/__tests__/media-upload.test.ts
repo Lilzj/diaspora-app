@@ -22,6 +22,7 @@ import {
   guessMimeType,
   toFormData,
   uploadDirect,
+  uploadForAppeal,
 } from '../api/media-api';
 import { toLocalFile } from '@/hooks/media';
 import type { LocalFile } from '@/types/media';
@@ -289,6 +290,25 @@ describe('the direct upload', () => {
     // something the server decides.
     expect(form.get('ownerId')).toBeNull();
     expect(form.get('ownerType')).toBeNull();
+  });
+});
+
+// ── The upload for an appeal ─────────────────────────────────────────────────
+
+describe('the upload for an appeal', () => {
+  it('posts the file alone to a route of its own, as a release sends it', async () => {
+    respondWith = { status: 201, body: envelope(ASSET) };
+
+    const asset = await uploadForAppeal(FILE);
+
+    expect(xhrs[0].method).toBe('POST');
+    expect(xhrs[0].url).toMatch(/\/media\/uploads\/appeal$/);
+    // What the photo is, whose it is and who sees it is the server's to say.
+    expect([...(xhrs[0].body as FormData).keys()]).toEqual(['file']);
+    // As the direct upload: no Content-Type, and the bearer by hand.
+    expect(Object.keys(xhrs[0].headers).map((name) => name.toLowerCase())).not.toContain('content-type');
+    expect(xhrs[0].headers.Authorization).toBe('Bearer test-access-token');
+    expect(asset.mediaId).toBe(ASSET.mediaId);
   });
 });
 
