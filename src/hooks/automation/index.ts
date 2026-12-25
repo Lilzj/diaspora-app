@@ -44,3 +44,4 @@ export * from './automations';
 export * from './builder-save';
 export * from './runs';
 export * from './reminders';
+export * from './presence-switch';

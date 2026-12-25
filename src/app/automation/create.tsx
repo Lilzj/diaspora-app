@@ -67,7 +67,7 @@ import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/li
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
 import { ownerKindFrom } from '@/lib/automation/addresses';
 import { isMissingItsGroup, runsUnderYouNote, whyNotCreate } from '@/lib/automation/authority';
-import { usePresence, useSwitchPresenceOn } from '@/hooks/presence';
+import { usePresence } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
 import { applyTemplateField, draftFromTemplate, readFieldValue, templateById } from '@/lib/automation/templates';
@@ -164,7 +164,6 @@ export default function AutomationBuilderScreen() {
   // `location.enteredArea` is noticed only while "Location while the app is
   // open" is on. Null until the server answers, and then no prompt is shown.
   const { presence } = usePresence();
-  const switchPresenceOn = useSwitchPresenceOn();
 
   // Captured once per render rather than read inside each helper: two reads in
   // one frame could straddle a minute boundary and make a schedule warning
@@ -427,9 +426,6 @@ export default function AutomationBuilderScreen() {
             <AutomationPreviewCard
               preview={preview}
               onNavigate={(route) => router.push(route as never)}
-              onAction={(key) => {
-                if (key === 'presence.switchOn') void switchPresenceOn();
-              }}
               showAudience={reachesOthers}
             />
           </Section>
