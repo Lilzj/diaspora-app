@@ -29,29 +29,10 @@ import {
   DISCOVERY_STALE_MS,
   LIVE_STALE_MS,
   backendRead,
-  decideNow,
   mutationOptions,
   readOptions,
-  readRolesAgain,
 } from './shared';
 import { useCommunityAccess } from './hub';
-
-/**
- * Registers an organisation, which makes somebody its owner.
- *
- * Until 24 Dec 2026 the screen made this request itself. What they may do was not read again, so a
- * form that had sent them there went on saying that they need an organisation.
- */
-export function useCreateOrganization() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    // Now or not at all: with no connection the form says so, and keeps what was typed.
-    ...decideNow,
-    mutationFn: b12.createOrganization,
-    onSuccess: ({ organizationId }) => readRolesAgain(queryClient, organizationId),
-  });
-}
 
 /**
  * Sets how many places an event has. Organisers only.

@@ -1658,7 +1658,8 @@ export function toCalendarEvent(entry: CalendarEntryWire): CalendarEvent | null 
 //      capacity would be refused by itself as a conflict on its second step.
 //      Last writer wins until the server checks the revision once per request.
 //
-// Rescheduling is deliberately not here — see the event edit screen's header.
+// The edit screens change neither an event's time nor its place: see the header of the event's. The
+// form that creates one does, until it is closed, and has `rescheduleEvent` and `relocateEvent`.
 // ═════════════════════════════════════════════════════════════════════════════
 
 /** `UpdateEventRequest`'s descriptive members, in the wire's spelling. */
@@ -1667,10 +1668,11 @@ export interface UpdateEventFields {
   summary?: string;
   description?: string;
   categoryKey?: string;
+  hostName?: string;
   /** A positive whole number. Null (uncapped) cannot travel here — see `saveEventEdits`. */
   capacity?: number;
   isFree?: boolean;
-  contact?: ContactDetailsWire;
+  contact?: ContactDetailsWire | ContactDetailsRequest;
 }
 
 /** `ContactDetailsRequest`. Replaced whole on the server — see fact 2 above. */
@@ -1699,10 +1701,18 @@ export interface UpdateOrganizationFields {
   description?: string;
   mission?: string;
   organizationTypeKey?: string;
+  countryCode?: string;
+  regionName?: string;
+  cityName?: string;
+  /** Sent as a pair. Left out they stay: the server has no way to take a pin off. */
+  latitude?: number;
+  longitude?: number;
   visibility?: string;
   membershipPolicy?: string;
-  contact?: ContactDetailsWire;
-  socialLinks?: SocialLinksWire;
+  membershipRequirements?: string;
+  services?: string[];
+  contact?: ContactDetailsWire | ContactDetailsRequest;
+  socialLinks?: SocialLinksWire | SocialLinksRequest;
 }
 
 /** One media reference as both read models send it. */
@@ -1746,6 +1756,27 @@ export function updateOrganization(
   request: UpdateOrganizationFields
 ): Promise<OrganizationWire> {
   return write<OrganizationWire>('patch', `/organizations/${organizationId}`, request);
+}
+
+/** `POST /community-life/events/{id}/schedule`: another day, time or timezone. */
+export function rescheduleEvent(
+  eventId: string,
+  request: Pick<CreateEventRequest, 'startsAt' | 'endsAt' | 'timeZoneId'>
+): Promise<EventWire> {
+  return write<EventWire>('post', `/events/${eventId}/schedule`, request);
+}
+
+/** `POST /community-life/events/{id}/location`: another place. Both it and the venue are replaced whole. */
+export function relocateEvent(
+  eventId: string,
+  request: Pick<CreateEventRequest, 'countryCode' | 'regionName' | 'cityName' | 'venue'>
+): Promise<EventWire> {
+  return write<EventWire>('post', `/events/${eventId}/location`, request);
+}
+
+/** `GET /community-life/events/mine`: the drafts among the events somebody organises, newest first. */
+export async function fetchMyDraftEvents(): Promise<EventWire[]> {
+  return (await readList<EventWire>('/events/mine', { status: 'Draft', limit: 50 })).items;
 }
 
 /**
