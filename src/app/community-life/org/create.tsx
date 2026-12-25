@@ -5,10 +5,10 @@ import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
 import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
-import { refusalReason, type CreateOrganizationRequest } from '@/lib/api/community-life-api';
-import { FinancialError } from '@/lib/transport/financial-errors';
+import type { NotSaved } from '@/lib/community/form-draft-words';
+import { isDraftGone, type OrganizationDraft } from '@/lib/community/form-drafts';
 import type { OrgFormState } from '@/types/community-life';
-import { useCreateOrganization } from '@/hooks/community-life';
+import { useOrganizationDraft } from '@/hooks/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
 import { ChoiceCard } from '@/components/ChoiceCard';
@@ -40,7 +40,9 @@ export default function CreateOrgScreen() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
-  const { mutateAsync: createOrganization } = useCreateOrganization();
+  const draft = useOrganizationDraft();
+  // Counts up when the photos are taken out of the form, because each field draws what was chosen in it.
+  const [photoFields, setPhotoFields] = useState(0);
 
   const {
     organizationTypes,
@@ -128,18 +130,6 @@ export default function CreateOrgScreen() {
     }
   };
 
-  // Draft Auto-saving Action
-  /**
-   * The create payload, with the logo and cover as media references.
-   *
-   * Remediation Wave E. `CreateOrganizationRequest` has **no `logo` or
-   * `coverImage` property** — it has `Media: [{ mediaId, role, caption }]`. The
-   * two strings this screen posted were dropped by System.Text.Json and the
-   * write succeeded, so every organisation created here has had neither.
-   *
-   * Order matters only within a role, and each of these is the single asset in
-   * its own, so neither carries a position.
-   */
   /**
    * The request `POST /community-life/organizations` actually accepts.
    *
@@ -167,7 +157,8 @@ export default function CreateOrgScreen() {
       : { latitude: pin.latitude, longitude: pin.longitude };
   };
 
-  const buildPayload = (): CreateOrganizationRequest => {
+  const buildPayload = (): OrganizationDraft => {
+    // The request has no `logo` or `coverImage`: a photo goes as a media reference, alone in its role.
     const media: { mediaId: string; role: string }[] = [];
     if (formData.logo) media.push({ mediaId: formData.logo, role: 'Logo' });
     if (formData.coverImage) media.push({ mediaId: formData.coverImage, role: 'Cover' });
@@ -272,6 +263,18 @@ export default function CreateOrgScreen() {
    */
   const valueProblem = stillNeeded.length > 0 ? null : step === 6 ? missingRequired() : null;
 
+  /** To its own page, where it is published. A draft that nothing leads to is lost. */
+  const openIt = (organizationId: string) =>
+    openCreatedButton(organizationId ? `/community-life/org/${organizationId}` : null, '/community-life');
+
+  /** Says why a press did not save. What was filled in stays, but for the photos of a draft that is gone. */
+  const sayWhyNot = (err: unknown, otherwise: NotSaved) => {
+    showAlert(draft.whyNotSaved(err, Boolean(formData.logo || formData.coverImage), otherwise));
+    if (!isDraftGone(err)) return;
+    setFormData((prev) => ({ ...prev, logo: '', coverImage: '' }));
+    setPhotoFields((count) => count + 1);
+  };
+
   const handleSaveDraft = async () => {
     const missing = missingRequired();
     if (missing) {
@@ -281,23 +284,16 @@ export default function CreateOrgScreen() {
 
     setIsDraftSaving(true);
     try {
-      await createOrganization(buildPayload());
+      const organizationId = await draft.save(buildPayload());
       showAlert({
         type: 'success',
         title: 'Draft saved',
-        message: 'Saved as a private draft. Nobody else can see it yet.',
+        message:
+          'Nobody else can see it yet. You can keep filling it in here. Its town, its area and what you ask of members can only be changed here, not on its page.',
+        buttons: [{ text: 'Keep filling in' }, openIt(organizationId)],
       });
     } catch (err) {
-      // `createOrganization` converts every failure to the platform's
-      // `FinancialError`, whose `message` is written for a member. Reading
-      // `err.response.data.detail` was this screen knowing the shape of a
-      // problem document (FSOLID-002).
-      const detail = err instanceof FinancialError ? err.message : '';
-      showAlert({
-        type: 'error',
-        title: 'Not saved',
-        message: detail?.trim() || 'The draft could not be saved. Your details are still here.',
-      });
+      sayWhyNot(err, { title: 'Not saved', message: 'The draft could not be saved. Your details are still here.' });
     } finally {
       setIsDraftSaving(false);
     }
@@ -315,25 +311,17 @@ export default function CreateOrgScreen() {
       // Creating always produces a draft — there is no `publish` flag on the
       // request, and publishing is its own route. The copy says so rather than
       // implying the profile is live.
-      const created = await createOrganization(buildPayload());
-      // **Somewhere to go afterwards.** This used to land on a generic success
-      // page, and since nothing in the client calls `GET /organizations/mine`,
-      // a member who registered an organisation had no way back to it — it
-      // existed, and they could not find it. The response carries the profile.
-      const organizationId: string | undefined = created?.organizationId;
-
+      const organizationId = await draft.save(buildPayload());
       showAlert({
         type: 'success',
         title: 'Organisation created',
         message: 'Saved as a draft — nobody else can see it yet.',
-        buttons: [openCreatedButton(organizationId ? `/community-life/org/${organizationId}` : null, '/community-life')],
+        buttons: [openIt(organizationId)],
       });
     } catch (err) {
-      showAlert({
-        type: 'error',
+      sayWhyNot(err, {
         title: 'Not created',
-        message:
-          refusalReason(err) ?? 'The organisation could not be created. Your details are still here.',
+        message: 'The organisation could not be created. Your details are still here.',
       });
     } finally {
       setIsSubmitting(false);
@@ -349,7 +337,12 @@ export default function CreateOrgScreen() {
         // `step` counts from 1 on this screen.
         step={step - 1}
         onBack={handleBack}
-        textAction={{ label: 'Save draft', onPress: handleSaveDraft, isLoading: isDraftSaving, disabled: isDraftSaving }}
+        textAction={{
+          label: 'Save draft',
+          onPress: handleSaveDraft,
+          isLoading: isDraftSaving,
+          disabled: isDraftSaving || isSubmitting,
+        }}
       />
 
       {isSubmitting ? (
@@ -442,6 +435,7 @@ export default function CreateOrgScreen() {
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <ImagePickerInput
+                    key={photoFields}
                     label="Logo"
                     value={formData.logo}
                     onChangeImage={(uri) => updateField('logo', uri)}
@@ -451,6 +445,7 @@ export default function CreateOrgScreen() {
                 </View>
                 <View className="flex-1">
                   <ImagePickerInput
+                    key={photoFields}
                     label="Cover image"
                     value={formData.coverImage}
                     onChangeImage={(uri) => updateField('coverImage', uri)}
@@ -679,6 +674,7 @@ export default function CreateOrgScreen() {
             stillNeeded={stillNeeded}
             problem={valueProblem}
             isLoading={isSubmitting}
+            disabled={isDraftSaving}
           />
         </KeyboardAvoidingView>
       )}

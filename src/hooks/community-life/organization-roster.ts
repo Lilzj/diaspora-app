@@ -42,12 +42,18 @@ export function useMyOrganizationMembership(organizationId: string | undefined, 
   };
 }
 
-/** What somebody can do about their own membership. */
+/** What somebody can do about their own membership. `withdraw` takes back a request to join. */
 export type OwnMembershipAct =
-  | { act: 'join' | 'leave' }
+  | { act: 'join' | 'withdraw' | 'leave' }
   | { act: 'accept' | 'decline'; membershipId: string };
 
-/** Joins, leaves, or answers an invitation. The server's answer becomes the caller's membership. */
+/**
+ * Joins, takes back a request, leaves, or answers an invitation. The server's answer becomes the
+ * caller's membership.
+ *
+ * Read again after a failure: the usual one is that an administrator was first, and then the button
+ * that was pressed has nothing left to do.
+ */
 export function useChangeMyOrganizationMembership(organizationId: string) {
   const queryClient = useQueryClient();
 
@@ -57,6 +63,9 @@ export function useChangeMyOrganizationMembership(organizationId: string) {
       switch (change.act) {
         case 'join':
           return b12.joinOrganization(organizationId);
+        case 'withdraw':
+          await b12.withdrawMembershipRequest(organizationId);
+          return null;
         case 'leave':
           await b12.leaveOrganization(organizationId);
           return null;
@@ -70,6 +79,11 @@ export function useChangeMyOrganizationMembership(organizationId: string) {
     },
     onSuccess: (membership) => {
       queryClient.setQueryData(communityLifeKeys.myOrganizationMembership(organizationId), membership);
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: communityLifeKeys.myOrganizationMembership(organizationId),
+      });
     },
   });
 }
