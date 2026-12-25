@@ -17,32 +17,27 @@ import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
 import { palettes } from '@/design-system';
 import { defaultScheduleDate } from '@/utils/calendar-date';
-import {
-  createEvent,
-  createEventSeries,
-  refusalReason,
-  type CreateEventRequest,
-  type CreateEventSeriesRequest,
-} from '@/lib/api/community-life-api';
+import { createEventSeries, type CreateEventSeriesRequest } from '@/lib/api/community-life-api';
+import { saveAsSeries, seriesCreated, seriesNotCreated, type NotSaved } from '@/lib/community/form-draft-words';
+import { isDraftGone, removeEventDraft, type EventDraft } from '@/lib/community/form-drafts';
+import { useEventDraft } from '@/hooks/community-life';
 import {
   deviceTimeZone,
   isKnownTimeZone,
   suggestTimeZones,
 } from '@/lib/platform/event-timezone';
 import { backOr, openCreatedButton } from '@/lib/platform/navigation';
-import { useCommunityContext } from '@/hooks/communities';
+import { EventCommunityCard, useEventCommunity } from '@/components/community-directory/EventCommunityCard';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
 import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
-import { ChoiceCard } from '@/components/ChoiceCard';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import {
   eventCommunityRefusal,
   isEventCommunityForbidden,
-  postableCommunities,
 } from '@/lib/community/event-posting';
 import { Card } from '@/components/Card';
 import { useScreenGutter } from '@/components/layout/gutter';
@@ -72,6 +67,9 @@ export default function CreateEventScreen() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
+  const draft = useEventDraft();
+  // Counts up when the photo is taken out of the form, because its field draws what was chosen in it.
+  const [photoField, setPhotoField] = useState(0);
 
   // Wizard state
   const residenceCountry = useAuthStore((state) => state.user?.residenceCountry);
@@ -176,21 +174,10 @@ export default function CreateEventScreen() {
   // which clock it was using.
   const [zoneDraft, setZoneDraft] = useState<string | null>(null);
 
-  // "Post in community" (21 Oct 2026). Only communities where the server says
-  // this member may post — the membership set's own `canPostToCommunity`. Set
-  // at creation only; a repeating series has no such field and is not offered it.
-  const communityContext = useCommunityContext();
-  const lookupCommunity = communityContext.availableCommunities;
-  const postable = React.useMemo(
-    () =>
-      postableCommunities(communityContext.membershipSet.memberships, (id) =>
-        lookupCommunity.find((ref) => ref.id === id)
-      ),
-    [communityContext.membershipSet.memberships, lookupCommunity]
-  );
-  const [postCommunityId, setPostCommunityId] = useState<string | null>(null);
-  const postCommunity = postable.find((entry) => entry.id === postCommunityId) ?? null;
-  // A choice that is no longer offered (left the community) is not sent.
+  // "Post in community" (21 Oct 2026). Set at creation only; a repeating series
+  // has no such field and is not offered it.
+  const posting = useEventCommunity(draft.saved, Boolean(formData.isRecurring));
+  const postCommunity = posting.community;
   const communityIdToSend = formData.isRecurring ? undefined : (postCommunity?.id ?? undefined);
 
   const { eventCategories, eventCategoryName, isLoading: catalogueLoading, isUnavailable: catalogueUnavailable } = useCommunityLifeCatalogue();
@@ -309,7 +296,7 @@ export default function CreateEventScreen() {
       : { latitude: pin.latitude, longitude: pin.longitude };
   };
 
-  const buildPayload = (): CreateEventRequest | null => {
+  const buildPayload = (): EventDraft | null => {
     const instants = toInstants();
     if (!instants) return null;
 
@@ -500,10 +487,56 @@ export default function CreateEventScreen() {
           ? missingRequired()
           : null;
 
+  /** To its own page, where it is published. A draft that nothing leads to is lost. */
+  const openIt = (eventId: string) =>
+    openCreatedButton(eventId ? `/community-life/event/${eventId}` : null, '/community-life/events');
+
+  /** Says why a press did not save. What was filled in stays, but for the photo of a draft that is gone. */
+  const sayWhyNot = (err: unknown, otherwise: NotSaved) => {
+    showAlert(
+      isEventCommunityForbidden(err)
+        ? { type: 'error', title: otherwise.title, message: eventCommunityRefusal(postCommunity?.name ?? null) }
+        : draft.whyNotSaved(err, Boolean(formData.coverImage), otherwise)
+    );
+    if (!isDraftGone(err)) return;
+    updateField('coverImage', '');
+    setPhotoField((count) => count + 1);
+  };
+
+  /**
+   * Makes the series, and goes to its page at once. There is no going on with it from here: the
+   * server would take the same series twice, and would change neither its kind, its first date nor
+   * its price.
+   */
+  const saveSeries = async (setIsBusy: (isBusy: boolean) => void) => {
+    const series = buildSeriesPayload(false);
+    if (!series) return;
+
+    setIsBusy(true);
+    try {
+      const created = await createEventSeries(series);
+      // It takes the place of the event that was saved before the form was told that it repeats.
+      const isReplaced = draft.id === null || (await removeEventDraft(draft.id));
+
+      openCreatedButton(created.id ? `/community-life/series/${created.id}` : null, '/community-life/events').onPress();
+      showAlert(seriesCreated(created, isReplaced ? null : draft.id));
+    } catch (err) {
+      showAlert(seriesNotCreated(err));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   const handleSaveDraft = async () => {
     const missing = missingRequired();
     if (missing) {
       showAlert({ type: 'error', title: 'Not saved', message: missing });
+      return;
+    }
+
+    if (formData.isRecurring) {
+      if (step === STEPS.length) return saveSeries(setIsDraftSaving);
+      showAlert(saveAsSeries(() => void saveSeries(setIsDraftSaving)));
       return;
     }
 
@@ -512,23 +545,16 @@ export default function CreateEventScreen() {
 
     setIsDraftSaving(true);
     try {
-      await createEvent(payload);
+      const eventId = await draft.save(payload);
       showAlert({
         type: 'success',
         title: 'Draft saved',
-        message: 'Saved as a private draft. Nobody else can see it yet.',
+        message:
+          'Nobody else can see it yet. You can keep filling it in here. Its date, time and place can only be changed here, not on its page.',
+        buttons: [{ text: 'Keep filling in' }, openIt(eventId)],
       });
     } catch (err) {
-      // The server's own sentence where it gave one. "Failed to save draft" was
-      // what this screen said for a 400 it caused itself, and it reads as a
-      // network problem the member should retry — which never worked.
-      showAlert({
-        type: 'error',
-        title: 'Not saved',
-        message: isEventCommunityForbidden(err)
-          ? eventCommunityRefusal(postCommunity?.name ?? null)
-          : (refusalReason(err) ?? 'The draft could not be saved. Your details are still here.'),
-      });
+      sayWhyNot(err, { title: 'Not saved', message: 'The draft could not be saved. Your details are still here.' });
     } finally {
       setIsDraftSaving(false);
     }
@@ -555,57 +581,29 @@ export default function CreateEventScreen() {
       return;
     }
 
+    // **A repeating event is a different thing on the platform.** The
+    // toggle used to collect a pattern that went nowhere; it now creates
+    // the series the pattern describes.
+    if (formData.isRecurring) return saveSeries(setIsSubmitting);
+
     const payload = buildPayload();
     if (!payload) return;
 
     setIsSubmitting(true);
     try {
-      if (formData.isRecurring) {
-        // **A repeating event is a different thing on the platform.** The
-        // toggle used to collect a pattern that went nowhere; it now creates
-        // the series the pattern describes.
-        const series = buildSeriesPayload(false);
-
-        if (!series) return;
-
-        const created = await createEventSeries(series);
-
-        showAlert({
-          type: 'success',
-          title: 'Series created',
-          // The server's sentence for the rule, not one composed here.
-          // `RecurrenceRuleRequest` asks for exactly that: the semantics live
-          // on the platform, and a sentence written beside a different set of
-          // rules drifts from them. See CreatedSeries.
-          message: created.description
-            ? `${created.description}. Saved as a draft ${'\u2014'} nobody else can see it yet.`
-            : `Saved as a draft ${'\u2014'} nobody else can see it yet.`,
-          // **To the series, not to a success page.** A draft series has to be
-          // publishable, and the only screen that can do that is its own.
-          buttons: [openCreatedButton(created.id ? `/community-life/series/${created.id}` : null, '/community-life/events')],
-        });
-
-        return;
-      }
-
-      const createdEvent = await createEvent(payload);
+      const eventId = await draft.save(payload);
       showAlert({
         type: 'success',
         title: 'Event created',
         message: postCommunity
           ? `Saved as a draft in ${postCommunity.name} — it is not visible to anyone yet. When you publish it from its page, it will appear in that community’s events.`
           : 'Saved as a draft — it is not visible to anyone yet. You can publish it from its page.',
-        // To its page, as the series above: it was the provider wizard's success page.
-        buttons: [openCreatedButton(createdEvent.id ? `/community-life/event/${createdEvent.id}` : null, '/community-life/events')],
+        buttons: [openIt(eventId)],
       });
     } catch (err) {
-      const noun = formData.isRecurring ? 'series' : 'event';
-      showAlert({
-        type: 'error',
+      sayWhyNot(err, {
         title: 'Not created',
-        message: isEventCommunityForbidden(err)
-          ? eventCommunityRefusal(postCommunity?.name ?? null)
-          : (refusalReason(err) ?? `The ${noun} could not be created. Your details are still here.`),
+        message: 'The event could not be created. Your details are still here.',
       });
     } finally {
       setIsSubmitting(false);
@@ -621,7 +619,12 @@ export default function CreateEventScreen() {
         // `step` counts from 1 on this screen.
         step={step - 1}
         onBack={handleBack}
-        textAction={{ label: 'Save draft', onPress: handleSaveDraft, isLoading: isDraftSaving, disabled: isDraftSaving }}
+        textAction={{
+          label: 'Save draft',
+          onPress: handleSaveDraft,
+          isLoading: isDraftSaving,
+          disabled: isDraftSaving || isSubmitting,
+        }}
       />
 
       {isSubmitting ? (
@@ -652,6 +655,9 @@ export default function CreateEventScreen() {
                 }
                 testID="event-category"
               />
+
+              {/* The first save settles it, so it is asked before there is anything to save. */}
+              {posting.canAsk ? <View className="mt-5"><EventCommunityCard posting={posting} /></View> : null}
             </View>
           )}
 
@@ -710,6 +716,7 @@ export default function CreateEventScreen() {
               </View>
 
               <ImagePickerInput
+                key={photoField}
                 label="Cover image"
                 value={formData.coverImage}
                 onChangeImage={(uri) => updateField('coverImage', uri)}
@@ -789,6 +796,19 @@ export default function CreateEventScreen() {
                     className="border-t border-subtle mt-3 pt-3"
                   />
                 )}
+                {formData.isRecurring && (draft.id || formData.coverImage || postCommunity) ? (
+                  <Text className="text-[11px] text-content-muted font-bold mt-3">
+                    {[
+                      draft.id && 'The series takes the place of the one-time event you saved.',
+                      formData.coverImage &&
+                        'A repeating event cannot have a cover image yet, so the one you chose will not be on it.',
+                      postCommunity &&
+                        `A repeating event cannot be posted in a community yet, so it will not be in ${postCommunity.name}.`,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  </Text>
+                ) : null}
               </Card>
             </View>
           )}
@@ -1028,36 +1048,7 @@ export default function CreateEventScreen() {
                 <Text className="text-xs text-content-muted font-semibold font-medium">Verify your event layout before sharing it with the diaspora.</Text>
               </View>
 
-              {/* Post in community — optional, set at creation only. */}
-              <Card>
-                <Text className="text-sm font-bold text-content-primary">Post in community</Text>
-                {formData.isRecurring ? (
-                  <Text className="text-xs text-content-muted font-semibold mt-1">
-                    A repeating event cannot be posted in a community yet. Make it a one-time event to choose one.
-                  </Text>
-                ) : postable.length === 0 ? (
-                  <Text className="text-xs text-content-muted font-semibold mt-1">
-                    {communityContext.isLoading
-                      ? 'Checking your communities…'
-                      : 'You are not a current member of a community you can post in, so this event will be yours alone.'}
-                  </Text>
-                ) : (
-                  <View className="mt-2">
-                    <Text className="text-xs text-content-muted font-semibold mb-2">
-                      Optional. It will be listed in that community’s events, hosted by you. This can only be chosen now, not later.
-                    </Text>
-                    {[{ id: null as string | null, name: 'Don’t post in a community' }, ...postable].map((option) => (
-                      <ChoiceCard
-                        key={option.id ?? 'none'}
-                        title={option.name}
-                        selected={(postCommunity?.id ?? null) === option.id}
-                        onPress={() => setPostCommunityId(option.id)}
-                        className="mb-2"
-                      />
-                    ))}
-                  </View>
-                )}
-              </Card>
+              <EventCommunityCard posting={posting} />
 
               {/* Card Preview Layout */}
               <Card className="overflow-hidden">
@@ -1111,6 +1102,7 @@ export default function CreateEventScreen() {
             stillNeeded={stillNeeded}
             problem={valueProblem}
             isLoading={isSubmitting}
+            disabled={isDraftSaving}
           />
         </KeyboardAvoidingView>
       )}
