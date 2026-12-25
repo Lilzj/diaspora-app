@@ -50,7 +50,7 @@ import { Button } from '@/components/Button';
 import { ListState } from '@/components/ListState';
 import { Toggle } from '@/components/Toggle';
 import { useTheme } from '@/design-system';
-import { useNotificationPreferences, useNotificationSubscriptions } from '@/hooks/integrations';
+import { useNotificationPreferences, useNotificationSubscriptions } from '@/hooks/notification-preferences';
 import { fetchNotificationCategories, notificationKeys } from '@/lib/api/notifications-api';
 import { IntegrationErrorNotice } from '@/components/integrations';
 import { QuietHoursTimes, WaitingNews, hourWords } from '@/components/settings/NotificationTiming';
