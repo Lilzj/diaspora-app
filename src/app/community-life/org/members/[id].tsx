@@ -78,7 +78,8 @@ const REFUSED: Record<Shown, FinancialError> = {
 const NOBODY: Record<Shown, { title: string; message: string }> = {
   Requested: {
     title: 'Nobody is waiting',
-    message: 'People who ask to join wait here for your answer. You get a notice when somebody does.',
+    message:
+      'People who ask to join wait here for your answer. You get a notice when somebody does. A request disappears once it is answered or taken back.',
   },
   Active: { title: 'Nobody here yet', message: 'People appear here once they join.' },
   Removed: {

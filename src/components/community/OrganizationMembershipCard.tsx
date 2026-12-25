@@ -47,7 +47,7 @@ export type ViewerStanding = Pick<OrganizationWire, 'viewerMembershipStatus' | '
 
 interface OrganizationMembershipCardProps {
   org: OrganizationWire;
-  /** The reader joined, left or answered. Resolves once the page has read the organisation again. */
+  /** The reader joined, left, answered or took a request back. Resolves once the page has read the organisation again. */
   onChanged: (standing: ViewerStanding) => Promise<void>;
   /** Opens the screen an owner hands the organisation over on, and whoever they asked answers on. */
   onHandOver: () => void;
@@ -152,6 +152,26 @@ export function OrganizationMembershipCard({ org, onChanged, onHandOver }: Organ
       showAlert({ type: 'success', title: 'Request sent', message: 'An administrator will decide.' });
     }
   };
+
+  const takeBack = () =>
+    showAlert({
+      type: 'question',
+      title: 'Take back your request?',
+      message: 'The administrators stop seeing it. You can ask again.',
+      buttons: [
+        { text: 'Keep it', style: 'cancel' },
+        {
+          text: 'Take it back',
+          onPress: async () => {
+            const answer = await attempt(
+              { act: 'withdraw' },
+              { title: 'Not taken back', unanswered: 'That could not be completed just now.' }
+            );
+            if (answer) showAlert({ type: 'success', title: 'Request taken back', message: '' });
+          },
+        },
+      ],
+    });
 
   const accept = async (invitation: OrganizationMembershipWire) => {
     const answer = await attempt(
@@ -327,10 +347,19 @@ export function OrganizationMembershipCard({ org, onChanged, onHandOver }: Organ
 
   if (own.membership?.status === 'Requested') {
     // Whoever is approved gets a notice, and so does whoever is declined.
-    return frame({
-      heading: 'Request sent',
-      body: 'An administrator is deciding. You will get a notice either way.',
-    });
+    return frame(
+      {
+        heading: 'Request sent',
+        body: 'An administrator is deciding. You will get a notice either way.',
+      },
+      <Button
+        label="Take back request"
+        variant="outline"
+        isLoading={isBusy('withdraw')}
+        onPress={takeBack}
+        className="mt-4"
+      />
+    );
   }
 
   const policy = policyWords(org);

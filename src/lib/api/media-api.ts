@@ -111,12 +111,16 @@ export interface MediaOwner {
   role: string;
 }
 
-export interface DirectUploadOptions {
-  kind?: MediaKind;
-  owner?: MediaOwner | null;
+/** How a caller follows an upload, and stops it. */
+export interface UploadProgressOptions {
   /** 0–1. Called as bytes leave the device, not as they are processed. */
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
+}
+
+export interface DirectUploadOptions extends UploadProgressOptions {
+  kind?: MediaKind;
+  owner?: MediaOwner | null;
 }
 
 // ── Capabilities ─────────────────────────────────────────────────────────────
@@ -166,7 +170,7 @@ export function guessMimeType(fileName: string, fallback = 'image/jpeg'): string
 }
 
 /**
- * Builds the multipart body the route reads.
+ * The multipart body with the file in it, which is all that some routes read.
  *
  * React Native's `FormData` takes `{ uri, name, type }` for a file rather than a
  * `Blob`, and the bridge streams it from the path — which is why this cannot be
@@ -174,12 +178,11 @@ export function guessMimeType(fileName: string, fallback = 'image/jpeg'): string
  * same shape works because Metro's `FormData` polyfill accepts it for `blob:`
  * and `data:` URIs.
  *
- * The field order matters to nobody, but the *file* field must come from
- * `form.Files[0]`, so exactly one file is appended. A caller uploading several
- * photographs sends several requests, which is also what lets one fail without
- * losing the rest.
+ * The *file* field must come from `form.Files[0]`, so exactly one file is
+ * appended. A caller uploading several photographs sends several requests, which
+ * is also what lets one fail without losing the rest.
  */
-export function toFormData(file: LocalFile, kind: MediaKind, owner?: MediaOwner | null): FormData {
+function formWith(file: LocalFile): FormData {
   const form = new FormData();
 
   form.append('file', {
@@ -187,6 +190,13 @@ export function toFormData(file: LocalFile, kind: MediaKind, owner?: MediaOwner 
     name: file.name,
     type: file.mimeType,
   } as unknown as Blob);
+
+  return form;
+}
+
+/** Builds the multipart body the direct route reads. */
+export function toFormData(file: LocalFile, kind: MediaKind, owner?: MediaOwner | null): FormData {
+  const form = formWith(file);
 
   form.append('kind', kind);
 
@@ -337,13 +347,37 @@ export async function uploadDirect(
   // photo and not of how it travels. Putting it in the real branch only would
   // mean a dev build never exercised it.
   const toSend = kind === 'image' ? await shrinkForUpload(file) : file;
+  const form = toFormData(toSend, kind, options.owner);
 
   if (areSimulatedFeaturesEnabled()) {
-    return uploadThroughMockAdapter(toSend, kind, options);
+    return uploadThroughMockAdapter('direct', form, options);
   }
 
-  return uploadOverXhr(toSend, kind, await accessTokenForTransport(), options);
+  return uploadOverXhr('direct', form, await accessTokenForTransport(), options);
 }
+
+/**
+ * Uploads one photo for an appeal, and for nothing else.
+ *
+ * A route of its own, because somebody whose account is suspended may appeal and may upload nothing else (24 Dec 2026).
+ * It takes the file alone. The rest is the server's to decide: the photo is private, only an appeal can use it, and it
+ * is deleted after two days when none does.
+ */
+export async function uploadForAppeal(
+  file: LocalFile,
+  options: UploadProgressOptions = {}
+): Promise<MediaAsset> {
+  const form = formWith(file);
+
+  if (areSimulatedFeaturesEnabled()) {
+    return uploadThroughMockAdapter('appeal', form, options);
+  }
+
+  return uploadOverXhr('appeal', form, await accessTokenForTransport(), options);
+}
+
+/** The upload routes, by the last word of their address. */
+type UploadRoute = 'direct' | 'appeal';
 
 /**
  * The mock-build transport. Only ever reached when `MockAdapter` is installed,
@@ -355,13 +389,13 @@ export async function uploadDirect(
  * handler matches on it.
  */
 async function uploadThroughMockAdapter(
-  file: LocalFile,
-  kind: MediaKind,
-  options: DirectUploadOptions
+  route: UploadRoute,
+  form: FormData,
+  options: UploadProgressOptions
 ): Promise<MediaAsset> {
   const response = await apiClient.post<Envelope<MediaAsset>>(
-    `${ROOT}/uploads/direct`,
-    toFormData(file, kind, options.owner),
+    `${ROOT}/uploads/${route}`,
+    form,
     {
       headers: { 'Content-Type': 'multipart/form-data' },
       signal: options.signal,
@@ -388,15 +422,15 @@ async function uploadThroughMockAdapter(
  * setting no content type at all is possible here and nowhere else.
  */
 function uploadOverXhr(
-  file: LocalFile,
-  kind: MediaKind,
+  route: UploadRoute,
+  form: FormData,
   token: string | null,
-  options: DirectUploadOptions
+  options: UploadProgressOptions
 ): Promise<MediaAsset> {
   return new Promise<MediaAsset>((resolve, reject) => {
     const request = new XMLHttpRequest();
 
-    request.open('POST', `${API_BASE_URL}${ROOT}/uploads/direct`);
+    request.open('POST', `${API_BASE_URL}${ROOT}/uploads/${route}`);
 
     // **No Content-Type is set, and that is the whole point.** React Native
     // generates the boundary, builds the body with it, and writes
@@ -461,7 +495,7 @@ function uploadOverXhr(
       options.signal.addEventListener('abort', () => request.abort(), { once: true });
     }
 
-    request.send(toFormData(file, kind, options.owner) as unknown as XMLHttpRequestBodyInit);
+    request.send(form as unknown as XMLHttpRequestBodyInit);
   });
 }
 
