@@ -57,6 +57,7 @@ import {
   requiresAccessGateway,
   toAccountState,
 } from '@/lib/domain/access-state';
+import { UPLOAD_FOR_APPEAL } from '@/lib/api/trust-api';
 import type { AccountState } from '@/types/trust';
 
 import { backendSourceRoot } from './support/backend-checkout';
@@ -219,6 +220,14 @@ describeAgainstBackend("the client's access states against the server's", () => 
     for (const known of KNOWN_ACCESS_STATES) {
       expect(serverStates).toContain(known);
     }
+  });
+
+  it('knows the one upload that a suspension leaves by the name the server gives it', () => {
+    // A suspended member is offered photos for an appeal only where the server lists this permission. Under another
+    // name the offer would be gone, and nothing would say so.
+    const path = join(BACKEND_SOURCE_ROOT as string, 'Diaspora.Modules.Media', 'MediaPermissions.cs');
+
+    expect(readFileSync(path, 'utf8')).toContain(`const string UploadForAppeal = "${UPLOAD_FOR_APPEAL}"`);
   });
 });
 
