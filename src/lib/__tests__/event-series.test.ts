@@ -26,6 +26,8 @@ const source = (...segments: string[]) =>
   withoutComments(fs.readFileSync(path.join(process.cwd(), 'src', ...segments), 'utf8'));
 
 const screen = source('app', 'community-life', 'event', 'create.tsx');
+/** What it says of a series, once there is an answer. */
+const words = source('lib', 'community', 'form-draft-words.ts');
 const api = source('lib', 'api', 'community-life-api.ts');
 
 describe('the toggle reaches a route', () => {
@@ -77,14 +79,15 @@ describe('who writes the sentence', () => {
     // description rather than compose one, because the semantics live on the
     // platform and a sentence written beside a different set of rules drifts
     // from them. This screen used to compose "it repeats weekly".
-    expect(screen).toMatch(/created\.description/);
-    expect(screen).not.toMatch(/it repeats \$\{/);
+    expect(screen).toMatch(/seriesCreated\(created,/);
+    expect(words).toMatch(/created\.description/);
+    expect(screen + words).not.toMatch(/it repeats \$\{/);
   });
 
   it('still says something when the platform sends no description', () => {
     // An older platform omitting it must not produce an alert reading
     // "undefined. Saved as a draft".
-    expect(screen).toMatch(/created\.description\s*\?[\s\S]{0,200}:\s*`Saved as a draft/);
+    expect(words).toMatch(/created\.description\s*\?[\s\S]{0,200}:\s*`Saved as a draft/);
   });
 
   it('reads the id back out of the response', () => {
@@ -97,7 +100,7 @@ describe('who writes the sentence', () => {
 
 describe('what the wizard says it did', () => {
   it('calls it a series rather than an event', () => {
-    expect(screen).toMatch(/title: 'Series created'/);
+    expect(words).toMatch(/title: 'Series created'/);
   });
 
   it('does not claim it is visible', () => {
@@ -106,7 +109,7 @@ describe('what the wizard says it did', () => {
     // published for a single event too, which is a defect this repository has
     // now shipped twice.
     expect(screen).toMatch(/buildSeriesPayload\(false\)/);
-    expect(screen).toMatch(/nobody else can see it yet/);
+    expect(words).toMatch(/nobody else can see it yet/);
   });
 });
 
@@ -148,7 +151,8 @@ describe('the preview says it repeats', () => {
   });
 
   it('calls a failed series a series', () => {
-    expect(screen).toMatch(/formData\.isRecurring \? 'series' : 'event'/);
+    expect(screen).toMatch(/seriesNotCreated\(err\)/);
+    expect(words).toMatch(/The series could not be created\./);
   });
 });
 
