@@ -207,10 +207,8 @@ export function useUpdateOccurrence() {
     }) => b18.updateOccurrence(occurrenceId, request),
     onSuccess: (occurrence) => {
       queryClient.setQueryData(communityProgrammeKeys.occurrence(occurrence.occurrenceId), occurrence);
-      void queryClient.invalidateQueries({
-        queryKey: communityProgrammeKeys.seriesOccurrences(occurrence.seriesId),
-      });
-      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.series(occurrence.seriesId) });
+      // As for the series: it is an event too, and shown as one in many places.
+      void queryClient.invalidateQueries();
     },
   });
 }
@@ -224,7 +222,8 @@ export function useCancelSeries() {
       b18.cancelEventSeries(seriesId, reason),
     onSuccess: (series) => {
       queryClient.setQueryData(communityProgrammeKeys.series(series.seriesId), series);
-      void queryClient.invalidateQueries({ queryKey: communityProgrammeKeys.seriesAll() });
+      // Every date goes with it, and each is an event too.
+      void queryClient.invalidateQueries();
     },
   });
 }
