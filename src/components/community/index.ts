@@ -74,6 +74,7 @@ export { OrganizationMembershipCard } from './OrganizationMembershipCard';
 export type { ViewerStanding } from './OrganizationMembershipCard';
 export { OrganizationManagerRows } from './OrganizationManagerRows';
 export { OrganizationPeopleRow } from './OrganizationPeopleRow';
+export { ChangeRoleSheet } from './ChangeRoleSheet';
 export { DeclineRequestSheet } from './DeclineRequestSheet';
 export { NoteSheet } from './NoteSheet';
 export { OwnershipOfferForYou } from './OwnershipOfferForYou';

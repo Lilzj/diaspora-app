@@ -11,6 +11,9 @@
  * server asks about their account before their role. The app let an account that is not verified fill
  * in three of the four forms until 24 Dec 2026, and the server refused them then.
  *
+ * An organisation's people are managed the same way: the account first, then the role. Until 25 Dec
+ * 2026 their list asked for neither, and nobody could change a role there.
+ *
  * An event is refused for an organisation in some of the states it can be in as well, whatever
  * anybody's role there. The list names the state, and the form says what it means.
  *
@@ -20,11 +23,11 @@
  * more state without events. In each case the app would offer what the server refuses, name the
  * wrong people, or not say why.
  */
-import { checkCommunityAccess } from '../domain/community-access';
+import { CommunityCapabilities, checkCommunityAccess } from '../domain/community-access';
 import { AccessTier, toAccessTier } from '../domain/financial-access';
 import { ORGANIZATION_FORMS, whyNoEvents, type OrganizationForm } from '../domain/organization-forms';
 import { ROLE_CATALOGUE, type CapabilityKey } from '../domain/organization-permissions';
-import { ORGANIZATION_ROLES } from '../domain/organization-roles';
+import { ORGANIZATION_ROLES, isBiggerRole } from '../domain/organization-roles';
 import { backendSourceRoot } from './support/backend-checkout';
 
 // Required locally with narrow signatures, as the sibling drift checks do.
@@ -63,8 +66,15 @@ const ASKED: Record<OrganizationForm, { file: string[]; from: string; asks: stri
   },
 };
 
-/** The command that makes each one, and where the permission it asks for says which accounts hold it. */
-const COMMANDS: Record<OrganizationForm, { command: string; file: string[]; permissions: string[] }> = {
+/** A command, and where the permission it asks for says which accounts hold it. */
+interface Command {
+  command: string;
+  file: string[];
+  permissions: string[];
+}
+
+/** The one that makes each thing. */
+const COMMANDS: Record<OrganizationForm, Command> = {
   canManagePolls: {
     command: 'CreatePollCommand',
     file: ASKED.canManagePolls.file,
@@ -87,16 +97,40 @@ const COMMANDS: Record<OrganizationForm, { command: string; file: string[]; perm
   },
 };
 
-/** The least account the server makes one for: the tier of the permission that its command asks for. */
-function accountAskedFor(form: OrganizationForm): string | undefined {
-  const { command, file, permissions } = COMMANDS[form];
+/** What the server does about somebody who belongs, that the list of an organisation's people offers. */
+const ABOUT_A_MEMBER = ['ChangeMemberRole', 'RemoveMember', 'RestoreMember'].map(
+  (what): Command => ({
+    command: `${what}Command`,
+    file: [ORGANISATIONS, 'Application', 'Memberships', `${what}Command.cs`],
+    permissions: [ORGANISATIONS, 'Authorization', 'CommunityLifePermissionContributor.cs'],
+  })
+);
+
+/** The accounts that the server takes a command from: those that hold the permission it asks for. */
+function accountsAskedFor({ command, file, permissions }: Command) {
   const [before] = source(...file).split(`public sealed record ${command} `);
   // Its own attributes, which stand after the end of the type before it.
   const attributes = before.slice(before.lastIndexOf('\n}') + 1);
   const permission = /\[RequirePermission\((\w+\.\w+)\)\]/.exec(attributes)?.[1];
   const [, definition = ''] = source(...permissions).split(`${permission},`);
+  const least = /^[^;]*?MinimumTier = AccessTier\.(\w+)/.exec(definition)?.[1];
 
-  return /^[^;]*?MinimumTier = AccessTier\.(\w+)/.exec(definition)?.[1];
+  return {
+    /** The least tier. Undefined where none was found, which is no account at all. */
+    least: AccessTier[least as keyof typeof AccessTier],
+    evenRestricted: /^[^;]*?GrantedWhenRestricted = true/.test(definition),
+  };
+}
+
+/** One account of each tier, and one that is restricted. */
+const ACCOUNTS = ['PhoneVerified', 'LimitedAccess', 'VerificationUnderReview', 'DiasporaVerified', 'Restricted'] as const;
+
+/** Those that the server takes a command from. */
+function accountsTaken(command: Command) {
+  const { least, evenRestricted } = accountsAskedFor(command);
+  expect(least).toBeGreaterThan(AccessTier.Anonymous);
+
+  return ACCOUNTS.filter((state) => (state === 'Restricted' ? evenRestricted : toAccessTier(state) >= least));
 }
 
 /** The states of an organisation that the server does not take an event in, in its own order. */
@@ -178,17 +212,34 @@ describeAgainstBackend('the roles in an organisation', () => {
     );
     expect(code).toMatch(/if \(lastOwner\)\s*\{\s*return [^;]*LastOwner\)/);
   });
+
+  it.each(ABOUT_A_MEMBER)('are managed with the accounts that the server takes: $command', (command) => {
+    expect(
+      ACCOUNTS.filter((state) => checkCommunityAccess(CommunityCapabilities.ManageMembers, state, true).allowed)
+    ).toEqual(accountsTaken(command));
+  });
+
+  // Whoever changes a role reads first whether Diaspora says so to the person.
+  it('are told of as the app says: a bigger one, and no smaller one', () => {
+    const code = source(ORGANISATIONS, 'Application', 'EventHandlers', 'OrganizationRoleNoticeEventHandler.cs');
+    const [, unless = ''] = /if \(([^{]*)\)\s*\{\s*return;/.exec(code) ?? [];
+
+    expect(unless.split('||').map((reason) => reason.trim())).toEqual([
+      'domainEvent.Status != MembershipStatus.Active',
+      'domainEvent.CurrentRole <= domainEvent.PreviousRole',
+      'domainEvent.ChangedBy == domainEvent.MemberUserId',
+    ]);
+    expect(isBiggerRole('Organizer', 'Member')).toBe(true);
+    expect(isBiggerRole('Organizer', 'Organizer')).toBe(false);
+    expect(isBiggerRole('Organizer', 'Administrator')).toBe(false);
+  });
 });
 
 describeAgainstBackend('who can make something for an organisation', () => {
   it.each(forms)('takes the accounts for %s that the server takes', (form) => {
-    const least = AccessTier[accountAskedFor(form) as keyof typeof AccessTier];
-    const states = ['PhoneVerified', 'LimitedAccess', 'VerificationUnderReview', 'DiasporaVerified'] as const;
-
-    expect(least).toBeGreaterThan(AccessTier.Anonymous);
     expect(
-      states.filter((state) => checkCommunityAccess(ORGANIZATION_FORMS[form].account, state, true).allowed)
-    ).toEqual(states.filter((state) => toAccessTier(state) >= least));
+      ACCOUNTS.filter((state) => checkCommunityAccess(ORGANIZATION_FORMS[form].account, state, true).allowed)
+    ).toEqual(accountsTaken(COMMANDS[form]));
   });
 
   it('has words for every state the server takes no event in', () => {
