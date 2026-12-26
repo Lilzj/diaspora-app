@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Location for "I arrive in an area I chose", without a settings screen
+// Location for "I arrive in another area", without a settings screen
 //
 // The arrival trigger (`location.enteredArea`) fires only while the member's
 // presence setting is on: the app reports a coarse area while it is open, and

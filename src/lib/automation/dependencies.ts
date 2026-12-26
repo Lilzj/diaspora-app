@@ -775,11 +775,13 @@ export function describeCondition(condition: {
 
   // A country is stored as the code the platform compares — `MU` — and read as
   // its name. A code this list does not know is shown as it is. A category is
-  // stored as its key, and several of either come back as one text.
-  const isCoded = definition?.valueKind === 'country' || definition?.valueKind === 'category';
+  // stored as its key and a choice as the server's word for it, and several of
+  // any of them come back as one text.
+  const isCoded = ['country', 'category', 'choice'].includes(definition?.valueKind ?? '');
   const shown = (entry: unknown): string => {
     const text = String(entry ?? '');
     if (definition?.valueKind === 'category') return categoryInWords(text);
+    if (definition?.valueKind === 'choice') return definition.choices?.find(({ value }) => value === text)?.label ?? text;
     if (definition?.valueKind !== 'country') return text;
     return allCountries.find((country) => country.code === text.trim())?.name ?? text;
   };

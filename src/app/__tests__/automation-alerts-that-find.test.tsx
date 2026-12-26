@@ -284,9 +284,9 @@ describe('a category', () => {
     expect(describeCondition({ key: 'category', operator: 'includes', value })).toBe(words);
   });
 
-  it('is asked for as before where nothing is looked for', () => {
+  it('is never a box to type in', () => {
     const category = conditionDefinition('category');
 
-    expect(askableCondition(category, { key: 'guide.published', parameters: {} }, null)).toBe(category);
+    expect(askableCondition(category, { key: 'guide.published', parameters: {} }, null)).toBeNull();
   });
 });

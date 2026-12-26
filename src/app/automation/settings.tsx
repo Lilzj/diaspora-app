@@ -170,7 +170,7 @@ export default function AutomationSettingsScreen() {
                 style={{ color: tokens.color.text.secondary }}
                 className="text-[11px] font-semibold mt-1"
               >
-                Only “I arrive in an area I chose” uses it. Saving one switches it on, and deleting your last one switches it off. It is read only while Diaspora is open, rounded to an area, and no history is kept. Moving country needs nothing: it uses the country you set.
+                Only “I arrive in another area” uses it. Saving one switches it on, and deleting your last one switches it off. It is read only while Diaspora is open, rounded to an area, and no history is kept. Moving country needs nothing: it uses the country you set.
               </Text>
             </Card>
 
