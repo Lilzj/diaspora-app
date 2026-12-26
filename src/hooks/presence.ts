@@ -6,17 +6,24 @@
 // it on (`useSwitchPresenceOn`), as does the button where it is off
 // (`usePresenceSwitch`), and deleting the last one switches it off.
 // `usePresenceReporter` drives `PresenceLoop` from AppState, mounted once at the
-// root; it does nothing for a signed-out member or while the setting is off.
+// root; it reports nothing for a signed-out member or while the setting is off.
 // See `lib/location/presence-loop.ts` for how the reporting is bounded.
+// `useArrivalPresence` is what a page may say of it all: whether an arrival is
+// noticed, or what is in the way.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type * as ExpoLocation from 'expo-location';
 
 import { useAuthStore } from '@/store/auth';
-import { switchPresenceOn, type ArrivalPresencePorts } from '@/lib/automation/arrival-presence';
+import {
+  switchPresenceOn,
+  type ArrivalPresence,
+  type ArrivalPresencePorts,
+  type PhoneLocation,
+} from '@/lib/automation/arrival-presence';
 import {
   fetchPresence,
   reportPresence,
@@ -27,9 +34,11 @@ import { PresenceLoop, type PresencePermission } from '@/lib/location/presence-l
 
 export const presenceKeys = {
   setting: () => ['location', 'presence'] as const,
+  phone: () => ['location', 'phone'] as const,
 };
 
-export function usePresence() {
+/** The setting on the server. It is half of the answer, so a page asks `useArrivalPresence`. */
+function usePresence() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const query = useQuery({
@@ -44,9 +53,7 @@ export function usePresence() {
     presence: query.data ?? null,
     /** True only when the server has said so. Unanswered is not "on". */
     isEnabled: query.data?.enabled === true,
-    isLoading: query.isLoading,
     isError: query.isError,
-    refetch: query.refetch,
   };
 }
 
@@ -91,6 +98,50 @@ export async function readForegroundPermission(): Promise<PresencePermission> {
   return response.status === 'denied' ? 'denied' : 'undetermined';
 }
 
+/** What the phone allows, read without ever prompting. Throws where it cannot be read. */
+async function readPhoneLocation(): Promise<PhoneLocation> {
+  const Location = expoLocation();
+  if (!Location) throw new Error('expo-location cannot be loaded');
+  // First: while location is off for the whole phone, an iPhone answers "denied" for the app as well.
+  if (!(await Location.hasServicesEnabledAsync())) return 'switchedOff';
+
+  const { granted, android, ios } = await Location.getForegroundPermissionsAsync();
+  if (!granted) return 'notAllowed';
+  return android?.accuracy === 'coarse' || ios?.accuracy === 'reduced' ? 'approximate' : 'precise';
+}
+
+/** Reads the phone now, for whoever has just asked it, and keeps the cached answer current. */
+export async function refreshPhoneLocation(queryClient: QueryClient): Promise<PhoneLocation> {
+  const phone = await readPhoneLocation();
+  queryClient.setQueryData(presenceKeys.phone(), phone);
+  return phone;
+}
+
+/**
+ * Whether an arrival is noticed now, or what is in the way. Null until it is known, which is
+ * neither: a page says nothing of it then.
+ */
+export function useArrivalPresence(): ArrivalPresence | null {
+  const { presence, isEnabled, isError } = usePresence();
+  // `usePresenceReporter` has it read again whenever the app comes back.
+  const phone = useQuery({
+    queryKey: presenceKeys.phone(),
+    queryFn: readPhoneLocation,
+    // With the setting off, the phone decides nothing.
+    enabled: isEnabled,
+    // The member changes it outside the app. And unlike the app's other reads it needs no connection.
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
+  });
+
+  if (!presence) return isError ? 'unknown' : null;
+  if (!isEnabled) return 'off';
+  if (phone.isError) return 'unknown';
+  if (!phone.data) return null;
+  return phone.data === 'precise' ? 'noticed' : phone.data;
+}
+
 /** Asks for the foreground grant. Saving an arrival automation calls this. */
 export async function requestForegroundPermission(): Promise<PresencePermission> {
   const Location = expoLocation();
@@ -107,7 +158,12 @@ export async function requestForegroundPermission(): Promise<PresencePermission>
  */
 export function presencePorts(queryClient: QueryClient): ArrivalPresencePorts {
   return {
-    requestPermission: requestForegroundPermission,
+    requestPermission: async () => {
+      const permission = await requestForegroundPermission();
+      // Before the setting goes on. A page that has the one without the other says something wrong.
+      await refreshPhoneLocation(queryClient).catch(() => undefined);
+      return permission;
+    },
     isEnabled: async () => {
       // Kept: a page that could not read the setting went on saying so after this had.
       const setting = await fetchPresence();
@@ -145,6 +201,7 @@ async function readCoarsePosition() {
 export function usePresenceReporter(): void {
   const queryClient = useQueryClient();
   const { presence } = usePresence();
+  const arrivals = useArrivalPresence();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const loopRef = useRef<PresenceLoop | null>(null);
 
@@ -165,15 +222,25 @@ export function usePresenceReporter(): void {
 
   useEffect(() => {
     const loop = loopRef.current!;
+    // Its answer changes outside the app, and nothing else tells a page that is open.
+    const readPhoneAgain = () => void queryClient.invalidateQueries({ queryKey: presenceKeys.phone() });
+
     loop.setForeground(AppState.currentState === 'active');
-    const subscription = AppState.addEventListener('change', (state) => {
-      loop.setForeground(state === 'active');
-    });
+    const subscriptions = [
+      AppState.addEventListener('change', (state) => {
+        loop.setForeground(state === 'active');
+        if (state === 'active') readPhoneAgain();
+      }),
+    ];
+    // Android's shade has a switch for location, and lies over the app without leaving it. The
+    // event is Android's alone: an iPhone reports an error for whoever asks for it.
+    if (Platform.OS === 'android') subscriptions.push(AppState.addEventListener('focus', readPhoneAgain));
+
     return () => {
-      subscription.remove();
+      subscriptions.forEach((subscription) => subscription.remove());
       loop.setForeground(false);
     };
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     loopRef.current!.setEnabled(
@@ -181,6 +248,12 @@ export function usePresenceReporter(): void {
       presence?.minimumIntervalSeconds
     );
   }, [isAuthenticated, presence?.enabled, presence?.minimumIntervalSeconds]);
+
+  // The pages say "On" from here, so the loop must not rest after a no. The phone may have come
+  // to allow it beside the app, as on a split screen.
+  useEffect(() => {
+    if (arrivals === 'noticed') loopRef.current!.wake();
+  }, [arrivals]);
 }
 
 /** The root mounts this rather than calling the hook, to keep `_layout` declarative. */

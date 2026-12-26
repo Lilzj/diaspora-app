@@ -53,7 +53,7 @@ import {
   type AutomationSupportStatus,
 } from '@/types/automation';
 import { Icon, type IconTone } from '@/components/Icon';
-import { UseMyLocationButton } from './UseMyLocationButton';
+import { openLocationSwitch, UseMyLocationButton } from './UseMyLocationButton';
 
 // ═════════════════════════════════════════════════════════════════════════════
 // GAP NOTICE — §55 · §77
@@ -393,38 +393,50 @@ export function DependencyList({
         // list is comprehensible without the icons. §62.
         const stateWord = isMissing ? 'Needs your attention' : isGap ? 'Coming later' : 'Ready';
 
+        const open =
+          dependency.actionRoute && onNavigate
+            ? () => onNavigate(dependency.actionRoute!)
+            : dependency.actionKey === 'phone.locationSwitch'
+              ? openLocationSwitch
+              : null;
+
         return (
           <View
             key={`${dependency.kind}-${dependency.label}-${index}`}
-            accessible
-            accessibilityRole="text"
-            accessibilityLabel={`${stateWord}. ${dependency.label}. ${dependency.detail}`}
             className="flex-row items-start py-2.5"
           >
             <Icon name={icon} size="xs" tone={tone} style={{ marginTop: 1 }} />
 
             <View className="flex-1 ml-2.5">
-              <Text
-                style={{ color: tokens.color.text.primary }}
-                className="text-xs font-bold leading-snug"
+              {/* The words are one stop, and the button is the next. An iPhone's screen
+                  reader does not look inside a stop, so a button in it cannot be reached. */}
+              <View
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={`${stateWord}. ${dependency.label}. ${dependency.detail}`}
               >
-                {dependency.label}
-              </Text>
-              <Text
-                style={{ color: tokens.color.text.secondary }}
-                className="text-[11px] font-medium mt-0.5 leading-relaxed"
-              >
-                {dependency.detail}
-              </Text>
+                <Text
+                  style={{ color: tokens.color.text.primary }}
+                  className="text-xs font-bold leading-snug"
+                >
+                  {dependency.label}
+                </Text>
+                <Text
+                  style={{ color: tokens.color.text.secondary }}
+                  className="text-[11px] font-medium mt-0.5 leading-relaxed"
+                >
+                  {dependency.detail}
+                </Text>
+              </View>
 
               {/* A row's own step is neutral, not amber once per row (VI-060, Wave 3f).
-                  One that opens a screen has the faint chevron, as a ListRow's; one
-                  that acts in place, switching a setting, has no arrow at all. */}
-              {dependency.actionLabel && dependency.actionRoute && onNavigate ? (
+                  One that opens a screen, or the phone's settings, has the faint chevron,
+                  as a ListRow's; one that acts in place, switching a setting, has none. */}
+              {dependency.actionLabel && open ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={dependency.actionLabel}
-                  onPress={() => onNavigate(dependency.actionRoute!)}
+                  onPress={open}
                   className="mt-1.5 self-start flex-row items-center"
                 >
                   <Text

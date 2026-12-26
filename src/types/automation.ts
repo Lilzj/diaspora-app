@@ -897,11 +897,12 @@ export interface AutomationDependency {
   actionLabel: string | null;
   actionRoute: string | null;
   /**
-   * Something the screen does in place rather than a route, when there is no
-   * screen for it: `presence.switchOn` asks for location and switches presence
-   * on (since 4 Nov 2026, when its settings screen went).
+   * Something the screen does rather than a route, when there is no screen of
+   * ours for it: `presence.switchOn` asks for location and switches presence on
+   * (since 4 Nov 2026, when its settings screen went), and `phone.locationSwitch`
+   * opens the phone's own switch for location.
    */
-  actionKey?: 'presence.switchOn' | null;
+  actionKey?: 'presence.switchOn' | 'phone.locationSwitch' | null;
   gapId: string | null;
   /** Whether this alone prevents activation. A gap does not; a permission does. */
   blocksActivation: boolean;

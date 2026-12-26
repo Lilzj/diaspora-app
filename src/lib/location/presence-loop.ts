@@ -15,7 +15,8 @@
 //     dropped rather than sent.
 //   * Permission is **read, never requested** here. Anything but a foreground
 //     grant ends the tick without a ping and without rescheduling; the next
-//     foreground tries again. The only place that asks is the settings toggle.
+//     foreground tries again, or `wake`. Saving an arrival automation asks, and
+//     so does the button on its page.
 //   * At most one report per `minimumIntervalSeconds` (the server's value,
 //     never below 30s): on foreground the loop waits out whatever is left of
 //     the interval since the last report rather than sending at once.
@@ -113,6 +114,11 @@ export class PresenceLoop {
     if (this.foreground === foreground) return;
     this.foreground = foreground;
     this.restart();
+  }
+
+  /** The phone allows it now. It may not have when a tick asked, and the loop rests after that. */
+  wake(): void {
+    if (this.isRunning && this.timer === null) this.schedule(this.dueIn());
   }
 
   get isRunning(): boolean {

@@ -53,6 +53,7 @@ import type {
   AutomationSupportStatus,
 } from '@/types/automation';
 import { noAutomationAccess, weakestSupport } from '@/types/automation';
+import type { ArrivalPresence } from './arrival-presence';
 import { actionDefinition, anyReachesOtherPeople, channelsForActions } from './actions';
 import { conditionDefinition, anyRequiresServerEvaluation, OPERATOR_LABELS } from './conditions';
 import { triggerDefinition, firesInBackground } from './triggers';
@@ -106,10 +107,10 @@ export interface DependencyContext {
    */
   hasScheduler?: boolean;
   /**
-   * Whether "Location while the app is open" is on (`GET /location/me/presence`).
-   * Undefined until the server has answered — never read as off.
+   * Whether an arrival is noticed while the app is open, or what is in the way.
+   * Null until the server and the phone have answered, and then nothing is said of it.
    */
-  presenceEnabled?: boolean;
+  arrivals?: ArrivalPresence | null;
   /**
    * Whether the member's notification settings have been read. Only a saved automation
    * asks: until they have, it says nothing of them, and the builder takes them as off.
@@ -365,7 +366,9 @@ export function checkDependencies(
   const knowsSettings = !saved || context.settingsRead === true;
 
   for (const integration of requiredIntegrations) {
-    if (knowsSettings || integration === 'location.presence') {
+    if (integration === 'location.presence') {
+      if (context.arrivals) dependencies.push(arrivalDependency(context.arrivals, saved !== undefined));
+    } else if (knowsSettings) {
       dependencies.push(integrationDependency(integration, context));
     }
   }
@@ -619,37 +622,60 @@ function integrationDependency(
             blocksActivation: false,
           };
 
-    case 'location.presence':
-      // `location.enteredArea` is noticed only from the foreground presence
-      // report, which is off unless the member switches it on. Not blocking —
-      // the rule saves and is ready the moment it is switched on — but said
-      // before activation, with the way to switch it on. `undefined` is "not
-      // known yet", and is not read as off.
-      return context.presenceEnabled === true
-        ? met(
-            'integration',
-            'Location while the app is open',
-            'On. Arrivals are noticed while Diaspora is open on your phone.'
-          )
-        : {
-            kind: 'integration',
-            label: 'Location while the app is open',
-            state: 'missing',
-            detail:
-              context.presenceEnabled === false
-                ? 'Arrivals are noticed only while Diaspora may use your location while it is open, and that is off. It is rounded to an area and no history is kept.'
-                : 'Arrivals are noticed only while Diaspora may use your location while it is open. Diaspora could not check that just now.',
-            // In place: the setting has no screen of its own since 4 Nov 2026.
-            actionLabel: 'Use my location while the app is open',
-            actionRoute: null,
-            actionKey: 'presence.switchOn',
-            gapId: null,
-            blocksActivation: false,
-          };
-
     default:
       return met('integration', integration, 'Ready to use.');
   }
+}
+
+/** Why no arrival is noticed. The platform passes over a position rougher than a kilometre. */
+const NOT_NOTICED: Record<Exclude<ArrivalPresence, 'noticed'>, string> = {
+  off: 'Arrivals are noticed only while Diaspora may use your location while it is open, and that is off. It is rounded to an area and no history is kept.',
+  unknown:
+    'Arrivals are noticed only while Diaspora may use your location while it is open. Diaspora could not check that just now.',
+  notAllowed: 'Your phone does not allow Diaspora to use your location, so arrivals are not noticed.',
+  approximate:
+    'Your phone gives Diaspora only an approximate location, which is usually too rough to notice when you arrive. The precise one is rounded to an area and no history is kept.',
+  switchedOff: 'Location is switched off on your phone, so arrivals are not noticed until you switch it on.',
+};
+
+/**
+ * "Location while the app is open", without which `location.enteredArea` is never noticed. It does
+ * not block: the rule saves, and works the moment nothing is in the way.
+ *
+ * A saved automation's page has a button that helps. The builder has none. Pressed there, it
+ * switched location on for an automation that was perhaps never saved, and nothing switched it off
+ * again. Saving asks for it anyway (`hooks/automation/builder-save.ts`), so the builder says that.
+ */
+function arrivalDependency(arrivals: ArrivalPresence, isSaved: boolean): AutomationDependency {
+  const label = 'Location while the app is open';
+
+  if (arrivals === 'noticed') {
+    return met('integration', label, 'On. Arrivals are noticed while Diaspora is open on your phone.');
+  }
+  // All but the phone's own switch, which no save can help with.
+  if (!isSaved && arrivals !== 'switchedOff') {
+    return met('integration', label, 'Saving this asks to use your location, and switches it on if you allow it.');
+  }
+
+  const line = {
+    kind: 'integration',
+    label,
+    state: 'missing',
+    detail: NOT_NOTICED[arrivals],
+    actionLabel: null,
+    actionRoute: null,
+    gapId: null,
+    blocksActivation: false,
+  } as const;
+  if (!isSaved) return line;
+
+  return arrivals === 'switchedOff'
+    ? { ...line, actionLabel: 'Open your phone’s settings', actionKey: 'phone.locationSwitch' }
+    : {
+        ...line,
+        actionLabel: arrivals === 'approximate' ? 'Use my precise location' : 'Use my location while the app is open',
+        actionKey: 'presence.switchOn',
+      };
 }
 
 /**

@@ -9,6 +9,7 @@
 
 import { TRIGGER_CATALOG, firesInBackground, triggerDefinition } from '@/lib/automation/triggers';
 import { canUseTrigger } from '@/lib/automation/access';
+import type { ArrivalPresence } from '@/lib/automation/arrival-presence';
 import { checkDependencies } from '@/lib/automation/dependencies';
 import { servedSupportLookup, resolvePartSupport } from '@/lib/automation/served-support';
 import type { AutomationAccess, AutomationDraft, AutomationOwnerKind } from '@/types/automation';
@@ -132,18 +133,21 @@ describe('choosing "I arrive in an area I chose"', () => {
   };
 
   it('is no longer a gap, and is not refused for permission', () => {
-    const dependencies = checkDependencies(draft, { ...context, presenceEnabled: true });
+    const dependencies = checkDependencies(draft, { ...context, arrivals: 'noticed' });
     expect(dependencies.filter((d) => d.state === 'gap')).toEqual([]);
     expect(dependencies.some((d) => d.kind === 'permission')).toBe(false);
   });
 
-  it('offers to switch presence on in place when it is off', () => {
-    const prompt = checkDependencies(draft, { ...context, presenceEnabled: false }).find(
-      (d) => d.actionKey === 'presence.switchOn'
-    );
-    expect(prompt?.actionLabel).toBe('Use my location while the app is open');
-    expect(prompt?.actionRoute).toBeNull();
-  });
+  // It did until 26 Dec 2026. A press switched location on for a rule that was perhaps never
+  // saved, and only deleting a saved one switches it off.
+  it.each<ArrivalPresence>(['noticed', 'off', 'unknown', 'notAllowed', 'approximate', 'switchedOff'])(
+    'offers nothing to press for location before it is saved, when it is %s',
+    (arrivals) => {
+      const lines = checkDependencies(draft, { ...context, arrivals }).filter((d) => d.kind === 'integration');
+      expect(lines).toEqual([expect.objectContaining({ actionLabel: null, actionRoute: null })]);
+      expect(lines[0].actionKey).toBeUndefined();
+    }
+  );
 
   it('the builder says what saving does, and saving switches presence on', () => {
     const source = (...file: string[]) => fs.readFileSync(path.join(process.cwd(), 'src', ...file), 'utf8');

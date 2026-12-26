@@ -68,7 +68,7 @@ import { actionDefinition, actionsForTrigger, anyReachesOtherPeople } from '@/li
 import { canUseAction, canUseTrigger } from '@/lib/automation/access';
 import { ownerKindFrom } from '@/lib/automation/addresses';
 import { isMissingItsGroup, runsUnderYouNote, whyNotCreate } from '@/lib/automation/authority';
-import { usePresence } from '@/hooks/presence';
+import { useArrivalPresence } from '@/hooks/presence';
 import { ARRIVAL_PRIVACY_NOTE, ARRIVAL_TRIGGER_KEY } from '@/lib/automation/arrival-presence';
 import { servedToOwner } from '@/lib/automation/served-support';
 import { questionsFor } from '@/lib/automation/reminder-time';
@@ -159,10 +159,6 @@ export default function AutomationBuilderScreen() {
   // picker. The answer had been fetched since Wave C-06 and read only by the
   // template gallery.
   const { lookup: servedSupport, owners: servedOwners } = useAutomationCatalog();
-
-  // `location.enteredArea` is noticed only while "Location while the app is
-  // open" is on. Null until the server answers, and then no prompt is shown.
-  const { presence } = usePresence();
 
   // Captured once per render rather than read inside each helper: two reads in
   // one frame could straddle a minute boundary and make a schedule warning
@@ -342,7 +338,7 @@ export default function AutomationBuilderScreen() {
             scope={scope}
           />
           {draft.trigger?.key === ARRIVAL_TRIGGER_KEY ? (
-            <ArrivalPrivacyNote isOn={presence?.enabled === true} />
+            <ArrivalPrivacyNote />
           ) : null}
           <IssueList issues={issuesForStep(issues, 'trigger')} />
         </Section>
@@ -652,13 +648,14 @@ function AddConditionMenu({
  * what saving does with their location, in one line. It replaced a prompt that
  * sent them to a settings screen of its own (UAT, 3 Nov 2026, item 5).
  */
-function ArrivalPrivacyNote({ isOn }: { isOn: boolean }) {
+function ArrivalPrivacyNote() {
   const { tokens } = useTheme();
+  const isInUse = useArrivalPresence() === 'noticed';
 
   return (
     <Card accessible padding="sm" className="mt-3">
       <Text style={{ color: tokens.color.text.secondary }} className="text-[11px] font-semibold leading-relaxed">
-        {isOn ? 'Diaspora already uses your location while it is open, for your arrival automations.' : ARRIVAL_PRIVACY_NOTE}
+        {isInUse ? 'Diaspora already uses your location while it is open, for your arrival automations.' : ARRIVAL_PRIVACY_NOTE}
       </Text>
     </Card>
   );

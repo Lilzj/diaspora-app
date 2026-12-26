@@ -122,6 +122,43 @@ describe('the presence loop sends nothing it should not', () => {
     expect(h.pending()).toBe(0);
   });
 
+  it('asks again when it is woken after a no, and only then', async () => {
+    const h = harness();
+    h.readPermission.mockResolvedValue('denied');
+    h.loop.setEnabled(true, 30);
+    h.loop.wake();
+    expect(h.pending()).toBe(0);
+    h.loop.setForeground(true);
+    await h.advance(0);
+
+    h.readPermission.mockResolvedValue('granted');
+    h.loop.wake();
+    await h.advance(0);
+    expect(h.ping).toHaveBeenCalledTimes(1);
+
+    // It does not rest any more: the next report is due after the interval, and no sooner.
+    h.loop.wake();
+    await h.advance(29_000);
+    expect(h.readPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads no second position when it is woken while it reads one', async () => {
+    let found: (position: typeof POSITION) => void = () => undefined;
+    const readPosition = jest.fn(() => new Promise<typeof POSITION>((resolve) => (found = resolve)));
+    const h = harness({ readPosition });
+    h.loop.setEnabled(true, 30);
+    h.loop.setForeground(true);
+    await h.advance(0);
+
+    h.loop.wake();
+    await h.advance(0);
+    found(POSITION);
+    await h.advance(0);
+
+    expect(readPosition).toHaveBeenCalledTimes(1);
+    expect(h.ping).toHaveBeenCalledTimes(1);
+  });
+
   it('reports on foreground, then at most once per interval, coarsened', async () => {
     const h = harness();
     h.loop.setEnabled(true, 30);
