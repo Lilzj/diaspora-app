@@ -17,6 +17,7 @@
 // a contract nobody had read.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { clock, minutesOf } from '../community/event-times';
 import { withoutComments } from './support/source-text';
 
 const fs = require('fs') as { readFileSync(p: string, e: string): string };
@@ -60,11 +61,13 @@ describe('the shape the platform declares', () => {
   });
 
   it('pads the hour, because TimeOnly is read as ISO 8601', () => {
-    // The form's own regex takes `9:30` and the single-event path parses that
-    // itself, so half nine works there. `System.Text.Json` reads a `TimeOnly`
+    // The form takes `9:30`, and an event that is held once is sent as an
+    // instant, so half nine works there. `System.Text.Json` reads a `TimeOnly`
     // strictly and refuses a one-digit hour — unpadded, this path alone would
     // 400, and only for people who happen not to type a leading zero.
-    expect(screen).toMatch(/padStart\(2, '0'\)/);
+    expect(screen).toMatch(/const starts = minutesOf\(formData\.time\);/);
+    expect(screen).toMatch(/startTime: clock\(starts\)/);
+    expect(clock(minutesOf('9:30')!)).toBe('09:30');
   });
 
   it('uses the platform vocabulary for how often', () => {
