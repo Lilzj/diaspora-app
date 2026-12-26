@@ -611,12 +611,8 @@ export function CountryValueEditor({
 
 function placeholderFor(definition: AutomationConditionDefinition): string {
   switch (definition.valueKind) {
-    case 'community':
-      return 'Choose a community';
     case 'neighbourhood':
       return 'e.g. Curepipe';
-    case 'category':
-      return 'e.g. Software';
     case 'money':
       return 'Amount';
     case 'distance':

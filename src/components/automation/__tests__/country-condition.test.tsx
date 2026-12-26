@@ -105,7 +105,7 @@ describe('changing how it compares', () => {
   it('lets "is" pick one kind of thing, not several', () => {
     // The premise, asserted rather than assumed: a choice condition that offers
     // both. If this stops holding, the test below would pass without testing.
-    const kind = conditionDefinition('eventType')!;
+    const kind = conditionDefinition('applicationStatus')!;
     expect(kind.choices?.length).toBeGreaterThan(1);
     expect(kind.operators).toEqual(expect.arrayContaining(['equals', 'includes']));
 

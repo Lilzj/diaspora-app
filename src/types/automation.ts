@@ -480,8 +480,8 @@ export interface AutomationConditionDefinition {
   operators: AutomationConditionOperator[];
   support: AutomationSupportStatus;
   gapKey: string | null;
-  /** Fixed options, for `choice`. */
-  choices?: { value: string; label: string }[];
+  /** Fixed options, for `choice`. One with `onlyFor` belongs to that trigger alone. */
+  choices?: { value: string; label: string; onlyFor?: string }[];
   /**
    * **Whether the server must evaluate this.** §9: "Do not execute sensitive
    * conditions solely on client-side data."

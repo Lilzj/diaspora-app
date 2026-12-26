@@ -195,8 +195,8 @@ export default function AutomationBuilderScreen() {
 
   const askable = useAskableConditions(draft.trigger);
   const availableConditions = useMemo(
-    () => (trigger ? conditionsForTrigger(trigger.supportedConditions) : []),
-    [trigger]
+    () => (trigger ? conditionsForTrigger(trigger.supportedConditions).filter(askable) : []),
+    [trigger, askable]
   );
 
   const availableActions = useMemo(
@@ -344,7 +344,7 @@ export default function AutomationBuilderScreen() {
         </Section>
 
         {/* IF — §7 */}
-        {trigger && availableConditions.length > 0 ? (
+        {availableConditions.length > 0 || draft.conditions.length > 0 ? (
           <Section title="If" subtitle="Narrow it down (optional)">
             {draft.conditions.map((condition) => {
               const definition = askable(conditionDefinition(condition.key));
@@ -375,7 +375,7 @@ export default function AutomationBuilderScreen() {
 
             <AddConditionMenu
               conditions={availableConditions.filter(
-                (definition) => askable(definition) && !draft.conditions.some((entry) => entry.key === definition.key)
+                (definition) => !draft.conditions.some((entry) => entry.key === definition.key)
               )}
               onAdd={addCondition}
             />
@@ -644,7 +644,7 @@ function AddConditionMenu({
 }
 
 /**
- * Shown under the trigger when the member picks "I arrive in an area I chose":
+ * Shown under the trigger when the member picks "I arrive in another area":
  * what saving does with their location, in one line. It replaced a prompt that
  * sent them to a settings screen of its own (UAT, 3 Nov 2026, item 5).
  */

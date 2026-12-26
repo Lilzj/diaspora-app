@@ -82,14 +82,11 @@ const PROVIDER: AutomationOwnerKind[] = ['provider'];
 const CREATOR: AutomationOwnerKind[] = ['creator'];
 
 /**
- * Condition sets that recur.
- *
- * A trigger names which conditions make sense for it, and the builder offers
- * only those — which is what keeps §33's builder from presenting "wallet
- * balance" as a filter on a guide being published.
+ * What each trigger can be narrowed by is what the server sends along with it, and nothing else: a condition with no
+ * answer is never met, and the automation is silent for good. `automation-conditions-drift.test.ts` reads the
+ * server's source for it. An area is left out wherever the server has only its id, which no picker here gives.
  */
-const PLACE_CONDITIONS = ['country', 'community', 'neighbourhood', 'distance'];
-const TIME_CONDITIONS = ['dayOfWeek', 'timeOfDay'];
+
 /**
  * What somebody can say about what they are looking for. Not a community or a distance: nothing that comes up
  * says either, so an alert with one of those would never find anything.
@@ -162,7 +159,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: null,
     gapKey: 'eventReminders',
-    supportedConditions: ['community', 'country', 'eventType', ...TIME_CONDITIONS],
+    supportedConditions: ['country', 'category'],
     supportedActions: NOTIFY_SELF_AND_CALENDAR,
     allowedOwners: SELF,
     requiredCapability: null,
@@ -181,7 +178,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'EventPublished',
     gapKey: 'eventTriggers',
-    supportedConditions: [...PLACE_CONDITIONS, 'eventType', 'category'],
+    supportedConditions: ['country', 'eventType'],
     supportedActions: NOTIFY_SELF_AND_CALENDAR,
     allowedOwners: SELF,
     requiredCapability: null,
@@ -234,7 +231,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'EventRegistrationConfirmed',
     gapKey: 'eventTriggers',
-    supportedConditions: ['community', 'country', 'eventType'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF_AND_CALENDAR,
     allowedOwners: SELF,
     requiredCapability: null,
@@ -291,7 +288,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'ListingPriceChanged · HousingPriceChanged',
     gapKey: 'savedSearches',
-    supportedConditions: ['priceBelow', 'priceAbove', 'category'],
+    supportedConditions: ['priceBelow', 'priceAbove'],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: null,
@@ -381,7 +378,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'ApplicationSubmitted',
     gapKey: 'jobTriggers',
-    supportedConditions: ['countAbove'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: EMPLOYER,
     requiredCapability: 'automations.employer',
@@ -403,7 +400,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: null,
     gapKey: 'marketplaceTriggers',
-    supportedConditions: ['category'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELLER,
     requiredCapability: 'automations.seller',
@@ -421,7 +418,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'OfferReceived',
     gapKey: 'marketplaceTriggers',
-    supportedConditions: ['category'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELLER,
     requiredCapability: 'automations.seller',
@@ -438,7 +435,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'ListingInquiryReceived',
     gapKey: 'marketplaceTriggers',
-    supportedConditions: ['category'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELLER,
     requiredCapability: 'automations.seller',
@@ -478,7 +475,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'HousingInquiryReceived',
     gapKey: 'housingTriggers',
-    supportedConditions: ['neighbourhood'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: LANDLORD,
     requiredCapability: 'automations.landlord',
@@ -536,7 +533,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'CONNECTED',
     backendEvent: 'CommunityMemberJoined',
     gapKey: null,
-    supportedConditions: ['country', 'neighbourhood'],
+    supportedConditions: [],
     supportedActions: NOTIFY_COMMUNITY,
     allowedOwners: COMMUNITY_MANAGERS,
     requiredCapability: 'automations.community',
@@ -553,7 +550,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'CommunityAnnouncementPublished',
     gapKey: 'communityTriggers',
-    supportedConditions: ['country', 'neighbourhood', 'category'],
+    supportedConditions: [],
     supportedActions: NOTIFY_ORGANIZATION,
     allowedOwners: ANNOUNCEMENT_MANAGERS,
     requiredCapability: 'automations.organization',
@@ -570,7 +567,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'CommunityUpdatePublished',
     gapKey: 'communityTriggers',
-    supportedConditions: ['country', 'community', 'neighbourhood', 'category', 'urgency'],
+    supportedConditions: ['country', 'category', 'urgency'],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: null,
@@ -607,7 +604,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'CONNECTED',
     backendEvent: 'EventPublished',
     gapKey: null,
-    supportedConditions: ['country', 'neighbourhood', 'eventType'],
+    supportedConditions: ['country', 'eventType'],
     supportedActions: NOTIFY_COMMUNITY,
     allowedOwners: COMMUNITY_MANAGERS,
     requiredCapability: 'automations.community',
@@ -646,7 +643,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'OrganizationRegistrationReceived',
     gapKey: 'organizationTriggers',
-    supportedConditions: ['eventType'],
+    supportedConditions: [],
     supportedActions: NOTIFY_ORGANIZATION,
     allowedOwners: ORGANIZATION_MANAGERS,
     requiredCapability: 'automations.organization',
@@ -703,7 +700,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'GuideUpdated',
     gapKey: 'guideTriggers',
-    supportedConditions: ['country', 'category'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: null,
@@ -856,7 +853,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'PaymentFailed',
     gapKey: 'financialTriggers',
-    supportedConditions: ['paymentKind'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: 'automations.financial',
@@ -947,7 +944,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'BACKEND_GAP',
     backendEvent: 'ProviderLeadReceived',
     gapKey: 'providerTriggers',
-    supportedConditions: ['category'],
+    supportedConditions: [],
     supportedActions: NOTIFY_SELF,
     allowedOwners: PROVIDER,
     requiredCapability: 'automations.provider',
@@ -1037,9 +1034,9 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
   {
     key: 'location.enteredArea',
     domain: 'location',
-    label: 'I arrive in an area I chose',
+    label: 'I arrive in another area',
     description:
-      'Runs when you arrive in a town or neighbourhood you picked. It is noticed only while Diaspora is open on your phone. Saving it asks to use your location while the app is open.',
+      'Runs when you arrive in a town or neighbourhood you were not in before. It is noticed only while Diaspora is open on your phone. Saving it asks to use your location while the app is open.',
     // A domain event since 21 Oct 2026: the app reports a coarse position while
     // it is open (`POST /location/me/presence/ping`), the server places it in an
     // area and publishes the arrival. Nothing is read in the background.
@@ -1047,7 +1044,7 @@ export const TRIGGER_CATALOG: AutomationTriggerDefinition[] = [
     support: 'CONNECTED',
     backendEvent: 'MemberEnteredArea',
     gapKey: null,
-    supportedConditions: ['distance', 'neighbourhood', 'country'],
+    supportedConditions: ['country'],
     supportedActions: NOTIFY_SELF,
     allowedOwners: SELF,
     requiredCapability: 'automations.location',
@@ -1107,8 +1104,16 @@ export function triggersByDomain(): Map<AutomationDomainKey, AutomationTriggerDe
  * put a permission decision in a data file where nobody would look for it.
  */
 export function triggersForOwner(ownerKind: AutomationOwnerKind): AutomationTriggerDefinition[] {
-  return TRIGGER_CATALOG.filter((trigger) => trigger.allowedOwners.includes(ownerKind));
+  return TRIGGER_CATALOG.filter(
+    (trigger) => trigger.allowedOwners.includes(ownerKind) && !NEEDS_AN_ANSWER_NOBODY_GIVES.has(trigger.key)
+  );
 }
+
+/**
+ * Not offered. It is all about a number of applications, and the server does not say how many there are, so it would
+ * run at each one, as `job.applicationSubmitted` does. A saved one is still described.
+ */
+const NEEDS_AN_ANSWER_NOBODY_GIVES: ReadonlySet<string> = new Set(['job.applicationThreshold']);
 
 /**
  * Whether a trigger can fire without the app being open.

@@ -100,7 +100,7 @@ describe('the four newly wired triggers are available', () => {
   });
 });
 
-describe('choosing "I arrive in an area I chose"', () => {
+describe('choosing "I arrive in another area"', () => {
   const draft: AutomationDraft = {
     id: null,
     name: '',
