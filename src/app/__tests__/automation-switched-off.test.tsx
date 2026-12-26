@@ -669,18 +669,45 @@ describe('the builder, which turns one on as it saves', () => {
 
   describe('on who a community’s reaches', () => {
     const welcome = { template: 'welcome-new-members', scope: 'community', group: OTHER_COMMUNITY };
+    const CANNOT_RUN = 'Waiting on Diaspora';
 
-    it('says it is not known yet, before the server has answered and when it could not', async () => {
-      mock.onPost(AUDIENCE_URL).reply(503);
+    /** What the server says of “Tell the community”. */
+    const canTellThem = (isAvailable: boolean) => {
+      const tell = { key: 'notify.community', domain: 'community', isAvailable, allowedOwners: null };
+      mock.onGet('/automations/catalog').reply(200, { data: { triggers: [], conditions: [], actions: [tell] } });
+    };
+
+    it('says that it is not known yet, and no more, before the server has answered and when it could not', async () => {
+      let fail: () => void = () => undefined;
+      const answer = new Promise<void>((resolve) => (fail = resolve));
+      mock.onPost(AUDIENCE_URL).reply(() => answer.then(() => [503]));
+      canTellThem(true);
       build(welcome, COMMUNITY_ADMIN);
+      expect(screen.getByText('Not known yet')).toBeTruthy();
 
       for (const answers of ['before', 'after']) {
-        if (answers === 'after') await waitFor(() => expect(client.isFetching()).toBe(0));
+        if (answers === 'after') {
+          fail();
+          await waitFor(() => expect(client.isFetching()).toBe(0));
+        }
 
+        expect(await screen.findByText(WILL_RUN)).toBeTruthy();
         expect(screen.getByText('Not known yet')).toBeTruthy();
-        expect(screen.queryByText('Only you')).toBeNull();
+        for (const words of ['Only you', CANNOT_RUN]) expect(screen.queryByText(words)).toBeNull();
+        expect(screen.queryByLabelText(/^Coming later/)).toBeNull();
       }
       expect(mock.history.post.map(({ url }) => url)).toContain(AUDIENCE_URL);
+    });
+
+    it('still says that Diaspora cannot run it, where the server says that it cannot tell them', async () => {
+      mock.onPost(AUDIENCE_URL).reply(503);
+      canTellThem(false);
+      build(welcome, COMMUNITY_ADMIN);
+      await waitFor(() => expect(client.isFetching()).toBe(0));
+
+      expect(screen.getByText(CANNOT_RUN)).toBeTruthy();
+      expect(screen.getByLabelText(/^Coming later\. Tell the community/)).toBeTruthy();
+      expect(screen.queryByText(WILL_RUN)).toBeNull();
     });
 
     it('says that a small one is small, in the server’s words', async () => {

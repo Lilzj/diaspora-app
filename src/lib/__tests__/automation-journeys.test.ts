@@ -316,20 +316,17 @@ describe('Journey 4 · a community moderator creating an event notification', ()
 
   it('says the audience is unknown rather than guessing when the server has not answered', () => {
     const draft = draftFromTemplate(templateById('community-event-notice')!, COMMUNITY);
+    const servedSupport = () => 'CONNECTED' as const;
 
-    const preview = buildPreview(draft, context({ access: MODERATOR, audience: null }));
+    const preview = buildPreview(draft, context({ access: MODERATOR, audience: null, servedSupport }));
 
     // It was "Only you", above the line that says it is not known (23 Dec 2026).
     expect(preview.audience).toBeNull();
-    const unknown = preview.dependencies.find(
-      (entry) => entry.label === 'Who this reaches is not known yet'
-    );
-    expect(unknown).toBeDefined();
-    // A `gap`, not a `missing`: it is the platform's job to answer, not the
-    // member's, and it does not block activation.
-    expect(unknown!.state).toBe('gap');
-    expect(unknown!.blocksActivation).toBe(false);
-    expect(unknown!.gapId).toBe(AUTOMATION_GAPS.audienceEvaluation.id);
+    // And that is all there is to say. It was a gap as well, which brought up "Diaspora cannot
+    // run this automatically yet" over an automation that runs (26 Dec 2026).
+    expect(preview.dependencies.filter((entry) => entry.state !== 'met')).toEqual([]);
+    expect(preview.gapIds).toEqual([]);
+    expect(preview.canActivate).toBe(true);
   });
 });
 

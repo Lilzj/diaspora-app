@@ -176,7 +176,7 @@ export function AudienceCard({ audience }: AudienceCardProps) {
       accessibilityRole="text"
       accessibilityLabel={
         unknown
-          ? 'Who this reaches is not known yet. It will only go to people who are eligible.'
+          ? 'Who this reaches is not known yet. It will only ever go to people who are eligible and who have not turned these notifications off.'
           : `This reaches ${audience.description}`
       }
       testID="automation-audience-card"

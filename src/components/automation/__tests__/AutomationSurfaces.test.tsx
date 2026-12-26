@@ -357,7 +357,7 @@ describe('§34 · who an automation reaches is said in the server’s words, or 
     renderWithTheme(<AudienceCard audience={audience} />);
 
     expect(screen.getByText('Not known yet')).toBeTruthy();
-    expect(screen.getByLabelText(/^Who this reaches is not known yet\./)).toBeTruthy();
+    expect(screen.getByLabelText(/^Who this reaches is not known yet\. .* turned these notifications off\.$/)).toBeTruthy();
     expect(screen.queryByText(/Only you|could not be found/)).toBeNull();
   });
 });
