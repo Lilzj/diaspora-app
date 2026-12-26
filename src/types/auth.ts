@@ -197,7 +197,10 @@ export interface UserProfile {
 export interface AccessDecision {
   accessState: string;
   accountStatus: string;
-  /** Where the server says this member should land. */
+  /**
+   * The server's name for the surface this member belongs on, one for each `accessState`:
+   * `FullApplication`, `SuspensionScreen`. Not an address, and nothing here reads it.
+   */
   destination: string;
   message: string;
   requiredActions: string[];

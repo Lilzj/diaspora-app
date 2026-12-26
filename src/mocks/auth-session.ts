@@ -24,6 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { AccessDecision, AuthenticationResult, UserProfile } from '@/types/auth';
+import { destinationFor } from './handlers/auth';
 
 /** One hour out, which is longer than any test run and shorter than a real token. */
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -33,6 +34,7 @@ export interface AuthFixtureOverrides {
   userId?: string;
   fullName?: string;
   role?: string;
+  /** In the server's words: `Verified`, not this client's `DiasporaVerified`. */
   accessState?: string;
   phoneNumber?: string;
   email?: string | null;
@@ -50,7 +52,7 @@ export function buildAuthenticationResult(
   overrides: AuthFixtureOverrides = {}
 ): AuthenticationResult {
   const now = Date.now();
-  const accessState = overrides.accessState ?? 'DiasporaVerified';
+  const accessState = overrides.accessState ?? 'Verified';
 
   const user: UserProfile = {
     id: overrides.userId ?? 'user-current',
@@ -74,7 +76,7 @@ export function buildAuthenticationResult(
   const access: AccessDecision = {
     accessState,
     accountStatus: 'Active',
-    destination: overrides.destination ?? '/(tabs)',
+    destination: overrides.destination ?? destinationFor(accessState),
     message: 'Signed in.',
     requiredActions: [],
     grantedFeatures: overrides.grantedFeatures ?? [],

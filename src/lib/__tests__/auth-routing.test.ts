@@ -70,10 +70,10 @@ describe('DEFECT-015 — a signed-in member is moved out of the auth group', () 
   });
 
   /**
-   * A deliberate signed-out browse. The member chose it and has not asked to be
-   * moved, so neither redirect fires.
+   * A signed-in member's choice, made at the access gateway. They have not asked
+   * to be moved, so neither redirect fires.
    */
-  it('does not move somebody who chose to explore without signing in', () => {
+  it('does not move somebody who chose to explore with limited access', () => {
     expect(decide({ ...signedIn, isExploringLimited: true, segments: [] })).toBeNull();
     expect(decide({ ...signedOut, isExploringLimited: true, segments: ['(tabs)'] })).toBeNull();
   });

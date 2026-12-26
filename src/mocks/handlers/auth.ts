@@ -57,11 +57,30 @@ function envelope<T>(data: T) {
 function accessStateFor(phoneNumber: string | undefined): string {
   if (phoneNumber?.endsWith('666')) return 'Suspended';
   if (phoneNumber?.endsWith('775')) return 'LimitedAccess';
-  return 'DiasporaVerified';
+  return 'Verified';
 }
 
-function destinationFor(accessState: string): string {
-  return accessState === 'DiasporaVerified' ? '/(tabs)' : '/access-gateway';
+/** Every access state the server has, and the name `AccessGateway.RouteFor` sends with it. */
+const DESTINATIONS: Readonly<Record<string, string>> = {
+  RegistrationStarted: 'RegistrationCompletion',
+  PhoneVerificationPending: 'PhoneVerification',
+  LimitedAccess: 'ExploreLimited',
+  VerificationPending: 'VerificationDashboard',
+  VerificationUnderReview: 'VerificationUnderReview',
+  Verified: 'FullApplication',
+  Suspended: 'SuspensionScreen',
+  Locked: 'AccountRecovery',
+  Disabled: 'AccountDisabled',
+};
+
+/**
+ * The destination that goes with a state. Refuses a word the server does not have: until 25 Dec 2026
+ * these fixtures sent `DiasporaVerified`, this client's own, which the client reads as limited access.
+ */
+export function destinationFor(accessState: string): string {
+  const destination = DESTINATIONS[accessState];
+  if (!destination) throw new Error(`The server has no access state called "${accessState}".`);
+  return destination;
 }
 
 function userProfile(phoneNumber: string, accessState: string) {
@@ -108,7 +127,7 @@ function authenticationResponse(phoneNumber: string) {
       accountStatus: accessState === 'Suspended' ? 'Suspended' : 'Active',
       destination: destinationFor(accessState),
       message: 'Signed in.',
-      requiredActions: accessState === 'DiasporaVerified' ? [] : ['CompleteDiasporaVerification'],
+      requiredActions: accessState === 'Verified' ? [] : ['CompleteDiasporaVerification'],
       grantedFeatures: [],
       blockedFeatures: [],
       permissions: [],
@@ -188,5 +207,5 @@ export function setupAuthMocks(mock: MockAdapter) {
 
   mock.onPost('/auth/logout').reply(200, envelope({ message: 'Signed out.' }));
 
-  mock.onGet('/auth/me').reply(200, envelope(userProfile('+447700900123', 'DiasporaVerified')));
+  mock.onGet('/auth/me').reply(200, envelope(userProfile('+447700900123', 'Verified')));
 }

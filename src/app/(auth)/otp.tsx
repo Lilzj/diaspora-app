@@ -181,10 +181,7 @@ export default function OtpScreen() {
         // and the move below comes a second later: it would put another screen in its place.
         if (useKeptInvitation.getState().invitation) return;
 
-        // The destination is the server's, not a guess. `access.destination` is
-        // computed for this sign-in and travels with the tokens precisely so a
-        // client never has to re-derive where somebody should land.
-        triggerSuccessAnimation(result.access?.destination, result.access?.accessState);
+        triggerSuccessAnimation(routeForAccess(result.access));
       } catch (cause) {
         // No fallback. See the file header — a transport failure is a failure.
         trackIntegrationEvent('verification.otp.failed', {
@@ -262,7 +259,7 @@ export default function OtpScreen() {
   // became a second screen that has to make the same decision. Two copies of a
   // rule about what a member may see is exactly what drifts.
 
-  const triggerSuccessAnimation = (destination?: string, accessState?: string) => {
+  const triggerSuccessAnimation = (landing: ReturnType<typeof routeForAccess>) => {
     setIsSuccess(true);
     Animated.parallel([
       Animated.spring(successScale, { toValue: 1, tension: 50, friction: 7, useNativeDriver: true }),
@@ -273,19 +270,7 @@ export default function OtpScreen() {
         useNativeDriver: true,
       }),
     ]).start(() => {
-      setTimeout(() => {
-        // `access.destination` is where the server says this member should
-        // land. It is a route only if this build has one — a deployment ahead of
-        // the app in the store can name a screen that does not exist yet, and a
-        // push to an unknown path throws.
-        const target = routeForAccess({ destination, accessState } as never);
-
-        try {
-          router.replace(target as never);
-        } catch {
-          router.replace('/access-gateway');
-        }
-      }, 1000);
+      setTimeout(() => router.replace(landing), 1000);
     });
   };
 
