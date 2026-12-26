@@ -77,6 +77,17 @@ describe('the control that asks for a photograph', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
+  /** They were drawn on top of each other, and neither could be read. */
+  it.each([
+    ['prompt', 'Tap to upload cover image', {}],
+    ['offer to change it', 'Change photo', { previewUri: 'file:///tmp/a.jpg' }],
+  ])('leaves out the %s while it says how far the upload is', (_, words, props) => {
+    renderZone({ ...props, busy: true, busyLabel: 'Uploading 40%' });
+
+    expect(screen.getByText('Uploading 40%')).toBeTruthy();
+    expect(screen.queryByText(words)).toBeNull();
+  });
+
   /**
    * The platform's own refusal, not a shrug. It knows whether the file was too
    * large, the wrong type or refused by a scanner, and each needs a different

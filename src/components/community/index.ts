@@ -63,6 +63,7 @@ export { PollBallot, PollOptionControl, PollResults } from './PollControls';
 export { RecurrenceEditor, describeDraft, EMPTY_RECURRENCE } from './RecurrenceEditor';
 export { OperatingHoursEditor, toDrafts, toRequest } from './OperatingHoursEditor';
 
+export { EntryCostField, entryCostWords } from './EntryCostField';
 export { EventOrganiserUnchecked } from './EventOrganiserUnchecked';
 export {
   OrganizationChips,
@@ -74,6 +75,7 @@ export { OrganizationMembershipCard } from './OrganizationMembershipCard';
 export type { ViewerStanding } from './OrganizationMembershipCard';
 export { OrganizationManagerRows } from './OrganizationManagerRows';
 export { OrganizationPeopleRow } from './OrganizationPeopleRow';
+export { ChangeRoleSheet } from './ChangeRoleSheet';
 export { DeclineRequestSheet } from './DeclineRequestSheet';
 export { NoteSheet } from './NoteSheet';
 export { OwnershipOfferForYou } from './OwnershipOfferForYou';

@@ -9,6 +9,7 @@
  */
 
 import React from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { ThemeProvider } from '@/design-system';
@@ -82,6 +83,20 @@ describe('Button', () => {
     expect(screen.getByText('Choose from gallery').props.numberOfLines).toBeUndefined();
     // The fixed height has to go: it would cut the second line off.
     expect(heightsOf('Choose from gallery')).toEqual(['h-auto', least]);
+  });
+
+  it('keeps the room of a label that may wrap while it loads, and otherwise shows the spinner alone', () => {
+    const spinner = () => screen.getByRole('button', { name: 'Use GPS location' }).findByType(ActivityIndicator);
+
+    const { rerender } = render(<Button label="Use GPS location" isLoading wrapLabel onPress={() => {}} />);
+    // A row that wraps goes by the button's size, so the label stays, unseen, and the spinner lies over it.
+    const label = screen.getByText('Use GPS location').parent!.parent!;
+    expect(StyleSheet.flatten(label.props.style)).toMatchObject({ opacity: 0 });
+    expect(StyleSheet.flatten(spinner().props.style)).toMatchObject({ position: 'absolute' });
+
+    rerender(<Button label="Use GPS location" isLoading onPress={() => {}} />);
+    expect(screen.queryByText('Use GPS location')).toBeNull();
+    expect(spinner().props.style).toBeUndefined();
   });
 });
 

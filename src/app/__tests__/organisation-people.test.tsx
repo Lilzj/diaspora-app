@@ -198,7 +198,10 @@ it('says nobody is waiting only once that was read', async () => {
   mock.onGet(MEMBERS).reply(200, listOf([]));
   fireEvent.press(screen.getByText('Try again'));
   expect(await screen.findByText(NOBODY)).toBeTruthy();
-  expect(screen.getByText(/You get a notice when somebody does\./)).toBeTruthy();
+  // Whoever follows a notice here may find nobody, and this is why.
+  expect(
+    screen.getByText(/You get a notice when somebody does\. A request disappears once it is answered or taken back\./)
+  ).toBeTruthy();
 });
 
 describe('somebody who does not run it', () => {

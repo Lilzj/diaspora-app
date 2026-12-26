@@ -39,7 +39,7 @@ import { Icon } from '@/components/Icon';
 import { useTheme } from '@/design-system';
 import { SIMULATION_HEADING } from '@/lib/automation/simulation';
 import type { AutomationPreview, AutomationSimulation } from '@/types/automation';
-import { DependencyList, SimulationMarker, SupportBadge, type DependencyListProps } from './AutomationNotices';
+import { DependencyList, SimulationMarker, SupportBadge } from './AutomationNotices';
 import { Card } from '@/components/Card';
 import { Notice, NoticeText } from '@/components/Notice';
 
@@ -238,8 +238,6 @@ export function AudienceCard({ audience }: AudienceCardProps) {
 export interface AutomationPreviewCardProps {
   preview: AutomationPreview;
   onNavigate?: (route: string) => void;
-  /** A dependency's in-place action, such as switching presence on. */
-  onAction?: DependencyListProps['onAction'];
   /** Hides the audience block for a self-only automation. */
   showAudience?: boolean;
   /** A saved automation, which whoever is reading need not have made. */
@@ -249,7 +247,6 @@ export interface AutomationPreviewCardProps {
 export function AutomationPreviewCard({
   preview,
   onNavigate,
-  onAction,
   showAudience = true,
   saved = false,
 }: AutomationPreviewCardProps) {
@@ -322,7 +319,7 @@ export function AutomationPreviewCard({
           >
             What this needs
           </Text>
-          <DependencyList dependencies={preview.dependencies} onNavigate={onNavigate} onAction={onAction} />
+          <DependencyList dependencies={preview.dependencies} onNavigate={onNavigate} />
         </Card>
       ) : null}
     </View>

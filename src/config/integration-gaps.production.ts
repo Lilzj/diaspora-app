@@ -524,7 +524,7 @@ export const INTEGRATION_GAPS: Record<string, IntegrationGap> = {
     capabilityKeys: ['email.preferences', 'email.unsubscribe'],
     feature: '§17 Email Integration · §14 Notification Preferences',
     screens: ['/settings/integrations/email', '/settings/notifications'],
-    frontendStatus: 'IMPLEMENTED + BACKEND PARTIAL',
+    frontendStatus: 'IMPLEMENTED + BACKEND CONNECTED',
     frontendBehaviour:
       '',
     coverage: 'partial',

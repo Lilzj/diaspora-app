@@ -18,7 +18,6 @@ import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testi
 import { apiClient } from '@/lib/transport/apiClient';
 import type { SeriesWire } from '@/lib/api/community-programme-api';
 import {
-  ME,
   newClient,
   ORG_ID,
   refusal,
@@ -27,6 +26,7 @@ import {
   signIn,
   Surroundings,
 } from './support/community-life';
+import { aSeries as asCreated } from './support/event-series';
 import CreateSeriesScreen from '../community-life/series/create';
 import EditSeriesScreen from '../community-life/series/edit/[id]';
 import SeriesDetailScreen from '../community-life/series/[id]';
@@ -36,70 +36,12 @@ jest.unmock('expo-router');
 // The first render draws a whole screen through real hooks.
 jest.setTimeout(60000);
 
-const ID = '01a2f3c4-7b1e-7c52-9d10-3f5a6b7c8d01';
+const ID = asCreated.seriesId;
 const PAGE = `/community-life/series/${ID}`;
 const FORM = `/community-life/series/edit/${ID}`;
 const SERIES = `/community-life/events/series/${ID}`;
 const ROLE = `/communities/organizations/${ORG_ID}/capabilities`;
-const TITLE = 'Tuesday drop-in';
-
-/** A series as the server writes one, organised by whoever holds the phone. */
-const asCreated: SeriesWire = {
-  seriesId: ID,
-  title: TITLE,
-  slug: 'tuesday-drop-in',
-  summary: 'Tea, and help with forms.',
-  description: 'Tea, and help with forms. Everybody is welcome.',
-  categoryKey: 'community-meeting',
-  organizationId: null,
-  organizationName: null,
-  organizerUserId: ME,
-  hostName: 'Kwame Mensah',
-  isOrganizerVerified: false,
-  recurrence: {
-    frequency: 'Weekly',
-    interval: 1,
-    byWeekday: [2],
-    byMonthDay: [],
-    endKind: 'Never',
-    until: null,
-    count: null,
-    exceptions: [],
-    description: 'Every week on Tuesday',
-  },
-  startDate: '2026-10-27',
-  startTime: '19:00:00',
-  durationMinutes: 120,
-  timeZoneId: 'Europe/London',
-  attendanceMode: 'InPerson',
-  location: { countryCode: 'GB', regionName: 'Holbeck', cityName: 'Leeds', displayName: 'Leeds' },
-  venue: {
-    name: null,
-    addressLine1: '1 High Street',
-    addressLine2: null,
-    landmark: 'By the bridge',
-    postalCode: null,
-    latitude: 53.8,
-    longitude: -1.55,
-    onlineUrl: null,
-  },
-  contact: {
-    phone: '+447700900123',
-    whatsApp: '+447700900124',
-    email: 'host@example.org',
-    website: 'https://example.org',
-    contactName: 'Ada',
-  },
-  capacity: 40,
-  status: 'Published',
-  visibility: 'Public',
-  nextOccurrence: null,
-  occurrenceCount: 34,
-  completedCount: 9,
-  cancelledOccurrenceCount: 0,
-  revision: 7,
-  createdAt: '2026-10-20T09:00:00+00:00',
-};
+const TITLE = asCreated.title;
 
 let queries: QueryClient;
 

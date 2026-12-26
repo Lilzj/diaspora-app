@@ -201,6 +201,15 @@ describe('an invitation', () => {
 
 describe('a request to join', () => {
   const REQUESTED = membership({ memberUserId: ME, status: 'Requested', joinedAt: null });
+  const MY_REQUEST = `${MEMBERS}/me/request`;
+
+  /** Takes the request on the page back, having said that they are sure. */
+  async function takeBack() {
+    fireEvent.press(await screen.findByRole('button', { name: 'Take back request' }));
+    await screen.findByText('Take back your request?');
+    expect(mock.history.delete).toEqual([]);
+    fireEvent.press(button('Take it back'));
+  }
 
   it('is shown as waiting when the page is opened again', async () => {
     mock.onGet(ORGANISATION).reply(200, organisation({ membershipPolicy: 'RequestToJoin' }));
@@ -225,6 +234,62 @@ describe('a request to join', () => {
     expect(await screen.findByText('An administrator will decide.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ask to join' })).toBeNull();
     expect(screen.getByText('An administrator is deciding. You will get a notice either way.')).toBeTruthy();
+  });
+
+  it('is taken back once the reader is sure, who can then ask again', async () => {
+    mock.onGet(ORGANISATION).reply(200, organisation({ membershipPolicy: 'RequestToJoin' }));
+    const [request] = serveMine(mock, [{ ...REQUESTED }]);
+    mock.onDelete(MY_REQUEST).reply(() => {
+      request.status = 'Left';
+      return [200, { data: null }];
+    });
+    await openPage();
+
+    await takeBack();
+
+    expect(await screen.findByText('Request taken back')).toBeTruthy();
+    expect(screen.queryByText('Request sent')).toBeNull();
+    expect(button('Ask to join')).toBeTruthy();
+    expect(mock.history.delete.map(({ url }) => url)).toEqual([MY_REQUEST]);
+  });
+
+  // The page says "Request sent" until it reads the membership again, so the answer may be there already.
+  it.each([
+    { answer: 'Active', offered: 'Leave' },
+    { answer: 'Rejected', offered: 'Ask to join' },
+  ] as const)('is not taken back once it is answered, and the page shows it: $answer', async ({ answer, offered }) => {
+    mock.onGet(ORGANISATION).reply(200, organisation({ membershipPolicy: 'RequestToJoin' }));
+    const [request] = serveMine(mock, [{ ...REQUESTED }]);
+    mock.onDelete(MY_REQUEST).reply(() => {
+      request.status = answer;
+      return [
+        409,
+        refusal('community-life.membership.request-answered', 'That request is not waiting for an answer any more.'),
+      ];
+    });
+    await openPage();
+
+    await takeBack();
+
+    expect(await screen.findByText('Not taken back')).toBeTruthy();
+    expect(screen.getByText('That request is not waiting for an answer any more.')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: offered })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Take back request' })).toBeNull();
+  });
+
+  it('is still there when nobody answers', async () => {
+    mock.onGet(ORGANISATION).reply(200, organisation({ membershipPolicy: 'RequestToJoin' }));
+    serveMine(mock, [REQUESTED]);
+    mock.onDelete(MY_REQUEST).networkError();
+    await openPage();
+
+    await takeBack();
+
+    expect(await screen.findByText('Not taken back')).toBeTruthy();
+    expect(
+      screen.getByText('That could not be completed just now. Open the page again in a moment to check.')
+    ).toBeTruthy();
+    expect(button('Take back request')).toBeTruthy();
   });
 });
 

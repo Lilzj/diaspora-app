@@ -8,12 +8,7 @@ import * as b12 from '@/lib/api/community-life-api';
 import { communityLifeKeys } from '@/lib/api/community-life-api';
 import { isUnanswered } from '@/lib/community/capability-check';
 import { shouldRetryQuery, type FinancialError } from '@/lib/transport/financial-errors';
-import {
-  checkCommunityAccess,
-  combineOrganizationCapabilities,
-  noOrganizationCapabilities,
-} from '@/lib/domain/community-access';
-import { AccessTier, type AccessRefusal } from '@/lib/domain/financial-access';
+import { combineOrganizationCapabilities, noOrganizationCapabilities } from '@/lib/domain/community-access';
 import { ORGANIZATION_FORMS, type OrganizationForm } from '@/lib/domain/organization-forms';
 import { useAuthStore } from '@/store/auth';
 import type {
@@ -29,29 +24,10 @@ import {
   DISCOVERY_STALE_MS,
   LIVE_STALE_MS,
   backendRead,
-  decideNow,
   mutationOptions,
   readOptions,
-  readRolesAgain,
 } from './shared';
-import { useCommunityAccess } from './hub';
-
-/**
- * Registers an organisation, which makes somebody its owner.
- *
- * Until 24 Dec 2026 the screen made this request itself. What they may do was not read again, so a
- * form that had sent them there went on saying that they need an organisation.
- */
-export function useCreateOrganization() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    // Now or not at all: with no connection the form says so, and keeps what was typed.
-    ...decideNow,
-    mutationFn: b12.createOrganization,
-    onSuccess: ({ organizationId }) => readRolesAgain(queryClient, organizationId),
-  });
-}
+import { useAccountStanding, useCommunityAccess } from './hub';
 
 /**
  * Sets how many places an event has. Organisers only.
@@ -125,6 +101,8 @@ export function useOrganizationCapabilities(organizationId: string | undefined):
   isLoading: boolean;
   /** The read failed and settled nothing. Every flag is false then, and none of them is a no. */
   isUnanswered: boolean;
+  /** It is being asked again after that. Nothing is known yet, any more than before. */
+  isAskedAgain: boolean;
   isSimulated: boolean;
   isEnabled: boolean;
   refetch: () => void;
@@ -147,6 +125,7 @@ export function useOrganizationCapabilities(organizationId: string | undefined):
     capabilities,
     isLoading: query.isLoading,
     isUnanswered: isUnanswered(query),
+    isAskedAgain: query.isPending && query.isFetched,
     isSimulated: false,
     isEnabled: true,
     refetch: () => void query.refetch(),
@@ -186,14 +165,7 @@ export type OrganizationStanding =
  * screen to give to its shell, which then says so in place of the form.
  */
 export function useOrganizationsToCreateFor(form: OrganizationForm) {
-  const access = useCommunityAccess();
-  const accountState = useAuthStore((state) => state.user?.accountState);
-  // Whoever starts the app with no connection can be signed in with no account read. That is not an
-  // account that is not verified: their organisations decide then, and the server after them.
-  const isAccountUnread = access.isAuthenticated && !accountState;
-  const refusal: AccessRefusal = isAccountUnread
-    ? { allowed: true }
-    : checkCommunityAccess(ORGANIZATION_FORMS[form].account, accountState, access.isAuthenticated);
+  const { access, refusal, isToldNothing } = useAccountStanding(ORGANIZATION_FORMS[form].account);
   const read = useMyOrganizationsRead();
   const included = (read.data ?? []).filter(
     ({ capabilities }) => combineOrganizationCapabilities(capabilities, access)[form]
@@ -204,9 +176,7 @@ export function useOrganizationsToCreateFor(form: OrganizationForm) {
   const ready = included.filter((organization) => !isStopped(organization));
 
   let standing: OrganizationStanding;
-  // Before the list, which is refused to a restricted account and to one that is not set up yet.
-  // Read as an answer that did not come, that would be put down to the connection.
-  if (!refusal.allowed && (access.isRestricted || access.tier < AccessTier.Limited)) standing = 'refused';
+  if (isToldNothing) standing = 'refused';
   // One that was read stays on offer when a later read fails.
   else if (ready.length > 0) standing = refusal.allowed ? 'offered' : 'unverified';
   // Nothing is known while it is asked again after a failure, either.

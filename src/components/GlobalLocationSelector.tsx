@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { Button } from '@/components/Button';
 import { Toggle } from '@/components/Toggle';
 import { Sheet } from '@/components/overlays/AppModal';
@@ -187,17 +187,16 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
   return (
     // Was a hand-rolled Modal: its own bg-black/60 scrim, no bottom safe area,
     // no keyboard avoidance despite carrying a search field, and nothing holding
-    // a screen reader inside it. Sheet decides all four. `scrollable={false}`
-    // because the body brings its own scroll views — nesting those in
-    // the sheet's scroll view starves them of the gesture.
+    // a screen reader inside it. Sheet decides all four, and scrolls it as one. The
+    // lists used to scroll by themselves in what the rest left over, which is
+    // nothing on a small phone with the keyboard up, or with large text.
     <Sheet
       visible={visible}
       onClose={onClose}
       height="85%"
-      scrollable={false}
       testID="global-location-selector"
     >
-        <View className="flex-col flex-1">
+        <View className="flex-col">
 
           {/* Title Row */}
           <View className="flex-row justify-between items-center mb-6">
@@ -215,36 +214,42 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
             </TouchableOpacity>
           </View>
 
-          {/* Active Context Banner */}
-          <Card variant="inset" className="flex-row items-center mb-5 justify-between">
-            <View className="flex-row items-center flex-1 pr-3">
-              <Text className="text-2xl mr-3">{activeLocation.flag}</Text>
-              <View className="flex-1">
-                <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">Active Discovery Location</Text>
-                <Text className="text-base font-bold text-content-primary mt-0.5 leading-snug">
-                  {locationLabel(activeLocation)}
-                </Text>
+          {/* Active Context Banner. While somebody searches, its room goes to the results:
+              with the keyboard up, many phones would show none of them without a scroll. */}
+          {searchQuery.length === 0 && (
+            <Card variant="inset" className="flex-row items-center mb-5 justify-between">
+              <View className="flex-row items-center flex-1 pr-3">
+                <Text className="text-2xl mr-3">{activeLocation.flag}</Text>
+                <View className="flex-1">
+                  <Text className="text-[11px] font-bold text-content-muted uppercase tracking-widest">Active Discovery Location</Text>
+                  <Text className="text-base font-bold text-content-primary mt-0.5 leading-snug">
+                    {locationLabel(activeLocation)}
+                  </Text>
+                </View>
               </View>
-            </View>
-            <StatusPill tone="positive" label="Active" className="self-center" />
-          </Card>
+              <StatusPill tone="positive" label="Active" className="self-center" />
+            </Card>
+          )}
 
-          {/* Auto-detect & Travel Mode actions */}
-          <View className="flex-row items-center justify-between mb-5 gap-3">
+          {/* Auto-detect & Travel Mode actions. Each starts from its own words: they share
+              the row where it holds them both, and have a line each where it does not.
+              `px-3` is less than a button has, so that a phone 411 px wide holds them both. */}
+          <View className="flex-row flex-wrap items-center mb-5 gap-3">
             <Button
               label="Use GPS location"
               icon="location"
               fullWidth={false}
-              className="flex-1"
+              wrapLabel
+              className="grow px-3"
               isLoading={gpsDetecting}
               disabled={gpsDetecting}
               onPress={handleGPSDetect}
             />
 
-            <Card variant="inset" padding="none" className="h-12 px-4 flex-row items-center gap-3">
-              <View className="flex-row items-center mr-1">
+            <Card variant="inset" padding="none" className="grow min-h-12 px-4 flex-row items-center justify-between gap-2">
+              <View className="flex-row items-center shrink">
                 <Icon name="airplane" size="xs" tone={store.travelMode ? 'primary' : 'muted'} />
-                <Text className="text-xs font-bold text-content-primary ml-1.5">Travel mode</Text>
+                <Text className="text-xs font-bold text-content-primary ml-1.5 shrink">Travel mode</Text>
               </View>
               <Toggle
                 value={store.travelMode}
@@ -289,15 +294,15 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
           />
 
           {/* Lists Container */}
-          <View className="flex-1">
+          <View>
             {loading ? (
-              <View className="flex-1 justify-center items-center">
+              <View className="items-center py-12">
                 <ActivityIndicator color={palettes.primary[500]} size="large" />
                 <Text className="text-xs font-bold text-content-muted mt-2">Searching places...</Text>
               </View>
             ) : searchQuery.length > 0 ? (
               // Search Results: a handful of suggestions, in one group.
-              <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+              <View>
                 {searchResults.length > 0 ? (
                   <>
                     <ListGroup>
@@ -332,10 +337,10 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                     }}
                   />
                 )}
-              </ScrollView>
+              </View>
             ) : (
               // Default lists (Saved & Recents)
-              <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+              <View>
                 {/* Saved Locations */}
                 <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3.5 mt-2">Saved Locations</Text>
                 
@@ -448,7 +453,7 @@ export function GlobalLocationSelector({ visible, onClose }: GlobalLocationSelec
                     ))}
                   </View>
                 )}
-              </ScrollView>
+              </View>
             )}
           </View>
         </View>

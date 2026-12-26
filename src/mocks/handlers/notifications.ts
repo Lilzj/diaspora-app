@@ -17,7 +17,11 @@ import {
   MOCK_NOTIFICATION_PREFERENCES,
 } from '../notifications-catalogue';
 import type { NotificationResponse } from '@/types/notification';
-import type { NotificationDevice, NotificationPreferences } from '@/types/notification-preferences';
+import type {
+  CategoryChannelPreference,
+  NotificationDevice,
+  NotificationPreferences,
+} from '@/types/notification-preferences';
 import { platformProblem } from '../platform-problem';
 
 export function setupNotificationMocks(mock: MockAdapter) {
@@ -26,6 +30,8 @@ export function setupNotificationMocks(mock: MockAdapter) {
   let notifications: NotificationResponse[] = MOCK_NOTIFICATIONS.map((item) => ({ ...item }));
   let preferences: NotificationPreferences = structuredClone(MOCK_NOTIFICATION_PREFERENCES);
   let devices: NotificationDevice[] = [];
+  /** The kinds of email the member has stopped, and since when. */
+  const stoppedEmails = new Map<string, string>();
 
   const unread = () => notifications.filter((item) => !item.isRead && !item.isArchived).length;
 
@@ -210,9 +216,11 @@ export function setupNotificationMocks(mock: MockAdapter) {
 
     // The two refusals the server makes, mirrored so a settings screen's error
     // handling is exercised before it ships.
-    const muted = Object.entries<boolean>(update.categories ?? {}).filter(
-      ([, enabled]) => !enabled
-    );
+    const channels: CategoryChannelPreference[] = update.categoryChannels ?? [];
+    const muted = [
+      ...Object.entries<boolean>(update.categories ?? {}).filter(([, enabled]) => !enabled),
+      ...channels.filter((entry) => entry.isMuted || entry.email === false).map((entry) => [entry.categoryKey]),
+    ];
 
     const mandatory = muted.find(([key]) =>
       MOCK_NOTIFICATION_CATEGORIES.some((category) => category.key === key && category.isMandatory)
@@ -244,15 +252,31 @@ export function setupNotificationMocks(mock: MockAdapter) {
       ];
     }
 
+    // "No emails of this kind" is an unsubscribe. Asking for the kind by name ends it, and so does switching
+    // the whole kind on while email is on. The general email switch does not.
+    for (const { categoryKey, email } of channels) {
+      if (email) stoppedEmails.delete(categoryKey);
+      else if (email === false && !stoppedEmails.has(categoryKey)) {
+        stoppedEmails.set(categoryKey, new Date().toISOString());
+      }
+    }
+
+    for (const [key, enabled] of Object.entries(update.categories ?? {})) {
+      if (enabled && (update.email ?? preferences.email)) stoppedEmails.delete(key);
+    }
+
     preferences = {
       ...preferences,
       push: update.push ?? preferences.push,
       email: update.email ?? preferences.email,
-      categories: preferences.categories.map((category) =>
-        update.categories?.[category.key] === undefined
-          ? category
-          : { ...category, enabled: update.categories[category.key] }
-      ),
+      categories: preferences.categories.map((category) => {
+        const enabled = update.categories?.[category.key] ?? category.enabled;
+        return {
+          ...category,
+          enabled,
+          email: category.isMandatory || (enabled && !stoppedEmails.has(category.key)),
+        };
+      }),
       communication: {
         ...preferences.communication,
         doNotDisturb: update.doNotDisturb ?? preferences.communication.doNotDisturb,
@@ -341,6 +365,7 @@ export function setupNotificationMocks(mock: MockAdapter) {
     const rows = MOCK_NOTIFICATION_CATEGORIES.map((category) => {
       const stored = preferences.categories.find((entry) => entry.key === category.key);
       const enabled = stored?.enabled ?? true;
+      const stopped = category.isMandatory ? undefined : stoppedEmails.get(category.key);
 
       return {
         categoryKey: category.key,
@@ -348,14 +373,14 @@ export function setupNotificationMocks(mock: MockAdapter) {
         // A mandatory category always reports true, whatever is stored against
         // it. The platform will send it, and reporting false beside a switch
         // that does nothing is how a member concludes the switch is broken.
-        emailEnabled: category.isMandatory ? true : enabled,
+        emailEnabled: category.isMandatory || (enabled && !stopped),
         isMandatory: category.isMandatory,
-        unsubscribedAt: category.isMandatory || enabled ? null : '2026-08-01T09:00:00.000Z',
-        // `app`, because this fixture only ever switches things off in the app.
+        unsubscribedAt: stopped ?? null,
+        // `app`, because this fixture only ever stops emails in the app.
         // `emailLink` and `bounce` are reachable on the real platform and are
         // deliberately not synthesised here — a client must not learn its
         // handling of a bounce from a fixture that invented one.
-        unsubscribeSource: category.isMandatory || enabled ? null : 'app',
+        unsubscribeSource: stopped ? 'app' : null,
       };
     });
 
