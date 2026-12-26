@@ -70,7 +70,7 @@ import { Gutter } from '@/components/layout/gutter';
 /** The counts the area route publishes, in the order a member reads them. */
 const COUNT_ROWS: readonly { key: string; label: string; noun: string }[] = [
   { key: 'housing', label: 'Homes', noun: 'homes' },
-  { key: 'marketplace', label: 'For sale', noun: 'items for sale' },
+  { key: 'marketplace', label: 'Marketplace', noun: 'marketplace listings' },
   { key: 'jobs', label: 'Jobs', noun: 'jobs' },
   // A services total on the map opens this screen, so it must be able to say how many services
   // are here (6 Dec 2026). A backend older than its circle counter sends no key, which reads "—".

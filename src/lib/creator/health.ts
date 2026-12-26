@@ -150,6 +150,10 @@ function satisfies(item: UnifiedContentItem, field: string): boolean {
  * penalised for lacking a field its own vertical does not have.
  */
 function applies(criterion: HealthCriterion, item: UnifiedContentItem): boolean {
+  // The rubric knows a listing and not what kind it is. Whoever is looking for something has no photograph of it, and
+  // need not say what they would pay.
+  if (item.isBuyingRequest && ['coverImage', 'price'].includes(criterion.field)) return false;
+
   if (criterion.appliesTo.length === 0) return true;
 
   // Case-insensitively, because the two vocabularies genuinely differ: the

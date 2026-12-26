@@ -14,6 +14,8 @@
 // A range needs a budget-minimum column on the listing (4 Nov 2026).
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { isBuyingRequest } from '@/lib/domain/buying-request';
+
 export interface ListingFields {
   /** One asking price. */
   price: boolean;
@@ -27,11 +29,10 @@ export interface ListingFields {
   condition: 'item' | 'accepted';
 }
 
-const isBuying = (intent: string) => intent === 'Buying Request' || intent === 'Wanted';
 const isFree = (intent: string) => intent === 'Giving Away' || intent === 'Donation';
 
 export function listingFieldsFor(intent: string): ListingFields {
-  if (isBuying(intent)) {
+  if (isBuyingRequest(intent)) {
     return { price: false, budget: true, negotiable: false, quantity: false, condition: 'accepted' };
   }
 
@@ -47,7 +48,7 @@ export function listingPricePayload(
   intent: string,
   form: { price: string; maxPrice: string; negotiable: boolean; quantity: string }
 ): { price: number | undefined; isNegotiable: boolean; quantity: number | undefined } {
-  if (isBuying(intent)) {
+  if (isBuyingRequest(intent)) {
     // Stock is not sent: the server tracks it again for any quantity but one,
     // and a buying request has none.
     return { price: Number(form.maxPrice) || undefined, isNegotiable: false, quantity: undefined };

@@ -284,7 +284,7 @@ describe('the area screen', () => {
     renderScreen(toAreaReport(nairobi()));
 
     expect(screen.getByLabelText('3 homes within 2 kilometres')).toBeTruthy();
-    expect(screen.getByLabelText('At least 12 items for sale within 2 kilometres')).toBeTruthy();
+    expect(screen.getByLabelText('At least 12 marketplace listings within 2 kilometres')).toBeTruthy();
     for (const km of [1, 2, 5, 10]) expect(screen.getByTestId(`area-radius-${km}`)).toBeTruthy();
   });
 

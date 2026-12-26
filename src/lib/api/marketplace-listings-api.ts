@@ -62,6 +62,7 @@ import { apiClient } from '../transport/apiClient';
 import { readEveryPage, readPage } from '../transport/platform-envelope';
 import { swapTermsOf, toListing, type ListingWire } from './marketplace-wire';
 import { coordinatesOf } from '../platform/place-coordinates';
+import { isBuyingRequest } from '../domain/buying-request';
 import type {
   ListingCondition,
   ListingIntent,
@@ -109,22 +110,13 @@ interface Envelope<T> {
 
 /** `FixedPrice` / `Auction` / `Wanted` → the vocabulary the cards render. */
 function toIntent(listingType: string | null | undefined, isFree: boolean): ListingIntent {
-  // A swap first: its price is a top-up, and an even swap with a stated zero is
-  // still a swap rather than a giveaway.
-  if ((listingType ?? '').toLowerCase() === 'swap') return 'Exchange / Swap' as ListingIntent;
-  if (isFree) return 'Giving Away' as ListingIntent;
-  switch ((listingType ?? '').toLowerCase()) {
-    case 'wanted':
-    case 'buyingrequest':
-      return 'Buying Request' as ListingIntent;
-    case 'swap':
-    case 'exchange':
-      return 'Exchange / Swap' as ListingIntent;
-    case 'donation':
-      return 'Donation' as ListingIntent;
-    default:
-      return 'Selling' as ListingIntent;
-  }
+  const type = (listingType ?? '').toLowerCase();
+  // These two first: a stated zero makes neither of them a giveaway. A swap's
+  // price is its top-up, and a buying request's is its budget.
+  if (type === 'swap' || type === 'exchange') return 'Exchange / Swap';
+  if (type === 'wanted' || type === 'buyingrequest') return 'Buying Request';
+  if (isFree) return 'Giving Away';
+  return type === 'donation' ? 'Donation' : 'Selling';
 }
 
 /**
@@ -155,7 +147,8 @@ export function toMarketplaceListing(card: MarketplaceListingCardResponse): Mark
     // every even swap, was advertised as free.
     price: price.isDisclosed === false || typeof price.amount !== 'number' ? undefined : price.amount,
     currency: price.currency ?? '',
-    negotiable: price.isNegotiable ?? false,
+    // A request takes no offers. One edited before 24 Dec 2026 can still say that it does.
+    negotiable: (price.isNegotiable ?? false) && !isBuyingRequest(card.listingType),
 
     quantity: typeof card.available === 'number' ? card.available : 1,
     condition: (card.condition ?? 'Good') as ListingCondition,

@@ -72,6 +72,7 @@ import type {
   ContentType,
   UnifiedContentItem,
 } from '@/types/creator';
+import { describeBudget, isBuyingRequest, listingStatusWords } from '@/lib/domain/buying-request';
 import { dateWords } from '@/lib/domain/date-words';
 
 /** Which vertical a row came from. */
@@ -179,6 +180,7 @@ interface GuideRow {
 
 interface ListingRow {
   listingId: string;
+  listingType?: string | null;
   title?: string | null;
   summary?: string | null;
   status?: string | null;
@@ -383,9 +385,10 @@ export async function fetchWorkspaceContent(
       row.listingId,
       'Marketplace',
       row.title ?? 'Untitled listing',
-      toStatus(row.status, 'Available'),
+      listingStatusWords(toStatus(row.status, 'Available'), row.listingType),
       identity
     );
+    item.isBuyingRequest = isBuyingRequest(row.listingType);
     item.createdDate = toDisplayDate(row.publishedAt);
     item.lastUpdated = toDisplayDate(row.publishedAt);
     item.views = row.viewCount ?? 0;
@@ -395,10 +398,10 @@ export async function fetchWorkspaceContent(
     item.category = row.categoryKey ?? undefined;
     item.location = row.location?.cityName ?? row.location?.regionName ?? undefined;
     item.tags = row.tags ?? undefined;
-    item.price =
-      typeof row.price?.amount === 'number'
-        ? `${row.price.currency ?? ''} ${row.price.amount}`.trim()
-        : undefined;
+    if (typeof row.price?.amount === 'number') {
+      const currency = row.price.currency ? `${row.price.currency} ` : '';
+      item.price = item.isBuyingRequest ? describeBudget(row.price.amount, currency) : `${currency}${row.price.amount}`;
+    }
     items.push(item);
   }
 

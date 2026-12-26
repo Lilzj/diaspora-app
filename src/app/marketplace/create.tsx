@@ -30,6 +30,7 @@ import {
   problemDetail,
   type SellerContact,
 } from '@/lib/api/marketplace-listings-api';
+import { describeBudget, listingConditionLine } from '@/lib/domain/buying-request';
 import { draftCategoryKey, marketplaceCategoryIcon, toListingCondition } from '@/lib/domain/marketplace-categories';
 import { listingFieldsFor, listingPricePayload } from '@/lib/domain/marketplace-listing-fields';
 import { backOr } from '@/lib/platform/navigation';
@@ -49,7 +50,7 @@ const steps = [
   'About the item',
   'Where it is',
   'Photos',
-  'How buyers reach you',
+  'How people reach you',
   'Check and publish'
 ];
 
@@ -290,8 +291,8 @@ export default function CreateListingScreen() {
   /** Whether this listing has a price to state at all. A giveaway does not. */
   const isPriced = fields.price || fields.budget;
 
-  /** A wanted advert states the most the buyer will pay; everything else priced, its price. */
-  const wantsBudget = fields.budget;
+  /** A buying request states the most its owner would pay; everything else priced, its price. */
+  const isRequest = fields.budget;
 
   /**
    * What each step needs before it can be left, in the member's own words.
@@ -315,8 +316,8 @@ export default function CreateListingScreen() {
     [
       { label: 'Product title', filled: !!title.trim() },
       { label: 'Description', filled: !!description.trim() },
-      ...(isPriced && wantsBudget ? [{ label: 'Your budget', filled: !!maxPrice.trim() }] : []),
-      ...(isPriced && !wantsBudget ? [{ label: 'Price', filled: !!price.trim() }] : []),
+      ...(isPriced && isRequest ? [{ label: 'Your budget', filled: !!maxPrice.trim() }] : []),
+      ...(isPriced && !isRequest ? [{ label: 'Price', filled: !!price.trim() }] : []),
     ],
     [
       { label: 'Country of residence (set it on your profile)', filled: !!countryCode },
@@ -324,7 +325,7 @@ export default function CreateListingScreen() {
     ],
     // The cover is asked for on the photos step, not discovered missing at the end.
     // A buying request has nothing to photograph yet, so it may go without (16 Oct 2026).
-    wantsBudget ? [] : [{ label: 'Cover image', filled: !!coverPhoto }],
+    isRequest ? [] : [{ label: 'Cover image', filled: !!coverPhoto }],
     // Offering calls needs a number to call (16 Oct 2026).
     preferredContactMethod === 'in_app' ? [] : [{ label: 'Phone number', filled: !!contactPhone.trim() }],
     [],
@@ -510,7 +511,7 @@ export default function CreateListingScreen() {
     lines.push(
       photoCount > 0
         ? `Photos — ${photoCount} added.`
-        : wantsBudget
+        : isRequest
           ? 'Photos — optional for a buying request.'
           : 'Photos — none added. Listings without photos are rarely contacted.'
     );
@@ -518,7 +519,7 @@ export default function CreateListingScreen() {
     // Price is reported, never judged. The one thing worth saying about it is a
     // fact about this screen's own form, not about the market.
     const priceValue = Number(price);
-    if (wantsBudget) {
+    if (isRequest) {
       lines.push(
         maxPrice.trim()
           ? `Budget — up to ${currency} ${maxPrice.trim()}.`
@@ -700,7 +701,7 @@ export default function CreateListingScreen() {
         showAlert({
           type: 'success',
           title: 'Listing published',
-          message: 'Your item is now visible on the Diaspora Marketplace.',
+          message: `Your ${isRequest ? 'request' : 'item'} is now visible on the Diaspora Marketplace.`,
           buttons: [
             {
               text: 'Browse marketplace',
@@ -949,7 +950,7 @@ export default function CreateListingScreen() {
           {currentStep === 2 && (
             <View className="pb-8">
               <Text className="text-sm text-content-muted mb-6 leading-relaxed">
-                {wantsBudget
+                {isRequest
                   ? 'Say what you are looking for, and the most you would pay.'
                   : isPriced
                     ? 'Describe the item and set your price.'
@@ -976,7 +977,7 @@ export default function CreateListingScreen() {
                 <View>
                   <CurrencyNote currency={memberCurrency} />
 
-                  {wantsBudget ? (
+                  {isRequest ? (
                     <View className="mb-2">
                       <Input className="mb-4"
                         label="Your budget (up to)"
@@ -1049,7 +1050,8 @@ export default function CreateListingScreen() {
           {currentStep === 3 && (
             <View className="pb-8">
               <Text className="text-sm text-content-muted mb-6 leading-relaxed">
-                Where the item is. Members nearby find it by its town; a landmark helps them picture where to meet.
+                {isRequest ? 'Where you are. Members nearby find your request' : 'Where the item is. Members nearby find it'} by its
+                town; a landmark helps them picture where to meet.
               </Text>
 
               {/* The country is the member's residence, never asked (14 Oct 2026);
@@ -1161,7 +1163,8 @@ export default function CreateListingScreen() {
           {currentStep === 5 && (
             <View className="pb-8">
               <Text className="text-sm text-content-muted mb-6 leading-relaxed">
-                How buyers reach you. Your number is kept on your seller profile and used for every item you list.
+                How people reach you. Your number is kept on your seller profile and used for every item you
+                list.
               </Text>
 
               <PhoneInputWithCode label="Phone number" value={contactPhone} onChangePhone={setContactPhone} />
@@ -1171,9 +1174,9 @@ export default function CreateListingScreen() {
               <ContactChoice
                 shareDetails={preferredContactMethod !== 'in_app'}
                 onChange={(share) => setPreferredContactMethod(share ? 'phone' : 'in_app')}
-                privateDetail="Your number stays private. Buyers message you in the app."
+                privateDetail="Your number stays private. People message you in the app."
                 sharedLabel="Messages or a phone call"
-                sharedDetail="Buyers can still message you in the app, and can call the number above."
+                sharedDetail="People can still message you in the app, and can call the number above."
               />
             </View>
           )}
@@ -1208,7 +1211,7 @@ export default function CreateListingScreen() {
                     <Text className="text-xs font-bold text-content-tertiary uppercase tracking-widest">
                       {selectedCategoryObj?.name || 'Other'} · {INTENTS.find((i) => i.value === intent)?.label ?? intent}
                     </Text>
-                    <StatusPill tone="neutral" label={CONDITIONS.find((c) => c.value === condition)?.label ?? condition} size="sm" />
+                    <StatusPill tone="neutral" label={listingConditionLine({ intent, condition })} size="sm" />
                   </View>
                   <Text className="text-lg font-bold text-content-primary leading-snug">{title || 'Untitled item'}</Text>
                   <View className="flex-row items-center gap-1 mt-1">
@@ -1218,10 +1221,10 @@ export default function CreateListingScreen() {
                   <Text className="text-base font-bold text-content-primary mt-2">
                     {intent === 'Giving Away'
                       ? 'FREE'
-                      : intent === 'Buying Request' || intent === 'Wanted'
-                      ? `Up to ${getCurrencySymbol()}${maxPrice || '0'}`
+                      : isRequest
+                      ? describeBudget(Number(maxPrice), getCurrencySymbol())
                       : `${getCurrencySymbol()}${price || '0'}`}
-                    {negotiable && intent !== 'Giving Away' && intent !== 'Buying Request' && intent !== 'Wanted' && (
+                    {negotiable && intent !== 'Giving Away' && !isRequest && (
                       <Text className="text-[11px] font-bold text-content-secondary"> (Negotiable)</Text>
                     )}
                   </Text>
@@ -1238,13 +1241,7 @@ export default function CreateListingScreen() {
         <WizardFooter
           onBack={currentStep > 0 ? () => setCurrentStep(currentStep - 1) : undefined}
           onNext={currentStep < steps.length - 1 ? handleNext : handlePublish}
-          nextLabel={
-            currentStep < steps.length - 1
-              ? 'Next'
-              : intent === 'Buying Request' || intent === 'Wanted'
-                ? 'Publish request'
-                : 'Publish listing'
-          }
+          nextLabel={currentStep < steps.length - 1 ? 'Next' : isRequest ? 'Publish request' : 'Publish listing'}
           stillNeeded={stillNeeded}
           problem={stepProblem}
           isLoading={isSubmitting}

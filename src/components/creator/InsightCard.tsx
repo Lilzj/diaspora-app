@@ -88,7 +88,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({ item, visible, onClose
 
         {/* What the item itself carries. A row with nothing to say is left out. */}
         {item.contentType === 'Marketplace' && item.price ? (
-          <Fact label="Asking price" value={item.price} />
+          <Fact label={item.isBuyingRequest ? 'Budget' : 'Asking price'} value={item.price} />
         ) : null}
         {item.contentType === 'Housing' && item.price ? (
           <Fact label="Listed rent" value={item.price} />

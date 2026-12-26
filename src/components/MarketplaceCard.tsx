@@ -13,6 +13,7 @@ import { Icon } from './Icon';
 // stock one — so the cover slot has to render the absence.
 import { ListingPhoto } from './ListingPhoto';
 import { listingPriceLine } from '@/lib/api/marketplace-wire';
+import { listingConditionLine } from '@/lib/domain/buying-request';
 
 interface MarketplaceCardProps {
   /** A mapped listing, or the raw row a search sent — see `asMarketplaceCardListing`. */
@@ -29,7 +30,6 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
     title,
     price,
     negotiable,
-    condition,
     intent,
     location,
     seller,
@@ -75,8 +75,11 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
     });
   };
 
-  /** Where a price goes: what a swap wants back, or the price as the platform states it. */
+  /** Where a price goes: what a swap wants back, a request's budget, or the price as the platform states it. */
   const priceLine = () => listingPriceLine(listing);
+
+  /** "Good · Rose Hill", or the place alone where a condition says nothing. */
+  const conditionAndPlace = [listingConditionLine(listing), placeLabel].filter(Boolean).join(' · ');
 
   const formattedDistance = () => {
     // `distanceKm` is at the **top level** of a `/marketplace/search` row, not
@@ -128,9 +131,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
         </View>
 
         <View className="p-2.5">
-          <Text className="text-xs text-content-muted font-bold uppercase tracking-wide mb-0.5">
-            {condition} · {placeLabel}
-          </Text>
+          <Text className="text-xs text-content-muted font-bold uppercase tracking-wide mb-0.5">{conditionAndPlace}</Text>
 
           <Text className="text-sm font-bold text-content-primary leading-tight mb-1 h-8" numberOfLines={2}>
             {title}
@@ -218,9 +219,7 @@ export const MarketplaceCard = memo(function MarketplaceCard({ listing: given, v
       <View className="flex-1 ml-4 justify-between py-0.5">
         <View>
           <View className="flex-row justify-between items-start gap-1">
-            <Text className="text-xs text-content-muted font-bold uppercase tracking-wide">
-              {condition} · {placeLabel}
-            </Text>
+            <Text className="text-xs text-content-muted font-bold uppercase tracking-wide">{conditionAndPlace}</Text>
             <TouchableOpacity
               onPress={handleSaveToggle}
               accessibilityRole="button"

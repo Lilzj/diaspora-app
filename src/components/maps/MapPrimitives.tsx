@@ -360,7 +360,7 @@ export function MapModeSwitcher({
 
 export const CATEGORY_LABELS: Record<DiscoveryCategory, string> = {
   housing: 'Homes',
-  marketplace: 'For sale',
+  marketplace: 'Marketplace',
   job: 'Jobs',
   provider: 'Services',
   guide: 'Guides',

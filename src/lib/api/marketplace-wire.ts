@@ -31,6 +31,7 @@
 // says so, rather than showing a zero somebody might act on.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { describeBudget, isBuyingRequest } from '@/lib/domain/buying-request';
 import { currencySymbol } from '@/lib/domain/money';
 import type { ListingIntent, MarketplaceListing, SwapTerms, SwapTopUp } from '@/types/marketplace';
 
@@ -144,7 +145,8 @@ export function isPurchasable<
     typeof listing.currency === 'string' &&
     listing.currency.length > 0 &&
     listing.status === 'Active' &&
-    listing.intent !== 'Wanted' &&
+    // By both of its names: the card calls it "Buying Request".
+    !isBuyingRequest(listing.intent) &&
     // A swap's price is the top-up somebody adds when the two things differ in
     // value — never the price of the item. Offering to take it as a payment
     // would sell the item for the difference.
@@ -261,16 +263,17 @@ export function describeListingPrice(
 }
 
 /**
- * Where a listing's price goes: what a swap wants back, or the price as the
- * platform states it. The card and the owner's list both say it this way, so
- * the two never disagree about what a listing costs.
+ * Where a listing's price goes: what a swap wants back, what a buying request
+ * would pay, or the price as the platform states it. The card, the page and the
+ * owner's list all say it this way, so no two disagree about what a listing costs.
  */
 export function listingPriceLine(
-  listing: Pick<MarketplaceListing, 'swap' | 'price' | 'currency'>
+  listing: Pick<MarketplaceListing, 'swap' | 'intent' | 'price' | 'currency'>
 ): string {
-  return listing.swap
-    ? describeSwapWants(listing.swap)
-    : describeListingPrice(listing.price, currencySymbol(listing.currency));
+  if (listing.swap) return describeSwapWants(listing.swap);
+
+  const describe = isBuyingRequest(listing.intent) ? describeBudget : describeListingPrice;
+  return describe(listing.price, currencySymbol(listing.currency));
 }
 
 /**
@@ -294,7 +297,7 @@ export function toListing(wire: ListingWire): MarketplaceListing {
     // say the price is on request rather than showing a zero.
     price: price.isDisclosed === false ? undefined : price.amount,
     currency: price.currency,
-    negotiable: price.isNegotiable ?? false,
+    negotiable: (price.isNegotiable ?? false) && !isBuyingRequest(wire.listingType),
     quantity: wire.inventory?.quantity ?? undefined,
     // A free listing that names a cause is a donation, not a plain giveaway.
     intent: wire.donationCauseId ? 'Donation' : listingIntent(wire.listingType),

@@ -30,7 +30,7 @@ import { Gutter } from '@/components/layout/gutter';
 
 const COUNT_ROWS: readonly [string, string][] = [
   ['housing', 'Homes'],
-  ['marketplace', 'For sale'],
+  ['marketplace', 'Marketplace'],
   ['jobs', 'Jobs'],
   ['events', 'Events'],
   ['updates', 'Updates'],

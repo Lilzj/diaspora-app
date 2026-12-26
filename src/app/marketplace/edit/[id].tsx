@@ -63,6 +63,7 @@ import {
   updateMarketplaceListing,
   type MarketplaceListingForEdit,
 } from '@/lib/api/marketplace-listings-api';
+import { isBuyingRequest } from '@/lib/domain/buying-request';
 import { Gutter, useScreenGutter } from '@/components/layout/gutter';
 
 /** `ProductCondition`, by its wire name, in the words a seller uses. */
@@ -93,6 +94,8 @@ interface FormState {
 function formFrom(listing: MarketplaceListingForEdit): FormState {
   const price = listing.price;
   const amount = price?.isDisclosed !== false && typeof price?.amount === 'number' ? price.amount : null;
+  // A buying request takes no offers, and the form does not show these two for one.
+  const takesOffers = !isBuyingRequest(listing.listingType);
 
   return {
     title: listing.title ?? '',
@@ -103,8 +106,8 @@ function formFrom(listing: MarketplaceListingForEdit): FormState {
     summary: isDerivedSummary(listing) ? '' : listing.summary ?? '',
     condition: listing.condition ?? '',
     price: amount === null ? '' : String(amount),
-    isNegotiable: price?.isNegotiable ?? false,
-    minimumOffer: typeof price?.minimumOffer === 'number' ? String(price.minimumOffer) : '',
+    isNegotiable: takesOffers && (price?.isNegotiable ?? false),
+    minimumOffer: takesOffers && typeof price?.minimumOffer === 'number' ? String(price.minimumOffer) : '',
     offersPickup: listing.fulfillment?.offersPickup ?? false,
     offersDelivery: listing.fulfillment?.offersDelivery ?? false,
     offersShipping: listing.fulfillment?.offersShipping ?? false,
@@ -201,9 +204,10 @@ export default function EditMarketplaceListingScreen() {
 
   const listingType = (listing?.listingType ?? '').toLowerCase();
   const isGiveaway = listingType === 'giveaway';
+  const isRequest = listingType === 'wanted';
   const isDigital = listing?.fulfillment?.isDigital === true;
   const priceLabel =
-    listingType === 'wanted' ? 'Budget' : listingType === 'swap' ? 'Top-up you ask for (optional)' : 'Price';
+    isRequest ? 'Budget' : listingType === 'swap' ? 'Top-up you ask for (optional)' : 'Price';
 
   // The listing's own currency where it has one — a price is never
   // re-denominated by an edit. Only a listing that never had a currency takes
@@ -426,7 +430,7 @@ export default function EditMarketplaceListingScreen() {
           />
 
           <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-3 mt-2">
-            Condition
+            {isRequest ? 'Condition you would accept' : 'Condition'}
           </Text>
           <FilterChips
             options={CONDITIONS}
@@ -447,18 +451,20 @@ export default function EditMarketplaceListingScreen() {
               <CurrencyNote currency={currencyShown} />
               <Input
                 label={`${priceLabel} (${currencyShown.code})`}
-                placeholder="Leave empty for “price on request”"
+                placeholder={isRequest ? 'Leave empty to give none' : 'Leave empty for “price on request”'}
                 value={form.price}
                 onChangeText={(value) => set('price', value)}
                 keyboardType="decimal-pad"
                 className="mb-4"
               />
-              <ToggleRow
-                label="Open to offers"
-                value={form.isNegotiable}
-                onChange={(value) => set('isNegotiable', value)}
-              />
-              {form.isNegotiable && amountOf(form.price) !== null ? (
+              {isRequest ? null : (
+                <ToggleRow
+                  label="Open to offers"
+                  value={form.isNegotiable}
+                  onChange={(value) => set('isNegotiable', value)}
+                />
+              )}
+              {form.isNegotiable && !isRequest && amountOf(form.price) !== null ? (
                 <Input
                   label="Lowest offer you will consider (optional)"
                   placeholder="Not shown to buyers"
@@ -474,7 +480,7 @@ export default function EditMarketplaceListingScreen() {
           {isDigital ? null : (
             <View className="mb-6">
               <Text className="text-xs font-bold text-content-muted uppercase tracking-widest mb-1">
-                How the buyer gets it
+                {isRequest ? 'How you could get it' : 'How the buyer gets it'}
               </Text>
               <ToggleRow label="Collection in person" value={form.offersPickup} onChange={(value) => set('offersPickup', value)} />
               <ToggleRow label="Local delivery" value={form.offersDelivery} onChange={(value) => set('offersDelivery', value)} />

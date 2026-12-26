@@ -125,6 +125,6 @@ describe('signed photograph links', () => {
     const item = withoutComments(fs.readFileSync(path.join(APP, 'marketplace', '[id].tsx'), 'utf8'));
 
     expect(item).toContain('useSignedPhotos(marketplaceMediaIds(listing), refreshNonce)');
-    expect(item).toContain('<GalleryPlaceholder state={galleryState} noun="item" onRetry={retryGallery}');
+    expect(item).toContain('<GalleryPlaceholder state={galleryState} noun={noun} onRetry={retryGallery}');
   });
 });

@@ -3,6 +3,7 @@
 
 import { useMemo } from 'react';
 import { pinPlaceOf } from '@/lib/platform/listing-place';
+import { isBuyingRequest } from '@/lib/domain/buying-request';
 import { useMemberCurrency } from '@/lib/domain/member-currency';
 import type { DiscoverSearch } from '@/components/screens/discover/useDiscoverSearch';
 import type { OriginFilter } from '@/components/screens/discover/useOriginFilter';
@@ -106,6 +107,8 @@ export function useMapPins(search: DiscoverSearch, origin: OriginFilter) {
       return displayedMarketplaceListings.flatMap((item) => {
         const coordinates = pinPlaceOf(item.location as unknown as Record<string, unknown>);
         if (!coordinates) return [];
+        const amount = item.price !== undefined ? `${item.price} ${item.currency || memberCurrency.code}` : undefined;
+        const budget = item.price ? `Up to ${amount}` : undefined;
 
         return [
           {
@@ -113,7 +116,7 @@ export function useMapPins(search: DiscoverSearch, origin: OriginFilter) {
             title: item.title,
             category: 'Marketplace',
             ...coordinates,
-            priceText: item.price !== undefined ? `${item.price} ${item.currency || memberCurrency.code}` : undefined,
+            priceText: isBuyingRequest(item.intent) ? budget : amount,
             rating: item.seller?.rating,
           },
         ];

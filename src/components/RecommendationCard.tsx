@@ -69,7 +69,8 @@ export interface RecommendationCardProps {
  */
 const TYPE_LABELS: Record<Recommendation['targetType'], string> = {
   Job: 'Job',
-  MarketplaceListing: 'For sale',
+  // Not "For sale": it may be a swap or a buying request, and a suggestion does not say which.
+  MarketplaceListing: 'Marketplace',
   HousingListing: 'Housing',
   Provider: 'Provider',
   Guide: 'Guide',

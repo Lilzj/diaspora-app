@@ -49,6 +49,7 @@ import {
 } from '@/types/maps';
 import { formatDistance } from '@/utils/geo';
 import { currencySymbol } from '@/lib/domain/money';
+import { isBuyingRequest, listingConditionLine } from '@/lib/domain/buying-request';
 import { distanceBetween, isValidCoordinate, toKm } from './geo';
 import { markerCoordinate } from './privacy';
 import { dateWords, timeWords } from '@/lib/domain/date-words';
@@ -184,24 +185,28 @@ export function marketplaceMarker(
   const coordinate = coordinateOf(listing.location);
   if (!coordinate) return null;
 
-  const price = formatPrice(listing.price, listing.currency);
+  // What somebody is looking for has a budget, or none, and nothing to collect.
+  const isRequest = isBuyingRequest(listing.intent);
+  const amount = isRequest && !listing.price ? '' : formatPrice(listing.price, listing.currency);
+  const condition = listingConditionLine(listing);
 
   return buildMarker({
     id: `marketplace:${listing.id}`,
     category: 'marketplace',
     rawCoordinate: coordinate,
     title: listing.title,
-    subtitle: [listing.category, listing.condition].filter(Boolean).join(' · '),
-    badge: price || undefined,
+    subtitle: [listing.category, condition].filter(Boolean).join(' · '),
+    badge: amount && isRequest ? `Up to ${amount}` : amount || undefined,
     // §32: the seller is never named in the label. A marketplace pin says what
     // is for sale and roughly where, and nothing that identifies who is holding
     // it — a screen reader announcing a name beside an approximate home
     // location is the leak that section exists to prevent.
     accessibilityLabel: [
       listing.title,
-      price ? `${price}` : '',
-      listing.condition ? `condition ${listing.condition}` : '',
-      listing.location.areaName ? `collect from around ${listing.location.areaName}` : '',
+      isRequest ? 'buying request' : '',
+      amount && isRequest ? `up to ${amount}` : amount,
+      condition ? `condition ${condition}` : '',
+      listing.location.areaName ? `${isRequest ? '' : 'collect from '}around ${listing.location.areaName}` : '',
     ]
       .filter(Boolean)
       .join(', '),

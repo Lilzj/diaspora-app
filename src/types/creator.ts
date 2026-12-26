@@ -95,6 +95,8 @@ export interface UnifiedContentItem {
   summary?: string;
   organizationName?: string;
   tags?: string[];
+  /** A listing of something its owner is looking for: its price is a budget, and it is found rather than sold. */
+  isBuyingRequest?: boolean;
   price?: string;
   salaryRange?: string;
   isPinned?: boolean;

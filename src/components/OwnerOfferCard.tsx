@@ -42,9 +42,10 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit,
   const { showAlert, showToast } = useNotification();
   const queryClient = useQueryClient();
   const [isSending, setIsSending] = useState(false);
+  const wordsFor = (move: OfferMove) => moveWords(move, kind, title, offer.note, offer.noun);
 
   const send = async (move: OfferMove) => {
-    const words = moveWords(move, kind, title, offer.note);
+    const words = wordsFor(move);
     setIsSending(true);
     const result = await sendOfferMove(move, kind, id);
     setIsSending(false);
@@ -82,7 +83,7 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit,
   };
 
   const ask = (move: OfferMove) => {
-    const words = moveWords(move, kind, title, offer.note);
+    const words = wordsFor(move);
     showAlert({
       type: 'question',
       title: words.question,
@@ -101,7 +102,7 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit,
       <Card>
         <View className="flex-row items-center justify-between">
           <Text className="flex-1 mr-3 text-xs font-bold uppercase tracking-widest text-content-tertiary">
-            {kind === 'Housing' ? 'Your home' : 'Your item'}
+            {kind === 'Housing' ? 'Your home' : `Your ${offer.noun ?? 'item'}`}
           </Text>
           {analyticsRoute ? (
             <TouchableOpacity
@@ -117,7 +118,7 @@ export function OwnerOfferCard({ kind, id, title, offer, analyticsRoute, onEdit,
         <Text className="text-sm text-content-secondary mt-1 leading-relaxed">{offer.standing}</Text>
         {move ? (
           <Button
-            label={moveWords(move, kind, title).label}
+            label={wordsFor(move).label}
             className="mt-3"
             isLoading={isSending}
             onPress={() => ask(move)}
