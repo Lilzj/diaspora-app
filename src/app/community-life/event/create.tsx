@@ -1,18 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FeatureGate } from '@/components/FeatureGate';
 import { SearchableSelect } from '@/components/forms/SearchableSelect';
-import { TownPicker } from '@/components/forms/TownPicker';
 import { coordinatesOf } from '@/lib/platform/place-coordinates';
 import type { EventFormState } from '@/types/community-life';
 import { useCommunityLifeCatalogue } from '@/hooks/community-life-catalogue';
 import { useAuthStore } from '@/store/auth';
 import { useLocationStore, getActiveLocation } from '@/store/location';
 import { toEventCategoryKey } from '@/lib/domain/community-life-catalogue';
-import { convertToInstant } from '@/lib/integrations/calendar';
 import { ImagePickerInput } from '@/components/ImagePickerInput';
-import { DatePickerInput } from '@/components/DatePickerInput';
 import { PhoneInputWithCode } from '@/components/PhoneInputWithCode';
 import { useNotification } from '@/providers/notification-provider';
 import { palettes } from '@/design-system';
@@ -20,22 +17,19 @@ import { defaultScheduleDate } from '@/utils/calendar-date';
 import { createEventSeries, type CreateEventSeriesRequest } from '@/lib/api/community-life-api';
 import { saveAsSeries, seriesCreated, seriesNotCreated, type NotSaved } from '@/lib/community/form-draft-words';
 import { isDraftGone, removeEventDraft, type EventDraft } from '@/lib/community/form-drafts';
+import { clock, minutesLong, minutesOf, timesProblem, toInstants } from '@/lib/community/event-times';
 import { useEventDraft } from '@/hooks/community-life';
-import {
-  deviceTimeZone,
-  isKnownTimeZone,
-  suggestTimeZones,
-} from '@/lib/platform/event-timezone';
 import { backOr, openCreatedButton } from '@/lib/platform/navigation';
 import { EventCommunityCard, useEventCommunity } from '@/components/community-directory/EventCommunityCard';
 import { WizardHeader } from '@/components/forms/WizardHeader';
 import { WizardFooter } from '@/components/forms/WizardFooter';
-import { Button } from '@/components/Button';
 import { FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
 import { EntryCostField } from '@/components/community/EntryCostField';
+import { EventTimezoneCard, EventWhenFields } from '@/components/community/EventWhenFields';
+import { EventAddressFields, EventTownFields } from '@/components/community/EventWhereFields';
 import {
   eventCommunityRefusal,
   isEventCommunityForbidden,
@@ -61,6 +55,8 @@ const RECURRENCE_FREQUENCIES: Record<string, string> = {
   Monthly: 'Monthly',
   Annual: 'Yearly',
 };
+
+const LABEL = 'text-xs font-bold text-content-muted uppercase tracking-wider mb-2';
 
 export default function CreateEventScreen() {
   const { showAlert } = useNotification();
@@ -166,15 +162,6 @@ export default function CreateEventScreen() {
     }));
   }, [activeLocation]);
 
-  // **The event's clock, stated rather than assumed.**
-  //
-  // `timezone` defaults to this handset's, and the country defaults to the
-  // member's residence QQ two different questions that can disagree. The first
-  // event this platform published was created in Port Louis on a handset set
-  // to Africa/Lagos and stored three hours out, and nothing on the form said
-  // which clock it was using.
-  const [zoneDraft, setZoneDraft] = useState<string | null>(null);
-
   // "Post in community" (21 Oct 2026). Set at creation only; a repeating series
   // has no such field and is not offered it.
   const posting = useEventCommunity(draft.saved, Boolean(formData.isRecurring));
@@ -186,6 +173,7 @@ export default function CreateEventScreen() {
   const updateField = <K extends keyof EventFormState>(key: K, value: EventFormState[K]) => {
     setFormData(prev => ({ ...prev, [key]: value }));
   };
+  const updateFields = (fields: Partial<EventFormState>) => setFormData((prev) => ({ ...prev, ...fields }));
 
   const handleNext = () => {
     setStep(prev => prev + 1);
@@ -197,52 +185,6 @@ export default function CreateEventScreen() {
     } else {
       backOr();
     }
-  };
-
-  /**
-   * `YYYY-MM-DD` + `HH:MM` in the event's own zone, as an instant.
-   *
-   * `StartsAt`/`EndsAt` are `DateTimeOffset` and required. The form holds a wall
-   * clock and a zone, so the conversion has to happen somewhere — and it happens
-   * through `convertToInstant`, which is the platform's only wall-clock-to-instant
-   * conversion and is DST-aware in two passes.
-   *
-   * Deliberately the same function `event/[id].tsx` uses to resolve a reminder's
-   * `subjectMoment`, so a created event and a reminder set on it cannot disagree
-   * across a daylight-saving boundary. A second `new Date(...)` here would be a
-   * second set of DST bugs, found separately, twice a year.
-   *
-   * An end earlier than the start is treated as running past midnight rather
-   * than as invalid — a 22:00–01:00 event is ordinary, and refusing it would
-   * reject exactly the events most worth having.
-   */
-  const toInstants = (): { startsAt: string; endsAt: string } | null => {
-    const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(formData.date.trim());
-    // The end's own day, for an event over several days. Blank: the start's day.
-    const endDay = /^(\d{4})-(\d{2})-(\d{2})$/.exec(formData.endDate.trim()) ?? date;
-    const start = /^(\d{1,2}):(\d{2})/.exec(formData.time.trim());
-    const end = /^(\d{1,2}):(\d{2})/.exec(formData.endTime.trim());
-    if (!date || !start || !end) return null;
-
-    const wall = (t: RegExpExecArray, day: RegExpExecArray) => ({
-      year: Number(day[1]),
-      month: Number(day[2]),
-      day: Number(day[3]),
-      hour: Number(t[1]),
-      minute: Number(t[2]),
-    });
-
-    const zone = formData.timezone || 'UTC';
-    const startsAt = convertToInstant(wall(start, date), zone).instant;
-    let endsAt = convertToInstant(wall(end, endDay!), zone).instant;
-
-    // Past midnight only when no end date was given. With one, the member said
-    // which day it ends, and an end before the start is refused by the step rule.
-    if (endDay === date && endsAt.getTime() <= startsAt.getTime()) {
-      endsAt = new Date(endsAt.getTime() + 24 * 60 * 60_000);
-    }
-
-    return { startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() };
   };
 
   /**
@@ -298,7 +240,7 @@ export default function CreateEventScreen() {
   };
 
   const buildPayload = (): EventDraft | null => {
-    const instants = toInstants();
+    const instants = toInstants(formData);
     if (!instants) return null;
 
     return {
@@ -351,25 +293,10 @@ export default function CreateEventScreen() {
    * so "never" is a real answer here rather than a missing one.
    */
   const buildSeriesPayload = (publish: boolean): CreateEventSeriesRequest | null => {
-    const instants = toInstants();
-
-    if (!instants) {
-      return null;
-    }
-
-    const start = new Date(instants.startsAt);
-    const end = new Date(instants.endsAt);
-    const durationMinutes = Math.max(Math.round((end.getTime() - start.getTime()) / 60000), 1);
-
-    // **`TimeOnly` wants two digits for the hour.** The form's own regex takes
-    // `9:30` — it parses that itself, so a single event created at half nine
-    // works — but `System.Text.Json` reads a `TimeOnly` as ISO 8601 and
-    // refuses `9:30`. Unpadded, this path alone would 400, and only for people
-    // who happen not to type a leading zero.
-    const wall = /^(\d{1,2}):(\d{2})/.exec(formData.time.trim());
-    const startTime = wall
-      ? `${wall[1].padStart(2, '0')}:${wall[2]}`
-      : formData.time.trim();
+    // By the clock: the server keeps a time of day and a length, and works out each date itself.
+    const starts = minutesOf(formData.time);
+    const durationMinutes = minutesLong(formData);
+    if (starts === null || durationMinutes === null) return null;
 
     return {
       title: formData.title.trim(),
@@ -377,7 +304,7 @@ export default function CreateEventScreen() {
       description: formData.description.trim() || undefined,
       categoryKey: toEventCategoryKey(formData.category),
       startDate: formData.date,
-      startTime,
+      startTime: clock(starts),
       durationMinutes,
       timeZoneId: formData.timezone || undefined,
       recurrence: {
@@ -418,8 +345,7 @@ export default function CreateEventScreen() {
     if (!formData.title.trim()) return 'Give the event a title.';
     if (!formData.summary.trim()) return 'Add a one-line summary — it is what people see in a list.';
     if (!formData.countryCode.trim()) return 'Your profile has no country of residence. Set it on your profile first.';
-    if (!toInstants()) return 'Check the date and times.';
-    return null;
+    return timesProblem(formData);
   };
 
   /**
@@ -451,12 +377,6 @@ export default function CreateEventScreen() {
       { label: 'Date', ok: formData.date.trim().length > 0 },
       { label: 'Start time', ok: formData.time.trim().length > 0 },
       { label: 'End time', ok: formData.endTime.trim().length > 0 },
-      // Optional, but when given it must not be before the start. ISO dates compare
-      // as strings. The server's own ceiling is 30 days.
-      {
-        label: 'An end date on or after the start date',
-        ok: !formData.endDate.trim() || formData.endDate.trim() >= formData.date.trim(),
-      },
     ],
     4: [
       { label: 'Country of residence (set it on your profile)', ok: formData.countryCode.trim().length > 0 },
@@ -481,9 +401,7 @@ export default function CreateEventScreen() {
     stillNeeded.length > 0
       ? null
       : step === 3
-        ? toInstants()
-          ? null
-          : 'Check the date and times — the date as YYYY-MM-DD, the times as HH:MM.'
+        ? timesProblem(formData)
         : step === 6
           ? missingRequired()
           : null;
@@ -551,7 +469,7 @@ export default function CreateEventScreen() {
         type: 'success',
         title: 'Draft saved',
         message:
-          'Nobody else can see it yet. You can keep filling it in here. Its date, time and place can only be changed here, not on its page.',
+          'Nobody else can see it yet. You can keep filling it in here, or change it later from its page.',
         buttons: [{ text: 'Keep filling in' }, openIt(eventId)],
       });
     } catch (err) {
@@ -671,7 +589,7 @@ export default function CreateEventScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Event Title</Text>
+                <Text className={LABEL}>Event title</Text>
                 <Input
                   placeholder="e.g. Independence Celebration Barbecue"
                   value={formData.title}
@@ -689,7 +607,7 @@ export default function CreateEventScreen() {
                   140 characters reads as a mistake, and the member is the only
                   one who knows what the short version should say. */}
               <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
+                <Text className={LABEL}>
                   One-line summary
                 </Text>
                 <Input
@@ -705,7 +623,7 @@ export default function CreateEventScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Description</Text>
+                <Text className={LABEL}>Description</Text>
                 <Input
                   placeholder="Describe what will happen, agenda timeline, ticket details, or dietary info..."
                   value={formData.description}
@@ -733,42 +651,7 @@ export default function CreateEventScreen() {
                 <Text className="text-xs text-content-muted font-semibold">Specify the date, timings and recurring settings.</Text>
               </View>
 
-              <DatePickerInput
-                label="Date"
-                value={formData.date}
-                onChangeDate={(val) => updateField('date', val)}
-                placeholder="Select event date..."
-              />
-
-              {/* Added 5 Oct 2026: without it the form could not post anything longer
-                  than a day, though the platform accepts events of up to 30 days. */}
-              <DatePickerInput
-                label="End date (if it runs over several days)"
-                value={formData.endDate}
-                onChangeDate={(val) => updateField('endDate', val)}
-                placeholder="Same day"
-              />
-
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Start Time</Text>
-                  <Input
-                    placeholder="e.g. 13:00"
-                    value={formData.time}
-                    onChangeText={(val) => updateField('time', val)}
-                    accessibilityLabel="Start time"
-                  />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">End Time</Text>
-                  <Input
-                    placeholder="e.g. 17:00"
-                    value={formData.endTime}
-                    onChangeText={(val) => updateField('endTime', val)}
-                    accessibilityLabel="End time"
-                  />
-                </View>
-              </View>
+              <EventWhenFields when={formData} onChange={updateFields} labelClassName={LABEL} />
 
               {/* Recurring Event toggle with future-ready indicator */}
               <Card variant="inset" className="mt-2">
@@ -822,153 +705,17 @@ export default function CreateEventScreen() {
                 <Text className="text-xs text-content-muted font-semibold">Where will the attendees gather?</Text>
               </View>
 
-              {/* The country is the member's verified residence, never asked
-                  (14 Oct 2026); it was a typed two-letter field. The town comes
-                  from the one shared search of towns in that country. */}
-              <TownPicker
-                label="City"
-                value={formData.cityName}
-                onChange={(town) =>
-                  setFormData((prev) => ({ ...prev, cityName: town.cityName, ...coordinatesOf(town) }))
-                }
-                testID="event-town"
+              {/* The country is the member's verified residence, never asked (14 Oct 2026). */}
+              <EventTownFields place={formData} onChange={updateFields} labelClassName={LABEL} />
+
+              <EventTimezoneCard
+                timezone={formData.timezone}
+                onChange={(timezone) => updateField('timezone', timezone)}
+                countryCode={formData.countryCode}
+                cityName={formData.cityName}
               />
 
-              <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Area / Neighborhood</Text>
-                <Input
-                  placeholder="e.g. Rose Hill, Peckham, East Legon"
-                  value={formData.areaName}
-                  onChangeText={(val) => updateField('areaName', val)}
-                  accessibilityLabel="Area / neighborhood"
-                />
-              </View>
-
-              {/*
-                **Which clock the times are on.**
-
-                This was never shown. `timezone` is taken from the handset and
-                the country from the member's residence, so an organiser in
-                Port Louis with a phone set to Africa/Lagos filed an event three
-                hours out and had no way to notice — the form asked for a time
-                and never said whose.
-
-                Deriving it from the country would need a table this repository
-                does not have, and being confidently wrong about somebody's
-                event time is worse than a default that is at least stated. So
-                it is stated, and it can be changed.
-              */}
-              <Card variant="inset" className="mt-2">
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-1">
-                  Times are saved in
-                </Text>
-                <Text className="text-sm font-bold text-content-strong">{formData.timezone}</Text>
-                <Text className="text-[11px] text-content-muted font-semibold mt-1 leading-relaxed">
-                  {formData.timezone === deviceTimeZone()
-                    ? "This device's timezone. Change it if the event is somewhere else."
-                    : 'You chose this.'}
-                </Text>
-
-                {zoneDraft === null ? (
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel="Change the timezone this event is saved in"
-                    onPress={() => setZoneDraft(formData.timezone)}
-                    className="mt-3 self-start"
-                  >
-                    <Text className="text-[11px] font-bold text-content-secondary">
-                      Change timezone
-                    </Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View className="mt-3">
-                    <Input
-                      placeholder="e.g. Indian/Mauritius"
-                      value={zoneDraft}
-                      onChangeText={setZoneDraft}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      size="sm"
-                      accessibilityLabel="Timezone identifier"
-                    />
-
-                    {suggestTimeZones(formData.countryCode, formData.cityName).length > 0 ? (
-                      <View className="flex-row flex-wrap gap-2 mt-2">
-                        {suggestTimeZones(formData.countryCode, formData.cityName)
-                          .slice(0, 4)
-                          .map((zone) => (
-                            <TouchableOpacity
-                              key={zone}
-                              accessibilityRole="button"
-                              onPress={() => setZoneDraft(zone)}
-                              className="bg-surface-card border border-subtle rounded-full px-3 py-1.5"
-                            >
-                              <Text className="text-[11px] font-bold text-content-secondary">
-                                {zone}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                      </View>
-                    ) : null}
-
-                    <View className="flex-row gap-2 mt-3">
-                      <Button
-                        label="Save"
-                        size="sm"
-                        fullWidth={false}
-                        onPress={() => {
-                          const zone = (zoneDraft ?? '').trim();
-
-                          // A name this runtime cannot resolve would be stored
-                          // and then silently ignored by every reader of it.
-                          if (!isKnownTimeZone(zone)) {
-                            showAlert({
-                              type: 'error',
-                              title: 'Not a timezone',
-                              message:
-                                'Use an identifier like Indian/Mauritius or Africa/Lagos.',
-                            });
-                            return;
-                          }
-
-                          updateField('timezone', zone);
-                          setZoneDraft(null);
-                        }}
-                      />
-
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        onPress={() => setZoneDraft(null)}
-                        className="border border-subtle rounded-full px-5 py-2.5"
-                      >
-                        <Text className="text-[11px] font-bold text-content-secondary">
-                          Cancel
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )}
-              </Card>
-
-              <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Address Line</Text>
-                <Input
-                  placeholder="e.g. 12 Royal Road, Rose Hill"
-                  value={formData.addressLine}
-                  onChangeText={(val) => updateField('addressLine', val)}
-                  accessibilityLabel="Address line"
-                />
-              </View>
-
-              <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Nearby Landmark</Text>
-                <Input
-                  placeholder="e.g. Opposite the bus station"
-                  value={formData.landmark}
-                  onChangeText={(val) => updateField('landmark', val)}
-                  accessibilityLabel="Nearby landmark"
-                />
-              </View>
+              <EventAddressFields place={formData} onChange={updateFields} labelClassName={LABEL} />
 
               {/*
                 **There was a second neighbourhood box here, and it went
@@ -996,7 +743,7 @@ export default function CreateEventScreen() {
               <EntryCostField
                 isFree={formData.isFree}
                 onChange={(isFree) => updateField('isFree', isFree)}
-                labelClassName="text-xs font-bold text-content-muted uppercase tracking-wider mb-2"
+                labelClassName={LABEL}
               />
 
               <View>
@@ -1008,7 +755,7 @@ export default function CreateEventScreen() {
               </View>
 
               <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">Email Address</Text>
+                <Text className={LABEL}>Email address</Text>
                 <Input
                   placeholder="contact@organizer.org"
                   value={formData.email}

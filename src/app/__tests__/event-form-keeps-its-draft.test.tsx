@@ -115,7 +115,7 @@ async function fillIn({ repeats = false } = {}) {
   goTo('Address line');
   press(THIS_DEVICE);
   type('Timezone identifier', 'Indian/Mauritius');
-  press('Save');
+  press('Use this timezone');
   type('Address line', '12 Royal Road');
 }
 
@@ -160,7 +160,7 @@ describe('going on after "Save draft"', () => {
     );
   });
 
-  it('moves the draft to another day, time and place, which its page cannot', async () => {
+  it('moves the draft to another day, time and place', async () => {
     await fillIn();
     await saveDraft();
 
@@ -221,13 +221,13 @@ describe('going on after "Save draft"', () => {
     expect(theOnly()).not.toHaveProperty('photos');
   });
 
-  it('says what only this form can change, and offers its page', async () => {
+  it('says that nobody else sees it, and offers its page', async () => {
     await fillIn();
     press('Save draft');
 
     expect(
       await screen.findByText(
-        'Nobody else can see it yet. You can keep filling it in here. Its date, time and place can only be changed here, not on its page.'
+        'Nobody else can see it yet. You can keep filling it in here, or change it later from its page.'
       )
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Keep filling in' })).toBeOnTheScreen();

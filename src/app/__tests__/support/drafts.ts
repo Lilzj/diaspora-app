@@ -12,12 +12,12 @@
  * - there is one logo and one cover, and a new one takes the place of the old.
  */
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import type MockAdapter from 'axios-mock-adapter';
 import { belonging, MY_ORGANISATIONS, refusal } from './community-life';
+import { standIn, type Answer, type Fields } from './stand-in';
 
-type Fields = Record<string, unknown>;
-type Answer = [status: number, body?: unknown];
+export { ANSWER_LOST, NEVER_ARRIVED } from './stand-in';
+
 type Kind = 'organizations' | 'events';
 
 /** An organisation or an event, as the server holds it. A blank field is not there at all. */
@@ -60,36 +60,21 @@ const NOT_FOUND: Record<Kind, Answer> = {
   events: [404, refusal('community-life.event.not-found', 'That event does not exist, or you cannot see it.')],
 };
 
-const NOWHERE: Answer = [
+export const NOWHERE: Answer = [
   400,
   refusal('community-life.venue.required', 'An event people attend in person needs somewhere to be.'),
 ];
 
-/** The request is lost on the way there: nothing is done, and no answer comes. */
-export const NEVER_ARRIVED = 'never arrived';
-
-/** The answer is lost on the way back: the server did as it was asked, and nobody hears of it. */
-export const ANSWER_LOST = 'answer lost';
-
-/** What a request gets in place of its own answer. With a promise, its own once that is over. */
-type Instead = Answer | typeof NEVER_ARRIVED | typeof ANSWER_LOST | Promise<unknown>;
-
-const noAnswer = (config: AxiosRequestConfig) =>
-  new AxiosError('Network Error', AxiosError.ERR_NETWORK, config as InternalAxiosRequestConfig);
-
 export function serveDrafts(mock: MockAdapter) {
   const held: Record<Kind, Held[]> = { organizations: [], events: [] };
   const series: Fields[] = [];
-  /** Every request that would change something, in order: "POST events/event-1/schedule". */
-  const requests: string[] = [];
-  const instead: { request: string; answer: Instead }[] = [];
 
   const told = (kind: Kind, one: Held): Fields => ({
     ...one,
     [kind === 'events' ? 'eventId' : 'organizationId']: one.id,
   });
 
-  const read = (path: string, params: Fields = {}): Answer => {
+  const read = (path: string, params: Fields): Answer => {
     if (path === MY_ORGANISATIONS) {
       // A draft is on it as well, and says that it is one.
       const theirs = held.organizations.map(({ id, name, status }) => belonging(id, String(name), 'Owner', status));
@@ -107,7 +92,7 @@ export function serveDrafts(mock: MockAdapter) {
     const photos = Object.fromEntries(
       ((media ?? []) as { mediaId: string; role: string }[]).map(({ mediaId, role }) => [role, mediaId])
     );
-    const id = `${kind === 'events' ? 'event' : 'org'}-${requests.length}`;
+    const id = `${kind === 'events' ? 'event' : 'org'}-${sent.length}`;
     const one = { ...asKept({ ...fields, photos }), id, status: 'Draft' };
     held[kind].push(one);
     return [201, { data: told(kind, one) }];
@@ -172,34 +157,21 @@ export function serveDrafts(mock: MockAdapter) {
     return change(kind, id, sent);
   };
 
-  mock.onAny(/^\/(community-life\/(organizations|events)|communities\/organizations\/me$)/).reply(async (config) => {
-    const method = String(config.method).toUpperCase();
-    const path = String(config.url).replace('/community-life/', '');
-    if (method !== 'GET') requests.push(`${method} ${path}`);
-
-    const at = instead.findIndex(({ request }) => request === `${method} ${path}`);
-    const other = at < 0 ? undefined : instead.splice(at, 1)[0].answer;
-    if (other === NEVER_ARRIVED) throw noAnswer(config);
-    if (Array.isArray(other)) return other;
-    if (other instanceof Promise) await other;
-
-    const answered =
-      method === 'GET'
-        ? read(path, config.params as Fields)
-        : answer(method, path, config.data ? (JSON.parse(config.data) as Fields) : {});
-    if (other === ANSWER_LOST) throw noAnswer(config);
-    return answered;
-  });
+  const { sent, next } = standIn(
+    mock,
+    /^\/(community-life\/(organizations|events)|communities\/organizations\/me$)/,
+    (method, path, body, params) => (method === 'GET' ? read(path, params) : answer(method, path, body))
+  );
 
   return {
     organisations: held.organizations,
     events: held.events,
     series,
-    requests,
-    /** Answers the next such request this way, once. */
-    next(request: string, answer: Instead) {
-      instead.push({ request, answer });
+    /** Every request that would change something, in order: "POST events/event-1/schedule". */
+    get requests() {
+      return sent.map(({ request }) => request);
     },
+    next,
   };
 }
 

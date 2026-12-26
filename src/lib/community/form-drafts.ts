@@ -6,8 +6,8 @@
 // refused at the end. Since 25 Dec 2026 a form keeps hold of the draft it has saved, and every
 // later press changes that one.
 //
-// Its page cannot take over instead. The edit screens change neither an organisation's place and
-// what it asks of members, nor an event's date, time and place.
+// An organisation's page cannot take over instead: its edit screen changes neither its place nor
+// what it asks of members. An event's can move the event since 26 Dec 2026.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import {

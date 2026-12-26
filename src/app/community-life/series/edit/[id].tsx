@@ -6,10 +6,9 @@
 // `event/edit/[id].tsx` reads a one-off event, and sends only what changed: see
 // `lib/api/event-series-edit.ts`.
 //
-// **The time can be changed here, and not on a one-off event's form.** An event is kept as two
-// instants, which the phone would have to work out, and this app once stored some three hours out.
-// A series is kept as a clock time, a length and a time zone, and the server works out the instants.
-// The zone is shown and stays as it is.
+// **No instant is worked out here.** An event is kept as two, which the form of a one-off event has
+// to work out (`lib/community/event-times.ts`). A series is kept as a clock time, a length and a
+// time zone, and the server works out the instants. The zone is shown and stays as it is.
 //
 // **How often it repeats cannot be changed here.** The server matches the dates it has to the new
 // pattern by their number. Eight weeks into a weekly series, "every two weeks" moved the next date

@@ -74,6 +74,9 @@ export interface EventWire {
     startsAt?: string;
     endsAt?: string;
     timeZoneId?: string;
+    /** Until when people can sign up, and when the doors open. */
+    registrationDeadline?: string | null;
+    checkInOpensAt?: string | null;
   } | null;
   startsAt?: string;
   endsAt?: string;
@@ -84,6 +87,8 @@ export interface EventWire {
     regionName?: string | null;
     cityName?: string | null;
     neighborhoodName?: string | null;
+    /** The neighbourhood in the platform's own list of areas. */
+    neighborhoodAreaId?: string | null;
     displayName?: string;
     /**
      * The venue's pin. Filled since 23 November 2026 (RMD-007): before that the

@@ -41,12 +41,10 @@ import { withoutComments } from './support/source-text';
 const fs = require('fs') as { readFileSync(path: string, encoding: string): string };
 const path = require('path') as { join(...segments: string[]): string };
 
-const SOURCE = withoutComments(
-  fs.readFileSync(
-    path.join(process.cwd(), 'src', 'app', 'community-life', 'event', 'create.tsx'),
-    'utf8'
-  )
-);
+const sourceOf = (...file: string[]) =>
+  withoutComments(fs.readFileSync(path.join(process.cwd(), 'src', ...file), 'utf8'));
+
+const SOURCE = sourceOf('app', 'community-life', 'event', 'create.tsx');
 
 describe('the event create payload', () => {
   it('sends every field CreateEventRequest marks required', () => {
@@ -85,7 +83,18 @@ describe('the event create payload', () => {
     // so a created event and a reminder set on it cannot disagree across a
     // daylight-saving boundary. A second `new Date(...)` here would be a second
     // set of DST bugs, found separately, twice a year.
-    expect(SOURCE).toContain('convertToInstant');
+    expect(sourceOf('lib', 'community', 'event-times.ts')).toContain('convertToInstant');
+
+    // The form that creates an event and the one that moves it both go through it (26 Dec 2026).
+    const forms = [
+      SOURCE,
+      sourceOf('app', 'community-life', 'event', 'edit', '[id].tsx') + sourceOf('lib', 'api', 'event-edit.ts'),
+    ];
+    for (const form of forms) {
+      expect(form).toMatch(/\btoInstants\(/);
+      expect(form).toContain("from '@/lib/community/event-times'");
+      expect(form).not.toContain('convertToInstant');
+    }
   });
 
   it('sends no price, because the server has no field for one', () => {
@@ -132,9 +141,11 @@ describe('the event create payload', () => {
   });
 
   it('picks the town and the event type with the shared controls', () => {
-    expect(SOURCE).toContain('<TownPicker');
+    expect(SOURCE).toContain('<EventTownFields');
+    const town = sourceOf('components', 'community', 'EventWhereFields.tsx');
+    expect(town).toContain('<TownPicker');
     // The town's coordinates travel with its name (14 Oct 2026).
-    expect(SOURCE).toContain('cityName: town.cityName, ...coordinatesOf(town)');
+    expect(town).toContain('cityName: town.cityName, ...coordinatesOf(town)');
     expect(SOURCE).toContain('<SearchableSelect');
   });
 });

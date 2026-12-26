@@ -11,6 +11,8 @@
 //   AREA_INSIGHT_MAX_LENGTH     HousingLimits.MaxInsightBody
 //   MAX_PARAMETER_JSON          AutomationOptions.MaximumParameterLength
 //
+// (`MAX_TOLD` came on 26 Dec 2026: how many people hear that an event was moved. The form says so.)
+//
 //   MAX_NAME_LENGTH (80)        nothing. The Automation module has no length
 //   MAX_DESCRIPTION_LENGTH      rule for a rule's name or description; the
 //                               client's own comment says these are about how a
@@ -43,6 +45,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { MAX_SUMMARY, MIN_TITLE } from '../api/community-life-api';
+import { MAX_TOLD } from '../api/event-edit';
 import { AREA_INSIGHT_MAX_LENGTH } from '../api/area-insights-api';
 import { MAX_PARAMETER_JSON } from '../automation/certified-client';
 import { backendSourceRoot } from './support/backend-checkout';
@@ -76,6 +79,14 @@ const SOURCES = {
   ],
   housing: ['Diaspora.Modules.Housing', 'Domain', 'Policies', 'HousingLimits.cs'],
   automation: ['Diaspora.Modules.Automation', 'Options', 'AutomationOptions.cs'],
+  eventNotices: [
+    'Diaspora.Modules.Notifications',
+    'Application',
+    'Consumers',
+    'CommunityLife',
+    'EventScheduleChangeConsumers.cs',
+  ],
+  eventChannel: ['Diaspora.Modules.CommunityLife', 'Realtime', 'CommunityLifeRealtimeChannelAuthorizer.cs'],
 } as const;
 
 type SourceKey = keyof typeof SOURCES;
@@ -140,6 +151,15 @@ describeAgainstBackend("the client's validation limits against the server's", ()
 
   it('uses the server’s maximum community-life summary', () => {
     expect(MAX_SUMMARY).toBe(constInt('communityLife', 'MaxSummary'));
+  });
+
+  it('says how many people are told that an event was moved', () => {
+    // One module asks for so many people, and the other names no more than so many.
+    const asked = constInt('eventNotices', 'Limit');
+    const named = constInt('eventChannel', 'MaxAttendeesPerFanOut');
+
+    expect([asked, named]).not.toContain(null);
+    expect(MAX_TOLD).toBe(Math.min(Number(asked), Number(named)));
   });
 
   it('uses the server’s maximum area-insight body', () => {
