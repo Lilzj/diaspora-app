@@ -1322,6 +1322,58 @@ const LEDGER: LedgerEntry[] = [
       communityLife.publishOrganization('9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001', 'Private'),
   },
 
+  // The area went out as `neighborhoodName`, which the server does not have, and nothing said so
+  // (24 Dec 2026). Two forms start a series, each with all that it can send.
+  {
+    label: 'starting a repeating event',
+    invoke: () =>
+      communityProgramme.createEventSeries({
+        title: 'Tuesday drop-in',
+        description: 'Tea, and help with forms.',
+        category: 'support-session',
+        organizationId: '9f1c1f6e-6c1a-4a3f-9a4a-2f2c9a1b0001',
+        startDate: '2027-03-02',
+        time: '19:00',
+        endTime: '21:00',
+        timezone: 'Europe/London',
+        recurrence: { frequency: 'Weekly', interval: 1, byWeekday: [2], endKind: 'Never', exceptions: [] },
+        countryCode: 'GB',
+        cityName: 'Leeds',
+        areaName: 'Holbeck',
+        addressLine: '1 High Street',
+        landmark: 'By the bridge',
+        latitude: 53.8,
+        longitude: -1.55,
+        capacity: 40,
+        isFree: false,
+        publish: true,
+      }),
+  },
+  {
+    label: 'starting a repeating event from the form for a single one',
+    invoke: () =>
+      communityLife.createEventSeries({
+        title: 'Tuesday drop-in',
+        summary: 'Tea, and help with forms.',
+        description: 'Everybody is welcome.',
+        categoryKey: 'support-session',
+        startDate: '2027-03-02',
+        startTime: '19:00',
+        durationMinutes: 120,
+        timeZoneId: 'Europe/London',
+        recurrence: { frequency: 'Weekly', interval: 1, endKind: 'Never' },
+        countryCode: 'GB',
+        regionName: 'Holbeck',
+        cityName: 'Leeds',
+        venue: { addressLine1: '1 High Street', landmark: 'By the bridge', latitude: 53.8, longitude: -1.55 },
+        contact: { email: 'host@example.org' },
+        isFree: false,
+        isFamilyFriendly: false,
+        isChildFriendly: false,
+        isStudentFocused: false,
+        publish: false,
+      }),
+  },
   {
     // Everything the form that edits a repeating event can send (22 Dec 2026).
     label: 'changing a repeating event',

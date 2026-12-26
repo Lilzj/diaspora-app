@@ -35,6 +35,7 @@ import { FilterChips } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
 import { Toggle } from '@/components/Toggle';
+import { EntryCostField } from '@/components/community/EntryCostField';
 import {
   eventCommunityRefusal,
   isEventCommunityForbidden,
@@ -992,33 +993,11 @@ export default function CreateEventScreen() {
                 <Text className="text-xs text-content-muted font-semibold font-medium">Define entry costs and organizer coordinates.</Text>
               </View>
 
-              {/* A flag, not an amount.
-
-                  `CreateEventRequest` has **no price field**, and says why:
-                  "paid events and ticketing are explicitly out of scope, and a
-                  price field would be the first half of a payment system." The
-                  two inputs that were here collected an amount, showed it back
-                  on the confirm step, and dropped it — so an event advertised at
-                  £15 in the preview published as free. */}
-              <View>
-                <Text className="text-xs font-bold text-content-muted uppercase tracking-wider mb-2">
-                  Is there anything to pay at the door?
-                </Text>
-                <Card variant="inset" className="flex-row items-center justify-between">
-                  <Text className="text-xs font-bold text-content-strong">
-                    {formData.isFree ? 'Free entry' : 'Pay on the door'}
-                  </Text>
-                  <Toggle
-                    value={!formData.isFree}
-                    onValueChange={(charge) => updateField('isFree', !charge)}
-                    accessibilityLabel="Charge on the door"
-                  />
-                </Card>
-                <Text className="text-[11px] text-content-muted font-medium mt-1.5 leading-relaxed">
-                  Diaspora does not handle event payments, so an amount cannot be listed here —
-                  put the price in the description and collect it yourself.
-                </Text>
-              </View>
+              <EntryCostField
+                isFree={formData.isFree}
+                onChange={(isFree) => updateField('isFree', isFree)}
+                labelClassName="text-xs font-bold text-content-muted uppercase tracking-wider mb-2"
+              />
 
               <View>
                 <PhoneInputWithCode
